@@ -97,49 +97,61 @@ class POController extends Controller
             })
             ->when($request->filled('filter'), function ($q) use ($request) {
                 $filter = json_decode($request->filter, true);
-                
-                if ($filter && isset($filter['name']) && isset($filter['value'])) {
-                    $value = trim($filter['value']);
-            
+
+                if ($filter && isset($filter['mr_buyer_b_id'])) {
+                    $value = trim($filter['mr_buyer_b_id']);
                     if (!empty($value)) {
-                        switch ($filter['name']) {
-                            case 'unit_id':
-                                $q->where('o.unit_id', $value);
-                                break;
-                            case 'mr_buyer_b_id':
-                                $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
-                                $filteredBuyerIds = $buyerList->filter(function ($shortname) use ($value) {
-                                    return stripos($shortname, $value) !== false;
-                                })->keys()->toArray();
-                                $q->whereIn('o.mr_buyer_b_id', $filteredBuyerIds);
-                                break;
-                            case 'po_delivery_country':
-                                $countries = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
-                                $filteredCountries = $countries->filter(function ($cnt_name) use ($value) {
-                                    return stripos($cnt_name, $value) !== false;
-                                })->keys()->toArray();
-                                $q->whereIn('po.po_delivery_country', $filteredCountries);
-                                break;
-                            case 'clr_id':
-                                $colors = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
-                                $filteredColors = $colors->filter(function ($clr_name) use ($value) {
-                                    return stripos($clr_name, $value) !== false;
-                                })->keys()->toArray();
-                                $q->whereIn('po.clr_id', $filteredColors);
-                                break;
-                            case 'stl_no':
-                                $q->where(function($query) use ($value) {
-                                    $query->where('s.stl_no', 'like', "%{$value}%")
-                                        ->orWhere('ms.se_name', 'like', "%{$value}%")
-                                        ->orWhereRaw("CONCAT(s.stl_no, '-', ms.se_name) LIKE ?", ["%{$value}%"]);
-                                });
-                                break;
-                            default:
-                                $q->where($filter['name'], 'like', "%{$value}%");
-                                break;
-                        }
+                        $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+                        $filteredBuyerIds = $buyerList->filter(function ($shortname) use ($value) {
+                            return stripos($shortname, $value) !== false;
+                        })->keys()->toArray();
+                        $q->whereIn('o.mr_buyer_b_id', $filteredBuyerIds);
                     }
                 }
+                
+                if ($filter) {
+                    foreach ($filter as $name => $value) {
+                        $value = trim($value);
+                        if (!empty($value)) {
+                            switch ($name) {
+                                case 'unit_id':
+                                    $q->where('o.unit_id', $value);
+                                    break;
+                                case 'mr_buyer_b_id':
+                                    $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+                                    $filteredBuyerIds = $buyerList->filter(function ($shortname) use ($value) {
+                                        return stripos($shortname, $value) !== false;
+                                    })->keys()->toArray();
+                                    $q->whereIn('o.mr_buyer_b_id', $filteredBuyerIds);
+                                    break;
+                                case 'po_delivery_country':
+                                    $countries = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
+                                    $filteredCountries = $countries->filter(function ($cnt_name) use ($value) {
+                                        return stripos($cnt_name, $value) !== false;
+                                    })->keys()->toArray();
+                                    $q->whereIn('po.po_delivery_country', $filteredCountries);
+                                    break;
+                                case 'clr_id':
+                                    $colors = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+                                    $filteredColors = $colors->filter(function ($clr_name) use ($value) {
+                                        return stripos($clr_name, $value) !== false;
+                                    })->keys()->toArray();
+                                    $q->whereIn('po.clr_id', $filteredColors);
+                                    break;
+                                case 'stl_no':
+                                    $q->where(function ($query) use ($value) {
+                                        $query->where('s.stl_no', 'like', "%{$value}%")
+                                            ->orWhere('ms.se_name', 'like', "%{$value}%")
+                                            ->orWhereRaw("CONCAT(s.stl_no, '-', ms.se_name) LIKE ?", ["%{$value}%"]);
+                                    });
+                                    break;
+                                default:
+                                    $q->where($name, 'like', "%{$value}%");
+                                    break;
+                            }
+                        }
+                    }
+                }                
             })                              
             ->when($request->filled('range'), function ($q) use ($request) {
                 $range = json_decode($request->range, true);
@@ -155,15 +167,16 @@ class POController extends Controller
         $colors = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
 
         if($request->export == 'excel'){
-            $exportedFilePath = (new FastExcel($query->get()))->export('PO-List.xlsx', function($row) use ($unitList, $buyerList, $countries, $colors) {
+            $filename = 'PO-List.xlsx';
+            $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($unitList, $buyerList, $countries, $colors) {
                 return [
                     'Order No' => $row->order_code,
-                    'Unit' => $unitList[$row->unit_id],
-                    'Buyer' => $buyerList[$row->mr_buyer_b_id],
+                    'Unit' => $unitList[$row->unit_id] ?? "",
+                    'Buyer' => $buyerList[$row->mr_buyer_b_id] ?? "",
                     'Style Season' => $row->stl_no,
                     'PO No' => $row->po_no,
-                    'Color' => $colors[$row->clr_id],
-                    'Country' => $countries[$row->po_delivery_country],
+                    'Color' => $colors[$row->clr_id] ?? "",
+                    'Country' => $countries[$row->po_delivery_country] ?? "",
                     'Qty' => $row->po_qty,
                     'Value' => $row->country_fob,
                     'Price' => $row->selling_fob,
@@ -175,7 +188,10 @@ class POController extends Controller
                                             : 'PO Not Sent Commercial')
                 ];                
             });
-            return response()->json(['download' => 'PO-List.xlsx']);
+            // return response()->json(['download' => $filename]);
+            $explodedPath = explode('/', $exportedFilePath);
+            $fileName = $explodedPath[count($explodedPath) - 1];
+            return response()->json(['download' => config('app.url').'/'.$fileName]);
         } elseif ($request->export == 'print') {
             $columns = json_decode(request()->get('columns'), true); 
             foreach ($columns as $key => $column) {
@@ -557,10 +573,13 @@ class POController extends Controller
             $checkProdIds = $polist->pluck('id')->unique();
             // dd($polist, $checkProdIds);
             if(count($checkProdIds) > 0){
-                $poCutting = DB::table('mbm_production.cut_plan_po_size')
-                    ->whereIn('po_id', $checkProdIds)
-                    ->pluck('po_id', 'po_id')
-                    ->unique();
+                $poCutting = DB::table('mbm_production.cut_plan_po_size as cpps')
+                    ->select('cpps.po_id', 'cpps.cpm_id', 'cpms.st_marker_no')
+                    ->leftJoin('mbm_production.cut_plan_marker_statement as cpms', 'cpps.cpm_id', 'cpms.cpm_id')
+                    ->whereIn('cpps.po_id', $checkProdIds)
+                    ->get()
+                    ->keyBy('po_id');
+                
                 // check production
                 $poProduction = DB::table('daily_productions')
                     ->whereIn('po_id', $checkProdIds)
@@ -574,12 +593,17 @@ class POController extends Controller
             $polist = collect($polist)->map(function ($q) use ($poFile, $poCutting, $poProduction) {
                 $q->files = $poFile[$q->id] ?? [];
                 $q->po_plan = 0;
-                if(isset($poCutting[$q->id])){
-                    $q->error_message = 'This PO is already planning to cut';
-                    $q->po_plan = 1;
-                }elseif(isset($poProduction[$q->id])){
+                if(isset($poProduction[$q->id])){
                     $q->error_message = 'This PO has already completed cutting';
+                    $q->po_plan = 3;
+                }elseif(isset($poCutting[$q->id])){
+                    if(isset($poCutting[$q->id]->st_marker_no) && $poCutting[$q->id]->st_marker_no != null){
+                        $q->error_message = 'This PO has already completed cut marker';
                     $q->po_plan = 2;
+                    }else{
+                        $q->error_message = 'This PO is already planning to cut';
+                        $q->po_plan = 1;
+                    }
                 }
                 return $q;
             });
@@ -804,10 +828,12 @@ class POController extends Controller
             
             // dd($polist, $checkProdIds);
             if(count($checkProdIds) > 0){
-                $poCutting = DB::table('mbm_production.cut_plan_po_size')
-                    ->whereIn('po_id', $checkProdIds)
-                    ->pluck('po_id', 'po_id')
-                    ->unique();
+                $poCutting = DB::table('mbm_production.cut_plan_po_size as cpps')
+                    ->select('cpps.po_id', 'cpps.cpm_id', 'cpms.st_marker_no')
+                    ->leftJoin('mbm_production.cut_plan_marker_statement as cpms', 'cpps.cpm_id', 'cpms.cpm_id')
+                    ->whereIn('cpps.po_id', $checkProdIds)
+                    ->get()
+                    ->keyBy('po_id');
                 // check production
                 $poProduction = DB::table('daily_productions')
                     ->whereIn('po_id', $checkProdIds)
@@ -817,16 +843,21 @@ class POController extends Controller
                 $poCutting = [];
                 $poProduction = [];
             }
-            
+                        
             $polist = collect($polist)->map(function ($q) use ($poFile, $poCutting, $poProduction) {
                 $q->files = $poFile[$q->id] ?? [];
                 $q->po_plan = 0;
-                if(isset($poCutting[$q->id])){
-                    $q->error_message = 'This PO is already planning to cut';
-                    $q->po_plan = 1;
-                }elseif(isset($poProduction[$q->id])){
+                if(isset($poProduction[$q->id])){
                     $q->error_message = 'This PO has already completed cutting';
-                    $q->po_plan = 2;
+                    $q->po_plan = 3;
+                }elseif(isset($poCutting[$q->id])){
+                    if(isset($poCutting[$q->id]->st_marker_no) && $poCutting[$q->id]->st_marker_no != null){
+                        $q->error_message = 'This PO has already completed cut marker';
+                        $q->po_plan = 2;
+                    }else{
+                        $q->error_message = 'This PO is already planning to cut';
+                        $q->po_plan = 1;
+                    }
                 }
                 return $q;
             });
@@ -861,12 +892,17 @@ class POController extends Controller
                 $order->order_id
             );
             $totalPoQty = $totalPoQty ?? 0;
-            if(isset($poCutting[$id])){
-                $po->error_message = 'This PO is already planning to cut';
-                $po->po_plan = 1;
-            }elseif(isset($poProduction[$id])){
+            if(isset($poProduction[$id])){
                 $po->error_message = 'This PO has already completed cutting';
-                $po->po_plan = 2;
+                $po->po_plan = 3;
+            }elseif(isset($poCutting[$id])){
+                if(isset($poCutting[$q->id]->st_marker_no) && $poCutting[$q->id]->st_marker_no != null){
+                    $q->error_message = 'This PO has already completed cut marker';
+                    $q->po_plan = 2;
+                }else{
+                    $q->error_message = 'This PO is already planning to cut';
+                    $q->po_plan = 1;
+                }
             }else{
                 $po->po_plan = 0;
             }
@@ -1023,13 +1059,16 @@ class POController extends Controller
             $checkProdIds = collect($getPurchase)->pluck('po_id')->unique();
             
             if(count($checkProdIds) > 0){
-                /*$poCutting = DB::table('mbm_production.cut_plan_po_size')
-                    ->whereIn('po_id', $checkProdIds)
-                    ->pluck('po_id')
+                $poCutting = DB::table('mbm_production.cut_plan_po_size as cpps')
+                    ->select('cpps.po_id', 'cpps.cpm_id', 'cpms.st_marker_no')
+                    ->leftJoin('mbm_production.cut_plan_marker_statement as cpms', 'cpps.cpm_id', 'cpms.cpm_id')
+                    ->whereIn('cpps.po_id', $checkProdIds)
+                    ->whereNotNull('cpms.st_marker_no')
+                    ->pluck('cpps.po_id')
                     ->unique();
                 if(count($poCutting) > 0){
                     $getPurchase = $getPurchase->whereNotIn('po_id', $poCutting);
-                }*/
+                }
                 
                 // check production
                 $poProduction = DB::table('daily_productions')
@@ -1100,7 +1139,7 @@ class POController extends Controller
             $mail["btn_link"] = url('/');
             $mail["subject"] = "PO(".$poNo.") deleted in ERP";
             $mail['body'] = 'This is to inform you that <b>PO('.$poNo.')</b>, deleted by '.auth()->user()->name.'('.auth()->user()->associate_id.')';
-            $users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com'])->get();
+            $users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com', 'cutting@mbmdhaka.com'])->get();
             
             foreach ($users as $user) {
                 $user->notify(
@@ -1480,7 +1519,7 @@ class POController extends Controller
                     $mail["btn_link"] = url('/');
                     $mail["subject"] = "PO(".$getPo->po_no.") Information update";
                     $mail['body'] = 'This is to inform you that <b>PO('.$getPo->po_no.')</b>, PO No/PO qty changed by '.auth()->user()->name.'('.auth()->user()->associate_id.')<br></br>PO NO - '.$getPo->po_no.' - '.$input['po_no'].'<br> PO Qty - '.$getPo->po_qty.' - '.$input['po_qty'].'<br> Order No - '.$orderInfo->order_code.'<br> Buyer - '.$orderInfo->b_name;
-                    $users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com'])->get();
+                    $users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com', 'cutting@mbmdhaka.com'])->get();
                     // dd($users);
                     foreach ($users as $user) {
                         $user->notify(

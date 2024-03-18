@@ -47,176 +47,137 @@ class GRNController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
-    {
-        $title = "Gate-In List";
-        $from_date = request()->has('from_date') && strtotime(request()->get('from_date')) > 0 ? request()->get('from_date') : '';
-        $to_date = request()->has('to_date') && strtotime(request()->get('to_date')) > 0 ? request()->get('to_date') : '';
-        $received_status = request()->has('received_status') ? request()->get('received_status') : '';
+{
+    $title = "Gate-In List";
+    $from_date = $request->filled('from_date') ? $request->input('from_date') : '';
+    $to_date = $request->filled('to_date') ? $request->input('to_date') : '';
+    $received_status = $request->filled('received_status') ? $request->input('received_status') : '';
 
-        try {
-            if (request()->ajax()) {
-                $gateIns = GoodsReceivedNote::with([
-                    'relPurchaseOrder.relPurchaseOrderItems',
-                    'relGoodsReceivedItems'
-                ])
-                ->whereHas('relPurchaseOrder.purchaseOrderRequisitions.requisition.requisitionItems.product', function($query){
-                    return $query->where('is_service', 0);
-                })
-                ->orWhereHas('relPurchaseOrder.purchaseOrderRequisitions.requisition.requisitionItems.material', function($query){
-                    return $query->where('is_service', 0);
-                })
-                ->when(!auth()->user()->hasRole('Gate Permission'), function($query){
-                    return $query->when(auth()->user()->hasRole('Department-Head') && !auth()->user()->hasRole('Store-Manager'), function($query){
-                        return $query->whereHas('relPurchaseOrder.purchaseOrderRequisitions', function($query){
-                            return $query->whereIn('hr_department_id', auth()->user()->priorities->pluck('hr_department_id')->toArray());
-                        });
-                    })
-                    ->when(!auth()->user()->hasRole('Department-Head') || auth()->user()->hasRole('Store-Manager'), function($query){
-                        return $query->whereHas('relPurchaseOrder.purchaseOrderRequisitions', function($query){
-                            return $query->where('hr_department_id', 0);
-                        });
-                    });
-                })
-                ->when(auth()->user()->hasRole('Gate Permission'), function($query){
-                    return $query->whereHas('relPurchaseOrder', function($query){
-                        return $query->whereIn('hr_unit_id', auth()->user()->priorities->pluck('hr_unit_id')->toArray());
-                    });
-                })
-                ->when(!empty($from_date), function($query) use($from_date){
-                    return $query->where(DB::raw('substr(`received_date`, 1, 10)'), '>=', $from_date);
-                })
-                ->when(!empty($to_date), function($query) use($to_date){
-                    return $query->where(DB::raw('substr(`received_date`, 1, 10)'), '<=', $to_date);
-                })
-                ->when(!empty($received_status), function($query) use($received_status){
-                    return $query->where('received_status', $received_status);
-                })
-                ->when(!datatableOrdering(), function($query){
-                    return $query->orderby('created_at', 'desc');
+    try {
+        if ($request->ajax()) {
+            $gateIns = GoodsReceivedNote::with([
+                'relPurchaseOrder.relPurchaseOrderItems',
+                'relGoodsReceivedItems'
+            ])
+            ->whereHas('relPurchaseOrder.purchaseOrderRequisitions.requisition.requisitionItems', function($query) {
+                $query->where('is_service', 0);
+            })
+            ->when(!auth()->user()->hasRole('Gate Permission'), function($query) {
+                $query->whereHas('relPurchaseOrder.purchaseOrderRequisitions', function($query) {
+                    $query->whereIn('hr_department_id', auth()->user()->priorities->pluck('hr_department_id')->toArray())
+                        ->orWhere('hr_department_id', 0);
                 });
+            })
+            ->when(auth()->user()->hasRole('Gate Permission'), function($query) {
+                $query->whereHas('relPurchaseOrder', function($query){
+                    $query->whereIn('hr_unit_id', auth()->user()->priorities->pluck('hr_unit_id')->toArray());
+                });
+            })
+            ->when(!empty($from_date), function($query) use($from_date) {
+                $query->whereDate('received_date', '>=', $from_date);
+            })
+            ->when(!empty($to_date), function($query) use($to_date) {
+                $query->whereDate('received_date', '<=', $to_date);
+            })
+            ->when(!empty($received_status), function($query) use($received_status) {
+                $query->where('received_status', $received_status);
+            })
+            ->when(!datatableOrdering(), function($query) {
+                $query->orderBy('created_at', 'desc');
+            });
 
-                return Datatables::of($gateIns)
-                    ->addIndexColumn()
-                    ->addColumn('PO_reference', function($grn){
-                        return '<a href="javascript:void(0)" class="btn btn-link btn-xs" onclick="purchaseOrderDetails($(this))" data-src="'.route('pms.purchase.order-list.show', $grn->relPurchaseOrder->id).'" data-title="Purchase Order Details">'.$grn->relPurchaseOrder->reference_no.'</a>';
-                    })
-                    ->filterColumn('PO_reference', function ($query, $keyword) {
-                        return $query->whereHas('relPurchaseOrder', function ($query) use($keyword) {
-                            $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
-                        });
-                    })
-                    ->orderColumn('PO_reference', function ($query, $order) {
-                        return pleaseSortMe($query, $order, PurchaseOrder::select('purchase_orders.reference_no')
-                            ->whereColumn('purchase_orders.id', 'goods_received_notes.purchase_order_id')
-                        );
-                    })
-                    ->addColumn('PO_date', function($grn){
-                        return date('Y-m-d', strtotime($grn->relPurchaseOrder->po_date));
-                    })
-                    ->filterColumn('PO_date', function ($query, $keyword) {
-                        return $query->whereHas('relPurchaseOrder', function ($query) use($keyword) {
-                            $query->where('po_date', 'LIKE', '%'.$keyword.'%');
-                        });
-                    })
-                    ->orderColumn('PO_reference', function ($query, $order) {
-                        return pleaseSortMe($query, $order, PurchaseOrder::select('purchase_orders.po_date')
-                            ->whereColumn('purchase_orders.id', 'goods_received_notes.purchase_order_id')
-                            ->take(1)
-                        );
-                    })
-                    ->addColumn('gate_in_reference', function($grn){
-                        return '<div style="width: 100%">
-                                    <div style="width: 90%;float: left;clear:right">
-                                        <a href="javascript:void(0)" class="btn btn-link btn-xs" onclick="showGateInPODetails($(this))" data-src="'.route('pms.grn.grn-process.show',$grn->id).'" data-title="Gate In Details">'.$grn->reference_no.'</a>
-                                    </div>
-                                    <div style="width: 10%;float: left;clear:right">
-                                        <a class="btn btn-primary btn-xs" href="'. url('pms/grn/gate-in-slip/'.$grn->purchase_order_id.'?grn='.$grn->id) .'" target="_blank" style="margin-top: 7.5px"><i class="la la-print"></i></a>
-                                    </div>
-                                </div>';
-                    })
-                    ->filterColumn('gate_in_reference', function ($query, $keyword) {
+            return Datatables::of($gateIns)
+                ->addIndexColumn()
+                ->addColumn('PO_reference', function($grn) {
+                    return '<a href="javascript:void(0)" class="btn btn-link btn-xs" onclick="purchaseOrderDetails($(this))" data-src="'.route('pms.purchase.order-list.show', $grn->relPurchaseOrder->id).'" data-title="Purchase Order Details">'.$grn->relPurchaseOrder->reference_no.'</a>';
+                })
+                ->filterColumn('PO_reference', function ($query, $keyword) {
+                    $query->whereHas('relPurchaseOrder', function ($query) use($keyword) {
                         $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
                     })
-                    ->orderColumn('gate_in_reference', function ($query, $order) {
-                        return $query->orderBy('reference_no', $order);
-                    })
-                    ->addColumn('gate_in_date', function($grn){
-                        return date('Y-m-d', strtotime($grn->received_date));
-                    })
-                    ->filterColumn('gate_in_date', function ($query, $keyword) {
-                        $query->where('received_date', 'LIKE', '%'.$keyword.'%');
-                    })
-                    ->orderColumn('gate_in_date', function ($query, $order) {
-                        return $query->orderBy('received_date', $order);
-                    })
-                    ->addColumn('gate_in_qty', function($grn){
-                        return $grn->relGoodsReceivedItems->sum('qty');
-                    })
-                    ->editColumn('received_status', function($grn){
-                        if($grn->received_status == 'partial'){
-                            return '<a class="btn btn-warning btn-xs">Partial Received</a>';
-                        }elseif($grn->received_status == 'full'){
-                            return '<a class="btn btn-success btn-xs">Full Received</a>';
-                        }else{
-                            return '<a class="btn btn-dark btn-xs">'.ucwords($grn->received_status).'</a>';
+                    ->orWhere('reference_no', 'LIKE', '%'.$keyword.'%');
+                })
+                ->orderColumn('PO_reference', function ($query, $order) {
+                    return pleaseSortMe($query, $order, PurchaseOrder::select('purchase_orders.reference_no')
+                        ->whereColumn('purchase_orders.id', 'goods_received_notes.purchase_order_id')
+                    );
+                })
+                ->addColumn('PO_date', function($grn) {
+                    return date('Y-m-d', strtotime($grn->relPurchaseOrder->po_date));
+                })
+                ->filterColumn('PO_date', function ($query, $keyword) {
+                    $query->whereHas('relPurchaseOrder', function ($query) use($keyword) {
+                        $query->where('po_date', 'LIKE', '%'.$keyword.'%');
+                    });
+                })
+                ->orderColumn('PO_reference', function ($query, $order) {
+                    return pleaseSortMe($query, $order, PurchaseOrder::select('purchase_orders.po_date')
+                        ->whereColumn('purchase_orders.id', 'goods_received_notes.purchase_order_id')
+                        ->take(1)
+                    );
+                })
+                ->addColumn('gate_in_reference', function($grn) {
+                    return '<div style="width: 100%">
+                                <div style="width: 90%;float: left;clear:right">
+                                    <a href="javascript:void(0)" class="btn btn-link btn-xs" onclick="showGateInPODetails($(this))" data-src="'.route('pms.grn.grn-process.show',$grn->id).'" data-title="Gate In Details">'.$grn->reference_no.'</a>
+                                </div>
+                                <div style="width: 10%;float: left;clear:right">
+                                    <a class="btn btn-primary btn-xs" href="'. url('pms/grn/gate-in-slip/'.$grn->purchase_order_id.'?grn='.$grn->id) .'" target="_blank" style="margin-top: 7.5px"><i class="la la-print"></i></a>
+                                </div>
+                            </div>';
+                })
+                ->filterColumn('gate_in_reference', function ($query, $keyword) {
+                    $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
+                })
+                ->orderColumn('gate_in_reference', function ($query, $order) {
+                    return $query->orderBy('reference_no', $order);
+                })
+                ->addColumn('gate_in_date', function($grn) {
+                    return date('Y-m-d', strtotime($grn->received_date));
+                })
+                ->filterColumn('gate_in_date', function ($query, $keyword) {
+                    $query->where('received_date', 'LIKE', '%'.$keyword.'%');
+                })
+                ->orderColumn('gate_in_date', function ($query, $order) {
+                    return $query->orderBy('received_date', $order);
+                })
+                ->addColumn('gate_in_qty', function($grn) {
+                    return $grn->relGoodsReceivedItems->sum('qty');
+                })
+                ->editColumn('received_status', function($grn) {
+                    if($grn->received_status == 'partial'){
+                        return '<a class="btn btn-warning btn-xs">Partial Received</a>';
+                    } elseif($grn->received_status == 'full'){
+                        return '<a class="btn btn-success btn-xs">Full Received</a>';
+                    } else {
+                        return '<a class="btn btn-dark btn-xs">'.ucwords($grn->received_status).'</a>';
+                    }
+                })
+                ->addColumn('quality_ensure', function($grn) {
+                    if($grn->relGoodsReceivedItems()->whereIn('quality_ensure',['pending'])->count() > 0) {
+                        if(auth()->user()->hasPermissionTo('quality-ensure')) {
+                            return '<a href="'.route('pms.quality.ensure.check',$grn->id).'" title="Quality Ensure" class="btn btn-success btn-xs"><i class="las la-check-circle"> '. __('Quality Ensure').'</i></a>';
                         }
-                    })
-                    ->addColumn('quality_ensure', function($grn){
-                        if($grn->relGoodsReceivedItems()->whereIn('quality_ensure',['pending'])->count() > 0){
-                            if(auth()->user()->hasPermissionTo('quality-ensure')){
-                                return '<a href="'.route('pms.quality.ensure.check',$grn->id).'" title="Quality Ensure" class="btn btn-success btn-xs"><i class="las la-check-circle"> '. __('Quality Ensure').'</i></a>';
-                            }
-                        }else{
-                            if(!isSupplierRating('goods_received_notes',$grn->id, 'qc') && in_array((isset($grn->relPurchaseOrder->relQuotation->type) ? $grn->relPurchaseOrder->relQuotation->type : ''), ['manual','online'])){
-                                return '<a href="'.url('pms/supplier/rating/'.$grn->relPurchaseOrder->relQuotation->supplier_id.'/'.$grn->id).'?table=goods_received_notes&field='.$grn->id.'&type=qc" class="btn btn-info btn-xs">Ratings</a>';
-                            }
+                    } else {
+                        if(!isSupplierRating('goods_received_notes',$grn->id, 'qc') && in_array((isset($grn->relPurchaseOrder->relQuotation->type) ? $grn->relPurchaseOrder->relQuotation->type : ''), ['manual','online'])) {
+                            return '<a href="'.url('pms/supplier/rating/'.$grn->relPurchaseOrder->relQuotation->supplier_id.'/'.$grn->id).'?table=goods_received_notes&field='.$grn->id.'&type=qc" class="btn btn-info btn-xs">Ratings</a>';
                         }
-                    })
-                    ->rawColumns(['PO_reference', 'gate_in_reference', 'received_status', 'quality_ensure'])
-                    ->toJson();
-            }
-
-            return view('pms.backend.pages.grn.index', [
-                'title' => "Gate-In List",
-                'from_date' => $from_date,
-                'to_date' => $to_date,
-                'received_status' => $received_status,
-                'headerColumns' => $this->headerColumns()
-            ]);
-        }catch (\Throwable $th){
-            return $this->backWithError($th->getMessage());
+                    }
+                })
+                ->rawColumns(['PO_reference', 'gate_in_reference', 'received_status', 'quality_ensure'])
+                ->toJson();
         }
 
-        // $model = PurchaseOrder::with('relPurchaseOrderItems','relGoodReceiveNote','relGoodReceiveNote.relGoodsReceivedItems')
-        //     ->when(!auth()->user()->hasRole('Gate Permission'), function($query){
-        //         return $query->when(auth()->user()->hasRole('Department-Head'), function($query){
-        //             return $query->whereHas('purchaseOrderRequisitions', function($query){
-        //                 return $query->where('hr_department_id', auth()->user()->employee->as_department_id);
-        //             });
-        //         })
-        //         ->when(!auth()->user()->hasRole('Department-Head'), function($query){
-        //             return $query->whereHas('purchaseOrderRequisitions', function($query){
-        //                 return $query->where('hr_department_id', 0);
-        //             });
-        //         });
-        //     })
-        //     ->when(auth()->user()->hasRole('Gate Permission'), function($query){
-        //         return $query->where('hr_unit_id',auth()->user()->employee->as_unit_id);
-        //     })
-        //     ->where('is_send','yes')
-        //     ->orderBy('id','desc')
-        //     ->whereHas('relGoodReceiveNote',function ($query){
-        //         $query->whereRaw('purchase_orders.id=goods_received_notes.purchase_order_id');
-        //     });
-
-        //  if (isset($request->po_id)){
-        //      $single=$model->where('id',$request->po_id)->first();
-        //      $title.=" for P.O. Reference: $single->reference_no";
-
-        //      $model->where('id',$request->po_id);
-        //  }
-
-        //  $purchaseOrder=$model->paginate(30);
+        return view('pms.backend.pages.grn.index', [
+            'title' => $title,
+            'from_date' => $from_date,
+            'to_date' => $to_date,
+            'received_status' => $received_status,
+            'headerColumns' => $this->headerColumns()
+        ]);
+        } catch (\Throwable $th) {
+            return $this->backWithError($th->getMessage());
+        }
     }
 
     public function grnProcessSearch(Request $request)

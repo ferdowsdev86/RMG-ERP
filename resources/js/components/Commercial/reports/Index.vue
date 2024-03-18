@@ -1224,6 +1224,7 @@ export default {
                 {key:'Bl Surrender Date',value:'bl_surrender_date'},
                 {key:'Payment Sub Date',value:'payment_inv_sd_date'},
                 {key:'Bank Sub Date',value:'bank_sub_date'},
+                {key:'ETA Destination Date',value:'eta_destination_date'},
                 {key:'RDT',value:'rdt'}
             ],
             availableColumn: [

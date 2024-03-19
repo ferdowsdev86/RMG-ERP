@@ -785,7 +785,7 @@ class InitialInventoryController extends Controller
                     $q->cutable_witdh = count($receive_data) > 0 ? $receive_data->first()->cutable_witdh : '';
                     $q->unit_price = count($import_pi_article_info) > 0 ? collect($import_pi_article_info)->first()->pi_unit_price : 0;
                 } else {
-                    $q->receive_qty = count($receive_data) > 0 ? $receive_data->first()->receive_qty : '';
+                    $q->receive_qty = count($receive_data) > 0 ? $receive_data->first()->receive_qty : 0;
                     $q->act_qty = 0;
                     $q->unit_price = $q->pi_unit_price;
                 }
@@ -942,6 +942,8 @@ class InitialInventoryController extends Controller
                                     'cm_pi_details_id' => $color->pluck('cm_pi_details_id')->unique()->first() ?? null,
                                     'clr_id' => $clr_id ?? null,
                                     'order_id' => $color->pluck('order_id')->unique()->first() ?? null,
+                                    'order_code' => $color->pluck('order_code')->unique()->first() ?? null,
+                                    'order_delivery_date' => $color->pluck('order_delivery_date')->unique()->first() ?? null,
                                     'uom' => $color->pluck('uom')->unique()->first() ?? null,
                                     'pi_qty' => $color->sum('pi_qty') ?? null,
                                     'qty' => $color->sum('pi_qty') ?? null,
@@ -956,8 +958,8 @@ class InitialInventoryController extends Controller
                                     'clr_name' => $color->first()->clr_name ?? null,
                                     'pi_no' => $color->first()->pi_no ?? null,
                                     'stl_id' => $color->first()->stl_id ?? null,
-                                    'receive_qty' => null,
-                                    'act_qty' => null,
+                                    'receive_qty' => 0,
+                                    'act_qty' => 0,
                                     'cutable_witdh' => null,
                                     'pi_uom_id' => $color->pluck('uom')->unique()->first() ?? null,
                                     'pkg_uom_id' => null,
@@ -974,7 +976,7 @@ class InitialInventoryController extends Controller
                                     ->where('clr_id', $clr_id);
                                 // if ($gate_in_data->mr_cat_id == "1") {
                                 $receive_qty_roll = $gate_in_details_fabric_summary->where('mr_cat_item_id', $item_id)->where('clr_id', $clr_id)->where('article_id', $color->first()->article_id??null)->first()->roll_qty ?? null;
-                                $pi_info->act_qty = count($receive_data) > 0 ? $receive_data->first()->act_qty : '';
+                                $pi_info->act_qty = count($receive_data) > 0 ? $receive_data->first()->act_qty : 0;
                                 if($gate_in_data->mr_cat_id == '1'){
                                     $pi_info->receive_qty = $receive_qty_roll;
                                 }else{
@@ -1003,6 +1005,8 @@ class InitialInventoryController extends Controller
                                         'clr_id' => null,
                                         'size_details_id' => $clr_id ?? null,
                                         'order_id' => $unit_p->pluck('order_id')->unique()->first() ?? null,
+                                        'order_code' => $color->pluck('order_code')->unique()->first() ?? null,
+                                        'order_delivery_date' => $color->pluck('order_delivery_date')->unique()->first() ?? null,
                                         'uom' => $unit_p->pluck('uom')->unique()->first() ?? null,
                                         'pi_qty' => $unit_p->sum('pi_qty') ?? null,
                                         'qty' => $unit_p->sum('pi_qty') ?? null,
@@ -1017,8 +1021,8 @@ class InitialInventoryController extends Controller
                                         'clr_name' => $unit_p->first()->clr_name ?? null,
                                         'pi_no' => $unit_p->first()->pi_no ?? null,
                                         'stl_id' => $unit_p->first()->stl_id ?? null,
-                                        'receive_qty' => null,
-                                        'act_qty' => null,
+                                        'receive_qty' => 0,
+                                        'act_qty' => 0,
                                         'cutable_witdh' => null,
                                         'pi_uom_id' => $unit_p->pluck('uom')->unique()->first() ?? null,
                                         'pkg_uom_id' => null,
@@ -1035,7 +1039,7 @@ class InitialInventoryController extends Controller
                                         ->where('clr_id', $clr_id);
                                     // if ($gate_in_data->mr_cat_id == "1") {
                                     $receive_qty_roll = $gate_in_details_fabric_summary->where('mr_cat_item_id', $item_id)->where('clr_id', $clr_id)->where('article_id', $unit_p->first()->article_id??null)->first()->roll_qty ?? null;
-                                    $pi_info->act_qty = count($receive_data) > 0 ? $receive_data->first()->act_qty : '';
+                                    $pi_info->act_qty = count($receive_data) > 0 ? $receive_data->first()->act_qty : 0;
                                     if($gate_in_data->mr_cat_id == '1'){
                                         $pi_info->receive_qty = $receive_qty_roll;
                                     }else{
@@ -1076,6 +1080,8 @@ class InitialInventoryController extends Controller
                                     'cm_pi_details_id' => $color->pluck('cm_pi_details_id')->unique()->first() ?? null,
                                     'clr_id' => $color->first()->clr_id ?? null,
                                     'order_id' => $color->pluck('order_id')->unique()->first() ?? null,
+                                    'order_code' => $color->pluck('order_code')->unique()->first() ?? null,
+                                    'order_delivery_date' => $color->pluck('order_delivery_date')->unique()->first() ?? null,
                                     'uom' => $color->pluck('uom')->unique()->first() ?? null,
                                     'pi_qty' => $color->sum('pi_qty') ?? null,
                                     'qty' => $color->sum('pi_qty') ?? null,
@@ -1090,8 +1096,8 @@ class InitialInventoryController extends Controller
                                     'clr_name' => $color->first()->clr_name ?? null,
                                     'pi_no' => $color->first()->pi_no ?? null,
                                     'stl_id' => $color->first()->stl_id ?? null,
-                                    'receive_qty' => null,
-                                    'act_qty' => null,
+                                    'receive_qty' => 0,
+                                    'act_qty' => 0,
                                     'cutable_witdh' => null,
                                     'pi_uom_id' => $color->pluck('uom')->unique()->first() ?? null,
                                     'pkg_uom_id' => null,
@@ -1115,7 +1121,7 @@ class InitialInventoryController extends Controller
                                 //     $pi_info->cutable_witdh = count($receive_data) > 0 ? $receive_data->first()->cutable_witdh : '';
                                 // } else {
                                 $pi_info->receive_qty = count($receive_data) > 0 ? $receive_data->first()->receive_qty : '';
-                                $pi_info->act_qty = '';
+                                $pi_info->act_qty = 0;
                                 // }
 
                                 $pi_data[] = $pi_info;
@@ -1140,7 +1146,7 @@ class InitialInventoryController extends Controller
                     $art_segregate_pi_data[] = $clone;
                 }
             }
-            //   dd(collect($art_segregate_pi_data)->groupBy('group_key'));
+
             $counter = 0;
             $item_color_article_data = collect($art_segregate_pi_data)->groupBy('group_key')->map(function($q,$key) use (&$counter){
                 $counter++;
@@ -1220,6 +1226,7 @@ class InitialInventoryController extends Controller
             $gate_in_data->package_type = $gate_in_data->package_status ? ($gate_in_data->package_status == 1 ? 'auto' : 'manual' ) : 'auto';
             $gate_in_data->send_status = $gate_in_data->send_status ? ($gate_in_data->send_status == 1 ? 'inspection' : 'inventory') : 'inspection';
             $gate_in_data->order_list = $order_list;
+
             $data['uoms'] = uom_by_id();
             $data['item_data'] = $gate_in_data;
             $data['type'] = 'success';
@@ -1674,8 +1681,9 @@ class InitialInventoryController extends Controller
                 if (in_array($item->item_name, $item_list)) {
                     if ($item->item_name == 'Thread' || $item->item_name == 'D-core') {
                         $details = collect([]);
-                        // dd($item);
-                        $with_color = collect($size_data)->where('clr_id', '!=', 0)->whereNotNull('clr_id');
+                        // dd(collect($size_data)->pluck('cm_pi_size_details_id'));
+                        $with_color = collect($size_data)->unique('cm_pi_size_details_id')->where('clr_id', '!=', 0)->whereNotNull('clr_id');
+                       
                         if (count($with_color) > 0) {
                             $with_color = collect($with_color)->where('import_child_item_details_id', $item->import_child_details_id)->groupBy('clr_id')->map(function ($q) {
                                 $sd = (object) [];
@@ -1703,7 +1711,7 @@ class InitialInventoryController extends Controller
                             $details = collect($details)->merge($with_color);
                         }
 
-                        $without_color = collect($size_data)->whereIn('clr_id', [0, '']);
+                        $without_color = collect($size_data)->unique('cm_pi_size_details_id')->whereIn('clr_id', [0, '']);
                         if (count($without_color) > 0) {
                             // dd(collect($without_color)->where('import_child_item_details_id', $item->import_child_details_id)->groupBy('garment_qty'));
                             $without_color = collect($without_color)->where('import_child_item_details_id', $item->import_child_details_id)->groupBy('garment_qty')->map(function ($q) {

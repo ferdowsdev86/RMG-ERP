@@ -17,7 +17,7 @@
                     <a href="#">PMS</a>
                 </li>
                 <li class="active">{{__($title)}}</li>
-                
+
             </ul><!-- /.breadcrumb -->
         </div>
 
@@ -44,8 +44,8 @@
             </div>
             <!-- Modal body -->
             <div class="modal-body">
-            
-        
+
+
             <!-- Modal footer -->
             <div class="modal-footer">
                 <button type="submit" id="qty-submit-btn" class="btn btn-success">Submit</button>
@@ -98,7 +98,9 @@
 
 @include('yajra.js')
 <script>
-    
+    $(document).ready(function(){
+    $('body').addClass('sidebar-main');
+    });
     function openModal(quotation_id) {
         $('.modal-body').load('{{URL::to(Request()->route()->getPrefix()."/quotation-items")}}/'+quotation_id);
         $('#requisitionDetailModal').find('.modal-title').html(`Quotation Details`);
@@ -116,7 +118,7 @@
     (function ($) {
         "use script";
 
-        //Approved Reject 
+        //Approved Reject
         const approveQa = () => {
             $('.requisitionApprovedBtn').on('click', function () {
 

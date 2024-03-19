@@ -71,7 +71,7 @@
                                         </select>
                                     </div>
                                 </div>
-                                
+
                                 @endif
 
                                 <div class="col-md-3 col-sm-6 product_data">
@@ -205,11 +205,10 @@
                                                 </td>
                                                 <td>
                                                     <div class="input-group input-group-md mb-3 d-">
-                                                        <input type="number" name="qty[]" min="1" max="99999999"
+                                                        <input type="number" name="qty[]"
                                                         id="qty_1" class="form-control requisition-qty bg-white" aria-label="Large"
-                                                        aria-describedby="inputGroup-sizing-sm"
-                                                        onKeyPress="if(this.value.length==6) return false;" min="1"
-                                                        required data-input="recommended" oninput="this.value = Math.abs(this.value)">
+                                                        aria-describedby="inputGroup-sizing-sm" min="0"
+                                                        required data-input="recommended">
                                                     </div>
                                                 </td>
                                                 <td class="text-center">
@@ -622,7 +621,7 @@
                 '<td class="product-uom text-center"></td>' +
                 '                                            <td>\n' +
                 '                                                <div class="input-group input-group-md mb-3 d-">\n' +
-                '                                                    <input type="number" name="qty[]" min="1" max="9999" onKeyPress="if(this.value.length==6) return false;" id="qty_' + x + '" class="form-control requisition-qty" aria-label="Large" aria-describedby="inputGroup-sizing-sm" oninput="this.value = Math.abs(this.value)" required>\n' +
+                '                                                    <input type="number" name="qty[]" min="0" id="qty_' + x + '" class="form-control requisition-qty" aria-label="Large" aria-describedby="inputGroup-sizing-sm" required>\n' +
                 '                                                </div>\n' +
                 '                                            </td>\n' +
                 '\n' +

@@ -1076,7 +1076,7 @@ class RequestProposalController extends Controller
 
         $this->validate($request, [
             'request_date' => ['required', 'date'],
-            'reference_no' => ['required','max:15'],
+            'reference_no' => ['required'],
             'supplier_id' => ['required'],
             // "supplier_id.*"  => "exists:pms.suppliers,id",
             "requisition_item_id"    => "required|min:1",

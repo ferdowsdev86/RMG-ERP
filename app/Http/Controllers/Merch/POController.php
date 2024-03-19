@@ -896,12 +896,12 @@ class POController extends Controller
                 $po->error_message = 'This PO has already completed cutting';
                 $po->po_plan = 3;
             }elseif(isset($poCutting[$id])){
-                if(isset($poCutting[$q->id]->st_marker_no) && $poCutting[$q->id]->st_marker_no != null){
-                    $q->error_message = 'This PO has already completed cut marker';
-                    $q->po_plan = 2;
+                if(isset($poCutting[$po->id]->st_marker_no) && $poCutting[$po->id]->st_marker_no != null){
+                    $po->error_message = 'This PO has already completed cut marker';
+                    $po->po_plan = 2;
                 }else{
-                    $q->error_message = 'This PO is already planning to cut';
-                    $q->po_plan = 1;
+                    $po->error_message = 'This PO is already planning to cut';
+                    $po->po_plan = 1;
                 }
             }else{
                 $po->po_plan = 0;

@@ -150,9 +150,10 @@
                 image_src: "",
             };
         },
-        props: ["item"],
+        props: ["export_data"],
         created() {
             this.image_src = window.location.origin;
+            this.item = this.export_data.export_master;
         },
         computed: {},
         methods: {

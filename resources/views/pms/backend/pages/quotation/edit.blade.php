@@ -125,8 +125,8 @@
                                                  onkeyup="calculateSubtotal({{$key+1}})" onchange="calculateSubtotal({{$key+1}})">
                                             </td>
                                             <td>
-                                                <input type="number" name="form_data[{{$key+1}}][qty]" required class="form-control summation-qty"  min="0"
-                                                id="qty{{$key+1}}" value="{{round($item->qty)}}"
+                                                <input type="text" name="form_data[{{$key+1}}][qty]" required class="form-control summation-qty text-center"
+                                                id="qty{{$key+1}}" value="{{$item->qty}}"
                                                 onkeyup="calculateSubtotal({{$key+1}})"  onchange="calculateSubtotal({{$key+1}})">
                                             </td>
                                             <td>

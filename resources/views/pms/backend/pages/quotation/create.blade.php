@@ -144,7 +144,7 @@
                                                 {{-- <input type="text" name="unit_price[{{$item->product->id}}]" required class="form-control text-right" onKeyPress="if(this.value.length==8) return false;"  min="0.0" value="0.00"  id="unitPrice{{$item->product->id}}" placeholder="0.00" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})"> --}}
                                             </td>
                                             <td>
-                                                <input type="number" name="qty[{{$item->product->id}}]" required class="form-control summation-qty"  min="0" id="qty{{$item->product->id}}" value="{{round($item->request_qty)}}" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})">
+                                                <input type="text" name="qty[{{$item->product->id}}]" required class="form-control summation-qty  text-center"  id="qty{{$item->product->id}}" value="{{$item->request_qty}}" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})">
                                             </td>
                                             <td>
                                                 <input type="number" name="sub_total_price[{{$item->product->id}}]" required class="form-control calculateSumOfSubtotal" readonly id="subTotalPrice_{{$item->product->id}}" placeholder="0.00" value="0.00">

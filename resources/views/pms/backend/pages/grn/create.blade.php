@@ -151,7 +151,7 @@
                                             {{$receiveQty}}
                                         </td>
                                         <td class="text-center">
-                                            <input type="number" name="qty[{{$product_id}}]"  class="form-control bg-white rcvQty" min="0" max="{{$leftQty}}" id="receive_qty_{{$product_id}}" data-id="{{$product_id}}" value="{{$leftQty}}" placeholder="0" oninput="this.value = Math.abs(this.value)">
+                                            <input type="number" step="any" name="qty[{{$product_id}}]"  class="form-control bg-white rcvQty" min="0" max="{{$leftQty}}" id="receive_qty_{{$product_id}}" data-id="{{$product_id}}" value="{{$leftQty}}" placeholder="0">
                                         </td>
 
                                         <td class="text-center" id="left_qty_{{$product_id}}"></td>

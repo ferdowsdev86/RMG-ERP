@@ -19,10 +19,89 @@
                                     <div class="col">
                                         <div class="row">
                                             <div class="col">
-
+                                                <div style="text-align: right !important;"  v-if="parseInt(item[0].forwarded_id) === 1">
+                                                    <img class="" :src="item[0]?image_src+item[0].hr_unit_logo:''" alt="Image Not Found" style="max-height: 90px;" />
+                                                </div>
                                             </div>
                                         </div>
+                                        <template  v-if="parseInt(item[0].forwarded_id) === 1">
+                                        <div class="row fixed-a4-height">
+                                            <div class="col mt-3">
 
+                                                <p style="margin-bottom: 10px;">To : CMA CGM, 4 Quai d'Arenc - 13002 Marseille, France</p>
+                                                <p style="margin-bottom: 10px;">Date: <span style="text-transform: uppercase;">{{item[0].submission_date}}</span></p>
+                                                <p style="margin-bottom: 10px;">Vessel: {{ item[0].feeder_vessel }} Voyage No. {{ item[0].feeder_voyage_no }}</p>
+                                                <p>Port of loading: <span style="text-transform: uppercase;">{{ item[0].port_of_loading }}</span></p>
+                                                <p style="margin-bottom: 10px;">Port of discharge: {{ item[0].port_name+', '+item[0].cnt_name }}</p>
+                                                <p>Container number(s): {{ containers.join(', ') }}</p>
+                                                <p style="margin-bottom: 10px;">Goods description: Ready Made Garments</p>
+                                                <p style="margin-bottom: 10px;">B/L No: {{ item.map(item => item.bl_no).join(', ') }}</p>
+
+                                                <p style="text-align: justify;">
+                                                    Dear Sirs,<br>
+                                                    The above goods were shipped on the above vessel by Messrs <b>{{item[0]?item[0].hr_unit_name:''}}</b>
+                                                    and consigned to Messrs: <b>{{item[0]?item[0].notify_party_name :''}}</b>. The relevant full set of original bills of lading No {{ item.map(item => item.bl_no).join(', ') }}
+                                                    have been surrendered in CMA CGM S. A. / APL (Bangladesh) Pvt. Ltd. As agents for the carrier CMA CGM S. A.<br><br>
+                                                    We here by confirming that the value of the cargo above referred, has been fully paid as per terms of sales agreed between parties.
+                                                    <br>
+                                                    <br>
+                                                    We confirm having read and accepted the terms and conditions of the CMA CGM bill of lading which are located on the CMA CGM Web
+                                                    site at the following address: <br><a href="http://www.cma-cgm.com/ProductsServices/ContainerShipping/ShippingGuide/BLClauses.aspx">
+                                                    http://www.cma-cgm.com/ProductsServices/ContainerShipping/ShippingGuide/BLClauses.aspx</a>
+                                                    <br>
+                                                    <br>
+                                                    We hereby undertake to hold Messrs. CMA CGM, its underwriters, subsidiaries, agencies, sub-agencies,
+                                                    all their representative directors and employees harmless in respect of any liability, loss or damage of
+                                                    whatsoever nature which you may sustain in respect with your complying with our instruction and that we
+                                                    shall not make any claim, nor issue any proceedings, for wrongful delivery of cargo.
+                                                </p>
+                                                <br />
+                                                <br />
+
+                                                <p>
+                                                    {{ item[0]?item[0].hr_unit_name:'' }}
+                                                </p>
+                                                <br />
+                                                <br />
+
+                                                <p class="bt-1">
+                                                    (Authorized Signature)
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="content-footer-part">
+                                            <div class="row bb-2" style="font-style: italic;">
+                                                <p>
+                                                    {{ item[0]?item[0].hr_unit_name:'' }}
+                                                </p>
+                                            </div>
+                                            <div class="row footer-address-section">
+                                                <div class="col br-2">
+                                                    <p>
+                                                        Factory: {{ item[0]?item[0].hr_unit_address:'' }}
+                                                    </p>
+                                                    <p>
+                                                        {{ item[0]?item[0].hr_unit_telephone:'' }}
+                                                    </p>
+                                                    <p>
+                                                        Email:mbmcomm@mbmdhaka.com
+                                                    </p>
+                                                </div>
+                                                <div class="col">
+                                                    <p>
+                                                        Corporate Office: Plot: # 1358, Road # 50 (old),9 (new)
+                                                    </p>
+                                                    <p>
+                                                        Avenue # 11, Mirpur DOHS,Dhaka, PABX: +8809611 411 411
+                                                    </p>
+                                                    <p>
+                                                        Email:info@mbmdhaka.com
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </template>
+                                    <template v-else>
                                         <div class="row fixed-a4-height">
                                             <div class="col mt-3" v-if="parseInt(item[0].buyer_id) === 44">
                                                 <p>Date: <span style="text-transform: uppercase;">{{item[0].submission_date}}</span></p>
@@ -144,6 +223,7 @@
                                                 <br />
                                             </div>
                                         </div>
+                                    </template>
                                     </div>
                                 </div>
                             </div>
@@ -168,11 +248,15 @@
         data() {
             return {
                 image_src: "",
+                item:[],
+                containers:[]
             };
         },
-        props: ["item"],
+        props: ["export_data"],
         created() {
             this.image_src = window.location.origin;
+            this.item = this.export_data.export_master;
+            this.containers = this.export_data.containers;
         },
         computed: {},
         methods: {

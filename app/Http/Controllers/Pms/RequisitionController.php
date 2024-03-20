@@ -1112,6 +1112,7 @@ class RequisitionController extends Controller
             ['unit', 'unit', 'text-center'],
             ['attachment', 'attachment', 'text-center'],
             ['status', 'status', 'text-center'],
+            ['assign_to', 'assign_to', 'text-center'],
             ['actions', 'actions', 'text-center']
         );
         return $row;
@@ -1152,7 +1153,7 @@ class RequisitionController extends Controller
                 'headerColumns' => $this->userHeaderColumns()
             ];
 
-            $requisitions = Requisition::with(['items','items.product.category.category','relUsersList','relUsersList.employee.unit','project'])
+            $requisitions = Requisition::with(['items','items.product.category.category','relUsersList','relUsersList.employee.unit','project','assignTo'])
             ->when(auth()->user()->hasRole('PMD Head'),function($q){
                 $q->where('project_id','>',0);
             })
@@ -1196,11 +1197,19 @@ class RequisitionController extends Controller
                 ->orderColumn('requisition_date', function ($query, $order) {
                     return $query->orderBy('requisition_date', $order);
                 })
+                ->addColumn('assign_to', function ($requisition) {
+                    return $requisition->dept_status == 1 ? 'Purchase Dept.' : optional($requisition->assignTo)->name;
+                })
                 ->addColumn('product_category', function($requisition){
                     return isset($requisition->items[0]->product->category->category->name)?$requisition->items[0]->product->category->category->name:'';
                 })
                 ->filterColumn('product_category', function ($query, $keyword) {
                     return $query->whereHas('items.product.category.category', function ($query) use($keyword) {
+                        $query->where('name', 'LIKE', '%'.$keyword.'%');
+                    });
+                })
+                ->filterColumn('assign_to', function ($query, $keyword) {
+                    return $query->whereHas('assignTo', function ($query) use($keyword) {
                         $query->where('name', 'LIKE', '%'.$keyword.'%');
                     });
                 })

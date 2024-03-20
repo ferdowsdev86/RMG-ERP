@@ -728,10 +728,10 @@ class FabricInspectionController extends Controller
                 $q->stl_no = $ordWiseInfo[$q->order_id]->stl_no??0;
                 $q->po_id = isset($roll_po[$q->id]) ? $roll_po[$q->id] : '';
                 $q->buyer_name = $buyers[$q->b_id]->b_shortname??'';
-                
+
                 return $q;
             });
-            
+
             $shrinkage_group = DB::table('mbm_store_inventory.st_shrinkage_group');
 
             /*if (isset($data['inspection_data'][0]->b_id) && $data['inspection_data'][0]->b_id == '68') {
@@ -743,7 +743,7 @@ class FabricInspectionController extends Controller
 
             $color = material_color_by_id();
             $data['color'] = $color;
-            
+
             if(isset($data['inspection_data'][0])){
                 $data['gate_in_data'] = collect($data['inspection_data'][0])->only(['inv_no', 'challan_no', 'package', 'monthyear']);
                 $data['gate_in_data']['hr_unit_short_name'] = unit_by_id()[$data['inspection_data'][0]->unit_id]['hr_unit_short_name']??'';
@@ -769,7 +769,7 @@ class FabricInspectionController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            // dd($request->all());
+            // dd($request->inspection_data[0]['wash_data']);
             $st_inspection_fabric_child_ids = DB::table('mbm_store_inventory.st_inspection_fabric_child')->whereIn('inspection_fabric_id', collect($request->inspection_data)->pluck('id'))->pluck('id')->toArray();
             if(isset($request->gate_id) && $request->gate_id != '' && isset($request->shrinkage_sheet) && $request->shrinkage_sheet != ''){
                 DB::table('mbm_store_inventory.gate_in')->where('id', $request->gate_id)->update(['shrinkage_sheet' => $request->shrinkage_sheet]);
@@ -777,11 +777,52 @@ class FabricInspectionController extends Controller
             $new_st_inspection_fabric_child_ids = [];
             $counter = 0;
             $inspectionData = collect($request->inspection_data)->chunk(50);
+            $colors = material_color_by_id();
 
             foreach ($inspectionData as $inspection_data) {
+
                 foreach ($inspection_data as $inspection) {
                     $inspection_fabric = InspectionFabric::findOrFail($inspection['id']);
-                    $inspection_fabric->update(collect($inspection)->only(['act_width', 'order_id', 'stl_id', 'po_id', 'gi_child_id', 'shrinkage_group', 'shade', 'remarks', 'after_clr_id', 'avg_shrinkage_length', 'avg_shrinkage_width'])->merge(['inspection_entry_status' => 1])->all());
+                    if(!empty($inspection['after_clr_id']))
+                    {
+                        if($inspection['after_clr_id'] != $inspection_fabric->reference_clr_id)
+                        {
+                            $reference_clr_code = 1;
+                            $max_reference_clr_code = InspectionFabric::where([
+                                'inspection_id'=> $inspection['inspection_id'],
+                                'reference_clr_id' => $inspection['after_clr_id'],
+                                'clr_name'=> $colors[$inspection['after_clr_id']]->clr_name
+                            ])->max('reference_clr_code');
+                            if(!$max_reference_clr_code)
+                            {
+                                $max_reference_clr_code = InspectionFabric::where('inspection_id',$inspection['inspection_id'])->max('reference_clr_code');
+                                $reference_clr_code = $max_reference_clr_code + 1;
+                            }else{
+                                $reference_clr_code = $max_reference_clr_code;
+                            }
+                            
+                            $inspection_fabric->update(collect($inspection)->only([
+                                'act_width', 'order_id', 'stl_id', 'po_id', 'gi_child_id', 'shrinkage_group',
+                                 'shade', 'remarks', 'after_clr_id', 'avg_shrinkage_length', 'avg_shrinkage_width'
+                                ])->merge([
+                                'inspection_entry_status' => 1,
+                                'reference_clr_id' => $inspection['after_clr_id'],
+                                'clr_name'=> $colors[$inspection['after_clr_id']]->clr_name,
+                                'reference_clr_code' => $reference_clr_code
+                                ])->all());
+                        }else{
+                            $inspection_fabric->update(collect($inspection)->only([
+                                'act_width', 'order_id', 'stl_id', 'po_id', 'gi_child_id', 'shrinkage_group',
+                                 'shade', 'remarks', 'after_clr_id', 'avg_shrinkage_length', 'avg_shrinkage_width'
+                                ])->merge(['inspection_entry_status' => 1])->all());
+                        }
+                    }else{
+                        $inspection_fabric->update(collect($inspection)->only([
+                            'act_width', 'order_id', 'stl_id', 'po_id', 'gi_child_id', 'shrinkage_group',
+                             'shade', 'remarks', 'after_clr_id', 'avg_shrinkage_length', 'avg_shrinkage_width'
+                            ])->merge(['inspection_entry_status' => 1])->all());
+                    }
+
 
                     foreach ($inspection['wash_data'] as $w_key => $wash_data) {
                         $inspection_fabric_child = InspectionFabricChild::updateOrCreate(
@@ -877,7 +918,7 @@ class FabricInspectionController extends Controller
                                             ->get();
 
             $st_inspection_fabric_child = DB::table('mbm_store_inventory.st_inspection_fabric_child')->whereIn('inspection_fabric_id', $data['inspection_data']->pluck('id'))->get();
-            
+
             collect($data['inspection_data'])->map(function ($q) use ($st_inspection_fabric_child) {
                 $child = $st_inspection_fabric_child->where('inspection_fabric_id', $q->id)->sortBy('serial');
                 if ($child->count() == 0) {
@@ -947,13 +988,13 @@ class FabricInspectionController extends Controller
                     }else{
                         $value->shrinkage_string = 'SG# ' . $key . ' : L= ' . '' . ' to ' . '' . ' %, ' . 'W= ' . '' . ' to ' . '' . ' %= ' . $countAllData . ' rl ';
                     }
-                    
+
                     return $value->shrinkage_string;
                 });
             } else {
                 $data['shrinkageGroupData'] = [];
             }
-            
+
             $color = material_color_by_id();
             $gate_id_details = DB::table('mbm_store_inventory.gate_in_details as gid')
             ->leftJoin('cm_pi_details as cpd', 'gid.cm_pi_details_id', 'cpd.id')
@@ -996,7 +1037,7 @@ class FabricInspectionController extends Controller
             $data['gate']->color = $request->ref_clr_name ?? null;
             $data['exp_type'] = $request->type;
             $filename = 'Ins_PKG_' . $data['gate']->package . '_' . $data['gate']->color;
-            
+
             $data['additional_info'] = DB::table('mbm_store_inventory.st_inspection_fabric_additional_info')->where('gate_in_id', $request->gate_in_id ?? null)->where('ref_clr_name', $request->ref_clr_name ?? null)->where('reference_clr_id', $request->reference_clr_id ?? null)->where('reference_clr_code', $request->reference_clr_code ?? null)->where('stl_id', $request->stl_id ?? null)->first();
             // dd($data);
             if ($request->type == '4') {

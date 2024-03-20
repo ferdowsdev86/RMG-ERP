@@ -907,15 +907,30 @@ class QuotationController extends Controller
      */
     public function approvalHeaderColumns($value='')
     {
-        return array(
-            ['SL', 'SL'],
-            ['request_proposal', 'request_proposal', 'text-center'],
-            ['requisitions', 'requisitions', 'text-center'],
-            ['products', 'products', 'text-center'],
-            ['supplier', 'supplier', 'text-left'],
-            ['status', 'status', 'text-center'],
-            ['actions', 'actions', 'text-center action']
-        );
+        if(auth()->user()->hasRole('Top Management') || auth()->user()->hasRole('Super Admin'))
+        {
+            return array(
+                ['SL', 'SL'],
+                ['request_proposal', 'request_proposal', 'text-center'],
+                ['requisitions', 'requisitions', 'text-center'],
+                ['project', 'project', 'text-center'],
+                ['supplier', 'supplier', 'text-left'],
+                ['approved_by', 'approved_by', 'text-center'],
+                ['status', 'status', 'text-center'],
+                ['actions', 'actions', 'text-center action']
+            );
+        }else{
+            return array(
+                ['SL', 'SL'],
+                ['request_proposal', 'request_proposal', 'text-center'],
+                ['requisitions', 'requisitions', 'text-center'],
+                ['project', 'project', 'text-center'],
+                ['supplier', 'supplier', 'text-left'],
+                ['sent_by', 'sent_by', 'text-center'],
+                ['status', 'status', 'text-center'],
+                ['actions', 'actions', 'text-center action']
+            );
+        }
     }
 
     public function approvalList()
@@ -924,11 +939,11 @@ class QuotationController extends Controller
 
         try {
             $quotations = Quotations::with([
-                'relQuotationItems',
-                'relRequestProposal',
+                // 'relQuotationItems',
+                'relRequestProposal.requestProposalRequisition.relRequisition.project',
                 'relSuppliers',
                 'exchangeRate.currency',
-                'relSelfQuotationSupplierByProposalId.relSuppliers'
+                'relSelfQuotationSupplierByProposalId.relSuppliers','project_manager','creator'
             ])
             ->where([
                 'status' => 'active',
@@ -961,154 +976,338 @@ class QuotationController extends Controller
             $approvalRange = Auth::user()->relApprovalRange;
 
             if (request()->ajax()) {
-                return DataTables::of($quotations)
-                ->addIndexColumn()
-                ->addColumn('request_proposal', function($values){
-                    return '<a href="javascript:void(0)" class="btn btn-link" onclick="requestProposalDetails('.$values->relRequestProposal->id.')">'.(isset($values->relRequestProposal->reference_no)?$values->relRequestProposal->reference_no:'').'</a>';
-                })
-                ->filterColumn('request_proposal', function ($query, $keyword) {
-                    return $query->whereHas('relRequestProposal', function ($query) use($keyword) {
-                        $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
-                    });
-                })
-                ->orderColumn('request_proposal', function ($query, $order) {
-                    return pleaseSortMe($query, $order, RequestProposal::select('request_proposals.reference_no')
-                        ->whereColumn('request_proposals.id', 'quotations.request_proposal_id')
-                        ->take(1)
-                    );
-                })
+                if(auth()->user()->hasRole('Top Management') || auth()->user()->hasRole('Super Admin'))
+                {
+                    return DataTables::of($quotations)
+                    ->addIndexColumn()
+                    ->addColumn('project', function($values){
+                        return isset($values->relRequestProposal->requestProposalRequisition[0]->relRequisition->project) ? $values->relRequestProposal->requestProposalRequisition[0]->relRequisition->project->name : "";
+                    })
+                    ->filterColumn('project', function ($query, $keyword) {
+                        return $query->whereHas('relRequestProposal.requestProposalRequisition.relRequisition.project', function ($query) use($keyword) {
+                            $query->where('name', 'LIKE', '%'.$keyword.'%');
+                        });
+                    })
+                    ->addColumn('approved_by', function($values){
+                        return optional($values->project_manager)->name;
+                    })
+                    ->filterColumn('approved_by', function ($query, $keyword) {
+                        return $query->whereHas('project_manager', function ($query) use($keyword) {
+                            $query->where('name', 'LIKE', '%'.$keyword.'%');
+                        });
+                    })
+                    ->addColumn('request_proposal', function($values){
+                        return '<a href="javascript:void(0)" class="btn btn-link" onclick="requestProposalDetails('.$values->relRequestProposal->id.')">'.(isset($values->relRequestProposal->reference_no)?$values->relRequestProposal->reference_no:'').'</a>';
+                    })
+                    ->filterColumn('request_proposal', function ($query, $keyword) {
+                        return $query->whereHas('relRequestProposal', function ($query) use($keyword) {
+                            $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
+                        });
+                    })
+                    ->orderColumn('request_proposal', function ($query, $order) {
+                        return pleaseSortMe($query, $order, RequestProposal::select('request_proposals.reference_no')
+                            ->whereColumn('request_proposals.id', 'quotations.request_proposal_id')
+                            ->take(1)
+                        );
+                    })
 
-                ->addColumn('requisitions', function($quotation){
-                    $requisitions = '';
+                    ->addColumn('requisitions', function($quotation){
+                        $requisitions = '';
 
-                    if($quotation->relRequestProposal->requestProposalRequisition->count() > 0){
-                        foreach($quotation->relRequestProposal->requestProposalRequisition as $key => $requisition){
-                            $requisitions .= ($key > 0 ? ', ' : '').'<a href="javascript:void(0)" data-src="'.route('pms.requisition.list.view.show',$requisition->relRequisition->id).'" class="text-primary requisition m-1 rounded showRequistionDetails" onclick="requistionDetails($(this))">'. $requisition->relRequisition->reference_no .'</a>';
-                        }
-                    }
-
-                    return $requisitions;
-                })
-                ->filterColumn('requisitions', function ($query, $keyword) {
-                    $query->whereHas('relRequestProposal.requestProposalRequisition.relRequisition', function($query) use($keyword){
-                        return $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
-                    });
-                })
-                ->orderColumn('requisitions', function ($query, $order) {
-                    return pleaseSortMe($query, $order, RequestProposal::select('requisitions.reference_no')
-                        ->join('requisitions', 'requisitions.id', '=', 'request_proposal_requisitions.requisition_id')
-                        ->join('request_proposal_requisitions', 'request_proposal_requisitions.request_proposal_id', '=', 'request_proposals.id')
-                        ->whereColumn('request_proposals.id', 'quotations.request_proposal_id')
-                        ->take(1)
-                    );
-                })
-
-                ->addColumn('products', function($quotation){
-                    $products = '';
-                    $sl = 0;
-                    if($quotation->relRequestProposal->requestProposalDetails->count() > 0){
-                        foreach($quotation->relRequestProposal->requestProposalDetails as $key => $product){
-                            if(isset($product->product->name)){
-                                $sl++;
-                                $products .= ($sl > 1 ? ', ' : '').$product->product->name.' '.getProductAttributesFaster($product->product);
-                            }
-                        }
-                    }
-
-                    return $products;
-                })
-                ->filterColumn('products', function ($query, $keyword) {
-                    return $query->where(function($query) use($keyword){
-                        return $query->where(function($query) use($keyword){
-                            return  $query->whereHas('relRequestProposal.requestProposalDetails.product', function($query) use($keyword){
-                                return $query->where('name', 'LIKE', '%'.$keyword.'%');
-                            });
-                        })
-                         ->orWhere(function($query) use($keyword){
-                            return $query->whereHas('relRequestProposal.requestProposalDetails.product.attributes.attributeOption', function ($query) use($keyword) {
-                                $query->where('name', 'LIKE', '%'.$keyword.'%');
-                            })
-                            ->orWhereHas('relRequestProposal.requestProposalDetails.product.attributes.attributeOption.attribute', function ($query) use($keyword) {
-                                $query->where('name', 'LIKE', '%'.$keyword.'%');
-                            });
-                         });
-                    });
-
-                })
-                ->orderColumn('products', function ($query, $order) {
-                    return pleaseSortMe($query, $order, RequestProposal::select('products.name')
-                        ->join('products', 'products.id', '=', 'request_proposal_details.product_id')
-                        ->join('request_proposal_details', 'request_proposal_details.request_proposal_id', '=', 'request_proposals.id')
-                        ->join('request_proposal_requisitions', 'request_proposal_requisitions.request_proposal_id', '=', 'request_proposals.id')
-                        ->whereColumn('request_proposals.id', 'quotations.request_proposal_id')
-                        ->take(1)
-                    );
-                })
-
-
-                ->addColumn('supplier', function($values){
-                    $data = '';
-                    if ($values->relSelfQuotationSupplierByProposalId) {
-                        foreach ($values->relSelfQuotationSupplierByProposalId->whereNotIn('is_approved',['pending','approved','halt']) as $supplier) {
-                            if(isset($supplier->relSuppliers->name)){
-                                $data .= '<button class="btn btn-sm btn-xs m-1 '.($supplier->is_approved=='halt'?' btn-warning':'btn-success').'">'.$supplier->relSuppliers->name.' ('.$supplier->relSuppliers->code.')</button>';
-                            }
-                        }
-                    }
-
-                    return $data;
-                })
-                ->filterColumn('supplier', function ($query, $keyword) {
-                    return $query->whereHas('relSuppliers', function ($query) use($keyword) {
-                        $query->where('name', 'LIKE', '%'.$keyword.'%');
-                    });
-                })
-                ->orderColumn('supplier', function ($query, $order) {
-                    return pleaseSortMe($query, $order, Suppliers::select('suppliers.name')
-                        ->whereColumn('suppliers.id', 'quotations.supplier_id')
-                        ->take(1)
-                    );
-                })
-                ->addColumn('status', function($values){
-                    $status = '';
-                    $approvedCount = Quotations::where('request_proposal_id', $values->request_proposal_id)->where('is_approved','approved')->count();
-                    if($approvedCount > 0) {
-                        $status.='<a class="btn btn-xs btn-success">Approved ('.$approvedCount.' Supplier)</a>';
-                    }else{
-                        $status.='<a class="btn btn-xs btn-warning">Waiting for Approval</a>';
-                    }
-
-                    return $status;
-                })
-                ->addColumn('actions', function($values) use($approvalRange){
-                    $actions = '';
-                    $count = 0;
-                    if(isset($approvalRange[0])){
-                        foreach ($approvalRange as $range){
-                            if ($range->min_amount <= $values->relQuotationItems->sum('total_price') && $range->max_amount >= $values->relQuotationItems->sum('total_price')){
-                                $count++;
+                        if($quotation->relRequestProposal->requestProposalRequisition->count() > 0){
+                            foreach($quotation->relRequestProposal->requestProposalRequisition as $key => $requisition){
+                                $requisitions .= ($key > 0 ? ', ' : '').'<a href="javascript:void(0)" data-src="'.route('pms.requisition.list.view.show',$requisition->relRequisition->id).'" class="text-primary requisition m-1 rounded showRequistionDetails" onclick="requistionDetails($(this))">'. $requisition->relRequisition->reference_no .'</a>';
                             }
                         }
 
-                        if($count >= 0){
+                        return $requisitions;
+                    })
+                    ->filterColumn('requisitions', function ($query, $keyword) {
+                        $query->whereHas('relRequestProposal.requestProposalRequisition.relRequisition', function($query) use($keyword){
+                            return $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
+                        });
+                    })
+                    ->orderColumn('requisitions', function ($query, $order) {
+                        return pleaseSortMe($query, $order, RequestProposal::select('requisitions.reference_no')
+                            ->join('requisitions', 'requisitions.id', '=', 'request_proposal_requisitions.requisition_id')
+                            ->join('request_proposal_requisitions', 'request_proposal_requisitions.request_proposal_id', '=', 'request_proposals.id')
+                            ->whereColumn('request_proposals.id', 'quotations.request_proposal_id')
+                            ->take(1)
+                        );
+                    })
+
+                    // ->addColumn('products', function($quotation){
+                    //     $products = '';
+                    //     $sl = 0;
+                    //     if($quotation->relRequestProposal->requestProposalDetails->count() > 0){
+                    //         foreach($quotation->relRequestProposal->requestProposalDetails as $key => $product){
+                    //             if(isset($product->product->name)){
+                    //                 $sl++;
+                    //                 $products .= ($sl > 1 ? ', ' : '').$product->product->name.' '.getProductAttributesFaster($product->product);
+                    //             }
+                    //         }
+                    //     }
+
+                    //     return $products;
+                    // })
+                    // ->filterColumn('products', function ($query, $keyword) {
+                    //     return $query->where(function($query) use($keyword){
+                    //         return $query->where(function($query) use($keyword){
+                    //             return  $query->whereHas('relRequestProposal.requestProposalDetails.product', function($query) use($keyword){
+                    //                 return $query->where('name', 'LIKE', '%'.$keyword.'%');
+                    //             });
+                    //         })
+                    //          ->orWhere(function($query) use($keyword){
+                    //             return $query->whereHas('relRequestProposal.requestProposalDetails.product.attributes.attributeOption', function ($query) use($keyword) {
+                    //                 $query->where('name', 'LIKE', '%'.$keyword.'%');
+                    //             })
+                    //             ->orWhereHas('relRequestProposal.requestProposalDetails.product.attributes.attributeOption.attribute', function ($query) use($keyword) {
+                    //                 $query->where('name', 'LIKE', '%'.$keyword.'%');
+                    //             });
+                    //          });
+                    //     });
+
+                    // })
+                    // ->orderColumn('products', function ($query, $order) {
+                    //     return pleaseSortMe($query, $order, RequestProposal::select('products.name')
+                    //         ->join('products', 'products.id', '=', 'request_proposal_details.product_id')
+                    //         ->join('request_proposal_details', 'request_proposal_details.request_proposal_id', '=', 'request_proposals.id')
+                    //         ->join('request_proposal_requisitions', 'request_proposal_requisitions.request_proposal_id', '=', 'request_proposals.id')
+                    //         ->whereColumn('request_proposals.id', 'quotations.request_proposal_id')
+                    //         ->take(1)
+                    //     );
+                    // })
+
+
+                    ->addColumn('supplier', function($values){
+                        $data = '';
+                        if ($values->relSelfQuotationSupplierByProposalId) {
+                            foreach ($values->relSelfQuotationSupplierByProposalId->whereNotIn('is_approved',['pending','approved','halt']) as $supplier) {
+                                if(isset($supplier->relSuppliers->name)){
+                                    $data .= '<button class="btn btn-sm btn-xs m-1 '.($supplier->is_approved=='halt'?' btn-warning':'btn-success').'">'.$supplier->relSuppliers->name.' ('.$supplier->relSuppliers->code.')</button>';
+                                }
+                            }
+                        }
+
+                        return $data;
+                    })
+                    ->filterColumn('supplier', function ($query, $keyword) {
+                        return $query->whereHas('relSuppliers', function ($query) use($keyword) {
+                            $query->where('name', 'LIKE', '%'.$keyword.'%');
+                        });
+                    })
+                    ->orderColumn('supplier', function ($query, $order) {
+                        return pleaseSortMe($query, $order, Suppliers::select('suppliers.name')
+                            ->whereColumn('suppliers.id', 'quotations.supplier_id')
+                            ->take(1)
+                        );
+                    })
+                    ->addColumn('status', function($values){
+                        $status = '';
+                        $approvedCount = Quotations::where('request_proposal_id', $values->request_proposal_id)->where('is_approved','approved')->count();
+                        if($approvedCount > 0) {
+                            $status.='<a class="btn btn-xs btn-success">Approved ('.$approvedCount.' Supplier)</a>';
+                        }else{
+                            $status.='<a class="btn btn-xs btn-warning">Waiting for Approval</a>';
+                        }
+
+                        return $status;
+                    })
+                    ->addColumn('actions', function($values) use($approvalRange){
+                        $actions = '';
+                        $count = 0;
+                        if(isset($approvalRange[0])){
+                            foreach ($approvalRange as $range){
+                                if ($range->min_amount <= $values->relQuotationItems->sum('total_price') && $range->max_amount >= $values->relQuotationItems->sum('total_price')){
+                                    $count++;
+                                }
+                            }
+
+                            if($count >= 0){
+                                if ($values->relSelfQuotationSupplierByProposalId->whereIn('is_approved', ['approved','halt'])->count() == 0) {
+                                    $actions.='<a href="'.route('pms.quotation.quotations.cs.compare.view',['id'=>$values->request_proposal_id,'slug'=>'list']).'?type=rfp"  title="Compare Process Analysis"  class="btn btn-success btn-xs"><i class="las la-list"></i></a>';
+                                }
+                            }else{
+                                $actions.='<a title="Out of Approval Range"  class="btn btn-danger btn-xs"><i class="las la-ban"></i></a>';
+                            }
+                        }else{
                             if ($values->relSelfQuotationSupplierByProposalId->whereIn('is_approved', ['approved','halt'])->count() == 0) {
                                 $actions.='<a href="'.route('pms.quotation.quotations.cs.compare.view',['id'=>$values->request_proposal_id,'slug'=>'list']).'?type=rfp"  title="Compare Process Analysis"  class="btn btn-success btn-xs"><i class="las la-list"></i></a>';
                             }
+                        }
+
+                        $actions.='<a target="_blank" href="'.route('pms.quotation.cs.history',$values->request_proposal_id).'" class="btn btn-warning btn-xs ml-1" title="CS History"><i class="las la-history"></i></a>';
+
+                        return $actions;
+                    })
+                    ->rawColumns(['request_proposal', 'requisitions', 'supplier', 'status', 'actions'])
+                    ->make(true);
+                }else{
+                    return DataTables::of($quotations)
+                    ->addIndexColumn()
+                    ->addColumn('request_proposal', function($values){
+                        return '<a href="javascript:void(0)" class="btn btn-link" onclick="requestProposalDetails('.$values->relRequestProposal->id.')">'.(isset($values->relRequestProposal->reference_no)?$values->relRequestProposal->reference_no:'').'</a>';
+                    })
+                    ->filterColumn('request_proposal', function ($query, $keyword) {
+                        return $query->whereHas('relRequestProposal', function ($query) use($keyword) {
+                            $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
+                        });
+                    })
+                    ->addColumn('project', function($values){
+                        return isset($values->relRequestProposal->requestProposalRequisition[0]->relRequisition->project) ? $values->relRequestProposal->requestProposalRequisition[0]->relRequisition->project->name : "";
+                    })
+                    ->filterColumn('project', function ($query, $keyword) {
+                        return $query->whereHas('relRequestProposal.requestProposalRequisition.relRequisition.project', function ($query) use($keyword) {
+                            $query->where('name', 'LIKE', '%'.$keyword.'%');
+                        });
+                    })
+                    ->addColumn('sent_by', function($values){
+                        return optional($values->creator)->name;
+                    })
+                    ->filterColumn('sent_by', function ($query, $keyword) {
+                        return $query->whereHas('creator', function ($query) use($keyword) {
+                            $query->where('name', 'LIKE', '%'.$keyword.'%');
+                        });
+                    })
+                    ->orderColumn('request_proposal', function ($query, $order) {
+                        return pleaseSortMe($query, $order, RequestProposal::select('request_proposals.reference_no')
+                            ->whereColumn('request_proposals.id', 'quotations.request_proposal_id')
+                            ->take(1)
+                        );
+                    })
+
+                    ->addColumn('requisitions', function($quotation){
+                        $requisitions = '';
+
+                        if($quotation->relRequestProposal->requestProposalRequisition->count() > 0){
+                            foreach($quotation->relRequestProposal->requestProposalRequisition as $key => $requisition){
+                                $requisitions .= ($key > 0 ? ', ' : '').'<a href="javascript:void(0)" data-src="'.route('pms.requisition.list.view.show',$requisition->relRequisition->id).'" class="text-primary requisition m-1 rounded showRequistionDetails" onclick="requistionDetails($(this))">'. $requisition->relRequisition->reference_no .'</a>';
+                            }
+                        }
+
+                        return $requisitions;
+                    })
+                    ->filterColumn('requisitions', function ($query, $keyword) {
+                        $query->whereHas('relRequestProposal.requestProposalRequisition.relRequisition', function($query) use($keyword){
+                            return $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
+                        });
+                    })
+                    ->orderColumn('requisitions', function ($query, $order) {
+                        return pleaseSortMe($query, $order, RequestProposal::select('requisitions.reference_no')
+                            ->join('requisitions', 'requisitions.id', '=', 'request_proposal_requisitions.requisition_id')
+                            ->join('request_proposal_requisitions', 'request_proposal_requisitions.request_proposal_id', '=', 'request_proposals.id')
+                            ->whereColumn('request_proposals.id', 'quotations.request_proposal_id')
+                            ->take(1)
+                        );
+                    })
+
+                    // ->addColumn('products', function($quotation){
+                    //     $products = '';
+                    //     $sl = 0;
+                    //     if($quotation->relRequestProposal->requestProposalDetails->count() > 0){
+                    //         foreach($quotation->relRequestProposal->requestProposalDetails as $key => $product){
+                    //             if(isset($product->product->name)){
+                    //                 $sl++;
+                    //                 $products .= ($sl > 1 ? ', ' : '').$product->product->name.' '.getProductAttributesFaster($product->product);
+                    //             }
+                    //         }
+                    //     }
+
+                    //     return $products;
+                    // })
+                    // ->filterColumn('products', function ($query, $keyword) {
+                    //     return $query->where(function($query) use($keyword){
+                    //         return $query->where(function($query) use($keyword){
+                    //             return  $query->whereHas('relRequestProposal.requestProposalDetails.product', function($query) use($keyword){
+                    //                 return $query->where('name', 'LIKE', '%'.$keyword.'%');
+                    //             });
+                    //         })
+                    //          ->orWhere(function($query) use($keyword){
+                    //             return $query->whereHas('relRequestProposal.requestProposalDetails.product.attributes.attributeOption', function ($query) use($keyword) {
+                    //                 $query->where('name', 'LIKE', '%'.$keyword.'%');
+                    //             })
+                    //             ->orWhereHas('relRequestProposal.requestProposalDetails.product.attributes.attributeOption.attribute', function ($query) use($keyword) {
+                    //                 $query->where('name', 'LIKE', '%'.$keyword.'%');
+                    //             });
+                    //          });
+                    //     });
+
+                    // })
+                    // ->orderColumn('products', function ($query, $order) {
+                    //     return pleaseSortMe($query, $order, RequestProposal::select('products.name')
+                    //         ->join('products', 'products.id', '=', 'request_proposal_details.product_id')
+                    //         ->join('request_proposal_details', 'request_proposal_details.request_proposal_id', '=', 'request_proposals.id')
+                    //         ->join('request_proposal_requisitions', 'request_proposal_requisitions.request_proposal_id', '=', 'request_proposals.id')
+                    //         ->whereColumn('request_proposals.id', 'quotations.request_proposal_id')
+                    //         ->take(1)
+                    //     );
+                    // })
+
+
+                    ->addColumn('supplier', function($values){
+                        $data = '';
+                        if ($values->relSelfQuotationSupplierByProposalId) {
+                            foreach ($values->relSelfQuotationSupplierByProposalId->whereNotIn('is_approved',['pending','approved','halt']) as $supplier) {
+                                if(isset($supplier->relSuppliers->name)){
+                                    $data .= '<button class="btn btn-sm btn-xs m-1 '.($supplier->is_approved=='halt'?' btn-warning':'btn-success').'">'.$supplier->relSuppliers->name.' ('.$supplier->relSuppliers->code.')</button>';
+                                }
+                            }
+                        }
+
+                        return $data;
+                    })
+                    ->filterColumn('supplier', function ($query, $keyword) {
+                        return $query->whereHas('relSuppliers', function ($query) use($keyword) {
+                            $query->where('name', 'LIKE', '%'.$keyword.'%');
+                        });
+                    })
+                    ->orderColumn('supplier', function ($query, $order) {
+                        return pleaseSortMe($query, $order, Suppliers::select('suppliers.name')
+                            ->whereColumn('suppliers.id', 'quotations.supplier_id')
+                            ->take(1)
+                        );
+                    })
+                    ->addColumn('status', function($values){
+                        $status = '';
+                        $approvedCount = Quotations::where('request_proposal_id', $values->request_proposal_id)->where('is_approved','approved')->count();
+                        if($approvedCount > 0) {
+                            $status.='<a class="btn btn-xs btn-success">Approved ('.$approvedCount.' Supplier)</a>';
                         }else{
-                            $actions.='<a title="Out of Approval Range"  class="btn btn-danger btn-xs"><i class="las la-ban"></i></a>';
+                            $status.='<a class="btn btn-xs btn-warning">Waiting for Approval</a>';
                         }
-                    }else{
-                        if ($values->relSelfQuotationSupplierByProposalId->whereIn('is_approved', ['approved','halt'])->count() == 0) {
-                            $actions.='<a href="'.route('pms.quotation.quotations.cs.compare.view',['id'=>$values->request_proposal_id,'slug'=>'list']).'?type=rfp"  title="Compare Process Analysis"  class="btn btn-success btn-xs"><i class="las la-list"></i></a>';
+
+                        return $status;
+                    })
+                    ->addColumn('actions', function($values) use($approvalRange){
+                        $actions = '';
+                        $count = 0;
+                        if(isset($approvalRange[0])){
+                            foreach ($approvalRange as $range){
+                                if ($range->min_amount <= $values->relQuotationItems->sum('total_price') && $range->max_amount >= $values->relQuotationItems->sum('total_price')){
+                                    $count++;
+                                }
+                            }
+
+                            if($count >= 0){
+                                if ($values->relSelfQuotationSupplierByProposalId->whereIn('is_approved', ['approved','halt'])->count() == 0) {
+                                    $actions.='<a href="'.route('pms.quotation.quotations.cs.compare.view',['id'=>$values->request_proposal_id,'slug'=>'list']).'?type=rfp"  title="Compare Process Analysis"  class="btn btn-success btn-xs"><i class="las la-list"></i></a>';
+                                }
+                            }else{
+                                $actions.='<a title="Out of Approval Range"  class="btn btn-danger btn-xs"><i class="las la-ban"></i></a>';
+                            }
+                        }else{
+                            if ($values->relSelfQuotationSupplierByProposalId->whereIn('is_approved', ['approved','halt'])->count() == 0) {
+                                $actions.='<a href="'.route('pms.quotation.quotations.cs.compare.view',['id'=>$values->request_proposal_id,'slug'=>'list']).'?type=rfp"  title="Compare Process Analysis"  class="btn btn-success btn-xs"><i class="las la-list"></i></a>';
+                            }
                         }
-                    }
 
-                    $actions.='<a target="_blank" href="'.route('pms.quotation.cs.history',$values->request_proposal_id).'" class="btn btn-warning btn-xs ml-1" title="CS History"><i class="las la-history"></i></a>';
+                        $actions.='<a target="_blank" href="'.route('pms.quotation.cs.history',$values->request_proposal_id).'" class="btn btn-warning btn-xs ml-1" title="CS History"><i class="las la-history"></i></a>';
 
-                    return $actions;
-                })
-                ->rawColumns(['request_proposal', 'requisitions', 'supplier', 'status', 'actions'])
-                ->make(true);
+                        return $actions;
+                    })
+                    ->rawColumns(['request_proposal', 'requisitions', 'supplier', 'status', 'actions'])
+                    ->make(true);
+                }
             }
 
             return view('pms.backend.pages.quotation.approval-index', [

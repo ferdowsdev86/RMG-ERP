@@ -368,7 +368,7 @@
                     <!-- start item, color and article modal -->
                     <div id="right_modal_item" v-if="fab_dialog" role="dialog" aria-labelledby="right_modal_item"
                                 class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5);">
-                        <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
+                        <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 100% !important;">
                             <div class="modal-content">
                                 <div class="modal-header">
                                     <a class="view prev_btn-job" @click="fab_dialog = false" data-toggle="tooltip" data-dismiss="modal"
@@ -791,10 +791,9 @@
                                                                                                 <th scope="col" class="text-center bg-primary vam" rowspan="2">Color</th>
                                                                                                 <th scope="col" class="text-center bg-primary vam" rowspan="2">Roll</th>
                                                                                                 <th scope="col" class="text-center bg-primary vam" colspan="2">Qty</th>
-                                                                                                <th scope="col" class="text-center bg-primary vam" rowspan="2">Style</th>
-                                                                                                <th scope="col" class="text-center bg-primary vam" rowspan="2">Style Roll</th>
-                                                                                                <th scope="col" class="text-center bg-primary vam" colspan="2">Style Qty</th>
-
+                                                                                                <th scope="col" class="text-center bg-primary vam" rowspan="2">{{package_data[0].order_style == 1 ? 'Order' : 'Style'}}</th>
+                                                                                                <th scope="col" class="text-center bg-primary vam" rowspan="2">{{package_data[0].order_style == 1 ? 'Order' : 'Style'}} Roll</th>
+                                                                                                <th scope="col" class="text-center bg-primary vam" colspan="2">{{package_data[0].order_style == 1 ? 'Order' : 'Style'}} Qty</th>
                                                                                             </tr>
                                                                                             <tr>
                                                                                                 <th scope="col" class="text-center bg-primary vam">Yds.</th>
@@ -805,17 +804,32 @@
                                                                                         </thead>
                                                                                         <tbody>
                                                                                             <template v-for="(color,i) in package_data">
-                                                                                                <tr v-for="(style,j) in color.styles" :key="i+'_'+j">
-                                                                                                    <td class="text-center" v-if="j==0" :rowspan="color.row">{{ i+1 }}</td>
-                                                                                                    <td class="text-center"  v-if="j==0" :rowspan="color.row">{{ color.reference_clr_name }}</td>
-                                                                                                    <td class="text-center" v-if="j==0" :rowspan="color.row">{{ color.roll_qty }}</td>
-                                                                                                    <td class="text-center" v-if="j==0" :rowspan="color.row">{{ color.act_qty }}</td>
-                                                                                                    <td class="text-center" v-if="j==0" :rowspan="color.row">{{ color.act_qty_mtr }}</td>
-                                                                                                    <td class="text-center">{{ style.stl_no }}</td>
-                                                                                                    <td class="text-center">{{ style.total_roll }}</td>
-                                                                                                    <td class="text-center">{{ style.receive_qty }}</td>
-                                                                                                    <td class="text-center">{{ style.receive_qty_mtr }}</td>
-                                                                                                </tr>
+                                                                                                <template v-if="color.orders.length > 0">
+                                                                                                    <tr v-for="(order,j) in color.orders" :key="i+'_'+j">
+                                                                                                        <td class="text-center" v-if="j==0" :rowspan="color.row">{{ i+1 }}</td>
+                                                                                                        <td class="text-center" v-if="j==0" :rowspan="color.row">{{ color.reference_clr_name }}</td>
+                                                                                                        <td class="text-center" v-if="j==0" :rowspan="color.row">{{ color.roll_qty }}</td>
+                                                                                                        <td class="text-center" v-if="j==0" :rowspan="color.row">{{ color.act_qty }}</td>
+                                                                                                        <td class="text-center" v-if="j==0" :rowspan="color.row">{{ color.act_qty_mtr }}</td>
+                                                                                                        <td class="text-center">{{ order.order_code }}</td>
+                                                                                                        <td class="text-center">{{ order.total_roll }}</td>
+                                                                                                        <td class="text-center">{{ order.receive_qty }}</td>
+                                                                                                        <td class="text-center">{{ order.receive_qty_mtr }}</td>
+                                                                                                    </tr>
+                                                                                                </template>
+                                                                                                <template v-else>
+                                                                                                    <tr v-for="(style,j) in color.styles" :key="i+'_'+j">
+                                                                                                        <td class="text-center" v-if="j==0" :rowspan="color.row">{{ i+1 }}</td>
+                                                                                                        <td class="text-center" v-if="j==0" :rowspan="color.row">{{ color.reference_clr_name }}</td>
+                                                                                                        <td class="text-center" v-if="j==0" :rowspan="color.row">{{ color.roll_qty }}</td>
+                                                                                                        <td class="text-center" v-if="j==0" :rowspan="color.row">{{ color.act_qty }}</td>
+                                                                                                        <td class="text-center" v-if="j==0" :rowspan="color.row">{{ color.act_qty_mtr }}</td>
+                                                                                                        <td class="text-center">{{ style.stl_no }}</td>
+                                                                                                        <td class="text-center">{{ style.total_roll }}</td>
+                                                                                                        <td class="text-center">{{ style.receive_qty }}</td>
+                                                                                                        <td class="text-center">{{ style.receive_qty_mtr }}</td>
+                                                                                                    </tr>
+                                                                                                </template>
 
                                                                                             </template>
                                                                                         </tbody>
@@ -873,7 +887,7 @@
                                                                                                 <td class="text-center" v-if="j === 0" :rowspan="color.colors.length">{{ color.total_roll_qty }}</td>
                                                                                                 <td class="text-center" v-if="j === 0" :rowspan="color.colors.length">{{ color.total_roll_qty_mtr }}</td>
                                                                                                 <td class="text-center" v-if="j === 0" :rowspan="color.colors.length">{{ color.total_inv_qty }}</td>
-                                                                                                <td style="position:relative;padding-left:25px;width: 300px;">
+                                                                                                <td style="position:relative;padding-left:25px;width: 360px;">
                                                                                                     <a v-if="j === 0" data-toggle="tooltip" data-placement="top"
                                                                                                     title="" data-original-title="Add More Color"
                                                                                                     @click="addMoreRollColor(color)">
@@ -883,11 +897,13 @@
                                                                                                     title="" data-original-title="Remove" @click="removeRollColor(color,j)">
                                                                                                         <i class="fa fa-minus-circle text-danger add-more-icon"></i>
                                                                                                     </a>
-                                                                                                    <v-select v-model="roll_color.itcp" :options="colorsList"
+                                                                                                    <v-select v-model="roll_color.itcp"
+                                                                                                    :options="roll_color.itcp ? fields.item_color_article_data.filter(item => item.itcp == roll_color.itcp) : (colorsList.length > 0 ? (colorsList.filter(item => parseInt(item.clr_id) === parseInt(color.clr_id)).length > 0 ?
+                                                                                                    colorsList.filter(item => parseInt(item.clr_id) === parseInt(color.clr_id)) : colorsList) : [])"
                                                                                                             @input="setRollColorData(color,j)"
                                                                                                             label="item_color_price" :reduce="clr => clr.itcp"
                                                                                                             placeholder="Choose Color..." :id="`item-color-${i}-${j}`"
-                                                                                                            style="width:280px;background:white;">
+                                                                                                            style="width:330px;background:white;">
                                                                                                     </v-select>
                                                                                                 </td>
                                                                                                 <td class="text-center">{{ roll_color.item_name }}</td>
@@ -2258,7 +2274,7 @@ export default {
                             pi_data: this.fields.pi_data,
                             package: this.fields.package,
                             pkg_uom_id: this.fields.pkg_uom_id,
-                            style_list: this.fields.style_list,
+                            order_list: this.fields.order_list,
                             manual_colors: response.data
                         };
                         this.fab_dialog = false;
@@ -2350,8 +2366,8 @@ export default {
                             receive_qty:'',
                             total_roll:'',
                             row:1,
-                            styles:[{
-                                stl_id:'',
+                            orders:[{
+                                order_id:'',
                                 receive_qty:'',
                                 total_roll:'',
                                 rolls:[]
@@ -2369,7 +2385,7 @@ export default {
                     hr_unit_short_name: this.fields.hr_unit_short_name,
                     sup_name: this.fields.sup_name,
                     pkg_uom_id: this.fields.pkg_uom_id,
-                    style_list: this.fields.style_list,
+                    order_list: this.fields.order_list,
                     manual_colors: this.manual_colors
                 };
                 this.fab_dialog = false;

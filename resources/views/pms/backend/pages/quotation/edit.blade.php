@@ -121,13 +121,13 @@
                                             </td>
                                             <td>
                                                 <input type="text" name="form_data[{{$key+1}}][unit_price]" value="{{$item->unit_price}}" required class="form-control text-right"
-                                                  min="0.0" step='any' value="0.00"  id="unitPrice{{$key+1}}" placeholder="0.00"
+                                                  min="0"  value="0.00"  id="unitPrice{{$key+1}}" placeholder="0.00"
                                                  onkeyup="calculateSubtotal({{$key+1}})" onchange="calculateSubtotal({{$key+1}})">
                                             </td>
                                             <td>
-                                                <input type="number" name="form_data[{{$key+1}}][qty]" required class="form-control summation-qty"  min="0"
-                                                id="qty{{$key+1}}" value="{{round($item->qty)}}"
-                                                onkeyup="calculateSubtotal({{$key+1}})" step='any' onchange="calculateSubtotal({{$key+1}})">
+                                                <input type="text" name="form_data[{{$key+1}}][qty]" required class="form-control summation-qty text-center"
+                                                id="qty{{$key+1}}" value="{{$item->qty}}"
+                                                onkeyup="calculateSubtotal({{$key+1}})"  onchange="calculateSubtotal({{$key+1}})">
                                             </td>
                                             <td>
                                                 <input type="number" name="form_data[{{$key+1}}][sub_total_price]" value="{{$item->sub_total_price}}"
@@ -170,7 +170,7 @@
                                             <td class="text-right total_value_after_discount">{{$quotation->total_price - $quotation->discount}}</td>
                                             <td class="text-right"></td>
                                             <td>
-                                                <input type="text" step='any' name="vat" class="form-control bg-white mask-money" id="vat" placeholder="0.00" value="{{$quotation->vat}}">
+                                                <input type="text"  name="vat" class="form-control bg-white mask-money" id="vat" placeholder="0.00" value="{{$quotation->vat}}">
                                                 <input type="hidden" name="gross_price" id="grossPrice" value="{{$quotation->gross_price}}">
                                             </td>
                                             <td class="text-right">{{$quotation->gross_price}}</td>

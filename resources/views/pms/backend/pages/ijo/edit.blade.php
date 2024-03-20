@@ -96,8 +96,8 @@
                                                 @if($requisition->type == 3)
                                                 <td>
                                                     {{isset($item->relMaterial->item_name)?$item->relMaterial->item_name:''}}
-                                                    <input type="hidden" name="po_items[{{$key}}][id]" class="form-control mask-money" value="{{$item->id}}">
-                                                    <input type="hidden" name="po_items[{{$key}}][product_id]" class="form-control mask-money" value="{{$item->product_id}}">
+                                                    <input type="hidden" name="po_items[{{$key}}][id]" class="form-control" value="{{$item->id}}">
+                                                    <input type="hidden" name="po_items[{{$key}}][product_id]" class="form-control" value="{{$item->product_id}}">
                                                 </td>
                                                 <td>
                                                     {{isset($item->relMaterial->item_uom->uom->measurement_short_name)?$item->relMaterial->item_uom->uom->measurement_short_name:''}}
@@ -105,8 +105,8 @@
                                                 @else
                                                 <td>
                                                     {{isset($item->relProduct->name)?$item->relProduct->name:''}} {{ getProductAttributesFaster($item->relProduct) }}
-                                                    <input type="hidden" name="po_items[{{$key}}][id]" class="form-control mask-money" value="{{$item->id}}">
-                                                    <input type="hidden" name="po_items[{{$key}}][product_id]" class="form-control mask-money" value="{{$item->product_id}}">
+                                                    <input type="hidden" name="po_items[{{$key}}][id]" class="form-control" value="{{$item->id}}">
+                                                    <input type="hidden" name="po_items[{{$key}}][product_id]" class="form-control" value="{{$item->product_id}}">
                                                 </td>
                                                 <td>
                                                     {{isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:''}}
@@ -115,7 +115,7 @@
 
                                                 <td class="text-right">{{$item->estimate_unit_price}}</td>
                                                 <td>
-                                                    <input type="text" name="po_items[{{$key}}][unit_price]" required class="form-control bg-white mask-money text-right" style="width:100px;" onKeyPress="if(this.value.length==8) return false;"  min="0.0" step='any'  id="unitPrice{{$item->product_id}}" placeholder="0.00" onkeyup="calculateSubtotal({{$item->product_id}})" onchange="calculateSubtotal({{$item->product_id}})" value="{{systemDoubleValue($item->unit_price, 2)}}" >
+                                                    <input type="text" name="po_items[{{$key}}][unit_price]" required class="form-control bg-white text-right" style="width:100px;" onKeyPress="if(this.value.length==8) return false;"  min="0.0" step='any'  id="unitPrice{{$item->product_id}}" placeholder="0.00" onkeyup="calculateSubtotal({{$item->product_id}})" onchange="calculateSubtotal({{$item->product_id}})" value="{{systemDoubleValue($item->unit_price, 2)}}" >
                                                 </td>
 
                                                 <td class="text-center">
@@ -149,7 +149,7 @@
                                                     {{$subtotal}}
                                                 </td>
                                                 <td class="text-right">
-                                                    <input type="text" step="any" name="po_items[{{$key}}][product_vat]" style="width:100px;" id="product_vat_{{$item->product_id}}" value="{{systemDoubleValue($item->vat_percentage, 2)}}" class="form-control bg-white calculateProductVat mask-money text-right"  onkeyup="calculateSumOfVatValue({{$item->product_id}}, true)"  onchange="calculateSumOfVatValue({{$item->product_id}}, true)" >
+                                                    <input type="text" step="any" name="po_items[{{$key}}][product_vat]" style="width:100px;" id="product_vat_{{$item->product_id}}" value="{{systemDoubleValue($item->vat_percentage, 2)}}" class="form-control bg-white calculateProductVat text-right"  onkeyup="calculateSumOfVatValue({{$item->product_id}}, true)"  onchange="calculateSumOfVatValue({{$item->product_id}}, true)" >
                                                 </td>
                                                 <td class="text-right" id="sub_total_vat_price{{$item->product_id}}_show" style="padding-right: 2.25rem !important;">
                                                     {{ $vatCalculation }}
@@ -226,10 +226,10 @@
                                                     <strong>Total: </strong>
                                                 </td>
                                                 <td class="text-right">
-                                                    <input type="text" readonly class="form-control mask-money text-right" style="width:100px;" placeholder="0.00" value="{{$purchaseOrder->estimate_total_price}}" >
+                                                    <input type="text" readonly class="form-control text-right" style="width:100px;" placeholder="0.00" value="{{$purchaseOrder->estimate_total_price}}" >
                                                 </td>
                                                 <td class="text-right">
-                                                    <input type="text" name="sum_of_subtotal" readonly class="form-control mask-money text-right" id="sumOfSubtoal" style="width:100px;" placeholder="0.00" value="{{$purchaseOrder->total_price}}" >
+                                                    <input type="text" name="sum_of_subtotal" readonly class="form-control text-right" id="sumOfSubtoal" style="width:100px;" placeholder="0.00" value="{{$purchaseOrder->total_price}}" >
                                                 </td>
                                                 <td class="text-right"></td>
                                                 <td>
@@ -239,7 +239,7 @@
                                                 <td class="text-right total_value_after_discount">{{$purchaseOrder->total_price - ($purchaseOrder->discount ?? 0)}}</td>
                                                 <td class="text-right"></td>
                                                 <td>
-                                                    <input type="text" step='any' name="vat" class="form-control bg-white mask-money text-right" id="vat" placeholder="0.00" style="width:100px;" value="{{$purchaseOrder->vat}}" >
+                                                    <input type="text" step='any' name="vat" class="form-control bg-white text-right" id="vat" placeholder="0.00" style="width:100px;" value="{{$purchaseOrder->vat}}" >
                                                     <input type="hidden" name="gross_price" id="grossPrice" value="{{$purchaseOrder->gross_price}}">
                                                 </td>
                                                 <td class="text-right">{{$purchaseOrder->estimate_gross_price}}</td>
@@ -292,13 +292,13 @@
         var unit_price = $('#unitPrice'+id).val();
         var qty = $('#qty'+id).val();
         if(unit_price != '' && qty != ''){
-            var sub_total = parseFloat(unit_price*qty).toFixed(2);
+            var sub_total = parseFloat(unit_price*qty).toFixed(4);
             $('#subTotalPrice_'+id).val(sub_total);
             var total=0
             $(".calculateSumOfSubtotal").each(function(){
                 total += parseFloat($(this).val()||0);
             });
-            $("#sumOfSubtoal").val(parseFloat(total).toFixed(2));
+            $("#sumOfSubtoal").val(parseFloat(total).toFixed(4));
             calculateItemDiscount(id);
             calculateSumOfVatValue(id);
         }else{
@@ -347,18 +347,18 @@
     function calculateItemDiscount(id, summ = false) {
         //console.log('calculateItemDiscount');
 
-        var sub_total_price = parseFloat($('#subTotalPrice_'+id).val() != '' ? $('#subTotalPrice_'+id).val() : 0).toFixed(2);
-        var item_discount_percent = parseFloat($('#itemDiscountPercent'+id).val() != '' ? $('#itemDiscountPercent'+id).val() : 0).toFixed(2);
-        var value = parseFloat(item_discount_percent > 0 ? (sub_total_price*(item_discount_percent/100)) : 0).toFixed(2);
-        $('#itemWiseDiscount_'+id).val(parseFloat(value).toFixed(2));
-        $('#discount_amount_'+id).html(parseFloat(value).toFixed(2));
-        $('#after_discount_amount_'+id).html(parseFloat(sub_total_price-value).toFixed(2));
+        var sub_total_price = parseFloat($('#subTotalPrice_'+id).val() != '' ? $('#subTotalPrice_'+id).val() : 0).toFixed(4);
+        var item_discount_percent = parseFloat($('#itemDiscountPercent'+id).val() != '' ? $('#itemDiscountPercent'+id).val() : 0).toFixed(4);
+        var value = parseFloat(item_discount_percent > 0 ? (sub_total_price*(item_discount_percent/100)) : 0).toFixed(4);
+        $('#itemWiseDiscount_'+id).val(parseFloat(value).toFixed(4));
+        $('#discount_amount_'+id).html(parseFloat(value).toFixed(4));
+        $('#after_discount_amount_'+id).html(parseFloat(sub_total_price-value).toFixed(4));
         //item wise sum
         var total=0;
         $(".itemWiseDiscount").each(function(){
             total += parseFloat($(this).val() != '' ? $(this).val() : 0);
         });
-        $("#discount").val(parseFloat(total).toFixed(2));
+        $("#discount").val(parseFloat(total).toFixed(4));
 
         if(summ){
             summation();
@@ -370,17 +370,17 @@
     function calculateSumOfVatValue(id, summ = false) {
         //console.log('calculateSumOfVatValue');
 
-        var sub_total_price = parseFloat($('#subTotalPrice_'+id).val() != '' ? $('#subTotalPrice_'+id).val() : 0).toFixed(2);
-        var discount_amount = parseFloat($('#itemWiseDiscount_'+id).val() != "" ? $('#itemWiseDiscount_'+id).val() : 0).toFixed(2);
+        var sub_total_price = parseFloat($('#subTotalPrice_'+id).val() != '' ? $('#subTotalPrice_'+id).val() : 0).toFixed(4);
+        var discount_amount = parseFloat($('#itemWiseDiscount_'+id).val() != "" ? $('#itemWiseDiscount_'+id).val() : 0).toFixed(4);
 
-        var discounted = parseFloat(parseFloat(sub_total_price)-parseFloat(discount_amount)).toFixed(2);
-        var product_vat = parseFloat($('#product_vat_'+id).val() != '' ? $('#product_vat_'+id).val() : 0).toFixed(2);
-        var value = parseFloat(product_vat > 0 && discounted > 0 ? (product_vat * discounted)/100 : 0).toFixed(2);
+        var discounted = parseFloat(parseFloat(sub_total_price)-parseFloat(discount_amount)).toFixed(4);
+        var product_vat = parseFloat($('#product_vat_'+id).val() != '' ? $('#product_vat_'+id).val() : 0).toFixed(4);
+        var value = parseFloat(product_vat > 0 && discounted > 0 ? (product_vat * discounted)/100 : 0).toFixed(4);
 
-        $('#sub_total_vat_price'+id).val(parseFloat(value).toFixed(2));
-        $('#sub_total_vat_price'+id+'_show').html(parseFloat(value).toFixed(2));
+        $('#sub_total_vat_price'+id).val(parseFloat(value).toFixed(4));
+        $('#sub_total_vat_price'+id+'_show').html(parseFloat(value).toFixed(4));
 
-        $('#item_gross_total_'+id).html(parseFloat(parseFloat(discounted)+parseFloat(value)).toFixed(2));
+        $('#item_gross_total_'+id).html(parseFloat(parseFloat(discounted)+parseFloat(value)).toFixed(4));
 
         //item wise sum
         var total=0;
@@ -388,7 +388,7 @@
             total += parseFloat($(this).val() != '' ? $(this).val() : 0);
         });
 
-        $("#vat").val(parseFloat(total).toFixed(2));
+        $("#vat").val(parseFloat(total).toFixed(4));
 
         if(summ){
             summation();
@@ -405,11 +405,11 @@
         $(".calculateProductVat").val(0);
         $(".calculateSumOfVat").val(0);
 
-        var vat = parseFloat($('#vat').val() != '' ? $('#vat').val() : 0).toFixed(2);
-        var sumOfSubtoal = parseFloat($(".total_value_after_discount").text() != '' ? $(".total_value_after_discount").text() : 0).toFixed(2);
-        var vatPercetage = parseFloat(vat > 0 ? ((vat*100)/sumOfSubtoal) : 0).toFixed(2);
+        var vat = parseFloat($('#vat').val() != '' ? $('#vat').val() : 0).toFixed(4);
+        var sumOfSubtoal = parseFloat($(".total_value_after_discount").text() != '' ? $(".total_value_after_discount").text() : 0).toFixed(4);
+        var vatPercetage = parseFloat(vat > 0 ? ((vat*100)/sumOfSubtoal) : 0).toFixed(4);
 
-        $(".calculateProductVat").val(parseFloat(vatPercetage).toFixed(2));
+        $(".calculateProductVat").val(parseFloat(vatPercetage).toFixed(4));
 
         var calculateProductVat=document.querySelectorAll('.calculateProductVat');
         Array.from(calculateProductVat).map((item, key)=>{
@@ -426,20 +426,20 @@
     function calculateDiscountValue(){
         //console.log('calculateDiscountValue');
 
-        var discount = parseFloat($('#discount').val() != '' ? $('#discount').val() : 0).toFixed(2);
-        var sumOfSubtoal = parseFloat($("#sumOfSubtoal").val() != '' ? $("#sumOfSubtoal").val() : 0).toFixed(2);
-        var discountPercetage = parseFloat(discount > 0 ? (discount*100)/sumOfSubtoal : 0).toFixed(2);
+        var discount = parseFloat($('#discount').val() != '' ? $('#discount').val() : 0).toFixed(4);
+        var sumOfSubtoal = parseFloat($("#sumOfSubtoal").val() != '' ? $("#sumOfSubtoal").val() : 0).toFixed(4);
+        var discountPercetage = parseFloat(discount > 0 ? (discount*100)/sumOfSubtoal : 0).toFixed(4);
 
         $(".calculateDiscount").val(discountPercetage);
         var calculateDiscount = document.querySelectorAll('.calculateDiscount')
         Array.from(calculateDiscount).map(item => {
             var id = item.getAttribute('data-id');
 
-            var sub_total_price = parseFloat($('#subTotalPrice_'+id).val() != '' ? $('#subTotalPrice_'+id).val() : 0).toFixed(2);
-            var item_discount_percent = parseFloat($('#itemDiscountPercent'+id).val() != '' ? $('#itemDiscountPercent'+id).val() : 0).toFixed(2);
-            var value = parseFloat(item_discount_percent > 0 && sub_total_price > 0 ? (item_discount_percent*sub_total_price)/100 : 0).toFixed(2);
-            $('#itemWiseDiscount_'+id).val(parseFloat(value).toFixed(2));
-            $('#discount_amount_'+id).html(parseFloat(value).toFixed(2));
+            var sub_total_price = parseFloat($('#subTotalPrice_'+id).val() != '' ? $('#subTotalPrice_'+id).val() : 0).toFixed(4);
+            var item_discount_percent = parseFloat($('#itemDiscountPercent'+id).val() != '' ? $('#itemDiscountPercent'+id).val() : 0).toFixed(4);
+            var value = parseFloat(item_discount_percent > 0 && sub_total_price > 0 ? (item_discount_percent*sub_total_price)/100 : 0).toFixed(4);
+            $('#itemWiseDiscount_'+id).val(parseFloat(value).toFixed(4));
+            $('#discount_amount_'+id).html(parseFloat(value).toFixed(4));
         });
 
         var discountFields=document.querySelectorAll('.calculateDiscount');
@@ -454,17 +454,17 @@
     function summation() {
         //console.log('summation');
 
-        var sumOfSubtoal = parseFloat($('#sumOfSubtoal').val() != '' ? $('#sumOfSubtoal').val() : 0).toFixed(2);
-        var discount = parseFloat($('#discount').val() != '' ? $('#discount').val() : 0).toFixed(2);
-        var discounted = parseFloat(parseFloat(sumOfSubtoal)-parseFloat(discount)).toFixed(2);
-        $('#sub_total_with_discount').val(parseFloat(discounted).toFixed(2));
+        var sumOfSubtoal = parseFloat($('#sumOfSubtoal').val() != '' ? $('#sumOfSubtoal').val() : 0).toFixed(4);
+        var discount = parseFloat($('#discount').val() != '' ? $('#discount').val() : 0).toFixed(4);
+        var discounted = parseFloat(parseFloat(sumOfSubtoal)-parseFloat(discount)).toFixed(4);
+        $('#sub_total_with_discount').val(parseFloat(discounted).toFixed(4));
 
-        var vat = parseFloat($('#vat').val() != '' ? $('#vat').val() : 0).toFixed(2);
-        var total = parseFloat(parseFloat(discounted)+parseFloat(vat)).toFixed(2);
+        var vat = parseFloat($('#vat').val() != '' ? $('#vat').val() : 0).toFixed(4);
+        var total = parseFloat(parseFloat(discounted)+parseFloat(vat)).toFixed(4);
 
-        $('.total-row').find('td:nth-child(6)').html(parseFloat(discounted).toFixed(2));
-        $('.total-row').find('td:nth-child(10)').html(parseFloat(total).toFixed(2));
-        $('#grossPrice').val(parseFloat(total).toFixed(2));
+        $('.total-row').find('td:nth-child(6)').html(parseFloat(discounted).toFixed(4));
+        $('.total-row').find('td:nth-child(10)').html(parseFloat(total).toFixed(4));
+        $('#grossPrice').val(parseFloat(total).toFixed(4));
     }
     function setCOA(product_id)
     {

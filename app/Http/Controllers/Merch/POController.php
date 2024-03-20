@@ -573,10 +573,13 @@ class POController extends Controller
             $checkProdIds = $polist->pluck('id')->unique();
             // dd($polist, $checkProdIds);
             if(count($checkProdIds) > 0){
-                $poCutting = DB::table('mbm_production.cut_plan_po_size')
-                    ->whereIn('po_id', $checkProdIds)
-                    ->pluck('po_id', 'po_id')
-                    ->unique();
+                $poCutting = DB::table('mbm_production.cut_plan_po_size as cpps')
+                    ->select('cpps.po_id', 'cpps.cpm_id', 'cpms.st_marker_no')
+                    ->leftJoin('mbm_production.cut_plan_marker_statement as cpms', 'cpps.cpm_id', 'cpms.cpm_id')
+                    ->whereIn('cpps.po_id', $checkProdIds)
+                    ->get()
+                    ->keyBy('po_id');
+                
                 // check production
                 $poProduction = DB::table('daily_productions')
                     ->whereIn('po_id', $checkProdIds)
@@ -590,12 +593,17 @@ class POController extends Controller
             $polist = collect($polist)->map(function ($q) use ($poFile, $poCutting, $poProduction) {
                 $q->files = $poFile[$q->id] ?? [];
                 $q->po_plan = 0;
-                if(isset($poCutting[$q->id])){
-                    $q->error_message = 'This PO is already planning to cut';
-                    $q->po_plan = 1;
-                }elseif(isset($poProduction[$q->id])){
+                if(isset($poProduction[$q->id])){
                     $q->error_message = 'This PO has already completed cutting';
+                    $q->po_plan = 3;
+                }elseif(isset($poCutting[$q->id])){
+                    if(isset($poCutting[$q->id]->st_marker_no) && $poCutting[$q->id]->st_marker_no != null){
+                        $q->error_message = 'This PO has already completed cut marker';
                     $q->po_plan = 2;
+                    }else{
+                        $q->error_message = 'This PO is already planning to cut';
+                        $q->po_plan = 1;
+                    }
                 }
                 return $q;
             });
@@ -820,10 +828,12 @@ class POController extends Controller
             
             // dd($polist, $checkProdIds);
             if(count($checkProdIds) > 0){
-                $poCutting = DB::table('mbm_production.cut_plan_po_size')
-                    ->whereIn('po_id', $checkProdIds)
-                    ->pluck('po_id', 'po_id')
-                    ->unique();
+                $poCutting = DB::table('mbm_production.cut_plan_po_size as cpps')
+                    ->select('cpps.po_id', 'cpps.cpm_id', 'cpms.st_marker_no')
+                    ->leftJoin('mbm_production.cut_plan_marker_statement as cpms', 'cpps.cpm_id', 'cpms.cpm_id')
+                    ->whereIn('cpps.po_id', $checkProdIds)
+                    ->get()
+                    ->keyBy('po_id');
                 // check production
                 $poProduction = DB::table('daily_productions')
                     ->whereIn('po_id', $checkProdIds)
@@ -833,16 +843,21 @@ class POController extends Controller
                 $poCutting = [];
                 $poProduction = [];
             }
-            
+                        
             $polist = collect($polist)->map(function ($q) use ($poFile, $poCutting, $poProduction) {
                 $q->files = $poFile[$q->id] ?? [];
                 $q->po_plan = 0;
-                if(isset($poCutting[$q->id])){
-                    $q->error_message = 'This PO is already planning to cut';
-                    $q->po_plan = 1;
-                }elseif(isset($poProduction[$q->id])){
+                if(isset($poProduction[$q->id])){
                     $q->error_message = 'This PO has already completed cutting';
-                    $q->po_plan = 2;
+                    $q->po_plan = 3;
+                }elseif(isset($poCutting[$q->id])){
+                    if(isset($poCutting[$q->id]->st_marker_no) && $poCutting[$q->id]->st_marker_no != null){
+                        $q->error_message = 'This PO has already completed cut marker';
+                        $q->po_plan = 2;
+                    }else{
+                        $q->error_message = 'This PO is already planning to cut';
+                        $q->po_plan = 1;
+                    }
                 }
                 return $q;
             });
@@ -877,12 +892,17 @@ class POController extends Controller
                 $order->order_id
             );
             $totalPoQty = $totalPoQty ?? 0;
-            if(isset($poCutting[$id])){
-                $po->error_message = 'This PO is already planning to cut';
-                $po->po_plan = 1;
-            }elseif(isset($poProduction[$id])){
+            if(isset($poProduction[$id])){
                 $po->error_message = 'This PO has already completed cutting';
-                $po->po_plan = 2;
+                $po->po_plan = 3;
+            }elseif(isset($poCutting[$id])){
+                if(isset($poCutting[$po->id]->st_marker_no) && $poCutting[$po->id]->st_marker_no != null){
+                    $po->error_message = 'This PO has already completed cut marker';
+                    $po->po_plan = 2;
+                }else{
+                    $po->error_message = 'This PO is already planning to cut';
+                    $po->po_plan = 1;
+                }
             }else{
                 $po->po_plan = 0;
             }
@@ -1039,13 +1059,16 @@ class POController extends Controller
             $checkProdIds = collect($getPurchase)->pluck('po_id')->unique();
             
             if(count($checkProdIds) > 0){
-                /*$poCutting = DB::table('mbm_production.cut_plan_po_size')
-                    ->whereIn('po_id', $checkProdIds)
-                    ->pluck('po_id')
+                $poCutting = DB::table('mbm_production.cut_plan_po_size as cpps')
+                    ->select('cpps.po_id', 'cpps.cpm_id', 'cpms.st_marker_no')
+                    ->leftJoin('mbm_production.cut_plan_marker_statement as cpms', 'cpps.cpm_id', 'cpms.cpm_id')
+                    ->whereIn('cpps.po_id', $checkProdIds)
+                    ->whereNotNull('cpms.st_marker_no')
+                    ->pluck('cpps.po_id')
                     ->unique();
                 if(count($poCutting) > 0){
                     $getPurchase = $getPurchase->whereNotIn('po_id', $poCutting);
-                }*/
+                }
                 
                 // check production
                 $poProduction = DB::table('daily_productions')
@@ -1116,7 +1139,7 @@ class POController extends Controller
             $mail["btn_link"] = url('/');
             $mail["subject"] = "PO(".$poNo.") deleted in ERP";
             $mail['body'] = 'This is to inform you that <b>PO('.$poNo.')</b>, deleted by '.auth()->user()->name.'('.auth()->user()->associate_id.')';
-            $users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com'])->get();
+            $users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com', 'cutting@mbmdhaka.com'])->get();
             
             foreach ($users as $user) {
                 $user->notify(
@@ -1496,7 +1519,7 @@ class POController extends Controller
                     $mail["btn_link"] = url('/');
                     $mail["subject"] = "PO(".$getPo->po_no.") Information update";
                     $mail['body'] = 'This is to inform you that <b>PO('.$getPo->po_no.')</b>, PO No/PO qty changed by '.auth()->user()->name.'('.auth()->user()->associate_id.')<br></br>PO NO - '.$getPo->po_no.' - '.$input['po_no'].'<br> PO Qty - '.$getPo->po_qty.' - '.$input['po_qty'].'<br> Order No - '.$orderInfo->order_code.'<br> Buyer - '.$orderInfo->b_name;
-                    $users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com'])->get();
+                    $users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com', 'cutting@mbmdhaka.com'])->get();
                     // dd($users);
                     foreach ($users as $user) {
                         $user->notify(

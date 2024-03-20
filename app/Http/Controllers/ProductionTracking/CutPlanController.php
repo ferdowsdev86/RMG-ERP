@@ -1753,7 +1753,7 @@ class CutPlanController extends Controller
                 $cm_size->sizes = $cm['sizes'];
                 return $cm_size;
             })->keyBy('id');*/
-            // dd($markerSize);
+            
             $makerStatement = [];
             foreach ($markersData as $key => $cutMarker) {
                 if(count($makerStatement) == 0){
@@ -1762,6 +1762,8 @@ class CutPlanController extends Controller
                     $makerStatement = array_merge($makerStatement, $cutMarker['markers']);
                 }
             }
+            $makerStatement = collect($makerStatement)->sortBy('id')->values()->toArray();
+            
             if(!isset($request->max_bundle_size) || $request->max_bundle_size == null || $request->max_bundle_size == ''){
                 $data['message'] = "Max bundle size not set, please reload the page and try again!";
                 return response()->json($data);
@@ -1956,6 +1958,7 @@ class CutPlanController extends Controller
                         // $q->total_po = count($q->po);
                         return $q;
                     });
+                // dd($markerRecode, $request->cutting_id);
                 $markerRecode = collect($markerRecode)->where('id', $request->cutting_id);
                 if(isset($request->start_ply) && isset($request->bundle_no) && (int)$request->start_ply > 0 && (int)$request->bundle_no > 0){
                     $bundleNo = (int)$request->bundle_no;

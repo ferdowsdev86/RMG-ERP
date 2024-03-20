@@ -132,7 +132,7 @@
                                 @if($po->sent_commercial != 1)
                                     <a href="{{url('merch/po/').'/'.$po->id.'/edit'}}" class="btn btn-sm btn-success text-white" data-toggle="tooltip" data-placement="top" title="Edit PO"><i class="fa fa-pencil"></i></a>
                                 @endif
-                                @if(isset($po->po_plan) && $po->po_plan == 2)
+                                @if(isset($po->po_plan) && $po->po_plan > 1)
                                 <a data-toggle="tooltip" data-placement="top" title="{{ $po->error_message }}" data-original-title="{{ $po->error_message }}"><i class="las la-check-circle text-green f-25"></i></a>
                                 @elseif($po->sent_commercial != 1 && $po->lock_status != 1)
                                     @if(auth()->user()->canany(['PO Delete']))

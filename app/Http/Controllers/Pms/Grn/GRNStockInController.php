@@ -185,11 +185,11 @@ class GRNStockInController extends Controller
                 ->whereHas('relPurchaseOrder', function($query){
                     return $query->where('is_send', 'yes');
                 })
-                ->when(isset(auth()->user()->employee->as_unit_id), function($query) use($userUnits){
-                    return $query->whereHas('relPurchaseOrder', function($query) use($userUnits){
-                        return $query->whereIn('hr_unit_id', $userUnits);
-                    });
-                })
+                // ->when(isset(auth()->user()->employee->as_unit_id), function($query) use($userUnits){
+                //     return $query->whereHas('relPurchaseOrder', function($query) use($userUnits){
+                //         return $query->whereIn('hr_unit_id', $userUnits);
+                //     });
+                // })
                 ->whereHas('relGoodsReceivedItems.relGoodsReceivedItemStockIn', function($query){
                     return $query->where('is_grn_complete', 'yes');
                 })
@@ -338,7 +338,7 @@ class GRNStockInController extends Controller
             return $this->backWithError($th->getMessage());
         }
     }
-    
+
     public function grn_item($id)
     {
         $data['status'] = 'error';
@@ -346,7 +346,7 @@ class GRNStockInController extends Controller
             $grn = GoodsReceivedNote::with('relGoodsReceivedItems.relGoodsReceivedItemStockIn')->find($id);
 
             $item_id = $grn->relGoodsReceivedItems[0]->relGoodsReceivedItemStockIn[0]->id;
-    
+
             $entry = DB::table('pms.entry_items as ei')
             ->join('pms.entries as e','ei.entry_id','e.id')
             ->where([['ei.type','grn'],['ei.source',$item_id]])
@@ -589,7 +589,7 @@ class GRNStockInController extends Controller
                 //     'credit' => 0,
                 //     'narration' => 'GRN :: Supplier Discount Payable Debit',
                 // ]);
-                
+
             }
         }
         $json_data = [
@@ -597,7 +597,7 @@ class GRNStockInController extends Controller
             'source_point' => 'pms_grn',
         ];
 
-        return saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GRN', $items, $grn->relPurchaseOrder->relQuotation->exchange_rate_id, 0, 0, 0, 
+        return saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GRN', $items, $grn->relPurchaseOrder->relQuotation->exchange_rate_id, 0, 0, 0,
         getCostCentreCompany($grn->relPurchaseOrder->cost_centre_id),$json_data);
     }
 

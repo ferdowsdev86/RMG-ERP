@@ -171,9 +171,9 @@
                 </div>
             </div>
             <!-- start add modal -->
-            <apmReport v-if="apmReport" :item="apmReportData" @hideModal="apmReport = false" />
-            <dsvReport v-if="dsvReport" :item="dsvReportData" @hideModal="dsvReport = false" />
-            <maerskReport v-if="maerskReport" :item="maerskReportData" @hideModal="maerskReport = false" />
+            <apmReport v-if="apmReport" :export_data="apmReportData" @hideModal="apmReport = false" />
+            <dsvReport v-if="dsvReport" :export_data="dsvReportData" @hideModal="dsvReport = false" />
+            <maerskReport v-if="maerskReport" :export_data="maerskReportData" @hideModal="maerskReport = false" />
         </div>
     </div>
 </template>

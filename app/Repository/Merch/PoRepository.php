@@ -240,32 +240,7 @@ class PoRepository implements PoInterface
         DB::beginTransaction();
         try {
             $poId = $po->po_id;
-            $checkFlag = 0;
-            // check po cutting / production
-            $poProduction = DB::table('daily_productions')
-                ->where('po_id', $poId)
-                ->exists();
-            if($poProduction){
-                $checkFlag = 1;
-                $message = 'This PO '.$po->po_no.' has already completed cutting';
-            }
-            if($checkFlag == 0){
-                $poCutting = DB::table('mbm_production.cut_plan_po_size as cpps')
-                    ->select('cpps.po_id', 'cpps.cpm_id', 'cpms.st_marker_no')
-                    ->leftJoin('mbm_production.cut_plan_marker_statement as cpms', 'cpps.cpm_id', 'cpms.cpm_id')
-                    ->where('cpps.po_id', $poId)
-                    ->whereNotNull('cpms.st_marker_no')
-                    ->exists();
-                if($poCutting){
-                    $checkFlag = 1;
-                    $message = 'This PO '.$po->po_no.' has already completed cut marker';
-                }
-            }
-            if($checkFlag == 1){
-                DB::rollback();
-                $result['message'] = $message;
-                return $result;
-            }
+            
             $poNo = $po->po_no;
             // mr_po_size_qty create & check
             $getSize = collect(size_by_id())->pluck('id', 'mr_product_pallete_name');
@@ -306,6 +281,37 @@ class PoRepository implements PoInterface
                     $totalPoQty += $value;
                 }
             }
+
+            // check production
+            $checkFlag = 0;
+            if($po->po_qty != $totalPoQty || $po->po_no != $params['summery']['po_no']){
+                // check po cutting / production
+                $poProduction = DB::table('daily_productions')
+                    ->where('po_id', $poId)
+                    ->exists();
+                if($poProduction){
+                    $checkFlag = 1;
+                    $message = 'This PO '.$po->po_no.' has already completed cutting';
+                }
+                if($checkFlag == 0){
+                    $poCutting = DB::table('mbm_production.cut_plan_po_size as cpps')
+                        ->select('cpps.po_id', 'cpps.cpm_id', 'cpms.st_marker_no')
+                        ->leftJoin('mbm_production.cut_plan_marker_statement as cpms', 'cpps.cpm_id', 'cpms.cpm_id')
+                        ->where('cpps.po_id', $poId)
+                        ->whereNotNull('cpms.st_marker_no')
+                        ->exists();
+                    if($poCutting){
+                        $checkFlag = 1;
+                        $message = 'This PO '.$po->po_no.' has already completed cut marker';
+                    }
+                }
+                if($checkFlag == 1){
+                    DB::rollback();
+                    $result['message'] = $message;
+                    return $result;
+                }
+            }
+
             $oldPoSizeId = array_column($poSize->toArray(), 'id');
             
             $poSizeNon = array_diff($oldPoSizeId, $sizeUpdateId);

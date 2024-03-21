@@ -21,10 +21,11 @@
                                 </div>
                             </div>
                         </div>
-                        <h4 class="text-center">Canada Customs Report</h4>
-                        <hr />
+
                         <div class="report-gsp-fixed" id="printArea">
+
                             <div style="padding-top: 0.5in;padding-right: 0.5in;padding-left: 0.5in;">
+                                <h4 class="text-center" style="text-align: center;margin: 0 0 10px 0;">Canada Customs Report</h4>
                                 <div style="margin: 0 20px">
                                     <div style="border: 1px solid black">
                                         <table style="width: 100%">

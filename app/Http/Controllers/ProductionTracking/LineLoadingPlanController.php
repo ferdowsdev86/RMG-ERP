@@ -166,6 +166,8 @@ class LineLoadingPlanController extends Controller
                             $sewEndKey = array_search('Sew End', $sheetHead);
                             $manKey = array_search('Manpower', $sheetHead);
                             $planEffKey = array_search('Plan Eff %', $sheetHead);
+                            $cmKey = array_search('CM/Pc', $sheetHead);
+                            $totalCmKey = array_search('Total CM', $sheetHead);
 
                             /*if ($poIdKey == false) {
                                 $msg = 'PO code';
@@ -230,6 +232,14 @@ class LineLoadingPlanController extends Controller
                             if ($headFlag == 1) {
                                 $sheetFlag = 1;
                                 $sheetErMes = $msg . ' Headline not found!';
+                            }
+                            if ($cmKey == false) {
+                                $sheetFlag = 1;
+                                $sheetErMes = $msg . ' CM/Pc not found!';
+                            }
+                            if ($totalCmKey == false) {
+                                $sheetFlag = 1;
+                                $sheetErMes = $msg . ' CM Total not found!';
                             }
                             if ($headFlag == 0) {
                                 if($row[$stlKey] != '' && $row[$ordKey] != '' && $row[$dateKey] != ''){
@@ -303,6 +313,8 @@ class LineLoadingPlanController extends Controller
                                         'allocated_qty' => $row[$aQtyKey]??'',
                                         'input_date' => $inputDate,
                                         'manpower' => $row[$manKey]??'',
+                                        'cm' => $row[$cmKey]??0,
+                                        'total_cm' => $row[$totalCmKey]??0,
                                         'plan_eff' => $row[$planEffKey]??'',
                                         'sew_start' => $sewStDate,
                                         'sew_end' => $sewEnDate,
@@ -314,6 +326,9 @@ class LineLoadingPlanController extends Controller
                     }
                 } // end of first sheet contains production quantity plan
                 
+
+                // dd($values);
+
                 if ($pkey == 1) { // contains production hour plan
                     foreach ($pages as $key => $row) {
                         // if($itemFlag == 0){

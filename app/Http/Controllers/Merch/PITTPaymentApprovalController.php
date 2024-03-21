@@ -118,7 +118,7 @@ class PITTPaymentApprovalController extends Controller
                         $nextPermission = $approvalProcessKeys[array_search($request->process_name,$approvalProcessKeys)+1];
                         $nextProcess = $approvalProcess[$nextPermission];
                         $getPi = CmPiMaster::findOrFail($getProcess->subject_id);
-                        if((float)$getPi->total_pi_value > 500){
+                        if((float)$getPi->total_pi_value > 1000){
                             $valueFlag = 1;
                         }
 
@@ -225,7 +225,7 @@ class PITTPaymentApprovalController extends Controller
                                 $nextPermission = $approvalProcessKeys[array_search($request->process_name,$approvalProcessKeys)+1];
                                 $nextProcess = $approvalProcess[$nextPermission];
                                 $getPi = CmPiMaster::findOrFail($getProcess->subject_id);
-                                if((float)$getPi->total_pi_value > 500){
+                                if((float)$getPi->total_pi_value > 1000){
                                     $valueFlag = 1;
                                 }
                                 if($getProcess->process_details->stage == 1 && $nextProcess != null && $valueFlag == 1){

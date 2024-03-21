@@ -59,6 +59,9 @@
     .select2-container{
         width:  100% !important;
     }
+    .modal-open .modal {
+        overflow-y: hidden;
+    }
 </style>
 @endsection
 
@@ -116,7 +119,7 @@
 </div>
 
 <!-- START :: Modal -->
-<div class="modal fade bd-example-modal-lg" id="store_or_update_modal" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+<div class="modal fade bd-example-modal-lg" id="store_or_update_modal" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">
@@ -524,11 +527,15 @@ $(document).ready(function(){
                             <td><input type="text" onkeyup="calculateTotal()"  id="form_data_amount_1" name="form_data[1][amount]" class="form-control text-right amount"/></td>
                             <td></td>
                         </tr>`;
-                    $('#store_or_update_form #po_table tbody').empty().html(thtml);
-                    $('.select2').select2({
-      placeholder: 'Search for an option',
-      allowClear: true // Optional: Adds a clear button
-    });
+                        $('#store_or_update_form #po_table tbody').empty().html(thtml); 
+                        $('.select2').select2({
+                            placeholder: 'Search for an option',
+                            allowClear: true,
+                            dropdownParent: $('#store_or_update_modal'),
+                            escapeMarkup: function (m) {
+                                return m;
+                            },
+                        });
                 }
             },
             error: function (xhr, ajaxOption, thrownError) {

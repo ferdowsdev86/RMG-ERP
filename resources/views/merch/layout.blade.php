@@ -31,8 +31,34 @@
          .select2-dropdown {
             z-index: 999999999999999 !important;
          }
+         ul.breadcrumb {
+            align-items: center;
+         }
+         .datatable-custom-grid .vs__dropdown-toggle {
+            padding: 0px 0 0px;
+         }
+         .datatable-custom-grid div#vs1__combobox {
+            padding: 0 2px;
+            height: 30px;
+         }
+         .datatable-custom-grid input.vs__search {
+            padding: 0;
+            margin: 0;
+         }
+         .datatable-custom-grid .vs__actions {
+            padding: 0;
+         }
+         .datatable-custom-grid span.vs__selected {
+            color: #827979;
+         }
+         .datatable-custom-grid ul#vs1__listbox {
+            margin-top: 6px;
+            padding-top: 0px;
+         }
+         .datatable-custom-grid .dropdown-menu {
+            margin: 10px 0 0 !important;
+         }
         @media only screen and (max-width: 990px) {
-
             div#breadcrumbs {
                 margin-top: -102px;
             }

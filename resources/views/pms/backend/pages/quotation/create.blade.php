@@ -159,7 +159,7 @@
                                             <td class="text-right" id="discount_amount_{{$item->product->id}}" style="padding-right: 2.25rem !important;">0.00</td>
                                             <td class="text-right summation-after-discount-amount" id="after_discount_amount_{{$item->product->id}}">0.00</td>
                                             <td class="text-right">
-                                                <input type="text" step="0.01" name="product_vat[{{$item->product->id}}]" id="product_vat_{{$item->product->id}}" data-id="{{$item->product->id}}" value="{{systemDoubleValue($item->product->tax, 2)}}" class="form-control calculateProductVat mask-money" onkeyup="calculateSumOfVatValue('{{$item->product->id}}', true)"  onchange="calculateSumOfVatValue('{{$item->product->id}}', true)">
+                                                <input type="text" step="0.01" name="product_vat[{{$item->product->id}}]" id="product_vat_{{$item->product->id}}" data-id="{{$item->product->id}}" value="0.00" class="form-control calculateProductVat mask-money" onkeyup="calculateSumOfVatValue('{{$item->product->id}}', true)"  onchange="calculateSumOfVatValue('{{$item->product->id}}', true)">
                                             </td>
                                             <td class="text-right" id="sub_total_vat_price{{$item->product->id}}_show" style="padding-right: 2.25rem !important;">0.00</td>
                                             <td class="text-right summation-gross-amount" id="item_gross_total_{{$item->product->id}}">0.00</td>

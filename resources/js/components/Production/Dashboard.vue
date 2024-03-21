@@ -111,35 +111,35 @@
                                 <tr>
                                     <td>Plan</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center">{{ resultData.prodSta[unit].sah_plan }}</td>
-                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_sah_plan }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.sah['plan'][unitKey+1], 2, '.', ',') }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.cumulative_sah['plan'][unitKey+1], 2, '.', ',') }}</td>
                                     </template>
-                                    <td class="text-center"><b>{{ summary.sah_plan }}</b></td>
-                                    <td class="text-center"><b>{{ summary.cumulative_sah_plan }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(Object.values(resultData.sah['plan']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_sah['plan']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Actual</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center">{{ resultData.prodSta[unit].sah_achive }}</td>
-                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_sah_achive }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.sah['achieve'][unitKey+1], 2, '.', ',') }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.cumulative_sah['achieve'][unitKey+1], 2, '.', ',') }}</td>
                                     </template>
-                                    <td class="text-center"><b>{{ summary.sah_achive }}</b></td>
-                                    <td class="text-center"><b>{{ summary.cumulative_sah_achive }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(Object.values(resultData.sah['achieve']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_sah['achieve']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center" :class="resultData.prodSta[unit].sah_divi < 0?'bg-danger':'bg-success'">{{ resultData.prodSta[unit].sah_divi }}</td>
-                                        <td class="text-center" :class="resultData.prodSta[unit].cumulative_sah_divi < 0?'bg-danger':'bg-success'">{{ resultData.prodSta[unit].cumulative_sah_divi }}</td>
+                                        <td class="text-center" :class="resultData.sah['variation'][unitKey+1] < 0?'bg-danger':'bg-success'">{{ numberFormat(resultData.sah['variation'][unitKey+1], 2, '.', ',') }}</td>
+                                        <td class="text-center" :class="resultData.cumulative_sah['variation'][unitKey+1] < 0?'bg-danger':'bg-success'">{{ numberFormat(resultData.cumulative_sah['variation'][unitKey+1], 2, '.', ',') }}</td>
                                     </template>
-                                    <td class="text-center" :class="summary.sah_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.sah_divi }}</b></td>
-                                    <td class="text-center" :class="summary.cumulative_sah_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cumulative_sah_divi }}</b></td>
+                                    <td class="text-center" :class="Object.values(resultData.sah['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ numberFormat(Object.values(resultData.sah['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</b></td>
+                                    <td class="text-center" :class="Object.values(resultData.cumulative_sah['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ numberFormat(Object.values(resultData.cumulative_sah['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation %</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center">{{ resultData.prodSta[unit].sah_divi_per }} %</td>
-                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_sah_divi_per }} %</td>
+                                        <td class="text-center">{{ numberFormat(resultData.sah['variation_per_cent'][unitKey+1], 2, '.', ',') }}%</td>
+                                        <td class="text-center">{{ numberFormat(resultData.cumulative_sah['variation_per_cent'][unitKey+1], 2, '.', ',') }}%</td>
                                     </template>
                                 </tr>
                             </tbody>
@@ -157,28 +157,28 @@
                                 <tr>
                                     <td>Plan %</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center">{{ resultData.prodSta[unit].eff_plan }}</td>
-                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_eff_plan }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.efficiency['plan'][unitKey+1], 2, '.', ',') }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.cumulative_efficiency['plan'][unitKey+1], 2, '.', ',') }}</td>
                                     </template>
-                                    <td class="text-center"><b>{{ summary.eff_plan }}</b></td>
-                                    <td class="text-center"><b>{{ summary.cumulative_eff_plan }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(Object.values(resultData.efficiency['plan']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.efficiency['plan']).length, 2, '.', ',') }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_efficiency['plan']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.cumulative_efficiency['plan']).length, 2, '.', ',') }}</b></td>
                                     
                                 </tr>
                                 <tr>
                                     <td>Actual %</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center">{{ resultData.prodSta[unit].eff_achive }}</td>
-                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_eff_achive }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.efficiency['achieve'][unitKey+1], 2, '.', ',') }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.cumulative_efficiency['achieve'][unitKey+1], 2, '.', ',') }}</td>
                                     </template>
-                                    <td class="text-center"><b>{{ summary.eff_achive }}</b></td>
-                                    <td class="text-center"><b>{{ summary.cumulative_eff_achive }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(Object.values(resultData.efficiency['achieve']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.efficiency['achieve']).length, 2, '.', ',') }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_efficiency['achieve']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.cumulative_efficiency['achieve']).length, 2, '.', ',') }}</b></td>
                                     
                                 </tr>
                                 <tr>
                                     <td>Variation %</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center" :class="resultData.prodSta[unit].eff_divi < 0?'bg-danger':'bg-success'">{{ resultData.prodSta[unit].eff_divi }}</td>
-                                        <td class="text-center" :class="resultData.prodSta[unit].cumulative_eff_divi < 0?'bg-danger':'bg-success'">{{ resultData.prodSta[unit].cumulative_eff_divi }}</td>
+                                        <td class="text-center" :class="resultData.efficiency['variation_per_cent'][unitKey+1] < 0?'bg-danger':'bg-success'">{{ numberFormat(resultData.efficiency['variation_per_cent'][unitKey+1], 2, '.', ',') }}</td>
+                                        <td class="text-center" :class="resultData.cumulative_efficiency['variation_per_cent'][unitKey+1] < 0?'bg-danger':'bg-success'">{{ numberFormat(resultData.cumulative_efficiency['variation_per_cent'][unitKey+1], 2, '.', ',') }}</td>
                                     </template>
                                     
                                     
@@ -198,35 +198,35 @@
                                 <tr>
                                     <td>Plan</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center">{{ resultData.prodSta[unit].prod_plan }}</td>
-                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_prod_plan }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.production_output['plan'][unitKey+1], 0, '.', ',') }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.cumulative_production_output['plan'][unitKey+1], 0, '.', ',') }}</td>
                                     </template>
-                                    <td class="text-center"><b>{{ summary.prod_plan }}</b></td>
-                                    <td class="text-center"><b>{{ summary.cumulative_prod_plan }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(Object.values(resultData.production_output['plan']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.production_output['plan']).length, 2, '.', ',') }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_production_output['plan']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.cumulative_production_output['plan']).length, 2, '.', ',') }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Actual</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center">{{ resultData.prodSta[unit].prod_achive }}</td>
-                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_prod_achive }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.production_output['achieve'][unitKey+1], 0, '.', ',') }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.cumulative_production_output['achieve'][unitKey+1], 0, '.', ',') }}</td>
                                     </template>
-                                    <td class="text-center"><b>{{ summary.prod_achive }}</b></td>
-                                    <td class="text-center"><b>{{ summary.cumulative_prod_achive }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(Object.values(resultData.production_output['achieve']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.production_output['achieve']).length, 2, '.', ',') }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_production_output['achieve']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.cumulative_production_output['achieve']).length, 2, '.', ',') }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center" :class="resultData.prodSta[unit].prod_divi < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.prodSta[unit].prod_divi }}</td>
-                                        <td class="text-center" :class="resultData.prodSta[unit].cumulative_prod_divi < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.prodSta[unit].cumulative_prod_divi }}</td>
+                                        <td class="text-center" :class="resultData.production_output['variation'][unitKey+1] < 0 ? 'bg-danger' : 'bg-success'">{{ numberFormat(resultData.production_output['variation'][unitKey+1], 2, '.', ',') }}</td>
+                                        <td class="text-center" :class="resultData.cumulative_production_output['variation'][unitKey+1] < 0 ? 'bg-danger' : 'bg-success'">{{ numberFormat(resultData.cumulative_production_output['variation'][unitKey+1], 2, '.', ',') }}</td>
                                     </template>
-                                    <td class="text-center" :class="summary.prod_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.prod_divi }}</b></td>
-                                    <td class="text-center" :class="summary.cumulative_prod_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cumulative_prod_divi }}</b></td>
+                                    <td class="text-center" :class="Object.values(resultData.production_output['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ numberFormat(Object.values(resultData.production_output['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</b></td>
+                                    <td class="text-center" :class="Object.values(resultData.cumulative_production_output['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ numberFormat(Object.values(resultData.cumulative_production_output['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation %</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center">{{ resultData.prodSta[unit].prod_divi_per }} %</td>
-                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_prod_divi_per }} %</td>
+                                        <td class="text-center">{{ numberFormat(resultData.production_output['variation_per_cent'][unitKey+1], 2, '.', ',') }}%</td>
+                                        <td class="text-center">{{ numberFormat(resultData.cumulative_production_output['variation_per_cent'][unitKey+1], 2, '.', ',') }}%</td>
                                     </template>
                                 </tr>
                             </tbody>
@@ -244,35 +244,35 @@
                                 <tr>
                                     <td>Plan</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center">{{ resultData.prodSta[unit].cm_plan }}</td>
-                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_cm_plan }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.cm['plan'][unitKey+1], 2, '.', ',') }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.cumulative_cm['plan'][unitKey+1], 2, '.', ',') }}</td>
                                     </template>
-                                    <td class="text-center"><b>{{ summary.cm_plan }}</b></td>
-                                    <td class="text-center"><b>{{ summary.cumulative_cm_plan }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(Object.values(resultData.cm['plan']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.cm['plan']).length, 2, '.', ',') }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_cm['plan']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.cumulative_cm['plan']).length, 2, '.', ',') }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Actual</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center">{{ resultData.prodSta[unit].cm_achive }}</td>
-                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_cm_achive }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.cm['achieve'][unitKey+1], 2, '.', ',') }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.cumulative_cm['achieve'][unitKey+1], 2, '.', ',') }}</td>
                                     </template>
-                                    <td class="text-center"><b>{{ summary.cm_achive }}</b></td>
-                                    <td class="text-center"><b>{{ summary.cumulative_cm_achive }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(Object.values(resultData.cm['achieve']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.cm['achieve']).length, 2, '.', ',') }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_cm['achieve']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.cumulative_cm['achieve']).length, 2, '.', ',') }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center" :class="resultData.prodSta[unit].cm_divi < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.prodSta[unit].cm_divi }}</td>
-                                        <td class="text-center" :class="resultData.prodSta[unit].cumulative_cm_divi < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.prodSta[unit].cumulative_cm_divi }}</td>
+                                        <td class="text-center" :class="resultData.cm['variation'][unitKey+1] < 0 ? 'bg-danger' : 'bg-success'">{{ numberFormat(resultData.cm['variation'][unitKey+1], 2, '.', ',') }}</td>
+                                        <td class="text-center" :class="resultData.cumulative_cm['variation'][unitKey+1] < 0 ? 'bg-danger' : 'bg-success'">{{ numberFormat(resultData.cumulative_production_output['variation'][unitKey+1], 2, '.', ',') }}</td>
                                     </template>
-                                    <td class="text-center" :class="summary.cm_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cm_divi }}</b></td>
-                                    <td class="text-center" :class="summary.cumulative_cm_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cumulative_cm_divi }}</b></td>
+                                    <td class="text-center" :class="Object.values(resultData.cm['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ numberFormat(Object.values(resultData.cm['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</b></td>
+                                    <td class="text-center" :class="Object.values(resultData.cumulative_cm['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ numberFormat(Object.values(resultData.cumulative_cm['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation %</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center">{{ resultData.prodSta[unit].cm_divi_per }} %</td>
-                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_cm_divi_per }} %</td>
+                                        <td class="text-center">{{ numberFormat(resultData.cm['variation_per_cent'][unitKey+1], 2, '.', ',') }}%</td>
+                                        <td class="text-center">{{ numberFormat(resultData.cumulative_cm['variation_per_cent'][unitKey+1], 2, '.', ',') }}%</td>
                                     </template>
                                 </tr>
                             </tbody>
@@ -291,38 +291,36 @@
                                 <tr>
                                     <td>Plan</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center">{{ resultData.prodSta[unit].ship_plan }}</td>
-                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_ship_plan }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.shipment_planning['plan'][unitKey+1], 0, '.', ',') }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.cumulative_shipment_planning['plan'][unitKey+1], 0, '.', ',') }}</td>
                                     </template>
-                                    <td class="text-center"><b>{{ summary.ship_plan }}</b></td>
-                                    <td class="text-center"><b>{{ summary.cumulative_ship_plan }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(Object.values(resultData.shipment_planning['plan']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.shipment_planning['plan']).length, 2, '.', ',') }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_shipment_planning['plan']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.cumulative_shipment_planning['plan']).length, 2, '.', ',') }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Actual</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center">{{ resultData.ship[unit].daily_pcs }}</td>
-                                        <td class="text-center">{{ resultData.ship[unit].cumulative_pcs }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.shipment_planning['achieve'][unitKey+1], 0, '.', ',') }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.cumulative_shipment_planning['achieve'][unitKey+1], 0, '.', ',') }}</td>
                                     </template>
-                                    <td class="text-center"><b>{{ summary.ship_pcs }}</b></td>
-                                    <td class="text-center"><b>{{ summary.cumulative_ship_pcs }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(Object.values(resultData.shipment_planning['achieve']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.shipment_planning['achieve']).length, 2, '.', ',') }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_shipment_planning['achieve']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.cumulative_shipment_planning['achieve']).length, 2, '.', ',') }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center" :class="resultData.ship[unit].daily_vari < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.ship[unit].daily_vari }}</td>
-                                        <td class="text-center" :class="resultData.ship[unit].cumulative_vari < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.ship[unit].cumulative_vari }}</td>
+                                        <td class="text-center" :class="resultData.shipment_planning['variation'][unitKey+1] < 0 ? 'bg-danger' : 'bg-success'">{{ numberFormat(resultData.shipment_planning['variation'][unitKey+1], 2, '.', ',') }}</td>
+                                        <td class="text-center" :class="resultData.cumulative_shipment_planning['variation'][unitKey+1] < 0 ? 'bg-danger' : 'bg-success'">{{ numberFormat(resultData.cumulative_shipment_planning['variation'][unitKey+1], 2, '.', ',') }}</td>
                                     </template>
-                                    <td class="text-center" :class="resultData.ship['tDailyVaria'] < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.ship['tDailyVaria'] }}</td>
-                                    <td class="text-center" :class="resultData.ship['tCumulativeVaria'] < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.ship['tCumulativeVaria'] }}</td>
+                                    <td class="text-center" :class="Object.values(resultData.shipment_planning['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) < 0 ? 'bg-danger' : 'bg-success'">{{ numberFormat(Object.values(resultData.shipment_planning['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</td>
+                                    <td class="text-center" :class="Object.values(resultData.cumulative_shipment_planning['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) < 0 ? 'bg-danger' : 'bg-success'">{{ numberFormat(Object.values(resultData.cumulative_shipment_planning['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</td>
                                 </tr>
                                 <tr>
-                                    <td>Values</td>
+                                    <td>Variation %</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center">{{ resultData.ship[unit].daily_value }}</td>
-                                        <td class="text-center">{{ resultData.ship[unit].cumulative_value }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.shipment_planning['variation_per_cent'][unitKey+1], 2, '.', ',') }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.cumulative_shipment_planning['variation_per_cent'][unitKey+1], 2, '.', ',') }}</td>
                                     </template>
-                                    <td class="text-center"><b>{{ summary.ship_value }}</b></td>
-                                    <td class="text-center"><b>{{ summary.cumulative_ship_value }}</b></td>
                                 </tr>
                                 
                             </tbody>
@@ -518,322 +516,367 @@
                                     </tr>
                                     
                                 </tbody>
+
+                                <tbody>
+                                    <tr><td colspan="10">&nbsp;</td></tr>
+                                </tbody>
                                 <tbody class="production-section">
                                     <tr>
                                         <td rowspan="7"><h4 class="text-center">Production</h4></td>
-                                        <td class="auto_fixed_sec text-center table-info">Production Details </td>
+                                        <td>&nbsp; </td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="auto_fixed_sec text-center table-info"><b>Daily</b></td>
-                                            <td class="auto_fixed_sec text-center table-info"><b>Cumulative</b></td>
+                                            <td class="text-center table-info"><b>Daily</b></td>
+                                            <td class="text-center table-info"><b>Cumulative</b></td>
                                         </template>
-                                        <td class="auto_fixed_sec text-center table-info"><b>Daily</b></td>
-                                        <td class="auto_fixed_sec text-center table-info"><b>Cumulative</b></td>
+                                        <td class="text-center table-info"><b>Daily</b></td>
+                                        <td class="text-center table-info"><b>Cumulative</b></td>
                                     </tr>
                                     <tr>
                                         <td>Plan</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ resultData.prodSta[unit].prod_plan }}</td>
-                                            <td class="text-center">{{ resultData.prodSta[unit].cumulative_prod_plan }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.production_output['plan'][unitKey+1], 0, '.', ',') }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.cumulative_production_output['plan'][unitKey+1], 0, '.', ',') }}</td>
                                         </template>
-                                        <td class="text-center"><b>{{ summary.prod_plan }}</b></td>
-                                        <td class="text-center"><b>{{ summary.cumulative_prod_plan }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(Object.values(resultData.production_output['plan']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.production_output['plan']).length, 2, '.', ',') }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_production_output['plan']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.cumulative_production_output['plan']).length, 2, '.', ',') }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Actual</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ resultData.prodSta[unit].prod_achive }}</td>
-                                            <td class="text-center">{{ resultData.prodSta[unit].cumulative_prod_achive }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.production_output['achieve'][unitKey+1], 0, '.', ',') }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.cumulative_production_output['achieve'][unitKey+1], 0, '.', ',') }}</td>
                                         </template>
-                                        <td class="text-center"><b>{{ summary.prod_achive }}</b></td>
-                                        <td class="text-center"><b>{{ summary.cumulative_prod_achive }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(Object.values(resultData.production_output['achieve']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.production_output['achieve']).length, 2, '.', ',') }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_production_output['achieve']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.cumulative_production_output['achieve']).length, 2, '.', ',') }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Variation</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" :class="resultData.prodSta[unit].prod_divi < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.prodSta[unit].prod_divi }}</td>
-                                            <td class="text-center" :class="resultData.prodSta[unit].cumulative_prod_divi < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.prodSta[unit].cumulative_prod_divi }}</td>
+                                            <td class="text-center" :class="resultData.production_output['variation'][unitKey+1] < 0 ? 'bg-danger' : 'bg-success'">{{ numberFormat(resultData.production_output['variation'][unitKey+1], 2, '.', ',') }}</td>
+                                            <td class="text-center" :class="resultData.cumulative_production_output['variation'][unitKey+1] < 0 ? 'bg-danger' : 'bg-success'">{{ numberFormat(resultData.cumulative_production_output['variation'][unitKey+1], 2, '.', ',') }}</td>
                                         </template>
-                                        <td class="text-center" :class="summary.prod_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.prod_divi }}</b></td>
-                                        <td class="text-center" :class="summary.cumulative_prod_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cumulative_prod_divi }}</b></td>
+                                        <td class="text-center" :class="Object.values(resultData.production_output['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ numberFormat(Object.values(resultData.production_output['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</b></td>
+                                        <td class="text-center" :class="Object.values(resultData.cumulative_production_output['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ numberFormat(Object.values(resultData.cumulative_production_output['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Planned CM </td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ resultData.prodSta[unit].cm_plan }}</td>
-                                            <td class="text-center">{{ resultData.prodSta[unit].cumulative_cm_plan }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.production_cm['plan'][unitKey+1], 0, '.', ',') }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.cumulative_production_cm['plan'][unitKey+1], 0, '.', ',') }}</td>
                                         </template>
-                                        <td class="text-center"><b>{{ summary.cm_plan }}</b></td>
-                                        <td class="text-center"><b>{{ summary.cumulative_cm_plan }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(Object.values(resultData.production_cm['plan']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.production_cm['plan']).length, 2, '.', ',') }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_production_cm['plan']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.cumulative_production_cm['plan']).length, 2, '.', ',') }}</b></td>
                                         
                                     </tr>
                                     <tr>
                                         <td>Actual CM  </td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ resultData.prodSta[unit].cm_achive }}</td>
-                                            <td class="text-center">{{ resultData.prodSta[unit].cumulative_cm_achive }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.production_cm['achieve'][unitKey+1], 0, '.', ',') }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.cumulative_production_cm['achieve'][unitKey+1], 0, '.', ',') }}</td>
                                         </template>
-                                        <td class="text-center"><b>{{ summary.cm_achive }}</b></td>
-                                        <td class="text-center"><b>{{ summary.cumulative_cm_achive }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(Object.values(resultData.production_cm['achieve']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.production_cm['achieve']).length, 2, '.', ',') }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_production_cm['achieve']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.cumulative_production_cm['achieve']).length, 2, '.', ',') }}</b></td>
                                         
                                     </tr>
                                     <tr>
-                                        <td>Variation</td>
+                                        <td>Variation CM  </td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" :class="resultData.prodSta[unit].cm_divi < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.prodSta[unit].cm_divi }}</td>
-                                            <td class="text-center" :class="resultData.prodSta[unit].cumulative_cm_divi < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.prodSta[unit].cumulative_cm_divi }}</td>
+                                            <td class="text-center" :class="resultData.production_cm['variation'][unitKey+1] < 0 ? 'bg-danger' : 'bg-success'">{{ numberFormat(resultData.production_cm['variation'][unitKey+1], 2, '.', ',') }}</td>
+                                            <td class="text-center" :class="resultData.cumulative_production_cm['variation'][unitKey+1] < 0 ? 'bg-danger' : 'bg-success'">{{ numberFormat(resultData.cumulative_production_cm['variation'][unitKey+1], 2, '.', ',') }}</td>
                                         </template>
-                                        <td class="text-center" :class="summary.cm_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cm_divi }}</b></td>
-                                        <td class="text-center" :class="summary.cumulative_cm_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cumulative_cm_divi }}</b></td>
+                                        <td class="text-center" :class="Object.values(resultData.production_cm['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ numberFormat(Object.values(resultData.production_cm['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</b></td>
+                                        <td class="text-center" :class="Object.values(resultData.cumulative_production_cm['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ numberFormat(Object.values(resultData.cumulative_production_cm['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</b></td>
                                     </tr>
                                     
                                 </tbody>
                                 
-                                <tbody v-for="(week, i) in resultData.getWeeks">
+                                <tbody v-for="(week, i) in resultData.cumulative_production_output.week">
                                     <tr>
                                         <td rowspan="6"><h4 class="text-center">Week {{ 1+i }}</h4></td>
                                         <td>Weekly Plan </td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" colspan="2">{{ resultData.prodSta[unit].productionWeek[i].plan }}</td>
+                                            <td class="text-center" colspan="2">
+                                                <!-- {{unit}} | {{unitKey}} -->
+                                                {{ numberFormat(Object.values(resultData.cumulative_production_output.week[i].data)[unitKey].plan, 0, '.', ',') }}
+                                            </td>
                                         </template>
-                                        
+                                        <td colspan="2" class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_production_output.week[i].data).reduce((a, b) => a + b.plan, 0), 0, '.', ',') }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Weekly Achieved</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" colspan="2">{{ resultData.prodSta[unit].productionWeek[i].achive }}</td>
+                                            <td class="text-center" colspan="2">
+                                                {{ numberFormat(Object.values(resultData.cumulative_production_output.week[i].data)[unitKey].achieve, 0, '.', ',') }}
+                                            </td>
                                         </template>
-                                        
+                                        <td colspan="2" class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_production_output.week[i].data).reduce((a, b) => a + b.achieve, 0), 0, '.', ',') }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Difference </td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" colspan="2" :class="resultData.prodSta[unit].productionWeek[i].divi < 0?'bg-danger':'bg-success'">{{ resultData.prodSta[unit].productionWeek[i].divi }}</td>
+                                            <td class="text-center" colspan="2" :class="Object.values(resultData.cumulative_production_output.week[i].data)[unitKey].difference < 0 ? 'bg-danger' : 'bg-success'">
+                                                {{ numberFormat(Object.values(resultData.cumulative_production_output.week[i].data)[unitKey].difference, 0, '.', ',') }}    
+                                            </td>
                                         </template>
-                                        
+                                        <td colspan="2" class="text-center" :class="Object.values(resultData.cumulative_production_output.week[i].data).reduce((a, b) => a + b.difference, 0) < 0 ? 'bg-danger' : 'bg-success'"><b>{{ numberFormat(Object.values(resultData.cumulative_production_output.week[i].data).reduce((a, b) => a + b.difference, 0), 0, '.', ',') }}</b></td>
                                     </tr>
                                     
                                 </tbody>
-                                
+                                <tbody>
+                                    <tr><td colspan="10">&nbsp;</td></tr>
+                                </tbody>
                                 <tbody class="sah-section">
                                     <tr>
-                                        <td rowspan="4"><h4 class="text-center">SAH</h4></td>
-                                        <td class="auto_fixed_sec text-center table-info">SAH Details </td>
+                                        <td rowspan="5"><h4 class="text-center">SAH</h4></td>
+                                        <td>&nbsp; </td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="auto_fixed_sec text-center table-info"><b>Daily</b></td>
-                                            <td class="auto_fixed_sec text-center table-info"><b>Cumulative</b></td>
+                                            <td class="text-center table-info"><b>Daily</b></td>
+                                            <td class="text-center table-info"><b>Cumulative</b></td>
                                         </template>
-                                        <td class="auto_fixed_sec text-center table-info"><b>Daily</b></td>
-                                        <td class="auto_fixed_sec text-center table-info"><b>Cumulative</b></td>
+                                        <td class="text-center table-info"><b>Daily</b></td>
+                                        <td class="text-center table-info"><b>Cumulative</b></td>
                                     </tr>
                                     <tr>
                                         <td>Plan</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ resultData.prodSta[unit].sah_plan }}</td>
-                                            <td class="text-center">{{ resultData.prodSta[unit].cumulative_sah_plan }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.sah['plan'][unitKey+1], 2, '.', ',') }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.cumulative_sah['plan'][unitKey+1], 2, '.', ',') }}</td>
                                         </template>
-                                        <td class="text-center"><b>{{ summary.sah_plan }}</b></td>
-                                        <td class="text-center"><b>{{ summary.cumulative_sah_plan }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(Object.values(resultData.sah['plan']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_sah['plan']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Actual</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ resultData.prodSta[unit].sah_achive }}</td>
-                                            <td class="text-center">{{ resultData.prodSta[unit].cumulative_sah_achive }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.sah['achieve'][unitKey+1], 2, '.', ',') }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.cumulative_sah['achieve'][unitKey+1], 2, '.', ',') }}</td>
                                         </template>
-                                        <td class="text-center"><b>{{ summary.sah_achive }}</b></td>
-                                        <td class="text-center"><b>{{ summary.cumulative_sah_achive }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(Object.values(resultData.sah['achieve']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_sah['achieve']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Variation</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" :class="resultData.prodSta[unit].sah_divi < 0?'bg-danger':'bg-success'">{{ resultData.prodSta[unit].sah_divi }}</td>
-                                            <td class="text-center" :class="resultData.prodSta[unit].cumulative_sah_divi < 0?'bg-danger':'bg-success'">{{ resultData.prodSta[unit].cumulative_sah_divi }}</td>
+                                            <td class="text-center" :class="resultData.sah['variation'][unitKey+1] < 0?'bg-danger':'bg-success'">{{ numberFormat(resultData.sah['variation'][unitKey+1], 2, '.', ',') }}</td>
+                                            <td class="text-center" :class="resultData.cumulative_sah['variation'][unitKey+1] < 0?'bg-danger':'bg-success'">{{ numberFormat(resultData.cumulative_sah['variation'][unitKey+1], 2, '.', ',') }}</td>
                                         </template>
-                                        <td class="text-center" :class="summary.sah_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.sah_divi }}</b></td>
-                                        <td class="text-center" :class="summary.cumulative_sah_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cumulative_sah_divi }}</b></td>
+                                        <td class="text-center" :class="Object.values(resultData.sah['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ numberFormat(Object.values(resultData.sah['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</b></td>
+                                        <td class="text-center" :class="Object.values(resultData.cumulative_sah['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ numberFormat(Object.values(resultData.cumulative_sah['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</b></td>
                                     </tr>
                                     
                                 </tbody>
-                                <tbody v-for="(week, i) in resultData.getWeeks">
+                                <tbody v-for="(week, i) in resultData.cumulative_sah.week">
                                     <tr>
                                         <td rowspan="6"><h4 class="text-center">Week {{ 1+i }}</h4></td>
                                         <td>Weekly Plan </td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" colspan="2">{{ resultData.prodSta[unit].sahWeek[i].plan }}</td>
+                                            <td class="text-center" colspan="2">
+                                                <!-- {{unit}} | {{unitKey}} -->
+                                                {{ numberFormat(Object.values(resultData.cumulative_sah.week[i].data)[unitKey].plan, 2, '.', ',') }}
+                                            </td>
                                         </template>
                                         
+                                        <td colspan="2" class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_sah.week[i].data).reduce((a, b) => a + b.plan, 0), 2, '.', ',') }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Weekly Achieved</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" colspan="2">{{ resultData.prodSta[unit].sahWeek[i].achive }}</td>
+                                            <td class="text-center" colspan="2">
+                                                {{ numberFormat(Object.values(resultData.cumulative_sah.week[i].data)[unitKey].achieve, 2, '.', ',') }}
+                                            </td>
                                         </template>
                                         
+                                        <td colspan="2" class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_sah.week[i].data).reduce((a, b) => a + b.achieve, 0), 2, '.', ',') }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Difference </td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" colspan="2" :class="resultData.prodSta[unit].sahWeek[i].divi < 0?'bg-danger':'bg-success'">{{ resultData.prodSta[unit].sahWeek[i].divi }}</td>
+                                            <td class="text-center" colspan="2" :class="Object.values(resultData.cumulative_sah.week[i].data)[unitKey].difference < 0 ? 'bg-danger' : 'bg-success'">
+                                                {{ numberFormat(Object.values(resultData.cumulative_sah.week[i].data)[unitKey].difference, 2, '.', ',') }}    
+                                            </td>
                                         </template>
                                         
+                                        <td colspan="2" class="text-center" :class="Object.values(resultData.cumulative_sah.week[i].data).reduce((a, b) => a + b.difference, 0) < 0 ? 'bg-danger' : 'bg-success'"><b>{{ numberFormat(Object.values(resultData.cumulative_sah.week[i].data).reduce((a, b) => a + b.difference, 0), 2, '.', ',') }}</b></td>
                                     </tr>
                                     
                                 </tbody>
                                 
+                                <tbody>
+                                    <tr><td colspan="10">&nbsp;</td></tr>
+                                </tbody>
                                 <tbody class="eff-section">
                                     <tr>
                                         <td rowspan="4"><h4 class="text-center">Efficiency</h4></td>
-                                        <td class="auto_fixed_sec text-center table-info">Efficiency Details </td>
+                                        <td>&nbsp; </td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="auto_fixed_sec text-center table-info"><b>Daily</b></td>
-                                            <td class="auto_fixed_sec text-center table-info"><b>Cumulative</b></td>
+                                            <td class="text-center table-info"><b>Daily</b></td>
+                                            <td class="text-center table-info"><b>Cumulative</b></td>
                                         </template>
-                                        <td class="auto_fixed_sec text-center table-info"><b>Daily</b></td>
-                                        <td class="auto_fixed_sec text-center table-info"><b>Cumulative</b></td>
+                                        <td class="text-center table-info"><b>Daily</b></td>
+                                        <td class="text-center table-info"><b>Cumulative</b></td>
                                     </tr>
                                     <tr>
-                                        <td>Plan</td>
+                                        <td>Plan %</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ resultData.prodSta[unit].eff_plan }}</td>
-                                            <td class="text-center">{{ resultData.prodSta[unit].cumulative_eff_plan }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.efficiency['plan'][unitKey+1], 2, '.', ',') }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.cumulative_efficiency['plan'][unitKey+1], 2, '.', ',') }}</td>
                                         </template>
-                                        <td class="text-center"><b>{{ summary.eff_plan }}</b></td>
-                                        <td class="text-center"><b>{{ summary.cumulative_eff_plan }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(Object.values(resultData.efficiency['plan']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.efficiency['plan']).length, 2, '.', ',') }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_efficiency['plan']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.cumulative_efficiency['plan']).length, 2, '.', ',') }}</b></td>
+                                        
                                     </tr>
                                     <tr>
-                                        <td>Actual</td>
+                                        <td>Actual %</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ resultData.prodSta[unit].eff_achive }}</td>
-                                            <td class="text-center">{{ resultData.prodSta[unit].cumulative_eff_achive }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.efficiency['achieve'][unitKey+1], 2, '.', ',') }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.cumulative_efficiency['achieve'][unitKey+1], 2, '.', ',') }}</td>
                                         </template>
-                                        <td class="text-center"><b>{{ summary.eff_achive }}</b></td>
-                                        <td class="text-center"><b>{{ summary.cumulative_eff_achive }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(Object.values(resultData.efficiency['achieve']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.efficiency['achieve']).length, 2, '.', ',') }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_efficiency['achieve']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.cumulative_efficiency['achieve']).length, 2, '.', ',') }}</b></td>
                                     </tr>
+
                                     <tr>
                                         <td>Variation</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" :class="resultData.prodSta[unit].eff_divi < 0?'bg-danger':'bg-success'">{{ resultData.prodSta[unit].eff_divi }}</td>
-                                            <td class="text-center" :class="resultData.prodSta[unit].cumulative_eff_divi < 0?'bg-danger':'bg-success'">{{ resultData.prodSta[unit].cumulative_eff_divi }}</td>
+                                            <td class="text-center" :class="resultData.efficiency['variation_per_cent'][unitKey+1] < 0?'bg-danger':'bg-success'">{{ numberFormat(resultData.efficiency['variation_per_cent'][unitKey+1], 2, '.', ',') }}</td>
+                                            <td class="text-center" :class="resultData.cumulative_efficiency['variation_per_cent'][unitKey+1] < 0?'bg-danger':'bg-success'">{{ numberFormat(resultData.cumulative_efficiency['variation_per_cent'][unitKey+1], 2, '.', ',') }}</td>
                                         </template>
                                     </tr>
                                 </tbody>
-                                <tbody v-for="(week, i) in resultData.getWeeks">
+                                <tbody v-for="(week, i) in resultData.cumulative_efficiency.week">
                                     <tr>
                                         <td rowspan="6"><h4 class="text-center">Week {{ 1+i }}</h4></td>
                                         <td>Weekly Plan </td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" colspan="2">{{ resultData.prodSta[unit].effWeek[i].plan }}</td>
+                                            <td class="text-center" colspan="2">
+                                                {{ numberFormat(Object.values(resultData.cumulative_efficiency.week[i].data)[unitKey].plan, 2, '.', ',') }}%
+                                            </td>
                                         </template>
-                                        
+                                        <td colspan="2" class="text-center">{{ numberFormat((Object.values(resultData.cumulative_efficiency.week[i].data).reduce((a, b) => a + b.plan, 0) / Object.values(resultData.cumulative_efficiency.week[i].data).length), 2, '.', ',') }}%</td>
                                     </tr>
                                     <tr>
                                         <td>Weekly Achieved</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" colspan="2">{{ resultData.prodSta[unit].effWeek[i].achive }}</td>
+                                            <td class="text-center" colspan="2">
+                                                {{ numberFormat(Object.values(resultData.cumulative_efficiency.week[i].data)[unitKey].achieve, 2, '.', ',') }}%
+                                            </td>
                                         </template>
-                                        
+                                        <td colspan="2" class="text-center">{{ numberFormat((Object.values(resultData.cumulative_efficiency.week[i].data).reduce((a, b) => a + b.achieve, 0) / Object.values(resultData.cumulative_efficiency.week[i].data).length), 2, '.', ',') }}%</td>
                                     </tr>
                                     <tr>
                                         <td>Difference </td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" colspan="2" :class="resultData.prodSta[unit].effWeek[i].divi < 0?'bg-danger':'bg-success'">{{ resultData.prodSta[unit].effWeek[i].divi }}</td>
+                                            <td class="text-center" colspan="2" :class="Object.values(resultData.cumulative_efficiency.week[i].data)[unitKey].difference < 0 ? 'bg-danger' : 'bg-success'">
+                                                {{ numberFormat(Object.values(resultData.cumulative_efficiency.week[i].data)[unitKey].difference, 2, '.', ',') }}
+                                            </td>
                                         </template>
-                                        
+                                        <td colspan="2" class="text-center" :class="(Object.values(resultData.cumulative_efficiency.week[i].data).reduce((a, b) => a + b.difference, 0) / Object.values(resultData.cumulative_efficiency.week[i].data).length) < 0 ? 'bg-danger' : 'bg-success'">
+                                            {{ numberFormat((Object.values(resultData.cumulative_efficiency.week[i].data).reduce((a, b) => a + b.difference, 0) / Object.values(resultData.cumulative_efficiency.week[i].data).length), 2, '.', ',') }}</td>
                                     </tr>
                                     
+                                </tbody>
+
+                                <tbody>
+                                    <tr><td colspan="10">&nbsp;</td></tr>
                                 </tbody>
                                 <tbody class="ship-section">
                                     <tr>
                                         <td rowspan="7"><h4 class="text-center">Shipment ($)</h4></td>
-                                        <td class="auto_fixed_sec text-center table-info">Shipment Details </td>
+                                        <td>&nbsp; </td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="auto_fixed_sec text-center table-info"><b>Daily</b></td>
-                                            <td class="auto_fixed_sec text-center table-info"><b>Cumulative</b></td>
+                                            <td class="text-center table-info"><b>Daily</b></td>
+                                            <td class="text-center table-info"><b>Cumulative</b></td>
                                         </template>
-                                        <td class="auto_fixed_sec text-center table-info"><b>Daily</b></td>
-                                        <td class="auto_fixed_sec text-center table-info"><b>Cumulative</b></td>
+                                        <td class="text-center table-info"><b>Daily</b></td>
+                                        <td class="text-center table-info"><b>Cumulative</b></td>
                                     </tr>
                                     <tr>
                                         <td>Plan</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ resultData.prodSta[unit].ship_plan }}</td>
-                                            <td class="text-center">{{ resultData.prodSta[unit].cumulative_ship_plan }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.shipment_planning['plan'][unitKey+1], 0, '.', ',') }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.cumulative_shipment_planning['plan'][unitKey+1], 0, '.', ',') }}</td>
                                         </template>
-                                        <td class="text-center"><b>{{ summary.ship_plan }}</b></td>
-                                        <td class="text-center"><b>{{ summary.cumulative_ship_plan }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(Object.values(resultData.shipment_planning['plan']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.shipment_planning['plan']).length, 2, '.', ',') }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_shipment_planning['plan']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.cumulative_shipment_planning['plan']).length, 2, '.', ',') }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Actual</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ resultData.ship[unit].daily_pcs }}</td>
-                                            <td class="text-center">{{ resultData.ship[unit].cumulative_pcs }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.shipment_planning['achieve'][unitKey+1], 0, '.', ',') }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.cumulative_shipment_planning['achieve'][unitKey+1], 0, '.', ',') }}</td>
                                         </template>
-                                        <td class="text-center"><b>{{ summary.ship_pcs }}</b></td>
-                                        <td class="text-center"><b>{{ summary.cumulative_ship_pcs }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(Object.values(resultData.shipment_planning['achieve']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.shipment_planning['achieve']).length, 2, '.', ',') }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_shipment_planning['achieve']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.cumulative_shipment_planning['achieve']).length, 2, '.', ',') }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Variation</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" :class="resultData.ship[unit].daily_vari < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.ship[unit].daily_vari }}</td>
-                                            <td class="text-center" :class="resultData.ship[unit].cumulative_vari < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.ship[unit].cumulative_vari }}</td>
+                                            <td class="text-center" :class="resultData.shipment_planning['variation'][unitKey+1] < 0 ? 'bg-danger' : 'bg-success'">{{ numberFormat(resultData.shipment_planning['variation'][unitKey+1], 2, '.', ',') }}</td>
+                                            <td class="text-center" :class="resultData.cumulative_shipment_planning['variation'][unitKey+1] < 0 ? 'bg-danger' : 'bg-success'">{{ numberFormat(resultData.cumulative_shipment_planning['variation'][unitKey+1], 2, '.', ',') }}</td>
                                         </template>
-                                        <td class="text-center" :class="resultData.ship['tDailyVaria'] < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.ship['tDailyVaria'] }}</td>
-                                        <td class="text-center" :class="resultData.ship['tCumulativeVaria'] < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.ship['tCumulativeVaria'] }}</td>
+                                        <td class="text-center" :class="Object.values(resultData.shipment_planning['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) < 0 ? 'bg-danger' : 'bg-success'">{{ numberFormat(Object.values(resultData.shipment_planning['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</td>
+                                        <td class="text-center" :class="Object.values(resultData.cumulative_shipment_planning['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) < 0 ? 'bg-danger' : 'bg-success'">{{ numberFormat(Object.values(resultData.cumulative_shipment_planning['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</td>
                                     </tr>
                                     <tr>
                                         <td>Planned CM </td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ resultData.prodSta[unit].cm_plan }}</td>
-                                            <td class="text-center">{{ resultData.prodSta[unit].cumulative_cm_plan }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.shipment_cm['plan'][unitKey+1], 0, '.', ',') }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.cumulative_shipment_cm['plan'][unitKey+1], 0, '.', ',') }}</td>
                                         </template>
-                                        <td class="text-center"><b>{{ summary.cm_plan }}</b></td>
-                                        <td class="text-center"><b>{{ summary.cumulative_cm_plan }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(Object.values(resultData.shipment_cm['plan']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.shipment_cm['plan']).length, 2, '.', ',') }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_shipment_cm['plan']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.cumulative_shipment_cm['plan']).length, 2, '.', ',') }}</b></td>
                                         
                                     </tr>
                                     <tr>
                                         <td>Actual CM  </td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ resultData.prodSta[unit].cm_achive }}</td>
-                                            <td class="text-center">{{ resultData.prodSta[unit].cumulative_cm_achive }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.shipment_cm['achieve'][unitKey+1], 0, '.', ',') }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.cumulative_shipment_cm['achieve'][unitKey+1], 0, '.', ',') }}</td>
                                         </template>
-                                        <td class="text-center"><b>{{ summary.cm_achive }}</b></td>
-                                        <td class="text-center"><b>{{ summary.cumulative_cm_achive }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(Object.values(resultData.shipment_cm['achieve']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.shipment_cm['achieve']).length, 2, '.', ',') }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_shipment_cm['achieve']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) / Object.values(resultData.cumulative_shipment_cm['achieve']).length, 2, '.', ',') }}</b></td>
                                         
                                     </tr>
                                     <tr>
-                                        <td>Variation</td>
+                                        <td>Variation CM  </td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" :class="resultData.prodSta[unit].cm_divi < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.prodSta[unit].cm_divi }}</td>
-                                            <td class="text-center" :class="resultData.prodSta[unit].cumulative_cm_divi < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.prodSta[unit].cumulative_cm_divi }}</td>
+                                            <td class="text-center" :class="resultData.shipment_cm['variation'][unitKey+1] < 0 ? 'bg-danger' : 'bg-success'">{{ numberFormat(resultData.shipment_cm['variation'][unitKey+1], 2, '.', ',') }}</td>
+                                            <td class="text-center" :class="resultData.cumulative_shipment_cm['variation'][unitKey+1] < 0 ? 'bg-danger' : 'bg-success'">{{ numberFormat(resultData.cumulative_shipment_cm['variation'][unitKey+1], 2, '.', ',') }}</td>
                                         </template>
-                                        <td class="text-center" :class="summary.cm_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cm_divi }}</b></td>
-                                        <td class="text-center" :class="summary.cumulative_cm_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cumulative_cm_divi }}</b></td>
+                                        <td class="text-center" :class="Object.values(resultData.shipment_cm['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ numberFormat(Object.values(resultData.shipment_cm['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</b></td>
+                                        <td class="text-center" :class="Object.values(resultData.cumulative_shipment_cm['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ numberFormat(Object.values(resultData.cumulative_shipment_cm['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</b></td>
                                     </tr>
                                 </tbody>
-                                <tbody v-for="(week, i) in resultData.getWeeks">
+                                <tbody v-for="(week, i) in resultData.cumulative_shipment_planning.week">
                                     <tr>
                                         <td rowspan="6"><h4 class="text-center">Week {{ 1+i }}</h4></td>
                                         <td>Weekly Plan </td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" colspan="2">{{ resultData.prodSta[unit].shipWeek[i].plan }}</td>
+                                            <td class="text-center" colspan="2">
+                                                <!-- {{unit}} | {{unitKey}} -->
+                                                {{ numberFormat(Object.values(resultData.cumulative_shipment_planning.week[i].data)[unitKey].plan, 0, '.', ',') }}
+                                            </td>
                                         </template>
-                                        
+                                        <td colspan="2" class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_shipment_planning.week[i].data).reduce((a, b) => a + b.plan, 0), 0, '.', ',') }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Weekly Achieved</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" colspan="2">{{ resultData.prodSta[unit].shipWeek[i].achive }}</td>
+                                            <td class="text-center" colspan="2">
+                                                {{ numberFormat(Object.values(resultData.cumulative_shipment_planning.week[i].data)[unitKey].achieve, 0, '.', ',') }}
+                                            </td>
                                         </template>
-                                        
+                                        <td colspan="2" class="text-center"><b>{{ numberFormat(Object.values(resultData.cumulative_shipment_planning.week[i].data).reduce((a, b) => a + b.achieve, 0), 0, '.', ',') }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Difference </td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" colspan="2" :class="resultData.prodSta[unit].shipWeek[i].divi < 0?'bg-danger':'bg-success'">{{ resultData.prodSta[unit].shipWeek[i].divi }}</td>
+                                            <td class="text-center" colspan="2" :class="Object.values(resultData.cumulative_shipment_planning.week[i].data)[unitKey].difference < 0 ? 'bg-danger' : 'bg-success'">
+                                                {{ numberFormat(Object.values(resultData.cumulative_shipment_planning.week[i].data)[unitKey].difference, 0, '.', ',') }}    
+                                            </td>
                                         </template>
-                                        
+                                        <td colspan="2" class="text-center" :class="Object.values(resultData.cumulative_shipment_planning.week[i].data).reduce((a, b) => a + b.difference, 0) < 0 ? 'bg-danger' : 'bg-success'"><b>{{ numberFormat(Object.values(resultData.cumulative_shipment_planning.week[i].data).reduce((a, b) => a + b.difference, 0), 0, '.', ',') }}</b></td>
                                     </tr>
-                                    
                                 </tbody>
                             </template>
                         </table>
@@ -848,7 +891,7 @@
 
 <script>
 export default {
-  name: "DailyProductionCreate",
+  name: "DailyProductionDashboard",
   data() {
     return {
       	base_url: window.location.origin,
@@ -872,8 +915,8 @@ export default {
   },
   props: ["attributes"],
   created() {
-    this.fields.current_date = this.attributes.current_date;
-    this.fields.report_date = this.attributes.report_date;
+    this.fields.current_date = '2024-03-14';//this.attributes.current_date;
+    this.fields.report_date = '2024-03-14';//this.attributes.report_date;
   },
   computed: {
     unitColumn(){

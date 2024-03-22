@@ -906,7 +906,8 @@ function getActiveFiscalYear($company_id = 0){
 }
 
 function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, $items, $exchange_rate_id = 3, $is_advance = 0, $advance_category_id = 0,
- $is_manual = 0, $company_id = 0,$optional_data = []){
+ $is_manual = 0, $company_id = 0,$optional_data = null){
+
     if($company_id == 0){
         $company_id = auth()->user()->costCentre ? auth()->user()->costCentre->company_id : 0;
     }
@@ -936,11 +937,10 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
                 'advance_category_id' => $advance_category_id,
                 'notes' => (empty($notes) ? $code : $notes),
                 'is_manual' => $is_manual,
-                'subject_type' => isset($optional_data['subject_type']) ? $optional_data['subject_type'] : '',
-                'source_point' => isset($optional_data['source_point']) ? $optional_data['source_point'] : '',
-                'subject_id' => isset($optional_data['subject_id']) ? $optional_data['subject_id'] : '',
+                'subject_type' => isset($optional_data->subject_type) ? $optional_data->subject_type : '',
+                'source_point' => isset($optional_data->source_point) ? $optional_data->source_point : '',
+                'subject_id' => isset($optional_data->subject_id) ? $optional_data->subject_id : '',
             ]);
-
             reviewStatus($entry, true);
 
             foreach($items as $key => $item){
@@ -988,7 +988,8 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
     ];
 }
 
-function saveSupplierLedger($supplier_id, $date, $debit, $credit, $payment_type = 'cash', $payment_details = '', $notes = '', $bank_account_id = 0, $supplier_payment_id = 0, $exchange_rate_id = false){
+function saveSupplierLedger($supplier_id, $date, $debit, $credit, $payment_type = 'cash', $payment_details = '', $notes = '',
+ $bank_account_id = 0, $supplier_payment_id = 0, $exchange_rate_id = false,$entry_id =null){
     $opening_balance = supplierOpeningBalance($supplier_id);
     $closing_balance = ((($debit*-1)+$credit))+$opening_balance['balance'];
 
@@ -1006,6 +1007,7 @@ function saveSupplierLedger($supplier_id, $date, $debit, $credit, $payment_type 
         'notes' => $notes,
         'bank_account_id' => $bank_account_id,
         'supplier_type' => 2,
+        'entry_id' => $entry_id
     ]);
 }
 

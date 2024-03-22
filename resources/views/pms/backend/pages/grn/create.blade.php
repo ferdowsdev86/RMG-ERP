@@ -74,7 +74,7 @@
                                         <th>Category</th>
                                         <th>Product</th>
                                         <th>UOM</th>
-                                        {{-- <th>Unit Price</th> --}}
+                                        <th>Unit Price</th>
                                         <th>Po Qty</th>
                                         <th>Prv.Rcv Qty</th>
                                         <th>Receiving Qty</th>
@@ -135,14 +135,18 @@
 
                                         <td>
                                             {{isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:''}}
-                                            <input type="hidden" name="unit_price[{{isset($item->relProduct->id)?$item->relProduct->id:0}}]" class="form-control text-right"   min="0.0"  id="unit_price_{{isset($item->relProduct->id)?$item->relProduct->id:0}}" value="{{$item->unit_price}}" readonly placeholder="0">
+                                            <input type="hidden" name="unit_price[{{isset($item->relProduct->id)?$item->relProduct->id:0}}]"
+                                            class="form-control text-right"   min="0.0"  id="unit_price_{{isset($item->relProduct->id)?$item->relProduct->id:0}}"
+                                            value="{{$item->unit_price}}" readonly placeholder="0">
                                         </td>
                                         @endif
 
 
-                                        {{-- <td>
-                                            <input type="text" name="unit_price[{{isset($item->relProduct->id)?$item->relProduct->id:0}}]" class="form-control text-right"   min="0.0"  id="unit_price_{{isset($item->relProduct->id)?$item->relProduct->id:0}}" value="{{$item->unit_price}}" readonly placeholder="0">
-                                        </td> --}}
+                                        <td>
+                                            <input type="hidden" name="unit_price[{{isset($item->relProduct->id)?$item->relProduct->id:0}}]"
+                                            class="form-control text-right"   min="0.0"  id="unit_price_{{isset($item->relProduct->id)?$item->relProduct->id:0}}"
+                                            value="{{$item->unit_price}}" readonly placeholder="0">
+                                        </td>
                                         <td class="text-center">
                                             {{$item->qty}}
                                             <input type="hidden" value="{{$leftQty}}" id="main_qty_{{$product_id}}">
@@ -151,10 +155,10 @@
                                             {{$receiveQty}}
                                         </td>
                                         <td class="text-center">
-                                            <input type="number" step="any" name="qty[{{$product_id}}]"  class="form-control bg-white rcvQty" min="0" max="{{$leftQty}}" id="receive_qty_{{$product_id}}" data-id="{{$product_id}}" value="{{$leftQty}}" placeholder="0">
+                                            <input type="number" step="any" name="qty[{{$product_id}}]" onkeyup="leftQty({{$product_id}})"  class="form-control bg-white rcvQty" min="0" max="{{$leftQty}}" id="receive_qty_{{$product_id}}" data-id="{{$product_id}}" value="{{$leftQty}}" placeholder="0">
                                         </td>
 
-                                        <td class="text-center" id="left_qty_{{$product_id}}"></td>
+                                        <td class="text-center" id="left_qty_{{$product_id}}">{{$leftQty}}</td>
 
 
                                         <input type="hidden" name="unit_amount[{{$product_id}}]" value="{{round($unit_amount,2)}}" required readonly class="form-control calculateSumOfSubtotal" id="sub_total_price_{{$product_id}}" placeholder="0">
@@ -415,6 +419,17 @@
         }
 
         element.parent().next().html((replace-prev)-value);
+    }
+
+    function leftQty(product_id)
+    {
+
+        let qty = $(`#main_qty_${product_id}`).val() ? parseFloat($(`#main_qty_${product_id}`).val()) : 0;
+        let prev_received_qty = $(`#pre_rcv_qty_${product_id}`).text() ? parseFloat($(`#pre_rcv_qty_${product_id}`).text()) : 0;
+        let received_qty = $(`#receive_qty_${product_id}`) ? parseFloat($(`#receive_qty_${product_id}`)) : 0;
+        let left_qty = 0;
+        left_qty = qty - (prev_received_qty + received_qty);
+        $(`#left_qty_${product_id}`).text(left_qty);
     }
 
 </script>

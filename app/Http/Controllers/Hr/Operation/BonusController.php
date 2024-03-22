@@ -249,11 +249,25 @@ class BonusController extends Controller
                 }else{
                     $q->bonus_amount = ceil(($q->ben_basic/12)*$bonus_month*$percent);
                 }
+                // for gazette change
                 // check previous year bonus
-                if(isset($previousData[$q->associate_id]) && $previousData[$q->associate_id] > $q->bonus_amount){
+                if($bonus_month > 11 && isset($previousData[$q->associate_id]) && $previousData[$q->associate_id] > $q->bonus_amount){
                     $q->override = 1;
                     $q->bonus_amount = $previousData[$q->associate_id];
+                }elseif($bonus_month < 12){
+                    if(isset($previousData[$q->associate_id]) && $previousData[$q->associate_id] > $q->ben_basic){
+                        $q->override = 1;
+                        $q->bonus_amount = ceil(($previousData[$q->associate_id]/12)*$bonus_month*$percent);
+                    }else{
+                        $q->bonus_amount = ceil(($q->ben_basic/12)*$bonus_month*$percent);
+                    } 
                 }
+                // normal bonus
+                /*if(isset($previousData[$q->associate_id]) && $previousData[$q->associate_id] > $q->bonus_amount){
+                    $q->override = 1;
+                    $q->bonus_amount = $previousData[$q->associate_id];
+                }*/
+
                 // modify amount based on pay type
                 $q->pay_status = 1; // cash pay
                 if($q->ben_bank_amount != 0 && $q->ben_cash_amount != 0){
@@ -352,12 +366,15 @@ class BonusController extends Controller
 
     protected function previousYearData($typeId, $cutOfDate)
     {
-        
-        $previousData = DB::table('hr_bonus_sheet')
-            ->whereIn('unit_id', auth()->user()->unit_permissions())
-            ->groupBy('associate_id')
-            ->orderBy('id', 'desc')
-            ->pluck('bonus_amount', 'associate_id');
+        $previousData = DB::table('hr_monthly_salary')
+            ->where('month', '11')
+            ->where('year', '2023')
+            ->pluck('basic', 'as_id');
+        // $previousData = DB::table('hr_bonus_sheet')
+        //     ->whereIn('unit_id', auth()->user()->unit_permissions())
+        //     ->groupBy('associate_id')
+        //     ->orderBy('id', 'desc')
+        //     ->pluck('bonus_amount', 'associate_id');
             
         return $previousData;
         

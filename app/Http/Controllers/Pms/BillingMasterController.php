@@ -1,0 +1,562 @@
+<?php
+
+namespace App\Http\Controllers\Pms;
+
+use App\User;
+use App\Models\Hr\Unit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Models\PmsModels\Suppliers;
+use App\Models\PmsModels\BillingChild;
+use App\Models\PmsModels\BillingMaster;
+use App\Http\Controllers\BaseController;
+use App\Models\PmsModels\SupplierPayment;
+use Illuminate\Support\Facades\Validator;
+use App\Models\PmsModels\Grn\GoodsReceivedNote;
+use App\Models\PmsModels\Purchase\PurchaseOrder;
+use App\Models\PmsModels\Purchase\PurchaseOrderEntry;
+
+class BillingMasterController extends BaseController
+{
+    protected $model;
+    public function __construct(BillingMaster $model)
+    {
+        $this->model = $model;
+        ini_set('zlib.output_compression', 1);
+    }
+
+    public function index()
+    {
+        if(auth()->user()->canany(['Bill List']))
+        {
+            $data['title'] = 'Bill List';
+            $data['units'] = Unit::select('hr_unit_id','hr_unit_name')->where('hr_unit_id','<>',5)->get();
+            $data['users'] = User::join('hr_as_basic_info','users.associate_id','hr_as_basic_info.associate_id')
+            ->selectRaw("users.id,CONCAT(users.name,' | ',users.associate_id) as name,hr_as_basic_info.as_department_id")->get();
+            $data['suppliers'] = Suppliers::select('id','name')->get();
+            $data['po_list'] = PurchaseOrder::whereHas('relGoodReceiveNote')->with('relQuotation.relSuppliers')->where([['bill_status','<>',1],['is_send','yes']])->get();
+            return view('pms.backend.pages.billing.bill-list',$data);
+        }else{
+            return redirect()->back()->with('Unauthorized');
+        }
+
+    }
+
+    public function dataTable(Request $request)
+    {
+        if($request->ajax()){
+            // dd($request->all());
+            if (!empty($request->po_no)) {
+                $this->model->setPoNo($request->po_no);
+            }
+            if (!empty($request->grn_no)) {
+                $this->model->setGrnNo($request->grn_no);
+            }
+            if (!empty($request->challan_no)) {
+                $this->model->setChallanNo($request->challan_no);
+            }
+            if (!empty($request->bill_no)) {
+                $this->model->setBillNo($request->bill_no);
+            }
+            if (!empty($request->bill_from_date)) {
+                $this->model->setBillFromDate($request->bill_from_date);
+            }
+            if (!empty($request->bill_to_date)) {
+                $this->model->setBillToDate($request->bill_to_date);
+            }
+            if (!empty($request->status)) {
+                $this->model->setStatus($request->status);
+            }
+            if (!empty($request->payment_status)) {
+                $this->model->setPaymentStatus($request->payment_status);
+            }
+            if (!empty($request->created_by)) {
+                $this->model->setCreatedBy($request->created_by);
+            }
+            if (!empty($request->audited_by)) {
+                $this->model->setAuditedBy($request->audited_by);
+            }
+            if (!empty($request->bill_amount)) {
+                $this->model->setBillAmount($request->bill_amount);
+            }
+            if (!empty($request->bill_min_amount)) {
+                $this->model->setBillMinAmount($request->bill_min_amount);
+            }
+            if (!empty($request->bill_max_amount)) {
+                $this->model->setBillMaxAmount($request->bill_max_amount);
+            }
+            if (!empty($request->supplier_id)) {
+                $this->model->setSupplierID($request->supplier_id);
+            }
+            if (!empty($request->unit_id)) {
+                $this->model->setUnitID($request->unit_id);
+            }
+
+            $this->set_datatable_default_properties($request);//set datatable default properties
+            $list = $this->model->getDatatableList();//get table data
+            $data = [];
+            $no = $request->input('start');
+            foreach ($list as $value) {
+                $action = '';
+                if(auth()->user()->hasRole('Super Admin'))
+                {
+                    if(!in_array($value->status,[1,2])){
+                        $action .= '<a class="dropdown-item btn btn-sm edit_item" href="javascript:void(0)" onclick="UploadPOAttachment($(this))"  data-id="' . $value->id . '"><i class="fa fa-edit text-primary"></i> Edit</a>';
+                        if($value->bill_no && $value->invoice_file)
+                        {
+                            $action .= '<a class="dropdown-item btn btn-sm send_audit" href="javascript:void(0)" onclick="sendToAudit($(this))"  data-id="' . $value->id . '" data-bill="'.$value->bill_no.'"><i class="fa fa-paper-plane text-success"></i> Send To Audit</a>';
+                        }
+                    }
+                }elseif(auth()->user()->canany(['Bill Edit']) && !auth()->user()->canany(['Bill Approval Audit Head','Bill Approval Audit'])){
+                    if(!in_array($value->status,[1,2])){
+                        $action .= '<a class="dropdown-item btn btn-sm edit_item" href="javascript:void(0)" onclick="UploadPOAttachment($(this))"  data-id="' . $value->id . '"><i class="fa fa-edit text-primary"></i> Edit</a>';
+                        if($value->bill_no && $value->invoice_file)
+                        {
+                            $action .= '<a class="dropdown-item btn btn-sm send_audit" href="javascript:void(0)" onclick="sendToAudit($(this))"  data-id="' . $value->id . '" data-bill="'.$value->bill_no.'"><i class="fa fa-paper-plane text-success"></i> Send To Audit</a>';
+                        }
+                    }
+                }
+                $no++;
+                $row = [];
+                $row[] = $no;
+                $row[] = optional($value->purchase_order->unit)->hr_unit_short_name;
+                $row[] = '<a href="javascript:void(0)" onclick="billDetails('.$value->id.')"  class="font-weight-bold text-success font-weight-bold">'.$value->bill_no.'</a>';
+                $row[] = $value->bill_date ? date('d-M-y', strtotime($value->bill_date)) : '';
+                $row[] =  '<a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" class="font-weight-bold text-primary"
+                data-src="'.route('pms.purchase.order-list.show',$value->po_id).'">'.optional($value->purchase_order)->reference_no.'</a>';
+                $row[] = (isset($value->purchase_order->relQuotation->relSuppliers->name) ? $value->purchase_order->relQuotation->relSuppliers->name . ' (' . $value->purchase_order->relQuotation->relSuppliers->code . ')' : '');
+                $row[] = $value->purchase_order->gross_price;
+                $row[] = poAdvance($value->purchase_order_id)['advance'];
+                $row[] = $value->bill_amount;
+                $row[] = $value->creator->name.'<br>('.$value->creator->associate_id.')';
+
+                if(auth()->user()->canany(['Bill Approval Audit Head']))
+                {
+                    if(in_array($value->status,[1,4]))
+                    {
+                        $row[] = "<select class='form-control approval_status' id='approval_status_.$value->id.' onchange='ChangeApprovalStatus(this.value,$value->id,`$value->bill_no`)'>
+                        <option value=''>Pending</option>
+                        <option value='2' data-id='$value->id'>Approve</option>
+                        <option value='3' data-id='$value->id'>Reject</option>
+                        </select>";
+                    }else{
+                        if($value->status == 0)
+                        {
+                            $row[] = "<span class='btn btn-sm btn-outline-warning'>Draft</span>";
+                        }elseif ($value->status == 1) {
+                            $row[] = "<span class='btn btn-sm btn-outline-primary'  onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Sent To Audit</span>";
+                        }elseif ($value->status == 2) {
+                            $row[] = "<span class='btn btn-sm btn-outline-success' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Audit Approved</span>";
+                        }elseif ($value->status == 3) {
+                            $row[] = "<span class='btn btn-sm btn-outline-danger' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Audit Rejected</span>";
+                        }elseif ($value->status == 4) {
+                            $row[] = "<span class='btn btn-sm btn-outline-info' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Sent To Audit HOD</span>";
+                        }
+                    }
+
+                }elseif (auth()->user()->canany(['Bill Approval Audit'])) {
+                    if($value->status == 1)
+                    {
+                        $row[] = "<select class='form-control approval_status' id='approval_status_.$value->id.' onchange='ChangeApprovalStatus(this.value,$value->id,`$value->bill_no`)'>
+                        <option value=''>Pending</option>
+                        <option value='".($value->bill_amount > 50000 ? 4 : 2)."' data-id='$value->id'>Approve</option>
+                        <option value='3' data-id='$value->id'>Reject</option>
+                        </select>";
+                    }else{
+                        if($value->status == 0)
+                        {
+                            $row[] = "<span class='btn btn-sm btn-outline-warning'>Draft</span>";
+                        }elseif ($value->status == 1) {
+                            $row[] = "<span class='btn btn-sm btn-outline-primary' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Sent To Audit</span>";
+                        }elseif ($value->status == 2) {
+                            $row[] = "<span class='btn btn-sm btn-outline-success' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Audit Approved</span>";
+                        }elseif ($value->status == 3) {
+                            $row[] = "<span class='btn btn-sm btn-outline-danger' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Audit Rejected</span>";
+                        }elseif ($value->status == 4) {
+                            $row[] = "<span class='btn btn-sm btn-outline-info' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Sent To Audit HOD</span>";
+                        }
+                    }
+                }else{
+                    if($value->status == 0)
+                    {
+                        $row[] = "<span class='btn btn-sm btn-outline-warning'>Draft</span>";
+                    }elseif ($value->status == 1) {
+                        $row[] = "<span class='btn btn-sm btn-outline-primary' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Sent To Audit</span>";
+                    }elseif ($value->status == 2) {
+                        $row[] = "<span class='btn btn-sm btn-outline-success' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Audit Approved</span>";
+                    }elseif ($value->status == 3) {
+                        $row[] = "<span class='btn btn-sm btn-outline-danger' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Audit Rejected</span>";
+                    }elseif ($value->status == 4) {
+                        $row[] = "<span class='btn btn-sm btn-outline-info' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Sent To Audit HOD</span>";
+                    }
+                }
+                $row[] = $value->audited_by ? $value->auditor->name.'<br>('.$value->auditor->associate_id.')' : '';
+                if($value->status == 2 && $value->payment_status == 0)
+                {
+                    $row[] = "<span class='btn btn-sm btn-outline-warning'>Not Paid</span>";
+                }elseif ($value->status == 2 &&$value->payment_status == 1) {
+                    $row[] = "<span class='btn btn-sm btn-outline-primary'>Partially Paid</span>";
+                }elseif ($value->status == 2 && $value->payment_status == 2) {
+                    $row[] = "<span class='btn btn-sm btn-outline-success'>Full Paid</span>";
+                }else{
+                    $row[] = '';
+                }
+
+                // $row[] = $value->invoice_file ? '<a href="' . asset($value->invoice_file) . '" target="_blank" class="btn btn-primary btn-xs"><i class="las la-file-invoice"></i></a>' : '';
+                // $row[] = $value->vat_file ? '<a href="' . asset($value->vat_file) . '" target="_blank" class="btn btn-success btn-xs"><i class="las la-file-invoice"></i></a>' : '';
+                if(auth()->user()->canany(['Bill Edit']))
+                {
+                    $row[] = action_button($action);//custom helper function for action button
+                }
+
+                $data[] = $row;
+            }
+            return $this->datatable_draw($request->input('draw'),$this->model->count_all(),
+            $this->model->count_filtered(), $data);
+        }
+    }
+
+    public function grn_list(int $po_id)
+    {
+        $data['status'] = 'error';
+        $grn_list = GoodsReceivedNote::where([['purchase_order_id',$po_id],['bill_status','<>',1]])->get();
+        if(!$grn_list->isEmpty())
+        {
+            $data['status'] = 'success';
+            $data['grn_list'] = $grn_list;
+        }
+        return response()->json($data);
+    }
+
+    public function store(Request $request)
+    {
+        $data['status'] = 'error';
+
+        $validator = Validator::make($request->all(), [
+            'bill_no'  => "required",
+            'grn_id'  => "required|array",
+            'invoice_file' => 'mimes:jpeg,jpg,png,gif,pdf|required|max:5048',
+            'vat_challan_file' => 'mimes:jpeg,jpg,png,gif,pdf|nullable|max:5048'
+        ]);
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
+                $data["message"][] = $message;
+            }
+            return response()->json($data);
+        }
+
+        DB::beginTransaction();
+        try {
+            $invoice_file = '';
+            $vat_challan_file = '';
+            if ($request->hasFile('invoice_file')) {
+                $invoice_file = $this->fileUpload($request->file('invoice_file'), 'upload/purchase-order/invoice');
+            }
+            if ($request->hasFile('vat_challan_file')) {
+                $vat_challan_file = $this->fileUpload($request->file('vat_challan_file'), 'upload/purchase-order/vat-chalan');
+            }
+            $collection = collect($request->all())->only(["po_id", "bill_no","bill_date","bill_amount","supplier_id"])->merge([
+                'created_by' => auth()->user()->id,
+                'invoice_file' => $invoice_file,
+                'vat_file' => $vat_challan_file
+            ])->all();
+
+            $billing_master = $this->model->create($collection);
+            if($billing_master)
+            {
+                if(isset($request->grn_id) && count($request->grn_id) > 0)
+                {
+                    foreach ($request->grn_id as $grn_id) {
+                        $billing_child = BillingChild::create(['bm_id' => $billing_master->id,'grn_id' => $grn_id]);
+                        if($billing_child)
+                        {
+                            GoodsReceivedNote::find($grn_id)->update(['bill_status'=>1]);
+                        }
+                    }
+                    $grn_list = GoodsReceivedNote::where('purchase_order_id',$request->po_id)->get();
+                    $total_grn = count($grn_list);
+                    $bill_submitted_grn = collect($grn_list)->where('bill_status',1)->count();
+                    $purchase_order = PurchaseOrder::find($request->po_id);
+                    $purchase_order->bill_status = $total_grn == $bill_submitted_grn ? 1 : 0;
+                    $purchase_order->update();
+                }
+                $data['status'] = 'success';
+                $data['message'] = 'Bill data saved successfully';
+            }else{
+                $data['message'] = 'Failed to save bill data';
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function billDetails(int $id)
+    {
+        $bill = $this->model->with(['bill_grn','purchase_order.unit','purchase_order.purchaseOrderRequisitions.requisition','supplier','creator','auditor','auditor_head'])->find($id);
+        return view('pms.backend.pages.billing.bill-details',compact('bill'))->render();
+    }
+
+    public function edit(int $id)
+    {
+        $bill = $this->model->with(['bill_child','purchase_order','supplier'])->find($id);
+        $grn_list = GoodsReceivedNote::select('id as grn_id','grn_reference_no','received_date','challan','challan_file','gross_price',DB::raw("'0' as is_checked"))->where([['purchase_order_id',$bill->po_id],['bill_status','<>',1]])->get();
+        $bill->grn_list = collect($bill->bill_child)->map(function($q){
+            return (Object)[
+                'grn_id' => $q->grn_id,
+                'grn_reference_no' => $q->grn->grn_reference_no,
+                'received_date' => $q->grn->received_date,
+                'challan' => $q->grn->challan,
+                'challan_file' => $q->grn->challan_file,
+                'gross_price' => $q->grn->gross_price,
+                'is_checked'  => '1'
+            ];
+        })->merge($grn_list);
+        unset($bill->bill_child);
+        return response()->json($bill);
+    }
+
+    public function update(Request $request)
+    {
+        $data['status'] = 'error';
+
+        $validator = Validator::make($request->all(), [
+            'bill_no'  => "required",
+            'grn_id'  => "required|array",
+            'invoice_file' => 'mimes:jpeg,jpg,png,gif,pdf|nullable|max:5048',
+            'vat_challan_file' => 'mimes:jpeg,jpg,png,gif,pdf|nullable|max:5048'
+        ]);
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
+                $data["message"][] = $message;
+            }
+            return response()->json($data);
+        }
+
+        DB::beginTransaction();
+        try {
+            $billing_master = $this->model->with('bill_grn')->find($request->id);
+
+            $invoice_file = $billing_master->invoice_file ? $billing_master->invoice_file : '';
+            $vat_challan_file = $billing_master->vat_file ? $billing_master->vat_file : '';
+            if ($request->hasFile('invoice_file')) {
+                $invoice_file = $this->fileUpload($request->file('invoice_file'), 'upload/purchase-order/invoice');
+                if (!empty($billing_master->invoice_file) && $invoice_file ) {
+                    if (file_exists(public_path($billing_master->invoice_file))) {
+                        unlink(public_path($billing_master->invoice_file));
+                    }
+                }
+
+            }
+            if ($request->hasFile('vat_challan_file')) {
+                $vat_challan_file = $this->fileUpload($request->file('vat_challan_file'), 'upload/purchase-order/vat-chalan');
+
+                if (!empty($billing_master->vat_file) && $vat_challan_file) {
+                    if (file_exists(public_path($billing_master->vat_file))) {
+                        unlink(public_path($billing_master->vat_file));
+                    }
+                }
+            }
+            $collection = collect($request->all())->only(["bill_no","bill_date","bill_amount"])->merge([
+                'updated_by'   => auth()->user()->id,
+                'invoice_file' => $invoice_file,
+                'vat_file'     => $vat_challan_file
+            ])->all();
+
+            $billing_master->update($collection);
+            if($billing_master)
+            {
+                if(isset($request->grn_id) && count($request->grn_id) > 0)
+                {
+                    $new_grn_id = $request->grn_id;
+                    $old_grn_id = collect($billing_master->bill_grn)->pluck('id')->all();
+                    $removed_grn_id = array_diff($old_grn_id,$new_grn_id);
+                    foreach ($request->grn_id as $grn_id) {
+                        $billing_child = BillingChild::updateOrCreate(['bm_id' => $billing_master->id,'grn_id' => $grn_id],['bm_id' => $billing_master->id,'grn_id' => $grn_id]);
+                        if($billing_child)
+                        {
+                            GoodsReceivedNote::find($grn_id)->update(['bill_status'=>1]);
+                        }
+                    }
+                    if(count($removed_grn_id) > 0)
+                    {
+                        BillingChild::whereIn('grn_id',$removed_grn_id)->delete();
+                        GoodsReceivedNote::whereIn('id',$removed_grn_id)->update(['bill_status'=>0]);
+                    }
+
+                    $grn_list = GoodsReceivedNote::where('purchase_order_id',$billing_master->po_id)->get();
+                    $total_grn = count($grn_list);
+                    $bill_submitted_grn = collect($grn_list)->where('bill_status',1)->count();
+                    $purchase_order = PurchaseOrder::find($billing_master->po_id);
+                    $purchase_order->bill_status = $total_grn == $bill_submitted_grn ? 1 : 0;
+                    $purchase_order->update();
+                }
+                $data['status'] = 'success';
+                $data['message'] = 'Bill data updated successfully';
+            }else{
+                $data['message'] = 'Failed to update bill data';
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function sendToAudit(int $id)
+    {
+        $data['status'] = 'error';
+        $history = [];
+        $history[] = (Object)[
+            'status' => '1',
+            'name' => auth()->user()->name.' ('.auth()->user()->associate_id.')',
+            'message' => 'Bill sent to audit',
+            'remarks' => '',
+            'date' => date('d-M-Y h:i:s A')
+        ];
+        $updated = $this->model->findOrFail($id)->update(['status'=>'1','audited_by' => '','history' => json_encode($history)]);
+        if($updated)
+        {
+            $data['status'] = 'success';
+            $data['message'] = 'Sent to audit';
+        }else{
+            $data['message'] = 'Failed to send';
+        }
+        return response()->json($data);
+    }
+
+    public function billStatusUpdate(Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+
+            $journal_flag = false;
+            $bill = $this->model->with(['purchase_order.relQuotation','supplier'])->findOrFail($request->id);
+            $history = json_decode($bill->history);
+            $dateTime = date('d-M-Y h:i:s A');
+            if(auth()->user()->canany(['Bill Approval Audit Head']))
+            {
+                if($bill->status == 1 && $request->status == 2)
+                {
+                    $journal_flag = true;
+                    $bill->audited_by = auth()->user()->id;
+                    $message = 'Bill audited and approved';
+                }elseif ($bill->status == 4 && $request->status == 2) {
+                    $journal_flag = true;
+                    $message = 'Bill audited and approved by audit head';
+                }else{
+                    $message = 'Bill audited and rejected';
+                }
+                $bill->audit_hod_id = auth()->user()->id;
+            }else{
+                if($bill->status == 1 && $request->status == 2)
+                {
+                    $journal_flag = true;
+                    $message = 'Bill audited and approved';
+                }elseif ($bill->status == 1 && $request->status == 4) {
+                    $message = 'Bill audited and sent to audit head for approval';
+                }else{
+                    $message = 'Bill audited and rejected';
+                }
+                $bill->audited_by = auth()->user()->id;
+            }
+            $history[] = (Object)[
+                'status' => $request->status,
+                'name' => auth()->user()->name.' ('.auth()->user()->associate_id.')',
+                'remarks' => $request->remarks,
+                'message' => $message,
+                'date' => $dateTime
+            ];
+            $bill->status = $request->status;
+            $bill->history = json_encode($history);
+            if($bill->update())
+            {
+                $data['status'] = 'success';
+                $data['message'] = $message;
+            }
+            $po = $bill->purchase_order;
+            $exchange_rate = $po->relQuotation->exchange_rate_id;
+            if($journal_flag && empty($po->iou_id))
+            {
+                $supplier_payment = SupplierPayment::create(
+                    [
+                        'supplier_id' => $bill->supplier_id,
+                        'purchase_order_id' => $bill->po_id,
+                        'bill_type' => 'po',
+                        'bill_number' => $bill->bill_no,
+                        'transection_date' => date('Y-m-d H:i:s'),
+                        'transection_type' => 'purchase',
+                        'exchange_rate_id' => $exchange_rate,
+                        'bill_amount' => $bill->bill_amount,
+                        'status' => 'approved'
+                    ]
+                );
+
+                $json_data = (object)[
+                    'source_point' => 'SUPPLIER BILL',
+                    'show_json_data' => 1,
+                    'details' => [
+                        ['key'=> 'BILL NO.','value'=> $bill->bill_no],
+                        ['key'=> 'PO REFERENCE NO','value'=> $po->reference_no],
+                        ['key'=> 'SUPPLIER','value'=> $bill->supplier->name],
+                        ['key'=> 'AMOUNT','value'=> 'BDT '.number_format($bill->bill_amount,2,'.',',')],
+                        ['key'=> 'DATE','value'=> date('d-M-y',strtotime($bill->bill_date))],
+                    ],
+                    'subject_id' => $bill->id,
+                    'subject_type' => 'po-bill',
+                ];
+
+                $array = array([
+                    'cost_centre_id' => $po->cost_centre_id,
+                    'chart_of_account_id' => accountDefaultSettings()['grir_account'],
+                    'debit' => $bill->bill_amount,
+                    'credit' => 0,
+                    'narration' => 'Bill Approval :: GR/IR Debit',
+                    'type' => 'po-bill',
+                    'source' => $bill->id
+                ], [
+                    'cost_centre_id' => $po->cost_centre_id,
+                    'chart_of_account_id' => (isset($bill->supplier->payable_account_id) && $bill->supplier->payable_account_id > 0 ? $bill->supplier->payable_account_id : accountDefaultSettings()['supplier_payable_account']),
+                    'debit' => 0,
+                    'credit' => $bill->bill_amount,
+                    'narration' => 'Bill Approval :: Supplier Payable Credit',
+                    'type' => 'po-bill',
+                    'source' => $bill->id
+                ]);
+
+                $entry = saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($bill->bill_date)), 1, '', 'Bill Approval', $array, $exchange_rate, 0, 0, 0, getCostCentreCompany($po->cost_centre_id),$json_data);
+                if ($entry['success']) {
+                    PurchaseOrderEntry::create([
+                        'supplier_id' => $bill->supplier_id,
+                        'purchase_order_id' => $po->id,
+                        'type' => 'bill-approval',
+                        'entry_id' => $entry['entry']->id,
+                    ]);
+                    saveSupplierLedger($bill->supplier_id, date('Y-m-d',strtotime($bill->bill_date)), 0, $bill->bill_amount, '', '', 'Bill Approval :: Supplier Payable Credit', 0, 0, $exchange_rate,$entry['entry']->id);
+                }else{
+                    DB::rollBack();
+                    $data['status'] = 'error';
+                    $data['message'] = 'Failed to create journal';
+                    return response()->json($data);
+                }
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function billHistory(int $id)
+    {
+        $bill = $this->model->findOrFail($id);
+        $bill_history = json_decode($bill->history);
+        return view('pms.backend.pages.billing.bill-history',compact('bill_history'))->render();
+    }
+}
+

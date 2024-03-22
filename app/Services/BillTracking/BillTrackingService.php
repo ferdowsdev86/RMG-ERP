@@ -223,7 +223,8 @@ class BillTrackingService
                             'bank_account_id' => 0,
                             'supplier_payment_id' => 0,
                             'exchange_rate_id' =>  $exchangeRateId,
-                            'supplier_type'=> $supplier['supplier_type']
+                            'supplier_type'=> $supplier['supplier_type'],
+                            'entry_id' => $journal['entry']->id
                         ];
                         $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,$supplier['supplier_type']);
                     }
@@ -498,7 +499,8 @@ class BillTrackingService
                             'bank_account_id' => 0,
                             'supplier_payment_id' => 0,
                             'exchange_rate_id' =>  $exchangeRateId,
-                            'supplier_type'=> $supplier['supplier_type']
+                            'supplier_type'=> $supplier['supplier_type'],
+                            'entry_id' => $journal['entry']->id
                         ];
                         $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,$supplier['supplier_type']);
 
@@ -546,7 +548,8 @@ class BillTrackingService
                             'bank_account_id' => 0,
                             'exchange_rate_id' => $exchangeRateId,
                             'subject_type' => 'App\Models\BillTracking\BillReceive',
-                            'subject_id'   => $billReceive->id
+                            'subject_id'   => $billReceive->id,
+                            'entry_id' => $journal['entry']->id
                         ]);
 
                     }
@@ -785,7 +788,8 @@ class BillTrackingService
                                     'bank_account_id' => 0,
                                     'supplier_payment_id' => 0,
                                     'exchange_rate_id' =>  $exchangeRateId,
-                                    'supplier_type'=> $supplier['supplier_type']
+                                    'supplier_type'=> $supplier['supplier_type'],
+                                    'entry_id' => $journal['entry']->id
                                 ];
                                 $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,$supplier['supplier_type']);
                             }
@@ -801,7 +805,8 @@ class BillTrackingService
                                 'bank_account_id' => 0,
                                 'supplier_payment_id' => 0,
                                 'exchange_rate_id' =>  $exchangeRateId,
-                                'supplier_type'=> $supplier['supplier_type']
+                                'supplier_type'=> $supplier['supplier_type'],
+                                'entry_id' => $journal['entry']->id
                             ];
                             $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,$supplier['supplier_type']);
                         }
@@ -817,7 +822,8 @@ class BillTrackingService
                             'bank_account_id' => 0,
                             'supplier_payment_id' => 0,
                             'exchange_rate_id' =>  $exchangeRateId,
-                            'supplier_type'=> $supplier['supplier_type']
+                            'supplier_type'=> $supplier['supplier_type'],
+                            'entry_id' => $journal['entry']->id
                         ];
                         $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,$supplier['supplier_type']);
                     }

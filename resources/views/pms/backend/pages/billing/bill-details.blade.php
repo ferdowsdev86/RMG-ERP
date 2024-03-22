@@ -1,0 +1,126 @@
+<div class="row">
+    <div class="col-md-7">
+        <table class="table table-borderless table-sm" style="width: 100%;">
+            <tbody>
+                <tr><td style="text-align: center;"><b style="font-size: 18px;">{{$bill->purchase_order->unit->hr_unit_name}}</b></td></tr>
+                <tr>
+                    <td style="text-align: center;">
+                        <span style="border: 2px solid black;border-radius:5px;padding:5px 10px;font-weight:bold;">Purchase Bill</span>
+                    </td>
+                </tr>
+                <tr><td style="border-bottom: 1px dashed black;"></td></tr>
+            </tbody>
+        </table>
+        <table class="table table-borderless table-sm" style="width: 100%;">
+            <tbody>
+                <tr>
+                    <td style="padding: 0px 5px;"><b>Supplier</b</td>
+                    <td style="padding: 0px 5px;" colspan="3"><b>: </b>{{$bill->supplier->name}}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 0px 5px;"><b>Bill No.</b></td>
+                    <td style="padding: 0px 5px;"><b>: </b>{{$bill->bill_no}}</td>
+                    <td style="padding: 0px 5px;text-align: right;"><b>Bill Date:</b</td>
+                    <td style="padding: 0px 5px;text-align: right;">{{date('d-M-Y',strtotime($bill->bill_date))}}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 0px 5px;"><b>PO No.</b></td>
+                    <td style="padding: 0px 5px;"><b>: </b>{{$bill->purchase_order->reference_no}}</td>
+                    <td style="padding: 0px 5px;text-align: right;"><b>Requisition No.:</b></td>
+                    <td style="padding: 0px 5px;text-align: right;">{{rtrim(implode(', ',collect($bill->purchase_order->purchaseOrderRequisitions)->map(function($q){return $q->requisition->reference_no;})->all()),', ')}}</td>
+                </tr>
+            </tbody>
+        </table>
+        <table class="table table-bordered table-sm" style="width: 100%;">
+            <thead>
+                <tr>
+                    <th style="text-align: center;">SL</th>
+                    <th style="text-align: center;">GRN Reference No</th>
+                    <th style="text-align: center;">GRN Date</th>
+                    <th style="text-align: center;">Challan No</th>
+                    <th style="text-align: center;">Challan File</th>
+                    <th style="text-align: center;">Amount (BDT)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if(!$bill->bill_grn->isEmpty())
+                    @foreach ($bill->bill_grn as $key => $grn)
+                        <tr>
+                            <td style="text-align: center;">{{$key+1}}</td>
+                            <td style="text-align: center;">{{$grn->grn_reference_no}}</td>
+                            <td style="text-align: center;">{{date('d-M-Y',strtotime($grn->received_date))}}</td>
+                            <td style="text-align: center;">{{$grn->challan}}</td>
+                            <td style="text-align: center;"><a href="{{asset($grn->challan_file)}}" target="_blank" class="btn {{$grn->challan_file ? 'btn-success' : 'btn-secondary' }} btn-sm"><i class="las la-file-invoice"></i></a></td>
+                            <td style="text-align: right;">{{number_format($grn->gross_price,2,'.',',')}}</td>
+                        </tr>
+                    @endforeach
+                @endif
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td style="text-align: right;" colspan="5"><b>Total Bill Amount</b></td>
+                    <td style="text-align: right;"><b>{{number_format($bill->bill_amount,2,'.',',')}}</b></td>
+                </tr>
+            </tfoot>
+        </table>
+        <table class="table table-borderless table-sm" style="width: 100%;margin-top:120px;">
+            <tbody>
+                <tr>
+                    <td style="text-align: center;">
+                        <p>{{$bill->creator->name}}</p>
+                        <p style="width: 200px;border-top:1px dashed black;margin:0 auto;font-weight:bold;">Submitted By</p>
+                    </td>
+
+                    <td style="text-align: center;">
+                        <p>{{optional($bill->auditor)->name}}</p>
+                        <p style="width: 200px;border-top:1px dashed black;margin:0 auto;font-weight:bold;">Audited By</p>
+                    </td>
+                    @if($bill->audit_hod_id)
+                    <td style="text-align: center;">
+                        <p>{{$bill->auditor_head->name}}</p>
+                        <p style="width: 200px;border-top:1px dashed black;margin:0 auto;font-weight:bold;">Audit HOD</p>
+                    </td>
+                    @endif
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="col-md-5">
+        <div class="container-fluid">
+            <ul class="nav nav-tabs" id="myTab" role="tablist">
+              <li class="nav-item">
+                <a class="nav-link active" id="invoice-tab" data-toggle="tab" href="#invoice" role="tab" aria-controls="invoice" aria-selected="true">Invoice File</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" id="vat-tab" data-toggle="tab" href="#vat" role="tab" aria-controls="vat" aria-selected="false">Vat File</a>
+              </li>
+            </ul>
+            <div class="tab-content" id="myTabContent">
+                <div class="tab-pane fade show active" id="invoice" role="tabpanel" aria-labelledby="invoice-tab">
+                    @if($bill->invoice_file)
+                        @php
+                            $extension = pathinfo($bill->invoice_file, PATHINFO_EXTENSION)
+                        @endphp
+                        @if($extension == 'pdf')
+                            <embed src="{{asset($bill->invoice_file)}}" style="width:100%;height:600px;" />
+                        @else
+                            <img src="{{asset($bill->invoice_file)}}" alt="Invoice File" style="width:100%;" />
+                        @endif
+                    @endif
+                </div>
+                <div class="tab-pane fade" id="vat" role="tabpanel" aria-labelledby="vat-tab">
+                    @if($bill->vat_file)
+                        @php
+                            $extension = pathinfo($bill->vat_file, PATHINFO_EXTENSION)
+                        @endphp
+                        @if($extension == 'pdf')
+                            <embed src="{{asset($bill->vat_file)}}" style="width:100%;height:600px;" />
+                        @else
+                            <img src="{{asset($bill->vat_file)}}" alt="Vat File" style="width:100%;" />
+                        @endif
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

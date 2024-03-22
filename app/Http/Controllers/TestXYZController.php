@@ -69,7 +69,7 @@ class TestXYZController extends Controller
         // $salaryStructure = salary_breakdown();
         // dd((float)$salaryStructure->other_benefit);
         
-        // return $this->buyerAttProcessWithSalary();
+        // return $this->ifterBillProcess();
         return "";
     }
 
@@ -832,9 +832,9 @@ class TestXYZController extends Controller
     }
     public function ifterBillProcess()
     {
-        $aunit = 8;
-        $date = '2023-04-';
-        $start = '20';
+        $aunit = 2;
+        $date = '2024-03-';
+        $start = '12';
         $end = '21';
 
         $startDate = $date.$start;
@@ -2248,12 +2248,13 @@ class TestXYZController extends Controller
 
         $tb = 'hr_attendance_mbm';
         $data = DB::table($tb)
+            ->select('id', 'in_time', 'out_time')
             // ->where('in_date', 'like', '2023-06-%')
-            ->whereIn('in_date', ['2023-07-22', '2023-07-22'])
+            ->whereIn('in_date', ['2024-03-20'])
             // ->where('remarks', '!=', 'DSI')
             ->whereNotNull('in_time')
             ->whereNotNull('out_time')
-            ->where('remarks', 'BM')
+            // ->where('remarks', 'BM')
             // ->whereIn('hr_shift_code', ['U1M'])
             // ->where('ot_hour', 4)
             // ->whereNoTNull('o_time')

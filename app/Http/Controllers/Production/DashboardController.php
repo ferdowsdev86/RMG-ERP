@@ -7,6 +7,7 @@ use DatePeriod;
 use DateInterval;
 use Carbon\Carbon;
 use App\Models\Hr\Line;
+use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
@@ -32,7 +33,7 @@ class DashboardController extends Controller
         $todaysDate = Carbon::today()->toDateString();
         $startOfTheMonth = Carbon::today()->startOfMonth()->format('Y-m-d');
         $endOfTheMonth = Carbon::today()->endOfMonth()->format('Y-m-d');
-// dd($startOfTheMonth, $endOfTheMonth);
+        // dd($startOfTheMonth, $endOfTheMonth);
         $dailyDate = $request->dailyDate ?? Carbon::yesterday()->toDateString();
         $todaysDate = Carbon::today()->toDateString();
         $unit = $request->unit_id ?? $unitPermission[0];
@@ -41,7 +42,7 @@ class DashboardController extends Controller
         $target = $this->getDailyTarget($dailyDate, $unit);
         $achieved = $this->getDailyAchieved($dailyDate, $unit);
         // dd($achieved);
-        
+
         // weekInfo
         Carbon::setWeekStartsAt(Carbon::SATURDAY);
         Carbon::setWeekEndsAt(Carbon::FRIDAY);
@@ -49,64 +50,64 @@ class DashboardController extends Controller
         $endOfWeek = Carbon::now()->endOfWeek()->toDateString();
         $currentWeekDate = Carbon::parse($startOfWeek);
         $curStartDate = $currentWeekDate->toDateString();
-        $curEndDate = Carbon::parse($endOfWeek)->toDateString(); 
+        $curEndDate = Carbon::parse($endOfWeek)->toDateString();
 
-        $tomorrow = Carbon::tomorrow(); 
-        $tomorrowString = $tomorrow->toDateString(); 
-        $sevenDaysBefore = $tomorrow->copy()->subDays(7)->toDateString(); 
-        $weeklyData = $this->getWeeklyData($unit, $sevenDaysBefore, $tomorrowString); 
+        $tomorrow = Carbon::tomorrow();
+        $tomorrowString = $tomorrow->toDateString();
+        $sevenDaysBefore = $tomorrow->copy()->subDays(7)->toDateString();
+        $weeklyData = $this->getWeeklyData($unit, $sevenDaysBefore, $tomorrowString);
         // dd($weeklyData);
 
         // $monthlyEffiData = $this->line_target_data($unit, [$startOfTheMonth, $endOfTheMonth]);
         $monthlyEffiData = [];
         // return response()->json($monthlyEffiData);
         // shipment data
-        $units = collect(unit_by_id())->whereIn('hr_unit_id',[1,2,3])->map(function($q){
-            return (Object)[
+        $units = collect(unit_by_id())->whereIn('hr_unit_id', [1, 2, 3])->map(function ($q) {
+            return (object)[
                 'unit_id' => $q['hr_unit_id'],
                 'unit_name' => $q['hr_unit_short_name']
             ];
         })->keyBy('unit_id');
 
         $unitWiseDailyProductionTarget = collect(DB::table('pt_sewing_daily_line_targets')
-        ->select('hr_unit_id','target_qty','opr_id','production_date')
-        ->where('opr_id',2)
-        ->whereIn('hr_unit_id',collect($units)->pluck('unit_id'))
-        ->where('production_date',$todaysDate)
-        ->orderBy('hr_unit_id', 'asc')
-        ->get())->groupBy('hr_unit_id')->map(function($q){
+            ->select('hr_unit_id', 'target_qty', 'opr_id', 'production_date')
+            ->where('opr_id', 2)
+            ->whereIn('hr_unit_id', collect($units)->pluck('unit_id'))
+            ->where('production_date', $todaysDate)
+            ->orderBy('hr_unit_id', 'asc')
+            ->get())->groupBy('hr_unit_id')->map(function ($q) {
             return collect($q)->sum('target_qty');
         })->all();
 
         $unitWiseDailyProductionAchieved = collect(DB::table('daily_productions')
-        ->select('prod_unit_id','prod_qty','mr_operation_type_id','prod_date')
-        ->where([['mr_operation_type_id',2],['status','Out']])
-        ->whereIn('prod_unit_id',collect($units)->pluck('unit_id'))
-        ->where('prod_date',$todaysDate)
-        ->orderBy('prod_unit_id', 'asc')
-        ->get())->groupBy('prod_unit_id')->map(function($q){
+            ->select('prod_unit_id', 'prod_qty', 'mr_operation_type_id', 'prod_date')
+            ->where([['mr_operation_type_id', 2], ['status', 'Out']])
+            ->whereIn('prod_unit_id', collect($units)->pluck('unit_id'))
+            ->where('prod_date', $todaysDate)
+            ->orderBy('prod_unit_id', 'asc')
+            ->get())->groupBy('prod_unit_id')->map(function ($q) {
             return collect($q)->sum('prod_qty');
         })->all();
 
         //monthly
         $startDate = Carbon::now()->startOfMonth();
-        $endDate = Carbon::now()->endOfMonth(); 
+        $endDate = Carbon::now()->endOfMonth();
         $input = [
             'from_date' => $startDate,
             'to_date' => $endDate,
-            'date_type'=>1
+            'date_type' => 1
         ];
-        
+
         $received_shipped = $this->receivable_vs_shipped_report($input);
 
-        $unitsShipment = collect($units)->map(function($q) use ($unitWiseDailyProductionTarget,$unitWiseDailyProductionAchieved,$received_shipped){ 
+        $unitsShipment = collect($units)->map(function ($q) use ($unitWiseDailyProductionTarget, $unitWiseDailyProductionAchieved, $received_shipped) {
             $q->daily_target = isset($unitWiseDailyProductionTarget[$q->unit_id]) ? $unitWiseDailyProductionTarget[$q->unit_id] : 0;
             $q->daily_achieved = isset($unitWiseDailyProductionAchieved[$q->unit_id]) ? $unitWiseDailyProductionAchieved[$q->unit_id] : 0;
             $q->shipped_target_qty = isset($received_shipped['target_data'][$q->unit_id]) ? $received_shipped['target_data'][$q->unit_id]->target : 0;
             $q->shipped_achieved_qty = isset($received_shipped['achieved_data'][$q->unit_id]) ? $received_shipped['achieved_data'][$q->unit_id]->achieved : 0;
             return  $q;
         });
-        
+
         if ($request->dailyDate) {
             $dailyBlock = [
                 "plan" => $plan,
@@ -120,7 +121,7 @@ class DashboardController extends Controller
                 "target" => $target,
                 "achieved" => $achieved,
             ];
-            return view('production.dashboard', compact('dailyBlock', 'weeklyData', 'monthlyEffiData', 'unitPermission','unitWiseDailyProductionTarget', 'unitWiseDailyProductionAchieved', 'unitsShipment'));
+            return view('production.dashboard', compact('dailyBlock', 'weeklyData', 'monthlyEffiData', 'unitPermission', 'unitWiseDailyProductionTarget', 'unitWiseDailyProductionAchieved', 'unitsShipment'));
         }
     }
 
@@ -129,11 +130,11 @@ class DashboardController extends Controller
         // $defultUnit = auth()->user()->employee->as_unit_id ?? 1;
         // $defultUnit = 2;
         return DB::table('line_loading_plan as llp')
-                    ->selectRaw('SUM(llt.plan_target) as target')
-                    ->join('line_loading_target as llt', 'llt.line_loading_id', 'llp.id')
-                    ->where('llp.unit_id', $unit)
-                    ->where('llt.plan_date', $dailyDate)
-                    ->value('target') ?? 0;
+            ->selectRaw('SUM(llt.plan_target) as target')
+            ->join('line_loading_target as llt', 'llt.line_loading_id', 'llp.id')
+            ->where('llp.unit_id', $unit)
+            ->where('llt.plan_date', $dailyDate)
+            ->value('target') ?? 0;
         // return DB::table('pt_sewing_daily_line_targets as pt')
         //     ->selectRaw('SUM(pt.plan_target) as plan')
         //     ->where('pt.hr_unit_id', $unit)
@@ -148,11 +149,11 @@ class DashboardController extends Controller
         // $defultUnit = 2;
         // dd($dailyDate, $defultUnit);
         return DB::table('pt_sewing_daily_line_targets as pt')
-                    ->selectRaw('SUM(pt.target_qty) as target')
-                    ->where('pt.hr_unit_id', $unit)
-                    ->where('pt.production_date', $dailyDate)
-                    ->where('pt.opr_id', Line::OPR_SEWING)
-                    ->value('target') ?? 0;
+            ->selectRaw('SUM(pt.target_qty) as target')
+            ->where('pt.hr_unit_id', $unit)
+            ->where('pt.production_date', $dailyDate)
+            ->where('pt.opr_id', Line::OPR_SEWING)
+            ->value('target') ?? 0;
     }
 
     private function getDailyAchieved($dailyDate, $unit)
@@ -184,8 +185,8 @@ class DashboardController extends Controller
             $dayData = [
                 'date' => $dt->format('Y-m-d'),
                 'floor' => $dt->format('d-M'),
-                'plan' => isset($weeklyPlan[$dt->format('Y-m-d')]) ? $weeklyPlan[$dt->format('Y-m-d')]->plan ?? 0:0,
-                'target' => isset($weeklyTarget[$dt->format('Y-m-d')]) ? $weeklyTarget[$dt->format('Y-m-d')]->target ?? 0:0,
+                'plan' => isset($weeklyPlan[$dt->format('Y-m-d')]) ? $weeklyPlan[$dt->format('Y-m-d')]->plan ?? 0 : 0,
+                'target' => isset($weeklyTarget[$dt->format('Y-m-d')]) ? $weeklyTarget[$dt->format('Y-m-d')]->target ?? 0 : 0,
                 'achieved' => $weeklyAchieved[$dt->format('Y-m-d')] ?? 0,
             ];
             $weeklyData[] = $dayData;
@@ -221,13 +222,13 @@ class DashboardController extends Controller
     private function _getDateRangePlan($unit, $startDate, $endDate)
     {
         return DB::table('line_loading_plan as llp')
-                    ->select('llt.plan_date', DB::raw('SUM(llt.plan_target) as plan'))
-                    ->join('line_loading_target as llt', 'llt.line_loading_id', 'llp.id')
-                    ->where('llp.unit_id', $unit)
-                    ->whereBetween('llt.plan_date', [$startDate, $endDate])
-                    ->groupBy('plan_date')
-                    ->get()
-                    ->keyBy('plan_date');
+            ->select('llt.plan_date', DB::raw('SUM(llt.plan_target) as plan'))
+            ->join('line_loading_target as llt', 'llt.line_loading_id', 'llp.id')
+            ->where('llp.unit_id', $unit)
+            ->whereBetween('llt.plan_date', [$startDate, $endDate])
+            ->groupBy('plan_date')
+            ->get()
+            ->keyBy('plan_date');
 
         // return DB::table('pt_sewing_daily_line_targets as pt')
         //     ->select('production_date', DB::raw('SUM(plan_target) as plan'), DB::raw('SUM(target_qty) as target'))
@@ -252,29 +253,30 @@ class DashboardController extends Controller
             ->pluck('achieve', 'prod_date');
     }
 
-    public function attnSummary(Request $request) {
+    public function attnSummary(Request $request)
+    {
         $query = DB::table('cuttingedgedb.hr_as_basic_info as a')
-                    ->select(
-                        'a.as_id',
-                        'a.as_name',
-                        'a.as_contact',
-                        'd.hr_designation_name',
-                        'dp.hr_department_name',
-                        's.hr_section_name',
-                        'sub.hr_subsec_name',
-                        'f.hr_floor_name',
-                        'l.hr_line_name',
-                        DB::raw("DATE_FORMAT(b.in_time, '%H:%i') AS in_time"),
-                        DB::raw("DATE_FORMAT(b.out_time, '%H:%i') AS out_time")
-                    )
-                    ->leftJoin('cuttingedgedb.hr_designation as d', 'a.as_designation_id', 'd.hr_designation_id')
-                    ->leftJoin('cuttingedgedb.hr_department as dp', 'a.as_department_id', 'dp.hr_department_id')
-                    ->leftJoin('cuttingedgedb.hr_section as s', 'a.as_section_id', 's.hr_section_id')
-                    ->leftJoin('cuttingedgedb.hr_subsection as sub', 'a.as_subsection_id', 'sub.hr_subsec_id')
-                    ->leftJoin('cuttingedgedb.hr_floor as f', 'a.as_floor_id', 'f.hr_floor_id')
-                    ->leftJoin('cuttingedgedb.hr_line as l', 'a.as_line_id', 'l.hr_line_id')
-                    ->whereIn('a.as_id', $request->idList);
-    
+            ->select(
+                'a.as_id',
+                'a.as_name',
+                'a.as_contact',
+                'd.hr_designation_name',
+                'dp.hr_department_name',
+                's.hr_section_name',
+                'sub.hr_subsec_name',
+                'f.hr_floor_name',
+                'l.hr_line_name',
+                DB::raw("DATE_FORMAT(b.in_time, '%H:%i') AS in_time"),
+                DB::raw("DATE_FORMAT(b.out_time, '%H:%i') AS out_time")
+            )
+            ->leftJoin('cuttingedgedb.hr_designation as d', 'a.as_designation_id', 'd.hr_designation_id')
+            ->leftJoin('cuttingedgedb.hr_department as dp', 'a.as_department_id', 'dp.hr_department_id')
+            ->leftJoin('cuttingedgedb.hr_section as s', 'a.as_section_id', 's.hr_section_id')
+            ->leftJoin('cuttingedgedb.hr_subsection as sub', 'a.as_subsection_id', 'sub.hr_subsec_id')
+            ->leftJoin('cuttingedgedb.hr_floor as f', 'a.as_floor_id', 'f.hr_floor_id')
+            ->leftJoin('cuttingedgedb.hr_line as l', 'a.as_line_id', 'l.hr_line_id')
+            ->whereIn('a.as_id', $request->idList);
+
         $attendanceTable = '';
         if ($request->unit == 1) {
             $attendanceTable = 'cuttingedgedb.hr_attendance_mbm';
@@ -283,24 +285,24 @@ class DashboardController extends Controller
         } elseif ($request->unit == 3) {
             $attendanceTable = 'cuttingedgedb.hr_attendance_aql';
         }
-    
+
         if (!empty($attendanceTable)) {
             $query->leftJoin($attendanceTable . ' as b', function ($join) use ($request) {
                 $join->on('a.as_id', 'b.as_id')->where('b.in_date', $request->date)->whereIn('b.as_id', $request->idList);
             });
         }
-    
+
         $query = $query->get();
         return response()->json($query);
-    }    
-    
+    }
+
     public function modalSummary(Request $request)
     {
         $unitPermission = auth()->user()->unit_permissions();
         $unit = $request->unit_id ?? $unitPermission[0];
         if ($request->has('dailyDate') && $request->has('paramName') && $request->has('summaryType')) {
             $summaryDetails = [];
-            $totalQty = 0; 
+            $totalQty = 0;
             switch ($request->paramName) {
                 case 'Achiv.':
                 case 'Achieved':
@@ -315,12 +317,12 @@ class DashboardController extends Controller
                     $summaryDetails = $this->getPlanSummaryDetails($request->dailyDate, $unit, $request->summaryType);
                     break;
             }
-            
+
             if (count($summaryDetails) == 0) {
                 return response()->json(['message' => 'No Data Found!'], 400);
             }
 
-            $totalQty = $summaryDetails->sum('qty'); 
+            $totalQty = $summaryDetails->sum('qty');
 
             return response()->json([
                 'summaryDetails' => $summaryDetails,
@@ -330,7 +332,7 @@ class DashboardController extends Controller
     }
 
     private function getAchievedSummaryDetails($dailyDate, $unit, $summaryType)
-    {   
+    {
         $query = DB::table('daily_productions as dp')
             ->select('po.po_no', 'po.po_qty', 'po.po_ex_fty', 'o.order_code', 'dp.prod_qty as qty', 'hl.hr_line_name', 'stl.stl_no', 'mmc.clr_name')
             ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', '=', 'dp.pt_daily_line_target_id')
@@ -358,7 +360,7 @@ class DashboardController extends Controller
     }
 
     private function getTargetSummaryDetails($dailyDate, $unit, $summaryType)
-    {   
+    {
         $query = DB::table('pt_sewing_daily_line_targets as pt')
             ->select('pt.target_qty as qty', 'pt.id as pt_id', 'hl.hr_line_name')
             ->leftJoin('hr_line as hl', 'pt.hr_line_id', '=', 'hl.hr_line_id')
@@ -377,7 +379,7 @@ class DashboardController extends Controller
         $ptIds = $query->pluck('pt_id')->toArray();
 
         $dailyProductions = DB::table('daily_productions as dp')
-            ->select('dp.pt_daily_line_target_id as pt_id', 'dp.stl_id', 'o.order_code', 'po.po_no', 'po.po_qty', 'po.po_ex_fty','stl.stl_no', 'mmc.clr_name')
+            ->select('dp.pt_daily_line_target_id as pt_id', 'dp.stl_id', 'o.order_code', 'po.po_no', 'po.po_qty', 'po.po_ex_fty', 'stl.stl_no', 'mmc.clr_name')
             ->leftJoin('mr_order_entry as o', 'dp.order_id', '=', 'o.order_id')
             ->leftJoin('mr_purchase_order as po', 'dp.po_id', '=', 'po.po_id')
             ->leftJoin('mr_style as stl', 'dp.stl_id', '=', 'stl.stl_id')
@@ -406,11 +408,11 @@ class DashboardController extends Controller
         $carbonDate = Carbon::createFromFormat('Y-m-d', $dailyDate);
         $newDate = $carbonDate->addDays(6);
         $query = DB::table('line_loading_plan as llp')
-        ->select('llt.plan_target as qty', 'llp.po_no', 'llp.color_name as clr_name', 'hl.hr_line_name', 'llp.order_no as order_code', 'llp.style_no as stl_no', 'po.po_qty', 'po.po_ex_fty')
-        ->join('line_loading_target as llt', 'llt.line_loading_id', 'llp.id')
-        ->leftJoin('hr_line as hl', 'llp.line_id', '=', 'hl.hr_line_id')
-        ->leftJoin('mr_purchase_order as po', 'llp.po_no', '=', 'po.po_no')
-        ->where('llp.unit_id', $unit);
+            ->select('llt.plan_target as qty', 'llp.po_no', 'llp.color_name as clr_name', 'hl.hr_line_name', 'llp.order_no as order_code', 'llp.style_no as stl_no', 'po.po_qty', 'po.po_ex_fty')
+            ->join('line_loading_target as llt', 'llt.line_loading_id', 'llp.id')
+            ->leftJoin('hr_line as hl', 'llp.line_id', '=', 'hl.hr_line_id')
+            ->leftJoin('mr_purchase_order as po', 'llp.po_no', '=', 'po.po_no')
+            ->where('llp.unit_id', $unit);
 
         if ($summaryType == 'monthlyProduction') {
             $query = $query->whereBetween('llt.plan_date', [$dailyDate, $newDate->toDateString()]);
@@ -420,13 +422,14 @@ class DashboardController extends Controller
         return $query->get();
     }
 
-    public function attnProdDetails(Request $request){
+    public function attnProdDetails(Request $request)
+    {
         $selectedMonth = $request->month;
         $from_date = date('Y-m-01', strtotime($selectedMonth));
         $to_date = date('Y-m-t', strtotime($selectedMonth));
-        if($request->opr_id == 5){
+        if ($request->opr_id == 5) {
             $query = DB::table('mbmcomm.export_child_po_info as a')
-                ->select('po.po_no', 'po.po_qty', 'po.po_ex_fty', 'a.inv_qty as qty', 'mmc.clr_name', 'byr.b_shortname','oe.order_code','s.stl_no')
+                ->select('po.po_no', 'po.po_qty', 'po.po_ex_fty', 'a.inv_qty as qty', 'mmc.clr_name', 'byr.b_shortname', 'oe.order_code', 's.stl_no')
                 ->join('mr_purchase_order as po', 'a.mr_purchase_order_id', 'po.po_id')
                 ->join('mbmcomm.export_master as em', 'a.export_master_id', '=', 'em.id')
                 ->join('cm_file as cf', 'em.file_id', '=', 'cf.id')
@@ -437,57 +440,57 @@ class DashboardController extends Controller
                 ->leftJoin('mr_style as s', 'oe.mr_style_stl_id', 's.stl_id')
                 ->whereBetween('em.ex_factory_date', [$from_date, $to_date])
                 ->where('hu.hr_unit_id', $request->unit);
-                if ($request->b_id != 0) {
-                    $query->where('em.buyer_id', $request->b_id);
-                }
-                // $out = $query->sum('inv_qty');
-                $out = [
-                    "sum" => $query->sum('inv_qty'),
-                    "get" => $query->get()
-                ];
-        } elseif ($request->opr_id == 0){
-                    $query = DB::table('mr_purchase_order as po')
-                        ->select( 'o.order_code', 'po.po_no', 'po.po_qty', 'po.po_qty as qty', 'po.po_ex_fty', 'hu.hr_unit_id', 'hu.hr_unit_short_name','s.stl_no', 'mmc.clr_name')
-                        ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
-                        ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-                        ->join('hr_unit as hu', 'o.unit_id', '=', 'hu.hr_unit_id')
-                        ->leftJoin('mr_material_color as mmc', 'po.clr_id', '=', 'mmc.clr_id')
-                        ->whereBetween('po.po_ex_fty',[$from_date,$to_date])
-                        ->where('hu.hr_unit_id',$request->unit);
-                        // ->sum('po.po_qty');
-                        $out = [
-                            "sum" => $query->sum('po.po_qty'),
-                            "get" => $query->get()
-                        ];
+            if ($request->b_id != 0) {
+                $query->where('em.buyer_id', $request->b_id);
+            }
+            // $out = $query->sum('inv_qty');
+            $out = [
+                "sum" => $query->sum('inv_qty'),
+                "get" => $query->get()
+            ];
+        } elseif ($request->opr_id == 0) {
+            $query = DB::table('mr_purchase_order as po')
+                ->select('o.order_code', 'po.po_no', 'po.po_qty', 'po.po_qty as qty', 'po.po_ex_fty', 'hu.hr_unit_id', 'hu.hr_unit_short_name', 's.stl_no', 'mmc.clr_name')
+                ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', 'o.order_id')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                ->join('hr_unit as hu', 'o.unit_id', '=', 'hu.hr_unit_id')
+                ->leftJoin('mr_material_color as mmc', 'po.clr_id', '=', 'mmc.clr_id')
+                ->whereBetween('po.po_ex_fty', [$from_date, $to_date])
+                ->where('hu.hr_unit_id', $request->unit);
+            // ->sum('po.po_qty');
+            $out = [
+                "sum" => $query->sum('po.po_qty'),
+                "get" => $query->get()
+            ];
         } else {
             $query = DB::table('daily_productions as dp')
-                        ->select('po.po_no', 'po.po_qty', 'po.po_ex_fty', 'o.order_code', 'dp.prod_qty as qty', 'hl.hr_line_name', 'stl.stl_no', 'mmc.clr_name', 'byr.b_shortname')
-                        ->leftJoin('mr_order_entry as o', 'dp.order_id', 'o.order_id')
-                        ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', '=', 'dp.pt_daily_line_target_id')
-                        ->leftJoin('mr_purchase_order as po', 'dp.po_id', '=', 'po.po_id')
-                        ->leftJoin('hr_line as hl', 'pt.hr_line_id', '=', 'hl.hr_line_id')
-                        ->leftJoin('mr_style as stl', 'dp.stl_id', '=', 'stl.stl_id')
-                        ->leftJoin('mr_buyer as byr', 'o.mr_buyer_b_id', '=', 'byr.b_id')
-                        ->leftJoin('mr_material_color as mmc', 'dp.clr_id', '=', 'mmc.clr_id')
-                        ->whereBetween('dp.prod_date', [$from_date, $to_date])
-                        ->where('dp.status', 'Out')
-                        ->where('dp.prod_unit_id', $request->unit)
-                        ->where('dp.mr_operation_type_id', $request->opr_id);
-                        if($request->b_id != 0){
-                            $query = $query->where('o.mr_buyer_b_id', $request->b_id);
-                        }
-                        // $out = $query->sum('prod_qty');
-                        // $out = $query->get();
-                        $out = [
-                            "sum" => $query->sum('prod_qty'),
-                            "get" => $query->get()
-                        ];
+                ->select('po.po_no', 'po.po_qty', 'po.po_ex_fty', 'o.order_code', 'dp.prod_qty as qty', 'hl.hr_line_name', 'stl.stl_no', 'mmc.clr_name', 'byr.b_shortname')
+                ->leftJoin('mr_order_entry as o', 'dp.order_id', 'o.order_id')
+                ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', '=', 'dp.pt_daily_line_target_id')
+                ->leftJoin('mr_purchase_order as po', 'dp.po_id', '=', 'po.po_id')
+                ->leftJoin('hr_line as hl', 'pt.hr_line_id', '=', 'hl.hr_line_id')
+                ->leftJoin('mr_style as stl', 'dp.stl_id', '=', 'stl.stl_id')
+                ->leftJoin('mr_buyer as byr', 'o.mr_buyer_b_id', '=', 'byr.b_id')
+                ->leftJoin('mr_material_color as mmc', 'dp.clr_id', '=', 'mmc.clr_id')
+                ->whereBetween('dp.prod_date', [$from_date, $to_date])
+                ->where('dp.status', 'Out')
+                ->where('dp.prod_unit_id', $request->unit)
+                ->where('dp.mr_operation_type_id', $request->opr_id);
+            if ($request->b_id != 0) {
+                $query = $query->where('o.mr_buyer_b_id', $request->b_id);
+            }
+            // $out = $query->sum('prod_qty');
+            // $out = $query->get();
+            $out = [
+                "sum" => $query->sum('prod_qty'),
+                "get" => $query->get()
+            ];
         }
         return response()->json($out);
     }
 
     public function monthlyTargetData(Request $request)
-    {   
+    {
         $unitPermission = auth()->user()->unit_permissions();
         $defultUnit = $request->unit_id ?? $unitPermission[0];
         $selectedMonth = $request->input('selectedMonth');
@@ -542,21 +545,21 @@ class DashboardController extends Controller
         }
 
         // dd($monthlyData);
-        
+
         $from_date = date('Y-m-01', strtotime($selectedMonth));
         $to_date = date('Y-m-t', strtotime($selectedMonth));
 
         $getPacking = DB::table('mbmcomm.export_child_po_info as po')
-            ->join('mbmcomm.export_master as em','po.export_master_id','em.id')
-            ->join('cm_file as cf','em.file_id','cf.id')
-            ->join('hr_unit as hu','cf.hr_unit','hu.hr_unit_id')
+            ->join('mbmcomm.export_master as em', 'po.export_master_id', 'em.id')
+            ->join('cm_file as cf', 'em.file_id', 'cf.id')
+            ->join('hr_unit as hu', 'cf.hr_unit', 'hu.hr_unit_id')
             ->selectRaw("SUM(po.inv_qty) as ship_qty,hu.hr_unit_id,em.buyer_id, em.buyer_id as mr_buyer_b_id")
-            ->whereBetween('em.ex_factory_date',[$from_date,$to_date])
+            ->whereBetween('em.ex_factory_date', [$from_date, $to_date])
             ->where('hu.hr_unit_id', $defultUnit)
             ->groupBy('em.buyer_id')
             ->get()
             ->pluck('ship_qty', 'mr_buyer_b_id');
-            // dd($getPacking);
+        // dd($getPacking);
 
         $getProduction = DB::table('daily_productions as dp')
             ->select('dp.order_id', 'dp.mr_operation_type_id as opr_id', 'dp.prod_qty', 'o.mr_buyer_b_id as b_id', DB::raw('CONCAT_WS("-", mr_buyer_b_id, mr_operation_type_id) as buyer_opr'))
@@ -567,27 +570,28 @@ class DashboardController extends Controller
             ->get();
         $buyer = buyer_by_id();
 
-        $getProduction = collect($buyer)->map(function($b) use ($getProduction,$getPacking){
-            $buyer = (Object)[];
+        $getProduction = collect($buyer)->map(function ($b) use ($getProduction, $getPacking) {
+            $buyer = (object)[];
             $buyer->b_id = $b->b_id;
             $buyer->b_shortname = $b->b_shortname;
-            $buyer->cutting = collect($getProduction)->where('b_id',$b->b_id)->where('opr_id',1)->sum('prod_qty');//1=Cutting
-            $buyer->sewing =collect($getProduction)->where('b_id',$b->b_id)->where('opr_id',2)->sum('prod_qty');//2=Sewing
-            $buyer->washing = collect($getProduction)->where('b_id',$b->b_id)->where('opr_id',9)->sum('prod_qty');//3=Washing
-            $buyer->finishing = collect($getProduction)->where('b_id',$b->b_id)->where('opr_id',3)->sum('prod_qty');//4=Finishing
+            $buyer->cutting = collect($getProduction)->where('b_id', $b->b_id)->where('opr_id', 1)->sum('prod_qty'); //1=Cutting
+            $buyer->sewing = collect($getProduction)->where('b_id', $b->b_id)->where('opr_id', 2)->sum('prod_qty'); //2=Sewing
+            $buyer->washing = collect($getProduction)->where('b_id', $b->b_id)->where('opr_id', 9)->sum('prod_qty'); //3=Washing
+            $buyer->finishing = collect($getProduction)->where('b_id', $b->b_id)->where('opr_id', 3)->sum('prod_qty'); //4=Finishing
             $buyer->shipment = isset($getPacking[$b->b_id]) ? $getPacking[$b->b_id] : 0;
-            if($buyer->cutting > 0 ||
-            $buyer->sewing > 0 ||
-            $buyer->washing > 0 ||
-            $buyer->finishing > 0 ||
-            $buyer->shipment > 0)
-            {
+            if (
+                $buyer->cutting > 0 ||
+                $buyer->sewing > 0 ||
+                $buyer->washing > 0 ||
+                $buyer->finishing > 0 ||
+                $buyer->shipment > 0
+            ) {
                 return $buyer;
             }
             return null;
         })->filter()->values();
-        
-        return response()->json(["monthlyData" => $monthlyData, "monthlyProd" => $getProduction, "from_date" => $from_date, "to_date" => $to_date]); 
+
+        return response()->json(["monthlyData" => $monthlyData, "monthlyProd" => $getProduction, "from_date" => $from_date, "to_date" => $to_date]);
     }
 
     // Function to generate data for a specific unit
@@ -607,7 +611,7 @@ class DashboardController extends Controller
             return $buyer;
         })->values();
     }
-    
+
     public function weeklyTargetData(Request $request)
     {
         $weeklyDate = Carbon::parse($request->input('weeklyDate'))->startOfWeek(Carbon::SATURDAY);
@@ -618,14 +622,15 @@ class DashboardController extends Controller
         $curStartDate = $currentWeekDate->toDateString();
         $curEndDate = Carbon::parse($endOfWeek)->toDateString();
         $weeklyData = $this->getWeeklyData($request->unit_id, $curStartDate, $curEndDate);
-        return response()->json(["weeklyData" => $weeklyData]); 
+        return response()->json(["weeklyData" => $weeklyData]);
     }
 
     public function search()
     {
         $data['report_date'] = date('Y-m-d', strtotime('-1 day'));
         $data['current_date'] = date('Y-m-d');
-        $data['unitList'] = collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,8,9,16])->pluck('hr_unit_short_name', 'hr_unit_id');
+        $data['unitList'] = collect(unit_by_id())->whereNotIn('hr_unit_id', [4, 5, 8, 9, 10, 16])->pluck('hr_unit_short_name', 'hr_unit_id');
+        
         return view('production.reports.index', compact('data'));
     }
 
@@ -636,448 +641,1079 @@ class DashboardController extends Controller
         $value = array();
         $data['type'] = 'success';
         try {
-            $date = date('Y-m-d', strtotime($request->date));
-            $startDate = date('Y-m-01', strtotime($request->date));
-            $endDate = $date;
-            $getWeeks = $this->getWeekByDateRange([],$startDate, $endDate);
-            
-            // $getEmployee = DB::table("hr_as_basic_info")
-            //     ->select('as_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_subsection_id', 'as_department_id', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id"))
-            //     //->whereIn('as_unit_id', [1,2,3,4,5])
-            //     ->whereNotIn('as_status', [0])
-            //     ->get()
-            //     ->keyBy('as_id');
+        $date = date('Y-m-d', strtotime($request->date));
+        $startDate = date('Y-m-01', strtotime($request->date));
+        $endDate = $date;
+        $getWeeks = $this->getWeekByDateRange([], $startDate, $endDate);
 
-            $getEmployee = DB::table('hr_as_basic_info')
-                ->select('as_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_subsection_id', 'as_department_id', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id"))
-                ->where('as_doj' , '<=', $date)
-                ->where(function($q) use ($date){
-                    $q->where(function($qa){
-                        $qa->where('as_status',1);
-                    });
-                    $q->orWhere(function($qa) use ($date){
-                        $qa->whereIn('as_status',[2,3,4,5,6,7,8]);
-                        $qa->where('as_status_date' , '>', $date);
-                    });
-                })
-                ->get()
-                ->keyBy('as_id');
-            
-            $requirement = collect($getEmployee)->whereBetween('as_doj', [$startDate, $endDate])->groupBy('as_unit_id', true);
+        // $getEmployee = DB::table("hr_as_basic_info")
+        //     ->select('as_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_subsection_id', 'as_department_id', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id"))
+        //     //->whereIn('as_unit_id', [1,2,3,4,5])
+        //     ->whereNotIn('as_status', [0])
+        //     ->get()
+        //     ->keyBy('as_id');
 
-            $lefty = collect($getEmployee)->whereBetween('as_status_date', [$startDate, $endDate])->whereIn('as_status', [2,5])->groupBy('as_unit_id', true);
+        $getEmployee = DB::table('hr_as_basic_info')
+            ->select('as_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_subsection_id', 'as_department_id', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id"))
+            ->where('as_doj', '<=', $date)
+            ->where(function ($q) use ($date) {
+                $q->where(function ($qa) {
+                    $qa->where('as_status', 1);
+                });
+                $q->orWhere(function ($qa) use ($date) {
+                    $qa->whereIn('as_status', [2, 3, 4, 5, 6, 7, 8]);
+                    $qa->where('as_status_date', '>', $date);
+                });
+            })
+            ->get()
+            ->keyBy('as_id');
 
-            $params = [];
-            $params['unit'] = [1,2,3];
-            $params['excludes']['as_department_id'] = [67];
-            $params['excludes']['as_location'] = [12,13];
-            $getEmp = $this->employeeRepository->getEmployeeBy($params, $date, ['as_id', 'as_ot', 'associate_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_section_id', 'as_subsection_id', 'as_department_id', 'as_designation_id', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id")]);
-            $getEmp = collect($getEmp)->keyBy('as_id');
-            $getUnitGroupEmp = collect($getEmp)->groupby('as_unit_id', true);
-            
-            $associates = collect($getEmp)->pluck('associate_id', 'as_id')->toArray();
-            $holidayOT = $this->getDashHolidays($date, $getEmp, $associates);
-            // get leave by associate_id
-            $leave = $this->attendanceRepository->getLeave($date)->toArray();
-            
-            $mbmData = $this->getAttendanceData('hr_attendance_mbm', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[1]);
-            // dd($mbmData);
-            $ceilData = $this->getAttendanceData('hr_attendance_ceil', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[2]); 
-            $aqlData = $this->getAttendanceData('hr_attendance_aql', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[3]);
-            // absent
-            /*$absent = DB::table("hr_absent")
+        $requirement = collect($getEmployee)->whereBetween('as_doj', [$startDate, $endDate])->groupBy('as_unit_id', true);
+
+        $lefty = collect($getEmployee)->whereBetween('as_status_date', [$startDate, $endDate])->whereIn('as_status', [2, 5])->groupBy('as_unit_id', true);
+
+        $params = [];
+        $params['unit'] = [1, 2, 3];
+        $params['excludes']['as_department_id'] = [67];
+        $params['excludes']['as_location'] = [12, 13];
+        $getEmp = $this->employeeRepository->getEmployeeBy($params, $date, ['as_id', 'as_ot', 'associate_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_section_id', 'as_subsection_id', 'as_department_id', 'as_designation_id', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id")]);
+        $getEmp = collect($getEmp)->keyBy('as_id');
+        $getUnitGroupEmp = collect($getEmp)->groupby('as_unit_id', true);
+
+        $associates = collect($getEmp)->pluck('associate_id', 'as_id')->toArray();
+        $holidayOT = $this->getDashHolidays($date, $getEmp, $associates);
+        // get leave by associate_id
+        $leave = $this->attendanceRepository->getLeave($date)->toArray();
+
+        $mbmData = $this->getAttendanceData('hr_attendance_mbm', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[1]);
+        // dd($mbmData);
+        $ceilData = $this->getAttendanceData('hr_attendance_ceil', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[2]);
+        $aqlData = $this->getAttendanceData('hr_attendance_aql', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[3]);
+        // absent
+        /*$absent = DB::table("hr_absent")
                 ->select('associate_id', DB::raw("CASE WHEN hr_unit IN (1,4,5) then 1 ELSE hr_unit END AS hr_unit"))
                 ->where('date', $date)
                 ->get();
             $absentUnit = collect($absent)->groupBy('hr_unit', true)->map(function($q){
                 return $q->count();
             });*/
-            $absentUnit = [];
-            $employeeOnroll = collect($getEmp)->groupBy('as_unit_id', true)->map(function($q){
-                return $q->count();
+        $absentUnit = [];
+        $employeeOnroll = collect($getEmp)->groupBy('as_unit_id', true)->map(function ($q) {
+            return $q->count();
+        });
+
+        $value['MBM'] = $this->getProData($mbmData, $absentUnit[1] ?? 0, $employeeOnroll[1] ?? 0);
+        $value['CEIL'] = $this->getProData($ceilData, $absentUnit[2] ?? 0, $employeeOnroll[2] ?? 0);
+        $value['AQL'] = $this->getProData($aqlData, $absentUnit[3] ?? 0, $employeeOnroll[3] ?? 0);
+
+        // shipping status
+        // $shipmentPo = DB::table('mr_purchase_order AS po')
+        //                 ->select('po.po_id', 'o.unit_id', 'o.order_qty', 'po.po_ex_fty')
+        //                 ->leftJoin('mr_order_entry AS o', 'po.mr_order_entry_order_id', 'o.order_id')
+        //                 ->whereBetween('po.po_ex_fty', [$startDate, $endDate])
+        //                 ->get()
+        //                 ->groupBy('unit_id', true);
+
+        // Efficiency and SAH
+        $query = DB::table('pt_sewing_daily_line_targets as a')
+                    ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
+                    ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
+                    ->leftJoin('hr_line as c', 'a.hr_line_id', 'c.hr_line_id')
+                    ->leftJoin('mr_style as e', 'd.stl_id', 'e.stl_id')
+                    ->leftJoin('mr_product_type as f', 'e.prd_type_id', 'f.prd_type_id')
+                    ->leftJoin('mr_stl_bom_other_costing as g', 'e.stl_id', 'g.mr_style_stl_id')
+                    ->leftJoin('mr_order_entry as h', 'd.order_id', 'h.order_id')
+                    ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
+                    ->select(
+                        'a.*',
+                        'b.hr_floor_name',
+                        'b.hr_floor_id',
+                        'c.hr_line_name',
+                        'e.stl_no',
+                        'e.mr_buyer_b_id',
+                        'f.prd_type_name',
+                        'e.stl_smv',
+                        'e.production_smv',
+                        'g.cm',
+                        'h.order_code',
+                        'd.order_id',
+                        'd.status as d_p_status',
+                        'd.prod_qty as d_p_prod_qty',
+                        'd.po_id',
+                        'i.po_no',
+                        'd.clr_id',
+                        'd.mr_operation_type_id',
+                        'd.prod_date as d_prod_date',
+                        'd.prod_unit_id as d_prod_unit',
+                        'd.stl_id',
+                        'a.hr_line_id',
+                    )
+                    ->where('d.mr_operation_type_id', Line::OPR_SEWING)
+                    ->where('d.prod_qty', '>', '0')
+                    ->where('a.production_date', $request->date)
+                    // ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
+                    ->where('c.hr_line_id', '<>', Line::TC_LINE_ID)
+                    ->orderBy('c.serial', 'ASC')
+                    ->get();
+
+        $dailyProductionsGrpByUnit = $query->groupBy('d_prod_unit');
+
+        $monthlyProductionGrpByUnit = DB::table('pt_sewing_daily_line_targets as a')
+                                        ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
+                                        ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
+                                        ->leftJoin('hr_line as c', 'a.hr_line_id', 'c.hr_line_id')
+                                        ->leftJoin('mr_style as e', 'd.stl_id', 'e.stl_id')
+                                        ->leftJoin('mr_product_type as f', 'e.prd_type_id', 'f.prd_type_id')
+                                        ->leftJoin('mr_stl_bom_other_costing as g', 'e.stl_id', 'g.mr_style_stl_id')
+                                        ->leftJoin('mr_order_entry as h', 'd.order_id', 'h.order_id')
+                                        ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
+                                        ->leftJoin('mr_po_bom_other_costing as pob', 'pob.po_id', 'd.po_id')
+                                        ->select(
+                                            'a.*',
+                                            'b.hr_floor_name',
+                                            // 'c.hr_line_id',
+                                            'c.hr_line_name',
+                                            'e.stl_no',
+                                            'e.mr_buyer_b_id',
+                                            'f.prd_type_name',
+                                            'e.stl_smv',
+                                            'e.production_smv',
+                                            'g.cm',
+                                            'h.order_code',
+                                            'd.order_id',
+                                            'd.status as d_p_status',
+                                            'd.prod_qty as d_p_prod_qty',
+                                            'd.po_id',
+                                            'i.po_no',
+                                            'd.clr_id',
+                                            'd.mr_operation_type_id',
+                                            'd.prod_date as d_prod_date',
+                                            'd.stl_id',
+                                            'a.hr_line_id',
+                                            'pob.cm as po_cm'
+                                        )
+                                        ->where('d.mr_operation_type_id', Line::OPR_SEWING)
+                                        ->where('d.prod_qty', '>', '0')
+                                        ->whereIn('a.hr_unit_id', [1, 2, 3])
+                                        ->whereBetween('a.production_date', [$startDate, $request->date])
+                                        // ->whereIn('b.hr_floor_id', array_unique($query->pluck('hr_floor_id')->toArray()))
+                                        // ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
+                                        ->get()->groupBy('hr_unit_id');
+
+        // SAH, EFFICIENCY AND PRODUCTION                           
+        $sah = [];
+        $cumulativeSah = [];
+
+        $efficiency = [];
+        $cumulativeEfficiency = [];
+
+        $productionOutput = [];
+        $cumulativeProductionOutput = [];
+
+        $monthYear = Carbon::parse($request->date)->format('Y-m');
+
+        // QUERY FROM PRODUCTION PLANNING
+        $line_loading_plan = DB::table('line_loading_plan as llp')
+                                ->select('llt.plan_date', 'llt.plan_target', 'llp.unit_id', 'llp.line_id', 'llp.order_no', 'llp.style_no', 'llp.po_no', 'llp.color_name', 'llp.allocated_qty', 'llp.manpower', 'llp.plan_eff', 'llp.total_cm')
+                                ->leftJoin('line_loading_target as llt', 'llt.line_loading_id', 'llp.id')
+                                ->whereBetween('llt.plan_date', [$startDate, $request->date])
+                                ->whereIn('llp.unit_id', [1, 2, 3])
+                                ->where('plan_month_year', $monthYear)
+                                ->whereIn('line_id', $query->pluck('hr_line_id')->unique())
+                                ->get();
+
+        $line_loading_plan_l_p = $line_loading_plan->groupBy(['plan_date', 'line_id', 'po_no']);
+        $line_loading_plan_l_o = $line_loading_plan->groupBy(['plan_date', 'line_id', 'order_no']);
+
+        // CONTAINS PLAN EFFICIENCY, PLAN TARGET AND CM
+        $plans = $line_loading_plan->groupBy("unit_id");
+
+        $planCm = $plans->map(function ($unitWise) use ($request) {
+            // UNIT SCOPE
+            return $unitWise->where('plan_date', $request->date)->sum('total_cm');
+        });
+
+        $planCumulativeCm = $plans->map(function ($unitWise) use ($request) {
+            // UNIT SCOPE
+            return $unitWise->sum('total_cm');
+        });
+
+        // GROUPING PRODUCTION PLANNING DATE AND UNIT WISE
+        $lineWisePlan = collect($line_loading_plan)->groupBy('plan_date')->map(function ($dateWise) {
+            return $dateWise->groupBy('unit_id', true)->map(function ($q) {
+                return $q->sum('plan_target');
             });
+        });
+
+        $productionAchieveCm = $monthlyProductionGrpByUnit->map(function ($unitWise) use ($request) {
+            // UNIT SCOPE
+            return $unitWise->where('d_prod_date', $request->date)->map(function ($poWise) {
+                // PO SCOPE
+                $poWise->cpm = (int)$poWise->d_p_prod_qty * (float)$poWise->po_cm;
+
+                return $poWise;
+            })->sum('cpm');
+        });
+
+        $productionAchieveCumulativeCm = $monthlyProductionGrpByUnit->map(function ($unitWise) use ($request) {
+            // UNIT SCOPE
+            return $unitWise->map(function ($poWise) {
+                // PO SCOPE
+                $poWise->cpm = (int)$poWise->d_p_prod_qty * (float)$poWise->po_cm;
+
+                return $poWise;
+            })->sum('cpm');
+        });
+
+        // SHIPMENT PLANNING QUERY
+        $poShipmentPlanning = DB::table('cuttingedgedb.mr_purchase_order as po')
+                                ->select('po.po_qty', 'po.po_ex_fty', 'o.unit_id')
+                                ->join('mr_order_entry as o', 'o.order_id', 'po.mr_order_entry_order_id')
+                                ->whereIn('o.unit_id', [1, 2, 3])
+                                ->whereBetween("po_ex_fty", [$startDate, $request->date])->get()->groupBy('unit_id')->map(function ($unitWise) {
+                                    // UNIT SCOPE
+                                    return $unitWise->groupBy('po_ex_fty')->map(function ($dateWise) {
+                                        // DATE SCOPE
+                                        return $dateWise->sum('po_qty');
+                                    });
+                                });
+
+        // SHIPMENT ACHIEVE QUERY
+        $poShipmentAchieveQuery = DB::table("mbm_production.pr_challan_master as c")
+                                ->select('d.shift_qty', 'c.challan_date', 'c.unit_id', 'pob.cm')
+                                ->join('mbm_production.pr_challan_child as d', 'c.id', 'd.pr_challan_master_id')
+                                ->leftJoin('mr_po_bom_other_costing as pob', 'pob.po_id', 'd.po_id')
+                                ->whereBetween("c.challan_date", [$startDate, $request->date])->get();
+        
+        $poShipmentAchieve = $poShipmentAchieveQuery->groupBy('unit_id')->map(function ($unitWise) {
+            // UNIT SCOPE
+            return $unitWise->groupBy('challan_date')->map(function ($dateWise) {
+                // DATE SCOPE
+                return $dateWise->sum('shift_qty');
+            });
+        });
+        
+        $poShipmentAchieveCm = $poShipmentAchieveQuery->where('challan_date', $request->date)->groupBy('unit_id')->map(function ($unitWise) {
+            // UNIT SCOPE
+            return $unitWise->map(function ($poWise) {
+                // PO SCOPE
+                $poWise->cpm = (int)$poWise->shift_qty * (float)$poWise->cm;
+
+                return $poWise;
+            })->sum('cpm');
+        });
+        
+        $poShipmentAchieveCumulativeCm = $poShipmentAchieveQuery->groupBy('unit_id')->map(function ($unitWise) {
+            // UNIT SCOPE
+            return $unitWise->map(function ($poWise) {
+                // PO SCOPE
+                $poWise->cpm = (int)$poWise->shift_qty * (float)$poWise->cm;
+
+                return $poWise;
+            })->sum('cpm');
+        });
+
+        // CM VARIABLES DECLARATION
+        $cm = [];
+        $cm['achieve'] = !isset($cm['achieve']) ? [] : $cm['achieve'];
+        $cm['plan'] = !isset($cm['plan']) ? [] : $cm['plan'];
+
+        $cumulativeCm = [];
+        $cumulativeCm['achieve'] = !isset($cumulativeCm['achieve']) ? [] : $cumulativeCm['achieve'];
+        $cumulativeCm['plan'] = !isset($cumulativeCm['plan']) ? [] : $cumulativeCm['plan'];
+        
+        $productionCm = [];
+        $productionCm['achieve'] = !isset($productionCm['achieve']) ? [] : $productionCm['achieve'];
+        $productionCm['plan'] = !isset($productionCm['plan']) ? [] : $productionCm['plan'];
+
+        $productionCumulativeCm = [];
+        $productionCumulativeCm['achieve'] = !isset($productionCumulativeCm['achieve']) ? [] : $productionCumulativeCm['achieve'];
+        $productionCumulativeCm['plan'] = !isset($productionCumulativeCm['plan']) ? [] : $productionCumulativeCm['plan'];
+
+        $shipmentCm = [];
+        $shipmentCm['achieve'] = !isset($shipmentCm['achieve']) ? [] : $shipmentCm['achieve'];
+        $shipmentCm['plan'] = !isset($shipmentCm['plan']) ? [] : $shipmentCm['plan'];
+
+        $shipmentCumulativeCm = [];
+        $shipmentCumulativeCm['achieve'] = !isset($shipmentCumulativeCm['achieve']) ? [] : $shipmentCumulativeCm['achieve'];
+        $shipmentCumulativeCm['plan'] = !isset($shipmentCumulativeCm['plan']) ? [] : $shipmentCumulativeCm['plan'];
+
+        // SHIPMENT PLANNING VARIABLE DECLARATION
+        $shipmentPlanning = [];
+        $shipmentPlanning['achieve'] = !(isset($shipmentPlanning['achieve'])) ? [] : $shipmentPlanning['achieve'];
+        $shipmentPlanning['plan'] = !(isset($shipmentPlanning['plan'])) ? [] : $shipmentPlanning['plan'];
+
+        $cumulativeShipmentPlanning = [];
+        $cumulativeShipmentPlanning['achieve'] = !(isset($cumulativeShipmentPlanning['achieve'])) ? [] : $cumulativeShipmentPlanning['achieve'];
+        $cumulativeShipmentPlanning['plan'] = !(isset($cumulativeShipmentPlanning['plan'])) ? [] : $cumulativeShipmentPlanning['plan'];
+
+        // LOOP THROW UNIT
+        collect([1, 2, 3])->map(function ($unit) use (&$cm, &$cumulativeCm, $planCm, $planCumulativeCm, $plans, $poShipmentPlanning, $poShipmentAchieve, &$shipmentPlanning, &$cumulativeShipmentPlanning, $request, $monthlyProductionGrpByUnit, &$productionCm, &$productionCumulativeCm, $productionAchieveCm, $productionAchieveCumulativeCm, &$shipmentCm, &$shipmentCumulativeCm, $poShipmentAchieveCm, $poShipmentAchieveCumulativeCm) {
+            // CM
+            $cm['achieve'][$unit] = 0;
+            $cm['plan'][$unit] = isset($planCm[$unit]) ? $planCm[$unit] : 0;
+
+            // CUMULATIVE CM
+            $cumulativeCm['achieve'][$unit] = 0;
+            $cumulativeCm['plan'][$unit] = isset($planCumulativeCm[$unit]) ? $planCumulativeCm[$unit] : 0;
+
+            // PRODUCTION CM
+            $productionCm['achieve'][$unit] = isset($productionAchieveCm[$unit]) ? $productionAchieveCm[$unit] : 0;
+            $productionCm['plan'][$unit] = $cm['plan'][$unit];
+
+            $cm['achieve'][$unit] = $productionCm['achieve'][$unit]; // push production achieve cm
+
+            // CUMULATIVE PRODUCTION CM
+            $productionCumulativeCm['achieve'][$unit] = isset($productionAchieveCumulativeCm[$unit]) ? $productionAchieveCumulativeCm[$unit] : 0;
+            $productionCumulativeCm['plan'][$unit] = $cumulativeCm['plan'][$unit];
             
-            $value['MBM'] = $this->getProData($mbmData, $absentUnit[1]??0, $employeeOnroll[1]??0);
-            $value['CEIL'] = $this->getProData($ceilData, $absentUnit[2]??0, $employeeOnroll[2]??0);
-            $value['AQL'] = $this->getProData($aqlData, $absentUnit[3]??0, $employeeOnroll[3]??0);
-
-            // shipping status
-            $shipmentPo = DB::table('mr_purchase_order AS po')
-                ->select('po.po_id', 'o.unit_id', 'o.order_qty', 'po.po_ex_fty')
-                ->leftJoin('mr_order_entry AS o', 'po.mr_order_entry_order_id', 'o.order_id')
-                ->whereBetween('po.po_ex_fty', [$startDate, $endDate])
-                ->get()
-                ->groupBy('unit_id', true);
+            $cumulativeCm['achieve'][$unit] = $productionCumulativeCm['achieve'][$unit]; // push production achieve cumulative cm
             
-            // production status
-            $production = DB::table('group_production_status')
-                ->select('unit_id', 'production_date', 'prod_plan', 'prod_achive', 'sah_plan', 'sah_achive', 'eff_plan', 'eff_achive', 'hour_plan', 'cm_plan', 'cm_achive')
-                ->whereBetween('production_date', [$startDate, $endDate])
-                ->get()
-                ->groupBy('unit_id', true);
-            $dailyProd = DB::table('daily_productions')
-                ->select('prod_unit_id', 'prod_qty', 'status', 'prod_date')
-                ->whereBetween('prod_date', [$startDate, $endDate])
-                ->where('mr_operation_type_id', 2)
-                ->get()
-                ->groupBy('prod_unit_id', true);
+            // SHIPMENT CM
+            $shipmentCm['achieve'][$unit] = isset($poShipmentAchieveCm[$unit]) ? $poShipmentAchieveCm[$unit] : 0;
+            $shipmentCm['plan'][$unit] = $cm['plan'][$unit];
 
-            $dailyProdSt = collect($dailyProd)->map(function($q){
-                return collect($q)->groupBy('status', true);
-            });
+            // SHIPMENT CUMULATIVE CM
+            $shipmentCumulativeCm['achieve'][$unit] = $poShipmentAchieveCumulativeCm[$unit] ? $poShipmentAchieveCumulativeCm[$unit] : 0;
+            $shipmentCumulativeCm['plan'][$unit] = $cumulativeCm['plan'][$unit];
 
-            $dailyProdUnit = collect($dailyProdSt)->map(function($q){
-                return collect($q)->map(function($p){
-                    return collect($p)->sum('prod_qty')??0;
-                });
-            });
-            // dd($dailyProdUnit);
-            $dailyProdDate = collect($dailyProdSt)->map(function($q){
-                return collect($q)->map(function($p){
-                        return collect($p)->groupBy('prod_date', true)
-                            ->map(function($r){
-                                return collect($r)->sum('prod_qty')??0;
+            // SHIPMENT PLANNING
+            $shipmentPlanning['plan'][$unit] = isset($poShipmentPlanning[$unit]) && isset($poShipmentPlanning[$unit][$request->date]) ? $poShipmentPlanning[$unit][$request->date] : 0;
+            $shipmentPlanning['achieve'][$unit] = isset($poShipmentAchieve[$unit]) && isset($poShipmentAchieve[$unit][$request->date]) ? $poShipmentAchieve[$unit][$request->date] : 0;
+
+            // CUMULATIVE SHIPMENT PLANNING
+            $cumulativeShipmentPlanning['plan'][$unit] = isset($poShipmentPlanning[$unit]) ? array_sum($poShipmentPlanning[$unit]->toArray()) : 0;
+            $cumulativeShipmentPlanning['achieve'][$unit] = isset($poShipmentAchieve[$unit]) ? array_sum($poShipmentAchieve[$unit]->toArray()) : 0;
+        });
+            
+        // dd($cm, $cumulativeCm, $productionCm, $productionCumulativeCm, $shipmentCm, $shipmentCumulativeCm, $shipmentPlanning, $cumulativeShipmentPlanning);
+
+        // SHIPMENT PLANNING VARIATION
+        $shipmentPlanning['variation'] = [];
+        $shipmentPlanning['variation_per_cent'] = [];
+        foreach ($shipmentPlanning['achieve'] as $unit => $achieve) {
+            $shipmentPlanning['variation'][$unit] = $achieve - $shipmentPlanning['plan'][$unit];
+            $shipmentPlanning['variation_per_cent'][$unit] = $shipmentPlanning['plan'][$unit] > 0 ? $achieve / $shipmentPlanning['plan'][$unit] * 100 : 0.0;
+        }
+
+        // CUMULATIVE SHIPMENT PLANNING VARIATION
+        $cumulativeShipmentPlanning['variation'] = [];
+        $cumulativeShipmentPlanning['variation_per_cent'] = [];
+        foreach ($cumulativeShipmentPlanning['achieve'] as $unit => $achieve) {
+            $cumulativeShipmentPlanning['variation'][$unit] = $achieve - $cumulativeShipmentPlanning['plan'][$unit];
+            $cumulativeShipmentPlanning['variation_per_cent'][$unit] = $cumulativeShipmentPlanning['plan'][$unit] > 0 ? $achieve / $cumulativeShipmentPlanning['plan'][$unit] * 100 : 0.0;
+        }
+
+        $dailyProductionsGrpByUnit->map(function ($dailyProductionsUnitWise) use ($monthlyProductionGrpByUnit, &$sah, &$efficiency, $line_loading_plan_l_p, $line_loading_plan_l_o, $request, &$cumulativeSah, &$cumulativeEfficiency, $plans, &$productionOutput, &$cumulativeProductionOutput, $lineWisePlan) {
+            // UNIT SCOPE
+            if ($dailyProductionsUnitWise->first()) {
+
+                $unit = $dailyProductionsUnitWise->first()->hr_unit_id;
+                $sah['achieve'] = !(isset($sah['achieve'])) ? [] : $sah['achieve'];
+                $sah['achieve'][$unit] = 0;
+                $sah['plan'] = !(isset($sah['plan'])) ? [] : $sah['plan'];
+                $sah['plan'][$unit] = 0;
+
+                $efficiency['achieve'] = !(isset($efficiency['achieve'])) ? [] : $efficiency['achieve'];
+                $efficiency['achieve'][$unit] = 0.0;
+                $efficiency['plan'] = !(isset($efficiency['plan'])) ? [] : $efficiency['plan'];
+                $efficiency['plan'][$unit] = 0;
+
+                $productionOutput['achieve'] = !(isset($productionOutput['achieve'])) ? [] : $productionOutput['achieve'];
+                $productionOutput['achieve'][$unit] = 0.0;
+                $productionOutput['plan'] = !(isset($productionOutput['plan'])) ? [] : $productionOutput['plan'];
+                $productionOutput['plan'][$unit] = 0.0;
+
+                $unitWiseTotalManHrs = 0;
+                $planManHrs = 0;
+                $productionOutput['plan'][$unit] += isset($lineWisePlan[$request->date]) && isset($lineWisePlan[$request->date][$unit]) ? $lineWisePlan[$request->date][$unit] : 0;
+
+                $dailyProductionsUnitWise->groupBy('hr_line_name')->map(function ($dailyProductionLineWise) use ($monthlyProductionGrpByUnit, &$sah, &$efficiency, &$unitWiseTotalManHrs, $unit, &$planManHrs, $line_loading_plan_l_p, $line_loading_plan_l_o, $request, &$productionOutput, &$cumulativeProductionOutput, $lineWisePlan) {
+                    // LINE SCOPE
+                    if ((int)$dailyProductionLineWise->first()->hr_line_id != Line::TC_LINE_ID) {
+                        $lineWiseTotalManHrs = (float)$dailyProductionLineWise->first()->total_man_hrs;
+                        $unitWiseTotalManHrs += $lineWiseTotalManHrs;
+
+                        if ($lineWiseTotalManHrs > 0.0) {
+                            $dailyProductionLineWise->where('d_p_status', 'Out')->groupBy('po_id')->map(function ($dailyProductionPoWise) use (&$sah, $unit, &$efficiency, $line_loading_plan_l_p, $line_loading_plan_l_o, $request, &$planManHrs, &$productionOutput, &$cumulativeProductionOutput) { // PO SCOPE
+                                $production = $dailyProductionPoWise->first();
+                                $sah['achieve'][$unit] += ((float)$production->production_smv * (float)$production->d_p_prod_qty) / 60;
+
+                                if (isset($production->po_id) && $production->po_id != '') {
+                                    $line_loading_plan_data = $line_loading_plan_l_p[$request->date][$production->hr_line_id][$production->po_no] ?? null;
+                                    if ($line_loading_plan_data == null) {
+                                        $line_loading_plan_data = $line_loading_plan_l_o[$request->date][$production->hr_line_id][$production->order_code] ?? null;
+                                    }
+                                } else {
+                                    $line_loading_plan_data = $line_loading_plan_l_o[$production->hr_line_id][$production->order_code] ?? null;
+                                }
+
+                                $sah['plan'][$unit] += ((float)$production->stl_smv * ((float)$production->plan_target == 0.0 && !is_null($line_loading_plan_data) &&  $line_loading_plan_data->count() > 0 ? $line_loading_plan_data->first()->plan_target : (float)$production->plan_target)) / 60;
+
+                                // $efficiency['plan'][$unit] = isset($line_loading_plan_data) && !is_null($line_loading_plan_data) && $line_loading_plan_data->count() > 0 ? $line_loading_plan_data->first()->plan_eff : null;
+
+                                $productionOutput['achieve'][$unit] += (int)$production->d_p_prod_qty ?? 0;
                             });
+                        }
+                    }
+                });
+                $efficiency['achieve'][$unit] = $unitWiseTotalManHrs > 0.0 ? $sah['achieve'][$unit] / $unitWiseTotalManHrs * 100 : 0.0;
+
+                $efficiency['plan'][$unit] = isset($plans[$unit]) ? $plans[$unit]->groupBy('plan_date')[$request->date]->avg('plan_eff') : 0.0;
+
+                $cumulativeTotalManHrs = 0;
+
+                $cumulativeSah['achieve'] = !(isset($cumulativeSah['achieve'])) ? [] : $cumulativeSah['achieve'];
+                $cumulativeSah['achieve'][$unit] = !isset($cumulativeSah['achieve'][$unit]) ? 0 : $cumulativeSah['achieve'][$unit];
+                $cumulativeSah['plan'] = !(isset($cumulativeSah['plan'])) ? [] : $cumulativeSah['plan'];
+                $cumulativeSah['plan'][$unit] = !isset($cumulativeSah['plan'][$unit]) ? 0 : $cumulativeSah['plan'][$unit];
+
+                $cumulativeEfficiency['achieve'] = !isset($cumulativeEfficiency['achieve']) ? [] : $cumulativeEfficiency['achieve'];
+                $cumulativeEfficiency['achieve'][$unit] = !(isset($cumulativeEfficiency['achieve'][$unit])) ? 0 : $cumulativeEfficiency['achieve'][$unit];
+                $cumulativeEfficiency['plan'] = !isset($cumulativeEfficiency['plan']) ? [] : $cumulativeEfficiency['plan'];
+                $cumulativeEfficiency['plan'][$unit] = !isset($cumulativeEfficiency['plan'][$unit]) ? 0 : $cumulativeEfficiency['plan'][$unit];
+
+
+                $cumulativeProductionOutput['achieve'] = !(isset($cumulativeProductionOutput['achieve'])) ? [] : $cumulativeProductionOutput['achieve'];
+                $cumulativeProductionOutput['achieve'][$unit] = 0.0;
+                $cumulativeProductionOutput['plan'] = !(isset($cumulativeProductionOutput['plan'])) ? [] : $cumulativeProductionOutput['plan'];
+                $cumulativeProductionOutput['plan'][$unit] = 0.0;
+
+                $lineWisePlan->map(function ($dateWise) use ($unit, &$cumulativeProductionOutput) {
+                    $cumulativeProductionOutput['plan'][$unit] += $dateWise[$unit] ?? 0;
+                });
+
+                // CUMULATIVE PRODUCTION, SAH, EFFICIENCY
+                $monthlyProductionGrpByUnit[$unit]->groupBy('hr_line_id')->map(function ($monthlyProductionGrpByLine) use (&$cumulativeTotalManHrs, &$cumulativeSah, $unit, $line_loading_plan_l_p, $line_loading_plan_l_o, $request, &$cumulativeProductionOutput) {
+                    // LINE SCOPE
+                    $monthlyProductionGrpByLine->where('hr_line_id', '<>', Line::TC_LINE_ID)
+                        ->groupBy('d_prod_date')
+                        ->map(function ($dateItem) use (&$cumulativeTotalManHrs, &$cumulativeSah, $unit, $line_loading_plan_l_p, $line_loading_plan_l_o, $request, &$cumulativeProductionOutput) {
+                            $totalManHrs = (float)$dateItem->first()->total_man_hrs;
+                            $cumulativeTotalManHrs += $totalManHrs;
+
+                            // if ($totalManHrs > 0.0) {
+                            $dateItem->where('d_p_status', 'Out')->groupBy('po_id')->map(function ($poWiseMonthData) use (&$cumulativeSah, $unit, $line_loading_plan_l_p, $line_loading_plan_l_o, $request, &$cumulativeProductionOutput) {
+                                $production = $poWiseMonthData->first();
+
+                                if (isset($production->po_id) && $production->po_id != '') {
+                                    $line_loading_plan_data = $line_loading_plan_l_p[$request->date][$production->hr_line_id][$production->po_no] ?? null;
+                                    if ($line_loading_plan_data == null) {
+                                        $line_loading_plan_data = $line_loading_plan_l_o[$request->date][$production->hr_line_id][$production->order_code] ?? null;
+                                    }
+                                } else {
+                                    $line_loading_plan_data = $line_loading_plan_l_o[$production->hr_line_id][$production->order_code] ?? null;
+                                }
+
+                                $cumulativeSah['achieve'][$unit] += ((float)$production->production_smv * (float)$production->d_p_prod_qty) / 60;
+                                $cumulativeSah['plan'][$unit] += ((float)$production->stl_smv * (float)$production->plan_target == 0.0 && !is_null($line_loading_plan_data) &&  $line_loading_plan_data->count() > 0 ? $line_loading_plan_data->first()->plan_target : (float)$production->plan_target) / 60;
+
+                                $cumulativeProductionOutput['achieve'][$unit] += (int)$production->d_p_prod_qty ?? 0;
+                            });
+                            // }
+                        });
+                });
+
+                $cumulativeEfficiency['achieve'][$unit] = $cumulativeTotalManHrs > 0.0 ? $cumulativeSah['achieve'][$unit] / $cumulativeTotalManHrs * 100 : 0.0;
+                $cumulativeEfficiency['plan'][$unit] = isset($plans[$unit]) ? $plans[$unit]->avg('plan_eff') : 0.0;
+            }
+        });
+
+        // CM VARIATION
+        $cm['variation'] = [];
+        $cm['variation_per_cent'] = [];
+        foreach ($cm['achieve'] as $unit => $achieve) {
+            $cm['variation'][$unit] = $achieve - $cm['plan'][$unit];
+            $cm['variation_per_cent'][$unit] = $cm['plan'][$unit] > 0 ? $achieve / $cm['plan'][$unit] * 100 : 0.0;
+        }
+
+        // CUMULATIVE CM VARIATION
+        $cumulativeCm['variation'] = [];
+        $cumulativeCm['variation_per_cent'] = [];
+        foreach ($cumulativeCm['achieve'] as $unit => $achieve) {
+            $cumulativeCm['variation'][$unit] = $achieve - $cumulativeCm['plan'][$unit];
+            $cumulativeCm['variation_per_cent'][$unit] = $cumulativeCm['plan'][$unit] > 0 ? $achieve / $cumulativeCm['plan'][$unit] * 100 : 0.0;
+        }
+
+        // PRODUCTION CM VARIATION
+        $productionCm['variation'] = [];
+        $productionCm['variation_per_cent'] = [];
+        foreach ($productionCm['achieve'] as $unit => $achieve) {
+            $productionCm['variation'][$unit] = $achieve - $productionCm['plan'][$unit];
+            $productionCm['variation_per_cent'][$unit] = $productionCm['plan'][$unit] > 0 ? $achieve / $productionCm['plan'][$unit] * 100 : 0.0;
+        }
+
+        // CUMULATIVE PRODUCTION CM VARIATION
+        $productionCumulativeCm['variation'] = [];
+        $productionCumulativeCm['variation_per_cent'] = [];
+        foreach ($productionCumulativeCm['achieve'] as $unit => $achieve) {
+            $productionCumulativeCm['variation'][$unit] = $achieve - $productionCumulativeCm['plan'][$unit];
+            $productionCumulativeCm['variation_per_cent'][$unit] = $productionCumulativeCm['plan'][$unit] > 0 ? $achieve / $productionCumulativeCm['plan'][$unit] * 100 : 0.0;
+        }
+
+        // SHIPMENT CM VARIATION
+        $shipmentCm['variation'] = [];
+        $shipmentCm['variation_per_cent'] = [];
+        foreach ($shipmentCm['achieve'] as $unit => $achieve) {
+            $shipmentCm['variation'][$unit] = $achieve - $shipmentCm['plan'][$unit];
+            $shipmentCm['variation_per_cent'][$unit] = $shipmentCm['plan'][$unit] > 0 ? $achieve / $shipmentCm['plan'][$unit] * 100 : 0.0;
+        }
+
+        // CUMULATIVE SHIPMENT CM VARIATION
+        $shipmentCumulativeCm['variation'] = [];
+        $shipmentCumulativeCm['variation_per_cent'] = [];
+        foreach ($shipmentCumulativeCm['achieve'] as $unit => $achieve) {
+            $shipmentCumulativeCm['variation'][$unit] = $achieve - $shipmentCumulativeCm['plan'][$unit];
+            $shipmentCumulativeCm['variation_per_cent'][$unit] = $shipmentCumulativeCm['plan'][$unit] > 0 ? $achieve / $shipmentCumulativeCm['plan'][$unit] * 100 : 0.0;
+        }
+
+        // SAH VARIATION
+        $sah['variation'] = [];
+        $sah['variation_per_cent'] = [];
+        foreach ($sah['achieve'] as $unit => $achieve) {
+            $sah['variation'][$unit] = $achieve - $sah['plan'][$unit];
+            $sah['variation_per_cent'][$unit] = $sah['plan'][$unit] > 0 ? $achieve / $sah['plan'][$unit] * 100 : 0.0;
+        }
+
+        $cumulativeSah['variation'] = [];
+        $cumulativeSah['variation_per_cent'] = [];
+        foreach ($cumulativeSah['achieve'] as $unit => $achieve) {
+            $cumulativeSah['variation'][$unit] = $achieve - $cumulativeSah['plan'][$unit];
+            $cumulativeSah['variation_per_cent'][$unit] = $cumulativeSah['plan'][$unit] > 0 ? $achieve / $cumulativeSah['plan'][$unit] * 100 : 0.0;
+        }
+
+        // EFFICIENCY VARIATION
+        $efficiency['variation_per_cent'] = [];
+        foreach ($efficiency['achieve'] as $unit => $achieve) {
+            $efficiency['variation'][$unit] = $achieve - $efficiency['plan'][$unit];
+            $efficiency['variation_per_cent'][$unit] = $efficiency['plan'][$unit] > 0 ? $achieve / $efficiency['plan'][$unit] * 100 : 0.0;
+        }
+
+        $cumulativeEfficiency['variation_per_cent'] = [];
+        foreach ($cumulativeEfficiency['achieve'] as $unit => $achieve) {
+            $cumulativeEfficiency['variation'][$unit] = $achieve - $cumulativeEfficiency['plan'][$unit];
+            $cumulativeEfficiency['variation_per_cent'][$unit] = $cumulativeEfficiency['plan'][$unit] > 0 ? $achieve / $cumulativeEfficiency['plan'][$unit] * 100 : 0.0;
+        }
+
+        // PRODUCTION VARIATION
+        $productionOutput['variation_per_cent'] = [];
+        foreach ($productionOutput['achieve'] as $unit => $achieve) {
+            $productionOutput['variation'][$unit] = $achieve - $productionOutput['plan'][$unit];
+            $productionOutput['variation_per_cent'][$unit] = $productionOutput['plan'][$unit] > 0 ? $achieve / $productionOutput['plan'][$unit] * 100 : 0.0;
+        }
+
+        $cumulativeProductionOutput['variation_per_cent'] = [];
+        foreach ($cumulativeProductionOutput['achieve'] as $unit => $achieve) {
+            $cumulativeProductionOutput['variation'][$unit] = $achieve - $cumulativeProductionOutput['plan'][$unit];
+            $cumulativeProductionOutput['variation_per_cent'][$unit] = $cumulativeProductionOutput['plan'][$unit] > 0 ? $achieve / $cumulativeProductionOutput['plan'][$unit] * 100 : 0.0;
+        }
+
+        // WEEKLY DATA DISTRIBUTIONS
+        collect($getWeeks)->map(function ($week, $key) use ($request, $plans, $line_loading_plan_l_p, $line_loading_plan_l_o, &$cumulativeSah, &$cumulativeEfficiency, &$cumulativeProductionOutput, $monthlyProductionGrpByUnit, $line_loading_plan, &$cumulativeShipmentPlanning, $poShipmentPlanning, $poShipmentAchieve) {
+            // SAH VARIABLES DECLARS
+            $cumulativeSah['week'] = !isset($cumulativeSah['week']) ? [] : $cumulativeSah['week'];
+            $cumulativeSah['week'][$key] = !isset($cumulativeSah['week'][$key]) ? [] : $cumulativeSah['week'][$key];
+
+            // EFFIEICENCY VARIABLES DECLARS
+            $cumulativeEfficiency['week'] = !isset($cumulativeEfficiency['week']) ? [] : $cumulativeEfficiency['week'];
+            $cumulativeEfficiency['week'][$key] = !isset($cumulativeEfficiency['week'][$key]) ? [] : $cumulativeEfficiency['week'][$key];
+
+            // PRODUCTION VARIABLES DECLARS
+            $cumulativeProductionOutput['week'] = !isset($cumulativeProductionOutput['week']) ? [] : $cumulativeProductionOutput['week'];
+            $cumulativeProductionOutput['week'][$key] = !isset($cumulativeProductionOutput['week'][$key]) ? [] : $cumulativeProductionOutput['week'][$key];
+
+            // SHIPMENT VARIABLES DECLARS
+            $cumulativeShipmentPlanning['week'] = !isset($cumulativeShipmentPlanning['week']) ? [] : $cumulativeShipmentPlanning['week'];
+            $cumulativeShipmentPlanning['week'][$key] = !isset($cumulativeShipmentPlanning['week'][$key]) ? [] : $cumulativeShipmentPlanning['week'][$key];
+            
+            // WITHIN UNITS
+            collect([1, 2, 3])->map(function ($unit) use ($week, $key, $request, $plans, $line_loading_plan_l_p, $line_loading_plan_l_o, &$cumulativeSah, &$cumulativeEfficiency, &$cumulativeProductionOutput, $monthlyProductionGrpByUnit, $line_loading_plan, &$cumulativeShipmentPlanning, $poShipmentPlanning, $poShipmentAchieve) {
+                $productions = $monthlyProductionGrpByUnit[$unit]->where('d_p_status', 'Out')->whereBetween('d_prod_date', [$week['start_date'], $week['end_date']]);
+
+                // SAH VARIABLES DECLARS
+                $cumulativeSah['week'][$key]['data'] = !isset($cumulativeSah['week'][$key]['data']) ? [] : $cumulativeSah['week'][$key]['data'];
+                $cumulativeSah['week'][$key]['data'][$unit] = !isset($cumulativeSah['week'][$key][$unit]) ? [] : $cumulativeSah['week'][$key][$unit];
+                $cumulativeSah['week'][$key]['data'][$unit]['plan'] = !isset($cumulativeSah['week'][$key]['data'][$unit]['plan']) ? 0 : $cumulativeSah['week'][$key]['data'][$unit]['plan'];
+                $cumulativeSah['week'][$key]['data'][$unit]['achieve'] = !isset($cumulativeSah['week'][$key]['data'][$unit]['achieve']) ? 0 : $cumulativeSah['week'][$key]['data'][$unit]['achieve'];
+                $cumulativeSah['week'][$key]['period'] = !isset($cumulativeSah['week'][$key]['period']) ? $week : $cumulativeSah['week'][$key]['period'];
+
+                $cumulativeTotalManHrs = 0;
+                $productions->groupBy('hr_line_id')->map(function ($monthlyProductionGrpByLine) use ($key, &$cumulativeTotalManHrs, &$cumulativeSah, $unit, $line_loading_plan_l_p, $line_loading_plan_l_o) {
+                    // LINE SCOPE
+                    $monthlyProductionGrpByLine->where('hr_line_id', '<>', Line::TC_LINE_ID)
+                        ->groupBy('d_prod_date')
+                        ->map(function ($dateItem) use ($key, &$cumulativeTotalManHrs, &$cumulativeSah, $unit, $line_loading_plan_l_p, $line_loading_plan_l_o) {
+                            $totalManHrs = (float)$dateItem->first()->total_man_hrs;
+                            $cumulativeTotalManHrs += $totalManHrs;
+
+                            // if ($totalManHrs > 0.0) {
+                            $dateItem->where('d_p_status', 'Out')->groupBy('po_id')->map(function ($poWiseMonthData) use ($key, &$cumulativeSah, $unit, $line_loading_plan_l_p, $line_loading_plan_l_o) {
+                                $production = $poWiseMonthData->first();
+                                // dd($production);
+
+                                if (isset($production->po_id) && $production->po_id != '') {
+                                    $line_loading_plan_data = $line_loading_plan_l_p[$production->d_prod_date][$production->hr_line_id][$production->po_no] ?? null;
+                                    if ($line_loading_plan_data == null) {
+                                        $line_loading_plan_data = $line_loading_plan_l_o[$production->d_prod_date][$production->hr_line_id][$production->order_code] ?? null;
+                                    }
+                                } else {
+                                    $line_loading_plan_data = $line_loading_plan_l_o[$production->hr_line_id][$production->order_code] ?? null;
+                                }
+
+                                $cumulativeSah['week'][$key]['data'][$unit]['achieve'] += ((float)$production->production_smv * (float)$production->d_p_prod_qty) / 60;
+                                $cumulativeSah['week'][$key]['data'][$unit]['plan'] += ((float)$production->stl_smv * (float)$production->plan_target == 0.0 && !is_null($line_loading_plan_data) &&  $line_loading_plan_data->count() > 0 ? $line_loading_plan_data->first()->plan_target : (float)$production->plan_target) / 60;
+                            });
+                            // }
+                        });
+                });
+
+                $cumulativeSah['week'][$key]['data'][$unit]['difference'] = $cumulativeSah['week'][$key]['data'][$unit]['achieve'] - $cumulativeSah['week'][$key]['data'][$unit]['plan'];
+
+                // EFFICIENCY VARIABLES DECLARS
+                $cumulativeEfficiency['week'][$key]['data'] = !isset($cumulativeEfficiency['week'][$key]['data']) ? [] : $cumulativeEfficiency['week'][$key]['data'];
+                $cumulativeEfficiency['week'][$key]['data'][$unit] = !isset($cumulativeEfficiency['week'][$key][$unit]) ? [] : $cumulativeEfficiency['week'][$key][$unit];
+                $cumulativeEfficiency['week'][$key]['data'][$unit]['plan'] = !isset($cumulativeEfficiency['week'][$key]['data'][$unit]['plan']) ? 0 : $cumulativeEfficiency['week'][$key]['data'][$unit]['plan'];
+                $cumulativeEfficiency['week'][$key]['data'][$unit]['achieve'] = !isset($cumulativeEfficiency['week'][$key]['data'][$unit]['achieve']) ? 0 : $cumulativeEfficiency['week'][$key]['data'][$unit]['achieve'];
+                $cumulativeEfficiency['week'][$key]['period'] = !isset($cumulativeEfficiency['week'][$key]['period']) ? $week : $cumulativeEfficiency['week'][$key]['period'];
+
+                // EFFICIENCY VARIABLES DEFINES
+                $cumulativeEfficiency['week'][$key]['data'][$unit]['achieve'] = $cumulativeTotalManHrs > 0.0 ? $cumulativeSah['week'][$key]['data'][$unit]['achieve'] / $cumulativeTotalManHrs * 100 : 0.0;
+                // dump("Unit: ".$unit, 
+                //     "ACHIEVE: ".$cumulativeTotalManHrs > 0.0 ? $cumulativeSah['week'][$key]['data'][$unit]['achieve'] / $cumulativeTotalManHrs * 100 : 0.0, 
+                //     "PLAN: ");
+                $cumulativeEfficiency['week'][$key]['data'][$unit]['plan'] = isset($plans[$unit]) ? $plans[$unit]->whereBetween('plan_date', [$week['start_date'], $week['end_date']])->avg('plan_eff') : 0.0;
+
+                $cumulativeEfficiency['week'][$key]['data'][$unit]['difference'] = $cumulativeEfficiency['week'][$key]['data'][$unit]['achieve'] - $cumulativeEfficiency['week'][$key]['data'][$unit]['plan'];
+
+                // PRODUCTION VARIABLES DECLARS
+                $cumulativeProductionOutput['week'][$key]['data'] = !isset($cumulativeProductionOutput['week'][$key]['data']) ? [] : $cumulativeProductionOutput['week'][$key]['data'];
+                $cumulativeProductionOutput['week'][$key]['data'][$unit] = !isset($cumulativeProductionOutput['week'][$key][$unit]) ? [] : $cumulativeProductionOutput['week'][$key][$unit];
+                $cumulativeProductionOutput['week'][$key]['data'][$unit]['plan'] = !isset($cumulativeProductionOutput['week'][$key]['data'][$unit]['plan']) ? 0 : $cumulativeProductionOutput['week'][$key]['data'][$unit]['plan'];
+                $cumulativeProductionOutput['week'][$key]['data'][$unit]['achieve'] = !isset($cumulativeProductionOutput['week'][$key]['data'][$unit]['achieve']) ? 0 : $cumulativeProductionOutput['week'][$key]['data'][$unit]['achieve'];
+                $cumulativeProductionOutput['week'][$key]['period'] = !isset($cumulativeProductionOutput['week'][$key]['period']) ? $week : $cumulativeProductionOutput['week'][$key]['period'];
+
+                // PRODUCTION VARIABLES DEFINES
+                foreach($productions as $production) {
+                    $cumulativeProductionOutput['week'][$key]['data'][$unit]['achieve'] += (int)$production->d_p_prod_qty;
+                }
+
+                $cumulativeProductionOutput['week'][$key]['data'][$unit]['plan'] = isset(collect($line_loading_plan)->groupBy('unit_id')->toArray()[$unit]) ? collect(collect($line_loading_plan)->groupBy('unit_id')->toArray()[$unit])->whereBetween('plan_date', [$week['start_date'], $week['end_date']])->sum('plan_target') : 0;
+
+                $cumulativeProductionOutput['week'][$key]['data'][$unit]['difference'] = $cumulativeProductionOutput['week'][$key]['data'][$unit]['achieve'] - $cumulativeProductionOutput['week'][$key]['data'][$unit]['plan'];
+
+                // SHIPMENT VARIABLES DECLARS
+                $cumulativeShipmentPlanning['week'][$key]['data'] = !isset($cumulativeShipmentPlanning['week'][$key]['data']) ? [] : $cumulativeShipmentPlanning['week'][$key]['data'];
+                $cumulativeShipmentPlanning['week'][$key]['data'][$unit] = !isset($cumulativeShipmentPlanning['week'][$key][$unit]) ? [] : $cumulativeShipmentPlanning['week'][$key][$unit];
+                $cumulativeShipmentPlanning['week'][$key]['data'][$unit]['plan'] = !isset($cumulativeShipmentPlanning['week'][$key]['data'][$unit]['plan']) ? 0 : $cumulativeShipmentPlanning['week'][$key]['data'][$unit]['plan'];
+                $cumulativeShipmentPlanning['week'][$key]['data'][$unit]['achieve'] = !isset($cumulativeShipmentPlanning['week'][$key]['data'][$unit]['achieve']) ? 0 : $cumulativeShipmentPlanning['week'][$key]['data'][$unit]['achieve'];
+                $cumulativeShipmentPlanning['week'][$key]['period'] = !isset($cumulativeShipmentPlanning['week'][$key]['period']) ? $week : $cumulativeShipmentPlanning['week'][$key]['period'];
+
+                // SHIPMENT VARIABLES DEFINES
+                $period = CarbonPeriod::create($week['start_date'], $week['end_date']);
+                $dates = $period->toArray();
+
+                foreach ($dates as $date) {
+                    if ($poShipmentPlanning[$unit] && isset($poShipmentPlanning[$unit][$date->format('Y-m-d')])) {
+                        $cumulativeShipmentPlanning['week'][$key]['data'][$unit]['plan'] += $poShipmentPlanning[$unit][$date->format('Y-m-d')];
+                    }
+
+                    if ($poShipmentAchieve[$unit] && isset($poShipmentAchieve[$unit][$date->format('Y-m-d')])) {
+                        $cumulativeShipmentPlanning['week'][$key]['data'][$unit]['achieve'] += $poShipmentAchieve[$unit][$date->format('Y-m-d')];
+                    }
+                }
+
+                $cumulativeShipmentPlanning['week'][$key]['data'][$unit]['difference'] = $cumulativeShipmentPlanning['week'][$key]['data'][$unit]['achieve'] - $cumulativeShipmentPlanning['week'][$key]['data'][$unit]['plan'];
+            });
+        });
+        
+        // production status
+        $production = DB::table('group_production_status')
+            ->select('unit_id', 'production_date', 'prod_plan', 'prod_achive', 'sah_plan', 'sah_achive', 'eff_plan', 'eff_achive', 'hour_plan', 'cm_plan', 'cm_achive')
+            ->whereBetween('production_date', [$startDate, $endDate])
+            ->get()
+            ->groupBy('unit_id', true);
+        $dailyProd = DB::table('daily_productions')
+            ->select('prod_unit_id', 'prod_qty', 'status', 'prod_date')
+            ->whereBetween('prod_date', [$startDate, $endDate])
+            ->where('mr_operation_type_id', 2)
+            ->get()
+            ->groupBy('prod_unit_id', true);
+
+        $dailyProdSt = collect($dailyProd)->map(function ($q) {
+            return collect($q)->groupBy('status', true);
+        });
+
+        $dailyProdUnit = collect($dailyProdSt)->map(function ($q) {
+            return collect($q)->map(function ($p) {
+                return collect($p)->sum('prod_qty') ?? 0;
+            });
+        });
+        // dd($dailyProdUnit);
+        $dailyProdDate = collect($dailyProdSt)->map(function ($q) {
+            return collect($q)->map(function ($p) {
+                return collect($p)->groupBy('prod_date', true)
+                    ->map(function ($r) {
+                        return collect($r)->sum('prod_qty') ?? 0;
                     });
             });
-            // dd($dailyProdSt, $dailyProdDate);
-            $unit = collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,8,9,16])->pluck('hr_unit_id', 'hr_unit_short_name');
-            
-            // get shipment archive
-            $getShipData = $this->getShipmentDateWiseInfo($startDate, $endDate);
-            $shipData = collect($getShipData)->map(function($q){
-                $q->ex_fty = $q->ex_fty != null?date('Y-m-d', strtotime($q->ex_fty)):'';
-                if($q->unit == 'MBM'){
-                    $q->unit_id = 1;
-                }elseif($q->unit == 'CEG'){
-                    $q->unit_id = 2;
-                }elseif($q->unit == 'AQL'){
-                    $q->unit_id = 3;
-                }else{
-                    $q->unit_id = 8;
-                }
-                return $q;
-            })->groupBy('unit_id', true);
+        });
+        // dd($dailyProdSt, $dailyProdDate);
+        $unit = collect(unit_by_id())->whereNotIn('hr_unit_id', [4, 5, 8, 9, 16])->pluck('hr_unit_id', 'hr_unit_short_name');
 
-            // shipment section
-            $dailyShip = collect($getShipData)->where('ex_fty', $date);
-            $dailyShip = collect($dailyShip)->groupBy('unit', true)->map(function($q){
-                return $q->first();
-            });
-            $cumulativeShip = collect($getShipData)->groupBy('unit', true)->map(function($q){
-                $b = (object)[];
-                $b->pcs = $q->sum('pcs')??0;
-                $b->value = $q->sum('value')??0;
-                return $b;
-            });
+        // get shipment archive
+        $getShipData = $this->getShipmentDateWiseInfo($startDate, $endDate);
+        $shipData = collect($getShipData)->map(function ($q) {
+            $q->ex_fty = $q->ex_fty != null ? date('Y-m-d', strtotime($q->ex_fty)) : '';
+            if ($q->unit == 'MBM') {
+                $q->unit_id = 1;
+            } elseif ($q->unit == 'CEG') {
+                $q->unit_id = 2;
+            } elseif ($q->unit == 'AQL') {
+                $q->unit_id = 3;
+            } else {
+                $q->unit_id = 8;
+            }
+            return $q;
+        })->groupBy('unit_id', true);
 
-            // $dailyShip = $this->getShipmentInfo($date, $date);
-            // $dailyShip = collect($dailyShip)->groupBy('unit', true)->map(function($q){
-            //     return $q->first();
-            // });
-            // $cumulativeShip = $this->getShipmentInfo($startDate, $endDate);
-            // $cumulativeShip = collect($cumulativeShip)->groupBy('unit', true)->map(function($q){
-            //     return $q->first();
-            // });
+        // shipment section
+        $dailyShip = collect($getShipData)->where('ex_fty', $date);
+        $dailyShip = collect($dailyShip)->groupBy('unit', true)->map(function ($q) {
+            return $q->first();
+        });
+        $cumulativeShip = collect($getShipData)->groupBy('unit', true)->map(function ($q) {
+            $b = (object)[];
+            $b->pcs = $q->sum('pcs') ?? 0;
+            $b->value = $q->sum('value') ?? 0;
+            return $b;
+        });
 
-            $productionInfo = collect($unit)->map(function($q, $k)use($date, $production, $requirement, $lefty, $value, $shipmentPo, $getWeeks, $shipData, $dailyProdDate, $dailyProdSt, $dailyProdUnit){
-                $p = (object)[];
-                $prod = null;
-                if(isset($production[$q])){
-                    $prod = collect($production[$q])->where('production_date', $date)->first()??null;
-                    if($prod != null){
-                        $prod = (array)$prod;
-                        /*$prod['prod_divi'] = $prod['prod_achive'] - $prod['prod_plan'];
+        // $dailyShip = $this->getShipmentInfo($date, $date);
+        // $dailyShip = collect($dailyShip)->groupBy('unit', true)->map(function($q){
+        //     return $q->first();
+        // });
+        // $cumulativeShip = $this->getShipmentInfo($startDate, $endDate);
+        // $cumulativeShip = collect($cumulativeShip)->groupBy('unit', true)->map(function($q){
+        //     return $q->first();
+        // });
+
+        $productionInfo = collect($unit)->map(function ($q, $k) use ($date, $production, $requirement, $lefty, $value, $getWeeks, $shipData, $dailyProdDate, $dailyProdSt, $dailyProdUnit) {
+            $p = (object)[];
+            $prod = null;
+            if (isset($production[$q])) {
+                $prod = collect($production[$q])->where('production_date', $date)->first() ?? null;
+                if ($prod != null) {
+                    $prod = (array)$prod;
+                    /*$prod['prod_divi'] = $prod['prod_achive'] - $prod['prod_plan'];
                         $prod['prod_divi_per'] = 0;
                         if($prod['prod_divi'] != 0 && $prod['prod_plan'] != 0){
                             $prod['prod_divi_per'] = number_format((float)($prod['prod_divi']/$prod['prod_plan'])*100??0, 2, '.', '');
                         }elseif($prod['prod_plan'] == 0){
                             $prod['prod_divi_per'] = 100.00;
                         }*/
-                        $prod['cm_divi'] = round($prod['cm_achive'] - $prod['cm_plan']);
-                        $prod['cm_divi_per'] = 0;
-                        if($prod['cm_divi'] != 0 && $prod['cm_plan'] != 0){
-                            $prod['cm_divi_per'] = number_format((float)($prod['cm_divi']/$prod['cm_plan'])*100??0, 2, '.', '');
-                        }elseif($prod['cm_plan'] == 0){
-                            $prod['cm_divi_per'] = 0.00;
-                        }
-                        $prod['sah_divi'] = $prod['sah_achive'] - $prod['sah_plan'];
-                        $prod['sah_divi_per'] = 0;
-                        if($prod['sah_divi'] != 0 && $prod['sah_plan'] != 0){
-                            $prod['sah_divi_per'] = number_format((float)($prod['sah_divi']/$prod['sah_plan'])*100??0, 2, '.', '');
-                        }elseif($prod['sah_plan'] == 0){
-                            $prod['sah_divi_per'] = 100.00;
-                        }
-                        $prod['eff_divi'] = $prod['eff_achive'] - $prod['eff_plan'];
-                        $prod['eff_divi_per'] = 0;
-                        if($prod['eff_divi'] != 0 && $prod['eff_plan'] != 0){
-                            $prod['eff_divi_per'] = number_format((float)($prod['eff_divi']/$prod['eff_plan'])*100??0, 2, '.', '');
-                        }elseif($prod['eff_plan'] == 0){
-                            $prod['eff_divi_per'] = 100.00;
-                        }
-                        
+                    $prod['cm_divi'] = round($prod['cm_achive'] - $prod['cm_plan']);
+                    $prod['cm_divi_per'] = 0;
+                    if ($prod['cm_divi'] != 0 && $prod['cm_plan'] != 0) {
+                        $prod['cm_divi_per'] = number_format((float)($prod['cm_divi'] / $prod['cm_plan']) * 100 ?? 0, 2, '.', '');
+                    } elseif ($prod['cm_plan'] == 0) {
+                        $prod['cm_divi_per'] = 0.00;
+                    }
+                    $prod['sah_divi'] = $prod['sah_achive'] - $prod['sah_plan'];
+                    $prod['sah_divi_per'] = 0;
+                    if ($prod['sah_divi'] != 0 && $prod['sah_plan'] != 0) {
+                        $prod['sah_divi_per'] = number_format((float)($prod['sah_divi'] / $prod['sah_plan']) * 100 ?? 0, 2, '.', '');
+                    } elseif ($prod['sah_plan'] == 0) {
+                        $prod['sah_divi_per'] = 100.00;
+                    }
+                    $prod['eff_divi'] = $prod['eff_achive'] - $prod['eff_plan'];
+                    $prod['eff_divi_per'] = 0;
+                    if ($prod['eff_divi'] != 0 && $prod['eff_plan'] != 0) {
+                        $prod['eff_divi_per'] = number_format((float)($prod['eff_divi'] / $prod['eff_plan']) * 100 ?? 0, 2, '.', '');
+                    } elseif ($prod['eff_plan'] == 0) {
+                        $prod['eff_divi_per'] = 100.00;
                     }
                 }
-                if($prod == null){
-                    $prod = [
-                        'prod_plan' => 0,
-                        'prod_achive' => 0,
-                        'prod_divi' => 0,
-                        'prod_divi_per' => 0,
-                        'cm_plan' => 0,
-                        'cm_achive' => 0,
-                        'cm_divi' => 0,
-                        'cm_divi_per' => 0,
-                        'sah_plan' => 0,
-                        'sah_achive' => 0,
-                        'sah_divi' => 0,
-                        'sah_divi_per' => 0,
-                        'eff_plan' => 0,
-                        'eff_achive' => 0,
-                        'eff_divi' => 0,
-                        'eff_divi_per' => 0,
-                        'hour_plan' => 0,
-                    ];
+            }
+            if ($prod == null) {
+                $prod = [
+                    'prod_plan' => 0,
+                    'prod_achive' => 0,
+                    'prod_divi' => 0,
+                    'prod_divi_per' => 0,
+                    'cm_plan' => 0,
+                    'cm_achive' => 0,
+                    'cm_divi' => 0,
+                    'cm_divi_per' => 0,
+                    'sah_plan' => 0,
+                    'sah_achive' => 0,
+                    'sah_divi' => 0,
+                    'sah_divi_per' => 0,
+                    'eff_plan' => 0,
+                    'eff_achive' => 0,
+                    'eff_divi' => 0,
+                    'eff_divi_per' => 0,
+                    'hour_plan' => 0,
+                ];
+            }
+            if (isset($dailyProdDate[$q])) {
+                $prod['prod_plan'] = isset($dailyProdDate[$q]['In']) ? $dailyProdDate[$q]['In'][$date] ?? 0 : 0;
+                $prod['prod_achive'] = isset($dailyProdDate[$q]['Out']) ? $dailyProdDate[$q]['Out'][$date] ?? 0 : 0;
+                $prod['prod_divi'] = $prod['prod_achive'] - $prod['prod_plan'];
+                $prod['prod_divi_per'] = 0;
+                if ($prod['prod_divi'] != 0 && $prod['prod_plan'] != 0) {
+                    $prod['prod_divi_per'] = number_format((float)($prod['prod_divi'] / $prod['prod_plan']) * 100 ?? 0, 2, '.', '');
+                } elseif ($prod['prod_plan'] == 0) {
+                    $prod['prod_divi_per'] = 100.00;
                 }
-                if(isset($dailyProdDate[$q])){
-                    $prod['prod_plan'] = isset($dailyProdDate[$q]['In'])?$dailyProdDate[$q]['In'][$date]??0:0;
-                    $prod['prod_achive'] = isset($dailyProdDate[$q]['Out'])?$dailyProdDate[$q]['Out'][$date]??0:0;
-                    $prod['prod_divi'] = $prod['prod_achive'] - $prod['prod_plan'];
-                    $prod['prod_divi_per'] = 0;
-                    if($prod['prod_divi'] != 0 && $prod['prod_plan'] != 0){
-                        $prod['prod_divi_per'] = number_format((float)($prod['prod_divi']/$prod['prod_plan'])*100??0, 2, '.', '');
-                    }elseif($prod['prod_plan'] == 0){
-                        $prod['prod_divi_per'] = 100.00;
-                    }
+            }
+
+
+            $prod['hour_achive'] = $value[$k]['ot_hour'] ?? 0;
+            $prod['hour_divi'] = number_format((float)$prod['hour_plan'] - $prod['hour_achive'], 2, '.', '');
+            $prod['hour_divi_per'] = 0;
+            if ($prod['hour_divi'] != 0 && $prod['hour_plan'] != 0) {
+                $prod['hour_divi_per'] = number_format((float)($prod['hour_divi'] / $prod['hour_plan']) * 100 ?? 0, 2, '.', '');
+            } elseif ($prod['hour_plan'] != 0) {
+                $prod['hour_divi_per'] = -100.00;
+            }
+            // dd($prod);
+            // $p->daily = $prod;
+            $p = (object)$prod;
+            // requirement
+
+            if (isset($requirement[$q])) {
+                $p->requirement = collect($requirement[$q])->where('as_doj', $date)->count() ?? 0;
+                $p->cumulative_requirement = collect($requirement[$q])->count() ?? 0;
+            } else {
+                $p->requirement = 0;
+                $p->cumulative_requirement = 0;
+            }
+
+            // lefty
+            if (isset($lefty[$q])) {
+                $p->lefty = collect($lefty[$q])->where('as_status_date', $date)->count() ?? 0;
+                $p->cumulative_lefty = collect($lefty[$q])->count() ?? 0;
+            } else {
+                $p->lefty = 0;
+                $p->cumulative_lefty = 0;
+            }
+            // // shipping po
+            // if (isset($shipmentPo[$q])) {
+            //     $p->ship_plan = collect($shipmentPo[$q])->where('po_ex_fty', $date)->sum('order_qty') ?? 0;
+            //     $p->cumulative_ship_plan = collect($shipmentPo[$q])->sum('order_qty') ?? 0;
+            // } else {
+            //     $p->ship_plan = 0;
+            //     $p->cumulative_ship_plan = 0;
+            // }
+
+            $totalDay = isset($production[$q]) ? collect($production[$q])->count() : 0;
+            // production section 
+            // $p->cumulative_prod_plan = isset($production[$q])?collect($production[$q])->sum('prod_plan'):0;
+            // $p->cumulative_prod_achive = isset($production[$q])?collect($production[$q])->sum('prod_achive'):0;
+            $p->cumulative_prod_plan = isset($dailyProdUnit[$q]) ? $dailyProdUnit[$q]['In'] ?? 0 : 0;
+            $p->cumulative_prod_achive = isset($dailyProdUnit[$q]) ? $dailyProdUnit[$q]['Out'] ?? 0 : 0;
+            $p->cumulative_prod_divi = ($p->cumulative_prod_achive - $p->cumulative_prod_plan) ?? 0;
+            $p->cumulative_prod_divi_per = 0;
+            if ($p->cumulative_prod_divi != 0 && $p->cumulative_prod_plan != 0) {
+                $p->cumulative_prod_divi_per = number_format((float)($p->cumulative_prod_divi / $p->cumulative_prod_plan) * 100 ?? 0, 2, '.', '');
+            } elseif ($p->cumulative_prod_plan == 0) {
+                $p->cumulative_prod_divi_per = 100.00;
+            }
+            // cm section
+            $p->cumulative_cm_plan = isset($production[$q]) ? round(collect($production[$q])->sum('cm_plan')) : 0;
+            $p->cumulative_cm_achive = isset($production[$q]) ? round(collect($production[$q])->sum('cm_achive')) : 0;
+            $p->cumulative_cm_divi = round($p->cumulative_cm_achive - $p->cumulative_cm_plan) ?? 0;
+            $p->cumulative_cm_divi_per = 0;
+            if ($p->cumulative_cm_divi != 0 && $p->cumulative_cm_plan != 0) {
+                $p->cumulative_cm_divi_per = number_format((float)($p->cumulative_cm_divi / $p->cumulative_cm_plan) * 100 ?? 0, 2, '.', '');
+            } elseif ($p->cumulative_cm_plan == 0) {
+                $p->cumulative_cm_divi_per = 0.00;
+            }
+
+            // SAH section
+            $p->cumulative_sah_plan = isset($production[$q]) ? collect($production[$q])->sum('sah_plan') : 0;
+            $p->cumulative_sah_achive = isset($production[$q]) ? collect($production[$q])->sum('sah_achive') : 0;
+            $p->cumulative_sah_divi = ($p->cumulative_sah_achive - $p->cumulative_sah_plan) ?? 0;
+            $p->cumulative_sah_divi_per = 0;
+            if ($p->cumulative_sah_divi != 0 && $p->cumulative_sah_plan != 0) {
+                $p->cumulative_sah_divi_per = number_format((float)($p->cumulative_sah_divi / $p->cumulative_sah_plan) * 100 ?? 0, 2, '.', '');
+            } elseif ($p->cumulative_sah_plan == 0) {
+                $p->cumulative_sah_divi_per = 100.00;
+            }
+
+            // efficiency section
+            $cEffPlan = isset($production[$q]) ? collect($production[$q])->sum('eff_plan') : 0;
+            $cEffAchive = isset($production[$q]) ? collect($production[$q])->sum('eff_achive') : 0;
+            $p->cumulative_eff_plan = $cEffPlan > 0 ? number_format((float)$cEffPlan / $totalDay, 2, '.', '') : 0;
+            $p->cumulative_eff_achive = $cEffAchive > 0 ? number_format((float)$cEffAchive / $totalDay, 2, '.', '') : 0;
+            $p->cumulative_eff_divi = number_format((float)($p->cumulative_eff_achive - $p->cumulative_eff_plan) ?? 0, 2, '.', '');
+            $p->cumulative_eff_divi_per = 0;
+            if ($p->cumulative_eff_divi != 0 && $p->cumulative_eff_plan != 0) {
+                $p->cumulative_eff_divi_per = number_format((float)($p->cumulative_eff_divi / $p->cumulative_eff_plan) * 100 ?? 0, 2, '.', '');
+            } elseif ($p->cumulative_eff_plan == 0) {
+                $p->cumulative_eff_divi_per = 100.00;
+            }
+
+            $p->productionWeek = [];
+            $p->sahWeek = [];
+            $p->effWeek = [];
+            $p->shipWeek = [];
+            $p->cmWeek = [];
+            // dd($getWeeks);
+            foreach ($getWeeks as $wkey => $wvalue) {
+                // weekly production
+                // $proPlan = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('prod_plan'):0;
+                // $p->productionWeek[$wkey]['plan'] = $proPlan;
+                // $p->productionWeek[$wkey]['achive'] = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('prod_achive'):0;
+
+                $proPlan = isset($dailyProdSt[$q]['In']) ? collect($dailyProdSt[$q]['In'])->whereBetween('prod_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('prod_qty') : 0;
+                $p->productionWeek[$wkey]['plan'] = $proPlan;
+                $p->productionWeek[$wkey]['achive'] = isset($dailyProdSt[$q]['Out']) ? collect($dailyProdSt[$q]['Out'])->whereBetween('prod_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('prod_qty') : 0;
+
+                $proDivi = ((float)$p->productionWeek[$wkey]['achive'] - (float)$proPlan) ?? 0;
+                $p->productionWeek[$wkey]['divi'] = $proDivi;
+                if ($proDivi != 0 && $proPlan != 0) {
+                    $p->productionWeek[$wkey]['divi_per'] = number_format((float)($proDivi / $proPlan) * 100 ?? 0, 2, '.', '');
+                } elseif ($proDivi == 0) {
+                    $p->productionWeek[$wkey]['divi_per'] = 100.00;
                 }
-                
+                // summery of weekly production
+                // $p->
 
-                $prod['hour_achive'] = $value[$k]['ot_hour']??0;
-                $prod['hour_divi'] = number_format((float)$prod['hour_plan'] - $prod['hour_achive'], 2, '.', '');
-                $prod['hour_divi_per'] = 0;
-                if($prod['hour_divi'] != 0 && $prod['hour_plan'] !=0){
-                    $prod['hour_divi_per'] = number_format((float)($prod['hour_divi']/$prod['hour_plan'])*100??0, 2, '.', '');
-                }elseif($prod['hour_plan'] !=0){
-                    $prod['hour_divi_per'] = -100.00;
-                }
-                // dd($prod);
-                // $p->daily = $prod;
-                $p = (object)$prod;
-                // requirement
-                
-                if(isset($requirement[$q])){
-                    $p->requirement = collect($requirement[$q])->where('as_doj', $date)->count()??0;
-                    $p->cumulative_requirement = collect($requirement[$q])->count()??0;
-                }else{
-                    $p->requirement = 0;
-                    $p->cumulative_requirement = 0;
-                }
-
-                // lefty
-                if(isset($lefty[$q])){
-                    $p->lefty = collect($lefty[$q])->where('as_status_date', $date)->count()??0;
-                    $p->cumulative_lefty = collect($lefty[$q])->count()??0;
-                }else{
-                    $p->lefty = 0;
-                    $p->cumulative_lefty = 0;
-                }
-                // shipping po
-                if(isset($shipmentPo[$q])){
-                    $p->ship_plan = collect($shipmentPo[$q])->where('po_ex_fty', $date)->sum('order_qty')??0;
-                    $p->cumulative_ship_plan = collect($shipmentPo[$q])->sum('order_qty')??0;
-                }else{
-                    $p->ship_plan = 0;
-                    $p->cumulative_ship_plan = 0;
-                }
-
-                $totalDay = isset($production[$q])?collect($production[$q])->count():0;
-                // production section 
-                // $p->cumulative_prod_plan = isset($production[$q])?collect($production[$q])->sum('prod_plan'):0;
-                // $p->cumulative_prod_achive = isset($production[$q])?collect($production[$q])->sum('prod_achive'):0;
-                $p->cumulative_prod_plan = isset($dailyProdUnit[$q])?$dailyProdUnit[$q]['In']??0:0;
-                $p->cumulative_prod_achive = isset($dailyProdUnit[$q])?$dailyProdUnit[$q]['Out']??0:0;
-                $p->cumulative_prod_divi = ($p->cumulative_prod_achive - $p->cumulative_prod_plan)??0;
-                $p->cumulative_prod_divi_per = 0;
-                if($p->cumulative_prod_divi != 0 && $p->cumulative_prod_plan != 0){
-                    $p->cumulative_prod_divi_per = number_format((float)($p->cumulative_prod_divi/$p->cumulative_prod_plan)*100??0, 2, '.', '');
-                }elseif($p->cumulative_prod_plan == 0){
-                    $p->cumulative_prod_divi_per = 100.00;
-                }
-                // cm section
-                $p->cumulative_cm_plan = isset($production[$q])?round(collect($production[$q])->sum('cm_plan')):0;
-                $p->cumulative_cm_achive = isset($production[$q])?round(collect($production[$q])->sum('cm_achive')):0;
-                $p->cumulative_cm_divi = round($p->cumulative_cm_achive - $p->cumulative_cm_plan)??0;
-                $p->cumulative_cm_divi_per = 0;
-                if($p->cumulative_cm_divi != 0 && $p->cumulative_cm_plan != 0){
-                    $p->cumulative_cm_divi_per = number_format((float)($p->cumulative_cm_divi/$p->cumulative_cm_plan)*100??0, 2, '.', '');
-                }elseif($p->cumulative_cm_plan == 0){
-                    $p->cumulative_cm_divi_per = 0.00;
-                }
-
-                // SAH section
-                $p->cumulative_sah_plan = isset($production[$q])?collect($production[$q])->sum('sah_plan'):0;
-                $p->cumulative_sah_achive = isset($production[$q])?collect($production[$q])->sum('sah_achive'):0;
-                $p->cumulative_sah_divi = ($p->cumulative_sah_achive - $p->cumulative_sah_plan)??0;
-                $p->cumulative_sah_divi_per = 0;
-                if($p->cumulative_sah_divi != 0 && $p->cumulative_sah_plan != 0){
-                    $p->cumulative_sah_divi_per = number_format((float)($p->cumulative_sah_divi/$p->cumulative_sah_plan)*100??0, 2, '.', '');
-                }elseif($p->cumulative_sah_plan == 0){
-                    $p->cumulative_sah_divi_per = 100.00;
-                }
-
-                // efficiency section
-                $cEffPlan = isset($production[$q])?collect($production[$q])->sum('eff_plan'):0;
-                $cEffAchive = isset($production[$q])?collect($production[$q])->sum('eff_achive'):0;
-                $p->cumulative_eff_plan = $cEffPlan > 0?number_format((float)$cEffPlan/$totalDay, 2, '.', ''):0;
-                $p->cumulative_eff_achive = $cEffAchive > 0?number_format((float)$cEffAchive/$totalDay, 2, '.', ''):0;
-                $p->cumulative_eff_divi = number_format((float)($p->cumulative_eff_achive - $p->cumulative_eff_plan)??0, 2, '.', '');
-                $p->cumulative_eff_divi_per = 0;
-                if($p->cumulative_eff_divi != 0 && $p->cumulative_eff_plan != 0){
-                    $p->cumulative_eff_divi_per = number_format((float)($p->cumulative_eff_divi/$p->cumulative_eff_plan)*100??0, 2, '.', '');
-                }elseif($p->cumulative_eff_plan == 0){
-                    $p->cumulative_eff_divi_per = 100.00;
-                }
-
-                $p->productionWeek = [];
-                $p->sahWeek = [];
-                $p->effWeek = [];
-                $p->shipWeek = [];
-                $p->cmWeek = [];
-                // dd($getWeeks);
-                foreach ($getWeeks as $wkey => $wvalue) {
-                    // weekly production
-                    // $proPlan = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('prod_plan'):0;
-                    // $p->productionWeek[$wkey]['plan'] = $proPlan;
-                    // $p->productionWeek[$wkey]['achive'] = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('prod_achive'):0;
-
-                    $proPlan = isset($dailyProdSt[$q]['In'])?collect($dailyProdSt[$q]['In'])->whereBetween('prod_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('prod_qty'):0;
-                    $p->productionWeek[$wkey]['plan'] = $proPlan;
-                    $p->productionWeek[$wkey]['achive'] = isset($dailyProdSt[$q]['Out'])?collect($dailyProdSt[$q]['Out'])->whereBetween('prod_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('prod_qty'):0;
-
-                    $proDivi = ((float)$p->productionWeek[$wkey]['achive'] - (float)$proPlan)??0;
-                    $p->productionWeek[$wkey]['divi'] = $proDivi;
-                    if($proDivi != 0 && $proPlan != 0){
-                        $p->productionWeek[$wkey]['divi_per'] = number_format((float)($proDivi/$proPlan)*100??0, 2, '.', '');
-                    }elseif($proDivi == 0){
-                        $p->productionWeek[$wkey]['divi_per'] = 100.00;
-                    }
-                    // summery of weekly production
-                    // $p->
-
-                    // weekly cm
-                    $cmPlan = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('cm_plan'):0;
-                    $p->cmWeek[$wkey]['plan'] = $cmPlan;
-                    $p->cmWeek[$wkey]['achive'] = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('cm_achive'):0;
-                    $cmDivi = ((float)$p->cmWeek[$wkey]['achive'] - (float)$cmPlan)??0;
-                    $p->cmWeek[$wkey]['divi'] = $cmDivi;
-                    if($cmDivi != 0 && $cmPlan !=0){
-                        $p->cmWeek[$wkey]['divi_per'] = number_format((float)($cmDivi/$cmPlan)*100??0, 2, '.', '');
-                    }elseif($cmDivi == 0){
-                        $p->cmWeek[$wkey]['divi_per'] = 100.00;
-                    }
-
-                    // weekly sah
-                    $sahPlan = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('sah_plan'):0;
-                    $p->sahWeek[$wkey]['plan'] = $sahPlan;
-                    $p->sahWeek[$wkey]['achive'] = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('sah_achive'):0;
-                    $sahDivi = ((float)$p->sahWeek[$wkey]['achive'] - (float)$sahPlan)??0;
-                    $p->sahWeek[$wkey]['divi'] = $sahDivi;
-                    if($sahDivi != 0 && $sahPlan != 0){
-                        $p->sahWeek[$wkey]['divi_per'] = number_format((float)($sahDivi/$sahPlan)*100??0, 2, '.', '');
-                    }elseif($sahDivi == 0){
-                        $p->sahWeek[$wkey]['divi_per'] = 100.00;
-                    }
-
-                    // weekly eff
-                    $effPlan = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('eff_plan'):0;
-                    $p->effWeek[$wkey]['plan'] = $effPlan;
-                    $p->effWeek[$wkey]['achive'] = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('eff_achive'):0;
-                    $effDivi = ((float)$p->effWeek[$wkey]['achive'] - (float)$effPlan)??0;
-                    $p->effWeek[$wkey]['divi'] = $effDivi;
-                    if($effDivi != 0 && $effPlan != 0){
-                        $p->effWeek[$wkey]['divi_per'] = number_format((float)($effDivi/$effPlan)*100??0, 2, '.', '');
-                    }elseif($effDivi == 0){
-                        $p->effWeek[$wkey]['divi_per'] = 100.00;
-                    }
-
-                    // weekly ship
-                    $shipArchive = isset($shipData[$q])?collect($shipData[$q])->whereBetween('ex_fty', [$wvalue['start_date'], $wvalue['end_date']])->sum('pcs'):0;
-                    
-                    $shipPlan = isset($shipmentPo[$q])?collect($shipmentPo[$q])->whereBetween('po_ex_fty', [$wvalue['start_date'], $wvalue['end_date']])->sum('order_qty'):0;
-                    $p->shipWeek[$wkey]['plan'] = $shipPlan;
-                    $p->shipWeek[$wkey]['achive'] = $shipArchive;
-                    $shipDivi = ((float)$p->shipWeek[$wkey]['achive'] - (float)$shipPlan)??0;
-                    $p->shipWeek[$wkey]['divi'] = $shipDivi;
-                    if($shipDivi != 0 && $shipPlan != 0){
-                        $p->shipWeek[$wkey]['divi_per'] = number_format((float)($shipDivi/$shipPlan)*100??0, 2, '.', '');
-                    }elseif($shipDivi == 0){
-                        $p->shipWeek[$wkey]['divi_per'] = 100.00;
-                    }
+                // weekly cm
+                $cmPlan = isset($production[$q]) ? collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('cm_plan') : 0;
+                $p->cmWeek[$wkey]['plan'] = $cmPlan;
+                $p->cmWeek[$wkey]['achive'] = isset($production[$q]) ? collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('cm_achive') : 0;
+                $cmDivi = ((float)$p->cmWeek[$wkey]['achive'] - (float)$cmPlan) ?? 0;
+                $p->cmWeek[$wkey]['divi'] = $cmDivi;
+                if ($cmDivi != 0 && $cmPlan != 0) {
+                    $p->cmWeek[$wkey]['divi_per'] = number_format((float)($cmDivi / $cmPlan) * 100 ?? 0, 2, '.', '');
+                } elseif ($cmDivi == 0) {
+                    $p->cmWeek[$wkey]['divi_per'] = 100.00;
                 }
 
-                // hourly section
-                $hourPlan = $totalDay * ($prod['hour_plan']??0);
-                $p->cumulative_hour_plan = (float)$hourPlan??0;
-                $p->cumulative_hour_achive = $value[$k]['cumulaOtHour']??0;
-                $p->cumulative_hour_divi = number_format((float)$p->cumulative_hour_plan - (float)$p->cumulative_hour_achive, 2, '.', '');
-                $p->cumulative_hour_divi_per = 0;
-                if($p->cumulative_hour_divi != 0 && $p->cumulative_hour_plan !=0){
-                    $p->cumulative_hour_divi_per = number_format((float)($p->cumulative_hour_divi/$p->cumulative_hour_plan)*100??0, 2, '.', '');
-                }elseif($p->cumulative_hour_plan ==0){
-                    $p->cumulative_hour_divi_per = -100.00;
+                // weekly sah
+                $sahPlan = isset($production[$q]) ? collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('sah_plan') : 0;
+                $p->sahWeek[$wkey]['plan'] = $sahPlan;
+                $p->sahWeek[$wkey]['achive'] = isset($production[$q]) ? collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('sah_achive') : 0;
+                $sahDivi = ((float)$p->sahWeek[$wkey]['achive'] - (float)$sahPlan) ?? 0;
+                $p->sahWeek[$wkey]['divi'] = $sahDivi;
+                if ($sahDivi != 0 && $sahPlan != 0) {
+                    $p->sahWeek[$wkey]['divi_per'] = number_format((float)($sahDivi / $sahPlan) * 100 ?? 0, 2, '.', '');
+                } elseif ($sahDivi == 0) {
+                    $p->sahWeek[$wkey]['divi_per'] = 100.00;
                 }
-                return $p;
-            });
-            
-            $mbmDaPla = $productionInfo['MBM']->ship_plan??0;
-            $mbmDaAct = $dailyShip['MBM']->pcs??0;
-            $mbmCumPla = $productionInfo['MBM']->cumulative_ship_plan??0;
-            $mbmCumAct = $cumulativeShip['MBM']->pcs??0;
-            $ship['MBM'] = [
-                'daily_pcs' => $dailyShip['MBM']->pcs??0,
-                'daily_vari' => $mbmDaAct - $mbmDaPla,
-                'daily_value' => $dailyShip['MBM']->value??0,
-                'cumulative_pcs' => $cumulativeShip['MBM']->pcs??0,
-                'cumulative_vari' => $mbmCumAct - $mbmCumPla,
-                'cumulative_value' => $cumulativeShip['MBM']->value??0
-            ];
 
-            $cegDaPla = $productionInfo['CEIL']->ship_plan??0;
-            $cegDaAct = $dailyShip['CEG']->pcs??0;
-            $cegCumPla = $productionInfo['CEIL']->cumulative_ship_plan??0;
-            $cegCumAct = $cumulativeShip['CEG']->pcs??0;
-            $ship['CEIL'] = [
-                'daily_pcs' => $dailyShip['CEG']->pcs??0,
-                'daily_value' => $dailyShip['CEG']->value??0,
-                'daily_vari' => $cegDaAct - $cegDaPla,
-                'cumulative_pcs' => $cumulativeShip['CEG']->pcs??0,
-                'cumulative_vari' => $cegCumAct - $cegCumPla,
-                'cumulative_value' => $cumulativeShip['CEG']->value??0
-            ];
+                // weekly eff
+                $effPlan = isset($production[$q]) ? collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('eff_plan') : 0;
+                $p->effWeek[$wkey]['plan'] = $effPlan;
+                $p->effWeek[$wkey]['achive'] = isset($production[$q]) ? collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('eff_achive') : 0;
+                $effDivi = ((float)$p->effWeek[$wkey]['achive'] - (float)$effPlan) ?? 0;
+                $p->effWeek[$wkey]['divi'] = $effDivi;
+                if ($effDivi != 0 && $effPlan != 0) {
+                    $p->effWeek[$wkey]['divi_per'] = number_format((float)($effDivi / $effPlan) * 100 ?? 0, 2, '.', '');
+                } elseif ($effDivi == 0) {
+                    $p->effWeek[$wkey]['divi_per'] = 100.00;
+                }
 
-            $aqlDaPla = $productionInfo['AQL']->ship_plan??0;
-            $aqlDaAct = $dailyShip['AQL']->pcs??0;
-            $aqlCumPla = $productionInfo['AQL']->cumulative_ship_plan??0;
-            $aqlCumAct = $cumulativeShip['AQL']->pcs??0;
-            $ship['AQL'] = [
-                'daily_pcs' => $dailyShip['AQL']->pcs??0,
-                'daily_value' => $dailyShip['AQL']->value??0,
-                'daily_vari' => $aqlDaAct - $aqlDaPla,
-                'cumulative_pcs' => $cumulativeShip['AQL']->pcs??0,
-                'cumulative_vari' => $aqlCumAct - $aqlCumPla,
-                'cumulative_value' => $cumulativeShip['AQL']->value??0
-            ];
+                // weekly ship
+                $shipArchive = isset($shipData[$q]) ? collect($shipData[$q])->whereBetween('ex_fty', [$wvalue['start_date'], $wvalue['end_date']])->sum('pcs') : 0;
 
-            $ship['tDailyVaria'] = collect($ship)->sum('daily_vari')??0;
-            $ship['tCumulativeVaria'] = collect($ship)->sum('cumulative_vari')??0;
+                // $shipPlan = isset($shipmentPo[$q]) ? collect($shipmentPo[$q])->whereBetween('po_ex_fty', [$wvalue['start_date'], $wvalue['end_date']])->sum('order_qty') : 0;
+                // $p->shipWeek[$wkey]['plan'] = $shipPlan;
+                // $p->shipWeek[$wkey]['achive'] = $shipArchive;
+                // $shipDivi = ((float)$p->shipWeek[$wkey]['achive'] - (float)$shipPlan) ?? 0;
+                // $p->shipWeek[$wkey]['divi'] = $shipDivi;
+                // if ($shipDivi != 0 && $shipPlan != 0) {
+                //     $p->shipWeek[$wkey]['divi_per'] = number_format((float)($shipDivi / $shipPlan) * 100 ?? 0, 2, '.', '');
+                // } elseif ($shipDivi == 0) {
+                //     $p->shipWeek[$wkey]['divi_per'] = 100.00;
+                // }
+            }
 
-            $value['prodSta'] = $productionInfo;
-            $value['ship'] = $ship;
-            $value['getWeeks'] = $getWeeks;
-            // dd($productionInfo);
-            
-            $data['value'] = $value;
-            return response()->json($data);
+            // hourly section
+            $hourPlan = $totalDay * ($prod['hour_plan'] ?? 0);
+            $p->cumulative_hour_plan = (float)$hourPlan ?? 0;
+            $p->cumulative_hour_achive = $value[$k]['cumulaOtHour'] ?? 0;
+            $p->cumulative_hour_divi = number_format((float)$p->cumulative_hour_plan - (float)$p->cumulative_hour_achive, 2, '.', '');
+            $p->cumulative_hour_divi_per = 0;
+            if ($p->cumulative_hour_divi != 0 && $p->cumulative_hour_plan != 0) {
+                $p->cumulative_hour_divi_per = number_format((float)($p->cumulative_hour_divi / $p->cumulative_hour_plan) * 100 ?? 0, 2, '.', '');
+            } elseif ($p->cumulative_hour_plan == 0) {
+                $p->cumulative_hour_divi_per = -100.00;
+            }
+            return $p;
+        });
+
+        $mbmDaPla = $productionInfo['MBM']->ship_plan ?? 0;
+        $mbmDaAct = $dailyShip['MBM']->pcs ?? 0;
+        $mbmCumPla = $productionInfo['MBM']->cumulative_ship_plan ?? 0;
+        $mbmCumAct = $cumulativeShip['MBM']->pcs ?? 0;
+        $ship['MBM'] = [
+            'daily_pcs' => $dailyShip['MBM']->pcs ?? 0,
+            'daily_vari' => $mbmDaAct - $mbmDaPla,
+            'daily_value' => $dailyShip['MBM']->value ?? 0,
+            'cumulative_pcs' => $cumulativeShip['MBM']->pcs ?? 0,
+            'cumulative_vari' => $mbmCumAct - $mbmCumPla,
+            'cumulative_value' => $cumulativeShip['MBM']->value ?? 0
+        ];
+
+        $cegDaPla = $productionInfo['CEIL']->ship_plan ?? 0;
+        $cegDaAct = $dailyShip['CEG']->pcs ?? 0;
+        $cegCumPla = $productionInfo['CEIL']->cumulative_ship_plan ?? 0;
+        $cegCumAct = $cumulativeShip['CEG']->pcs ?? 0;
+        $ship['CEIL'] = [
+            'daily_pcs' => $dailyShip['CEG']->pcs ?? 0,
+            'daily_value' => $dailyShip['CEG']->value ?? 0,
+            'daily_vari' => $cegDaAct - $cegDaPla,
+            'cumulative_pcs' => $cumulativeShip['CEG']->pcs ?? 0,
+            'cumulative_vari' => $cegCumAct - $cegCumPla,
+            'cumulative_value' => $cumulativeShip['CEG']->value ?? 0
+        ];
+
+        $aqlDaPla = $productionInfo['AQL']->ship_plan ?? 0;
+        $aqlDaAct = $dailyShip['AQL']->pcs ?? 0;
+        $aqlCumPla = $productionInfo['AQL']->cumulative_ship_plan ?? 0;
+        $aqlCumAct = $cumulativeShip['AQL']->pcs ?? 0;
+        $ship['AQL'] = [
+            'daily_pcs' => $dailyShip['AQL']->pcs ?? 0,
+            'daily_value' => $dailyShip['AQL']->value ?? 0,
+            'daily_vari' => $aqlDaAct - $aqlDaPla,
+            'cumulative_pcs' => $cumulativeShip['AQL']->pcs ?? 0,
+            'cumulative_vari' => $aqlCumAct - $aqlCumPla,
+            'cumulative_value' => $cumulativeShip['AQL']->value ?? 0
+        ];
+
+        $ship['tDailyVaria'] = collect($ship)->sum('daily_vari') ?? 0;
+        $ship['tCumulativeVaria'] = collect($ship)->sum('cumulative_vari') ?? 0;
+
+        $value['prodSta'] = $productionInfo;
+        $value['ship'] = $ship;
+        $value['getWeeks'] = $getWeeks;
+
+        $value['sah'] = $sah;
+        $value['efficiency'] = $efficiency;
+        $value['cumulative_sah'] = $cumulativeSah;
+        $value['cumulative_efficiency'] = $cumulativeEfficiency;
+
+        $value['production_output'] = $productionOutput;
+        $value['cumulative_production_output'] = $cumulativeProductionOutput;
+
+        $value['shipment_planning'] = $shipmentPlanning;
+        $value['cumulative_shipment_planning'] = $cumulativeShipmentPlanning;
+
+        $value['cm'] = $cm;
+        $value['cumulative_cm'] = $cumulativeCm;
+
+        $value['production_cm'] = $productionCm;
+        $value['cumulative_production_cm'] = $productionCumulativeCm;
+
+        $value['shipment_cm'] = $shipmentCm;
+        $value['cumulative_shipment_cm'] = $shipmentCumulativeCm;
+        
+        $data['value'] = $value;
+        
+        return response()->json($data);
         } catch (\Exception $e) {
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();
@@ -1087,22 +1723,22 @@ class DashboardController extends Controller
 
     public function getProData($unitData, $absent, $totalEmp)
     {
-        $cumulaOt = $unitData['cumulativeOt']??0;
-        $cumulaWorkingHour = $unitData['cumulativeWorking']??0;
-        $proData = $unitData['att']??[];
-        $absCount = $unitData['absent']??0;
-        $groupSub = collect($proData)->groupBy('as_subsection_id', true)->map(function($q){
+        $cumulaOt = $unitData['cumulativeOt'] ?? 0;
+        $cumulaWorkingHour = $unitData['cumulativeWorking'] ?? 0;
+        $proData = $unitData['att'] ?? [];
+        $absCount = $unitData['absent'] ?? 0;
+        $groupSub = collect($proData)->groupBy('as_subsection_id', true)->map(function ($q) {
             return $q->count();
         });
         //$opr = [138,214,216,219,229,231,306,343,349,351,353,356,378,373];
-        $opr = ($groupSub[138]??0)+($groupSub[214]??0)+($groupSub[216]??0)+($groupSub[219]??0)+($groupSub[229]??0)+($groupSub[231]??0)+($groupSub[306]??0)+($groupSub[343]??0)+($groupSub[349]??0)+($groupSub[351]??0)+($groupSub[353]??0)+($groupSub[356]??0)+($groupSub[378]??0)+($groupSub[373]??0);
+        $opr = ($groupSub[138] ?? 0) + ($groupSub[214] ?? 0) + ($groupSub[216] ?? 0) + ($groupSub[219] ?? 0) + ($groupSub[229] ?? 0) + ($groupSub[231] ?? 0) + ($groupSub[306] ?? 0) + ($groupSub[343] ?? 0) + ($groupSub[349] ?? 0) + ($groupSub[351] ?? 0) + ($groupSub[353] ?? 0) + ($groupSub[356] ?? 0) + ($groupSub[378] ?? 0) + ($groupSub[373] ?? 0);
         /*$groupDeg = collect($proData)->groupBy('as_designation_id', true)->map(function($q){
             return $q->count();
         });
         // dd($proData);
         // 398, 298, 414, 374
         $opr = ($groupDeg[398]??0)+($groupDeg[298]??0)+($groupDeg[414]??0)+($groupDeg[374]??0);*/
-        
+
         $present = $proData->count();
         $ot = collect($proData)->sum('ot_hour');
         $workingHour = collect($proData)->sum('working_hour');
@@ -1111,12 +1747,12 @@ class DashboardController extends Controller
         $otHour = numberToTimeClockFormat($ot);
         $cumulaOt = numberToTimeClockFormat($cumulaOt);
         $otEmp = collect($proData)->where('as_emp_type_id', 3)->count();
-        $avgOt = numberToTimeClockFormat(round($ot/($otEmp == 0?1:$otEmp),2));
-        $avgWorkingHour = numberToTimeClockFormat(round($cumulaWorkingHour/($present == 0?1:$present),2));
-        
+        $avgOt = numberToTimeClockFormat(round($ot / ($otEmp == 0 ? 1 : $otEmp), 2));
+        $avgWorkingHour = numberToTimeClockFormat(round($cumulaWorkingHour / ($present == 0 ? 1 : $present), 2));
+
         return [
             'worker' => $otEmp,
-            'staff_mana' => collect($proData)->whereIn('as_emp_type_id', [1,2])->count(),
+            'staff_mana' => collect($proData)->whereIn('as_emp_type_id', [1, 2])->count(),
             'total' => $present,
             'ot' => $otHour,
             'ot_hour' => str_replace(':', '.', $otHour),
@@ -1127,8 +1763,8 @@ class DashboardController extends Controller
             'avgOtHour' => str_replace(':', '.', $avgOt),
             'cumulaOt' => $cumulaOt,
             'cumulaOtHour' => str_replace(':', '.', $cumulaOt),
-            'absentPer' => $absCount > 0 && $totalEmp > 0? round(($absCount/$totalEmp)*100,2):0,
-            'mmr' => round(($present/($opr < 1?1:$opr)),2),
+            'absentPer' => $absCount > 0 && $totalEmp > 0 ? round(($absCount / $totalEmp) * 100, 2) : 0,
+            'mmr' => round(($present / ($opr < 1 ? 1 : $opr)), 2),
             'total_emp' => $totalEmp,
             'total_vari' => round($totalEmp - $present)
         ];
@@ -1138,13 +1774,13 @@ class DashboardController extends Controller
     {
         $cumulativeOt = DB::table($tableName)
             ->select('ot_hour')
-            ->whereBetween('in_date', [$startDate,$date])
+            ->whereBetween('in_date', [$startDate, $date])
             ->where('ot_hour', '>', 0)
             ->sum('ot_hour');
 
         $cumulativeWorking = DB::table($tableName)
             ->selectRaw('round(sum((TIMESTAMPDIFF(MINUTE,in_time, out_time ) - 30)/60),2) as hours')
-            ->whereBetween('in_date', [$startDate,$date])
+            ->whereBetween('in_date', [$startDate, $date])
             ->pluck('hours')
             ->first();
 
@@ -1153,8 +1789,8 @@ class DashboardController extends Controller
             ->where('in_date', $date)
             ->get();
         $present = collect($data)->pluck('as_id')->unique();
-        $present = collect($present)->map(function($q, $i)use($employee) {
-            return $employee[$q]->associate_id??null;
+        $present = collect($present)->map(function ($q, $i) use ($employee) {
+            return $employee[$q]->associate_id ?? null;
         })->filter()->toArray();
         $otButHoliday = collect($holidayOT['ot'])->diff($present);
         $holiday = collect($holidayOT['holiday'])->merge($otButHoliday)->toArray();
@@ -1162,31 +1798,30 @@ class DashboardController extends Controller
         $removePresent = collect($empIds)->diff($present);
         $removeHoliday = collect($removePresent)->diff($holiday);
         $removeLeave = collect($removeHoliday)->diff($leave);
-        $absentCount = count($removeLeave)??0;
-        $att = collect($data)->map(function($q)use($employee){
-            if(isset($employee[$q->as_id])){
-                $q->as_emp_type_id = $employee[$q->as_id]->as_emp_type_id??'';
-                $q->as_ot = $employee[$q->as_id]->as_ot??'';
-                $q->as_section_id = $employee[$q->as_id]->as_section_id??'';
-                $q->as_subsection_id = $employee[$q->as_id]->as_subsection_id??'';
-                $q->as_department_id = $employee[$q->as_id]->as_department_id??'';
-                $q->as_designation_id = $employee[$q->as_id]->as_designation_id??'';
-                if($q->in_time != null && $q->out_time != null){
+        $absentCount = count($removeLeave) ?? 0;
+        $att = collect($data)->map(function ($q) use ($employee) {
+            if (isset($employee[$q->as_id])) {
+                $q->as_emp_type_id = $employee[$q->as_id]->as_emp_type_id ?? '';
+                $q->as_ot = $employee[$q->as_id]->as_ot ?? '';
+                $q->as_section_id = $employee[$q->as_id]->as_section_id ?? '';
+                $q->as_subsection_id = $employee[$q->as_id]->as_subsection_id ?? '';
+                $q->as_department_id = $employee[$q->as_id]->as_department_id ?? '';
+                $q->as_designation_id = $employee[$q->as_id]->as_designation_id ?? '';
+                if ($q->in_time != null && $q->out_time != null) {
                     $starttimestamp = strtotime($q->in_time);
                     $endtimestamp = strtotime($q->out_time);
-                    $q->working_hour = abs($endtimestamp - $starttimestamp)/3600;
-                }else{
+                    $q->working_hour = abs($endtimestamp - $starttimestamp) / 3600;
+                } else {
                     $q->working_hour = 0;
                 }
                 unset($q->in_time, $q->out_time);
                 return $q;
             }
-            
         })->filter();
         return [
             'cumulativeOt' => $cumulativeOt,
             'cumulativeWorking' => $cumulativeWorking,
-            'att' =>$att,
+            'att' => $att,
             'absent' => $absentCount
         ];
     }
@@ -1195,7 +1830,7 @@ class DashboardController extends Controller
     {
         try {
             return oracle_db()
-            ->select(DB::raw("select UNIT, SUM(QTY_PCS) pcs,SUM(VALUE) value   from 
+                ->select(DB::raw("select UNIT, SUM(QTY_PCS) pcs,SUM(VALUE) value   from 
                 (SELECT A.FNO,
                             A.INVNO,
                             A.INVDT,
@@ -1414,7 +2049,7 @@ class DashboardController extends Controller
     {
         try {
             return oracle_db()
-            ->select(DB::raw("select UNIT, EX_FTY, SUM(QTY_PCS) pcs,SUM(VALUE) value   from 
+                ->select(DB::raw("select UNIT, EX_FTY, SUM(QTY_PCS) pcs,SUM(VALUE) value   from 
                 (SELECT A.FNO,
                             A.INVNO,
                             A.INVDT,
@@ -1631,11 +2266,11 @@ class DashboardController extends Controller
 
     public function getWeekByDateRange($dates, $startDate, $endDate)
     {
-        if(strtotime($startDate) > strtotime($endDate)){
+        if (strtotime($startDate) > strtotime($endDate)) {
             return $dates;
-        }else{
+        } else {
             $endModifyDate = date('Y-m-d', strtotime('+6 days', strtotime($startDate)));
-            if(strtotime($endModifyDate) > strtotime($endDate)){
+            if (strtotime($endModifyDate) > strtotime($endDate)) {
                 $endModifyDate = $endDate;
             }
             $getDates = [
@@ -1646,40 +2281,39 @@ class DashboardController extends Controller
             $strDate = date('Y-m-d', strtotime('+1 day', strtotime($endModifyDate)));
             return $this->getWeekByDateRange($dates, $strDate, $endDate);
         }
-        
     }
 
     public function getDashHolidays($date, $employees, $associates)
     {
-        
+
         // get holidays form holiday roaster
         $roaster = $this->getDashHolidayRoaster($date, $associates);
         $holiday = collect($roaster)
-            ->where('remarks','Holiday')
+            ->where('remarks', 'Holiday')
             ->pluck('as_id');
 
         $ot = collect($roaster)
-            ->where('remarks','OT')
+            ->where('remarks', 'OT')
             ->pluck('as_id');
 
         // check is there any global holiday
         $holidayUnits = $this->attendanceRepository->getHolidayPlanner($date);
-        if(count($holidayUnits) > 0){
+        if (count($holidayUnits) > 0) {
             $shiftEmployee = collect($employees)
                 ->where('shift_roaster_status', 0)
                 ->whereIn('as_unit_id', $holidayUnits)
                 ->pluck('associate_id', 'as_id');
 
             $general = collect($roaster)
-                ->whereIn('as_id', $shiftEmployee )
-                ->where('remarks','General')
+                ->whereIn('as_id', $shiftEmployee)
+                ->where('remarks', 'General')
                 ->pluck('as_id');
 
             $holiday = collect($holiday)
                 ->merge($shiftEmployee) // merge global holiday employees
                 ->diff($general) // remove general employees
                 ->diff($ot)
-                ->unique();  
+                ->unique();
         }
 
         return [
@@ -1691,7 +2325,7 @@ class DashboardController extends Controller
     public function getDashHolidayRoaster($date, $associate)
     {
         return DB::table('holiday_roaster')
-            ->select('remarks','as_id')
+            ->select('remarks', 'as_id')
             ->where('date', $date)
             ->whereIn('as_id', $associate)
             ->get()
@@ -1699,48 +2333,48 @@ class DashboardController extends Controller
     }
 
     private function line_target_data($unit, array $dates)
-    {   
+    {
         // $unitPermission = auth()->user()->unit_permissions();
         // $unit = $unitPermission[0];
         $query = DB::table('pt_sewing_daily_line_targets as a')
-                    ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
-                    ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
-                    ->leftJoin('hr_line as c', 'a.hr_line_id', 'c.hr_line_id')
-                    ->leftJoin('mr_style as e', 'd.stl_id', 'e.stl_id')
-                    ->leftJoin('mr_product_type as f', 'e.prd_type_id', 'f.prd_type_id')
-                    ->leftJoin('mr_stl_bom_other_costing as g', 'e.stl_id', 'g.mr_style_stl_id')
-                    ->leftJoin('mr_order_entry as h', 'd.order_id', 'h.order_id')
-                    ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
-                    ->select(
-                        'a.*',
-                        'b.hr_floor_name',
-                        'c.hr_line_name',
-                        'e.stl_no',
-                        'e.mr_buyer_b_id',
-                        'f.prd_type_name',
-                        'e.stl_smv',
-                        'e.production_smv',
-                        'g.cm',
-                        'h.order_code',
-                        'd.order_id',
-                        'd.status as d_p_status',
-                        'd.prod_qty as d_p_prod_qty',
-                        'd.po_id',
-                        'i.po_no',
-                        'd.clr_id',
-                        'd.mr_operation_type_id',
-                        'd.prod_date as d_prod_date',
-                        'd.stl_id',
-                        'a.hr_line_id',
-                    )
+            ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
+            ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
+            ->leftJoin('hr_line as c', 'a.hr_line_id', 'c.hr_line_id')
+            ->leftJoin('mr_style as e', 'd.stl_id', 'e.stl_id')
+            ->leftJoin('mr_product_type as f', 'e.prd_type_id', 'f.prd_type_id')
+            ->leftJoin('mr_stl_bom_other_costing as g', 'e.stl_id', 'g.mr_style_stl_id')
+            ->leftJoin('mr_order_entry as h', 'd.order_id', 'h.order_id')
+            ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
+            ->select(
+                'a.*',
+                'b.hr_floor_name',
+                'c.hr_line_name',
+                'e.stl_no',
+                'e.mr_buyer_b_id',
+                'f.prd_type_name',
+                'e.stl_smv',
+                'e.production_smv',
+                'g.cm',
+                'h.order_code',
+                'd.order_id',
+                'd.status as d_p_status',
+                'd.prod_qty as d_p_prod_qty',
+                'd.po_id',
+                'i.po_no',
+                'd.clr_id',
+                'd.mr_operation_type_id',
+                'd.prod_date as d_prod_date',
+                'd.stl_id',
+                'a.hr_line_id',
+            )
 
-                    ->where('d.mr_operation_type_id', Line::OPR_SEWING)
-                    ->where('d.prod_qty', '>', '0')
-                    ->where('a.prod_unit_id', $unit)
-                    // ->where('c.hr_line_id', 441)
-                    ->whereBetween('a.production_date', [$dates[0], $dates[1]])
-                    ->orderBy('c.serial')
-                    ->get();
+            ->where('d.mr_operation_type_id', Line::OPR_SEWING)
+            ->where('d.prod_qty', '>', '0')
+            ->where('a.prod_unit_id', $unit)
+            // ->where('c.hr_line_id', 441)
+            ->whereBetween('a.production_date', [$dates[0], $dates[1]])
+            ->orderBy('c.serial')
+            ->get();
         // dd($query);
         $line_target_data = $query->groupBy(['hr_floor_name', 'hr_line_name']);
 
@@ -1786,8 +2420,8 @@ class DashboardController extends Controller
             }
 
             if ($calcResMin == 0 && $d['total_man_hrs'] > 0) {
-                    
-                $d['efficiency_percentage'] = (((float)$d['output_qty'] * (float)$d['production_smv'] / 60) / (float)$d['total_man_hrs']) * 100?? 0;
+
+                $d['efficiency_percentage'] = (((float)$d['output_qty'] * (float)$d['production_smv'] / 60) / (float)$d['total_man_hrs']) * 100 ?? 0;
             } else {
                 $d['efficiency_percentage'] = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((($d['output_qty'] * $d['production_smv']) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
             }
@@ -1796,7 +2430,6 @@ class DashboardController extends Controller
             // $d['efficiency_percentage'] = number_format((float) ($d['efficiency_percentage']), 2, '.', ''); 
 
             return $d;
-
         })->values();
 
         $data['value'] = $line_target_data_2;
@@ -1808,32 +2441,32 @@ class DashboardController extends Controller
     }
 
     public function receivable_vs_shipped_report($input)
-    { 
-        $units = collect(unit_by_id())->whereIn('hr_unit_id',[1,2,3])->map(function($q){
-            return (Object)[
+    {
+        $units = collect(unit_by_id())->whereIn('hr_unit_id', [1, 2, 3])->map(function ($q) {
+            return (object)[
                 'unit_id' => $q['hr_unit_id'],
                 'unit_name' => $q['hr_unit_short_name']
             ];
         })->keyBy('unit_id');
         $from_date = isset($input['from_date']) ? $input['from_date'] : date('Y-m-01');
-        $to_date = isset($input['to_date']) ? $input['to_date'] : date('Y-m-t'); 
+        $to_date = isset($input['to_date']) ? $input['to_date'] : date('Y-m-t');
         $target_data = DB::table('mr_purchase_order as x')
-        ->join('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id') 
-        ->join('hr_unit as hu', 'o.unit_id', '=', 'hu.hr_unit_id') 
-        ->selectRaw("hu.hr_unit_id,hu.hr_unit_short_name,SUM(x.po_qty) as target")
-        ->whereBetween('x.po_ex_fty',[$from_date,$to_date])
-        ->whereIn('hu.hr_unit_id',collect($units)->pluck('unit_id'))
-        ->groupBy('hu.hr_unit_id')
-        ->get()->keyBy('hr_unit_id'); 
+            ->join('mr_order_entry as o', 'x.mr_order_entry_order_id', 'o.order_id')
+            ->join('hr_unit as hu', 'o.unit_id', '=', 'hu.hr_unit_id')
+            ->selectRaw("hu.hr_unit_id,hu.hr_unit_short_name,SUM(x.po_qty) as target")
+            ->whereBetween('x.po_ex_fty', [$from_date, $to_date])
+            ->whereIn('hu.hr_unit_id', collect($units)->pluck('unit_id'))
+            ->groupBy('hu.hr_unit_id')
+            ->get()->keyBy('hr_unit_id');
         $achieved_data = DB::table('mbmcomm.export_child_po_info as po')
-        ->join('mbmcomm.export_master as em','po.export_master_id','em.id')
-        ->join('cm_file as cf','em.file_id','cf.id')
-        ->join('hr_unit as hu','cf.hr_unit','hu.hr_unit_id')
-        ->selectRaw("SUM(po.inv_qty) as achieved,hu.hr_unit_id,hu.hr_unit_short_name")
-        ->whereBetween('em.ex_factory_date',[$from_date,$to_date])
-        ->whereIn('hu.hr_unit_id',collect($units)->pluck('unit_id'))
-        ->groupBy('hu.hr_unit_id')
-        ->get()->keyBy('hr_unit_id');
+            ->join('mbmcomm.export_master as em', 'po.export_master_id', 'em.id')
+            ->join('cm_file as cf', 'em.file_id', 'cf.id')
+            ->join('hr_unit as hu', 'cf.hr_unit', 'hu.hr_unit_id')
+            ->selectRaw("SUM(po.inv_qty) as achieved,hu.hr_unit_id,hu.hr_unit_short_name")
+            ->whereBetween('em.ex_factory_date', [$from_date, $to_date])
+            ->whereIn('hu.hr_unit_id', collect($units)->pluck('unit_id'))
+            ->groupBy('hu.hr_unit_id')
+            ->get()->keyBy('hr_unit_id');
         return [
             "target_data" => $target_data,
             "achieved_data" => $achieved_data,

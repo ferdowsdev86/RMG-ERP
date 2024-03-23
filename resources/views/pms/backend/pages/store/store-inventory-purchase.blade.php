@@ -177,7 +177,7 @@
                                         0.00
                                     </td>
                                     <td class="text-right">
-                                        <input type="text" min="0" name="product_vat[{{$item->product->id}}]" id="product_vat_{{$item->product->id}}" value="{{systemDoubleValue($item->product->tax, 2)}}" class="form-control calculateProductVat mask-money"  onkeyup="calculateSumOfVatValue({{$item->product->id}}, true)"  onchange="calculateSumOfVatValue({{$item->product->id}}, true)" >
+                                        <input type="text" min="0" name="product_vat[{{$item->product->id}}]" id="product_vat_{{$item->product->id}}" value="0" class="form-control calculateProductVat mask-money"  onkeyup="calculateSumOfVatValue({{$item->product->id}}, true)"  onchange="calculateSumOfVatValue({{$item->product->id}}, true)" >
                                     </td>
                                     <td class="text-right" id="sub_total_vat_price{{$item->product->id}}_show" style="padding-right: 2.25rem !important;">
                                         0.00

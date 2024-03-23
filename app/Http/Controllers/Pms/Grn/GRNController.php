@@ -426,7 +426,7 @@ class GRNController extends Controller
                 'replace_qty.*' => 'required',
             ]);
         }
-
+// dd($request->all());
         //return $request->all();
 
         $purchaseOrder=PurchaseOrder::findOrFail($request->purchase_order_id);
@@ -448,6 +448,8 @@ class GRNController extends Controller
             $gprefix='GRN-'.date('y', strtotime(date('Y-m-d'))).'-'.explode('-',$refNo)[3].'-';
             $grnReferenceNo=uniqueCode(16,$gprefix,'pms.goods_received_notes','id');
 
+            $gross_price = (collect($request->unit_amount)->sum() - collect($request->item_discount_amount)->sum()) + collect($request->sub_total_vat_price)->sum();
+
             $goodsReceivedNote=GoodsReceivedNote::create(
                 [
                     'purchase_order_id'=>$request->purchase_order_id,
@@ -458,7 +460,7 @@ class GRNController extends Controller
                     'total_price'=>$request->total_price,
                     'discount'=>$request->discount??0,
                     'vat'=>$request->vat??0,
-                    'gross_price'=>$request->gross_price,
+                    'gross_price'=>$request->gross_price > 0 ? $request->gross_price : $gross_price,
                     'received_date'=>date('Y-m-d',strtotime($request->received_date)),
                     'delivery_by'=>$request->delivery_by,
                     'receive_by'=>\Auth::user()->id,

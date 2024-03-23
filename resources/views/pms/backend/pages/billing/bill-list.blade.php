@@ -254,7 +254,7 @@
 <!-- End :: Bill Modal -->
 
 <!-- Start :: PO Modal -->
-<div class="modal" id="POdetailsModel">
+<div class="modal" id="POdetailsModel" style="overflow-y: hidden;">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <!-- Modal Header -->
@@ -263,7 +263,7 @@
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
             <!-- Modal body -->
-            <div class="modal-body" id="body" style="cursor: move;">
+            <div class="modal-body" id="body" style="cursor: move;overflow-x:hidden;overflow-y: hidden;height:600px;">
 
             </div>
             <!-- Modal footer -->

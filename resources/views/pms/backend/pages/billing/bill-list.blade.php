@@ -44,6 +44,13 @@
     .select2-container{
         width:  100% !important;
     }
+    @media (min-width: 992px)
+    {
+        .modal-po {
+            max-width: 1000px !important;
+        }
+    }
+
 </style>
 @endsection
 
@@ -255,7 +262,7 @@
 
 <!-- Start :: PO Modal -->
 <div class="modal" id="POdetailsModel" style="overflow-y: hidden;">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-lg modal-po">
         <div class="modal-content">
             <!-- Modal Header -->
             <div class="modal-header po-header" style="cursor: move;">
@@ -263,7 +270,7 @@
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
             <!-- Modal body -->
-            <div class="modal-body" id="body" style="cursor: move;overflow-x:hidden;overflow-y: hidden;height:600px;">
+            <div class="modal-body" id="body" style="cursor: move;overflow-x:hidden;overflow-y: auto;height:600px;">
 
             </div>
             <!-- Modal footer -->

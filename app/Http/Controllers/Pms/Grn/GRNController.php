@@ -68,11 +68,11 @@ class GRNController extends Controller
                         ->orWhere('hr_department_id', 0);
                 });
             })
-            ->when(auth()->user()->hasRole('Gate Permission'), function($query) {
-                $query->whereHas('relPurchaseOrder', function($query){
-                    $query->whereIn('hr_unit_id', auth()->user()->priorities->pluck('hr_unit_id')->toArray());
-                });
-            })
+            // ->when(auth()->user()->hasRole('Gate Permission'), function($query) {
+            //     $query->whereHas('relPurchaseOrder', function($query){
+            //         $query->whereIn('hr_unit_id', auth()->user()->priorities->pluck('hr_unit_id')->toArray());
+            //     });
+            // })
             ->when(!empty($from_date), function($query) use($from_date) {
                 $query->whereDate('received_date', '>=', $from_date);
             })

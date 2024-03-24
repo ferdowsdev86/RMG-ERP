@@ -526,22 +526,34 @@ class CutPlanController extends Controller
                 return $q;
             })->sortBy('size_no');
         }
+        // dd($po_size_list);
+        $inseamPluck = collect($po_size_list)->pluck('inseam');
+        $totalInseamCount = count($inseamPluck)??0;
+        $inseamCount = collect($inseamPluck)->filter()->count()??0;
+        $nonInseamCount = ($totalInseamCount - $inseamCount)??0;
+        // dd($inseamPluck, $inseamCount, $nonInseamCount);
+        // $nonInseamCount = collect($po_size_list)->pluck('')
         $sizeCategory = array_values(array_unique(array_column($po_size_list->toArray(), 'size_category')));
-        $inseam = collect($po_size_list)->whereNotNull('ins_group')->groupBy('ins_group')->map(function($q,$inseam){
-            $sizes = collect($q)->pluck('size_no')->unique()->all();
-            $group_no = preg_replace("/[^0-9]/", '', $inseam);
-            return (Object)[
-                'ins_group' => $inseam,
-                'group_no' => $group_no,
-                'size_category' => str_replace([$group_no, '-'], '', $inseam),
-                'sizes' => $sizes,
-                'colspan'  => count($sizes)
-            ];
-        })->sortBy('ins_group');
-        // dd($inseam);
+        if($inseamCount > $nonInseamCount){
+            $inseam = collect($po_size_list)->whereNotNull('ins_group')->groupBy('ins_group')->map(function($q,$inseam){
+                $sizes = collect($q)->pluck('size_no')->unique()->all();
+                $group_no = preg_replace("/[^0-9]/", '', $inseam);
+                return (Object)[
+                    'ins_group' => $inseam,
+                    'group_no' => $group_no,
+                    'size_category' => str_replace([$group_no, '-'], '', $inseam),
+                    'sizes' => $sizes,
+                    'colspan'  => count($sizes)
+                ];
+            })->sortBy('ins_group');
+        }else{
+            $inseam = [];
+        }
+        
+        
         $po_size = [];
 
-        if(count($inseam) > 0)
+        if(count($inseam) > 0 && $inseamCount > $nonInseamCount)
         {
             $allSizes = $inseam->flatMap(function ($group) {
                 static $sizeIdCounter = 0;

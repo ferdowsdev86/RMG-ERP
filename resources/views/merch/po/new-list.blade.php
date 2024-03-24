@@ -1,6 +1,27 @@
 @extends('merch.layout')
 @section('title', 'Order PO LIST')
 @section('main-content')
+<style type="text/css">
+    a.tooltip-container {
+        position: relative;
+    }
+    span.tooltip-text {
+        display: none;
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 99999999999999999999;
+        font-family: sans-serif;
+        padding: 5px 8px;
+        background-color: black;
+        color: #fff;
+        border-radius: 6px;
+        text-wrap: nowrap;
+    }
+    .tooltip-container:hover .tooltip-text {
+        display: block;
+    }
+</style>
 <div class="main-content">
     <div class="main-content-inner">
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">

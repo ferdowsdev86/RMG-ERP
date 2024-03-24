@@ -210,7 +210,7 @@ export default {
                             label: "View PO",
                             icon: "fa-eye",
                             url: row => `merch/po-profile/${row.po_id}`,
-                            disabled: row => this.super_admin == true ? false : this.view_po
+                            disabled: row => false
                         },
                         {
                             label: "PO File",
@@ -324,24 +324,3 @@ export default {
     }
 };
 </script>
-<style scoped>
-    a.tooltip-container {
-        position: relative;
-    }
-    .tooltip-text {
-        display: none;
-        position: absolute;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 99999999999999999999;
-        font-family: sans-serif;
-        padding: 5px 8px;
-        background-color: black;
-        color: #fff;
-        border-radius: 6px;
-        text-wrap: nowrap;
-    }
-    .tooltip-container:hover .tooltip-text {
-        display: block;
-    }
-</style>

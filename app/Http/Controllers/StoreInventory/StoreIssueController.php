@@ -2,19 +2,22 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
+use App\User;
+use Validator;
+use App\Support\Collection;
+use Illuminate\Support\Str;
+use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use Rap2hpoutre\FastExcel\FastExcel;
+use App\Services\Common\CommonService;
+use App\Services\Finance\FinanceService;
 use App\Models\StoreInventory\StInventory;
 use App\Models\StoreInventory\StoreInventoryIssue;
 use App\Models\StoreInventory\StoreInventoryRequisition;
-use App\Models\StoreInventory\StoreInventoryRequisitionDetails;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Services\Common\CommonService;
-use App\Services\Finance\FinanceService;
-use App\Support\Collection;
-use App\User;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Http\Request;
-use Validator;
+use App\Models\StoreInventory\StoreInventoryRequisitionDetails;
 
 class StoreIssueController extends Controller
 {
@@ -50,61 +53,182 @@ class StoreIssueController extends Controller
         // $itemCat = item_category_by_id();
 
         $query = DB::table('mbm_store_inventory.st_issue as i')
-             ->leftJoin('mbm_store_inventory.st_requisition as r','i.requisition_id', 'r.id')
-             ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
-             ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
-             ->leftJoin('mr_buyer as b', 'r.buyer_id','b.b_id')
-             ->leftJoin('users as u', 'r.approve_by','u.id')
-             ->leftJoin('mr_material_category as mat','r.item_type','mat.mcat_id')
-             ->select('r.*','mat.mcat_name as item_category','u.name as approval_name','i.issue_no','b.b_shortname as buyer_name','i.issue_date','s.stl_no', 'o.order_code','i.id as i_id')
-             ->when($request->filled('issue_no'), function ($q) use ($request) {
-                $q->where('i.issue_no', $request->issue_no);
-            })
-            ->when($request->filled('po_no'), function ($q) use ($request) {
-                $q->where('i.po_no', $request->po_no);
-            })
-            ->when($request->filled('item_category'), function ($q) use ($request) {
-                $q->where('mat.mcat_name', $request->item_category);
-            })
-            ->when($request->filled('stl_no'), function ($q) use ($request) {
-                $q->where('s.stl_no', $request->stl_no);
-            })
-            ->when($request->filled('order_code'), function ($q) use ($request) {
-                $q->where('o.order_code', $request->order_code);
-            })
-            ->when($request->filled('buyer_name'), function ($q) use ($request) {
-                $q->where('b.b_shortname', $request->buyer_name);
-            })
-            ->when($request->filled('requisition_date'), function ($q) use ($request) {
-                $q->where('r.requisition_date', $request->requisition_date);
-            })
-            ->when($request->filled('issue_date'), function ($q) use ($request) {
-                $q->where('i.issue_date', $request->issue_date);
-            })
-            ->when($request->filled('search'), function ($q) use ($request) {
-            $q->where(function ($o) use ($request) {
-                $o->where('i.issue_no', 'like', "%{$request->search}%")
-                 ->orWhere('i.issue_date', 'like', "%{$request->search}%")
-                 ->orWhere('o.order_code', 'like', "%{$request->search}%")
-                 ->orWhere('r.po_no', 'like', "%{$request->search}%")
-                 ->orWhere('s.stl_no', 'like', "%{$request->search}%")
-                 ->orWhere('b.b_shortname', 'like', "%{$request->search}%")
-                 ->orWhere('u.name', 'like', "%{$request->search}%")
-                 ->orWhere('mat.mcat_name', 'like', "%{$request->search}%")
-                 ->orWhere('r.requisition_date', 'like', "%{$request->search}%");
-            });
-            })
-            ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
-                $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
-            })
-            ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
-                $q->orderByDesc('id');
-            });
+                    ->leftJoin('mbm_store_inventory.st_requisition as r','i.requisition_id', 'r.id')
+                    ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
+                    ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
+                    ->leftJoin('mr_buyer as b', 'r.buyer_id','b.b_id')
+                    ->leftJoin('users as u', 'r.approve_by','u.id')
+                    ->leftJoin('mr_material_category as mat','r.item_type','mat.mcat_id')
+                    ->select('r.*','mat.mcat_name as item_category','u.name as approval_name','i.issue_no','b.b_shortname as buyer_name','i.issue_date','s.stl_no', 'o.order_code','i.id as i_id')
+                    ->when($request->filled('issue_no'), function ($q) use ($request) {
+                        $q->where('i.issue_no', $request->issue_no);
+                    })
+                    ->when($request->filled('po_no'), function ($q) use ($request) {
+                        $q->where('i.po_no', $request->po_no);
+                    })
+                    ->when($request->filled('item_category'), function ($q) use ($request) {
+                        $q->where('mat.mcat_name', $request->item_category);
+                    })
+                    ->when($request->filled('stl_no'), function ($q) use ($request) {
+                        $q->where('s.stl_no', $request->stl_no);
+                    })
+                    ->when($request->filled('order_code'), function ($q) use ($request) {
+                        $q->where('o.order_code', $request->order_code);
+                    })
+                    ->when($request->filled('buyer_name'), function ($q) use ($request) {
+                        $q->where('b.b_shortname', $request->buyer_name);
+                    })
+                    ->when($request->filled('requisition_date'), function ($q) use ($request) {
+                        $q->where('r.requisition_date', $request->requisition_date);
+                    })
+                    ->when($request->filled('issue_date'), function ($q) use ($request) {
+                        $q->where('i.issue_date', $request->issue_date);
+                    })
+                    ->when($request->filled('search'), function ($q) use ($request) {
+                    $q->where(function ($o) use ($request) {
+                        $o->where('i.issue_no', 'like', "%{$request->search}%")
+                        ->orWhere('i.issue_date', 'like', "%{$request->search}%")
+                        ->orWhere('o.order_code', 'like', "%{$request->search}%")
+                        ->orWhere('r.po_no', 'like', "%{$request->search}%")
+                        ->orWhere('s.stl_no', 'like', "%{$request->search}%")
+                        ->orWhere('b.b_shortname', 'like', "%{$request->search}%")
+                        ->orWhere('u.name', 'like', "%{$request->search}%")
+                        ->orWhere('mat.mcat_name', 'like', "%{$request->search}%")
+                        ->orWhere('r.requisition_date', 'like', "%{$request->search}%");
+                    });
+                    })
+                    ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+                        $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+                    })
+                    ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+                        $q->orderByDesc('id');
+                    });
 
         // $query = collect($getRequisition)->map(function ($q, $k) use ($itemCat) {
         //     $q->item_category = $itemCat[$q->item_type]->mcat_name??'';
         //     return $q;
         // });
+
+        $units = unit_by_id();
+
+        $issues = $query->get()->each(function ($rcv, $index) use ($units) { 
+            $rcv->serial = $index + 1; 
+            $rcv->unit = isset($units[$rcv->unit_id]) && isset($units[$rcv->unit_id]['hr_unit_short_name']) ? $units[$rcv->unit_id]['hr_unit_short_name'] : '';
+        });
+
+        if ($request->has('type') && $request->type == 'csv') {
+            $exportedFilePath = (new FastExcel($issues))->export('issued-item-gen-by-' . Str::of(auth()->user()->name)->replace(' ', '-') . '.csv', function($issue) use ($units) {
+                return [
+                    'Serial' => $issue->serial,
+                    'Unit' => $issue->unit,
+                    'Issue No' => $issue->issue_no,
+                    'Requisition' => $issue->requisition_no,
+                    'Style' => $issue->stl_no,
+                    'Order' => $issue->order_code,
+                    'Buyer' => $issue->buyer_name,
+                    'Requisition Date' => $issue->requisition_date,
+                    'Issue Date' => $issue->issue_date,
+                    'Approve By' => $issue->approval_name
+                ];
+            });
+
+            $explodedPath = explode('/', $exportedFilePath);
+            $fileName = $explodedPath[count($explodedPath) - 1];
+
+            return response()->json(['download' => config('app.url').'/'.$fileName]);
+        }
+
+        if ($request->has('type') && $request->type == 'excel') {
+            $exportedFilePath = (new FastExcel($issues))->export('issued-item-gen-by-' . Str::of(auth()->user()->name)->replace(' ', '-') . '.xlsx', function($issue) use ($units) {
+                return [
+                    'Serial' => $issue->serial,
+                    'Unit' => $issue->unit,
+                    'Issue No' => $issue->issue_no,
+                    'Requisition' => $issue->requisition_no,
+                    'Style' => $issue->stl_no,
+                    'Order' => $issue->order_code,
+                    'Buyer' => $issue->buyer_name,
+                    'Requisition Date' => $issue->requisition_date,
+                    'Issue Date' => $issue->issue_date,
+                    'Approve By' => $issue->approval_name
+                ];
+            });
+
+            $explodedPath = explode('/', $exportedFilePath);
+            $fileName = $explodedPath[count($explodedPath) - 1];
+
+            return response()->json(['download' => config('app.url').'/'.$fileName]);
+        }
+
+        $columns = [
+            (object)[
+                'title' => 'Serial',
+                'type' => 'sl',
+                'isVisible' => true,
+            ],
+            (object)[
+                'title' => 'Unit',
+                'type' => 'text',
+                'key' => 'unit',
+                'isVisible' => true,
+            ],
+            (object)[
+                'title' => 'Issue No',
+                'type' => 'text',
+                'key' => 'issue_no',
+                'isVisible' => true,
+            ],
+            (object)[
+                'title' => 'Requisition',
+                'type' => 'text',
+                'key' => 'requisition_no',
+                'isVisible' => true,
+            ],
+            (object)[
+                'title' => 'Style',
+                'type' => 'text',
+                'key' => 'stl_no',
+                'isVisible' => true,
+            ],
+            (object)[
+                'title' => 'Order',
+                'type' => 'text',
+                'key' => 'order_code',
+                'isVisible' => true,
+            ],
+            (object)[
+                'title' => 'Buyer',
+                'type' => 'text',
+                'key' => 'buyer_name',
+                'isVisible' => true,
+            ],
+            (object)[
+                'title' => 'Requisition Date',
+                'type' => 'text',
+                'key' => 'requisition_date',
+                'isVisible' => true,
+            ],
+            (object)[
+                'title' => 'Issue Date',
+                'type' => 'text',
+                'key' => 'issue_date',
+                'isVisible' => true,
+            ],
+            (object)[
+                'title' => 'Approve By',
+                'type' => 'text',
+                'key' => 'approval_name',
+                'isVisible' => true,
+            ]
+        ];
+
+        if ($request->has('type') && $request->type == 'pdf') {
+            $query = $issues;
+            $pdf = Pdf::loadView('store_inventory.common-pdf', compact('query', 'columns'))->setPaper('a4', 'landscape');
+
+            return $pdf->download('issued-item-gen-by-' . Str::of(auth()->user()->name)->replace(' ', '-') . '.pdf');
+        }
+
 
         if ($request->per_page == 'All' && $query->count() > 0) {
             $per_page = $query->count();

@@ -295,12 +295,13 @@ class BundleCutController extends Controller
         DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as group_code"),'sp.bcss_id',
         'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks',
         'bcm.po_remarks','bcm.body',"sp.part","mpt.prd_type_name as product","cl.clr_addt_name",
-        DB::raw("SUBSTRING(mpo.po_no, LENGTH(mpo.po_no) - 2) as po_no"),DB::raw("SUBSTRING(c.cnt_name, 1, 3) as cnt_name"))
+        DB::raw("SUBSTRING(mpo.po_no, LENGTH(mpo.po_no) - 2) as po_no"),DB::raw("SUBSTRING(c.cnt_name, 1, 3) as cnt_name"), 'c.cnt_name as country', 'c.cnt_id')
         ->where('sp.bcm_id',$id)
         // ->orderBy('sp.bcss_id','asc')
         ->orderBy('sp.id','asc')
         ->get()->unique('barcode');
-        // dd($slip_records);
+        $countries = collect($slip_records)->pluck('country', 'cnt_id');
+        // dd($countries);
         // dd(collect($slip_records)->groupBy('group_code')->map(function($q){
         //     return collect($q)->groupBy('bcss_id')->values()->chunk(4);
         // }));
@@ -322,6 +323,10 @@ class BundleCutController extends Controller
             }
         }
         // dd($secondArray);
+        $response = [
+            'countries' => $countries,
+            'value' => $secondArray
+        ];
         return response()->json($secondArray);
 
     }

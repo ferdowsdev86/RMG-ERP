@@ -98,6 +98,15 @@
                                     </div>
                                 </div>
                             </div>
+                            <button type="button" class="btn btn-outline-warning btn-sm ml-2" @click="getListData(dataUrl, 'csv')">
+                                <i class="las la-file-csv"></i> CSV
+                            </button>
+                            <button type="button" class="btn btn-outline-success btn-sm ml-2" @click="getListData(dataUrl, 'excel')">
+                                <i class="lar la-file-excel"></i> EXCEL
+                            </button>
+                            <button type="button" class="btn btn-outline-danger btn-sm ml-2" @click="getListData(dataUrl, 'pdf')">
+                                <i class="lar la-file-pdf"></i> PDF
+                            </button>
                             <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm ml-2"> <i class="la la-refresh"></i> Refresh </a>
                         </div>
 
@@ -212,6 +221,7 @@
 
 <script>
     import SimplePrint from "simple-print";
+    import { http } from "@/http";
     export default {
         name: "StoreIssueList",
         data() {
@@ -406,22 +416,34 @@
         computed: {},
         methods: {
             //Start::DataTable
-            async getListData(url) {
-                this.options.loader = true;
-                this.options.responseData = [];
-                this.options.meta = {};
-                this.options.links = {};
-                await axios
-                    .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
-                    .then((res) => {
-                        this.options.responseData = res.data.data;
-                        this.options.links = res.data.links;
-                        this.options.meta = res.data.meta;
-                        this.options.loader = false;
-                    })
-                    .catch((err) => {
-                        console.log(err);
-                    });
+            async getListData(url, type='web') {
+                if (type == 'web') {
+                    this.options.loader = true;
+                    this.options.responseData = [];
+                    this.options.meta = {};
+                    this.options.links = {};
+                }
+
+                this.options.request.type = type;
+
+                if (type == 'pdf') {
+                    let params = $.param(Object.assign(this.options.request, this.options.filter));
+                    console.log(params);
+                    window.open(`${url ?? this.dataUrl}?${params}`, '_blank');
+                } else {
+                    await http
+                        .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
+                        .then((res) => {
+                            this.options.responseData = res.data.data;
+                            this.options.links = res.data.links;
+                            this.options.meta = res.data.meta;
+                            this.options.loader = false;                        
+                        })
+                        .catch((err) => {
+                            console.log(err);
+                        });
+                }
+                
             },
             setOrderable(orderBy, orderDir) {
                 this.options.request.orderBy = orderBy;

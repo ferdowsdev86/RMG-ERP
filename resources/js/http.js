@@ -6,7 +6,7 @@ const setNextRoutePath = function () {
     localStorage.setItem("_next", router.currentRoute.value.path);
 };
 
-const xhrReq = axios.create({
+const http = axios.create({
     baseURL: uri,
     headers: {
         'X-Requested-With': 'XMLHttpRequest',
@@ -14,17 +14,23 @@ const xhrReq = axios.create({
     },
 });
 
-xhrReq.interceptors.response.use(
+http.interceptors.response.use(
     function (response) {
         return response;
     },
     function (error) {
+        if (error.response && error.response.status == 400) {
+            if (error.response.data.message != undefined) {
+                $.notify(error.response.data.message, 'error');
+            } else {
+                $.notify('Something went wrong! Please contact with ERP Team.', 'error');
+            }
+        }
         if (error.response && error.response.status === 401) {
             $.notify("Your session has expired! Redirecting to login in 3 sec.", "error");
             setTimeout(function () {
                 window.location.href = uri;
             }, 3000);
-
         }
         if (error.response && error.response.status == 419) {
             $.notify("Reloading in 3 sec.", "error");
@@ -36,4 +42,4 @@ xhrReq.interceptors.response.use(
     }
 );
 
-export { xhrReq, uri };
+export { http, uri };

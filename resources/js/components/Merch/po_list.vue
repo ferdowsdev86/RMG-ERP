@@ -210,7 +210,7 @@ export default {
                             label: "View PO",
                             icon: "fa-eye",
                             url: row => `merch/po-profile/${row.po_id}`,
-                            disabled: row => this.super_admin == true ? false : this.view_po
+                            disabled: row => this.super_admin == true ?? this.view_po
                         },
                         {
                             label: "PO File",
@@ -328,7 +328,7 @@ export default {
     a.tooltip-container {
         position: relative;
     }
-    .tooltip-text {
+    span.tooltip-text {
         display: none;
         position: absolute;
         left: 50%;

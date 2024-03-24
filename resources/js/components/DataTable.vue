@@ -60,14 +60,14 @@
             </div>
         </div>
         <template>
-            <div class="row mt-3">
+            <div class="row mt-2">
                 <div class="col-sm-12 col-md-12">
                     <div class="table-container">
                         <table class="table table-striped table-bordered table-sm datatable-custom-grid" id="app-table" @click="closeOption" @contextmenu="handleContextMenu">
                             <thead>
                                 <tr>
                                     <th class="text-center table-title pr-4" v-for="(column, index) in columns"
-                                        v-if="column.isVisible" :key="index">
+                                        v-if="column.isVisible" :key="index" :style="{ width: column.width || 'unset' }">
 
                                         <template v-if="column.isFilter">
                                             <input
@@ -87,6 +87,7 @@
                                                 class="table-select text-custom"
                                                 @input="filter(column.key, $event ? $event.value : null)"
                                                 :style="{ width: column.width || '100%' }"
+                                                v-model="column.selectedValue"
                                             ></v-select>
                                             <div class="btn-group column-hide-show" role="group" v-else-if="column.type === 'daterange'">
                                                 <a id="per-page-dropdown" type="button" class="dropdown-toggle bg-white text-custom" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -415,6 +416,7 @@ export default {
             });
         },
         filter(name, value) {
+            console.log(name, value);
             if (!this.options.request.filter) {
                 this.options.request.filter = {};
             }

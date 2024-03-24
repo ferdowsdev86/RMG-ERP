@@ -1199,8 +1199,15 @@ class EmployeeController extends Controller
                
                 return $q;
                 });
-           
-              
+           $salaryFlag = true;
+            if($request->associate_id == auth()->user()->associate_id){
+                $inc = collect($increments)->last();
+                if($inc != null){
+                    $totalTimeDiff = Carbon::now()->diff($inc->created_at);
+                    $salaryFlag = $totalTimeDiff->days>30?true:false;
+                }
+                
+            } 
             $incrementStatus = collect($increments)->where('incrementShow', false)->isEmpty();
 
             $educations = DB::table('hr_education AS e')
@@ -1271,7 +1278,8 @@ class EmployeeController extends Controller
                     'roasterShift',
                     'getAssessment',
                     'getYear',
-                    'leaveBalance'
+                    'leaveBalance',
+                    'salaryFlag'
                 ));
         }
         else

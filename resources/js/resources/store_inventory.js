@@ -18,6 +18,7 @@ Vue.component("store-inventory-warehouse-inventory",require("../components/Store
 //setup
 Vue.component('store-inventory-defect-point', require('./../components/Store-Inventory/Setup/DefectPoint.vue').default);
 Vue.component('store-inventory-bin-setup', require('./../components/Store-Inventory/Setup/Bin.vue').default);
+Vue.component('store-inventory-shrinkage-group-setup', require('./../components/Store-Inventory/Setup/shrinkageGroup.vue').default);
 Vue.component('store-inventory-warehouse-setup', require('./../components/Store-Inventory/Setup/Warehouse.vue').default);
 Vue.component('store-inventory-accessories-check-point', require('./../components/Store-Inventory/Setup/AccessoriesCheckPoint.vue').default);
 
@@ -37,6 +38,7 @@ Vue.component("store-inventory-requisition-approval",require("../components/Stor
 
 // store inv issue create
 Vue.component('store-inv-issue-create', require('./../components/Store-Inventory/Issue/Create.vue').default);
+Vue.component('store-inv-return-create', require('./../components/Store-Inventory/Return/Create.vue').default);
 
 Vue.component('store-inv-issue-pending', require('./../components/Store-Inventory/Issue/PendingList.vue').default);
 Vue.component('store-inv-issue-list', require('./../components/Store-Inventory/Issue/StoreIssueList.vue').default);

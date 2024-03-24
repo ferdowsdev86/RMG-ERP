@@ -231,6 +231,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
         Route::resource('/accessories_check_point', 'Setup\AccessoriesCheckPointController');
         Route::get('/accessories_check_point_list', 'Setup\AccessoriesCheckPointController@list');
+        Route::get('/shrinkage-group', 'Setup\ShrinkageGroupController@index');
+        Route::get('/shrinkage_group_data_list', 'Setup\ShrinkageGroupController@list');
     });
 
 });
@@ -263,6 +265,22 @@ Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], fu
     Route::get('store-issue-list', 'StoreIssueController@issueList');
 
     Route::get('issue-list','StoreIssueController@dataTable');
+});
+
+// issue return
+Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], function () {
+    Route::get('store-return-pending', 'StoreReturnController@issuePending');
+    Route::get('store-return-pending/{id}', 'StoreReturnController@pendingView');
+    Route::get('store-return-get-roll', 'StoreReturnController@getRoll');
+    Route::get('store-return-pending-list', 'StoreReturnController@issuePendingList');
+    Route::resource('store-return', 'StoreReturnController');
+    Route::get('stock-order-wise-items', 'StoreReturnController@ordItems');
+    Route::post('manual-return', 'StoreReturnController@manualStore');
+
+    Route::get('store-return', 'StoreReturnController@issue');
+    Route::get('store-return-list', 'StoreReturnController@issueList');
+
+    Route::get('issue-list','StoreReturnController@dataTable');
 });
 
 // direct issue

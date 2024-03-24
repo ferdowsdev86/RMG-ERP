@@ -1615,11 +1615,14 @@ export default {
             delete this.viewData.actions;
             delete this.viewData.order_id;
             delete this.viewData.clr_id;
+            this.viewData.order_id = [];
+            this.viewData.clr_id = [];
             if(data.order_id)
             {
                 this.order_list = [{
                     order_id:data.order_id,order_code:data.order_code,order_qty:data.order_qty,stl:data.stl_id
                 }];
+
                 this.viewData.order_id.push(data.order_id);
             }else{
                 this.order_list = JSON.parse(data.order_data);
@@ -1650,6 +1653,8 @@ export default {
             delete this.viewData.actions;
             delete this.viewData.order_id;
             delete this.viewData.clr_id;
+            this.viewData.order_id = [];
+            this.viewData.clr_id = [];
             if(data.order_id)
             {
                 this.order_list = [{
@@ -1710,6 +1715,8 @@ export default {
             delete this.viewData.actions;
             delete this.viewData.order_id;
             delete this.viewData.clr_id;
+            this.viewData.order_id = [];
+            this.viewData.clr_id = [];
             if(data.order_id)
             {
                 this.order_list = [{
@@ -2543,6 +2550,7 @@ export default {
         },
         StatementEntry(data)
         {
+        console.log(data);
             this.viewData = {
                 ...data,
                 sup_name:'',
@@ -2554,6 +2562,8 @@ export default {
             delete this.viewData.actions;
             delete this.viewData.order_id;
             delete this.viewData.clr_id;
+            this.viewData.order_id = [];
+            this.viewData.clr_id = [];
             if(data.order_id)
             {
                 this.order_list = [{
@@ -2590,6 +2600,8 @@ export default {
             delete this.viewData.actions;
             delete this.viewData.order_id;
             delete this.viewData.clr_id;
+            this.viewData.order_id = [];
+            this.viewData.clr_id = [];
             if(data.order_id)
             {
                 this.order_list = [{

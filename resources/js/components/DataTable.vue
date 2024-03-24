@@ -605,7 +605,7 @@ a.dropdown-item[disabled] span, a.dropdown-item[disabled] i {
     display: flex;
 }
 .has-search {
-    margin-bottom: -5px !important;
+    margin-bottom: 0px !important;
 }
 
 .has-search .form-control-feedback {

@@ -154,7 +154,7 @@ class CutPlanController extends Controller
                 }else{
                     $code = $code.'1';
                 }
-                
+
                 //Insert Cut Plan Master Data
                 $master_data = CutPlanMaster::create(
                     collect($request->all())
@@ -351,7 +351,7 @@ class CutPlanController extends Controller
             })->all();
             return $marker;
         });
-        
+
         $sizeColspan = [];
         if(count($sizeCategory) > 1){
             $sizeColspan = collect($inseam)->groupBy('size_category', true)->map(function($q){
@@ -409,7 +409,7 @@ class CutPlanController extends Controller
             $file_name = str_replace('','_',$master_data->order_code).'_'.str_replace('','_',$master_data->clr_name).'_Cut_Plan.xlsx';
             return Excel::download(new CutPlanReportExcel($data),$file_name);
         }
-        
+
         return response()->json($data);
     }
 
@@ -426,7 +426,7 @@ class CutPlanController extends Controller
     public function order_list(Request $request)
     {
         $orders = DB::table('mr_order_entry as o')
-            ->leftJoin('mr_style as s','s.stl_id','mr_style_stl_id')
+            ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
             ->where('o.mr_buyer_b_id',$request->b_id)
             ->where('o.order_code','LIKE',"%{$request->search_text}%")
             ->select('o.order_id', 'o.order_code','order_qty','o.mr_style_stl_id as stl_id','o.unit_id', 's.stl_no')
@@ -434,12 +434,23 @@ class CutPlanController extends Controller
             ->get();
         return response()->json($orders);
     }
-
-    public function po_color_list(int $order_id)
+    public function style_order_list(Request $request)
     {
+        $orders = DB::table('mr_order_entry as o')
+            ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+            ->where('o.mr_style_stl_id',$request->stl_id)
+            ->select('o.order_id', 'o.order_code','order_qty','o.mr_style_stl_id as stl_id','o.unit_id', 's.stl_no')
+            ->orderBy('o.order_id', 'asc')
+            ->get();
+        return response()->json($orders);
+    }
+
+    public function po_color_list(Request $request)
+    {
+        $order_id = $request->order_id;
         $po_color = DB::table('mr_purchase_order as po')
             ->join('mr_material_color as mmc','po.clr_id','mmc.clr_id')
-            ->where('po.mr_order_entry_order_id',$order_id)
+            ->whereIn('po.mr_order_entry_order_id',$order_id)
             ->select('mmc.clr_id',DB::raw("CONCAT_WS(' | ',mmc.clr_name,mmc.clr_addt_name) as clr_name"), DB::raw("IFNULL(SUM(po.po_qty),0)  as clr_qty"))
             ->orderBy('mmc.clr_name', 'asc')
             ->groupBy('po.clr_id')
@@ -447,13 +458,16 @@ class CutPlanController extends Controller
         return response()->json($po_color);
     }
 
-    public function po_size_list(int $order_id,int $clr_id)
+    public function po_size_list(Request $request)
     {
+        $order_id = $request->order_id;
+        $clr_id   = $request->clr_id;
         $size_sorting = ['XXXS' => '0','XXS' => '1','XS' => '2','S' => '3','M' => '4','L' => '5','XL' => '6',
         'XXL' => '7','XXXL' => '8','CH' => '3','M' => '4','G' => '5','EG' => '6','ECH' => '7'];
         $po = DB::table('mr_purchase_order as po')
             ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
-            ->where([['po.mr_order_entry_order_id',$order_id],['po.clr_id',$clr_id]])
+            ->whereIn('po.mr_order_entry_order_id',$order_id)
+            ->whereIn('po.clr_id',$clr_id)
             ->select('po.po_id',
             DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"),
             'po.po_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name','po.po_type')
@@ -637,7 +651,7 @@ class CutPlanController extends Controller
 
         // dd($allSizes,$inseam,$po_size);
         // dd($sizeCategory, $inseam);
-        
+
         $sizeColspan = [];
         if(count($sizeCategory) > 1){
             $sizeColspan = collect($inseam)->groupBy('size_category', true)->map(function($q){
@@ -1225,7 +1239,7 @@ class CutPlanController extends Controller
             }else{
                 $bc_size_shade = null;
             }
-            
+
             $data['bundle_no'] = $bc_size_shade ? $bc_size_shade->bundle_no + 1 : 1;
             $data['start_ply'] = $bc_size_shade ? $bc_size_shade->end_ply + 1 : 1;
             $data['type'] = 'success';
@@ -1753,7 +1767,7 @@ class CutPlanController extends Controller
                 $cm_size->sizes = $cm['sizes'];
                 return $cm_size;
             })->keyBy('id');*/
-            
+
             $makerStatement = [];
             foreach ($markersData as $key => $cutMarker) {
                 if(count($makerStatement) == 0){
@@ -1763,7 +1777,7 @@ class CutPlanController extends Controller
                 }
             }
             $makerStatement = collect($makerStatement)->sortBy('id')->values()->toArray();
-            
+
             if(!isset($request->max_bundle_size) || $request->max_bundle_size == null || $request->max_bundle_size == ''){
                 $data['message'] = "Max bundle size not set, please reload the page and try again!";
                 return response()->json($data);
@@ -1970,11 +1984,11 @@ class CutPlanController extends Controller
                     }else{
                         $bc_size_shade = null;
                     }
-                    
+
                     $bundleNo = $bc_size_shade ? $bc_size_shade->bundle_no + 1 : 1;
                     $startNo = $bc_size_shade ? $bc_size_shade->end_ply + 1 : 1;
                 }
-                
+
                 $stl_remarks = 'S/'.substr($style['stl_no'], 0, 5).'(Q#'.$style['order_qty'].')'.$style['se_name'];
                 $counter = 0;
                 // dd($bundleNo, $startNo, $markerRecode);

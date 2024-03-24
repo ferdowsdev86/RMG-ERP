@@ -281,7 +281,10 @@
                 if (this.item.b_id && this.item.order_id) {
                     this.item.sup_name = "";
                     await axios
-                        .get(`/production/order-fabric-supplier/${this.item.b_id}/${this.item.order_id}`)
+                        .post(`/production/order-fabric-supplier`,{
+                            b_id:this.item.b_id,
+                            order_id:this.item.order_id
+                        })
                         .then((response) => {
                             this.item.sup_name = response.data.sup_name;
                         })

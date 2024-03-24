@@ -187,16 +187,16 @@
                     <div class="row py-0">
 
                         <div class="col-md-12 p-0" style="max-height: 500px;overflow: scroll;">
-                            <table class="table table-bordered table-sm invoice_child" v-if="Object.values(fields.invoices).length > 0">
+                            <table class="table table-bordered table-sm invoice_child">
                                 <thead>
                                     <tr>
                                         <th class="text-center sticky-head2">SL</th>
                                         <th class="text-center sticky-head2">Invoice No.</th>
-                                        <th class="text-center sticky-head2">Buyer</th>
-                                        <th class="text-center sticky-head2">Bank</th>
-                                        <th class="text-center sticky-head2">Exp No</th>
-                                        <th class="text-center sticky-head2">ELC</th>
-                                        <th class="text-center sticky-head2">Country</th>
+                                        <th class="text-center sticky-head2" style="z-index:99 !important;">Buyer</th>
+                                        <th class="text-center sticky-head2" style="z-index:99 !important;">Bank</th>
+                                        <th class="text-center sticky-head2" style="z-index:99 !important;">Exp No</th>
+                                        <th class="text-center sticky-head2" style="z-index:99 !important;">ELC</th>
+                                        <th class="text-center sticky-head2" style="z-index:99 !important;">Country</th>
                                         <th class="text-center sticky-head2" style="z-index:99 !important;">Vsl Sail</th>
                                         <th class="text-center sticky-head2" style="z-index:99 !important;">RDT</th>
                                         <th class="text-center sticky-head2" style="z-index:99 !important;">Inv Value</th>
@@ -211,97 +211,102 @@
                                     </tr>
                                 </thead>
                                 <tbody>
+                                    <template  v-if="Object.values(fields.invoices).length > 0">
+                                        <tr v-show="Object.values(fields.invoices).length" v-for="(invoice, i) in Object.values(fields.invoices)" :key="i">
+                                            <td class="text-center">
+                                                {{ i+1 }}
+                                            </td>
+                                            <td class="text-center" style="white-space: nowrap;">
+                                                {{ parseInt(invoice.invoice_source) === 1 ? invoice.invoice_no : invoice.inv_no }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ invoice.byr }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ invoice.bnk }}
+                                            </td>
+                                            <td class="text-center" style="white-space: nowrap;">
+                                                {{ invoice.export_number }}
+                                            </td>
+                                            <td class="text-center" style="white-space: nowrap;">
+                                                {{ invoice.elc_no }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ invoice.country }}
+                                            </td>
+                                            <td>
+                                                <input type="date" style="width:100px;" class="form-control" v-model="invoice.vsl_sail" />
+                                            </td>
+                                            <td>
+                                                <input type="date" style="width:100px;" class="form-control" v-model="invoice.rdt" />
+                                            </td>
+                                            <td>
+                                                <input type="text" style="width:100px;" class="form-control text-right" :class="parseFloat(invoice.invoice_value) > 0 ? '' : 'bg-danger text-white'" v-model.trim="invoice.invoice_value" />
+                                            </td>
+                                            <td>
+                                                <input type="text" style="width:100px;" class="form-control text-right" :class="parseFloat(invoice.rim_value) > 0 ? '' : 'bg-danger text-white'" @input="calculate_incentive_value" v-model.trim="invoice.rim_value" />
+                                            </td>
+                                            <td class="text-right">
+                                                <input type="text" style="width:100px;" class="form-control text-right" @input="calculate_incentive_value" v-model.trim="invoice.fread_amount" />
+                                            </td>
+                                            <td class="text-right">
+                                                <input type="text" style="width:100px;" class="form-control text-right" @input="calculate_incentive_value" v-model.trim="invoice.insurance_amount" />
+                                            </td>
+                                            <td class="text-right">
+                                                {{ invoice.net_fob_value }}
+                                            </td>
+                                            <td class="text-right">
+                                                {{ invoice.incentive_value }}
+                                            </td>
 
-                                    <tr v-show="!Object.values(fields.invoices).length">
-                                        <td colspan="14" class="text-center text-danger" style="height:30px;">
-                                            No Invoice Selected
-                                        </td>
-                                    </tr>
-                                    <tr v-show="Object.values(fields.invoices).length" v-for="(invoice, i) in Object.values(fields.invoices)" :key="i">
-                                        <td class="text-center">
-                                            {{ i+1 }}
-                                        </td>
-                                        <td class="text-center" style="white-space: nowrap;">
-                                            {{ parseInt(invoice.invoice_source) === 1 ? invoice.invoice_no : invoice.inv_no }}
-                                        </td>
-                                        <td class="text-center">
-                                            {{ invoice.byr }}
-                                        </td>
-                                        <td class="text-center">
-                                            {{ invoice.bnk }}
-                                        </td>
-                                        <td class="text-center" style="white-space: nowrap;">
-                                            {{ invoice.export_number }}
-                                        </td>
-                                        <td class="text-center" style="white-space: nowrap;">
-                                            {{ invoice.elc_no }}
-                                        </td>
-                                        <td class="text-center">
-                                            {{ invoice.country }}
-                                        </td>
-                                        <td>
-                                            <input type="date" style="width:100px;" class="form-control" v-model="invoice.vsl_sail" />
-                                        </td>
-                                        <td>
-                                            <input type="date" style="width:100px;" class="form-control" v-model="invoice.rdt" />
-                                        </td>
-                                        <td>
-                                            <input type="text" style="width:100px;" class="form-control text-right" :class="parseFloat(invoice.invoice_value) > 0 ? '' : 'bg-danger text-white'" v-model.trim="invoice.invoice_value" />
-                                        </td>
-                                        <td>
-                                            <input type="text" style="width:100px;" class="form-control text-right" :class="parseFloat(invoice.rim_value) > 0 ? '' : 'bg-danger text-white'" @input="calculate_incentive_value" v-model.trim="invoice.rim_value" />
-                                        </td>
-                                        <td class="text-right">
-                                            <input type="text" style="width:100px;" class="form-control text-right" @input="calculate_incentive_value" v-model.trim="invoice.fread_amount" />
-                                        </td>
-                                        <td class="text-right">
-                                            <input type="text" style="width:100px;" class="form-control text-right" @input="calculate_incentive_value" v-model.trim="invoice.insurance_amount" />
-                                        </td>
-                                        <td class="text-right">
-                                            {{ invoice.net_fob_value }}
-                                        </td>
-                                        <td class="text-right">
-                                            {{ invoice.incentive_value }}
-                                        </td>
+                                            <td class="text-center">
+                                                <button type="button" data-toggle="tooltip"
+                                                            data-placement="top" title="Remove"
+                                                            data-original-title="Remove"
+                                                            class="btn btn-xs btn-danger" @click="
+                                                                removeInvoice(
+                                                                    i
+                                                                )
+                                                            ">
+                                                            <i class="ace-icon fa fa-trash">
+                                                            </i>
+                                                        </button>
+                                            </td>
+                                        </tr>
+                                        <tr class="sticky-footer" v-show="invoiceList.length > 0">
+                                            <td class="sticky-footer">
+                                                <button  type="button"
+                                                    class="btn btn-sm btn-warning"
+                                                    title="Show Invoice List" @click="invoiceListDataModal = true">
+                                                    <i class="fa fa-list"></i>
+                                                </button>
+                                            </td>
+                                            <td class="sticky-footer text-right font-weight-bold"></td>
+                                            <td class="sticky-footer text-right font-weight-bold"></td>
+                                            <td class="sticky-footer text-right font-weight-bold"></td>
+                                            <td class="sticky-footer text-right font-weight-bold"></td>
+                                            <td class="sticky-footer text-right font-weight-bold"></td>
+                                            <td class="sticky-footer text-right font-weight-bold"></td>
+                                            <td class="sticky-footer text-right font-weight-bold"></td>
+                                            <td class="sticky-footer text-right font-weight-bold">Total</td>
+                                            <td class="sticky-footer text-right font-weight-bold">{{ fields.total_invoice_value > 0 ? fields.total_invoice_value : '' }}</td>
+                                            <td class="sticky-footer text-right font-weight-bold">{{ fields.total_rim_value > 0 ? fields.total_rim_value : '' }}</td>
+                                            <td class="sticky-footer text-right font-weight-bold">{{ fields.total_fread_value > 0 ? fields.total_fread_value : '' }}</td>
+                                            <td class="sticky-footer text-right font-weight-bold">{{ fields.total_insurance_value > 0 ? fields.total_insurance_value : '' }}</td>
+                                            <td class="sticky-footer text-right font-weight-bold">{{ fields.total_net_fob_value > 0 ? fields.total_net_fob_value : '' }}</td>
+                                            <td class="sticky-footer text-right font-weight-bold">{{ fields.total_incentive_value > 0 ? fields.total_incentive_value : '' }}</td>
+                                            <td></td>
+                                        </tr>
+                                    </template>
+                                    <template v-else>
+                                        <tr>
+                                            <td colspan="16" class="text-center text-danger">
+                                                No Invoice Selected
+                                            </td>
+                                        </tr>
+                                    </template>
 
-                                        <td class="text-center">
-                                             <button type="button" data-toggle="tooltip"
-                                                        data-placement="top" title="Remove"
-                                                        data-original-title="Remove"
-                                                        class="btn btn-xs btn-danger" @click="
-                                                            removeInvoice(
-                                                                i
-                                                            )
-                                                        ">
-                                                        <i class="ace-icon fa fa-trash">
-                                                        </i>
-                                                    </button>
-                                        </td>
-                                    </tr>
-                                    <tr class="sticky-footer" v-show="invoiceList.length > 0">
-                                        <td class="sticky-footer">
-                                            <button  type="button"
-                                                class="btn btn-sm btn-info"
-                                                title="Show Invoice List" @click="invoiceListDataModal = true">
-                                                <i class="fa fa-list"></i>
-                                            </button>
-                                        </td>
-                                        <td class="sticky-footer text-right font-weight-bold"></td>
-                                        <td class="sticky-footer text-right font-weight-bold"></td>
-                                        <td class="sticky-footer text-right font-weight-bold"></td>
-                                        <td class="sticky-footer text-right font-weight-bold"></td>
-                                        <td class="sticky-footer text-right font-weight-bold"></td>
-                                        <td class="sticky-footer text-right font-weight-bold"></td>
-                                        <td class="sticky-footer text-right font-weight-bold"></td>
-                                        <td class="sticky-footer text-right font-weight-bold">Total</td>
-                                        <td class="sticky-footer text-right font-weight-bold">{{ fields.total_invoice_value > 0 ? fields.total_invoice_value : '' }}</td>
-                                        <td class="sticky-footer text-right font-weight-bold">{{ fields.total_rim_value > 0 ? fields.total_rim_value : '' }}</td>
-                                        <td class="sticky-footer text-right font-weight-bold">{{ fields.total_fread_value > 0 ? fields.total_fread_value : '' }}</td>
-                                        <td class="sticky-footer text-right font-weight-bold">{{ fields.total_insurance_value > 0 ? fields.total_insurance_value : '' }}</td>
-                                        <td class="sticky-footer text-right font-weight-bold">{{ fields.total_net_fob_value > 0 ? fields.total_net_fob_value : '' }}</td>
-                                        <td class="sticky-footer text-right font-weight-bold">{{ fields.total_incentive_value > 0 ? fields.total_incentive_value : '' }}</td>
-                                        <td></td>
-                                    </tr>
+
                                 </tbody>
                             </table>
                         </div>
@@ -316,7 +321,7 @@
                     <div class="row py-0">
 
                         <div class="col-md-12 p-0" style="max-height: 500px;overflow: scroll;">
-                            <table class="table table-bordered table-sm " v-if="Object.values(fields.btb_information).length > 0">
+                            <table class="table table-bordered table-sm ">
                                 <thead>
                                     <tr>
                                         <th class="text-center sticky-head2">SL</th>
@@ -341,36 +346,41 @@
                                     </tr>
                                 </thead>
                                 <tbody>
+                                    <template  v-if="Object.values(fields.btb_information).length > 0">
+                                        <tr v-show="Object.values(fields.btb_information).length" v-for="(btb, btb_i) in Object.values(filteredBTBData)" :key="btb_i">
+                                            <td class="text-center">
+                                                {{ btb_i+1 }}
+                                            </td>
+                                            <td class="text-center" style="white-space: nowrap;">
+                                                {{ btb.supplier_name }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ btb.items }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ btb.lc_number }}
+                                            </td>
+                                            <td class="text-center" style="white-space: nowrap;">
+                                                {{ btb.lc_date }}
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="number"  v-model="btb.lc_value" class="form-control p-1"  autocomplete="off" :readonly="btb.check ? false : true" style="width: 90px; text-align: right;" />
+                                            </td>
+                                            <td>
+                                                <input type="checkbox" id="check" v-model="btb.check" :value="false" @change="check_all_btb_data_are_select_or_not()" />
+                                            </td>
 
-                                    <tr v-show="!Object.values(fields.btb_information).length">
-                                        <td colspan="7" class="text-center text-danger" style="height:30px;">
-                                            No BTB Data Found
-                                        </td>
-                                    </tr>
-                                    <tr v-show="Object.values(fields.btb_information).length" v-for="(btb, btb_i) in Object.values(filteredBTBData)" :key="btb_i">
-                                        <td class="text-center">
-                                            {{ btb_i+1 }}
-                                        </td>
-                                        <td class="text-center" style="white-space: nowrap;">
-                                            {{ btb.supplier_name }}
-                                        </td>
-                                         <td class="text-center">
-                                            {{ btb.items }}
-                                        </td>
-                                        <td class="text-center">
-                                            {{ btb.lc_number }}
-                                        </td>
-                                        <td class="text-center" style="white-space: nowrap;">
-                                            {{ btb.lc_date }}
-                                        </td>
-                                        <td class="text-center">
-                                            <input type="number"  v-model="btb.lc_value" class="form-control p-1"  autocomplete="off" :readonly="btb.check ? false : true" style="width: 90px; text-align: right;" />
-                                        </td>
-                                        <td>
-                                            <input type="checkbox" id="check" v-model="btb.check" :value="false" @change="check_all_btb_data_are_select_or_not()" />
-                                        </td>
+                                        </tr>
+                                    </template>
+                                    <template v-else>
+                                        <tr>
+                                            <td colspan="7" class="text-center text-danger">
+                                                No BTB Data Found
+                                            </td>
+                                        </tr>
+                                    </template>
 
-                                    </tr>
+
                                 </tbody>
                             </table>
                         </div>
@@ -549,7 +559,7 @@ export default {
             },
             invoiceListDataModal:false,
             btnLoader:false,
-            incentive_types:[1,4],
+            incentive_types:[0.5,1,3,4],
             fields:{
                 code:'',
                 incentive_type:'',
@@ -600,7 +610,7 @@ export default {
 
     props: ["attributes"],
     created() {
-        this.fields.incentive_type = 1;
+        this.fields.incentive_type = 0.5;
         // this.fields.code = this.attributes.tracking_code;
         this.users = this.attributes.users;
     },
@@ -874,7 +884,7 @@ export default {
                 let fread_amount = item.fread_amount ? parseFloat(item.fread_amount) : 0;
                 let insurance_amount = item.insurance_amount ? parseFloat(item.insurance_amount) : 0;
                 item.net_fob_value = parseFloat(( item.rim_value > 0 ? parseFloat(item.rim_value) : 0) - parseFloat(fread_amount + insurance_amount)).toFixed(2);
-                item.incentive_value = parseFloat(item.net_fob_value * (parseInt(this.fields.incentive_type)/100)).toFixed(2);
+                item.incentive_value = parseFloat(item.net_fob_value * (parseFloat(this.fields.incentive_type)/100)).toFixed(2);
                 total_fread_value += parseFloat(fread_amount);
                 total_insurance_value += parseFloat(insurance_amount);
                 total_net_fob_value += parseFloat(item.net_fob_value);

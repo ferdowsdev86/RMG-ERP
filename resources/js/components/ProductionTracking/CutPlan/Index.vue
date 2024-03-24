@@ -62,7 +62,20 @@
                                                             {{ (parseInt(row_index) + parseInt(1)) }}
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
+                                                            <template v-if="column.key == 'order_code'">
+                                                                {{ row.order_id ? row.order_code : (JSON.parse(row.order_data).length > 0 ? JSON.parse(row.order_data).map(item => item.order_code).join(', ') : '') }}
+                                                            </template>
+                                                            <template v-else-if="column.key == 'order_qty'">
+                                                                {{ row.order_id ? row.order_qty : (JSON.parse(row.order_data).length > 0 ? JSON.parse(row.order_data).reduce((total,item) => parseInt(total) + parseInt(item.order_qty||0),0) : 0) }}
+                                                            </template>
+                                                            <template v-else-if="column.key == 'clr_name'">
+                                                                {{ row.clr_id ? row.clr_code_name : (JSON.parse(row.clr_data).length > 0 ? JSON.parse(row.clr_data).map(item => item.clr_name+' | '+item.clr_addt_name).join(', ') : '') }}
+                                                            </template>
+
+                                                            <template v-else>
                                                                 {{ row[column.key] }}
+                                                            </template>
+
                                                         </template>
                                                         <template v-else-if="column.type === 'link'">
                                                             <a :href="column.url">{{ row[column.key] }}</a>
@@ -70,9 +83,7 @@
                                                         <template v-else-if="column.type === 'object'">
                                                             {{ column.modifier(row[column.key], row) }}
                                                         </template>
-                                                        <template v-else-if="column.type === 'component'">
-                                                            <component :is="column.componentName" :value="row[column.key]" />
-                                                        </template>
+
 
                                                         <template v-else-if="column.type === 'action'">
                                                             <div class="btn-group">
@@ -189,7 +200,7 @@
                                         <div class="col-md-2 pr-0 pt-0">
 
                                             <div class="form-group has-float-label has-required">
-                                                <v-select v-model="fields.order_id" :filterable="false" @input="getColorList();getOrderFabricSupplier();" :options="order_list" label="order_code"
+                                                <v-select v-model="fields.order_id" multiple :filterable="false" @input="getOrderList();getColorList();getOrderFabricSupplier();" :options="order_list" label="order_code"
                                                     :reduce="(order) =>order.order_id" id="order_id" @search="onOrderSearch" placeholder="Search order No. ...">
                                                     <template slot="no-options">
                                                         Type to search Order No. ...
@@ -239,7 +250,7 @@
                                         </div>
                                         <div class="col-md-3 pr-0 pt-0">
                                             <div class="form-group has-float-label has-required">
-                                                <v-select v-model="fields.clr_id" @input="getPOSizeData();getShrinkage();" :options="clr_list" label="clr_name"
+                                                <v-select v-model="fields.clr_id" multiple @input="getPOSizeData()" :options="clr_list" label="clr_name"
                                                     :reduce="(clr) =>clr.clr_id" id="clr_id" placeholder="Search Color ...">
                                                     <template slot="no-options">
                                                         Type to search color ...
@@ -1483,9 +1494,9 @@ export default {
                 b_id:"",
                 stl_id:"",
                 stl_description:"",
-                order_id:"",
+                order_id:[],
                 order_qty:"",
-                clr_id:"",
+                clr_id:[],
                 clr_qty:"",
                 se_name:"",
                 sup_name:"",
@@ -1533,12 +1544,33 @@ export default {
                 markers:[]
             };
             delete this.fields.actions;
+            delete this.fields.order_id;
+            delete this.fields.clr_id;
             this.dialog = true;
             this.loading = true;
             this.po_expand = false;
-            this.order_list = [{
-                order_id:data.order_id,order_code:data.order_code,order_qty:data.order_qty,stl:data.stl_id
-            }];
+            this.fields.order_id = [];
+            this.fields.clr_id = [];
+            if(data.order_id)
+            {
+                this.order_list = [{
+                    order_id:data.order_id,order_code:data.order_code,order_qty:data.order_qty,stl:data.stl_id
+                }];
+                this.fields.order_id.push(data.order_id);
+            }else{
+                this.order_list = JSON.parse(data.order_data);
+                this.fields.order_id = JSON.parse(data.order_data).map(item => item.order_id);
+                this.fields.order_qty = JSON.parse(data.order_data).reduce((total,item)=>parseInt(total) + parseInt(item.order_qty||0),0);
+            }
+
+            if(data.clr_id)
+            {
+                this.fields.clr_id.push(data.clr_id);
+            }else{
+                this.fields.clr_id = JSON.parse(data.clr_data).map(item => item.clr_id);
+                this.fields.clr_name = JSON.parse(data.clr_data).map(item => item.clr_name).join(',');
+            }
+
             this.cutting_tables = Object.values(this.data.tables).length > 0 ? this.data.tables[parseInt(data.unit_id)] : [];
             this.shrinkages = [];
             this.summedSizes = [];
@@ -1546,7 +1578,7 @@ export default {
             // this.getOrderList();
             this.getColorList();
             this.getOrderFabricSupplier();
-            this.getShrinkage();
+            // this.getShrinkage();
             await axios.get(`/production/cut-plan/${this.fields.id}`)
                 .then(res => {
                     this.fields.inseams = res.data.inseams;
@@ -1581,6 +1613,29 @@ export default {
                 markers:[]
             };
             delete this.viewData.actions;
+            delete this.viewData.order_id;
+            delete this.viewData.clr_id;
+            if(data.order_id)
+            {
+                this.order_list = [{
+                    order_id:data.order_id,order_code:data.order_code,order_qty:data.order_qty,stl:data.stl_id
+                }];
+                this.viewData.order_id.push(data.order_id);
+            }else{
+                this.order_list = JSON.parse(data.order_data);
+                this.viewData.order_id = JSON.parse(data.order_data).map(item => item.order_id);
+                this.viewData.order_code = JSON.parse(data.order_data).map(item => item.order_code).join(', ');
+                this.viewData.order_qty = JSON.parse(data.order_data).reduce((total,item)=>parseInt(total) + parseInt(item.order_qty||0),0);
+            }
+
+            if(data.clr_id)
+            {
+                this.viewData.clr_id.push(data.clr_id);
+            }else{
+                this.viewData.clr_id = JSON.parse(data.clr_data).map(item => item.clr_id);
+                this.viewData.clr_name = JSON.parse(data.clr_data).map(item => item.clr_name).join(',');
+                this.viewData.clr_code_name = JSON.parse(data.clr_data).map(item => item.clr_name+' | '+item.clr_addt_name).join(', ');
+            }
             this.viewModal = true;
         },
         statementGenerate(data){
@@ -1593,6 +1648,29 @@ export default {
                 markers:[]
             };
             delete this.viewData.actions;
+            delete this.viewData.order_id;
+            delete this.viewData.clr_id;
+            if(data.order_id)
+            {
+                this.order_list = [{
+                    order_id:data.order_id,order_code:data.order_code,order_qty:data.order_qty,stl:data.stl_id
+                }];
+                this.viewData.order_id.push(data.order_id);
+            }else{
+                this.order_list = JSON.parse(data.order_data);
+                this.viewData.order_id = JSON.parse(data.order_data).map(item => item.order_id);
+                this.viewData.order_code = JSON.parse(data.order_data).map(item => item.order_code).join(', ');
+                this.viewData.order_qty = JSON.parse(data.order_data).reduce((total,item)=>parseInt(total) + parseInt(item.order_qty||0),0);
+            }
+
+            if(data.clr_id)
+            {
+                this.viewData.clr_id.push(data.clr_id);
+            }else{
+                this.viewData.clr_id = JSON.parse(data.clr_data).map(item => item.clr_id);
+                this.viewData.clr_name = JSON.parse(data.clr_data).map(item => item.clr_name).join(',');
+                this.viewData.clr_code_name = JSON.parse(data.clr_data).map(item => item.clr_name+' | '+item.clr_addt_name).join(', ');
+            }
             this.statementGenerateModal = true;
         },
         statementList(data){
@@ -1630,6 +1708,29 @@ export default {
                 markers:[]
             };
             delete this.viewData.actions;
+            delete this.viewData.order_id;
+            delete this.viewData.clr_id;
+            if(data.order_id)
+            {
+                this.order_list = [{
+                    order_id:data.order_id,order_code:data.order_code,order_qty:data.order_qty,stl:data.stl_id
+                }];
+                this.viewData.order_id.push(data.order_id);
+            }else{
+                this.order_list = JSON.parse(data.order_data);
+                this.viewData.order_id = JSON.parse(data.order_data).map(item => item.order_id);
+                this.viewData.order_code = JSON.parse(data.order_data).map(item => item.order_code).join(', ');
+                this.viewData.order_qty = JSON.parse(data.order_data).reduce((total,item)=>parseInt(total) + parseInt(item.order_qty||0),0);
+            }
+
+            if(data.clr_id)
+            {
+                this.viewData.clr_id.push(data.clr_id);
+            }else{
+                this.viewData.clr_id = JSON.parse(data.clr_data).map(item => item.clr_id);
+                this.viewData.clr_name = JSON.parse(data.clr_data).map(item => item.clr_name).join(',');
+                this.viewData.clr_code_name = JSON.parse(data.clr_data).map(item => item.clr_name+' | '+item.clr_addt_name).join(', ');
+            }
             this.statementViewModal = true;
         },
         save(){
@@ -1716,14 +1817,15 @@ export default {
         {
             if(!this.fields.id)
             {
-                if(this.order_list.length > 0 && this.fields.order_id)
+                if(this.order_list.length > 0 && this.fields.order_id.length > 0)
                 {
                     let order = this.order_list.filter((order) => {
-                                    return parseInt(order.order_id) == parseInt(this.fields.order_id);
-                                })[0];
-                    this.fields.stl_id = order.stl_id;
-                    this.fields.order_qty = order.order_qty;
-                    this.cutting_tables = Object.values(this.data.tables).length > 0 ? this.data.tables[parseInt(order.unit_id)] : [];
+                                    return this.fields.order_id.includes(order.order_id);
+                                });
+                    console.log(order);
+                    this.fields.stl_id = order[0].stl_id;
+                    this.fields.order_qty = order.reduce((total,item) => parseInt(total) + parseInt(item.order_qty||0),0);
+                    this.cutting_tables = Object.values(this.data.tables).length > 0 ? this.data.tables[parseInt(order[0].unit_id)] : [];
                     const cp_table = Object.values(this.cutting_tables).filter(item => item.type === 'Auto')[0];
                     this.fields.cp_table_id = cp_table ? cp_table.id : '';
                     this.fields.cp_table_width = cp_table ? cp_table.width : '';
@@ -1736,13 +1838,18 @@ export default {
                                 })[0];
                     this.fields.stl_description = stl.stl_description;
                     this.fields.se_name = stl.se_name;
+                    if(this.fields.order_id.length === 1)
+                    {
+                        this.getOrderList();
+                    }
+
                 }
-                if(this.clr_list.length > 0 && this.fields.clr_id)
+                if(this.clr_list.length > 0 && this.fields.clr_id.length > 0)
                 {
                     let clr = this.clr_list.filter((clr) => {
-                                    return parseInt(clr.clr_id) == parseInt(this.fields.clr_id);
-                                })[0];
-                    this.fields.clr_qty = clr.clr_qty;
+                                    return this.fields.clr_id.includes(clr.clr_id);
+                                });
+                    this.fields.clr_qty = clr.reduce((total,item) => parseInt(total) + parseInt(item.clr_qty||0),0);
                 }
             }
         },
@@ -1776,7 +1883,7 @@ export default {
             }
         },
         onOrderSearch(search, loading) {
-            if (search.length) {
+            if (search.length && this.fields.order_id.length === 0) {
                 clearTimeout(this.delayTimeout);
                 this.delayTimeout = setTimeout(() => {
                     loading(true);
@@ -1796,11 +1903,26 @@ export default {
                 }, 1000);
             }
         },
+
+        async getOrderList() {
+            if (this.fields.stl_id) {
+                this.order_list = [];
+                await axios
+                    .get(`/production/style-order-list/${this.fields.stl_id}`)
+                    .then((response) => {
+                        this.order_list = response.data;
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    });
+            }
+        },
         async getColorList() {
-            if (this.fields.order_id) {
+            if (this.fields.order_id.length > 0) {
                 this.clr_list = [];
                 await axios
-                    .get(`/production/order-wise-po-color-list/${this.fields.order_id}`)
+                    .post(`/production/order-wise-po-color-list`,{order_id:this.fields.order_id})
                     .then((response) => {
                         this.clr_list = response.data;
                     })
@@ -1813,17 +1935,17 @@ export default {
         },
         async getShrinkage(){
             this.shrinkages = [];
-            await axios.get(`/production/cut-plan-shrinkages?order_id=${this.fields.order_id}&clr_id=${this.fields.clr_id}`)
+            await axios.get(`/production/cut-plan-shrinkages?order_id=${this.fields.order_id[0]}&clr_id=${this.fields.clr_id[0]}`)
                 .then(res => {
                     this.shrinkages = res.data.length > 0 ? res.data : [];
                 })
                 .catch(err => console.log(err));
         },
         async getOrderFabricSupplier() {
-            if (this.fields.b_id && this.fields.order_id) {
+            if (this.fields.b_id && this.fields.order_id.length > 0) {
                 this.fields.sup_name = "";
                 await axios
-                    .get(`/production/order-fabric-supplier/${this.fields.b_id}/${this.fields.order_id}`)
+                    .post(`/production/order-fabric-supplier`,{b_id:this.fields.b_id,order_id:this.fields.order_id})
                     .then((response) => {
                         this.fields.sup_name = response.data.sup_name;
                         if(!this.fields.id)
@@ -1839,7 +1961,7 @@ export default {
             }
         },
         async getPOSizeData() {
-            if (this.fields.clr_id) {
+            if (this.fields.clr_id.length > 0) {
                 this.setData();
                 this.fields.inseams = [];
                 this.fields.sizes = [];
@@ -1847,7 +1969,10 @@ export default {
                 this.fields.markers = [];
                 this.loading = true;
                 await axios
-                    .get(`/production/order-wise-po-size-list/${this.fields.order_id}/${this.fields.clr_id}`)
+                    .post(`/production/order-wise-po-size-list`,{
+                        order_id:this.fields.order_id,
+                        clr_id:this.fields.clr_id
+                    })
                     .then((response) => {
                         this.fields.inseams = response.data.inseams;
                         this.fields.sizes = response.data.sizes;
@@ -2065,7 +2190,7 @@ export default {
                             // console.log(`item.size_no: ${item.size_no}X${item.inseam} == Balance Qty: ${item.size_balance_qty}`);
                             if(parseInt(cut_no) > 0)
                             {
-                                
+
                                 // console.log(`Counter Increase : ${counter}`);
                                 // console.log(`${parseInt(counter)} <= ${parseInt(marker.max_cut_qty)}`);
                                 if(typeof item.size_category == 'undefined' || item.size_category === marker.size_category || item.size_category === null || marker.size_category === null){
@@ -2095,7 +2220,7 @@ export default {
                                             this.$set(item, 'size_balance_qty', parseInt(item.size_balance_qty) - parseInt(cut_qty));
 
                                         }else{
-                                            
+
                                             this.$set(marker.sizes, size_index, {
                                                 ...marker.sizes[size_index],
                                                 cut_qty: 0
@@ -2427,6 +2552,29 @@ export default {
                 markers:[]
             };
             delete this.viewData.actions;
+            delete this.viewData.order_id;
+            delete this.viewData.clr_id;
+            if(data.order_id)
+            {
+                this.order_list = [{
+                    order_id:data.order_id,order_code:data.order_code,order_qty:data.order_qty,stl:data.stl_id
+                }];
+                this.viewData.order_id.push(data.order_id);
+            }else{
+                this.order_list = JSON.parse(data.order_data);
+                this.viewData.order_id = JSON.parse(data.order_data).map(item => item.order_id);
+                this.viewData.order_code = JSON.parse(data.order_data).map(item => item.order_code).join(', ');
+                this.viewData.order_qty = JSON.parse(data.order_data).reduce((total,item)=>parseInt(total) + parseInt(item.order_qty||0),0);
+            }
+
+            if(data.clr_id)
+            {
+                this.viewData.clr_id.push(data.clr_id);
+            }else{
+                this.viewData.clr_id = JSON.parse(data.clr_data).map(item => item.clr_id);
+                this.viewData.clr_name = JSON.parse(data.clr_data).map(item => item.clr_name).join(',');
+                this.viewData.clr_code_name = JSON.parse(data.clr_data).map(item => item.clr_name+' | '+item.clr_addt_name).join(', ');
+            }
             this.statementModal = true;
         },
         bundleGenerate(data)
@@ -2440,6 +2588,29 @@ export default {
                 markers:[]
             };
             delete this.viewData.actions;
+            delete this.viewData.order_id;
+            delete this.viewData.clr_id;
+            if(data.order_id)
+            {
+                this.order_list = [{
+                    order_id:data.order_id,order_code:data.order_code,order_qty:data.order_qty,stl:data.stl_id
+                }];
+                this.viewData.order_id.push(data.order_id);
+            }else{
+                this.order_list = JSON.parse(data.order_data);
+                this.viewData.order_id = JSON.parse(data.order_data).map(item => item.order_id);
+                this.viewData.order_code = JSON.parse(data.order_data).map(item => item.order_code).join(', ');
+                this.viewData.order_qty = JSON.parse(data.order_data).reduce((total,item)=>parseInt(total) + parseInt(item.order_qty||0),0);
+            }
+
+            if(data.clr_id)
+            {
+                this.viewData.clr_id.push(data.clr_id);
+            }else{
+                this.viewData.clr_id = JSON.parse(data.clr_data).map(item => item.clr_id);
+                this.viewData.clr_name = JSON.parse(data.clr_data).map(item => item.clr_name).join(',');
+                this.viewData.clr_code_name = JSON.parse(data.clr_data).map(item => item.clr_name+' | '+item.clr_addt_name).join(', ');
+            }
             this.bundleGenerateModal = true;
         },
         getQtyBasedOnRange(percentage, value) {

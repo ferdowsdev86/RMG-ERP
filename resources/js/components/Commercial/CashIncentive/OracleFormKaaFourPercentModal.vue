@@ -8,7 +8,7 @@
                                   <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
                                       <i class="las la-chevron-left"></i>
                                   </a>
-                                  <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{item.code}} Form Kaa 4%</h5>
+                                  <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{item.code}} Form Kaa {{ item.incentive_type }}%</h5>
                               </div>
                               <div class="col-md-6 text-right">
                                     <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
@@ -50,7 +50,8 @@
                               <table class="table table-borderless custom-table" width="100%">
                                   <tbody>
                                       <tr>
-                                          <td width="70%">(অনুচ্ছেদ ০৩ (ক) এফই সার্কুলার নং ২১/২০১০ দ্রষ্টব্য)</td>
+                                          <td width="70%" v-if="parseInt(item.incentive_type) == 4">(অনুচ্ছেদ ০৩ (ক) এফই সার্কুলার নং ২১/২০১০ দ্রষ্টব্য)</td>
+                                          <td width="70%" v-else>(অনুচ্ছেদ ০৩ (ক) এফই সার্কুলার নং ০৫/২০২৪ দ্রষ্টব্য)</td>
                                           <td width="30%" style="text-align:right;">ফরম ”ক”</td>
                                       </tr>
                                       <tr>

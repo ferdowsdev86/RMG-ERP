@@ -7,6 +7,7 @@ use Validator;
 use App\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Rap2hpoutre\FastExcel\FastExcel;
@@ -110,13 +111,16 @@ class StoreIssueController extends Controller
 
         $units = unit_by_id();
 
-        $issues = $query->get()->each(function ($rcv, $index) { $rcv->serial = $index + 1; });
+        $issues = $query->get()->each(function ($rcv, $index) use ($units) { 
+            $rcv->serial = $index + 1; 
+            $rcv->unit = isset($units[$rcv->unit_id]) && isset($units[$rcv->unit_id]['hr_unit_short_name']) ? $units[$rcv->unit_id]['hr_unit_short_name'] : '';
+        });
 
         if ($request->has('type') && $request->type == 'csv') {
-            $exportedFilePath = (new FastExcel($issues))->export('issued-item-' . Str::of(auth()->user()->name)->replace(' ', '-') . '.csv', function($issue) use ($units) {
+            $exportedFilePath = (new FastExcel($issues))->export('issued-item-gen-by-' . Str::of(auth()->user()->name)->replace(' ', '-') . '.csv', function($issue) use ($units) {
                 return [
                     'Serial' => $issue->serial,
-                    'Unit' => isset($units[$issue->unit_id]) && isset($units[$issue->unit_id]['hr_unit_short_name']) ? $units[$issue->unit_id]['hr_unit_short_name'] : '',
+                    'Unit' => $issue->unit,
                     'Issue No' => $issue->issue_no,
                     'Requisition' => $issue->requisition_no,
                     'Style' => $issue->stl_no,
@@ -135,10 +139,10 @@ class StoreIssueController extends Controller
         }
 
         if ($request->has('type') && $request->type == 'excel') {
-            $exportedFilePath = (new FastExcel($issues))->export('issued-item-' . Str::of(auth()->user()->name)->replace(' ', '-') . '.xlsx', function($issue) use ($units) {
+            $exportedFilePath = (new FastExcel($issues))->export('issued-item-gen-by-' . Str::of(auth()->user()->name)->replace(' ', '-') . '.xlsx', function($issue) use ($units) {
                 return [
                     'Serial' => $issue->serial,
-                    'Unit' => isset($units[$issue->unit_id]) && isset($units[$issue->unit_id]['hr_unit_short_name']) ? $units[$issue->unit_id]['hr_unit_short_name'] : '',
+                    'Unit' => $issue->unit,
                     'Issue No' => $issue->issue_no,
                     'Requisition' => $issue->requisition_no,
                     'Style' => $issue->stl_no,
@@ -156,8 +160,73 @@ class StoreIssueController extends Controller
             return response()->json(['download' => config('app.url').'/'.$fileName]);
         }
 
+        $columns = [
+            (object)[
+                'title' => 'Serial',
+                'type' => 'sl',
+                'isVisible' => true,
+            ],
+            (object)[
+                'title' => 'Unit',
+                'type' => 'text',
+                'key' => 'unit',
+                'isVisible' => true,
+            ],
+            (object)[
+                'title' => 'Issue No',
+                'type' => 'text',
+                'key' => 'issue_no',
+                'isVisible' => true,
+            ],
+            (object)[
+                'title' => 'Requisition',
+                'type' => 'text',
+                'key' => 'requisition_no',
+                'isVisible' => true,
+            ],
+            (object)[
+                'title' => 'Style',
+                'type' => 'text',
+                'key' => 'stl_no',
+                'isVisible' => true,
+            ],
+            (object)[
+                'title' => 'Order',
+                'type' => 'text',
+                'key' => 'order_code',
+                'isVisible' => true,
+            ],
+            (object)[
+                'title' => 'Buyer',
+                'type' => 'text',
+                'key' => 'buyer_name',
+                'isVisible' => true,
+            ],
+            (object)[
+                'title' => 'Requisition Date',
+                'type' => 'text',
+                'key' => 'requisition_date',
+                'isVisible' => true,
+            ],
+            (object)[
+                'title' => 'Issue Date',
+                'type' => 'text',
+                'key' => 'issue_date',
+                'isVisible' => true,
+            ],
+            (object)[
+                'title' => 'Approve By',
+                'type' => 'text',
+                'key' => 'approval_name',
+                'isVisible' => true,
+            ]
+        ];
+
         if ($request->has('type') && $request->type == 'pdf') {
-            
+            $query = $issues;
+            $pdf = Pdf::loadView('store_inventory.common-pdf', compact('query', 'columns'))->setPaper('a4', 'landscape');
+
+            return $pdf->download('issued-item-gen-by-' . Str::of(auth()->user()->name)->replace(' ', '-') . '.pdf');
         }
 
 

@@ -620,7 +620,7 @@ class FabricInspectionController extends Controller
         try {
             $roll_po = DB::table('mbm_store_inventory.po_roll')->where('gate_in_id', $request->gate_in_id)->pluck('po_id', 'st_inspection_fabric_id')->toArray();
             // $data['po_list'] = collect($roll_po)->count() > 0 ? DB::table('mr_purchase_order as po')->leftJoin('mr_material_color as m', 'po.clr_id', '=', 'm.clr_id')->whereIn('po.po_id', array_values(array_unique($roll_po)))->selectRaw("po.po_id,CONCAT(po.po_no,' | ',m.clr_name) as po_no")->get() : [];
-
+            
             $data['inspection_data'] = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
                                             ->select(
                                                 "f.id",
@@ -634,6 +634,7 @@ class FabricInspectionController extends Controller
                                                 "f.inv_width",
                                                 "f.act_width",
                                                 "f.inv_yds",
+                                                "f.inv_mtr",
                                                 "f.remarks",
                                                 "f.clr_id",
                                                 "f.po_id",

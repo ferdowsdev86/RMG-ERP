@@ -235,8 +235,8 @@ class BillingMasterController extends BaseController
         $validator = Validator::make($request->all(), [
             'bill_no'  => "required",
             'grn_id'  => "required|array",
-            'invoice_file' => 'mimes:jpeg,jpg,png,gif,pdf|required|max:5048',
-            'vat_challan_file' => 'mimes:jpeg,jpg,png,gif,pdf|nullable|max:5048'
+            'invoice_file' => 'mimes:jpeg,jpg,png,gif,pdf|required',
+            'vat_challan_file' => 'mimes:jpeg,jpg,png,gif,pdf|nullable'
         ]);
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
@@ -325,8 +325,8 @@ class BillingMasterController extends BaseController
         $validator = Validator::make($request->all(), [
             'bill_no'  => "required",
             'grn_id'  => "required|array",
-            'invoice_file' => 'mimes:jpeg,jpg,png,gif,pdf|nullable|max:5048',
-            'vat_challan_file' => 'mimes:jpeg,jpg,png,gif,pdf|nullable|max:5048'
+            'invoice_file' => 'mimes:jpeg,jpg,png,gif,pdf|nullable',
+            'vat_challan_file' => 'mimes:jpeg,jpg,png,gif,pdf|nullable'
         ]);
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {

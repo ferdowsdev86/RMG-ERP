@@ -69,7 +69,7 @@ class TestXYZController extends Controller
         // $salaryStructure = salary_breakdown();
         // dd((float)$salaryStructure->other_benefit);
         
-        // return $this->ifterBillProcess();
+        return $this->ifterBillProcess();
         return "";
     }
 
@@ -863,6 +863,7 @@ class TestXYZController extends Controller
             $getatt = DB::table($tbm)
             ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id')
             ->where('m.in_date', $day)
+            ->whereNotIn('m.as_id', [6982, 4706, 3820, 6983, 6972, 7102, 6970, 7093, 4021, 1722, 5813, 9043, 1721, 6977, 4653, 5812, 9837, 15146, 15416, 15494, 16644, 17397, 20093, 23656, 24158, 25844, 28239, 29485, 30320, 31695, 31696, 31827, 31646, 32240, 32478])
             ->get()
             ->keyBy('asdate')
             ->toArray();
@@ -1369,13 +1370,13 @@ class TestXYZController extends Controller
         ->leftJoin('hr_as_basic_info AS b', function($q){
             $q->on('b.as_id', 't.as_id');
         })
-        ->whereIn('t.bill_type', [1])
+        ->whereIn('t.bill_type', [4])
         ->whereIn('b.as_unit_id', [2])
         //->where('b.as_subsection_id', 108)
-        ->whereIn('b.as_location', [7])
+        // ->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
-        ->where('t.bill_date', '>=', '2023-04-01')
-        ->where('t.bill_date', '<=', '2023-04-30')
+        ->where('t.bill_date', '>=', '2024-03-12')
+        ->where('t.bill_date', '<=', '2024-03-21')
         //->where('t.created_at', '>', '2021-06-02 15:00:00')
         //->whereIn('b.as_subsection_id', [185,108])
         //->whereIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])

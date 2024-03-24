@@ -1708,7 +1708,7 @@ table th {
 										
 									  </div>
 								</div>
-								@if(auth()->user()->canany(['Query Attendance','Attendance Report','Manual Attendance Report']) || $accFlag == 1)
+								@if((auth()->user()->canany(['Query Attendance','Attendance Report','Manual Attendance Report']) || $accFlag == 1) && $salaryFlag)
 								<div id="salary" class="tab-pane">
 								    <div class=" transparent">
 										

@@ -1185,7 +1185,8 @@ class EmployeeController extends Controller
                 ->get();
           
             $increments = Increment::where('associate_id', $request->associate_id)
-                ->orderBy('effective_date', 'DESC')->get();
+                ->orderBy('effective_date', 'DESC')->get(); 
+                
             $increments =  collect($increments)->map(function($q) use ($request){
                 $totalTimeDiff = Carbon::now()->diff($q->created_at);
 
@@ -1199,8 +1200,16 @@ class EmployeeController extends Controller
                
                 return $q;
                 });
-           
-              
+           $salaryFlag = true;
+            if($request->associate_id == auth()->user()->associate_id){
+                $inc = collect($increments)->sortByDesc('id')->first();
+                
+                if($inc != null){
+                    $totalTimeDiff = Carbon::now()->diff($inc->created_at);
+                    $salaryFlag = $totalTimeDiff->days>30?true:false;
+                }
+                
+            } 
             $incrementStatus = collect($increments)->where('incrementShow', false)->isEmpty();
 
             $educations = DB::table('hr_education AS e')
@@ -1271,7 +1280,8 @@ class EmployeeController extends Controller
                     'roasterShift',
                     'getAssessment',
                     'getYear',
-                    'leaveBalance'
+                    'leaveBalance',
+                    'salaryFlag'
                 ));
         }
         else

@@ -750,15 +750,50 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
     Route::prefix('/billing-audit')->as('billing-audit.')->group(function (){
 
         Route::get('bill-list',[
-            'middleware'=>'permission:upload-po-attachment',
             'as'=>'bill.list',
-            'uses'=>'ChallanController@index'
+            'uses'=>'BillingMasterController@index'
+        ]);
+        Route::post('bill-list-datatable',[
+            'as'=>'bill.list.datatable',
+            'uses'=>'BillingMasterController@dataTable'
+        ]);
+        Route::post('bill-store',[
+            'as'=>'bill.store',
+            'uses'=>'BillingMasterController@store'
+        ]);
+        Route::post('bill-update',[
+            'as'=>'bill.update',
+            'uses'=>'BillingMasterController@update'
+        ]);
+        Route::post('bill-status-update',[
+            'as'=>'bill.status.update',
+            'uses'=>'BillingMasterController@billStatusUpdate'
+        ]);
+        Route::get('bill-details/{id}',[
+            'as'=>'bill.details',
+            'uses'=>'BillingMasterController@billDetails'
+        ]);
+        Route::get('bill-history/{id}',[
+            'as'=>'bill.details',
+            'uses'=>'BillingMasterController@billHistory'
+        ]);
+        Route::get('grn_list/{po_id}',[
+            'as'=>'grn.list',
+            'uses'=>'BillingMasterController@grn_list'
         ]);
         Route::get('bill-send-to-audit/{id}',[
-            'middleware'=>'permission:upload-po-attachment',
-            'as'=>'bill.list',
-            'uses'=>'ChallanController@sendToAudit'
+            'as'=>'bill.send.to.audit',
+            'uses'=>'BillingMasterController@sendToAudit'
         ]);
+        Route::get('bill-data/{id}',[
+            'as'=>'bill.data',
+            'uses'=>'BillingMasterController@edit'
+        ]);
+        Route::get('bill-send-to-audit/{id}',[
+            'as'=>'bill.send.to.audit',
+            'uses'=>'BillingMasterController@sendToAudit'
+        ]);
+
         Route::post('bill-attachment-upload',[
             'middleware'=>'permission:upload-po-attachment',
             'as'=>'bill.attachment.upload',
@@ -769,11 +804,7 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
             'as'=>'bill.attachment.update',
             'uses'=>'ChallanController@attachmentUpdate'
         ]);
-        Route::post('po-list-datatable',[
-            'middleware'=>'permission:upload-po-attachment',
-            'as'=>'bill.list.datatable',
-            'uses'=>'ChallanController@dataTable'
-        ]);
+
 
         Route::get('po-list',[
             'middleware'=>'permission:upload-po-attachment',

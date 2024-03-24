@@ -38,8 +38,8 @@
             }
         });
     </script>
-    @include('contextmenu')
-    
+    {{-- @include('contextmenu') --}}
+
     @yield('page-script')
     @include('pms.backend.layouts.toster-script')
     @include('pms.backend.layouts.tools')

@@ -1396,6 +1396,8 @@ import slip_print from "./SlipPrint.vue";
 import ManualPackageEntry from "./ManualPackageEntry.vue";
 import ManualPackageEdit from "./ManualPackageEdit.vue";
 import AllSlipPrint from "./AllSlipPrint.vue";
+import { http } from "@/http";
+
 export default {
     name: "Initial_inventory_List",
     components: {
@@ -2024,14 +2026,8 @@ export default {
             this.filter_supplier_length_mtr = [];
             this.total_yds= 0;
             this.total_mtr= 0;
-            axios
-                .get(
-                    this.url +
-                    "/store_inventory/initial_inventory/get_pi_info/" +
-                    item.id +
-                    "/" +
-                    item.gate_in_id
-                )
+            http
+                .get(`${this.url}/store_inventory/initial_inventory/get_pi_info/${item.id}/${item.gate_in_id}`)
                 .then((response) => {
                     // console.log(response.data);
                     if (response.data.type == "success") {

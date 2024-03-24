@@ -3,6 +3,7 @@
 @section('title', config('app.name', 'laravel'). ' | '.$title)
 
 @section('page-css')
+<link rel="stylesheet" href="{{asset('assets/css/jquery-ui.min.css')}}">
 <style>
      .dt-buttons .btn-secondary{
         background: #fba144 !important;
@@ -10,7 +11,10 @@
     }
     .dt-buttons button{margin-right: 5px !important;}
 
-
+    .dt-buttons .add-btn{
+        background: #0caec0 !important;
+        border: 1px solid #0caec0 !important;
+    }
     .dtable tr th {
         position: sticky;
         top: 0;
@@ -37,6 +41,16 @@
     }
     .modal.left .modal-dialog, .modal.right .modal-dialog{width: 350px !important;}
     .filter-btn{background: #089bab !important;color: white;}
+    .select2-container{
+        width:  100% !important;
+    }
+    @media (min-width: 992px)
+    {
+        .modal-po {
+            max-width: 1000px !important;
+        }
+    }
+
 </style>
 @endsection
 
@@ -68,21 +82,21 @@
                         <thead>
                             <tr>
                                 <th class="bg-primary text-white">SL.</th>
+                                <th class="bg-primary text-white">Unit</th>
                                 <th class="bg-primary text-white">Bill No</th>
                                 <th class="bg-primary text-white">Bill Date</th>
                                 <th class="bg-primary text-white">Reference No</th>
-                                <th class="bg-primary text-white">GRN Reference</th>
-                                <th class="bg-primary text-white">GATE In Reference</th>
                                 <th class="bg-primary text-white">Supplier</th>
-                                <th class="bg-primary text-white">PO Qty</th>
-                                <th class="bg-primary text-white">GRN Qty</th>
                                 <th class="bg-primary text-white">PO Amount</th>
-                                <th class="bg-primary text-white">Advance Amount</th>
+                                <th class="bg-primary text-white">Advance <br>Amount</th>
                                 <th class="bg-primary text-white">Bill Amount</th>
+                                <th class="bg-primary text-white">Submitted By</th>
                                 <th class="bg-primary text-white">Status</th>
-                                <th class="bg-primary text-white">Invoice</th>
-                                <th class="bg-primary text-white">Vat</th>
+                                <th class="bg-primary text-white">Audited By</th>
+                                <th class="bg-primary text-white">Payment Status</th>
+                                @if(auth()->user()->canany(['Bill Edit']))
                                 <th class="bg-primary text-white">Action</th>
+                                @endif
                             </tr>
                         </thead>
                         <tbody>
@@ -95,41 +109,147 @@
     </div>
 </div>
 
-<div class="modal" id="POdetailsModel">
-    <div class="modal-dialog modal-lg">
+<!-- Start :: Bill Details Modal -->
+<div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade d-none" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+    <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
         <div class="modal-content">
-            <!-- Modal Header -->
             <div class="modal-header">
-                <h4 class="modal-title">Purchase Order</h4>
+                <h4 class="modal-title">
+                    <i class="fa fa-angle-left"  data-dismiss="modal" style="border:1px solid #bababa;padding:5px 10px;border-radius:5px;cursor:pointer;font-weight:bold;" onclick="$('#right_modal_item').addClass('d-none');$('#right_modal_item').removeClass('show');"></i>
+                    Bill Details
+                </h4>
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
-            <!-- Modal body -->
-            <div class="modal-body" id="body">
+            <div class="modal-body pt-0">
 
             </div>
-            <!-- Modal footer -->
-            <div class="modal-footer">
-                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+            <div class="modal-footer" style="position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: white;
+            z-index: 99999;">
+                <button type="button" class="btn btn-danger" onclick="$('#right_modal_item').addClass('d-none');$('#right_modal_item').removeClass('show');" data-dismiss="modal"><i class="fa fa-times-circle"></i> Close</button>
             </div>
-
         </div>
     </div>
 </div>
+<!-- End :: Bill Detail Modal -->
 
-<div class="modal" id="PurchaseOrderAttachmentModal">
+<!-- Start :: Bill Modal -->
+<div class="modal" id="billModal">
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title">Purchase Order Attachment</h4>
+                <h4 class="modal-title">Bill Attachment Form</h4>
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
 
             <form id="billAttachmentForm" enctype="multipart/form-data">
                 @csrf
                 <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <input type="hidden" name="id" id="bill_id" />
+                            <div class="form-group has-float-label">
+                                <div class="input-group input-group-md mb-3 d- attribute-active po-list">
+                                    <select name="po_id" class="form-control rounded select2 w-100"
+                                    onchange="getPoGrnList(this.value)" data-placeholder="Choose Purchase Order" id="po_id">
+                                        <option value="">Select Please</option>
+                                        @if (!$po_list->isEmpty())
+                                            @foreach ($po_list as $po)
+                                                <option value="{{$po->id}}" data-supplier_name="{{$po->relQuotation->relSuppliers->name}}"
+                                                     data-supplier_id="{{$po->relQuotation->supplier_id}}">{{$po->reference_no}}</option>
+                                            @endforeach
+                                        @endif
+                                    </select>
+                                </div>
+                                <input type="text" class="form-control po-number d-none" readonly  />
+                                <label for="po_id">PO</label>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group has-float-label">
+                                <label for="bill_no"><strong>Bill No <span class="text-danger">*</span></strong></label>
+                                <input type="text" name="bill_no" id="bill_no" class="form-control">
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group has-float-label">
+                                <label for="bill_date"><strong>Bill Date <span class="text-danger">*</span></strong></label>
+                                <input type="date" name="bill_date" id="bill_date" value="{{date('Y-m-d')}}" class="form-control">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group has-float-label">
+                                <label for="supplier_name"><strong>Supplier</strong></label>
+                                <input type="text" name="supplier_name" id="supplier_name" class="form-control" readonly>
+                                <input type="hidden" name="supplier_id" id="supplier_id" class="form-control" readonly>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <table class="table table-striped table-bordered table-head" cellspacing="0" width="100%" id="dataTable">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th class="text-center">{{__('GRN Reference')}}</th>
+                                        <th class="text-center">{{__('GRN Date')}}</th>
+                                        <th class="text-center">{{__('Challan No')}}</th>
+                                        <th class="text-center">{{__('Challan File')}}</th>
+                                        <th class="text-center">{{__('Amount (BDT)')}}</th>
+                                        <th class="text-center">
+                                            <div class="custom-control custom-checkbox">
+                                                <input type="checkbox" class="custom-control-input" id="select_all" onchange="selectAllGrn()">
+                                                <label class="custom-control-label" for="select_all"></label>
+                                            </div>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
 
+                                </tbody>
+                                <tfoot>
+                                    <td colspan="4" class="text-right"><b>Total Bill Amount</b></td>
+                                    <td><input type="text" name="bill_amount" id="bill_amount" placeholder="0.00" class="form-control text-right"></td>
+                                    <td></td>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group has-required">
+                                <div class="form-line">
+                                    <label>Invoice File <i class="fa fa-info-circle" title="Supported format ::jpeg,jpg,png,gif,pdf & file size max :: 5MB"></i>
+                                        <a href="" target="_blank" class="btn btn-primary btn-xs invoice-file d-none"><i class="las la-file-invoice"></i></a>
+                                    </label>
+                                    <div style="position:relative;">
+                                        <a class='btn btn-primary btn-xs font-10' href='javascript:;'>
+                                            Choose File...
+                                            <input name="invoice_file" type="file" style='position:absolute;z-index:2;top:0;left:0;filter: alpha(opacity=0);-ms-filter:"progid:DXImageTransform.Microsoft.Alpha(Opacity=0)";opacity:0;background-color:transparent;color:transparent;' size="40" onchange='$("#upload-file-info").html($(this).val());'>
+                                        </a>
+                                        <span class='label label-info' id="upload-file-info"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="form-line">
+                                    <label>Vat Challan <i class="fa fa-info-circle" title="Supported format ::jpeg,jpg,png,gif,pdf & file size max :: 5MB"></i>
+                                        <a href="" target="_blank" class="btn btn-success btn-xs vat-file d-none"><i class="las la-file-invoice"></i></a>
+                                    </label>
+                                    <div style="position:relative;">
+                                        <a class='btn btn-success btn-xs font-10' href='javascript:;'>
+                                            Choose File...
+                                            <input name="vat_challan_file" type="file" style='position:absolute;z-index:2;top:0;left:0;filter: alpha(opacity=0);-ms-filter:"progid:DXImageTransform.Microsoft.Alpha(Opacity=0)";opacity:0;background-color:transparent;color:transparent;' size="40" onchange='$("#upload-vat-file-info").html($(this).val());'>
+                                        </a>
+                                        <span class='label label-success' id="upload-vat-file-info"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <!-- Modal footer -->
                 <div class="modal-footer">
                     <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times-circle"></i> Close</button>
                     <button type="button" id="save-btn" class="btn btn-primary" onclick="store_data()"><i class="fa fa-floppy-o"></i> Submit</button>
@@ -138,7 +258,60 @@
         </div>
     </div>
 </div>
+<!-- End :: Bill Modal -->
 
+<!-- Start :: PO Modal -->
+<div class="modal" id="POdetailsModel" style="overflow-y: hidden;">
+    <div class="modal-dialog modal-lg modal-po">
+        <div class="modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header po-header" style="cursor: move;">
+                <h4 class="modal-title">Purchase Order</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <!-- Modal body -->
+            <div class="modal-body" id="body" style="cursor: move;overflow-x:hidden;overflow-y: auto;height:600px;">
+
+            </div>
+            <!-- Modal footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End :: PO Modal -->
+
+<!-- Start :: Audit Approval Remarks modal -->
+<div id="approvalModal" class="modal" aria-modal="true" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title"></h4>
+                <button type="button" data-dismiss="modal" class="close"><i class="fa fa-window-close text-danger"></i></button>
+            </div>
+            <form id="billApprovalForm">
+                @csrf
+                <div class="modal-body">
+                    <div class="form-group has-float-label">
+                        <label for="remarks">Remarks</label>
+                        <textarea name="remarks" rows="3" id="remarks" class="form-control"></textarea>
+                        <input type="hidden" readonly="readonly" required="required" name="id" id="bill_id">
+                        <input  type="hidden" readonly="readonly" required="required" name="status" id="bill_status">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="approval-btn" onclick="changeBillStatus()" class="btn btn-primary">
+                        <i class="fa fa-check-circle"></i>Submit
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- End :: Audit Approval Remarks modal -->
+
+<!-- Start :: Search Modal -->
 <div class="modal right fade" id="right_modal_navbar" data-keyboard="false" data-backdrop="static" role="dialog" aria-labelledby="right_modal_navbar">
     <div class="modal-dialog modal-md navbar-modal" role="document" >
         <div class="modal-content">
@@ -152,29 +325,44 @@
                 <div class="modal-body">
                     @csrf
                     <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group has-float-label">
+                                <div class="input-group input-group-md mb-3 d- attribute-active">
+                                    <select name="unit_id" class="form-control rounded select2" id="unit_id">
+                                        <option value="">Select Please</option>
+                                        @if (!collect($units)->isEmpty())
+                                        @foreach ($units as $unit)
+                                        <option value="{{$unit->hr_unit_id}}">{{$unit->hr_unit_name}}</option>
+                                        @endforeach
+                                        @endif
+                                    </select>
+                                </div>
+                                <label for="unit_id">Unit</label>
+                            </div>
+                        </div>
 
                         <div class="col-md-12">
                             <div class="form-group has-float-label">
-                                <input type="text" name="reference_no" id="reference_no" class="form-control">
-                                 <label for="buyer">Reference No</label>
+                                <input type="text" name="bill_no" id="bill_no" class="form-control">
+                                 <label for="bill_no">Bill No</label>
+                             </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group has-float-label">
+                                <input type="text" name="po_no" id="po_no" class="form-control">
+                                 <label for="po_no">PO Reference No</label>
                              </div>
                         </div>
                         <div class="col-md-12">
                             <div class="form-group has-float-label">
                                 <input type="text" name="grn_no" id="grn_no" class="form-control">
-                                 <label for="buyer">GRN No</label>
+                                 <label for="grn_no">GRN Reference No</label>
                              </div>
                         </div>
                         <div class="col-md-12">
                             <div class="form-group has-float-label">
-                                <input type="text" name="gate_in_no" id="gate_in_no" class="form-control">
-                                 <label for="buyer">Gate In No</label>
-                             </div>
-                        </div>
-                        <div class="col-md-12">
-                            <div class="form-group has-float-label">
-                                <input type="text" name="bill_no" id="bill_no" class="form-control">
-                                 <label for="buyer">Bill No</label>
+                                <input type="text" name="challan_no" id="challan_no" class="form-control">
+                                 <label for="challan_no">Challan No</label>
                              </div>
                         </div>
                         <div class="col-md-12">
@@ -182,22 +370,129 @@
                                 <div class="col-md-6">
                                     <div class="form-group has-float-label">
                                         <input type="date" name="bill_from_date" id="bill_from_date" class="form-control">
-                                        <label for="buyer">From Bill Date</label>
+                                        <label for="bill_from_date">From Bill Date</label>
                                      </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group has-float-label">
                                         <input type="date" name="bill_to_date" id="bill_to_date" class="form-control">
-                                        <label for="buyer">To Bill Date</label>
+                                        <label for="bill_to_date">To Bill Date</label>
                                      </div>
                                 </div>
                             </div>
                         </div>
+                        <div class="col-md-12">
+                            <div class="form-group has-float-label">
+                                <input type="text" name="bill_amount" id="bill_amount" class="form-control">
+                                 <label for="bill_amount">Bill Amount</label>
+                             </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group has-float-label">
+                                        <input type="text" name="bill_min_amount" id="bill_min_amount" class="form-control">
+                                        <label for="bill_min_amount">Bill Min Amount</label>
+                                     </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group has-float-label">
+                                        <input type="text" name="bill_max_amount" id="bill_max_amount" class="form-control">
+                                        <label for="bill_max_amount">Bill Max Amount</label>
+                                     </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="form-group has-float-label">
+                                <div class="input-group input-group-md mb-3 d- attribute-active">
+                                    <select name="supplier_id" class="form-control rounded select2" id="supplier_id">
+                                        <option value="">Select Please</option>
+                                        @if (!$suppliers->isEmpty())
+                                        @foreach ($suppliers as $supplier)
+                                            <option value="{{$supplier->id}}">{{$supplier->name}}</option>
+                                        @endforeach
+                                    @endif
+                                    </select>
+                                </div>
+                                <label for="supplier_id">Supplier</label>
+                             </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group has-float-label">
+                                <div class="input-group input-group-md mb-3 d- attribute-active">
+                                    <select name="created_by" class="form-control rounded select2" id="created_by">
+                                        <option value="">Select Please</option>
+                                        @if (!$users->isEmpty())
+                                        @foreach ($users as $user)
+                                            <option value="{{$user->id}}">{{$user->name}}</option>
+                                        @endforeach
+                                    @endif
+                                    </select>
+                                </div>
+                                <label for="created_by">Employee</label>
+                             </div>
+                        </div>
+                        @if(auth()->user()->canany(['Bill Approval Audit Head','Bill Approval Audit']))
+                        <div class="col-md-12">
+                            <div class="form-group has-float-label">
+                                <div class="input-group input-group-md mb-3 d- attribute-active">
+                                    <select name="audited_by" class="form-control rounded select2" id="audited_by">
+                                        <option value="">Select Please</option>
+                                        @if (!$users->isEmpty())
+                                            @foreach (collect($users)->whereIn('as_department_id',[54,59]) as $user)
+                                                <option value="{{$user->id}}">{{$user->name}}</option>
+                                            @endforeach
+                                        @endif
+                                    </select>
+                                </div>
+                                <label for="audited_by">Auditor</label>
+                             </div>
+                        </div>
+                        @endif
+
+                        <div class="col-md-12">
+                            <div class="form-group has-float-label">
+                                <div class="input-group input-group-md mb-3 d- attribute-active">
+                                    <select name="status" class="form-control rounded select2" id="status">
+                                        <option value="">Select Please</option>
+                                        @if(auth()->user()->canany(['Bill Edit']))
+                                        <option value="0">Draft</option>
+                                        @endif
+                                        <option value="1">{{auth()->user()->canany(['Bill Edit']) ? 'Send to audit' : 'Waiting for approval'}}</option>
+                                        <option value="2">Audit approved</option>
+                                        <option value="3">Audit Rejected</option>
+                                        <option value="4">Audit sent to head</option>
+                                    </select>
+                                </div>
+                                <label for="status">Status</label>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group has-float-label">
+                                <div class="input-group input-group-md mb-3 d- attribute-active">
+                                    <select name="payment_status" class="form-control rounded select2" id="payment_status">
+                                        <option value="">Select Please</option>
+                                        <option value="0">Not Paid</option>
+                                        <option value="1">Partially paid</option>
+                                        <option value="2">Full paid</option>
+                                    </select>
+                                </div>
+                                <label for="payment_status">Payment Status</label>
+                            </div>
+                        </div>
+
                     </div>
 
                 </div>
 
-                <div class="modal-footer">
+                <div class="modal-footer" style="position: fixed;
+                bottom: 0;
+                width: 100%;
+                background: white;
+                z-index: 99999;">
                     <div class="form-group">
                         <button id="btn-reset" class="btn btn-danger btn-sm" type="button">
                         <i class="fa fa-undo"></i> Reset</button>
@@ -208,16 +503,50 @@
         </div>
     </div>
 </div>
+<!-- End :: Search Modal -->
+
+<!-- Start :: Search Modal -->
+<div class="modal right fade" id="bill_history_modal" data-keyboard="false" data-backdrop="static" role="dialog" aria-labelledby="right_modal_navbar">
+    <div class="modal-dialog modal-md navbar-modal" role="document" >
+        <div class="modal-content">
+            <div class="modal-header fixed-head">
+                <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+                    <i class="las la-chevron-right"></i>
+                </a>
+                <h5 class="modal-title right-modal-title text-center" id="navbar-title-right"></h5>
+            </div>
+                <div class="modal-body">
+
+
+                </div>
+
+                <div class="modal-footer" style="position: fixed;
+                bottom: 0;
+                width: 100%;
+                background: white;
+                z-index: 99999;">
+                    <div class="form-group">
+                        <button id="btn-reset" class="btn btn-danger btn-sm" data-dismiss="modal" type="button">
+                        <i class="fa fa-times-circle"></i> Close</button>
+                    </div>
+                </div>
+        </div>
+    </div>
+</div>
+<!-- End :: Search Modal -->
 @endsection
 
 @section('page-script')
 <script src="{{ asset('assets/js/simple-print.min.js') }}"></script>
+
+<script src="{{asset('assets/js/jquery-ui.js')}}"></script>
 <script>
 var table;
 
 $(document).ready(function(){
-    $(document).ready(function(){
-        $('body').addClass('sidebar-main');
+    $('body').addClass('sidebar-main');
+    $("#POdetailsModel").draggable({
+      handle: ".po-header" // Set the header as the handle for dragging
     });
     table = $('#dataTable').DataTable({
         "processing": true, //Feature control the processing indicator
@@ -238,28 +567,47 @@ $(document).ready(function(){
             zeroRecords: '<strong class="text-danger">No Data Found</strong>'
         },
         "ajax": {
-            "url": "{{url('pms/billing-audit/po-list-datatable')}}",
+            "url": "{{url('pms/billing-audit/bill-list-datatable')}}",
             "type": "POST",
             "data": function (data) {
-                data.reference_no = $("#form-filter #reference_no").val();
+                data.unit_id = $("#form-filter #unit_id").val();
+                data.supplier_id = $("#form-filter #supplier_id").val();
+                data.created_by = $("#form-filter #created_by").val();
+                data.audited_by = $("#form-filter #audited_by").val();
+                data.status = $("#form-filter #status").val();
+                data.payment_status = $("#form-filter #payment_status").val();
+                data.po_no = $("#form-filter #po_no").val();
                 data.grn_no = $("#form-filter #grn_no").val();
-                data.gate_in_no = $("#form-filter #gate_in_no").val();
+                data.challan_no = $("#form-filter #challan_no").val();
                 data.bill_no = $("#form-filter #bill_no").val();
                 data.bill_from_date = $("#form-filter #bill_from_date").val();
                 data.bill_to_date = $("#form-filter #bill_to_date").val();
+                data.bill_amount = $("#form-filter #bill_amount").val();
+                data.bill_min_amount = $("#form-filter #bill_min_amount").val();
+                data.bill_max_amount = $("#form-filter #bill_max_amount").val();
+
                 data._token       = "{{csrf_token()}}";
             }
         },
         "columnDefs": [{
-                "targets": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],
+                @if(auth()->user()->canany(['Bill Edit']))
+                "targets": [0,1,2,3,4,5,6,7,8,9,10,11,12,13],
+                @else
+                "targets": [0,1,2,3,4,5,6,7,8,9,10,11,12,12],
+                @endif
                 "orderable": false,
             },
             {
-                "targets": [0,1,2,3,4,5,6,7,11,12,13,14],
+                @if(auth()->user()->canany(['Bill Edit']))
+                "targets": [0,1,2,3,4,5,9,10,11,12,13],
+                @else
+                "targets": [0,1,2,3,4,5,9,10,11,12],
+                @endif
+
                 "className": "text-center"
             },
             {
-                "targets": [8,9,10],
+                "targets": [6,7,8],
                 "className": "text-right"
             },
 
@@ -269,6 +617,30 @@ $(document).ready(function(){
             "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'<'float-right'p>>>",
 
         "buttons": [
+            @if(auth()->user()->canany(['Bill Edit']))
+            {
+                'className':'btn btn-primary btn-sm add-btn text-white',
+                'text':'<i class="fa fa-plus-circle"></i> Add New Bill',
+                action:function(e,dt,node,config){
+                    $('#billModal').modal({
+                        keyboard: false,
+                        backdrop: 'static',
+                    });
+                    $('#billAttachmentForm .po-list').removeClass('d-none');
+                    $('#billAttachmentForm .po-number').addClass('d-none');
+                    $('#billModal #billAttachmentForm')[0].reset();
+                    $('#billModal #billAttachmentForm input[type="file"]').val('');
+                    $('#billModal #billAttachmentForm #upload-file-info').text('');
+                    $('#billModal #billAttachmentForm #upload-vat-file-info').text('');
+                    $('#billModal #billAttachmentForm table tbody').empty();
+                    $('#billAttachmentForm .invoice-file').addClass('d-none');
+                    $('#billAttachmentForm .vat-file').addClass('d-none');
+                    $('#billAttachmentForm .invoice-file').attr('href','');
+                    $('#billAttachmentForm .vat-file').attr('href','');
+                    $('.save-btn').prop("disabled", true);
+                }
+            },
+            @endif
             {
                 'className':'btn btn-success btn-sm filter-btn text-white',
                 'text':'<i class="fa fa-filter"></i> Filter',
@@ -287,7 +659,14 @@ $(document).ready(function(){
                 "orientation": "landscape", //portrait
                 "pageSize": "A4", //A3,A5,A6,legal,letter
                 "exportOptions": {
-                    columns: ':visible:not(:eq(14))'
+                    @if(auth()->user()->canany(['Bill Edit']))
+                    columns: ':visible:not(:eq(13))'
+                    @else
+                    columns: function (index, data, node) {
+                            return table.column(index).visible();
+                        }
+                    @endif
+
                 },
                 customize: function (win) {
                     $(win.document.body).addClass('bg-white');
@@ -305,7 +684,13 @@ $(document).ready(function(){
                 "title": "{{ $title }}",
                 "filename": "{{ strtolower(str_replace(' ','-',$title)) }}",
                 "exportOptions": {
-                    columns: ':visible:not(:eq(14))'
+                    @if(auth()->user()->canany(['Bill Edit']))
+                    columns: ':visible:not(:eq(13))'
+                    @else
+                    columns: function (index, data, node) {
+                            return table.column(index).visible();
+                        }
+                    @endif
                 }
             },
             {
@@ -315,7 +700,13 @@ $(document).ready(function(){
                 "title": "{{ $title }}",
                 "filename": "{{ strtolower(str_replace(' ','-',$title)) }}",
                 "exportOptions": {
-                    columns: ':visible:not(:eq(14))'
+                    @if(auth()->user()->canany(['Bill Edit']))
+                    columns: ':visible:not(:eq(13))'
+                    @else
+                    columns: function (index, data, node) {
+                            return table.column(index).visible();
+                        }
+                    @endif
                 },
             },
             {
@@ -327,7 +718,13 @@ $(document).ready(function(){
                 "orientation": "landscape", //portrait
                 "pageSize": "A4", //A3,A5,A6,legal,letter
                 "exportOptions": {
-                    columns: ':visible:not(:eq(14))'
+                    @if(auth()->user()->canany(['Bill Edit']))
+                    columns: ':visible:not(:eq(13))'
+                    @else
+                    columns: function (index, data, node) {
+                            return table.column(index).visible();
+                        }
+                    @endif
                 },
                 customize: function(doc) {
                     doc.defaultStyle.fontSize = 7; //<-- set fontsize to 16 instead of 10
@@ -343,6 +740,12 @@ $(document).ready(function(){
 
     $('#btn-reset').click(function () {
         $('#form-filter')[0].reset();
+        $("#form-filter #unit_id").val('').trigger('change');
+        $("#form-filter #supplier_id").val('').trigger('change');
+        $("#form-filter #created_by").val('').trigger('change');
+        $("#form-filter #audited_by").val('').trigger('change');
+        $("#form-filter #status").val('').trigger('change');
+        $("#form-filter #payment_status").val('').trigger('change');
         table.ajax.reload();
     });
 });
@@ -382,7 +785,7 @@ function showGRNPODetails(element) {
         }
     })
     .fail(function(response){
-        notify('Something went wrong!','error');
+        $.notify('Something went wrong!','error');
     });
 }
 
@@ -404,16 +807,64 @@ function viewRemarks(element){
 
 function UploadPOAttachment(element){
     let id = element.attr('data-id');
-
     $.ajax({
-        url: "{{ route('pms.billing-audit.bill.attachment.upload') }}",
-        type: 'POST',
-        data: {_token: "{{ csrf_token() }}", id:id},
+        url: "{{ url('pms/billing-audit/bill-data') }}/"+id,
+        type: 'GET'
     })
-    .done(function(response) {
-        $('#PurchaseOrderAttachmentModal').find('.modal-body').html(response);
-        $('#PurchaseOrderAttachmentModal').modal('show');
-
+    .done(function(data) {
+        $('#billModal').modal({
+            keyboard: false,
+            backdrop: 'static',
+        });
+        $('#billModal #billAttachmentForm')[0].reset();
+        $('#billModal #billAttachmentForm input[type="file"]').val('');
+        $('#billModal #billAttachmentForm #upload-file-info').text('');
+        $('#billModal #billAttachmentForm #upload-vat-file-info').text('');
+        $('#billModal #billAttachmentForm table tbody').empty();
+        $('#billAttachmentForm .po-list').addClass('d-none');
+        $('#billAttachmentForm .po-number').removeClass('d-none');
+        $('#billAttachmentForm #bill_id').val(data.id);
+        $('#billAttachmentForm .po-number').val(data.purchase_order.reference_no);
+        $('#billAttachmentForm #bill_no').val(data.bill_no);
+        $('#billAttachmentForm #bill_date').val(data.bill_date);
+        $('#billAttachmentForm #supplier_name').val(data.supplier.name);
+        $('#billAttachmentForm #bill_amount').val(data.bill_amount);
+        $('#billAttachmentForm .invoice-file').addClass('d-none');
+        $('#billAttachmentForm .vat-file').addClass('d-none');
+        if(data.invoice_file)
+        {
+            $('#billAttachmentForm .invoice-file').removeClass('d-none');
+            $('#billAttachmentForm .invoice-file').attr('href','/'+data.invoice_file);
+        }
+        if(data.vat_file)
+        {
+            $('#billAttachmentForm .vat-file').removeClass('d-none');
+            $('#billAttachmentForm .vat-file').attr('href','/'+data.vat_file);
+        }
+        let table_data = '';
+        Object.values(data.grn_list).forEach(function(grn){
+                table_data += `<tr>
+                        <td class="text-center">${grn.grn_reference_no}</td>
+                        <td class="text-center">${grn.received_date}</td>
+                        <td class="text-center">${grn.challan}</td>
+                        <td class="text-center">
+                            <a href="/${grn.challan_file}" target="_blank" class="btn ${grn.challan_file ? 'btn-success' : 'btn-secondary'} btn-xs"><i class="las la-file-invoice"></i></a>
+                        </td>
+                        <td class="text-right bill_amount">${grn.gross_price}</td>
+                        <td class="text-center">
+                            <div class="custom-control custom-checkbox">
+                            <input type="checkbox" value="${grn.grn_id}" name="grn_id[]"
+                            class="custom-control-input select_data" onchange="select_single_item()" checked="${grn.is_checked == '1' ? true : false}" id="checkbox_${grn.grn_id}">
+                            <label class="custom-control-label" for="checkbox_${grn.grn_id}"></label>
+                        </div>
+                        </td>
+                    </tr>`;
+               });
+        $('#billModal table tbody').html(table_data);
+        let total = $('.select_data').length; //count total checkbox
+        let total_checked =  $('.select_data:checked').length;//count total checked checkbox
+        (total == total_checked) ? $('#select_all').prop('checked',true) : $('#select_all').prop('checked',false);
+        $('.save-btn').prop("disabled", false);
     })
     .fail(function(response){
         notify('Something went wrong!','error');
@@ -472,13 +923,22 @@ function printFunction() {
 
 function store_data(){
 
-    if(!$('#bill_number').val())
+    if(!$('#billAttachmentForm #bill_no').val())
     {
         $.notify("Please enter bill number!","error");
+    }else if(!$('#billAttachmentForm #bill_amount').val() && $('#billAttachmentForm #bill_amount').val() <= 0){
+        $.notify("Total bill amount must be greater than 0!","error");
     }else{
         let form = document.getElementById('billAttachmentForm');
         let formData = new FormData(form);
-        let url = "{{url('pms/billing-audit/bill-attachment-update')}}";
+        let url = "";
+        if($('#billAttachmentForm #bill_id').val())
+        {
+            url = "{{url('pms/billing-audit/bill-update')}}";
+        }else{
+            url = "{{url('pms/billing-audit/bill-store')}}";
+        }
+
         $.ajax({
             url: url,
             type: "POST",
@@ -498,9 +958,16 @@ function store_data(){
             success: function (data) {
                 $.notify(data.message,data.status);
                 if (data.status == 'success') {
-                    table.ajax.reload(null, false);
+                    if($('#billAttachmentForm #bill_id').val())
+                    {
+                        table.ajax.reload(null, false);
+                    }else{
+                        table.ajax.reload();
+                    }
+
+                    $('#billModal').modal('hide');
                 }
-                $('#PurchaseOrderAttachmentModal').modal('hide');
+
             },
             error: function (xhr, ajaxOption, thrownError) {
                 console.log(thrownError + '\r\n' + xhr.statusText + '\r\n' + xhr.responseText);
@@ -508,6 +975,181 @@ function store_data(){
         });
     }
 
+}
+
+function getPoGrnList(po_id)
+{
+    console.log($('#billAttachmentForm #po_id option:selected').data('supplier_name'));
+    $('#billAttachmentForm #supplier_id').val($('#billAttachmentForm #po_id option:selected').data('supplier_id'));
+    $('#billAttachmentForm #supplier_name').val($('#billAttachmentForm #po_id option:selected').data('supplier_name'));
+    $.ajax({
+        url: "{{url('pms/billing-audit/grn_list')}}/"+po_id,
+        type: "GET",
+        // beforeSend: function(){
+        //     $('#save-btn i').removeClass('fa-floppy-o');
+        //     $('#save-btn i').addClass('fa-spinner fa-spin');
+        // },
+        // complete: function(){
+        //     $('#save-btn i').removeClass('fa-spinner fa-spin');
+        //     $('#save-btn i').addClass('fa-floppy-o');
+        // },
+        success: function (data) {
+            let table_data = '';
+            $('#billModal table tbody').empty();
+            $('#billModal table tbody #bill_amount').val('0');
+            if (data.status == 'success') {
+               Object.values(data.grn_list).forEach(function(grn){
+                table_data += `<tr>
+                        <td class="text-center">${grn.grn_reference_no}</td>
+                        <td class="text-center">${grn.received_date}</td>
+                        <td class="text-center">${grn.challan}</td>
+                        <td class="text-center">
+                            <a href="/${grn.challan_file}" target="_blank" disabled="${grn.challan_file ? false : true}" class="btn ${grn.challan_file ? 'btn-success' : 'btn-secondary'} btn-xs"><i class="las la-file-invoice"></i></a>
+                        </td>
+                        <td class="text-right bill_amount">${grn.gross_price}</td>
+                        <td class="text-center">
+                            <div class="custom-control custom-checkbox">
+                            <input type="checkbox" value="${grn.id}" name="grn_id[]"
+                            class="custom-control-input select_data" onchange="select_single_item()" id="checkbox_${grn.id}">
+                            <label class="custom-control-label" for="checkbox_${grn.id}"></label>
+                        </div>
+                        </td>
+                    </tr>`;
+               });
+               $('#billModal table tbody').html(table_data);
+            }else{
+                $.notify('No GRN data found','error');
+            }
+        },
+        error: function (xhr, ajaxOption, thrownError) {
+            console.log(thrownError + '\r\n' + xhr.statusText + '\r\n' + xhr.responseText);
+        }
+    });
+}
+
+function selectAllGrn() {
+    if($('#select_all').is(":checked")){
+        $('.select_data').prop('checked',true);
+        if($('.select_data:checked').length >= 1)
+        {
+            $('.save-btn').prop("disabled", false);
+        }
+    }else{
+        $('.select_data').prop('checked',false);
+        $('.save-btn').prop("disabled", true);
+    }
+    sum_bill_amount();
+}
+
+function select_single_item()
+{
+    let total = $('.select_data').length; //count total checkbox
+    let total_checked =  $('.select_data:checked').length;//count total checked checkbox
+    (total == total_checked) ? $('#select_all').prop('checked',true) : $('#select_all').prop('checked',false);
+    (total_checked > 0) ?  $('.save-btn').prop("disabled", false) : $('.save-btn').prop("disabled", true);
+    sum_bill_amount();
+}
+
+function sum_bill_amount(){
+    let total_bill_amount = 0;
+    $('.bill_amount').each(function() {
+        if($(this).closest('tr').find('.select_data').is(":checked"))
+        {
+            if ($(this).text() == '') {
+                total_bill_amount += 0;
+            } else {
+                total_bill_amount += parseFloat($(this).text());
+            }
+        }
+    });
+    $('#bill_amount').val(total_bill_amount);
+}
+
+function ChangeApprovalStatus(status,id,bill_no)
+{
+    $('#approvalModal #remarks').val('');
+    $('#approvalModal #bill_id').val(id);
+    $('#approvalModal #bill_status').val(status);
+    $('#approvalModal').modal({
+        keyboard: false,
+        backdrop: 'static',
+    });
+    $('#approvalModal .modal-title').text(`Bill ${bill_no} - Approval Form`);
+}
+
+function changeBillStatus()
+{
+    let form = document.getElementById('billApprovalForm');
+    let formData = new FormData(form);
+    $.ajax({
+        url: "{{url('pms/billing-audit/bill-status-update')}}",
+        type: "POST",
+        data: formData,
+        dataType: "JSON",
+        contentType: false,
+        processData: false,
+        cache: false,
+        beforeSend: function(){
+            $('#approval-btn i').removeClass('fa fa-check-circle');
+            $('#approval-btn i').addClass('fa fa-spinner fa-spin');
+        },
+        complete: function(){
+            $('#approval-btn i').removeClass('fa fa-spinner fa-spin');
+            $('#approval-btn i').addClass('fa fa-check-circle');
+        },
+        success: function (data) {
+            $.notify(data.message,data.status);
+            if (data.status == 'success') {
+                table.ajax.reload(null, false);
+                $('#billApprovalForm')[0].reset();
+                $('#approvalModal').modal('hide');
+            }
+
+        },
+        error: function (xhr, ajaxOption, thrownError) {
+            console.log(thrownError + '\r\n' + xhr.statusText + '\r\n' + xhr.responseText);
+        }
+    });
+}
+function billDetails(id)
+{
+    $.ajax({
+        url: "{{url('pms/billing-audit/bill-details')}}/"+id,
+        type: 'GET',
+    })
+    .done(function(data) {
+        $('#right_modal_item .modal-body').empty().html(data);
+        $('#right_modal_item').modal({
+            keyboard: false,
+            backdrop: 'static',
+        });
+        $('#right_modal_item').removeClass('d-none');
+        $('#right_modal_item').addClass('show');
+    })
+    .fail(function(response){
+        $.notify('Something went wrong!','error');
+    });
+}
+
+function bill_history(element)
+{
+    let id = element.attr('data-id');
+    let bill = element.attr('data-bill');
+    $.ajax({
+        url: "{{url('pms/billing-audit/bill-history')}}/"+id,
+        type: 'GET',
+    })
+    .done(function(data) {
+        $('#bill_history_modal .modal-body').empty().html(data);
+        $('#bill_history_modal').modal({
+            keyboard: false,
+            backdrop: 'static',
+        });
+        $('#bill_history_modal .modal-title').text(`${bill} - Bill History`);
+    })
+    .fail(function(response){
+        $.notify('Something went wrong!','error');
+    });
 }
 </script>
 @endsection

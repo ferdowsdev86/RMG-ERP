@@ -16,7 +16,11 @@ const http = axios.create({
 
 http.interceptors.response.use(
     function (response) {
-        return response;
+        if (response.data.download) {
+            window.open(response.data.download, '_blank');
+        } else {
+            return response;
+        }
     },
     function (error) {
         if (error.response && error.response.status == 400) {

@@ -184,11 +184,11 @@
                                     <tr>
                                         <th class="text-center sticky-head2">SL</th>
                                         <th class="text-center sticky-head2">Invoice No.</th>
-                                        <th class="text-center sticky-head2">Buyer</th>
-                                        <th class="text-center sticky-head2">Bank</th>
-                                        <th class="text-center sticky-head2">Exp No</th>
-                                        <th class="text-center sticky-head2">ELC</th>
-                                        <th class="text-center sticky-head2">Country</th>
+                                        <th class="text-center sticky-head2" style="z-index:99 !important;">Buyer</th>
+                                        <th class="text-center sticky-head2" style="z-index:99 !important;">Bank</th>
+                                        <th class="text-center sticky-head2" style="z-index:99 !important;">Exp No</th>
+                                        <th class="text-center sticky-head2" style="z-index:99 !important;">ELC</th>
+                                        <th class="text-center sticky-head2" style="z-index:99 !important;">Country</th>
                                         <th class="text-center sticky-head2" style="z-index:99 !important;">Vsl Sail</th>
                                         <th class="text-center sticky-head2" style="z-index:99 !important;">RDT</th>
                                         <th class="text-center sticky-head2" style="z-index:99 !important;">Inv Value</th>
@@ -541,7 +541,7 @@ export default {
             },
             invoiceListDataModal:false,
             btnLoader:false,
-            incentive_types:[1,4],
+            incentive_types:[0.5,1,3,4],
             fields:{
                 id:'',
                 code:'',
@@ -804,7 +804,7 @@ export default {
                 let fread_amount = item.fread_amount ? parseFloat(item.fread_amount) : 0;
                 let insurance_amount = item.insurance_amount ? parseFloat(item.insurance_amount) : 0;
                 item.net_fob_value = parseFloat((item.rim_value > 0 ? parseFloat(item.rim_value) : 0) - parseFloat(fread_amount + insurance_amount)).toFixed(2);
-                item.incentive_value = parseFloat(item.net_fob_value * (parseInt(this.fields.incentive_type)/100)).toFixed(2);
+                item.incentive_value = parseFloat(item.net_fob_value * (parseFloat(this.fields.incentive_type)/100)).toFixed(2);
                 total_fread_value += parseFloat(fread_amount);
                 total_insurance_value += parseFloat(insurance_amount);
                 total_net_fob_value += parseFloat(item.net_fob_value);

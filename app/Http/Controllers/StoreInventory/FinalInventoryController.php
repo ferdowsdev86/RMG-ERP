@@ -303,9 +303,9 @@ class FinalInventoryController extends Controller
         $bin_list = DB::table('mbm_store_inventory.st_bin')->get()->pluck('name','id');
 
 
-        $st_inspection_fabric_info = DB::table('mbm_store_inventory.st_inspection_fabric')
+        $st_inspection_fabric_info = DB::table('mbm_store_inventory.st_inspection_fabric as f')
                                         ->select(
-                                            'mbm_store_inventory.st_inspection_fabric.*',
+                                            'f.*',
                                             'mbm_store_inventory.gate_in_details.gate_in_id',
                                             'mbm_store_inventory.gate_in_details.clr_id',
                                             'mbm_store_inventory.gate_in_details.id as gate_in_details_id',
@@ -324,23 +324,25 @@ class FinalInventoryController extends Controller
                                         )
                                             ->when($request->filled('search'), function ($q) use ($request){
                                                 $q->where(function ($q) use ($request){
-                                                    $q->where('mbm_store_inventory.st_inspection_fabric.roll_no', 'like', "%{$request->search}%")
+                                                    $q->where('f.roll_no', 'like', "%{$request->search}%")
                                                         ->orWhere('mbm_store_inventory.gate_in.challan_no', 'like', "%{$request->search}%");
                                                 });
                                             })
                                             ->when($request->filled('factory_roll_no'), function ($q) use ($request){
-                                                    $q->where('mbm_store_inventory.st_inspection_fabric.roll_no', $request->factory_roll_no);
+                                                    $q->where('f.roll_no', $request->factory_roll_no);
                                             })
-                                        ->leftJoin('mbm_store_inventory.gate_in_details','mbm_store_inventory.gate_in_details.id','mbm_store_inventory.st_inspection_fabric.gi_child_id')
+                                        ->leftJoin('mbm_store_inventory.gate_in_details','mbm_store_inventory.gate_in_details.id','f.gi_child_id')
                                         ->leftJoin('mbm_store_inventory.gate_in','mbm_store_inventory.gate_in.id','mbm_store_inventory.gate_in_details.gate_in_id')
-                                        ->leftJoin('mr_style','mr_style.stl_id','mbm_store_inventory.st_inspection_fabric.stl_id')
-                                        ->leftJoin('mr_order_entry','mr_order_entry.order_id','mbm_store_inventory.st_inspection_fabric.order_id')
-                                        // ->leftJoin('mbm_store_inventory.po_roll as pr', 'mbm_store_inventory.st_inspection_fabric.id', 'pr.st_inspection_fabric_id')
+                                        ->leftJoin('mr_style','mr_style.stl_id','f.stl_id')
+                                        ->leftJoin('mr_order_entry','mr_order_entry.order_id','f.order_id')
+                                        ->leftJoin('mbm_store_inventory.st_inspection_results as sir', 'sir.id', 'f.st_inspection_result_id')
+                                        // ->leftJoin('mbm_store_inventory.po_roll as pr', 'f.id', 'pr.st_inspection_fabric_id')
                                         // ->leftJoin('mr_purchase_order', 'pr.po_id', 'mr_purchase_order.po_id')
-                                        ->where('mbm_store_inventory.st_inspection_fabric.binable',1)
+                                        ->where('f.binable', 1)
                                         ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request){
                                             $q->orderBy($request->orderBy, $request->orderDir);
-                                        })->get();
+                                        })
+                                        ->orderBy('sir.id', 'desc')->get();
 
         $st_inventory_info = StInventory::where('inspection_type','Fabric')->get()->keyby('item_inspection_id');
 

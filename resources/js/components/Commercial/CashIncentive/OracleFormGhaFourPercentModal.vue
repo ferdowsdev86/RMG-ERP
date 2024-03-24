@@ -8,7 +8,7 @@
                                   <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
                                       <i class="las la-chevron-left"></i>
                                   </a>
-                                  <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{item.code}} Form Gha 4%</h5>
+                                  <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{item.code}} Form Gha {{ item.incentive_type }}%</h5>
                               </div>
                               <div class="col-md-4 text-right">
                                    <button
@@ -33,7 +33,8 @@
                               <table class="table table-borderless custom-table" width="100%">
                                   <tbody>
                                       <tr>
-                                          <td width="70%">সার্কুলার নং ২১/২০১০ এর ০৪(ক) অনুচ্ছেদ দ্রষ্টব্য</td>
+                                          <td width="70%" v-if="parseInt(item.incentive_type) == 4">সার্কুলার নং ২১/২০১০ এর ০৪(ক) অনুচ্ছেদ দ্রষ্টব্য</td>
+                                          <td width="70%" v-else>সার্কুলার নং ০৫/২০২৪ এর ০৪(ক) অনুচ্ছেদ দ্রষ্টব্য</td>
                                           <td width="30%" style="text-align:right;">ফরম ”ঘ”</td>
                                       </tr>
                                       <tr>

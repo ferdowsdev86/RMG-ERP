@@ -108,6 +108,7 @@ class InitialInventoryController extends Controller
             ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
                 $q->orderBy($request->orderBy, $request->orderDir);
             })
+            ->orderBy('gi.id', 'DESC')
             ->get()->toArray();
 
         $query2 = DB::table('mbm_store_inventory.gate_in AS gi')
@@ -172,6 +173,7 @@ class InitialInventoryController extends Controller
             ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
                 $q->orderBy($request->orderBy, $request->orderDir);
             })
+            ->orderBy('gi.id', 'DESC')
             ->get()->toArray();
 
         $query = collect(array_merge($query1, $query2));
@@ -1151,6 +1153,7 @@ class InitialInventoryController extends Controller
             $item_color_article_data = collect($art_segregate_pi_data)->groupBy('group_key')->map(function($q,$key) use (&$counter){
                 $counter++;
                 $piData = collect($q)->first();
+                
                 return (object)[
                     'mr_cat_item_id' => $piData->mr_cat_item_id,
                     'item_name' => $piData->item_name,
@@ -1159,10 +1162,10 @@ class InitialInventoryController extends Controller
                     'stl_id' => $piData->stl_id,
                     'clr_id' => $piData->clr_id,
                     'clr_name' => trim($piData->clr_name),
-                    'reference_clr_name' => trim($piData->reference_clr_name),
+                    'reference_clr_name' => isset($piData->reference_clr_name) ? trim($piData->reference_clr_name) : "",
                     'article_id' => $piData->article_id,
                     'article_name' => $piData->article_name,
-                    'cutable_witdh' => $piData->cutable_witdh,
+                    'cutable_witdh' => $piData->cutable_witdh ?? '',
                     'pi_uom_id' => $piData->pi_uom_id,
                     'pi_uom' => $piData->pi_uom,
                     'pi_price' => $piData->unit_price,
@@ -1230,11 +1233,14 @@ class InitialInventoryController extends Controller
             $data['uoms'] = uom_by_id();
             $data['item_data'] = $gate_in_data;
             $data['type'] = 'success';
+
+            return response()->json($data);
         } catch (\Exception $e) {
 
             $data['message'] = $e->getMessage();
+
+            return response()->json($data, 400);
         }
-        return response()->json($data);
     }
     public function get_roll_info($gate_id)
     {

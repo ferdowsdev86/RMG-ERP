@@ -11,7 +11,15 @@ const mix = require('laravel-mix');
  |
  */
 
-mix.js('resources/js/app.js', 'public/js')
+mix
+    .webpackConfig({
+        resolve: {
+            alias: {
+                '@': path.resolve(__dirname, 'resources/js')
+            }
+        }
+    })
+    .js('resources/js/app.js', 'public/js')
     .js('resources/js/hr_app.js', 'public/js')
     .js('resources/js/merchandising_app.js', 'public/js')
     .js('resources/js/commercial_app.js', 'public/js')

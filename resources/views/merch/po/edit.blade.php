@@ -349,7 +349,7 @@
                         		<div class="row">
                         			<div class="col-sm-2">
                         				<input type="hidden" name="po_plan" value="{{ $po->po_plan }}">
-                        				@if(auth()->user()->hasRole("Super Admin"))
+                        				@if(auth()->user()->hasRole("Super Admin") || auth()->user()->can('PO Special Edit'))
                         					<button type="button" class="btn btn-primary btn-sm font-12" data-toggle="modal" data-target="#exampleModal">
 												Click To Show Respective Size
 											</button>

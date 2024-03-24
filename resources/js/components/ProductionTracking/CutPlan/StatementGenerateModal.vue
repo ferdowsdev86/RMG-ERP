@@ -1,6 +1,6 @@
 <template>
   <div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common" aria-hidden="true" data-backdrop="static" data-keyboard="false">
-  <div class="modal-dialog modal-lg right-modal-sm-width" role="document" > 
+  <div class="modal-dialog modal-lg right-modal-sm-width" role="document" >
     <div class="modal-content">
       <div class="modal-header">
           <div class="row">
@@ -163,15 +163,15 @@
                                         <tr v-for="(p,pk) in (item.po)">
                                             <td v-if="pk == 0" :rowspan="item.total_po">
                                                 <div class="form-check form-check-inline" v-if="item.statement_status === '0'">
-                                                    <input type="checkbox" :id="i+'mark_'+pk" class="form-check-input" v-model="cut_marker" :value="item"> 
-                                                    <label :for="i+'mark_'+pk" class="form-check-label"> 
+                                                    <input type="checkbox" :id="i+'mark_'+pk" class="form-check-input" v-model="cut_marker" :value="item">
+                                                    <label :for="i+'mark_'+pk" class="form-check-label">
                                                         <strong>{{ item.cut_marker }}</strong>
                                                     </label>
                                                 </div>
                                                 <div v-else class="">
                                                     <strong class="text-success">{{ item.cut_marker }}</strong>
                                                 </div>
-                                                
+
                                             </td>
                                             <td>{{ p.po_no }}</td>
                                             <td v-for="(size,j) in p.sizes" :key="i+'mark_'+j" class="text-center" :style="parseInt(size.qty) > 0 ? 'background:#cde4cd;' : ''">
@@ -224,17 +224,17 @@
                         </div>
                         <div class="col-md-3 pl-0 text-right">
                             <!-- <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false"><i class="las la-times"></i> Close</button> -->
-                            
+
                             <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="save()"><i class="fa fa-save"></i> Generate</button>
                         </div>
                     </div>
-                    
+
                 </div>
             </div>
       </div>
   </div>
   </div>
-</div> 
+</div>
 </template>
 
 <script>
@@ -292,7 +292,10 @@
                 if (this.item.b_id && this.item.order_id) {
                     this.item.sup_name = "";
                     await axios
-                        .get(`/production/order-fabric-supplier/${this.item.b_id}/${this.item.order_id}`)
+                        .post(`/production/order-fabric-supplier`,{
+                        b_id:this.item.b_id,
+                        order_id:this.item.order_id
+                    })
                         .then((response) => {
                             this.item.sup_name = response.data.sup_name;
                         })
@@ -318,7 +321,7 @@
                 value.b_id = this.item.b_id;
                 value.order_id = this.item.order_id;
                 value.cut = this.cut_marker;
-                
+
                 // console.log(value)
                 axios.post('/production/cut-plan-statement-generate',value)
                 .then(res => {
@@ -358,7 +361,7 @@
   margin-bottom: 10px;
   position: relative;
   top: 0px;
-  
+
 }
 .icon-input i {
   position: absolute;

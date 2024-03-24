@@ -62,7 +62,13 @@
                                                             {{ (parseInt(row_index) + parseInt(1)) }}
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
+                                                            <template v-if="column.key == 'order_code'">
+                                                                {{ row.order_data ? (JSON.parse(row.order_data).length > 0 ? JSON.parse(row.order_data).map(item => item.order_code).join(', ') : '') : row.order_code }}
+                                                            </template>
+                                                            <template v-else>
                                                                 {{ row[column.key] }}
+                                                            </template>
+
                                                         </template>
                                                         <template v-else-if="column.type === 'link'">
                                                             <a :href="column.url">{{ row[column.key] }}</a>

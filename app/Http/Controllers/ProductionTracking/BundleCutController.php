@@ -45,7 +45,7 @@ class BundleCutController extends Controller
                 ->orWhere('bcm.po_remarks', 'like', "%{$request->search}%")
                 ->orWhere('bcm.body', 'like', "%{$request->search}%")
                 ->orWhere('ms.stl_no', 'like', "%{$request->search}%")
-                // ->orWhere('mpo.po_no', 'like', "%{$request->search}%")
+                ->orWhere('bcm.order_data', 'like', "%{$request->search}%")
                 ->orWhere('moe.order_code', 'like', "%{$request->search}%");
             });
         })
@@ -377,7 +377,7 @@ class BundleCutController extends Controller
             $q->shrinkage = $match[0]??'';
             return $q;
         });
-        
+
         // dd($records);
         $data['id'] = $records->first()->id;
         $data['ssid'] = $records->first()->ssid;
@@ -428,7 +428,7 @@ class BundleCutController extends Controller
                 ->leftJoin('mbm_production.cut_statement_generate_details as csgd', 'cpms.id', 'csgd.cpms_id')
                 ->whereIn('m.id', $request->marker)
                 ->get();
-            
+
             $getLine = line_by_id();
             $data = collect($records)->groupBy('id', true)
             ->map(function($rec, $key)use($getLine, $markerSl){
@@ -463,7 +463,7 @@ class BundleCutController extends Controller
             if($view_mode == '1'){
                 $data_records[] = $data;
             }else{
-                for ($i=0; $i < count($data); $i++) { 
+                for ($i=0; $i < count($data); $i++) {
                     if($i % 2 == 0){
                         $even[] = $data[$i];
                     }else{
@@ -473,7 +473,7 @@ class BundleCutController extends Controller
                 $data_records[0] = $even??[];
                 $data_records[1] = $odd??[];
             }
-              
+
             return view('production.bundle-cut.multi_recode', compact('data_records', 'view_mode'));
         } catch (\Exception $e) {
             return 'error';

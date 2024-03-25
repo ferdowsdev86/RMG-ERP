@@ -51,7 +51,7 @@
                                   <tbody>
                                       <tr>
                                           <td width="70%" v-if="parseInt(item.incentive_type) == 4">(অনুচ্ছেদ ০৩ (ক) এফই সার্কুলার নং ২১/২০১০ দ্রষ্টব্য)</td>
-                                          <td width="70%" v-else>(অনুচ্ছেদ ০৩ (ক) এফই সার্কুলার নং ০৫/২০২৪ দ্রষ্টব্য)</td>
+                                          <td width="70%" v-else>(এফই সার্কুলার নং ০৫/২০২৪)</td>
                                           <td width="30%" style="text-align:right;">ফরম ”ক”</td>
                                       </tr>
                                       <tr>

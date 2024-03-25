@@ -9,6 +9,22 @@
                                       <i class="las la-chevron-left"></i>
                                   </a>
                                   <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> Bundle Slip</h5>
+                                  <div class="country_section" style="margin:0 auto" v-if="countries.length > 1">
+                                    <div class="row">
+                                        <div class="col">
+                                          <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
+                                            <input type="checkbox" class="custom-control-input bg-primary cnt" id="cnt-all" v-model="isCheckAll" @click='checkAll($event)'>
+                                            <label class="custom-control-label" for="cnt-all"> <p>All</p></label>
+                                          </div>
+                                        </div>
+                                        <div class="col" v-for="(cnt, key) in countries">
+                                          <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
+                                            <input type="checkbox" class="custom-control-input bg-primary cnt" :id="'cnt-'+key" v-model="selected_cnt" :value="cnt.cnt_id" @change='updateCheckall($event, cnt)'>
+                                            <label class="custom-control-label" :for="'cnt-'+key"> <p>{{ cnt.cnt_name }}</p></label>
+                                          </div>
+                                        </div>
+                                    </div>     
+                                  </div>
                               </div>
                               <div class="col-md-4 text-right" style="display: flex;justify-content: end;align-items: center;">
 
@@ -31,7 +47,7 @@
                       </div>
                       <div class="modal-body">
                             <div class="com-md-12" id="printArea" style="width: 100%;display: flex;flex-wrap: wrap;margin:0;padding:0;'">
-                                <div v-for="(group,i) in item" :key="i" style="width:100%;margin:0;padding:0;" :style="i !== 0 ? 'page-break-before: always;' : ''">
+                                <div v-for="(group,i) in dataList" :key="i" style="width:100%;margin:0;padding:0;" :style="i !== 0 ? 'page-break-before: always;' : ''">
                                     <div v-for="(size,j) in group" :key="j" style="width:100%;margin:0;padding:0;" :style="j !== 0 ? 'page-break-before: always;' : ''">
                                         <table class="table table-bordered table-sm" style="width: 100%;" :key="i+'_'+j">
                                             <tbody>
@@ -105,18 +121,90 @@
   import moment from 'moment';
   export default {
       name:"BundleSlip",
-      props:['item'],
+      props:['item', 'countries', 'bundleid'],
       data(){
             return {
-
+                url: window.location.origin,
+                exists_item:[],
+                isCheckAll: true,
+                selected_cnt: [],
+                cntids:[]
             }
       },
       created(){
-
-
+        this.exists_item = JSON.parse(JSON.stringify(this.item));
+        Object.values(this.countries).forEach((item) => {
+            this.cntids.push(item.cnt_id);
+            this.selected_cnt.push(item.cnt_id);
+        });
+      },
+      computed: {
+            dataList()
+            {
+                return this.exists_item;
+            }
       },
       methods: {
-          printReport(){
+            checkAll(event){
+                $('.app-loader').show();
+                this.selected_cnt = [];
+                if (event.target.checked) {
+                    this.isCheckAll = true;
+                    Object.values(this.countries).forEach((item) => {
+                        this.selected_cnt.push(item.cnt_id);
+                    });
+                }
+                this.re_generate_print();
+            },
+            updateCheckall(event, value){
+                $('.app-loader').show();
+                if (event.target.checked) {
+                    let listA = this.countries.map((t) => t.cnt_id);
+                    let allIncluded = listA.every((listA) => this.selected_cnt.includes(listA));
+                    if(allIncluded){
+                        this.isCheckAll = true;
+                    }else{
+                        this.isCheckAll = false;
+                    }
+                } else {
+                    if (this.countries.length != this.selected_cnt.length){
+                        this.isCheckAll = false;
+                    }else{
+                        this.isCheckAll = true;
+                    }
+                    this.selectedData = this.selected_cnt.filter((v) => v !== value.cnt_id);
+                }
+
+                if(this.countries.length === 0) {
+                    this.isCheckAll = false;
+                }
+                this.re_generate_print();
+            },
+            async re_generate_print(){
+                if(this.selected_cnt.length > 0){
+                    await axios.get(this.url + "/production/bundle-cut-country-wise",{
+                        params:{
+                            'bundle_id': this.bundleid,
+                            'cnt_ids': this.selected_cnt,
+                        }
+                    })
+                    .then((response) => {
+                        console.log(response.data)
+                        this.exists_item = response.data;
+                        $('.app-loader').hide();
+                    })
+                    .catch((error) => {
+                        $.notify("Something wrong, please try again!", "error");
+                        $('.app-loader').hide();
+                        console.log(error);
+                    });
+                }else{
+                    // this.selected_cnt = this.cntids;
+                    this.exists_item = JSON.parse(JSON.stringify(this.item));
+                    $('.app-loader').hide();
+                }
+            },
+            printReport(){
                var base_url = window.location.origin;
               var print = new SimplePrint({
                   styles: [
@@ -124,7 +212,7 @@
                   ],
               });
               print.render(document.getElementById("printArea"));
-          },
+            },
 
       },
 

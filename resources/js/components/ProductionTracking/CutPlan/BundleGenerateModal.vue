@@ -177,7 +177,7 @@
         </div>
         
         <BundleRecord  v-if="bundleRecordModal" :item="viewData" @hideModal="bundleRecordModal = false" />
-        <BundleSlip v-if="bundleSlipModal" :item="viewData" @hideModal="bundleSlipModal = false" />
+        <BundleSlip v-if="bundleSlipModal" :item="viewData" :countries="countries" :bundleid="selected_id" @hideModal="bundleSlipModal = false" />
         
     </div>
 </template>
@@ -201,9 +201,11 @@
                 list_view: true,
                 grid_view: false,
                 view_mode:'1',
+                countries: [],
                 btnLoader:false,
                 loading:true,
                 marker_statements:{},
+                selected_id:null,
                 viewData:[],
                 cut_marker:[],
                 select_marker:[],
@@ -349,7 +351,9 @@
             bundleSlip(data) {
                 axios.get(`${this.dataUrl}/${data.bundle_id}/slips`)
                     .then(res => {
-                        this.viewData = res.data;
+                        this.viewData = res.data.value;
+                        this.countries = res.data.countries;
+                        this.selected_id = data.bundle_id;
                         this.bundleSlipModal = true;
                     })
                     .catch(err => console.log(err));

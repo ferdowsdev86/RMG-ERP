@@ -146,6 +146,7 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::get('bundle-cut-multi-records','BundleCutController@multiRecords');
     Route::patch('bundle-cut-data-list/{id}/records','BundleCutController@updateNumberOfItem');
     Route::get('bundle-cut-data-list/{id}/slips','BundleCutController@getSlips');
+    Route::get('bundle-cut-country-wise','BundleCutController@getSlipsCountry');
     Route::get('bundle-cut-style-list','BundleCutController@style_list');
     Route::get('bundle-cut-order-list','BundleCutController@order_list');
     Route::get('bundle-cut-po-list','BundleCutController@po_list');

@@ -301,6 +301,12 @@ class BundleCutController extends Controller
         ->orderBy('sp.id','asc')
         ->get()->unique('barcode');
         $countries = collect($slip_records)->pluck('country', 'cnt_id');
+        $countries = collect($countries)->map(function($q, $k){
+            $c = (object)[];
+            $c->cnt_name = $q;
+            $c->cnt_id = $k;
+            return $c;
+        })->values()->toArray();
         // dd($countries);
         // dd(collect($slip_records)->groupBy('group_code')->map(function($q){
         //     return collect($q)->groupBy('bcss_id')->values()->chunk(4);
@@ -327,6 +333,51 @@ class BundleCutController extends Controller
             'countries' => $countries,
             'value' => $secondArray
         ];
+        return response()->json($response);
+
+    }
+
+    public function getSlipsCountry(Request $request)
+    {
+        
+        $slip_records =  DB::table('mbm_production.bundle_cut_slips as sp')
+        ->join('mbm_production.bundle_cut_master as bcm','sp.bcm_id','bcm.id')
+        ->join('mr_style as ms','bcm.stl_id','ms.stl_id')
+        ->join('mr_product_type as mpt','ms.prd_type_id','mpt.prd_type_id')
+        ->join('mbm_production.bundle_cut_size_shade AS csz','sp.bcss_id','csz.id')
+        ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
+        ->join('mbm_production.bundle_cut_size AS sz', 'sz.id', 'csz.bc_size_id')
+        ->join('mr_material_color AS cl', 'bcm.po_remarks', 'cl.clr_name')
+        ->leftJoin('mr_purchase_order as mpo','csz.po_id','mpo.po_id')
+        ->leftJoin('mr_country as c','mpo.po_delivery_country','c.cnt_id')
+        ->select('sp.barcode','s.shade','s.shade_remarks','sz.size_no as size','csz.size_group','csz.bundle_no', 'csz.start_ply',
+        DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as group_code"),'sp.bcss_id',
+        'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks',
+        'bcm.po_remarks','bcm.body',"sp.part","mpt.prd_type_name as product","cl.clr_addt_name",
+        DB::raw("SUBSTRING(mpo.po_no, LENGTH(mpo.po_no) - 2) as po_no"),DB::raw("SUBSTRING(c.cnt_name, 1, 3) as cnt_name"), 'c.cnt_name as country', 'c.cnt_id')
+        ->where('sp.bcm_id',$request->bundle_id)
+        ->whereIn('mpo.po_delivery_country',$request->cnt_ids)
+        // ->orderBy('sp.bcss_id','asc')
+        ->orderBy('sp.id','asc')
+        ->get()->unique('barcode');
+        // dd($slip_records);
+        $slip_data = collect($slip_records)->groupBy('group_code')->map(function($q){
+            return collect($q)->groupBy('bcss_id')->values()->chunk(4);
+        })->values();
+        $secondArray = [];
+        foreach ($slip_data as $i => $group) {
+            foreach ($group as $j => $size) {
+                $mergedArray = array_merge(...$size->toArray());
+
+                $organizedArray = [];
+                foreach ($mergedArray as $item) {
+                    $part = $item->part;
+                    $organizedArray[$part][] = $item;
+                }
+                $secondArray[$i][$j] = collect($organizedArray)->values();
+            }
+        }
+        
         return response()->json($secondArray);
 
     }

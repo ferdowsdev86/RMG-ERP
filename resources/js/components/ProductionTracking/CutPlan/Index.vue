@@ -63,13 +63,13 @@
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
                                                             <template v-if="column.key == 'order_code'">
-                                                                {{ row.order_id ? row.order_code : (JSON.parse(row.order_data).length > 0 ? JSON.parse(row.order_data).map(item => item.order_code).join(', ') : '') }}
+                                                                {{ row.order_id > 0 ? row.order_code : (JSON.parse(row.order_data).length > 0 ? JSON.parse(row.order_data).map(item => item.order_code).join(', ') : '') }}
                                                             </template>
                                                             <template v-else-if="column.key == 'order_qty'">
-                                                                {{ row.order_id ? row.order_qty : (JSON.parse(row.order_data).length > 0 ? JSON.parse(row.order_data).reduce((total,item) => parseInt(total) + parseInt(item.order_qty||0),0) : 0) }}
+                                                                {{ row.order_id > 0 ? row.order_qty : (JSON.parse(row.order_data).length > 0 ? JSON.parse(row.order_data).reduce((total,item) => parseInt(total) + parseInt(item.order_qty||0),0) : 0) }}
                                                             </template>
                                                             <template v-else-if="column.key == 'clr_name'">
-                                                                {{ row.clr_id ? row.clr_code_name : (JSON.parse(row.clr_data).length > 0 ? JSON.parse(row.clr_data).map(item => item.clr_name+' | '+item.clr_addt_name).join(', ') : '') }}
+                                                                {{ row.clr_id > 0 ? row.clr_code_name : (JSON.parse(row.clr_data).length > 0 ? JSON.parse(row.clr_data).map(item => item.clr_name+' | '+item.clr_addt_name).join(', ') : '') }}
                                                             </template>
 
                                                             <template v-else>
@@ -200,7 +200,7 @@
                                         <div class="col-md-2 pr-0 pt-0">
 
                                             <div class="form-group has-float-label has-required">
-                                                <v-select v-model="fields.order_id" multiple :filterable="false" @input="getOrderList();getColorList();getOrderFabricSupplier();" :options="order_list" label="order_code"
+                                                <v-select v-model="fields.order_id" multiple :filterable="true" @input="getOrderList();getColorList();getOrderFabricSupplier();" :options="order_list" label="order_code"
                                                     :reduce="(order) =>order.order_id" id="order_id" @search="onOrderSearch" placeholder="Search order No. ...">
                                                     <template slot="no-options">
                                                         Type to search Order No. ...
@@ -1551,7 +1551,7 @@ export default {
             this.po_expand = false;
             this.fields.order_id = [];
             this.fields.clr_id = [];
-            if(data.order_id)
+            if(data.order_id > 0)
             {
                 this.order_list = [{
                     order_id:data.order_id,order_code:data.order_code,order_qty:data.order_qty,stl:data.stl_id
@@ -1563,7 +1563,7 @@ export default {
                 this.fields.order_qty = JSON.parse(data.order_data).reduce((total,item)=>parseInt(total) + parseInt(item.order_qty||0),0);
             }
 
-            if(data.clr_id)
+            if(data.clr_id > 0)
             {
                 this.fields.clr_id.push(data.clr_id);
             }else{
@@ -1617,7 +1617,7 @@ export default {
             delete this.viewData.clr_id;
             this.viewData.order_id = [];
             this.viewData.clr_id = [];
-            if(data.order_id)
+            if(data.order_id > 0)
             {
                 this.order_list = [{
                     order_id:data.order_id,order_code:data.order_code,order_qty:data.order_qty,stl:data.stl_id
@@ -1631,7 +1631,7 @@ export default {
                 this.viewData.order_qty = JSON.parse(data.order_data).reduce((total,item)=>parseInt(total) + parseInt(item.order_qty||0),0);
             }
 
-            if(data.clr_id)
+            if(data.clr_id > 0)
             {
                 this.viewData.clr_id.push(data.clr_id);
             }else{
@@ -1655,7 +1655,7 @@ export default {
             delete this.viewData.clr_id;
             this.viewData.order_id = [];
             this.viewData.clr_id = [];
-            if(data.order_id)
+            if(data.order_id > 0)
             {
                 this.order_list = [{
                     order_id:data.order_id,order_code:data.order_code,order_qty:data.order_qty,stl:data.stl_id
@@ -1668,7 +1668,7 @@ export default {
                 this.viewData.order_qty = JSON.parse(data.order_data).reduce((total,item)=>parseInt(total) + parseInt(item.order_qty||0),0);
             }
 
-            if(data.clr_id)
+            if(data.clr_id > 0)
             {
                 this.viewData.clr_id.push(data.clr_id);
             }else{
@@ -1717,7 +1717,7 @@ export default {
             delete this.viewData.clr_id;
             this.viewData.order_id = [];
             this.viewData.clr_id = [];
-            if(data.order_id)
+            if(data.order_id > 0)
             {
                 this.order_list = [{
                     order_id:data.order_id,order_code:data.order_code,order_qty:data.order_qty,stl:data.stl_id
@@ -1730,7 +1730,7 @@ export default {
                 this.viewData.order_qty = JSON.parse(data.order_data).reduce((total,item)=>parseInt(total) + parseInt(item.order_qty||0),0);
             }
 
-            if(data.clr_id)
+            if(data.clr_id > 0)
             {
                 this.viewData.clr_id.push(data.clr_id);
             }else{
@@ -2550,7 +2550,7 @@ export default {
         },
         StatementEntry(data)
         {
-        console.log(data);
+
             this.viewData = {
                 ...data,
                 sup_name:'',
@@ -2564,7 +2564,7 @@ export default {
             delete this.viewData.clr_id;
             this.viewData.order_id = [];
             this.viewData.clr_id = [];
-            if(data.order_id)
+            if(data.order_id > 0)
             {
                 this.order_list = [{
                     order_id:data.order_id,order_code:data.order_code,order_qty:data.order_qty,stl:data.stl_id
@@ -2577,7 +2577,7 @@ export default {
                 this.viewData.order_qty = JSON.parse(data.order_data).reduce((total,item)=>parseInt(total) + parseInt(item.order_qty||0),0);
             }
 
-            if(data.clr_id)
+            if(data.clr_id > 0)
             {
                 this.viewData.clr_id.push(data.clr_id);
             }else{
@@ -2602,7 +2602,7 @@ export default {
             delete this.viewData.clr_id;
             this.viewData.order_id = [];
             this.viewData.clr_id = [];
-            if(data.order_id)
+            if(data.order_id > 0)
             {
                 this.order_list = [{
                     order_id:data.order_id,order_code:data.order_code,order_qty:data.order_qty,stl:data.stl_id
@@ -2615,7 +2615,7 @@ export default {
                 this.viewData.order_qty = JSON.parse(data.order_data).reduce((total,item)=>parseInt(total) + parseInt(item.order_qty||0),0);
             }
 
-            if(data.clr_id)
+            if(data.clr_id > 0)
             {
                 this.viewData.clr_id.push(data.clr_id);
             }else{

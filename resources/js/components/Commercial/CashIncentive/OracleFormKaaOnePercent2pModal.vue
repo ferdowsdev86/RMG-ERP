@@ -8,7 +8,7 @@
                                   <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
                                       <i class="las la-chevron-left"></i>
                                   </a>
-                                  <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{item.code}} Form Kaa 1% 2P</h5>
+                                  <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{item.code}} Form Kaa {{ item.incentive_type }}% 2P</h5>
                               </div>
                               <div class="col-md-4 text-right">
                                    <button
@@ -47,7 +47,7 @@
                                           <td style="text-align:center;vertical-align: top;" width="20%">প্রযোজ্য ক্ষেত্রে জাহাজ ভাড়ার পরিমান</td>
                                           <td style="text-align:center;vertical-align: top;" width="20%">বৈদেশিক মুদ্রায় পরিশোধ্য কমিশন, ইনসুরেন্স ইত্যাদি (যদি থাকে) </td>
                                           <td style="text-align:center;vertical-align: top;" width="20%">নীট এফওবি রপ্তানি মূল্য <br> (বৈদেশিক মুদ্রায়)<br><br>(১)-(২ + ৩)</td>
-                                          <td style="text-align:center;vertical-align: top;" width="20%">পরিশোধ্য বিশেষ নগদ সহায়তার পরিমান (টাকায়)<br>৪ * ১%  *(রপ্তানিমূল্য প্রত্যাবাসনের তারিখে সংশিষ্ঠ বৈদেশিক মুদ্রার ওডি সাইট ক্রয় মূল্য)</td>
+                                          <td style="text-align:center;vertical-align: top;" width="20%">পরিশোধ্য বিশেষ নগদ সহায়তার পরিমান (টাকায়)<br>৪ * {{ parseInt(item.incentive_type) == 1 ? '১'  : '০.৫' }}%  *(রপ্তানিমূল্য প্রত্যাবাসনের তারিখে সংশিষ্ঠ বৈদেশিক মুদ্রার ওডি সাইট ক্রয় মূল্য)</td>
                                       </tr>
                                       <tr>
                                           <td style="text-align:center;">১</td>

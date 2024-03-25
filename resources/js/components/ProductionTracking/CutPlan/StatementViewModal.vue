@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common" aria-hidden="true" data-backdrop="static" data-keyboard="false">
-      <div class="modal-dialog modal-lg right-modal-sm-width" role="document" > 
+      <div class="modal-dialog modal-lg right-modal-sm-width" role="document" >
         <div class="modal-content">
           <div class="modal-header">
               <div class="row">
@@ -67,19 +67,19 @@
                                 <tbody>
                                     <tr>
                                         <td><b>Buyer</b></td>
-                                        <td><b>:</b> {{ item.master.b_name }}</td>
+                                        <td><b>:</b> {{ item.b_name }}</td>
                                         <td><b>Style</b></td>
                                         <td><b>:</b> {{ item.master.stl_no }}</td>
                                         <td><b>Order</b></td>
-                                        <td><b>:</b> {{ item.master.order_code }}</td>
+                                        <td><b>:</b> {{ item.order_code }}</td>
                                         <td><b>Description</b></td>
                                         <td><b>:</b> {{ item.master.stl_description }}</td>
                                     </tr>
                                     <tr>
                                         <td><b>G. Qty</b></td>
-                                        <td><b>:</b> {{ item.master.order_qty }}</td>
+                                        <td><b>:</b> {{ item.order_qty }}</td>
                                         <td><b>Color</b></td>
-                                        <td><b>:</b> {{ item.master.clr_code_name || item.master.clr_name }}</td>
+                                        <td><b>:</b> {{ item.clr_code_name }}</td>
                                         <td><b>Color Qty</b></td>
                                         <td><b>:</b> {{ item.master.clr_qty }}</td>
                                         <td><b>Season</b></td>
@@ -175,15 +175,15 @@
                                             <tr v-for="(p,pk) in (item.po)">
                                                 <td v-if="pk == 0" :rowspan="item.total_po">
                                                     <div class="form-check form-check-inline" v-if="item.statement_status === '0'">
-                                                        <input type="checkbox" :id="i+'mark_'+pk" class="form-check-input" v-model="cut_marker" :value="item"> 
-                                                        <label :for="i+'mark_'+pk" class="form-check-label"> 
+                                                        <input type="checkbox" :id="i+'mark_'+pk" class="form-check-input" v-model="cut_marker" :value="item">
+                                                        <label :for="i+'mark_'+pk" class="form-check-label">
                                                             <strong>{{ item.cut_marker }}</strong>
                                                         </label>
                                                     </div>
                                                     <div v-else class="">
                                                         <strong class="text-success">{{ item.cut_marker }}</strong>
                                                     </div>
-                                                    
+
                                                 </td>
                                                 <td>{{ p.po_no }}</td>
                                                 <td v-for="(size,j) in p.sizes" :key="i+'mark_'+j" class="text-center" :style="parseInt(size.qty) > 0 ? 'background:#cde4cd;' : ''">
@@ -219,12 +219,12 @@
                             </table>
                         </div>
                     </div>
-                    
+
                 </div>
           </div>
       </div>
       </div>
-    </div>    
+    </div>
   </div>
 </template>
 
@@ -275,7 +275,7 @@
                         }else{
                             $.notify(res.data.message, res.data.type)
                         }
-                        
+
                     })
                     .catch(err => console.log(err));
             },
@@ -283,7 +283,10 @@
                 if (this.item.b_id && this.item.order_id) {
                     this.item.sup_name = "";
                     await axios
-                        .get(`/production/order-fabric-supplier/${this.item.b_id}/${this.item.order_id}`)
+                        .post(`/production/order-fabric-supplier`,{
+                        b_id:this.item.b_id,
+                        order_id:this.item.order_id
+                    })
                         .then((response) => {
                             this.item.sup_name = response.data.sup_name;
                         })
@@ -297,7 +300,7 @@
             {
                 return moment(date).format('DD-MMM-YY');
             },
-            
+
       },
       mounted() {
         $('[data-toggle="tooltip"]').tooltip();
@@ -319,7 +322,7 @@
   margin-bottom: 10px;
   position: relative;
   top: 0px;
-  
+
 }
 .icon-input i {
   position: absolute;

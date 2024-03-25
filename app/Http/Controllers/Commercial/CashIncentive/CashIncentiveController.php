@@ -52,7 +52,18 @@ class CashIncentiveController extends Controller
             $data['invoices'] = [];
             $data['tenor_days'] = 0;
             $already_submitted_invoice_list = CashIncentiveMaster::already_submitted_invoice_list($file_no, $incentive_type);
-            $opposite_incentive_submitted_invoice_list = CashIncentiveMaster::opposite_incentive_submitted_invoice_list($file_no, $incentive_type == 1 ? 4 : 1);
+            $opposite_incentive = '';
+            if($incentive_type == 1)
+            {
+                $opposite_incentive = 4;
+            }elseif ($incentive_type == 0.5) {
+                $opposite_incentive = 3;
+            }elseif ($incentive_type == 3) {
+                $opposite_incentive = 0.5;
+            }else{
+                $opposite_incentive = 1;
+            }
+            $opposite_incentive_submitted_invoice_list = CashIncentiveMaster::opposite_incentive_submitted_invoice_list($file_no, $opposite_incentive);
 
             if (!$opposite_incentive_submitted_invoice_list->isEmpty()) {
                 $invoice_list = collect($opposite_incentive_submitted_invoice_list)->groupBy('invoice_no')->map(function ($q) {
@@ -159,10 +170,11 @@ class CashIncentiveController extends Controller
 
     public function store(Request $request)
     {
+
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            // dd($request->all());
+
             $code = date('Y') . '-ERP' . (CashIncentiveMaster::count() + 1);
             if (DB::table('mbmcomm.cm_cash_incentive_master')->where('code', $code)->exists()) {
                 $code = date('Y') . '-ERP' . (CashIncentiveMaster::count() + 2);

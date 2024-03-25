@@ -959,7 +959,7 @@ class StockController extends Controller
                         ->when(isset($request->search) && strlen($request->search) != '', function($q) use ($request) {
                             $q->where('i.item_name', 'LIKE', '%'.$request->search.'%');
                         })
-                        ->orderBy('value', 'ASC')
+                        ->orderBy('s.updated_at', 'DESC')
                         ->get();
 
             $items->map(function($item) {

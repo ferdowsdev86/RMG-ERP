@@ -8,7 +8,7 @@
                                   <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
                                       <i class="las la-chevron-left"></i>
                                   </a>
-                                  <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{item.invoice_no}} Form Kha 1% 2P</h5>
+                                  <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{item.invoice_no}} Form Kha {{ item.incentive_type }}% 2P</h5>
                               </div>
                               <div class="col-md-4 text-right">
                                    <button

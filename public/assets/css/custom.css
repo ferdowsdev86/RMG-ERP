@@ -1842,4 +1842,23 @@ color:#2fa360 ;
  .datatable-custom-grid .dropdown-menu {
     margin: 10px 0 0 !important;
  }
+ .datatable-custom-grid a.tooltip-container {
+    position: relative;
+ }
+.datatable-custom-grid span.tooltip-text {
+    display: none;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 99999999999999999999;
+    font-family: sans-serif;
+    padding: 5px 8px;
+    background-color: black;
+    color: #fff;
+    border-radius: 6px;
+    text-wrap: nowrap;
+ }
+ .datatable-custom-grid .tooltip-container:hover .tooltip-text {
+    display: block; 
+ }
 

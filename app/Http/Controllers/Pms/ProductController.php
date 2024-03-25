@@ -75,7 +75,7 @@ class ProductController extends Controller
                 return Datatables::of($products)
                     ->addIndexColumn()
                     ->addColumn('product_type', function ($product){
-                        return $product->category->category->is_fixed_asset == 1 ? 'Fixed Asset' : ($product->category->category->is_cwip == 1 ? 'CWIP' : 'Products');
+                        return $product->category->is_fixed_asset == 1 ? 'Fixed Asset' : ($product->category->is_cwip == 1 ? 'CWIP' : 'Products');
                     })
                     ->addColumn('category', function($product){
                         return isset($product->category->category->name) ? $product->category->category->name : '';

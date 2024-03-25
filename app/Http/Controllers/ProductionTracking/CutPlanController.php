@@ -477,7 +477,7 @@ class CutPlanController extends Controller
     {
         $order_id = $request->order_id;
         $clr_id   = $request->clr_id;
-        // dd($order_id,$clr_id);
+
         $size_sorting = ['XXXS' => '0','XXS' => '1','XS' => '2','S' => '3','M' => '4','L' => '5','XL' => '6',
         'XXL' => '7','XXXL' => '8','CH' => '3','M' => '4','G' => '5','EG' => '6','ECH' => '7'];
         $po = DB::table('mr_purchase_order as po')
@@ -526,6 +526,7 @@ class CutPlanController extends Controller
                 $q->actual_size = $q->size_no;
                 $q->size_no = isset($pr_cutting_size[$country][$q->size_no][0]) ? $pr_cutting_size[$country][$q->size_no][0]->digit_size : $q->size_no;
                 $size = preg_split("/(\/| \?|=|X|x|-)/", $q->size_no)[0];
+                // dd(preg_split("/(\/| \?|=|X|x|-)/", $q->size_no, -1, PREG_SPLIT_DELIM_CAPTURE));
                 if(preg_match('/^\d+\s\d+$/', $q->size_no))
                 {
                     $check_size = explode(" ",$q->size_no);
@@ -535,12 +536,17 @@ class CutPlanController extends Controller
                 }
                 $check_size_integer = end($check_size);
                 if (count($check_size) > 1 && is_numeric($check_size_integer)) {
+                    $actual_size = preg_split("/(\/| \?|=|X|x|-)/", $q->actual_size, -1, PREG_SPLIT_DELIM_CAPTURE);
                     $q->size_no = $size;
                     $q->inseam =  $check_size_integer;
                     $q->ins_group = $q->size_category.'-'.$check_size_integer;
+                    $actual_size[0] = $q->size_no;
+                    $actual_size[count($actual_size) - 1] = $q->inseam;
+                    $q->actual_size = implode('',$actual_size);
                 }
                 return $q;
             })->sortBy('size_no');
+            // dd($po_size_list);
         }
         // dd($po_size_list);
         $inseamPluck = collect($po_size_list)->pluck('inseam');
@@ -571,6 +577,7 @@ class CutPlanController extends Controller
 
         if(count($inseam) > 0 && $inseamCount > $nonInseamCount)
         {
+
             $allSizes = $inseam->flatMap(function ($group) {
                 static $sizeIdCounter = 0;
                 $groupNo = $group->group_no;

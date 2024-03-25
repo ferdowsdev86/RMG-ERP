@@ -486,7 +486,7 @@
                                                             <td colspan="6" style="height:20px;">
                                                                 This is also certify that our records reveal that there is no discount allowed to them against repatriation of export proceds as per
                                                                 <b v-if="parseInt(viewData.incentive_type) == 1">F.E. Circular No. 01/2020 dated 07.01.2020 or there is no unrepatriated export proceds against export made by them during last 2 (two) years.</b>
-                                                                <b v-else>F.E. Circular No. 05/2024 dated 01.02.2024 or there is no unrepatriated export proceds against export made by them during last 2 (two) years.</b>
+                                                                <b v-else>F.E. Circular No. 05/2024 dated 12.02.2024 or there is no unrepatriated export proceds against export made by them during last 2 (two) years.</b>
                                                             </td>
                                                         </tr>
                                                         <tr>
@@ -522,7 +522,7 @@
                                                             <td colspan="6" style="height:20px;">
                                                                 This is also certify that our records reveal that there is no discount allowed to them against repatriation of export proceds as per
                                                                 <b v-if="parseInt(viewData.incentive_type) == 4">F.E. Circular No. 21/2010 dated 09.11.2010 or there is no unrepatriated export proceds against export made by them during last 2 (two) years.</b>
-                                                                <b v-else>F.E. Circular No. 05/2024 dated 01.02.2024 or there is no unrepatriated export proceds against export made by them during last 2 (two) years.</b>
+                                                                <b v-else>F.E. Circular No. 05/2024 dated 12.02.2024 or there is no unrepatriated export proceds against export made by them during last 2 (two) years.</b>
                                                             </td>
                                                         </tr>
                                                         <tr>
@@ -600,7 +600,7 @@
                                                             বিষয়ঃ  {{ parseInt(viewData.incentive_type) == 1 ? '১' : '০.৫' }}% বিশেষ নগদ সহায়তা গ্রহনের জন্য সুপারিশ পত্রের আবেদন।
                                                             <br><br>
                                                             জনাব,<br><br>
-                                                            বিনীত নিবেদন এই যে, বিশ্ব মন্দা মকাবেলায় বাংলাদেশ ব্যাংকের সার্কুলার নং-{{[1].includes(parseInt(viewData.incentive_type)) ? '২৯ তারিখ ২০-০৯-২০২১' : '০৫ তারিখ ০১-০২-২০২৪'}} অনুযায়ী
+                                                            বিনীত নিবেদন এই যে, বিশ্ব মন্দা মকাবেলায় বাংলাদেশ ব্যাংকের সার্কুলার নং-{{[1].includes(parseInt(viewData.incentive_type)) ? '২৯ তারিখ ২০-০৯-২০২১' : '০৫ তারিখ ১২-০২-২০২৪'}} অনুযায়ী
                                                             মোট রপ্তানীর আওতায় ({{[1].includes(parseInt(viewData.incentive_type)) ? '২০২০-২০২১' : '২০২৩-২০২৪'}} অর্থবছর থেকে জাহাজীকৃত পন্যের ক্ষেত্রে) বিশ্ব মন্দা মোকাবেলায় সরকারী সহায়তা পাইবার জন্য আপনার দপ্তরে বাংলাদেশ ব্যাংকের নির্ধারিত ফরম
                                                             পূরণ করে দাখিল করা হইল।<br><br>
                                                             অতএব, মহোদয় নিকট আবেদন এই যে, উপরোক্ত তথ্যাদি বিবেচনা করিয়া {{ viewData.unit_name }} কে Contract No. {{ viewData.sales_contract_text }}
@@ -611,7 +611,7 @@
                                                             বিষয়ঃ {{ parseInt(viewData.incentive_type) == 4 ? '৪' : '৩' }}% বাজার সম্প্রসারণ সহায়তা গ্রহনের জন্য সুপারিশ পত্রের আবেদন।
                                                             <br><br>
                                                             জনাব,<br><br>
-                                                            বিনীত নিবেদন এই যে, বিশ্ব মন্দা মকাবেলায় বাংলাদেশ ব্যাংকের সার্কুলার নং-{{[4].includes(parseInt(viewData.incentive_type)) ? '২১ তারিখ ০৯-১১-২০১১' : '০৫ তারিখ ০১-০২-২০২৪'}} অনুযায়ী
+                                                            বিনীত নিবেদন এই যে, বিশ্ব মন্দা মকাবেলায় বাংলাদেশ ব্যাংকের সার্কুলার নং-{{[4].includes(parseInt(viewData.incentive_type)) ? '২১ তারিখ ০৯-১১-২০১১' : '০৫ তারিখ ১২-০২-২০২৪'}} অনুযায়ী
                                                             নতুন বাজারে রপ্তানীর আওতায় সরকারী সহায়তা পাইবার জন্য আপনার দপ্তরে বাংলাদেশ ব্যাংকের নির্ধারিত ফরম
                                                             পূরণ করে দাখিল করা হইল।<br><br>
                                                             অতএব, মহোদয় নিকট আবেদন এই যে, উপরোক্ত তথ্যাদি বিবেচনা করিয়া {{ viewData.unit_name }} কে Contract No. {{ viewData.sales_contract_text }}
@@ -697,7 +697,7 @@
                                                             <br>
                                                             <br>
                                                             Dear Sir,<br><br>
-                                                            With reference to the FE Circular No. {{[1,4].includes(parseInt(viewData.incentive_type)) ? '39,01 dated 10th October 19,7th January 2020' : '05 dated 1st February, 2024'}} issued by
+                                                            With reference to the FE Circular No. {{[1,4].includes(parseInt(viewData.incentive_type)) ? '39,01 dated 10th October 19,7th January 2020' : '05 dated 12th February, 2024'}} issued by
                                                             the foreign Currency Regulations Department of Bangladesh Bank Head Office, Dhaka on above,
                                                             we enclose the certified true Copies of the following documents for Export File No.
                                                             {{ viewData.file_no+'/'+viewData.b_shortname }} (Contract No. {{ viewData.sales_contract_text }} ({{ viewData.sc_code }})
@@ -708,7 +708,7 @@
                                                             <br>
                                                             <br>
                                                             Dear Sir, <br><br>
-                                                            With reference to the FE Circular No. {{[1,4].includes(parseInt(viewData.incentive_type)) ? '21 dated 09th November, 2010' : '05 dated 1st February, 2024'}} issued by the foreign
+                                                            With reference to the FE Circular No. {{[1,4].includes(parseInt(viewData.incentive_type)) ? '21 dated 09th November, 2010' : '05 dated 12th February, 2024'}} issued by the foreign
                                                             Currency Regulations Department of Bangladesh Bank Head Office, Dhaka on above, we enclose
                                                             the certified true Copies of the following documents for Export File No. {{ viewData.file_no+'/'+viewData.b_shortname }}
                                                             (Contract No. {{ viewData.sales_contract_text }} ({{ viewData.sc_code }}) {{ viewData.erp_code }}) support of our Claim for US$ {{ viewData.total_incentive_value }}

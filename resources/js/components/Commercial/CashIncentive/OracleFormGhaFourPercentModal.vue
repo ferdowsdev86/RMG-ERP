@@ -34,7 +34,7 @@
                                   <tbody>
                                       <tr>
                                           <td width="70%" v-if="parseInt(item.incentive_type) == 4">সার্কুলার নং ২১/২০১০ এর ০৪(ক) অনুচ্ছেদ দ্রষ্টব্য</td>
-                                          <td width="70%" v-else>সার্কুলার নং ০৫/২০২৪ এর ০৪(ক) অনুচ্ছেদ দ্রষ্টব্য</td>
+                                          <td width="70%" v-else>সার্কুলার নং ০৫/২০২৪</td>
                                           <td width="30%" style="text-align:right;">ফরম ”ঘ”</td>
                                       </tr>
                                       <tr>

@@ -970,12 +970,13 @@ export default {
             }
         })
         .then(response => {
-            if(response.data.type === 'success'){
+            if(response.data.type === 'success') {
                 this.resultData = response.data.value;
                 this.summaryProcess();
                 setTimeout(() => this.loader = false, 500);
-            }else{
+            } else {
               $.notify(response.data.message, response.data.type);
+              setTimeout(() => this.loader = false, 500);
             }
         })
         .catch(error => {

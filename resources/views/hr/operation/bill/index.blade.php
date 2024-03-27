@@ -292,6 +292,13 @@
                                                     </select>
                                                     <label for="designation">Designation</label>
                                                 </div>
+                                                <div class="form-group has-float-label select-search-group">
+                                                    <?php
+                                                      $status = ['1'=>'Yes','2'=>'No'];
+                                                    ?>
+                                                    {{ Form::select('in_out_status', $status, 1, ['placeholder'=>'Select In-Out Status ', 'class'=>'form-control capitalize select-search', 'id'=>'in_out_status']) }}
+                                                    <label for="in_out_status">In-Out Status</label>
+                                                </div>
                                                 <div class="form-group">
                                                   <button onclick="multiple()" class="btn btn-primary nextBtn btn-lg pull-right" type="button" id="unitFromBtn"><i class="fa fa-search"></i> Generate</button>
                                                 </div>

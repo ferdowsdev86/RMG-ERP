@@ -2254,4 +2254,21 @@ class CutPlanController extends Controller
         }
         return response()->json($data);
     }
+
+    public function remainingPliesDelete(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $cpmId = $request->id;
+            $getCPM = CutPlanMarker::findOrFail($cpmId);
+            $totalPlies = $getCPM->total_plies - $request->remove_plies;
+            $totalItemQty = $getCPM->total_cut_qty * $totalPlies;
+            $getCPM->update(['total_plies' => $totalPlies, 'total_item_qty' => $totalItemQty]);
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully remove plies';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
 }

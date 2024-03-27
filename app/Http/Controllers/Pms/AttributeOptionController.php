@@ -117,7 +117,7 @@ class AttributeOptionController extends Controller
     {
         $this->validate($request, [
             'attribute_id' => 'required',
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string'],
         ]);
         try {
             $search = AttributeOption::where('attribute_id', $request->attribute_id)->where('name', $request->name)->first();

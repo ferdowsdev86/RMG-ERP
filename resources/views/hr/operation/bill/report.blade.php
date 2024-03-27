@@ -130,7 +130,9 @@
                                         <th width="200">পদবি  ও গ্রেড</th>
                                         <th width="120">ইআরপি ও ওরাকল আইডি</th>
                                         <th width="120">তারিখ ও টাকা </th>
+                                        @if(isset($input['in_out_status']) && $input['in_out_status'] == 1)
                                         <th width="180">ইনটাইম - আউটটাইম</th>
+                                        @endif
                                         <th width="120">দিন</th>
                                         <th width="120">বিল</th>
                                         <th width="120">মোট দেয় টাকার পরিমান</th>
@@ -202,6 +204,7 @@
                                                         @endif
                                                     </div>
                                                 </td>
+                                                @if(isset($input['in_out_status']) && $input['in_out_status'] == 1)
                                                 <td>
                                                     <div class="flex-content" style="display: block; height: 100%; border: 0;">
                                                         @if(isset($getBillLists[$list->as_id]))
@@ -229,6 +232,7 @@
                                                         @endif
                                                     </div>
                                                 </td>
+                                                @endif
                                                 <td>
                                                     <p style="margin:0;padding:0">
                                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">মোট দিন
@@ -292,7 +296,8 @@
                                     @endforeach
                                     @if(count($lists) > 0)
                                     <tr>
-                                        <td colspan="8" style="text-align: right">মোট দেয় টাকার</td>
+
+                                        <td colspan="@if(isset($input['in_out_status']) && $input['in_out_status'] == 1)8 @else7 @endif" style="text-align: right">মোট দেয় টাকার</td>
                                         <td style="text-align: center;">{{ Custom::engToBnConvert(bn_money($total)) }}</td>
                                         <td></td>
                                     </tr>

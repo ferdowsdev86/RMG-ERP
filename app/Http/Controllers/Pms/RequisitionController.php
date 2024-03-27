@@ -1455,7 +1455,7 @@ class RequisitionController extends Controller
                         ];
                         $prefix = 'RP-'.date('y', strtotime(date('Y-m-d'))).'-'.str_replace(array_keys($replacements), array_values($replacements),$requisition->unit->hr_unit_short_name).'-';
                         // $prefix = str_replace(array_keys($replacements), array_values($replacements), $prefix);
-                        $refNo = uniqueCode(14,$prefix,'pms.request_proposals','id');
+                        $refNo = uniqueCode(17,$prefix,'pms.request_proposals','id');
                         $requestProposal = RequestProposal::create([
                             'type' => 'direct-purchase',
                             'is_service' => $requisition->type == 3 ? 0 : 1,
@@ -1464,7 +1464,7 @@ class RequisitionController extends Controller
                         ]);
 
                         $eprefix='EST-'.date('y', strtotime(date('Y-m-d'))).'-'.str_replace(array_keys($replacements), array_values($replacements),$requisition->unit->hr_unit_short_name).'-';
-                        $erefNo=uniqueCode(15,$eprefix,'pms.quotations','id');
+                        $erefNo=uniqueCode(17,$eprefix,'pms.quotations','id');
                         $supplier = Suppliers::where('deletable', 'no')->first();
                         $supplier_payment_terms_id = SupplierPaymentTerm::where('supplier_id', $supplier->id)->first()->id;
                         $quotation = Quotations::create([

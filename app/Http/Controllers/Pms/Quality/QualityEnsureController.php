@@ -62,11 +62,11 @@ class QualityEnsureController extends Controller
             ->whereHas('relPurchaseOrder', function($query){
                 return $query->where('is_send', 'yes');
             })
-            ->when(isset(auth()->user()->employee->as_unit_id), function($query) use($userUnits){
-                return $query->whereHas('relPurchaseOrder', function($query) use($userUnits){
-                    return $query->where('hr_unit_id', $userUnits);
-                });
-            })
+            // ->when(isset(auth()->user()->employee->as_unit_id), function($query) use($userUnits){
+            //     return $query->whereHas('relPurchaseOrder', function($query) use($userUnits){
+            //         return $query->where('hr_unit_id', $userUnits);
+            //     });
+            // })
             ->when(auth()->user()->hasRole('Department-Head'), function($query) use($userDepartments){
                 return $query->whereHas('relPurchaseOrder.purchaseOrderRequisitions', function($query) use($userDepartments){
                     return $query->where('hr_department_id', $userDepartments);
@@ -264,7 +264,7 @@ class QualityEnsureController extends Controller
                 $model->update();
 
                 $prefix='QE-AP-'.date('y', strtotime(date('Y-m-d'))).'-'.(auth()->user()->employee->unit->hr_unit_short_name).'-';
-                $refNo=uniqueCode(18,$prefix,'pms.goods_received_items_stock_in','id');
+                $refNo=uniqueCode(22,$prefix,'pms.goods_received_items_stock_in','id');
 
                 $GRItemsStockIn = new GoodsReceivedItemStockIn();
                 $GRItemsStockIn->purchase_order_id = $model->relGoodsReceivedNote->purchase_order_id;

@@ -25,39 +25,9 @@ Vue.use(Vuetify)
 import VueBarcode from '@chenfengyuan/vue-barcode';
 Vue.component(VueBarcode.name, VueBarcode);
 
-// helper mixins
-Vue.mixin({
-    methods: {
-        currencyFormat(number, currency = 'USD', locale) {
-            if (locale == undefined) {
-                switch (currency) {
-                    case 'USD':
-                        locale = 'en-US';
-                        break;
-                    case 'BDT':
-                        locale = 'bn-BD';
-                        break;
-                    case 'EUR':
-                        locale = 'en-GB'
-                        break;
-                    case 'CNY':
-                        locale = 'zh-CN'
-                        break;
-                    case 'JPY':
-                        locale = 'ja-JP'
-                        break;
-                    case 'HKD':
-                        locale = 'zh-HK'
-                        break;
-                    default:
-                        locale = 'en-US';
-                        break;
-                }
-            }
-            return new Intl.NumberFormat(locale, { style: 'currency', currency: currency, currencySign: 'accounting' }).format(number);
-        }
-    }
-});
+import mixin from "./plugins/mixin.js";
+
+Vue.mixin(mixin);
 
 require('./resources/store');
 require('./resources/store_inventory');

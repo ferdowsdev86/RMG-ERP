@@ -137,7 +137,7 @@
                                         <th class="text-center">Cutting No</th>
                                         <th class="text-center" style="width:100px;">Shrinkage</th>
                                         <th class="text-center">Shade</th>
-                                        <!-- <th class="text-center">Initial Flag</th> -->
+                                        <th class="text-center">Initial Flag</th>
                                         <th class="text-center">Remarks</th>
                                         <th class="text-center">Qty</th>
                                         <th class="text-center">Marker Plies</th>
@@ -197,9 +197,19 @@
                                                             </v-select>
                                                     </div>
                                                 </td>
-                                                <!-- <td style="width:200px;" class="va-top">
-                                                    check box with select box
-                                                </td> -->
+                                                <td style="width:200px;" class="va-top">
+                                                    <div class="form-check form-check-inline">
+                                                        <input type="checkbox" :id="`inital${i}_${j}_${k}`" class="form-check-input" v-model="shade.initial_status" :disabled="marker.lock_status === 1" :value="shade.inital_status"> 
+                                                        <label :for="`inital${i}_${j}_${k}`" class="form-check-label"> initial </label>
+                                                    </div>
+                                                    <v-select v-if="shade.initial_status" v-model="shade.initial_sizes" multiple :filterable="true" :options="item.cut_sizes" label="size_no"
+                                                    :reduce="(size) =>size.size_index" placeholder="Search size. ...">
+                                                        <template slot="no-options">
+                                                            Type to search size. ...
+                                                        </template>
+                                                    </v-select>
+                                                    
+                                                </td>
                                                 <td style="width:100px;" class="va-top">
                                                     <input type="qty" min="0" :id="`shade_remarks_${i}_${j}_${k}`" :disabled="marker.lock_status === 1" v-model="shade.shade_remarks" class="text-center form-control bg-white" style="width:100%;">
                                                 </td>
@@ -335,6 +345,7 @@
             .then(res => {
                 this.item.inseams = res.data.inseams;
                 this.item.sizes = res.data.sizes;
+                this.item.cut_sizes = res.data.cut_sizes;
                 this.item.po_sizes = res.data.po_sizes;
                 this.item.markers = res.data.markers;
                 this.item.size_category = res.data.size_category;

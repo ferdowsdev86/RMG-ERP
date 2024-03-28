@@ -8,7 +8,10 @@
         background: #fba144 !important;
         border: 1px solid #fba144 !important;
     }
-    .dt-buttons .buttons-csv {
+    .dt-buttons button {
+        margin-right: 5px !important;
+    }
+    /* .dt-buttons .buttons-csv {
         background: green !important;
         border: 1px solid green !important;
     }
@@ -23,7 +26,7 @@
     .dt-buttons .buttons-print {
         background: #555 !important;
         border: 1px solid #555 !important;
-    }
+    } */
 
     .dtable tr th {
         position: sticky;

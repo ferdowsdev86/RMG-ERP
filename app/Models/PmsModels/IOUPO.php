@@ -3,6 +3,7 @@ namespace App\Models\PmsModels;
 
 use App\Models\BaseModel;
 use App\Models\PmsModels\IOU;
+use App\Models\PmsModels\BillingMaster;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
 
 class IOUPO extends BaseModel
@@ -18,5 +19,10 @@ class IOUPO extends BaseModel
     public function iou()
     {
         return $this->belongsTo(IOU::class, 'iou_id', 'id');
+    }
+
+    public function billingMasters()
+    {
+        return $this->hasMany(BillingMaster::class, 'po_id', 'po_id')->where('status',2);
     }
 }

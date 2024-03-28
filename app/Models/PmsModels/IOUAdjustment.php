@@ -32,6 +32,23 @@ class IOUAdjustment extends BaseModel
         ->withTimestamps();
     }
 
+    public function iouPos()
+    {
+        return $this->hasMany(IOUPO::class, 'iou_id');
+    }
+
+    public function billingMasters()
+    {
+        return $this->iouPos()->with('billingMasters');
+    }
+
+    public function getAllBillsAttribute()
+    {
+        return $this->iouPos->flatMap(function ($iouPo) {
+            return $iouPo->billingMasters->isEmpty() ? null : $iouPo->billingMasters;
+        })->filter();
+    }
+
     public function receiver()
     {
         return $this->belongsTo(User::class,'created_by','id');
@@ -106,7 +123,8 @@ class IOUAdjustment extends BaseModel
     {
         $this->column_order = ['id', 'iou_code', 'iou_date',null, 'total_amount','status', 'approval_status', null];
 
-        $query = self::with(['ijo','approver:id,name,associate_id','receiver:id,name,associate_id'])->where('approval_status','1');
+        $query = self::whereHas('iouPos.billingMasters')->with(['iouPos.billingMasters','approver:id,name,associate_id','receiver:id,name,associate_id'])
+        ->where([['approval_status','1'],['aj_status','<>',2],['is_service','<>',1]]);
 
         //search query
         if (!empty($this->_iou_code)) {
@@ -142,7 +160,9 @@ class IOUAdjustment extends BaseModel
 
     public function count_all()
     {
-        return self::toBase()->where('approval_status',1)->get()->count();
+        return self::whereHas('iouPos.billingMasters')
+        ->where([['approval_status','1'],['aj_status','<>',2],['is_service','<>',1]])
+        ->get()->count();
     }
     /******************************************
      * * * End :: Custom Datatable Code * * *

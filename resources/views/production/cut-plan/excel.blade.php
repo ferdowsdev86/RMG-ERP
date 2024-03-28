@@ -10,15 +10,38 @@
             &nbsp;&nbsp; | &nbsp;&nbsp;<b style="margin-left: 50px;">Style</b>
             <b>:</b> {!! str_replace('&','&amp;',$data['master']->stl_no) !!}
             &nbsp;&nbsp; | &nbsp;&nbsp;<b>Order</b>
-            <b>:</b> {{ $data['master']->order_code }}
+            @php
+                if($data['master']->order_id > 0){
+                    $orderCode = $data['master']->order_code;
+                    $orderQty = $data['master']->order_qty;
+                }else{
+
+                    $orderCode = implode(', ',collect(json_decode($data['master']->order_data))->map(function($q){
+                                            return $q->order_code;
+                                        })->values()->all());
+                    $orderQty = collect(json_decode($data['master']->order_data))
+                                ->reduce(function($total, $item){ 
+                                    return $total+$item->order_qty;
+                                });
+                }
+                if($data['master']->clr_id > 0){
+                    $clrCode = $data['master']->clr_code_name;
+                }else{
+
+                    $clrCode = implode(', ',collect(json_decode($data['master']->clr_data))->map(function($q){
+                                            return $q->clr_name.' | '.$q->clr_addt_name;
+                                        })->values()->all());
+                }
+            @endphp
+            <b>:</b> {{ $orderCode }}
             &nbsp;&nbsp; | &nbsp;&nbsp;<b>Description</b>
             <b>:</b> {!! str_replace('&','&amp;',$data['master']->stl_description) !!}
         </td></tr>
         <tr><td colspan="{{count($data['sizes']) + 16}}">
             <b>G. Qty</b>
-            <b>:</b> {{ $data['master']->order_qty }}
+            <b>:</b> {{ $orderQty }}
             &nbsp;&nbsp; | &nbsp;&nbsp;<b>Color</b>
-            <b>:</b> {{ $data['master']->clr_code_name??$data['master']->clr_name }}
+            <b>:</b> {{ $clrCode }}
             &nbsp;&nbsp; | &nbsp;&nbsp;<b>Color Qty</b>
             <b>:</b> {{ $data['master']->clr_qty }}
             &nbsp;&nbsp; | &nbsp;&nbsp;<b>Season</b>

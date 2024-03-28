@@ -172,15 +172,9 @@ class BillOperationController extends Controller
             ->whereBetween('in_date', [$input['from_date'], $input['to_date']])
             ->get()->toArray();
 
-
-            
-
-
             $attendance = collect($attData)->groupBy('as_id',true)->map(function($row) {
                         return collect($row)->keyBy('in_date');
                     });
-
-
 
             // employee designation
             $designation = designation_by_id();

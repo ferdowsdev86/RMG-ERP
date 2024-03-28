@@ -4,7 +4,7 @@
             <div class="panel panel-info">
                 <div class="col-md-12 text-right top-breadcrumbs">
                     <button class="btn btn-primary btn-sm" @click="addItem"><i class="las la-plus-circle"></i> Add New</button>
-                    <a :href="base_url+'/production/bundle-cut'" class="btn btn-outline-primary btn-sm"><i class="fa fa-cut"></i> Bundle Cut</a>
+                    <a :href="base_url+'/production/bundle-cut'" class="btn btn-outline-primary btn-sm"><i class="fa fa-cut"></i> Bundle Cut</a> 
                 </div>
                 <div class="panel panel-info">
                     <div class="panel-body">
@@ -460,7 +460,7 @@
                                                             <template v-if="item.statements.length === 0">
                                                                 <tr :key="i+'_mark'">
                                                                     <td class="text-center p-0">
-                                                                        <button v-if="i !== 0 && i !== 1 && i === (fields.markers.length - 1)" @click="removeMarker(i)" type="button" class="btn btn-sm btn-danger" style="width:25px;height:25px;padding: 0;"><i class="fa fa-minus-circle"></i></button>
+                                                                        <button v-if="i !== 0 && i !== 1 && i === (fields.markers.length - 1)" @click="removeMarker(i, item.id)" type="button" class="btn btn-sm btn-danger" style="width:25px;height:25px;padding: 0;"><i class="fa fa-minus-circle"></i></button>
                                                                     </td>
                                                                     <td class="text-center p-0">
                                                                         <input type="text" :id="`marker_no_${i}`" v-model="item.marker_no" class="text-center custom-input bg-white" style="width:50px;">
@@ -911,7 +911,9 @@ export default {
             modalType:'Add',
             modalTitle:'',
             order_consumption:'',
-            fields:{},
+            fields:{
+                remove_marker:[],
+            },
             errors:{},
             style_list:[],
             order_list:[],
@@ -1526,7 +1528,8 @@ export default {
                 inseams:[],
                 sizes:[],
                 po_sizes:[],
-                markers:[]
+                markers:[],
+                remove_marker:[]
 
             };
             this.shrinkages = [];
@@ -1553,6 +1556,7 @@ export default {
             this.loading = true;
             this.po_expand = false;
             this.fields.order_id = [];
+            this.fields.remove_marker = [];
             this.fields.clr_id = [];
             if(data.order_id > 0)
             {
@@ -1819,8 +1823,12 @@ export default {
                 statements:[]
             });
         },
-        removeMarker(index){
+        removeMarker(index, mid){
             this.fields.markers.splice(index,1);
+            if(typeof mid !== 'undefined'){
+                this.fields.remove_marker.push(mid);
+            }
+            
             this.callSummedMarker();
         },
         setData()

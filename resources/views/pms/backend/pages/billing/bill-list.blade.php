@@ -629,6 +629,7 @@ $(document).ready(function(){
                     $('#billAttachmentForm .po-list').removeClass('d-none');
                     $('#billAttachmentForm .po-number').addClass('d-none');
                     $('#billModal #billAttachmentForm')[0].reset();
+                    $('#billModal #billAttachmentForm #bill_id').val('');
                     $('#billModal #billAttachmentForm input[type="file"]').val('');
                     $('#billModal #billAttachmentForm #upload-file-info').text('');
                     $('#billModal #billAttachmentForm #upload-vat-file-info').text('');
@@ -817,6 +818,7 @@ function UploadPOAttachment(element){
             backdrop: 'static',
         });
         $('#billModal #billAttachmentForm')[0].reset();
+        $('#billModal #billAttachmentForm #bill_id').val();
         $('#billModal #billAttachmentForm input[type="file"]').val('');
         $('#billModal #billAttachmentForm #upload-file-info').text('');
         $('#billModal #billAttachmentForm #upload-vat-file-info').text('');

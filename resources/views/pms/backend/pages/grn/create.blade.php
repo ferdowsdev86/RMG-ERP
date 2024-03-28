@@ -155,7 +155,7 @@
                                             {{$receiveQty}}
                                         </td>
                                         <td class="text-center">
-                                            <input type="number" step="any" name="qty[{{$product_id}}]" onkeyup="leftQty({{$product_id}})"  class="form-control bg-white rcvQty" min="0" max="{{$leftQty}}" id="receive_qty_{{$product_id}}" data-id="{{$product_id}}" value="{{$leftQty}}" placeholder="0">
+                                            <input type="number" step="any" name="qty[{{$product_id}}]" onchange="this.value = this.value === '' ? '0' : this.value" onkeyup="leftQty({{$product_id}})"  class="form-control bg-white rcvQty" min="0" max="{{$leftQty}}" id="receive_qty_{{$product_id}}" data-id="{{$product_id}}" value="{{$leftQty}}" placeholder="0">
                                         </td>
 
                                         <td class="text-center" id="left_qty_{{$product_id}}">{{$leftQty}}</td>

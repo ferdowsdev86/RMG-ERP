@@ -1,0 +1,1131 @@
+@extends('accounting.backend.layouts.master-layout')
+
+@section('title', config('app.name', 'laravel'). ' | '.$title)
+
+@section('page-css')
+<link rel="stylesheet" href="{{asset('assets/css/jquery-ui.min.css')}}">
+<style>
+     .dt-buttons .btn-secondary{
+        background: #fba144 !important;
+        border: 1px solid #fba144 !important;
+    }
+    .dt-buttons button{margin-right: 5px !important;}
+
+    .dt-buttons .bill-btn{
+        background: #0caec0 !important;
+        border: 1px solid #0caec0 !important;
+    }
+    .dt-buttons .approve-btn{
+        background: #2fa360 !important;
+        border: 1px solid #2fa360 !important;
+    }
+    .dt-buttons .reject-btn{
+        background: #d84a45 !important;
+        border: 1px solid #d84a45 !important;
+    }
+    .dtable tr th {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: #089bab;
+    }
+    .dtable thead th {
+        vertical-align: middle !important;
+        border-top: 2px solid #0cb0c2 !important;
+        border-bottom: 2px solid #0cb0c2 !important;
+    }
+    .dropdown-button-menu,.dropdown-item{
+        background: white !important;
+        font-size: 12px !important;
+        z-index: 99;
+    }
+    .dt-button-collection .dropdown-menu ,
+    .dt-button-collection .dropdown-menu .buttons-columnVisibility{
+        background: orange !important;
+    }
+    .dt-button-collection .dropdown-menu .buttons-columnVisibility:hover{
+        background: white !important;
+        color: orange !important;
+    }
+    .modal.left .modal-dialog, .modal.right .modal-dialog{width: 350px !important;}
+    .filter-btn{background: #089bab !important;color: white;}
+    .select2-container{
+        width:  100% !important;
+    }
+    @media (min-width: 992px)
+    {
+        .modal-po {
+            max-width: 1000px !important;
+        }
+    }
+
+</style>
+@endsection
+
+@section('main-content')
+<!-- WRAPPER CONTENT ----------------------------------------------------------------------------->
+<div class="main-content">
+    <div class="main-content-inner">
+        <div class="breadcrumbs ace-save-state" id="breadcrumbs">
+            <ul class="breadcrumb">
+                <li>
+                    <i class="ace-icon fa fa-home home-icon"></i>
+                    <a href="{{  route('pms.dashboard') }}">{{ __('Home') }}</a>
+                </li>
+                <li>
+                    <a href="#">PMS</a>
+                </li>
+                <li>
+                    <a href="#">Bill Manage</a>
+                </li>
+                <li class="active">{{__($title)}}</li>
+            </ul><!-- /.breadcrumb -->
+
+        </div>
+
+        <div class="page-content">
+            <div class="panel panel-info">
+                <div class="panel-body table-responsive">
+                    <table id="dataTable" class="table table-bordered table-sm dtable" style="width:100%;">
+                        <thead>
+                            <tr>
+                                @if(auth()->user()->canany(['Bill Adjustment Edit']) || auth()->user()->canany(['Bill Approval Finance']))
+                                <th class="bg-primary text-white text-center" style="padding-left: 20px;">
+                                    <div class="custom-control custom-checkbox">
+                                        <input type="checkbox" class="custom-control-input" id="select_all" onchange="select_all()">
+                                        <label class="custom-control-label" for="select_all"></label>
+                                    </div>
+                                </th>
+                                @endif
+                                <th class="bg-primary text-white">SL.</th>
+                                <th class="bg-primary text-white">Unit</th>
+                                <th class="bg-primary text-white">Bill No</th>
+                                <th class="bg-primary text-white">Bill Date</th>
+                                <th class="bg-primary text-white">Reference No</th>
+                                <th class="bg-primary text-white">IOU No</th>
+                                <th class="bg-primary text-white">Bill Amount</th>
+                                <th class="bg-primary text-white">Submitted By</th>
+                                <th class="bg-primary text-white">Audited By</th>
+                                <th class="bg-primary text-white">Approval Status</th>
+                                <th class="bg-primary text-white">Adjustment Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Start :: Bill Details Modal -->
+<div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade d-none" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+    <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">
+                    <i class="fa fa-angle-left"  data-dismiss="modal" style="border:1px solid #bababa;padding:5px 10px;border-radius:5px;cursor:pointer;font-weight:bold;" onclick="$('#right_modal_item').addClass('d-none');$('#right_modal_item').removeClass('show');"></i>
+                    Bill Details
+                </h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body pt-0">
+
+            </div>
+            <div class="modal-footer" style="position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: white;
+            z-index: 99999;">
+                <button type="button" class="btn btn-danger" onclick="$('#right_modal_item').addClass('d-none');$('#right_modal_item').removeClass('show');" data-dismiss="modal"><i class="fa fa-times-circle"></i> Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End :: Bill Detail Modal -->
+
+<!-- Start :: Bill Modal -->
+<div class="modal" id="billModal">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Bill Attachment Form</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+
+            <form id="billAttachmentForm" enctype="multipart/form-data">
+                @csrf
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="col-md-8"><b>Employee: </b><span id="employee_info"></span></div>
+                                <div class="col-md-4">
+                                    <div class="form-group has-float-label" style="border: 1px solid #dee2e6;border-radius: 5px;padding: 5px;text-align: left;">
+                                        <label class="bg-white">Adjustment Type</label>
+                                        <input type="radio" name="type" id="type_1" value="1" onchange="$('.iou_section').addClass('d-none');"> Auto
+                                        <input type="radio" name="type" id="type_2" value="2" onchange="$('.iou_section').removeClass('d-none');"> Manual
+                                    </div>
+                                </div>
+                                <div class="col-md-12 iou_section d-none">
+                                    <div class="form-group has-float-label">
+                                        <div class="input-group input-group-md mb-3 d- attribute-active">
+                                            <select name="iou[]" multiple class="form-control rounded select2" onchange="setBillAmount()" id="iou_id">
+                                                <option value="">Select Please</option>
+
+                                            </select>
+                                        </div>
+                                        <label for="iou_id">IOU</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <table class="table table-bordered table-sm">
+                                <thead class="bg-primary">
+                                    <tr>
+                                        <th class="text-center">SL</th>
+                                        <th class="text-center">Bill No.</th>
+                                        <th class="text-center">Reference No.</th>
+                                        <th class="text-center">IOU No.</th>
+                                        <th class="text-center">Bill Amount (BDT)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="4" class="text-right font-weight-bold">Total Bill Amount</td>
+                                        <td class="text-right font-weight-bold">
+                                            <input type="text" readonly class="form-control text-right" name="total_bill_amount" id="total_bill_amount" />
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4" class="text-right font-weight-bold">Total IOU Amount</td>
+                                        <td class="text-right font-weight-bold">
+                                            <input type="text" readonly class="form-control text-right" name="total_iou_amount" id="total_iou_amount" />
+                                        </td>
+                                    </tr>
+                                    <tr class="total_receivable_amount d-none">
+                                        <td colspan="4" class="text-right font-weight-bold">Receivable Amount</td>
+                                        <td class="text-right font-weight-bold">
+                                            <input type="text" class="form-control text-right" name="total_receivable_amount" id="total_receivable_amount" />
+                                        </td>
+                                    </tr>
+                                    <tr class="total_payable_amount d-none">
+                                        <td colspan="4" class="text-right font-weight-bold">Payable Amount</td>
+                                        <td class="text-right font-weight-bold">
+                                            <input type="text" class="form-control text-right" name="total_payable_amount" id="total_payable_amount" />
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="5">
+                                            <div class="form-group has-float-label mt-3">
+                                                <textarea class="form-control" id="remarks" name="remarks" rows="2"></textarea>
+                                                <label>Remarks</label>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="fa fa-times-circle"></i> Close</button>
+                    <button type="button" id="save-btn" class="btn btn-primary" onclick="store_data()"><i class="fa fa-floppy-o"></i> Save</button>
+                 </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- End :: Bill Modal -->
+
+<!-- Start :: PO Modal -->
+<div class="modal" id="POdetailsModel" style="overflow-y: hidden;">
+    <div class="modal-dialog modal-lg modal-po">
+        <div class="modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header po-header" style="cursor: move;">
+                <h4 class="modal-title">Purchase Order</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <!-- Modal body -->
+            <div class="modal-body" id="body" style="cursor: move;overflow-x:hidden;overflow-y: auto;height:600px;">
+
+            </div>
+            <!-- Modal footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End :: PO Modal -->
+
+
+<!-- Start :: Search Modal -->
+<div class="modal right fade" id="right_modal_navbar" data-keyboard="false" data-backdrop="static" role="dialog" aria-labelledby="right_modal_navbar">
+    <div class="modal-dialog modal-md navbar-modal" role="document" >
+        <div class="modal-content">
+            <div class="modal-header fixed-head">
+                <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+                    <i class="las la-chevron-right"></i>
+                </a>
+                <h5 class="modal-title right-modal-title text-center" id="navbar-title-right"> Filter Form</h5>
+            </div>
+            <form id="form-filter">
+                <div class="modal-body">
+                    @csrf
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group has-float-label">
+                                <div class="input-group input-group-md mb-3 d- attribute-active">
+                                    <select name="unit_id" class="form-control rounded select2" id="unit_id">
+                                        <option value="">Select Please</option>
+                                        @if (!collect($units)->isEmpty())
+                                        @foreach ($units as $unit)
+                                        <option value="{{$unit->hr_unit_id}}">{{$unit->hr_unit_name}}</option>
+                                        @endforeach
+                                        @endif
+                                    </select>
+                                </div>
+                                <label for="unit_id">Unit</label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="form-group has-float-label">
+                                <input type="text" name="bill_no" id="bill_no" class="form-control">
+                                 <label for="bill_no">Bill No</label>
+                             </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group has-float-label">
+                                <input type="text" name="po_no" id="po_no" class="form-control">
+                                 <label for="po_no">PO Reference No</label>
+                             </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group has-float-label">
+                                <input type="text" name="grn_no" id="grn_no" class="form-control">
+                                 <label for="grn_no">GRN Reference No</label>
+                             </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group has-float-label">
+                                <input type="text" name="challan_no" id="challan_no" class="form-control">
+                                 <label for="challan_no">Challan No</label>
+                             </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group has-float-label">
+                                        <input type="date" name="bill_from_date" id="bill_from_date" class="form-control">
+                                        <label for="bill_from_date">From Bill Date</label>
+                                     </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group has-float-label">
+                                        <input type="date" name="bill_to_date" id="bill_to_date" class="form-control">
+                                        <label for="bill_to_date">To Bill Date</label>
+                                     </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group has-float-label">
+                                <input type="text" name="bill_amount" id="bill_amount" class="form-control">
+                                 <label for="bill_amount">Bill Amount</label>
+                             </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group has-float-label">
+                                        <input type="text" name="bill_min_amount" id="bill_min_amount" class="form-control">
+                                        <label for="bill_min_amount">Bill Min Amount</label>
+                                     </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group has-float-label">
+                                        <input type="text" name="bill_max_amount" id="bill_max_amount" class="form-control">
+                                        <label for="bill_max_amount">Bill Max Amount</label>
+                                     </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-12">
+                            <div class="form-group has-float-label">
+                                <div class="input-group input-group-md mb-3 d- attribute-active">
+                                    <select name="created_by" class="form-control rounded select2" id="created_by">
+                                        <option value="">Select Please</option>
+                                        @if (!$users->isEmpty())
+                                        @foreach ($users as $user)
+                                            <option value="{{$user->id}}">{{$user->name}}</option>
+                                        @endforeach
+                                    @endif
+                                    </select>
+                                </div>
+                                <label for="created_by">Employee</label>
+                             </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer" style="position: fixed;
+                bottom: 0;
+                width: 100%;
+                background: white;
+                z-index: 99999;">
+                    <div class="form-group">
+                        <button id="btn-reset" class="btn btn-danger btn-sm" type="button">
+                        <i class="fa fa-undo"></i> Reset</button>
+                      <button class="btn btn-primary btn-sm" id="btn-filter" type="button" ><i class="fa fa-filter"></i> Filter</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- End :: Search Modal -->
+
+
+@endsection
+
+@section('page-script')
+<script src="{{ asset('assets/js/simple-print.min.js') }}"></script>
+<script src="{{asset('assets/js/jquery-ui.js')}}"></script>
+<script>
+var table;
+let ids = [];
+$(document).ready(function(){
+    $('body').addClass('sidebar-main');
+    $("#POdetailsModel").draggable({
+      handle: ".po-header" // Set the header as the handle for dragging
+    });
+    table = $('#dataTable').DataTable({
+        "processing": true, //Feature control the processing indicator
+        "serverSide": true, //Feature control DataTable server side processing mode
+        "order": [], //Initial no order
+        "responsive": true, //Make table responsive in mobile device
+        "bInfo": true, //TO show the total number of data
+        "bFilter": false, //For datatable default search box show/hide
+        "lengthMenu": [
+            [5, 10, 15, 25, 50, 100, 1000, 10000, -1],
+            [5, 10, 15, 25, 50, 100, 1000, 10000, "All"]
+        ],
+        "pageLength": 15, //number of data show per page
+        "language": {
+            processing: `<i class="fa fa-spinner fa-spin fa-3x fa-fw text-primary"></i> `,
+            emptyTable: '<strong class="text-danger">No Data Found</strong>',
+            infoEmpty: '',
+            zeroRecords: '<strong class="text-danger">No Data Found</strong>'
+        },
+        "ajax": {
+            "url": "{{url('accounting/bill-adjustment-data')}}",
+            "type": "POST",
+            "data": function (data) {
+                data.unit_id = $("#form-filter #unit_id").val();
+                data.created_by = $("#form-filter #created_by").val();
+                data.po_no = $("#form-filter #po_no").val();
+                data.grn_no = $("#form-filter #grn_no").val();
+                data.challan_no = $("#form-filter #challan_no").val();
+                data.bill_no = $("#form-filter #bill_no").val();
+                data.bill_from_date = $("#form-filter #bill_from_date").val();
+                data.bill_to_date = $("#form-filter #bill_to_date").val();
+                data.bill_amount = $("#form-filter #bill_amount").val();
+                data.bill_min_amount = $("#form-filter #bill_min_amount").val();
+                data.bill_max_amount = $("#form-filter #bill_max_amount").val();
+                data._token       = "{{csrf_token()}}";
+            }
+        },
+        "columnDefs": [{
+                @if(auth()->user()->canany(['Bill Adjustment Edit']))
+                "targets": [0,1,2,3,4,5,6,7,8,9,10,11],
+                @else
+                "targets": [0,1,2,3,4,5,6,7,8,9,10],
+                @endif
+                "orderable": false,
+            },
+            {
+                @if(auth()->user()->canany(['Bill Adjustment Edit']))
+                "targets": [0,1,2,3,4,5,6,8,9,10,11],
+                @else
+                "targets": [0,1,2,3,4,5,7,8,9,10],
+                @endif
+                "className": "text-center"
+            },
+            {
+
+                @if(auth()->user()->canany(['Bill Adjustment Edit']))
+                "targets": [7],
+                @else
+                "targets": [6],
+                @endif
+                "className": "text-right"
+            },
+
+        ],
+        "dom": "<'row'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6' <'float-right'B>>>" +
+            "<'row'<'col-sm-12'tr>>" +
+            "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'<'float-right'p>>>",
+
+        "buttons": [
+            @if(auth()->user()->canany(['Bill Approval Finance']))
+            {
+                'className':'btn btn-primary btn-sm approve-btn d-none text-white',
+                'text':'<i class="fa fa-check-circle"></i> Approve All <span class="badge badge-light selected_ids">'+(ids.length)+'</span>',
+                action:function(e,dt,node,config){
+                    let url   = "{{ url('accounting/bill-finance-status') }}";
+                    if(ids.length > 0)
+                    {
+                        swal({
+                            title: 'Are you sure to approve all bill?',
+                            text: "You won't be able to revert this!",
+                            icon: 'warning',
+                            buttons: {
+                                cancel: true,
+                                confirm: {
+                                    text: "Yes",
+                                    value: true,
+                                    visible: true,
+                                    closeModal: true
+                                },
+                            }
+                        }).then((value) => {
+                            if (value) {
+                                $.ajax({
+                                    url: url,
+                                    type: "POST",
+                                    data: {ids:ids,finance_status:1,_token:"{{csrf_token()}}"},
+                                    dataType: "JSON",
+                                }).done(function (response) {
+                                    if (response.status == "success") {
+                                        $('#select_all').prop('checked',false);
+                                        $('.approve-btn').addClass('d-none');
+                                        $('.reject-btn').addClass('d-none');
+                                        table.ajax.reload(null, false);
+                                        swal({
+                                                icon: 'success',
+                                                text: response.message,
+                                            });
+                                    }
+                                    if (response.status == "error") {
+                                        swal({ icon: 'error',text: response.message});
+                                    }
+                                }).fail(function () {
+                                    swal({icon: 'error',text: 'Somthing went wrong with ajax!'});
+                                });
+                            }
+                        });
+                    }
+                }
+            },
+            @endif
+            @if(auth()->user()->canany(['Bill Approval Finance']))
+            {
+                'className':'btn btn-primary btn-sm reject-btn d-none text-white',
+                'text':'<i class="fa fa-times-circle"></i> Reject All <span class="badge badge-light selected_ids">'+(ids.length)+'</span>',
+                action:function(e,dt,node,config){
+                    let url   = "{{ url('accounting/bill-finance-status') }}";
+                    if(ids.length > 0)
+                    {
+                        swal({
+                            title: 'Are you sure to reject all bill?',
+                            text: "You won't be able to revert this!",
+                            icon: 'warning',
+                            buttons: {
+                                cancel: true,
+                                confirm: {
+                                    text: "Yes",
+                                    value: true,
+                                    visible: true,
+                                    closeModal: true
+                                },
+                            }
+                        }).then((value) => {
+                            if (value) {
+                                $.ajax({
+                                    url: url,
+                                    type: "POST",
+                                    data: {ids:ids,finance_status:2,_token:"{{csrf_token()}}"},
+                                    dataType: "JSON",
+                                }).done(function (response) {
+                                    if (response.status == "success") {
+                                        $('#select_all').prop('checked',false);
+                                        $('.approve-btn').addClass('d-none');
+                                        $('.reject-btn').addClass('d-none');
+                                        table.ajax.reload(null, false);
+                                        swal({
+                                                icon: 'success',
+                                                text: response.message,
+                                            });
+                                    }
+                                    if (response.status == "error") {
+                                        swal({ icon: 'error',text: response.message});
+                                    }
+                                }).fail(function () {
+                                    swal({icon: 'error',text: 'Somthing went wrong with ajax!'});
+                                });
+                            }
+                        });
+                    }
+                }
+            },
+            @endif
+            @if(auth()->user()->canany(['Bill Adjustment Edit']))
+            {
+                'className':'btn btn-primary btn-sm bill-btn d-none text-white',
+                'text':'<i class="fa fa-plus-circle"></i> Adjust Bill',
+                action:function(e,dt,node,config){
+                    $.ajax({
+                        url: "{{url('accounting/bill-info')}}",
+                        type: 'POST',
+                        dataType: 'JSON',
+                        data: {ids:ids,_token:"{{csrf_token()}}"},
+                    })
+                    .done(function(response) {
+                        $('#billModal #employee_info').text('');
+                        $('#billModal #remarks').val('');
+                        $('#billModal #type_1').prop('checked',true);
+                        $('#billModal #type_2').prop('checked',false);
+                        $('.iou_section').addClass('d-none');
+                        $('.total_receivable_amount,.total_payable_amount').addClass('d-none');
+                        $('#billModal table tbody').empty();
+                        $('#total_bill_amount,#total_iou_amount,#total_receivable_amount,#total_payable_amount').val('0.00');
+                        $('#billModal .iou_section #iou_id').val('').trigger('change');
+                        if (response.status=='success') {
+                            $('#billModal').modal({
+                                keyboard: false,
+                                backdrop: 'static',
+                            });
+                            $('#billModal #employee_info').text(response.employee);
+                            if(response.iou_list.length > 0)
+                            {
+                                let iou_options = '<option value="">Select Please</option>';
+                                Object.values(response.iou_list).forEach((item,key) => {
+                                    iou_options += `<option value="${item.id}" data-amount="${item.due_amount}">${item.iou_code}</option>`;
+                                });
+                                $('#billModal .iou_section #iou_id').empty().html(iou_options).trigger('change');
+                            }
+                            if(response.bills.length > 0)
+                            {
+                                let table_data = '';
+                                let [total_bill_amount, total_iou_amount, total_receivable_amount, total_payable_amount] = [0, 0, 0, 0];
+
+                                Object.values(response.bills).forEach((item,key) => {
+                                    total_bill_amount += parseFloat(item.bill_amount);
+                                    table_data += `<tr>
+                                        <td class="text-center">${key+1}</td>
+                                        <td class="text-center">
+                                            ${item.bill_no}
+                                            <input type="hidden" name="bills[]" value="${item.id}" />
+                                        </td>
+                                        <td class="text-center">${item.ijo.reference_no}</td>
+                                        <td class="text-center">${item.ijo.iou_id ? item.ijo.iou.code : ''}</td>
+                                        <td class="text-right">${item.bill_amount}</td>
+                                    </tr>`;
+                                });
+                                $('#billModal table tbody').html(table_data);
+                                total_iou_amount = parseFloat(response.ledger.amount);
+                                $('#total_bill_amount').val(total_bill_amount);
+                                $('#total_iou_amount').val(total_iou_amount);
+
+                                if(parseFloat(total_iou_amount) > 0 &&  parseFloat(total_bill_amount) > 0)
+                                {
+                                    if(parseFloat(total_iou_amount) > parseFloat(total_bill_amount))
+                                    {
+                                        total_receivable_amount = parseFloat(total_iou_amount) - parseFloat(total_bill_amount);
+                                        $('#total_receivable_amount').val(total_receivable_amount);
+                                        $('.total_receivable_amount').removeClass('d-none');
+                                    }else if(parseFloat(total_iou_amount) < parseFloat(total_bill_amount))
+                                    {
+                                        total_payable_amount = parseFloat(total_bill_amount) - parseFloat(total_iou_amount);
+                                        $('#total_payable_amount').val(total_payable_amount);
+                                        $('.total_payable_amount').removeClass('d-none');
+                                    }else{
+                                        $('.total_receivable_amount,.total_payable_amount').addClass('d-none');
+                                    }
+                                }
+                            }
+
+
+                        }else{
+                            notify(response.message,response.status);
+                        }
+
+                    })
+                    .fail(function(response){
+                        notify('Something went wrong!','error');
+                    });
+
+                }
+            },
+            @endif
+            {
+                'className':'btn btn-success btn-sm filter-btn text-white',
+                'text':'<i class="fa fa-filter"></i> Filter',
+                action:function(e,dt,node,config){
+                    $('#right_modal_navbar').modal('show');
+                }
+            },
+            {
+                'extend':'colvis','className':'btn btn-secondary btn-sm text-white','text':'Column'
+            },
+            {
+                "extend": 'print',
+                'text':'Print',
+                'className':'btn btn-secondary btn-sm text-white',
+                "title": "{{ $title }}",
+                "orientation": "landscape", //portrait
+                "pageSize": "A4", //A3,A5,A6,legal,letter
+                "exportOptions": {
+                    @if(auth()->user()->canany(['Bill Adjustment Edit']))
+                    columns: ':visible:not(:eq(11))'
+                    @else
+                    columns: ':visible:not(:eq(10))'
+                    @endif
+
+                },
+                customize: function (win) {
+                    $(win.document.body).addClass('bg-white');
+                    $(win.document.body).find('table thead').css({'background':'#034d97'});
+                    $(win.document.body).find('table tfoot tr').css({'background-color':'#034d97'});
+                    $(win.document.body).find('h1').css('text-align', 'center');
+                    $(win.document.body).find('h1').css('font-size', '15px');
+                    $(win.document.body).find('table').css( 'font-size', 'inherit' );
+                },
+            },
+            {
+                "extend": 'csv',
+                'text':'CSV',
+                'className':'btn btn-secondary btn-sm text-white',
+                "title": "{{ $title }}",
+                "filename": "{{ strtolower(str_replace(' ','-',$title)) }}",
+                "exportOptions": {
+                    @if(auth()->user()->canany(['Bill Edit']))
+                    columns: ':visible:not(:eq(13))'
+                    @else
+                    columns: function (index, data, node) {
+                            return table.column(index).visible();
+                        }
+                    @endif
+                }
+            },
+            {
+                "extend": 'excel',
+                'text':'Excel',
+                'className':'btn btn-secondary btn-sm text-white',
+                "title": "{{ $title }}",
+                "filename": "{{ strtolower(str_replace(' ','-',$title)) }}",
+                "exportOptions": {
+                    @if(auth()->user()->canany(['Bill Edit']))
+                    columns: ':visible:not(:eq(13))'
+                    @else
+                    columns: function (index, data, node) {
+                            return table.column(index).visible();
+                        }
+                    @endif
+                },
+            },
+            {
+                "extend": 'pdf',
+                'text':'PDF',
+                'className':'btn btn-secondary btn-sm text-white',
+                "title": "{{ $title }}",
+                "filename": "{{ strtolower(str_replace(' ','-',$title)) }}",
+                "orientation": "landscape", //portrait
+                "pageSize": "A4", //A3,A5,A6,legal,letter
+                "exportOptions": {
+                    @if(auth()->user()->canany(['Bill Edit']))
+                    columns: ':visible:not(:eq(13))'
+                    @else
+                    columns: function (index, data, node) {
+                            return table.column(index).visible();
+                        }
+                    @endif
+                },
+                customize: function(doc) {
+                    doc.defaultStyle.fontSize = 7; //<-- set fontsize to 16 instead of 10
+                    doc.styles.tableHeader.fontSize = 7;
+                    doc.pageMargins = [5,5,5,5];
+                }
+            },
+        ],
+    });
+    $('#btn-filter').click(function () {
+        table.ajax.reload();
+    });
+
+    $('#btn-reset').click(function () {
+        $('#form-filter')[0].reset();
+        $("#form-filter #unit_id").val('').trigger('change');
+        $("#form-filter #supplier_id").val('').trigger('change');
+        $("#form-filter #created_by").val('').trigger('change');
+        $("#form-filter #audited_by").val('').trigger('change');
+        $("#form-filter #status").val('').trigger('change');
+        $("#form-filter #payment_status").val('').trigger('change');
+        table.ajax.reload();
+    });
+});
+function showPODetails(element){
+    $.ajax({
+        url: element.attr('data-src'),
+        type: 'get',
+        dataType: 'json',
+        data: '',
+    })
+    .done(function(response) {
+        if (response.result=='success') {
+            $('#POdetailsModel').find('#body').html(response.body);
+            $('#POdetailsModel').find('.modal-title').html(`Purchase Order Details`);
+            $('#POdetailsModel').modal('show');
+        }
+
+    })
+    .fail(function(response){
+        notify('Something went wrong!','error');
+    });
+}
+
+function showGRNPODetails(element) {
+    var modalTitle = element.attr('data-title');
+    $.ajax({
+        url: element.attr('data-src'),
+        type: 'get',
+        dataType: 'json',
+        data: '',
+    })
+    .done(function(response) {
+        if (response.result=='success') {
+            $('#POdetailsModel').find('#body').html(response.body);
+            $('#POdetailsModel').find('.modal-title').html(modalTitle);
+            $('#POdetailsModel').modal('show');
+        }
+    })
+    .fail(function(response){
+        $.notify('Something went wrong!','error');
+    });
+}
+
+
+function printFunction() {
+    var base_url = window.location.origin;
+    var print = new SimplePrint({
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/finance/iou-report.css"],
+    });
+
+    print.render(document.getElementById("body"));
+}
+
+function store_data(){
+
+    if(parseFloat($('#billAttachmentForm #total_bill_amount').val()) <= 0)
+    {
+        $.notify("Bill amount must be greater than zero","error");
+    }else{
+        let form = document.getElementById('billAttachmentForm');
+        let formData = new FormData(form);
+
+        $.ajax({
+            url: "{{url('accounting/bill-adjustment')}}",
+            type: "POST",
+            data: formData,
+            dataType: "JSON",
+            contentType: false,
+            processData: false,
+            cache: false,
+            beforeSend: function(){
+                $('#save-btn i').removeClass('fa-floppy-o');
+                $('#save-btn i').addClass('fa-spinner fa-spin');
+            },
+            complete: function(){
+                $('#save-btn i').removeClass('fa-spinner fa-spin');
+                $('#save-btn i').addClass('fa-floppy-o');
+            },
+            success: function (data) {
+                $.notify(data.message,data.status);
+                if (data.status == 'success') {
+                    $('#select_all').prop('checked',false);
+                    $('.bill-btn').addClass('d-none');
+                    table.ajax.reload(null, false);
+                    $('#billModal').modal('hide');
+                }
+            },
+            error: function (xhr, ajaxOption, thrownError) {
+                console.log(thrownError + '\r\n' + xhr.statusText + '\r\n' + xhr.responseText);
+            }
+        });
+    }
+
+}
+
+function getPoGrnList(po_id)
+{
+    console.log($('#billAttachmentForm #po_id option:selected').data('supplier_name'));
+    $('#billAttachmentForm #supplier_id').val($('#billAttachmentForm #po_id option:selected').data('supplier_id'));
+    $('#billAttachmentForm #supplier_name').val($('#billAttachmentForm #po_id option:selected').data('supplier_name'));
+    $.ajax({
+        url: "{{url('pms/billing-audit/grn_list')}}/"+po_id,
+        type: "GET",
+        // beforeSend: function(){
+        //     $('#save-btn i').removeClass('fa-floppy-o');
+        //     $('#save-btn i').addClass('fa-spinner fa-spin');
+        // },
+        // complete: function(){
+        //     $('#save-btn i').removeClass('fa-spinner fa-spin');
+        //     $('#save-btn i').addClass('fa-floppy-o');
+        // },
+        success: function (data) {
+            let table_data = '';
+            $('#billModal table tbody').empty();
+            $('#billModal table tbody #bill_amount').val('0');
+            if (data.status == 'success') {
+               Object.values(data.grn_list).forEach(function(grn){
+                table_data += `<tr>
+                        <td class="text-center">${grn.grn_reference_no}</td>
+                        <td class="text-center">${grn.received_date}</td>
+                        <td class="text-center">${grn.challan}</td>
+                        <td class="text-center">
+                            <a href="/${grn.challan_file}" target="_blank" disabled="${grn.challan_file ? false : true}" class="btn ${grn.challan_file ? 'btn-success' : 'btn-secondary'} btn-xs"><i class="las la-file-invoice"></i></a>
+                        </td>
+                        <td class="text-right bill_amount">${grn.gross_price}</td>
+                        <td class="text-center">
+                            <div class="custom-control custom-checkbox">
+                            <input type="checkbox" value="${grn.id}" name="grn_id[]"
+                            class="custom-control-input select_data" onchange="select_single_item()" id="checkbox_${grn.id}">
+                            <label class="custom-control-label" for="checkbox_${grn.id}"></label>
+                        </div>
+                        </td>
+                    </tr>`;
+               });
+               $('#billModal table tbody').html(table_data);
+            }else{
+                $.notify('No GRN data found','error');
+            }
+        },
+        error: function (xhr, ajaxOption, thrownError) {
+            console.log(thrownError + '\r\n' + xhr.statusText + '\r\n' + xhr.responseText);
+        }
+    });
+}
+function purchaseOrderDetails(element) {
+$.ajax({
+        url: element.attr('data-src'),
+        type: 'get',
+        dataType: 'json',
+        data: '',
+    })
+    .done(function (response) {
+        if (response.result == 'success') {
+            $('#POdetailsModel').find('#body').html(response.body);
+            $('#POdetailsModel').find('.modal-title').html(`Purchase Order Details`);
+            $('#POdetailsModel').modal('show');
+        }
+    })
+    .fail(function (response) {
+        notify('Something went wrong!', 'error');
+    });
+}
+function select_all() {
+    if($('#select_all:checked').length == 1){
+        $('.select_data').prop('checked',true);
+        if($('.select_data:checked').length >= 1)
+        {
+            $('.approve-btn').removeClass('d-none');
+            $('.reject-btn').removeClass('d-none');
+            $('.bill-btn').removeClass('d-none');
+        }
+    }else{
+        $('.select_data').prop('checked',false);
+        $('.approve-btn').addClass('d-none');
+        $('.reject-btn').addClass('d-none');
+        $('.bill-btn').addClass('d-none');
+    }
+    selected_bills();
+}
+
+function select_single_item(){
+    var total = $('.select_data').length; //count total checkbox
+    var total_checked =  $('.select_data:checked').length;//count total checked checkbox
+    (total == total_checked) ? $('#select_all').prop('checked',true) : $('#select_all').prop('checked',false);
+    if(total_checked > 0){
+        $('.approve-btn').removeClass('d-none');
+        $('.reject-btn').removeClass('d-none');
+        $('.bill-btn').removeClass('d-none');
+    }else{
+        $('.approve-btn').addClass('d-none');
+        $('.reject-btn').addClass('d-none');
+        $('.bill-btn').addClass('d-none');
+    }
+    selected_bills();
+}
+
+function selected_bills()
+{
+    ids = [];
+    $('.select_data').each(function(){
+        if($(this).is(':checked'))
+        {
+            ids.push($(this).val());
+        }
+    });
+    $('.selected_ids').text(ids.length);
+}
+
+function sum_bill_amount(){
+    let total_bill_amount = 0;
+    $('.bill_amount').each(function() {
+        if($(this).closest('tr').find('.select_data').is(":checked"))
+        {
+            if ($(this).text() == '') {
+                total_bill_amount += 0;
+            } else {
+                total_bill_amount += parseFloat($(this).text());
+            }
+        }
+    });
+    $('#bill_amount').val(total_bill_amount);
+}
+
+function ChangeApprovalStatus(status,id,bill_no)
+{
+    ids = [];
+    ids.push(id);
+    let url   = "{{ url('accounting/bill-finance-status') }}";
+    if(ids.length > 0)
+    {
+        swal({
+            title: 'Are you sure to '+(status == 1 ? 'approve' : 'reject')+' bill '+bill_no+'?',
+            text: "You won't be able to revert this!",
+            icon: 'warning',
+            buttons: {
+                cancel: true,
+                confirm: {
+                    text: "Yes",
+                    value: true,
+                    visible: true,
+                    closeModal: true
+                },
+            }
+        }).then((value) => {
+            if (value) {
+                $.ajax({
+                    url: url,
+                    type: "POST",
+                    data: {ids:ids,finance_status:status,_token:"{{csrf_token()}}"},
+                    dataType: "JSON",
+                }).done(function (response) {
+                    if (response.status == "success") {
+                        $('#select_all').prop('checked',false);
+                        $('.approve-btn').addClass('d-none');
+                        $('.reject-btn').addClass('d-none');
+                        table.ajax.reload(null, false);
+                        swal({
+                                icon: 'success',
+                                text: response.message,
+                            });
+                    }
+                    if (response.status == "error") {
+                        swal({ icon: 'error',text: response.message});
+                    }
+                }).fail(function () {
+                    swal({icon: 'error',text: 'Somthing went wrong with ajax!'});
+                });
+            }
+        });
+    }
+}
+
+function changeBillStatus()
+{
+    let form = document.getElementById('billApprovalForm');
+    let formData = new FormData(form);
+    $.ajax({
+        url: "{{url('pms/billing-audit/bill-status-update')}}",
+        type: "POST",
+        data: formData,
+        dataType: "JSON",
+        contentType: false,
+        processData: false,
+        cache: false,
+        beforeSend: function(){
+            $('#approval-btn i').removeClass('fa fa-check-circle');
+            $('#approval-btn i').addClass('fa fa-spinner fa-spin');
+        },
+        complete: function(){
+            $('#approval-btn i').removeClass('fa fa-spinner fa-spin');
+            $('#approval-btn i').addClass('fa fa-check-circle');
+        },
+        success: function (data) {
+            $.notify(data.message,data.status);
+            if (data.status == 'success') {
+                table.ajax.reload(null, false);
+                $('#billApprovalForm')[0].reset();
+                $('#approvalModal').modal('hide');
+            }
+
+        },
+        error: function (xhr, ajaxOption, thrownError) {
+            console.log(thrownError + '\r\n' + xhr.statusText + '\r\n' + xhr.responseText);
+        }
+    });
+}
+
+function billDetails(id)
+{
+    $.ajax({
+        url: "{{url('pms/billing-audit/bill-details')}}/"+id,
+        type: 'GET',
+    })
+    .done(function(data) {
+        $('#right_modal_item .modal-body').empty().html(data);
+        $('#right_modal_item').modal({
+            keyboard: false,
+            backdrop: 'static',
+        });
+        $('#right_modal_item').removeClass('d-none');
+        $('#right_modal_item').addClass('show');
+    })
+    .fail(function(response){
+        $.notify('Something went wrong!','error');
+    });
+}
+function setBillAmount()
+{
+
+}
+// function bill_history(element)
+// {
+//     let id = element.attr('data-id');
+//     let bill = element.attr('data-bill');
+//     $.ajax({
+//         url: "{{url('pms/billing-audit/bill-history')}}/"+id,
+//         type: 'GET',
+//     })
+//     .done(function(data) {
+//         $('#bill_history_modal .modal-body').empty().html(data);
+//         $('#bill_history_modal').modal({
+//             keyboard: false,
+//             backdrop: 'static',
+//         });
+//         $('#bill_history_modal .modal-title').text(`${bill} - Bill History`);
+//     })
+//     .fail(function(response){
+//         $.notify('Something went wrong!','error');
+//     });
+// }
+</script>
+@endsection
+

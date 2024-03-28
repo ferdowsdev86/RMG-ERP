@@ -2,15 +2,17 @@
 
 namespace App\Models\PmsModels\Purchase;
 
-use App\Models\MyProject\Project;
-use App\Models\PmsModels\Grn\GoodsReceivedNote;
-use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
+use App\Models\PmsModels\IOU;
 use App\Models\PmsModels\IOUPO;
+use App\Models\MyProject\Project;
 use App\Models\PmsModels\Quotations;
+use App\Models\PmsModels\BillingMaster;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\PmsModels\SupplierPayment;
-use App\Models\PmsModels\Purchase\PurchaseOrderRequisition;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\PmsModels\Grn\GoodsReceivedNote;
+use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
+use App\Models\PmsModels\Purchase\PurchaseOrderRequisition;
 
 class PurchaseOrder extends Model
 {
@@ -119,9 +121,18 @@ class PurchaseOrder extends Model
         return $this->hasOne(IOUPO::class, 'po_id', 'id');
     }
 
+    public function iou()
+    {
+        return $this->belongsTo(IOU::class, 'iou_id', 'id');
+    }
     public function project()
     {
         return $this->belongsTo(Project::class, 'project_id', 'id');
+    }
+
+    public function bills()
+    {
+        return $this->hasMany(BillingMaster::class,'po_id','id');
     }
 
 

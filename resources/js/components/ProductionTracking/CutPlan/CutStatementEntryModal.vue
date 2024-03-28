@@ -137,6 +137,7 @@
                                         <th class="text-center">Cutting No</th>
                                         <th class="text-center" style="width:100px;">Shrinkage</th>
                                         <th class="text-center">Shade</th>
+                                        <!-- <th class="text-center">Initial Flag</th> -->
                                         <th class="text-center">Remarks</th>
                                         <th class="text-center">Qty</th>
                                         <th class="text-center">Marker Plies</th>
@@ -196,6 +197,9 @@
                                                             </v-select>
                                                     </div>
                                                 </td>
+                                                <!-- <td style="width:200px;" class="va-top">
+                                                    check box with select box
+                                                </td> -->
                                                 <td style="width:100px;" class="va-top">
                                                     <input type="qty" min="0" :id="`shade_remarks_${i}_${j}_${k}`" :disabled="marker.lock_status === 1" v-model="shade.shade_remarks" class="text-center form-control bg-white" style="width:100%;">
                                                 </td>

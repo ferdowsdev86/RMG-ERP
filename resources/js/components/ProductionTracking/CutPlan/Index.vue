@@ -4,7 +4,7 @@
             <div class="panel panel-info">
                 <div class="col-md-12 text-right top-breadcrumbs">
                     <button class="btn btn-primary btn-sm" @click="addItem"><i class="las la-plus-circle"></i> Add New</button>
-                    <!-- <a :href="base_url+'/production/bundle-cut'" class="btn btn-outline-primary btn-sm"><i class="fa fa-cut"></i> Bundle Cut</a> -->
+                    <a :href="base_url+'/production/bundle-cut'" class="btn btn-outline-primary btn-sm"><i class="fa fa-cut"></i> Bundle Cut</a>
                 </div>
                 <div class="panel panel-info">
                     <div class="panel-body">
@@ -837,7 +837,10 @@
                                             <td class="text-center">{{!isNaN(st.st_total_item_qty) ? st.st_total_item_qty : 0}}</td>
                                         </tr>
                                         <tr>
-                                            <td :colspan="3"><b>Remaining Plies</b></td>
+                                            <td :colspan="3">
+                                                <b>Remaining Plies </b>
+                                                <a v-if="markerData.remaining_plies > 0" class="btn btn-xs btn-outline-danger" @click="removeRemainingPlies(markerData)"> <i class="fa fa-times"></i></a>
+                                            </td>
                                             <td  v-for="(size,j) in markerData.sizes" :key="j" class="text-center p-0" :style="parseInt(size.size_balance_qty) > 0 ? 'background:rgb(255, 214, 139);' : ''">
                                                 {{parseInt(size.size_balance_qty) > 0 ? size.size_balance_qty : ''}}
                                             </td>
@@ -2685,12 +2688,34 @@ export default {
                             result[sizeIndex] = currentOrderQtySum + parseInt(size.size_qty,10);
                             return result;
                         }, {});
+                    this.callSummedMarker();
                     this.loading = false;
                 })
                 .catch(err => console.log(err));
             this.calculateConsumption();
             this.modalType = 'Edit';
             this.modalTitle = `${this.fields.code} - Edit Cut Plan`;
+        },
+        async removeRemainingPlies(marker){
+            if (confirm("Are you sure you to delete cut no - "+marker.cut_no+", Remaining Plies - "+marker.remaining_plies)) {
+                console.log(marker)
+                $('.app-loader').show();
+                let url = window.location.origin + '/production/cut-plan-marker-remaining-plies-delete';
+                await axios.post(url, {id: marker.id, remove_plies: marker.remaining_plies})
+                    .then(res => {
+                        // console.log(res.data)
+                        $('.app-loader').hide();
+                        if (res.data.type === 'success') {
+                            this.markerModal = false;
+                            this.refreshStatement();
+                        }
+                        $.notify(res.data.message, res.data.type)
+                    })
+                    .catch(err => {
+                        console.error(err)
+                    })
+                
+            }
         }
         // calculateMarkerCustomInputCutQty(marker,marker_size)
         // {

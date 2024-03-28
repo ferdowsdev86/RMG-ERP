@@ -370,8 +370,7 @@
 
         <BundleRecord  v-if="bundleRecordModal" :item="viewData"
         @hideModal="bundleRecordModal = false" />
-        <BundleSlip v-if="bundleSlipModal" :item="viewData"
-        @hideModal="bundleSlipModal = false" />
+        <BundleSlip v-if="bundleSlipModal" :item="viewData" :countries="countries" :bundleid="selected_id" @hideModal="bundleSlipModal = false" />
 
     </div>
 </template>
@@ -393,6 +392,8 @@ export default {
             bundleSlipModal: false,
             modalType:'Add',
             modalTitle:'',
+            countries: [],
+            selected_id:null,
             fields:{},
             errors:{},
             order_list:[],
@@ -771,7 +772,9 @@ export default {
         {
             axios.get(`${this.dataUrl}/${data.id}/slips`)
                 .then(res => {
-                    this.viewData = res.data;
+                    this.viewData = res.data.value;
+                    this.countries = res.data.countries;
+                    this.selected_id = data.bundle_id;
                     this.bundleSlipModal = true;
                 })
                 .catch(err => console.log(err));

@@ -492,7 +492,7 @@ class BillingMasterController extends BaseController
                         'transection_type' => 'purchase',
                         'exchange_rate_id' => $exchange_rate,
                         'bill_amount' => $bill->bill_amount,
-                        'status' => 'approved'
+                        'status' => 'audited'
                     ]
                 );
 

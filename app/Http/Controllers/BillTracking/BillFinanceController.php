@@ -19,6 +19,7 @@ use App\Models\BillTracking\BillReceiveHistory;
 use App\Models\BillTracking\Setup\TransportName;
 use App\Services\BillTracking\BillTrackingService;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\PmsModels\Accounts\Entry;
 use App\Models\PmsModels\HrDepartment;
 use App\Notifications\BillReceive\BillSubmissionNotification;
 
@@ -28,6 +29,8 @@ class BillFinanceController extends Controller
     public function __construct(BillTrackingService $billTrackingService)
     {
         $this->billTrackingService = $billTrackingService;
+        ini_set('zlib.output_compression', 1);
+        ini_set('max_execution_time', 5000);
     }
 
     public function index()
@@ -51,10 +54,11 @@ class BillFinanceController extends Controller
     public function dataTable(Request $request)
     {
         $query = MrCommonApproval::with(['subject','approver','creator'])
-        ->where('status',0)
         ->whereIn('approval_name',['cf_bill','bill_approval'])
         ->whereIn('permission',['Cost and Freight Bill Finance Reviewer','Bill Approval Finance Reviewer','Cost and Freight Bill Finance','Bill Approval Finance','Cost and Freight Bill Settlement','Bill Approval Settlement'])
-        ->where('notified_id','LIKE',"%".auth()->user()->id."%")
+        ->when(!auth()->user()->hasRole('Super Admin'),function($q){
+            $q->where('status',0)->where('notified_id','LIKE',"%".auth()->user()->id."%");
+        })
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->when(isset($request->invoice_no) && !empty($request->invoice_no),function($q) use ($request){
@@ -125,6 +129,11 @@ class BillFinanceController extends Controller
     public function billRecieve(Request $request, $id)
     {
         $data['type'] = 'error';
+        if(empty($request->payment_method))
+        {
+            $data['message'] = "Payment method is required";
+            return response()->json($data);
+        }
         DB::beginTransaction();
         try {
             $approval = MrCommonApproval::with('process_details')->findOrFail($id);
@@ -312,7 +321,6 @@ class BillFinanceController extends Controller
                 $causer = User::find($approval->causer_id);
                 $data['message'] = 'Bill already '.($approval->status == 1 ? 'approved by' : 'rejected by').' '.$causer->name.'. Please click refresh button.';
             }
-            // dd('ok');
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -351,4 +359,25 @@ class BillFinanceController extends Controller
         return response()->json($iou_list);
     }
 
+    public function bill_journals(int $id)
+    {
+        $data['status'] = 'error';
+        try {
+            $entries = Entry::with(['items.costCentre','items.chartOfAccount.accountGroup','fiscalYear','exchangeRate'])
+            ->where('subject_id',$id)
+            ->whereIn('subject_type',['Bill Provision','Bill Payable','Bill Settlement'])
+            ->orderBy('id','asc')
+            ->get();
+            if(!$entries->isEmpty())
+            {
+                $data['status'] = 'success';
+                $data['entries'] = $entries;
+            }else{
+                $data['message'] = 'No Journal Data Found';
+            }
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
 }

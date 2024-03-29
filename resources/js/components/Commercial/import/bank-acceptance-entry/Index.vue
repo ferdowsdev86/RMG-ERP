@@ -347,7 +347,7 @@
                                         <div class="col-md-2 col-sm-3">
                                             <div class="form-group has-float-label">
                                                 <label for="acceptance_date">Acceptance Date</label>
-                                                <input type="date" 
+                                                <input type="date"
                                                     id="acceptance_date" class="form-control"
                                                     v-model="fields.acceptance_date" @change="dueDate"
                                                     autocomplete="off" />
@@ -721,6 +721,11 @@
                         <div class="modal-body">
                             <div class="container p-o">
                                 <div class="row">
+                                    <div class="col-md-12 d-flex py-0">
+                                        <div class="form-group" :class="i == 0 ? 'mx-3' : ''"  v-for="(inc,i) in dad_erq" :key="i">
+                                            <input type="radio"  :checked="parseInt(inputPaymentBillField.dad_erq) == parseInt(inc.value) ? true : false" :id="`dad_erq_${i}`" @change="setType(inc)" /> {{ inc.key }}
+                                        </div>
+                                    </div>
                                     <div class="col-md-6">
                                         <div class="form-group has-float-label has-required">
                                             <input
@@ -750,7 +755,7 @@
                                             <input
                                                 type="number"
                                                 v-model="inputPaymentBillField.days_of_int"
-                                                class="form-control"
+                                                class="form-control" @input="dadAmountCalculation"
                                                 autocomplete="off" :readonly="parseInt(inputPaymentBillField.dad_status) === 1 ? true : false"
                                             />
                                             <label for="int_days">Days Of Int</label>
@@ -784,7 +789,7 @@
                                             <input
                                                 type="number"
                                                 v-model="inputPaymentBillField.interest_amount"
-                                                class="form-control"
+                                                class="form-control" @input="sumTotal"
                                                 autocomplete="off" :readonly="parseInt(inputPaymentBillField.dad_status) === 1 ? true : false"
                                             />
                                             <label for="int_rate">Int Amount</label>
@@ -798,7 +803,7 @@
                                                 type="text"
                                                 id="flexCheckDefault" :readonly="parseInt(inputPaymentBillField.dad_status) === 1 ? true : false"
                                             />
-                                            <label for="flexCheckDefault"> Dad Amount</label>
+                                            <label for="flexCheckDefault"> {{ parseInt(inputPaymentBillField.dad_erq) === 3 ? 'DAD' : 'ERQ' }} Amount</label>
                                         </div>
                                     </div>
                                     <div class="col-md-6">
@@ -997,6 +1002,7 @@ export default {
             viewData: {},
             editData: {},
             editIndex: "",
+            dad_erq:[{key:'DAD',value:3},{key:'ERQ',value:2}],
             inputPaymentBillField: {
                 id: "",
                 date: null,
@@ -1006,7 +1012,8 @@ export default {
                 interest_rate:"",
                 interest_amount:"",
                 value:"",
-                dad_amount:""
+                dad_amount:"",
+                dad_erq:3,
             },
             checkedInvoice:[],
             isCheckAll:false,
@@ -1340,6 +1347,10 @@ export default {
                 this.fields.invoice_list.splice(index, 1);
             }
         },
+        setType(data)
+        {
+            this.inputPaymentBillField.dad_erq = data.value;
+        },
         get_bill_payment(item, index) {
             this.saveBtnLoading = false;
             this.inputPaymentBillField =  {
@@ -1354,7 +1365,8 @@ export default {
                 dad_amount: item.dad_amount ? item.dad_amount : item.value,
                 index:index,
                 currency_id: item.currency_id ? parseInt(item.currency_id) : 1,
-                dad_status:item.dad_status ? parseInt(item.dad_status) : 0
+                dad_status:item.dad_status ? parseInt(item.dad_status) : 0,
+                dad_erq:item.dad_erq ? parseInt(item.dad_erq) : 3,
             };
             this.bill_payment_dialog = true;
         },
@@ -1363,6 +1375,10 @@ export default {
             this.inputPaymentBillField.interest_rate = this.inputPaymentBillField.interest_rate ? parseFloat(this.inputPaymentBillField.interest_rate) : 0;
             this.inputPaymentBillField.interest_amount = (((parseFloat(this.inputPaymentBillField.value) * parseInt(this.inputPaymentBillField.days_of_int) * this.inputPaymentBillField.interest_rate)/360)/100).toFixed(2);
             this.inputPaymentBillField.dad_amount = (parseFloat(this.inputPaymentBillField.value) + parseFloat(this.inputPaymentBillField.interest_amount)).toFixed(2);
+        },
+        sumTotal()
+        {
+            this.inputPaymentBillField.dad_amount = parseFloat(this.inputPaymentBillField.value||0) + parseFloat(this.inputPaymentBillField.interest_amount||0);
         },
         billPaymentStore() {
             if(parseFloat(this.inputPaymentBillField.dad_amount) > 0)

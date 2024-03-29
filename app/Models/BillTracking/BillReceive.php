@@ -17,6 +17,7 @@ use App\Models\Commercial\BTBChildInsurance;
 use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\BillTracking\Setup\TransportName;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
+use App\Models\PmsModels\Accounts\Entry;
 
 class BillReceive extends Model
 {
@@ -112,6 +113,10 @@ class BillReceive extends Model
     public function submitted_by()
     {
         return $this->belongsTo(User::class,'created_by','id');
+    }
+    public function entries()
+    {
+        return $this->hasMany(Entry::class,'subject_id','id')->whereIn('subject_type',['Bill Provision','Bill Payable','Bill Settlement']);
     }
 
     public static function getCFBillProcess()

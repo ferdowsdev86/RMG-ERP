@@ -275,6 +275,7 @@ class BankAcceptanceEntryController extends Controller
                 'dad_amount'=>$request->dad_amount,
                 'currency_id' => $request->currency_id,
                 'dad_status'=>1,
+                'dad_erq'=> $request->dad_erq,
                 'updated_at' => date('Y-m-d H:i:s')
             ]);
             $exchange_rate = $this->financeService->current_exchange_rate('USD');
@@ -342,7 +343,7 @@ class BankAcceptanceEntryController extends Controller
             $bank_accounts = !$bank_accounts->isEmpty() ? collect($bank_accounts)->where('unit_id',$file_info->hr_unit)->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
                 return collect($q)->first();
             }) : [];
-            $bank_coa_account = isset($bank_accounts[3]) ? $bank_accounts[3]->chart_of_account_id : null;//HSBC
+            $bank_coa_account = isset($bank_accounts[$request->dad_erq]) ? $bank_accounts[$request->dad_erq]->chart_of_account_id : null;//HSBC
             $upas_coa_account = $bank_coa ? $bank_coa->upas_acc_id : null;//HSBC UPAS
             $upas_expense_coa_account = $bank_coa ? $bank_coa->upas_expense_acc_id : null;;//UPAS Expense
 

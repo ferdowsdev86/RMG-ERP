@@ -754,7 +754,7 @@ class BillTrackingService
                     'chart_of_account_id' => $debit_acc_id,
                     'debit' => $bill_amount,
                     'credit' => 0,
-                    'narration' => $billReceive->bill->bill_type." bill payable:: [Bill No. $billReceive->code]",
+                    'narration' => $billReceive->bill->bill_type." bill payable:: [Bill No. $billReceive->invoice_no]",
                     'type' => 'Bill Payable',
                     'source' => $billReceive->id
                 ]);
@@ -764,7 +764,7 @@ class BillTrackingService
                     'chart_of_account_id' => $credit_acc_id ,
                     'debit' => 0,
                     'credit' => $bill_amount,
-                    'narration' => $supplier['supplier_name']." ".$billReceive->bill->bill_type." bill payable :: [Bill No. $billReceive->code]",
+                    'narration' => $supplier['supplier_name']." ".$billReceive->bill->bill_type." bill payable :: [Bill No. $billReceive->invoice_no]",
                     'type' => 'Bill Payable',
                     'source' => $billReceive->id,
                 ]);

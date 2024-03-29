@@ -87,3 +87,5 @@ Vue.component("receive-n-issue-transaction-report", require("../components/Store
 
 // bin inventory
 Vue.component('store-inv-bin', require('./../components/Store-Inventory/final_inventory/BinAssign.vue').default);
+
+Vue.component("store-gete-in-to-inventory",require("../components/Store-Inventory/GateInToInventory.vue").default);

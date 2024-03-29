@@ -856,7 +856,7 @@ function UploadPOAttachment(element){
                         <td class="text-center">
                             <div class="custom-control custom-checkbox">
                             <input type="checkbox" value="${grn.grn_id}" name="grn_id[]"
-                            class="custom-control-input select_data" onchange="select_single_item()" checked="${grn.is_checked == '1' ? true : false}" id="checkbox_${grn.grn_id}">
+                            class="custom-control-input select_data" onchange="select_single_item()" ${parseInt(grn.is_checked) === 1 ? 'checked' : ''} id="checkbox_${grn.grn_id}">
                             <label class="custom-control-label" for="checkbox_${grn.grn_id}"></label>
                         </div>
                         </td>

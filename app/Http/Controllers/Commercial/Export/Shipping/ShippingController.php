@@ -538,7 +538,7 @@ class ShippingController extends Controller
             'type' => 'mbmcomm.export_master',
             'source' => $data->id,
         ]);
-
+        $result = $this->financeService->saveLedgerEntries(5, ($data->bl_date ? date('Y-m-d H:i:s',strtotime($data->bl_date)) : date('Y-m-d H:i:s')), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
         if($accountInfo['des'] == 'TRE to RE'){
             $buyer_ledger = (object)[
                 'supplier_id' => $data->buyer_id,
@@ -551,11 +551,12 @@ class ShippingController extends Controller
                 'bank_account_id' => 0,
                 'supplier_payment_id' => 0,
                 'exchange_rate_id' =>  $exchangeRateId,
-                'supplier_type'=> 8
+                'supplier_type'=> 8,
+                'entry_id' => $result['entry']->id
             ];
             $supplier_ledger_data =  $this->financeService->saveSupplierLedger($buyer_ledger,9);
         }
-        $result = $this->financeService->saveLedgerEntries(5, ($data->bl_date ? date('Y-m-d H:i:s',strtotime($data->bl_date)) : date('Y-m-d H:i:s')), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
+
         if($accountInfo['des'] == 'GITE to COGS'){
             $default_coa = accountDefaultSettings();
             $accountInfo['debit_account_id'] = $default_coa['tre_acc_id'];

@@ -44,7 +44,7 @@
                             <div class="col-md-4 col-sm-12">
                                 <p class="mb-1 font-weight-bold"><label for="challanFile">{{ __('Challan Photo') }} *:</label></p>
                                 <div class="input-group input-group-md mb-3 d-">
-                                    <input type="file" name="challan_file" id="challanFile" class="form-control rounded" aria-label="Large" aria-describedby="inputGroup-sizing-sm" value="" accept="image/*">
+                                    <input type="file" name="challan_file" id="challanFile" class="form-control rounded" aria-label="Large" aria-describedby="inputGroup-sizing-sm" value="">
                                 </div>
                             </div>
                         </div>

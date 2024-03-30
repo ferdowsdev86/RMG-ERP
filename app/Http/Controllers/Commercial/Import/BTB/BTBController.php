@@ -416,9 +416,10 @@ class BTBController extends Controller
                     // }) : [];
 
                     $bank_coa = BankCoa::where([['bank_id',$request->bank_id],['unit_id',$file_info->hr_unit]])->first();
+                    $removed_insurance = collect([]);
                     if(collect($request->btb_child)->count() > 0)
                     {
-                        $removed_insurance = collect([]);
+
                         foreach ($request->btb_child as $key => $value) {
 
                             if(!empty($value['id']))

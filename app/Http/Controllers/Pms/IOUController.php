@@ -83,7 +83,7 @@ class IOUController extends BaseController
                 $row[] = number_format($value->total_amount,2,'.',',');
                 $row[] = number_format($value->total_rcvd_amount,2,'.',',') ?? '0.00';
                 $row[] = number_format($value->total_amount - ($value->total_rcvd_amount ?? 0),2,'.',',');
-                $row[] = $value->employee->name.' <br>('.$value->employee->associate_id.')';
+                $row[] = optional($value->employee)->name.' <br>('.optional($value->employee)->associate_id.')';
                 if(auth()->user()->hasRole('Super Admin'))
                 {
                     $row[] = "<select class='form-control iou_approval_status' id='iou_approval_status_.$value->id.' onchange='ChangeApprovalStatus(this.value,$value->id,`$value->iou_code`)'>

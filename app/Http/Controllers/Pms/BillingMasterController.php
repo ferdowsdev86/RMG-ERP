@@ -480,7 +480,7 @@ class BillingMasterController extends BaseController
             }
             $po = $bill->purchase_order;
             $exchange_rate = $po->relQuotation->exchange_rate_id;
-            if($journal_flag && empty($po->iou_id))
+            if($journal_flag && empty($po->iou_id) && strpos($po->reference_no, 'IJO') == false)
             {
                 $supplier_payment = SupplierPayment::create(
                     [

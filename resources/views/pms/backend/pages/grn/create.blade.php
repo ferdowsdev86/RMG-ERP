@@ -155,10 +155,10 @@
                                             {{$receiveQty}}
                                         </td>
                                         <td class="text-center">
-                                            <input type="number" step="any" name="qty[{{$product_id}}]" onchange="this.value = this.value === '' ? '0' : this.value" onkeyup="leftQty({{$product_id}})"  class="form-control bg-white rcvQty" min="0" max="{{$leftQty}}" id="receive_qty_{{$product_id}}" data-id="{{$product_id}}" value="{{$leftQty}}" placeholder="0">
+                                            <input type="text" name="qty[{{$product_id}}]" onchange="this.value = this.value === '' ? '0' : this.value" onkeyup="leftQty({{$product_id}})"  class="form-control bg-white rcvQty" min="0" max="{{$leftQty}}" id="receive_qty_{{$product_id}}" data-id="{{$product_id}}" value="{{$leftQty}}" placeholder="0">
                                         </td>
 
-                                        <td class="text-center" id="left_qty_{{$product_id}}">{{$leftQty}}</td>
+                                        <td class="text-center" id="left_qty_{{$product_id}}">0</td>
 
 
                                         <input type="hidden" name="unit_amount[{{$product_id}}]" value="{{round($unit_amount,2)}}" required readonly class="form-control calculateSumOfSubtotal" id="sub_total_price_{{$product_id}}" placeholder="0">

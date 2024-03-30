@@ -99,7 +99,7 @@
                                             <template v-for="value in tableDataList">
                                                 <tr>
                                                     <td class="text-center">
-                                                        <input type="checkbox" v-model="ids" :id="'checkbox_'+value.id" :value="value.id" @change='updateCheckall($event, value)'>
+                                                        <input type="checkbox" v-model="ids" :id="'checkbox_'+value.id" :value="value.id" @change='updateCheckall($event, value)' :disabled="value.already_bin">
                                                     </td>
                                                     <td>{{ value.sup_roll_no }}</td>
                                                     <td>{{ value.roll_no }}</td>
@@ -394,10 +394,12 @@
                     this.isCheckAll = true;
                     if(this.tableDataList.length > 0){
                         Object.values(this.tableDataList).forEach((item) => {
-                            this.ids.push(item.id);
-                            this.total_qty += parseInt(item.qty);
-                            item.checked = "1";
-                            this.selectedData.push(item);
+                            if (item.already_bin == false) {
+                                this.ids.push(item.id);
+                                this.total_qty += parseInt(item.qty);
+                                item.checked = "1";
+                                this.selectedData.push(item);
+                            }
                         });
                     }
                 }

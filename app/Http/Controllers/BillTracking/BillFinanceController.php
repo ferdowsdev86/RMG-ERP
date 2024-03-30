@@ -129,11 +129,11 @@ class BillFinanceController extends Controller
     public function billRecieve(Request $request, $id)
     {
         $data['type'] = 'error';
-        if(empty($request->payment_method))
-        {
-            $data['message'] = "Payment method is required";
-            return response()->json($data);
-        }
+        // if(empty($request->payment_method))
+        // {
+        //     $data['message'] = "Payment method is required";
+        //     return response()->json($data);
+        // }
         DB::beginTransaction();
         try {
             $approval = MrCommonApproval::with('process_details')->findOrFail($id);

@@ -1102,11 +1102,11 @@ import Journal from "./Journal.vue";
             },
             statusChange() {
                 let flag = false;
-                if(!this.fieldsConfirm.payment_method)
-                {
-                    flag = true;
-                    $.notify('Payment Method is required','error');
-                }
+                // if(!this.fieldsConfirm.payment_method)
+                // {
+                //     flag = true;
+                //     $.notify('Payment Method is required','error');
+                // }
                 if(this.fieldsConfirm.payment_method === 3)
                 {
                     if(this.iou_list.length === 0)

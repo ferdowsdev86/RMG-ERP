@@ -36,6 +36,7 @@
             <thead>
                 <tr>
                     <th style="text-align: center;">SL</th>
+                    <th style="text-align: center;">GATE Reference No</th>
                     <th style="text-align: center;">GRN Reference No</th>
                     <th style="text-align: center;">GRN Date</th>
                     <th style="text-align: center;">Challan No</th>
@@ -48,6 +49,7 @@
                     @foreach ($bill->bill_grn as $key => $grn)
                         <tr>
                             <td style="text-align: center;">{{$key+1}}</td>
+                            <td style="text-align: center;">{{$grn->reference_no}}</td>
                             <td style="text-align: center;">{{$grn->grn_reference_no}}</td>
                             <td style="text-align: center;">{{date('d-M-Y',strtotime($grn->received_date))}}</td>
                             <td style="text-align: center;">{{$grn->challan}}</td>
@@ -59,7 +61,7 @@
             </tbody>
             <tfoot>
                 <tr>
-                    <td style="text-align: right;" colspan="5"><b>Total Bill Amount</b></td>
+                    <td style="text-align: right;" colspan="6"><b>Total Bill Amount</b></td>
                     <td style="text-align: right;"><b>{{number_format($bill->bill_amount,2,'.',',')}}</b></td>
                 </tr>
             </tfoot>

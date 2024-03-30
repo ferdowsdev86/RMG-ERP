@@ -350,7 +350,7 @@ class FinalInventoryController extends Controller
             // dd($color_list,$q);
             $q->bin_id = isset($st_inventory_info[$q->id]['bin_id']) ? $st_inventory_info[$q->id]['bin_id'] : '' ;
             $q->ware_house_id = isset($st_inventory_info[$q->id]['ware_house_id']) ? $st_inventory_info[$q->id]['ware_house_id'] :'';
-            $q->bin_name = $q->bin_id != '' ? $bin_list[$q->bin_id] : '' ;
+            $q->bin_name = $q->bin_id != '' && isset($bin_list[$q->bin_id]) ? $bin_list[$q->bin_id] : '' ;
             $q->ware_house_name = $q->ware_house_id != '' ? $ware_house_list[$q->ware_house_id] :'';
             $q->color_name = isset($color_list[$q->clr_id]->clr_name) ? $color_list[$q->clr_id]->clr_name :'';
             // dd($st_inventory_info);

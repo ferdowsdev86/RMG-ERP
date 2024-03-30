@@ -219,7 +219,7 @@ class BillingAdjustmentController extends BaseController
     public function bill_info(Request $request)
     {
         $data['status'] = 'error';
-        $bills = $this->model->with(['creator','ijo'])->whereIn('id',$request->ids)->get();
+        $bills = $this->model->with(['creator','ijo.iou'])->whereIn('id',$request->ids)->get();
         $creator = collect($bills)->pluck('created_by')->unique()->values()->all();
         if(count($creator) > 1)
         {
@@ -230,7 +230,7 @@ class BillingAdjustmentController extends BaseController
             $data['bills'] = $bills;
             $data['employee'] = $employee->name.' ('.$employee->associate_id.')';
             $data['ledger'] = EmployeeLedger::where('employee_id',$creator[0])->selectRaw("SUM(debit) - SUM(credit) as amount")->first();
-            $data['iou_list'] = IOU::where([['employee_id',$creator[0]],['aj_status','<>',2]])
+            $data['iou_list'] = IOU::where([['employee_id',$creator[0]],['aj_status','<>',2]])->whereNotNull('paid_by')
             ->select('id','iou_code',DB::raw("total_amount - IFNULL(total_rcvd_amount,0) as due_amount"))
             ->get();
         }
@@ -242,7 +242,7 @@ class BillingAdjustmentController extends BaseController
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            // dd($request->all());
+
             $total_adjusted_amount = 0;
             $billAmount = $request->total_bill_amount;
             $receivableAmount = $request->total_receivable_amount ?? 0;
@@ -253,178 +253,181 @@ class BillingAdjustmentController extends BaseController
             $cost_center_id = collect($bills)->first()->ijo->cost_centre_id;
             if(isset($request->iou_id) && count($request->iou_id) > 0 && $request->type == 2)
             {
-                $iou_list = IOU::whereIn('id',$request->iou_id)->where('aj_status','<>',2)->orderBy('id','asc')->get();
+                $iou_list = IOU::whereIn('id',$request->iou_id)->where('aj_status','<>',2)->whereNotNull('paid_by')->orderBy('id','asc')->get();
             }else{
-                $iou_list = IOU::where([['employee_id',$created_by],['aj_status','<>',2]])->orderBy('id','asc')->get();
+                $iou_list = IOU::where([['employee_id',$created_by],['aj_status','<>',2]])->whereNotNull('paid_by')->orderBy('id','asc')->get();
             }
-
-            $adjusted_ious = [];
-            foreach ($iou_list as $key => $iou) {
-                if($billAmount > 0)
-                {
-                    $billAmount = $billAmount + (isset($request->total_receivable_amount) ? $receivableAmount : 0);
-                    $iou_data = IOU::find($iou->id);
-                    $iou_due_amount = $iou->total_amount - ($iou_data->total_rcvd_amount ?? 0);
-                    $adjusted_amount = $iou_due_amount == $billAmount ? $billAmount : ($iou_due_amount > $billAmount ? $billAmount : $iou_due_amount);
-                    $billAmount -= $adjusted_amount;
-                    $total_adjusted_amount += $adjusted_amount;
-                    $iou_data->total_rcvd_amount += $adjusted_amount;
-                    $iou_data->aj_status = $iou_data->total_rcvd_amount == $iou_data->total_amount ? 2 : 1;//1=Partial,2=Full
-                    $iou_data->save();
-                    $adjusted_ious[] = [
-                        'iou_id' => $iou_data->id,
-                        'iou_code' => $iou_data->iou_code,
-                        'amount' => $adjusted_amount
-                    ];
-                }else{
-                    break;
-                }
-
-            }
-
-            if($total_adjusted_amount <= 0)
+            if(!$iou_list->isEmpty())
             {
-                DB::rollback();
-                $data['message'] = 'System error!';
-                return response()->json($data);
-            }else{
-                $bill_list = [];
-                foreach ($bills as $bill) {
-                    $billData = $this->model->find($bill->id);
-                    $history = json_decode($billData->history);
-                    $history[] = (Object)[
-                        'status' => 1,
-                        'name' => auth()->user()->name.' ('.auth()->user()->associate_id.')',
-                        'remarks' => $request->remarks ?? '',
-                        'message' => 'Finance IOU adjustment done',
-                        'date' => date('d-M-Y h:i:s A')
-                    ];
-                    $bill_list[] = [
-                        'bill_id' => $bill->id,
-                        'bill_no' => $bill->bill_no,
-                        'amount' => $bill->bill_amount,
-                    ];
-                    $billData->update(['paid_amount'=>$billData->bill_amount,'payment_status'=>2,'history'=>json_encode($history),'settled_by'=>auth()->user()->id]);
+                $adjusted_ious = [];
+                foreach ($iou_list as $key => $iou) {
+                    if($billAmount > 0)
+                    {
+                        $billAmount = $billAmount + (isset($request->total_receivable_amount) ? $receivableAmount : 0);
+                        $iou_data = IOU::find($iou->id);
+                        $iou_due_amount = $iou->total_amount - ($iou_data->total_rcvd_amount ?? 0);
+                        $adjusted_amount = $iou_due_amount == $billAmount ? $billAmount : ($iou_due_amount > $billAmount ? $billAmount : $iou_due_amount);
+                        $billAmount -= $adjusted_amount;
+                        $total_adjusted_amount += $adjusted_amount;
+                        $iou_data->total_rcvd_amount += $adjusted_amount;
+                        $iou_data->aj_status = $iou_data->total_rcvd_amount == $iou_data->total_amount ? 2 : 1;//1=Partial,2=Full
+                        $iou_data->save();
+                        $adjusted_ious[] = [
+                            'iou_id' => $iou_data->id,
+                            'iou_code' => $iou_data->iou_code,
+                            'amount' => $adjusted_amount
+                        ];
+                    }else{
+                        break;
+                    }
+
                 }
 
-                $bill_adjustment = BillAdjustment::create([
-                    'code' => date('ymdHis').rand(11,99),
-                    'type' => $request->type,
-                    "total_bill_amount" => $request->total_bill_amount,
-                    "total_iou_amount" => $request->total_iou_amount,
-                    "total_receivable_amount" => $request->total_receivable_amount,
-                    "total_payable_amount" => $request->total_payable_amount,
-                    "bills" => json_encode($bill_list),
-                    "iou" => json_encode($adjusted_ious),
-                    "created_by" => auth()->user()->id,
-                ]);
-                $default_coa = accountDefaultSettings();
-                $grir_acc_id  = $default_coa['grir_account'];
-                $cash_acc_id  = $default_coa['cash_in_hand_account'];
-                $emp_adv_acc_id  = $default_coa['emp_adv_coa'];
-                $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
-                $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
-
-                $json_data = (object)[
-                    'source_point' => 'BILL IOU ADJUSTMENT',
-                    'show_json_data' => 1,
-                    'details' => [
-                        ['key'=> 'BILL NO.','value'=> implode(', ',collect($bills)->pluck('bill_no')->all())],
-                        ['key'=> 'IOU NO.','value'=> implode(', ',collect($adjusted_ious)->pluck('iou_code')->all())],
-                        ['key'=> 'EMPLOYEE','value'=> $employee->name.' ['.$employee->associate_id.']'],
-                        ['key'=> 'BILL AMOUNT','value'=> 'BDT '.number_format($request->total_bill_amount,2,'.',',')],
-                    ],
-                    'subject_id' => $bill_adjustment->id,
-                    'subject_type' => 'bill_iou_adjustment'
-                ];
-
-                $item_data = [];
-                array_push($item_data, [
-                    'cost_centre_id' => $cost_center_id,
-                    'chart_of_account_id' => $grir_acc_id,
-                    'debit' => $request->total_bill_amount,
-                    'credit' => 0,
-                    'narration' => "BILL IOU :: GR/IR Adjustment ",
-                    'type' => 'bill_iou_adjustment',
-                    'source' => $bill_adjustment->id,
-                ]);
-                if($payableAmount > 0)
+                if($total_adjusted_amount <= 0)
                 {
-                    array_push($item_data, [
-                        'cost_centre_id' => $cost_center_id,
-                        'chart_of_account_id' =>  $emp_adv_acc_id,
-                        'debit' => 0,
-                        'credit' => $total_adjusted_amount,
-                        'narration' => "BILL IOU adjustment:: employee ". $employee->name.' ['.$employee->associate_id.']',
-                        'type' => 'bill_iou_adjustment',
-                        'source' => $bill_adjustment->id,
-                    ]);
-                    array_push($item_data, [
-                        'cost_centre_id' => $cost_center_id,
-                        'chart_of_account_id' => $cash_acc_id ,
-                        'debit' => 0,
-                        'credit' => $payableAmount,
-                        'narration' => "Bill IOU adjustment :: cash paid to  ". $employee->name.' ['.$employee->associate_id.']',
-                        'type' => 'bill_iou_adjustment',
-                        'source' => $bill_adjustment->id
-                    ]);
-                }elseif($receivableAmount > 0){
-                    array_push($item_data, [
-                        'cost_centre_id' => $cost_center_id,
-                        'chart_of_account_id' =>  $emp_adv_acc_id,
-                        'debit' => 0,
-                        'credit' => $total_adjusted_amount,
-                        'narration' => "BILL IOU adjustment :: employee ". $employee->name.' ['.$employee->associate_id.']',
-                        'type' => 'bill_iou_adjustment',
-                        'source' => $bill_adjustment->id,
-                    ]);
-                    array_push($item_data, [
-                        'cost_centre_id' => $cost_center_id,
-                        'chart_of_account_id' => $cash_acc_id ,
-                        'debit' => $receivableAmount,
-                        'credit' => 0,
-                        'narration' => "BILL IOU adjustment :: cash received from ". $employee->name.' ['.$employee->associate_id.']',
-                        'type' => 'bill_iou_adjustment',
-                        'source' => $bill_adjustment->id
-                    ]);
-
-                }else{
-                    array_push($item_data, [
-                        'cost_centre_id' => $cost_center_id,
-                        'chart_of_account_id' => $emp_adv_acc_id,
-                        'debit' => 0,
-                        'credit' => $total_adjusted_amount,
-                        'narration' => "BILL IOU :: Employee Adjustment  ". $employee->name.' ['.$employee->associate_id.']',
-                        'type' => 'bill_iou_adjustment',
-                        'source' => $bill_adjustment->id
-                    ]);
-                }
-
-                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill IOU Adjustment', $item_data,$exchangeRateId, 0, 0, 0, $cost_center_id, $json_data);
-                if($journal['success'] == true)
-                {
-                    EmployeeLedger::create([
-                        'employee_id' => $created_by,
-                        'date' => date('Y-m-d'),
-                        'debit' => 0,
-                        'credit' => $total_adjusted_amount,
-                        'payment_type' => 'cash',
-                        'payment_details' => 'Bill IOU Adjustment',
-                        'notes' => $request->remarks,
-                        'bank_account_id' => 0,
-                        'exchange_rate_id' => $exchangeRateId,
-                        'subject_type' => 'App\Models\PmsModels\IOU',
-                        'subject_id'   => $iou_data->id,
-                        'entry_id' => $journal['entry']->id
-                    ]);
-                    $data['status'] = 'success';
-                    $data['message'] = 'Bills IOU successfully adjusted';
-                }else{
                     DB::rollback();
-                    $data['message'] = 'Failed to create bill journal!';
+                    $data['message'] = 'System error!';
                     return response()->json($data);
-                }
+                }else{
+                    $bill_list = [];
+                    foreach ($bills as $bill) {
+                        $billData = $this->model->find($bill->id);
+                        $history = json_decode($billData->history);
+                        $history[] = (Object)[
+                            'status' => 1,
+                            'name' => auth()->user()->name.' ('.auth()->user()->associate_id.')',
+                            'remarks' => $request->remarks ?? '',
+                            'message' => 'Finance IOU adjustment done',
+                            'date' => date('d-M-Y h:i:s A')
+                        ];
+                        $bill_list[] = [
+                            'bill_id' => $bill->id,
+                            'bill_no' => $bill->bill_no,
+                            'amount' => $bill->bill_amount,
+                        ];
+                        $billData->update(['paid_amount'=>$billData->bill_amount,'payment_status'=>'2','history'=>json_encode($history),'settled_by'=>auth()->user()->id]);
+                    }
 
+                    $bill_adjustment = BillAdjustment::create([
+                        'code' => date('ymdHis').rand(11,99),
+                        'type' => $request->type,
+                        "total_bill_amount" => $request->total_bill_amount,
+                        "total_iou_amount" => $request->total_iou_amount,
+                        "total_receivable_amount" => $request->total_receivable_amount,
+                        "total_payable_amount" => $request->total_payable_amount,
+                        "bills" => json_encode($bill_list),
+                        "iou" => json_encode($adjusted_ious),
+                        "created_by" => auth()->user()->id,
+                    ]);
+                    $default_coa = accountDefaultSettings();
+                    $grir_acc_id  = $default_coa['grir_account'];
+                    $cash_acc_id  = $default_coa['cash_in_hand_account'];
+                    $emp_adv_acc_id  = $default_coa['emp_adv_coa'];
+                    $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
+                    $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
+
+                    $json_data = (object)[
+                        'source_point' => 'BILL IOU ADJUSTMENT',
+                        'show_json_data' => 1,
+                        'details' => [
+                            ['key'=> 'BILL NO.','value'=> implode(', ',collect($bills)->pluck('bill_no')->all())],
+                            ['key'=> 'IOU NO.','value'=> implode(', ',collect($adjusted_ious)->pluck('iou_code')->all())],
+                            ['key'=> 'EMPLOYEE','value'=> $employee->name.' ['.$employee->associate_id.']'],
+                            ['key'=> 'BILL AMOUNT','value'=> 'BDT '.number_format($request->total_bill_amount,2,'.',',')],
+                        ],
+                        'subject_id' => $bill_adjustment->id,
+                        'subject_type' => 'bill_iou_adjustment'
+                    ];
+
+                    $item_data = [];
+                    array_push($item_data, [
+                        'cost_centre_id' => $cost_center_id,
+                        'chart_of_account_id' => $grir_acc_id,
+                        'debit' => $request->total_bill_amount,
+                        'credit' => 0,
+                        'narration' => "BILL IOU :: GR/IR Adjustment ",
+                        'type' => 'bill_iou_adjustment',
+                        'source' => $bill_adjustment->id,
+                    ]);
+                    if($payableAmount > 0)
+                    {
+                        array_push($item_data, [
+                            'cost_centre_id' => $cost_center_id,
+                            'chart_of_account_id' =>  $emp_adv_acc_id,
+                            'debit' => 0,
+                            'credit' => $total_adjusted_amount,
+                            'narration' => "BILL IOU adjustment:: employee ". $employee->name.' ['.$employee->associate_id.']',
+                            'type' => 'bill_iou_adjustment',
+                            'source' => $bill_adjustment->id,
+                        ]);
+                        array_push($item_data, [
+                            'cost_centre_id' => $cost_center_id,
+                            'chart_of_account_id' => $cash_acc_id ,
+                            'debit' => 0,
+                            'credit' => $payableAmount,
+                            'narration' => "Bill IOU adjustment :: cash paid to  ". $employee->name.' ['.$employee->associate_id.']',
+                            'type' => 'bill_iou_adjustment',
+                            'source' => $bill_adjustment->id
+                        ]);
+                    }elseif($receivableAmount > 0){
+                        array_push($item_data, [
+                            'cost_centre_id' => $cost_center_id,
+                            'chart_of_account_id' =>  $emp_adv_acc_id,
+                            'debit' => 0,
+                            'credit' => $total_adjusted_amount,
+                            'narration' => "BILL IOU adjustment :: employee ". $employee->name.' ['.$employee->associate_id.']',
+                            'type' => 'bill_iou_adjustment',
+                            'source' => $bill_adjustment->id,
+                        ]);
+                        array_push($item_data, [
+                            'cost_centre_id' => $cost_center_id,
+                            'chart_of_account_id' => $cash_acc_id ,
+                            'debit' => $receivableAmount,
+                            'credit' => 0,
+                            'narration' => "BILL IOU adjustment :: cash received from ". $employee->name.' ['.$employee->associate_id.']',
+                            'type' => 'bill_iou_adjustment',
+                            'source' => $bill_adjustment->id
+                        ]);
+
+                    }else{
+                        array_push($item_data, [
+                            'cost_centre_id' => $cost_center_id,
+                            'chart_of_account_id' => $emp_adv_acc_id,
+                            'debit' => 0,
+                            'credit' => $total_adjusted_amount,
+                            'narration' => "BILL IOU :: Employee Adjustment  ". $employee->name.' ['.$employee->associate_id.']',
+                            'type' => 'bill_iou_adjustment',
+                            'source' => $bill_adjustment->id
+                        ]);
+                    }
+                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill IOU Adjustment', $item_data,$exchangeRateId, 0, 0, 0, $cost_center_id, $json_data);
+                    if($journal['success'] == true)
+                    {
+                        EmployeeLedger::create([
+                            'employee_id' => $created_by,
+                            'date' => date('Y-m-d'),
+                            'debit' => 0,
+                            'credit' => $total_adjusted_amount,
+                            'payment_type' => 'cash',
+                            'payment_details' => 'Bill IOU Adjustment',
+                            'notes' => $request->remarks,
+                            'bank_account_id' => 0,
+                            'exchange_rate_id' => $exchangeRateId,
+                            'subject_type' => 'App\Models\PmsModels\IOU',
+                            'subject_id'   => $iou_data->id,
+                            'entry_id' => $journal['entry']->id
+                        ]);
+                        $data['status'] = 'success';
+                        $data['message'] = 'Bills IOU successfully adjusted';
+                    }else{
+                        DB::rollback();
+                        $data['message'] = 'Failed to create bill journal!';
+                        return response()->json($data);
+                    }
+
+                }
+            }else{
+                $data['message'] = 'IOU Data Not Found!';
             }
             DB::commit();
         } catch (\Throwable $th) {

@@ -370,7 +370,7 @@ class GRNStockInController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'challan_file' => 'image|mimes:jpeg,jpg,png,gif,pdf|nullable|max:5048',
+            'challan_file' => 'mimes:jpeg,jpg,png,gif,pdf|nullable',
         ]);
         DB::beginTransaction();
         $grn = GoodsReceivedNote::find($request->goods_received_note_id);

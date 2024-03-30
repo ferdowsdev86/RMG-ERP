@@ -81,7 +81,7 @@
                         @can('requisition-acknowledge')
                         <td class="text-center">{{isset($item->product->relInventorySummary->qty)?$item->product->relInventorySummary->qty:0}}</td>
                         @endcan
-                        <td class="text-center">{{number_format($item->requisition_qty,0)}}</td>
+                        <td class="text-center">{{$item->requisition_qty}}</td>
                         @if($requisition->status==1)
                         <td class="text-center">{{$item->qty}}</td>
                         @endif

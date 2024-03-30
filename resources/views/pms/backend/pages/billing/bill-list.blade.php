@@ -1064,7 +1064,7 @@ function sum_bill_amount(){
             }
         }
     });
-    $('#bill_amount').val(total_bill_amount);
+    $('#bill_amount').val(parseFloat(total_bill_amount).toFixed(2));
 }
 
 function ChangeApprovalStatus(status,id,bill_no)

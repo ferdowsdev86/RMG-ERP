@@ -17,7 +17,7 @@
                                 <div class="panel-body">
                                     <div class="row">
 
-                                        <div class="col pb-0">
+                                        <div class="col-md-2 pb-0">
                                             <div class="form-group has-float-label has-required select-search-group">
                                                 <v-select
                                                     v-model="fields.unit"
@@ -33,8 +33,8 @@
                                             </div>
                                         </div>
 
-                                        <div class="col pb-0">
-                                            <div class="form-group has-float-label select-search-group">
+                                        <div class="col-md-2 pb-0">
+                                            <div class="form-group has-float-label has-required select-search-group">
                                                 <v-select
                                                     v-model="fields.category"
                                                     label="label"
@@ -49,7 +49,9 @@
                                             </div>
                                         </div>
 
-                                        <div class="col pb-0">
+                                        <div class="col-md-6"></div>
+
+                                        <div class="col-md-2 pb-0">
                                             <div class="form-group text-center pull-right">
                                                 <button type="button" class="btn btn-success" @click="getReport('web', 1, true);"><i class="fa fa-cogs" aria-hidden="true"></i>Generate</button>
                                                 &nbsp;&nbsp; &nbsp;&nbsp; 
@@ -64,17 +66,22 @@
                                         <table class="table table-bordered">
                                             <thead>
                                                 <tr>
-                                                    <th>Serial</th>
+                                                    <th style="width: 120px;">Serial</th>
                                                     <th>Buyer</th>
                                                     <th>Unit</th>
-                                                    <th>Order Code</th>
-                                                    <th>Order Month</th>
-                                                    <th>Order Year</th>
+                                                    <th style="width: 120px; position: relative">
+                                                        <input type="text" v-model="search.order_code" @keyup.enter="getReport('web', 1, true)" class="form-control" placeholder="Order Code" />
+                                                        <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
+                                                            v-if="search.order_code && search.order_code.length > 0" @click="search.order_code = null; getReport('web', 1, true)" class="las la-times-circle"></i>
+                                                    </th>
+                                                    <th>Order Month Year</th>
                                                     <th>PCD</th>
                                                     <th>Ex Factory Date</th>
                                                     <th>Order Qty.</th>
+                                                    <th>Color</th>
                                                     <th>PI</th>
                                                     <th>Gate In</th>
+                                                    <th>UOM</th>
                                                     <th>Stock</th>
                                                     <th>Incomplete Stock</th>
                                                     <th>Stock Qty.</th>
@@ -99,20 +106,23 @@
                                                             <td>{{ data.buyer }}</td>
                                                             <td>{{ data.unit }}</td>
                                                             <td>{{ data.order_code }}</td>
-                                                            <td>{{ data.order_month }}</td>
-                                                            <td>{{ data.order_year }}</td>
+                                                            <td>{{ data.order_month }}, {{ data.order_year }}</td>
                                                             <td>{{ data.pcd }}</td>
                                                             <td>{{ data.ex_factory_date }}</td>
                                                             <td>{{ numberFormat(data.order_qty, 2, '.', ',') }}</td>
-                                                            <td>{{ data.pi }}</td>
-                                                            <td>{{ data.gate_in }}</td>
+                                                            <td>{{ data.color }}</td>
+                                                            <td>
+                                                                <a :href="`pi/view/${data.pi_id}/?view_type=store_view`" target="_blank">{{ data.pi_no }}</a>
+                                                            </td>
+                                                            <td>{{ data.gate_in_code }}</td>
+                                                            <td>Yard</td>
                                                             <td>{{ data.stock }}</td>
                                                             <td>{{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}</td>
                                                             <td>{{ numberFormat(data.stock_qty, 2, '.', ',') }}</td>
                                                         </tr>
                                                     </template>
                                                     <tr v-else>
-                                                        <td colspan="14" class="text-center">
+                                                        <td colspan="15" class="text-center">
                                                             <div class="alert alert-primary" role="alert">
                                                                 <div class="iq-alert-text">{{ fallbackMessge }}</div>
                                                             </div>
@@ -160,6 +170,9 @@
                     total: 0
                 },
                 page: 1,
+                search: {
+                    order_code: ''
+                },
                 // units: this.attributes.units,
                 // categories: this.attributes.categories,
             };

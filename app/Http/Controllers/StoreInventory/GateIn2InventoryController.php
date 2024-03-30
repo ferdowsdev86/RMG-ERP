@@ -61,7 +61,7 @@ class GateIn2InventoryController extends Controller
 
     public function getReport(Request $request)
     {
-        // try {
+        try {
             if (!$request->has('unit')) {
                 throw new UserDisplayableException("Please mention Unit.");
             }
@@ -73,6 +73,10 @@ class GateIn2InventoryController extends Controller
             if (!in_array($request->category, [1, 2])) {
                 throw new UserDisplayableException("Category must be fabric or accessories");
             }
+            $searchParams = [];
+            if ($request->has('search')) {
+                $searchParams = !is_array($request->search) ? json_decode($request->search) : $request->search;
+            }
 
             $buyers = buyer_by_id()->toArray();
             $units = unit_by_id();
@@ -81,7 +85,7 @@ class GateIn2InventoryController extends Controller
                             ->select(
                                 // DB::raw("sum(f.act_yds) as total_yds"), 
                                 "f.act_yds",
-                                "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", "o.order_qty", "o.pcd", DB::raw("CASE WHEN gi.id = NULL THEN 'N/A' ELSE 'Yes' END as gate_in"), "f.after_clr_id", "f.reference_clr_id", "f.clr_id",  DB::raw("CASE WHEN pid.id = NULL THEN 'N/A' ELSE 'Yes' END as pi"), "o.order_id", "f.id"
+                                "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", "o.order_qty", "o.pcd", DB::raw("CASE WHEN gi.id = NULL THEN 'N/A' ELSE 'Yes' END as gate_in"), "gi.id as gi_id", "gi.gate_in_code", "f.after_clr_id", "f.reference_clr_id", "f.clr_id", "pi.id as pi_id", "pi.pi_no", DB::raw("CASE WHEN pid.id = NULL THEN 'N/A' ELSE 'Yes' END as pi"), "o.order_id", "f.id"
                             // DB::raw("CASE 
                             //             WHEN after_clr_id = NULL THEN 
                             //                 CASE WHEN reference_clr_id = NULL THEN f.`clr_id` ELSE `reference_clr_id` END
@@ -93,21 +97,45 @@ class GateIn2InventoryController extends Controller
                             ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "m.gi_id")
                             ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.gate_in_id", "gi.id")
                             ->leftJoin('cuttingedgedb.cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
+                            ->leftJoin('cuttingedgedb.cm_pi_master as pi', "pi.id", "pid.pi_id");
                             // ->leftJoin('mbm_store_inventory.st_stocks as s', 's.order_id', 'f.order_id')
                             // ->where('s.item_id', [23, 227])
                             // ->leftJoin('cuttingedgedb.cm_pi_master as pi', "pi.id", "pid.pi_id")
                             // ->where("f.inspection_id", 42)
                             // ->groupBy('f.order_id')
-                            ->get();
+
+                if (isset($searchParams->order_code)) {
+                    $data->where('o.order_code', 'LIKE', "%$searchParams->order_code%");
+                }
+
+                $data = $data->get();
 
                 // $orders = array_unique($data->pluck('order_id')->toArray());
 
                 $s = DB::table("mbm_store_inventory.st_stocks as s")
-                        ->select("s.order_id", "s.clr_id", "s.qty", "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", "o.order_qty", "o.pcd")
+                        ->select("s.order_id", "s.clr_id", "s.qty", "s.uom_id", "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", "o.order_qty", "o.pcd")
                         ->leftJoin('cuttingedgedb.mr_order_entry as o', 'o.order_id', "s.order_id")
                         ->where("s.item_type", 1)
                         // ->whereIn('s.order_id', $orders)
-                        ->whereIn('s.item_id', [23, 227])->get()->keyBy("order_id")->groupBy(['order_id', 'clr_id']);
+                        ->whereIn('s.item_id', [23, 227]);
+                
+                if (isset($searchParams->order_code)) {
+                    $s->where('o.order_code', 'LIKE', "%$searchParams->order_code%");
+                }
+
+                $s = $s->get()->keyBy("order_id")->map(function ($a) {
+                            $a->used = false;
+        
+                            return $a;
+                        })->groupBy(['order_id', 'clr_id']);
+
+                // $s = $s->map(function ($a) {
+                //     $a->used = 'false';
+
+                //     return $s;
+                // });
+
+                $colors = material_color_by_id();
 
                 // dd($s);
 
@@ -137,11 +165,21 @@ class GateIn2InventoryController extends Controller
                 // dd($_data);
                     
                 $serial = 1;
-                $data = collect($_data)->map(function($giItem) use ($buyers, $units, $s, &$serial) {
+                $data = collect($_data)->map(function($giItem) use ($buyers, $units, &$s, &$serial, $colors) {
                     if ($giItem->order_id != null) {
+                        if (isset($s[$giItem->order_id]) && isset($s[$giItem->order_id][$giItem->clr])) {
+                            // dd($s[$giItem->order_id][$giItem->clr]);
+                            $s[$giItem->order_id][$giItem->clr][0]->used = true;
+
+                            if ($s[$giItem->order_id][$giItem->clr][0]->uom_id == 3) { // Meter
+                                // converting to yard
+                                $s[$giItem->order_id][$giItem->clr]->qty = $s[$giItem->order_id][$giItem->clr]->qty * 1.094;
+                            }
+                        }
+
                         $giItem->serial = $serial;
-                        $giItem->buyer = isset($buyers[$giItem->mr_buyer_b_id]) ? $buyers[$giItem->mr_buyer_b_id]->b_shortname : '';
-                        $giItem->unit = isset($units[$giItem->unit_id]) ? $units[$giItem->unit_id]['hr_unit_short_name'] : '';
+                        $giItem->buyer = isset($buyers[$giItem->mr_buyer_b_id]) && isset($buyers[$giItem->mr_buyer_b_id]->b_shortname) ? $buyers[$giItem->mr_buyer_b_id]->b_shortname : '';
+                        $giItem->unit = isset($units[$giItem->unit_id]) && isset($units[$giItem->unit_id]['hr_unit_short_name']) ? $units[$giItem->unit_id]['hr_unit_short_name'] : '';
                         $giItem->stock = isset($s[$giItem->order_id]) && isset($s[$giItem->order_id][$giItem->clr]) ? 'Yes' : 'N/A';
                         // if (isset($giItem->order_id])) dd([$giItem->order_id]);
                         // if (isset($s[$giItem->order_id][$giItem->clr])) dd($s[$giItem->order_id][$giItem->clr]->first());
@@ -153,12 +191,42 @@ class GateIn2InventoryController extends Controller
                         }
 
                         $giItem->order_month = Carbon::create()->month($giItem->order_month)->format('F');
+                        $giItem->color = isset($colors[$giItem->clr]) ? $colors[$giItem->clr]->clr_name : 'N/A';
         
                         $serial++;
 
                         return $giItem;
                     }
                 })->filter();
+
+                $s->map(function ($orderWise) use (&$data, &$serial, $buyers, $units, $colors) {
+                    // ORDER WISE
+                    $orderWise->map(function ($colorWise) use (&$data, &$serial, $buyers, $units, $colors) {
+                        // COLOR WISE
+                        $a = $colorWise->first();
+                        $data[] = (object)[
+                            'serial' => $serial,
+                            'buyer' => isset($buyers[$a->mr_buyer_b_id]) && isset($buyers[$a->mr_buyer_b_id]->b_shortname) ? $buyers[$a->mr_buyer_b_id]->b_shortname : '',
+                            'unit' => isset($units[$a->unit_id]) && isset($units[$a->unit_id]['hr_unit_short_name']) ? $units[$a->unit_id]['hr_unit_short_name'] : '',
+                            'order_code' => $a->order_code,
+                            'order_year' => $a->order_year,
+                            'pcd' => $a->pcd,
+                            'ex_factory_date' => $a->ex_factory_date,
+                            'order_qty' => $a->order_qty,
+                            'pi_no' => '-',
+                            'gate_code' => '-',
+                            'stock' => 'Yes',
+                            'stock_qty' => $a->qty,
+                            'incomplete_stock_qty' => 0,
+                            'order_month' => Carbon::create()->month($a->order_month)->Format('F'),
+                            'color' => isset($colors[$a->clr_id]) ? $colors[$a->clr_id]->clr_name : 'N/A',
+                        ];
+
+                        $serial++;
+                    });
+                });
+
+                // dd($data);
 
                 if ($request->has('action')) {
                     $data = $data->toArray();
@@ -199,8 +267,8 @@ class GateIn2InventoryController extends Controller
 
                 return response()->json($data);        
             }
-        // } catch (Exception $e) {
-        //     return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
-        // }
+        } catch (Exception $e) {
+            return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
+        }
     }
 }

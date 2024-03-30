@@ -191,7 +191,8 @@
                             <table class="table table-striped table-bordered table-head" cellspacing="0" width="100%" id="dataTable">
                                 <thead>
                                     <tr class="text-center">
-                                        <th class="text-center">{{__('GRN Reference')}}</th>
+                                        <th class="text-center">{{__('GATE Reference No.')}}</th>
+                                        <th class="text-center">{{__('GRN Reference No.')}}</th>
                                         <th class="text-center">{{__('GRN Date')}}</th>
                                         <th class="text-center">{{__('Challan No')}}</th>
                                         <th class="text-center">{{__('Challan File')}}</th>
@@ -208,7 +209,7 @@
 
                                 </tbody>
                                 <tfoot>
-                                    <td colspan="4" class="text-right"><b>Total Bill Amount</b></td>
+                                    <td colspan="5" class="text-right"><b>Total Bill Amount</b></td>
                                     <td><input type="text" name="bill_amount" id="bill_amount" placeholder="0.00" class="form-control text-right"></td>
                                     <td></td>
                                 </tfoot>
@@ -505,7 +506,7 @@
 </div>
 <!-- End :: Search Modal -->
 
-<!-- Start :: Search Modal -->
+<!-- Start :: History Modal -->
 <div class="modal right fade" id="bill_history_modal" data-keyboard="false" data-backdrop="static" role="dialog" aria-labelledby="right_modal_navbar">
     <div class="modal-dialog modal-md navbar-modal" role="document" >
         <div class="modal-content">
@@ -533,7 +534,7 @@
         </div>
     </div>
 </div>
-<!-- End :: Search Modal -->
+<!-- End :: History Modal -->
 @endsection
 
 @section('page-script')
@@ -846,6 +847,7 @@ function UploadPOAttachment(element){
         let table_data = '';
         Object.values(data.grn_list).forEach(function(grn){
                 table_data += `<tr>
+                        <td class="text-center">${grn.reference_no}</td>
                         <td class="text-center">${grn.grn_reference_no}</td>
                         <td class="text-center">${grn.received_date}</td>
                         <td class="text-center">${grn.challan}</td>
@@ -1002,6 +1004,7 @@ function getPoGrnList(po_id)
             if (data.status == 'success') {
                Object.values(data.grn_list).forEach(function(grn){
                 table_data += `<tr>
+                        <td class="text-center">${grn.reference_no}</td>
                         <td class="text-center">${grn.grn_reference_no}</td>
                         <td class="text-center">${grn.received_date}</td>
                         <td class="text-center">${grn.challan}</td>

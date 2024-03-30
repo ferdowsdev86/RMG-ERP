@@ -45,7 +45,6 @@ class BillingMasterController extends BaseController
     public function dataTable(Request $request)
     {
         if($request->ajax()){
-            // dd($request->all());
             if (!empty($request->po_no)) {
                 $this->model->setPoNo($request->po_no);
             }
@@ -197,7 +196,7 @@ class BillingMasterController extends BaseController
                 }elseif ($value->status == 2 &&$value->payment_status == 1) {
                     $row[] = "<span class='btn btn-sm btn-outline-primary'>Partially Paid</span>";
                 }elseif ($value->status == 2 && $value->payment_status == 2) {
-                    $row[] = "<span class='btn btn-sm btn-outline-success'>Full Paid</span>";
+                    $row[] = "<span class='btn btn-sm btn-outline-success'>".(strpos($value->purchase_order->reference_no,'IJO') !== false ? 'IOU Adjusted' : 'Full Paid')."</span>";
                 }else{
                     $row[] = '';
                 }
@@ -302,10 +301,11 @@ class BillingMasterController extends BaseController
     public function edit(int $id)
     {
         $bill = $this->model->with(['bill_child','purchase_order','supplier'])->find($id);
-        $grn_list = GoodsReceivedNote::select('id as grn_id','grn_reference_no','received_date','challan','challan_file','gross_price',DB::raw("'0' as is_checked"))->where([['purchase_order_id',$bill->po_id],['bill_status','<>',1]])->get();
+        $grn_list = GoodsReceivedNote::select('id as grn_id','reference_no','grn_reference_no','received_date','challan','challan_file','gross_price',DB::raw("'0' as is_checked"))->where([['purchase_order_id',$bill->po_id],['bill_status','<>',1]])->get();
         $bill->grn_list = collect($bill->bill_child)->map(function($q){
             return (Object)[
                 'grn_id' => $q->grn_id,
+                'reference_no' => $q->grn->reference_no,
                 'grn_reference_no' => $q->grn->grn_reference_no,
                 'received_date' => $q->grn->received_date,
                 'challan' => $q->grn->challan,
@@ -409,22 +409,31 @@ class BillingMasterController extends BaseController
     public function sendToAudit(int $id)
     {
         $data['status'] = 'error';
-        $history = [];
-        $history[] = (Object)[
-            'status' => '1',
-            'name' => auth()->user()->name.' ('.auth()->user()->associate_id.')',
-            'message' => 'Bill sent to audit',
-            'remarks' => '',
-            'date' => date('d-M-Y h:i:s A')
-        ];
-        $updated = $this->model->findOrFail($id)->update(['status'=>'1','audited_by' => '','history' => json_encode($history)]);
-        if($updated)
+        $bill = $this->model->with('bill_grn')->findOrFail($id);
+        if(collect($bill->bill_grn)->count() == collect($bill->bill_grn)->pluck('grn_reference_no')->count())
         {
-            $data['status'] = 'success';
-            $data['message'] = 'Sent to audit';
+            $history = [];
+            $history[] = (Object)[
+                'status' => '1',
+                'name' => auth()->user()->name.' ('.auth()->user()->associate_id.')',
+                'message' => 'Bill sent to audit',
+                'remarks' => '',
+                'date' => date('d-M-Y h:i:s A')
+            ];
+
+            $bill->update(['status'=>'1','audited_by' => '','history' => json_encode($history)]);
+            if($bill)
+            {
+                $data['status'] = 'success';
+                $data['message'] = 'Sent to audit';
+            }else{
+                $data['message'] = 'Failed to send';
+            }
         }else{
-            $data['message'] = 'Failed to send';
+            $gate_ins = implode(', ',collect($bill->bill_grn)->whereNull('grn_reference_no')->pluck('reference_no')->all());
+            $data['message'] = 'Please complete this '.$gate_ins.' gate in grn stage to send audit';
         }
+
         return response()->json($data);
     }
 

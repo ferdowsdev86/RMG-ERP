@@ -255,7 +255,7 @@ class BillingMasterController extends BaseController
             if ($request->hasFile('vat_challan_file')) {
                 $vat_challan_file = $this->fileUpload($request->file('vat_challan_file'), 'upload/purchase-order/vat-chalan');
             }
-            $collection = collect($request->all())->only(["po_id", "bill_no","bill_date","bill_amount","supplier_id"])->merge([
+            $collection = collect($request->all())->only(["po_id", "bill_no","bill_date","bill_amount","supplier_id", "remarks"])->merge([
                 'created_by' => auth()->user()->id,
                 'invoice_file' => $invoice_file,
                 'vat_file' => $vat_challan_file

@@ -29,6 +29,7 @@ class BillingMasterController extends BaseController
     {
         if(auth()->user()->canany(['Bill List']))
         {
+            // dd(PurchaseOrder::where('reference_no','IJO-24-AQL-001073')->where([['bill_status','<>',1],['is_send','yes']])->get());
             $data['title'] = 'Bill List';
             $data['units'] = Unit::select('hr_unit_id','hr_unit_name')->where('hr_unit_id','<>',5)->get();
             $data['users'] = User::join('hr_as_basic_info','users.associate_id','hr_as_basic_info.associate_id')
@@ -272,11 +273,13 @@ class BillingMasterController extends BaseController
                             GoodsReceivedNote::find($grn_id)->update(['bill_status'=>1]);
                         }
                     }
-                    $grn_list = GoodsReceivedNote::where('purchase_order_id',$request->po_id)->get();
-                    $total_grn = count($grn_list);
-                    $bill_submitted_grn = collect($grn_list)->where('bill_status',1)->count();
-                    $purchase_order = PurchaseOrder::find($request->po_id);
-                    $purchase_order->bill_status = $total_grn == $bill_submitted_grn ? 1 : 0;
+                   
+                    $total_grn_qty = DB::table('pms.goods_received_items as gri')
+                    ->join('pms.goods_received_notes as grn','gri.goods_received_note_id','grn.id')
+                    ->where('purchase_order_id',$request->po_id)
+                    ->sum('qty');
+                    $purchase_order = PurchaseOrder::with('relPurchaseOrderItems')->find($request->po_id);
+                    $purchase_order->bill_status = collect($purchase_order->relPurchaseOrderItems)->sum('qty') == $total_grn_qty ? 1 : 0;
                     $purchase_order->update();
                 }
                 $data['status'] = 'success';
@@ -386,11 +389,12 @@ class BillingMasterController extends BaseController
                         GoodsReceivedNote::whereIn('id',$removed_grn_id)->update(['bill_status'=>0]);
                     }
 
-                    $grn_list = GoodsReceivedNote::where('purchase_order_id',$billing_master->po_id)->get();
-                    $total_grn = count($grn_list);
-                    $bill_submitted_grn = collect($grn_list)->where('bill_status',1)->count();
-                    $purchase_order = PurchaseOrder::find($billing_master->po_id);
-                    $purchase_order->bill_status = $total_grn == $bill_submitted_grn ? 1 : 0;
+                    $total_grn_qty = DB::table('pms.goods_received_items as gri')
+                    ->join('pms.goods_received_notes as grn','gri.goods_received_note_id','grn.id')
+                    ->where('purchase_order_id',$billing_master->po_id)
+                    ->sum('qty');
+                    $purchase_order = PurchaseOrder::with('relPurchaseOrderItems')->find($billing_master->po_id);
+                    $purchase_order->bill_status = collect($purchase_order->relPurchaseOrderItems)->sum('qty') == $total_grn_qty ? 1 : 0;
                     $purchase_order->update();
                 }
                 $data['status'] = 'success';

@@ -2,14 +2,15 @@
 
 namespace App\Models\Inventory;
 
+use App\Models\Merch\CmPiDetail;
 use App\Models\Inventory\CmPiBom;
 use App\Models\Inventory\MrArticle;
 use App\Models\Inventory\MrCatItem;
+use App\Models\Merch\MrOrderBooking;
 use App\Models\Inventory\MrOrderEntry;
+use App\Models\Inventory\MrComposition;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Inventory\MrConstruction;
-use App\Models\Merch\MrOrderBooking;
-use App\Models\Inventory\MrComposition;
 
 class MrOrderBomCostingBooking extends Model
 {
@@ -43,5 +44,10 @@ class MrOrderBomCostingBooking extends Model
     public function MrOrderEntry()
     {
         return $this->belongsTo(MrOrderEntry::class, 'order_id', 'order_id');
+    }
+
+    public function pi_details()
+    {
+        return $this->hasMany(CmPiDetail::class,'mr_order_bom_costing_booking_id','id')->where('bom_type','order_costing');
     }
 }

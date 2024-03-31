@@ -24,7 +24,7 @@
 
                     <th style="vertical-align: middle; text-align: right; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Serial</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Buyer</th>
-                    <th style="vertical-align: middle; text-align: left; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Unit</th>
+                    <th style="vertical-align: middle; text-align: left; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Order Unit</th>
                     <th style="vertical-align: middle; text-align: left; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Order Code</th>
                     <th style="vertical-align: middle; text-align: left; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Order Month</th>
                     <th style="vertical-align: middle; text-align: left; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Other Year</th>
@@ -37,7 +37,6 @@
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Gate In</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Item</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">UOM</th>
-                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Stock</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Incomplete Stock</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Stock Qty.</th>
                 </tr>
@@ -62,13 +61,10 @@
                             <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->gate_in_code ?? '' }}</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->item_name ?? '' }}</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">Yard</td>
-                            <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->stock ?? '' }}</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->incomplete_stock_qty, 2, '.', ',') ?? '' }}</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->stock_qty, 2, '.', ',') ?? '' }}</td>
                         @else
-                            <td colspan="8">Total</td>
-                            <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->order_qty, 0, '.', ',') ?? '' }}</th>
-                            <td colspan="7">&nbsp;</td>
+                            <td colspan="15">Total</td>
                             <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->incomplete_stock_qty, 2, '.', ',') ?? '' }}</th>
                             <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->stock_qty, 2, '.', ',') ?? '' }}</th>
                         @endif

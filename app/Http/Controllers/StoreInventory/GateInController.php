@@ -489,6 +489,7 @@ class GateInController extends Controller
                     // 'mr_style_stl_id' => $master_data->mr_style_stl_id ?? null,
                     'mr_buyer_b_id' => $master_data->mr_buyer_b_id ?? null,
                     'unit_id' => $master_data->unit_id ?? null,
+                    'receiver_unit_id' => auth()->user()->employee->as_unit_id,
                     // 'pi_id' => $master_data->pi_id ?? null,
                     'package' => $master_data->package ?? null,
                     'inv_no' => $master_data->inv_no ?? null,

@@ -84,6 +84,8 @@ class InitialInventoryController extends Controller
                 'gi.mr_cat_id',
                 'gi.width',
                 'gi.d_gate_in_master_id',
+                'gi.unit_id',
+                'gi.receiver_unit_id',
                 'gi.direct_status',
             )->when($request->filled('search'), function ($q) use ($request) {
                 $q->where(function ($q) use ($request) {
@@ -477,6 +479,8 @@ class InitialInventoryController extends Controller
                         $total_receive_qty += $item_data['receive_qty'];
                         DB::table('mbm_store_inventory.gate_in_details_fabric_summary')->updateOrInsert([
                             'gate_in_id' => $request->id,
+                            'unit_id' => $request->unit_id,
+                            'receiver_unit_id' => $request->receiver_unit_id,
                             'mr_cat_item_id' => $item_data['mr_cat_item_id'],
                             'clr_id' => $item_data['clr_id'],
                             'article_id' => $item_data['article_id'],
@@ -505,6 +509,8 @@ class InitialInventoryController extends Controller
                                 }
                                 DB::table('mbm_store_inventory.gate_in_details_fabric_summary')->updateOrInsert([
                                     'gate_in_id' => $request->id,
+                                    'unit_id' => $request->unit_id,
+                                    'receiver_unit_id' => $request->receiver_unit_id,
                                     'mr_cat_item_id' => $article->pluck('mr_cat_item_id')->unique()->first() ?? null,
                                     'clr_id' => $article->pluck('clr_id')->unique()->first() ?? null,
                                     'article_id' => $article->pluck('article_id')->unique()->first() ?? null,
@@ -541,6 +547,8 @@ class InitialInventoryController extends Controller
                     'qty' => $total_receive_qty,
                     'uom' => $request->pkg_uom_id,
                     'package_qty' => $total_roll_qty,
+                    'unit_id' => $request->unit_id,
+                    'receiver_unit_id' => $request->receiver_unit_id,
                     /*'width' => $request->width,*/
                 ]
             );
@@ -568,6 +576,8 @@ class InitialInventoryController extends Controller
                         ],
                         [
                             'import_master_id' => $request->import_master_id,
+                            'unit_id' => $request->unit_id,
+                            'receiver_unit_id' => $request->receiver_unit_id,
                             'import_child_details_id' => $details->id,
                             'import_child_pi_qty' => $details->pi_qty,
                             'receive_qty' => $details->receive_qty ?? 0,
@@ -596,6 +606,8 @@ class InitialInventoryController extends Controller
                         ],
                         [
                             'pi_id' => $details->cm_pi_master_id,
+                            'unit_id' => $request->unit_id,
+                            'receiver_unit_id' => $request->receiver_unit_id,
                             'cm_pi_details_id' => $details->cm_pi_details_id,
                             'gate_in_id' => $request->id,
                             'import_master_id' => $request->import_master_id,
@@ -622,6 +634,8 @@ class InitialInventoryController extends Controller
                         ['gi_child_id' => $st_child_data->id],
                         [
                             'inspection_id' => $insId,
+                            'unit_id' => $request->unit_id,
+                            'receiver_unit_id' => $request->receiver_unit_id,
                             'received_qty' => $details->receive_qty ?? 0,
                             'acc_code' => $acc_code
                         ]
@@ -1551,6 +1565,8 @@ class InitialInventoryController extends Controller
                     'acc.acc_code',
                     'j.item_name',
                     'g.challan_no',
+                    'g.unit_id',
+                    'g.receiver_unit_id',
                     'g.mr_buyer_b_id',
                     'g.direct_status',
                     'g.d_gate_in_master_id',
@@ -2075,6 +2091,7 @@ class InitialInventoryController extends Controller
     }
     public function acc_store(Request $request)
     {
+        // return $request->all();
         $data['type'] = 'error';
         DB::beginTransaction();
         $getOrdStl = DB::table('mr_order_entry')
@@ -2095,6 +2112,8 @@ class InitialInventoryController extends Controller
                             foreach ($tape['sizes'] as $size) {
                                 $st_acc_data[] = [
                                     'gate_in_id' => $acc_data['gate_in_id'],
+                                    'unit_id' => $acc_data['unit_id'],
+                                    'receiver_unit_id' => $acc_data['receiver_unit_id'],
                                     'gate_in_details_id' => $acc_data['id'],
                                     'cm_pi_details_id' => $acc_data['cm_pi_details_id'],
                                     'import_child_pi_id' => $size['id'],
@@ -2126,6 +2145,8 @@ class InitialInventoryController extends Controller
 
                                 $st_acc_data[] = [
                                     'gate_in_id' => $acc_data['gate_in_id'],
+                                    'unit_id' => $acc_data['unit_id'],
+                                    'receiver_unit_id' => $acc_data['receiver_unit_id'],
                                     'gate_in_details_id' => $acc_data['id'],
                                     'cm_pi_details_id' => $acc_data['cm_pi_details_id'],
                                     'import_child_pi_id' => $tex['id'],
@@ -2172,6 +2193,8 @@ class InitialInventoryController extends Controller
 
                             $st_acc_data[] = [
                                 'gate_in_id' => $acc_data['gate_in_id'],
+                                'unit_id' => $acc_data['unit_id'],
+                                'receiver_unit_id' => $acc_data['receiver_unit_id'],
                                 'gate_in_details_id' => $acc_data['id'],
                                 'cm_pi_details_id' => $acc_data['cm_pi_details_id'],
                                 'import_child_pi_id' => $size['id'] ?? null,
@@ -2201,6 +2224,8 @@ class InitialInventoryController extends Controller
                         }
                         $st_acc_data[] = [
                             'gate_in_id' => $acc_data['gate_in_id'],
+                            'unit_id' => $acc_data['unit_id'],
+                            'receiver_unit_id' => $acc_data['receiver_unit_id'],
                             'gate_in_details_id' => $acc_data['id'] ?? null,
                             'cm_pi_details_id' => $acc_data['cm_pi_details_id'],
                             'cm_pi_size_details_id' => $acc_data['cm_pi_size_details_id'] ?? null,
@@ -2231,6 +2256,8 @@ class InitialInventoryController extends Controller
                     if ($value['type'] == 1) {
                         $st_acc = StAccessoriesDetail::where([
                             'gate_in_id' => $value['gate_in_id'],
+                            'unit_id' => $value['unit_id'],
+                            'receiver_unit_id' => $value['receiver_unit_id'],
                             'import_child_pi_id' => $value['import_child_pi_id'],
                             'gate_in_details_id' => $value['gate_in_details_id'],
                             'cm_pi_details_id' => $value['cm_pi_details_id'],
@@ -2270,6 +2297,8 @@ class InitialInventoryController extends Controller
 
                         $stAccQuery = StAccessoriesDetail::where([
                             'gate_in_id' => $value['gate_in_id'],
+                            'unit_id' => $value['unit_id'],
+                            'receiver_unit_id' => $value['receiver_unit_id'],
                             'gate_in_details_id' => $value['gate_in_details_id'],
                             'import_child_pi_id' => $value['import_child_pi_id'],
                             'mr_cat_item_id' => $value['mr_cat_item_id'],
@@ -2315,6 +2344,8 @@ class InitialInventoryController extends Controller
                     } elseif ($value['type'] == 3) {
                         $result = StAccessoriesDetail::updateOrCreate([
                             'gate_in_id' => $value['gate_in_id'],
+                            'unit_id' => $value['unit_id'],
+                            'receiver_unit_id' => $value['receiver_unit_id'],
                             'gate_in_details_id' => $value['gate_in_details_id'],
                             'import_child_details_id' => $value['import_child_details_id'],
                             'mr_cat_item_id' => $value['mr_cat_item_id'],
@@ -2329,6 +2360,8 @@ class InitialInventoryController extends Controller
                     } else {
                         $result = StAccessoriesDetail::updateOrCreate([
                             'gate_in_id' => $value['gate_in_id'],
+                            'unit_id' => $value['unit_id'],
+                            'receiver_unit_id' => $value['receiver_unit_id'],
                             'gate_in_details_id' => $value['gate_in_details_id'],
                             'import_child_pi_id' => $value['import_child_pi_id'] ?? null,
                             'mr_cat_item_id' => $value['mr_cat_item_id'],
@@ -2379,6 +2412,8 @@ class InitialInventoryController extends Controller
                     $st_acc_ins_sum = AccessoriesInspectionSummary::updateOrCreate(
                         [
                             'gate_in_id' => $request->data[0]['gate_in_id'],
+                            'unit_id' => $request->data[0]['unit_id'],
+                            'receiver_unit_id' => $request->data[0]['receiver_unit_id'],
                             'gi_child_id' => $value->gi_child_id,
                             'stl_id' => $value->stl_id,
                             'mr_cat_item_id' => $value->mr_cat_item_id,
@@ -2964,6 +2999,7 @@ class InitialInventoryController extends Controller
 
     public function package_roll_draft(Request $request)
     {
+        // return $request->all();
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -2980,6 +3016,7 @@ class InitialInventoryController extends Controller
                     "id"       => isset($colors->id) ? $colors->id : null,
                 ], collect($colors)->only(["clr_id", "clr_name", "width", "total_roll"])->merge([
                     'gi_id'      => $inputs->id,
+                    'unit_id'      => $inputs->unit_id,
                     'code'       => $key + 1,
                     'created_by' => auth()->user()->id,
                     'updated_by' => auth()->user()->id,
@@ -3365,6 +3402,8 @@ class InitialInventoryController extends Controller
 
                     $color_data[] = [
                         'gate_in_id' => $inputs->id,
+                        'unit_id' => $inputs->unit_id,
+                        'receiver_unit_id' => $inputs->receiver_unit_id,
                         'import_master_id' => $inputs->import_master_id,
                         'mr_cat_item_mcat_id' => $clr->mr_cat_item_mcat_id,
                         'mr_cat_item_id' => $clr->mr_cat_item_id,
@@ -3404,6 +3443,8 @@ class InitialInventoryController extends Controller
                         $gate_in_details_data[] = [
                             'pi_id' => $pi->cm_pi_master_id,
                             'gate_in_id' => $inputs->id,
+                            'unit_id' => $inputs->unit_id,
+                            'receiver_unit_id' => $inputs->receiver_unit_id,
                             'import_master_id' => $inputs->import_master_id,
                             'clr_id' => $pi->clr_id,
                             'cm_pi_details_id' => $pi->cm_pi_details_id,
@@ -3453,7 +3494,9 @@ class InitialInventoryController extends Controller
                             'result' => $inputs->send_status == 'inventory' ? 1 : NULL,
                             'after_clr_group_id' => $fabricData->reference_clr_id,
                             'after_clr_group_name' => $fabricData->clr_name,
-                            'after_clr_group_code' => $fabricData->reference_clr_code
+                            'after_clr_group_code' => $fabricData->reference_clr_code,
+                            'unit_id' => $gi_details->unit_id,
+                            'receiver_unit_id' => $gi_details->receiver_unit_id,
                         ]);
                         if(!empty($fabricData->after_clr_group_id))
                         {
@@ -3461,6 +3504,7 @@ class InitialInventoryController extends Controller
                         }
                     }
                 }
+
 
                 if($counter > 0)
                 {

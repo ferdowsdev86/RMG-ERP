@@ -216,7 +216,7 @@
                             </table>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <div class="form-group has-required">
                                 <div class="form-line">
                                     <label>Invoice File <i class="fa fa-info-circle" title="Supported format ::jpeg,jpg,png,gif,pdf & file size max :: 5MB"></i>
@@ -233,7 +233,7 @@
                             </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <div class="form-group">
                                 <div class="form-line">
                                     <label>Vat Challan <i class="fa fa-info-circle" title="Supported format ::jpeg,jpg,png,gif,pdf & file size max :: 5MB"></i>
@@ -245,6 +245,17 @@
                                             <input name="vat_challan_file" type="file" style='position:absolute;z-index:2;top:0;left:0;filter: alpha(opacity=0);-ms-filter:"progid:DXImageTransform.Microsoft.Alpha(Opacity=0)";opacity:0;background-color:transparent;color:transparent;' size="40" onchange='$("#upload-vat-file-info").html($(this).val());'>
                                         </a>
                                         <span class='label label-success' id="upload-vat-file-info"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <div class="form-line">
+                                    <label>Remarks</label>
+                                    <div style="position:relative;">
+                                        <textarea class="form-control" placeholder="Enter Remarks" rows="1" name="remarks"></textarea>
                                     </div>
                                 </div>
                             </div>

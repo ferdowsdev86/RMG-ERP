@@ -68,7 +68,7 @@
                                                 <tr>
                                                     <th style="width: 120px;">Serial</th>
                                                     <th>Buyer</th>
-                                                    <th>Unit</th>
+                                                    <th>Order Unit</th>
                                                     <th style="width: 120px; position: relative">
                                                         <input type="text" v-model="search.order_code" @keyup.enter="getReport('web', 1, true)" class="form-control" placeholder="Order Code" />
                                                         <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
@@ -79,10 +79,11 @@
                                                     <th>Ex Factory Date</th>
                                                     <th>Order Qty.</th>
                                                     <th>Color</th>
+                                                    <th>Article</th>
                                                     <th>PI</th>
                                                     <th>Gate In</th>
+                                                    <th>Item</th>
                                                     <th>UOM</th>
-                                                    <th>Stock</th>
                                                     <th>Incomplete Stock</th>
                                                     <th>Stock Qty.</th>
                                                 </tr>
@@ -100,6 +101,13 @@
                                                     <div id="seven"></div>
                                                 </div>
                                                 <template v-else>
+                                                    <template v-if="summary != null">
+                                                        <tr>
+                                                            <td colspan="14">&nbsp;</td>
+                                                            <th class="text-right">{{ numberFormat(summary.incomplete_stock_qty, 2, '.', ',') }}</th>
+                                                            <th class="text-right">{{ numberFormat(summary.stock_qty, 2, '.', ',') }}</th>
+                                                        </tr>
+                                                    </template>
                                                     <template v-if="tableData.length > 0">
                                                         <tr v-for="data in tableData">
                                                             <td>{{ data.serial }}</td>
@@ -109,20 +117,21 @@
                                                             <td>{{ data.order_month }}, {{ data.order_year }}</td>
                                                             <td>{{ data.pcd }}</td>
                                                             <td>{{ data.ex_factory_date }}</td>
-                                                            <td>{{ numberFormat(data.order_qty, 2, '.', ',') }}</td>
+                                                            <td class="text-right">{{ numberFormat(data.order_qty, 2, '.', ',') }}</td>
                                                             <td>{{ data.color }}</td>
+                                                            <td>{{ data.art_name }}</td>
                                                             <td>
                                                                 <a :href="`pi/view/${data.pi_id}/?view_type=store_view`" target="_blank">{{ data.pi_no }}</a>
                                                             </td>
                                                             <td>{{ data.gate_in_code }}</td>
+                                                            <td>{{ data.item_name }}</td>
                                                             <td>Yard</td>
-                                                            <td>{{ data.stock }}</td>
-                                                            <td>{{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}</td>
-                                                            <td>{{ numberFormat(data.stock_qty, 2, '.', ',') }}</td>
+                                                            <td class="text-right">{{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}</td>
+                                                            <td class="text-right">{{ numberFormat(data.stock_qty, 2, '.', ',') }}</td>
                                                         </tr>
                                                     </template>
                                                     <tr v-else>
-                                                        <td colspan="15" class="text-center">
+                                                        <td colspan="17" class="text-center">
                                                             <div class="alert alert-primary" role="alert">
                                                                 <div class="iq-alert-text">{{ fallbackMessge }}</div>
                                                             </div>
@@ -160,6 +169,7 @@
             return {
                 loading: false,
                 tableData: [],
+                summary: null,
                 fields: {
                     category: null,
                     unit: null
@@ -220,6 +230,7 @@
                                     .then(res => {
                                         if (res.data.data) {
                                             this.tableData = res.data.data.data;
+                                            this.summary = res.data.summary;
                                         }
 
                                         this.tableData = Object.values(this.tableData);

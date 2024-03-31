@@ -27,7 +27,7 @@ class FabricInspectionController extends Controller
     {
         $this->commService = $commService;
         ini_set('zlib.output_compression', 1);
-        ini_set('max_execution_time', 800);
+        ini_set('max_execution_time', 2000);
     }
 
     public function index()
@@ -47,11 +47,11 @@ class FabricInspectionController extends Controller
                 'g.shrinkage_sheet',
                 'gid.gate_in_id',
                 // DB::raw('ROUND(sum(f.inv_yds),2) as total_inv_yds'),
-                DB::raw("CONCAT(CONCAT(gid.gate_in_id,'_',CONCAT(f.reference_clr_id,'_',CONCAT(REPLACE(f.clr_name,' ','_'),'_',f.reference_clr_code))),'_',f.stl_id) as ref_code"),
+                DB::raw("CONCAT(CONCAT(gid.gate_in_id,'_',CONCAT(f.after_clr_group_id,'_',CONCAT(REPLACE(f.after_clr_group_name,' ','_'),'_',f.after_clr_group_code))),'_',f.stl_id) as ref_code"),
                 'clr.clr_name',
                 'gid.art_id',
                 'art.art_name',
-                'f.clr_name as ref_clr_name'
+                'f.after_clr_group_name as ref_clr_name'
             )
             ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
             ->leftJoin('mbm_store_inventory.gate_in AS g', 'gid.gate_in_id', 'g.id')
@@ -620,7 +620,7 @@ class FabricInspectionController extends Controller
         try {
             $roll_po = DB::table('mbm_store_inventory.po_roll')->where('gate_in_id', $request->gate_in_id)->pluck('po_id', 'st_inspection_fabric_id')->toArray();
             // $data['po_list'] = collect($roll_po)->count() > 0 ? DB::table('mr_purchase_order as po')->leftJoin('mr_material_color as m', 'po.clr_id', '=', 'm.clr_id')->whereIn('po.po_id', array_values(array_unique($roll_po)))->selectRaw("po.po_id,CONCAT(po.po_no,' | ',m.clr_name) as po_no")->get() : [];
-            
+
             $data['inspection_data'] = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
                                             ->select(
                                                 "f.id",
@@ -673,8 +673,8 @@ class FabricInspectionController extends Controller
                                             // ->leftJoin('mr_material_color AS clr', 'f.clr_id', 'clr.clr_id')
                                             // ->leftJoin('mbm_store_inventory.po_roll as pr', 'f.id', 'pr.st_inspection_fabric_id')
                                             ->where([
-                                                ['im.gi_id', $request->gate_in_id], ['f.reference_clr_id', $request->reference_clr_id],
-                                                ['f.reference_clr_code', $request->reference_clr_code], ['f.clr_name', $request->ref_clr_name],
+                                                ['im.gi_id', $request->gate_in_id], ['f.after_clr_group_id', $request->reference_clr_id],
+                                                ['f.after_clr_group_code', $request->reference_clr_code], ['f.after_clr_group_name', $request->ref_clr_name],
                                                 ['f.stl_id', $request->stl_id]
                                             ])
                                             ->get();
@@ -791,25 +791,25 @@ class FabricInspectionController extends Controller
                             $reference_clr_code = 1;
                             $max_reference_clr_code = InspectionFabric::where([
                                 'inspection_id'=> $inspection['inspection_id'],
-                                'reference_clr_id' => $inspection['after_clr_id'],
-                                'clr_name'=> $colors[$inspection['after_clr_id']]->clr_name
-                            ])->max('reference_clr_code');
+                                'after_clr_group_id' => $inspection['after_clr_id'],
+                                'after_clr_group_name'=> $colors[$inspection['after_clr_id']]->clr_name
+                            ])->max('after_clr_group_code');
                             if(!$max_reference_clr_code)
                             {
-                                $max_reference_clr_code = InspectionFabric::where('inspection_id',$inspection['inspection_id'])->max('reference_clr_code');
+                                $max_reference_clr_code = InspectionFabric::where('inspection_id',$inspection['inspection_id'])->max('after_clr_group_code');
                                 $reference_clr_code = $max_reference_clr_code + 1;
                             }else{
                                 $reference_clr_code = $max_reference_clr_code;
                             }
-                            
+
                             $inspection_fabric->update(collect($inspection)->only([
                                 'act_width', 'order_id', 'stl_id', 'po_id', 'gi_child_id', 'shrinkage_group',
                                  'shade', 'remarks', 'after_clr_id', 'avg_shrinkage_length', 'avg_shrinkage_width'
                                 ])->merge([
                                 'inspection_entry_status' => 1,
-                                'reference_clr_id' => $inspection['after_clr_id'],
-                                'clr_name'=> $colors[$inspection['after_clr_id']]->clr_name,
-                                'reference_clr_code' => $reference_clr_code
+                                'after_clr_group_id' => $inspection['after_clr_id'],
+                                'after_clr_group_name'=> $colors[$inspection['after_clr_id']]->clr_name,
+                                'after_clr_group_code' => $reference_clr_code
                                 ])->all());
                         }else{
                             $inspection_fabric->update(collect($inspection)->only([
@@ -912,8 +912,8 @@ class FabricInspectionController extends Controller
                                             ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id')
 
                                             ->where([
-                                                ['inm.gi_id', $request->gate_in_id], ['f.reference_clr_id', $request->reference_clr_id],
-                                                ['f.reference_clr_code', $request->reference_clr_code], ['f.clr_name', $request->ref_clr_name],
+                                                ['inm.gi_id', $request->gate_in_id], ['f.after_clr_group_id', $request->reference_clr_id],
+                                                ['f.after_clr_group_code', $request->reference_clr_code], ['f.after_clr_group_name', $request->ref_clr_name],
                                                 ['f.stl_id', $request->stl_id]
                                             ])
                                             ->get();

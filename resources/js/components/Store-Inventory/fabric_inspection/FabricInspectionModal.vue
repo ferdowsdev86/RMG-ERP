@@ -17,7 +17,7 @@
                                         <span style="font-size: 1.2em;" v-if="(typeof pi_list[0]) !== 'undefined'">
                                             {{ pi_list[0].art_name }}
                                         </span>
-                                    </h5>                                    
+                                    </h5>
                                 </div>
                                 <div class="col-md-1 pr-0">
                                     <button type="button" class="btn bg-success btn-sm" @click="additional_info_modal()">
@@ -50,7 +50,7 @@
                                 </a>
                             </div>
                             <div class="pull-right mb-1 pl-1">
-                                <a :href="'/store_inventory/inspection/fabric-inspection-excel?gate_in_id=' + item.gate_in_id + '&ref_clr_name=' + item.ref_clr_name + '&reference_clr_id=' + item.reference_clr_id + '&reference_clr_code=' + item.reference_clr_code + '&type=4'+'&stl_id='+item.stl_id"
+                                <a :href="'/store_inventory/inspection/fabric-inspection-excel?gate_in_id=' + item.gate_in_id + '&ref_clr_name=' + item.after_clr_group_name + '&reference_clr_id=' + item.after_clr_group_id + '&reference_clr_code=' + item.after_clr_group_code + '&type=4'+'&stl_id='+item.stl_id"
                                     target="_blank" class="btn btn-sm btn-warning hidden-print" id="excel"
                                     data-toggle="tooltip" data-placement="bottom" title="Cutting Edge Shrinkage Report"
                                     data-original-title="Cutting Edge Shrinkage Excel Download">
@@ -58,25 +58,25 @@
                                 </a>
                             </div>
                             <div class="pull-right mb-1 pl-1">
-                                <a :href="'/store_inventory/inspection/fabric-inspection-excel?gate_in_id=' + item.gate_in_id + '&ref_clr_name=' + item.ref_clr_name + '&reference_clr_id=' + item.reference_clr_id + '&reference_clr_code=' + item.reference_clr_code + '&type=1'+'&stl_id='+item.stl_id"
+                                <a :href="'/store_inventory/inspection/fabric-inspection-excel?gate_in_id=' + item.gate_in_id + '&ref_clr_name=' + item.after_clr_group_name + '&reference_clr_id=' + item.after_clr_group_id + '&reference_clr_code=' + item.after_clr_group_code + '&type=1'+'&stl_id='+item.stl_id"
                                     target="_blank" class="btn btn-sm btn-success hidden-print" id="excel"
                                     data-toggle="tooltip" data-placement="bottom" title="Shrinkage Report"
                                     data-original-title="Excel Download"><i class="fa fa-file-excel-o"></i></a>
                             </div>
                             <div class="pull-right mb-1 pl-1">
-                                <a :href="'/store_inventory/inspection/fabric-inspection-excel?gate_in_id=' + item.gate_in_id + '&ref_clr_name=' + item.ref_clr_name + '&reference_clr_id=' + item.reference_clr_id + '&reference_clr_code=' + item.reference_clr_code + '&type=2'+'&stl_id='+item.stl_id"
+                                <a :href="'/store_inventory/inspection/fabric-inspection-excel?gate_in_id=' + item.gate_in_id + '&ref_clr_name=' + item.after_clr_group_name + '&reference_clr_id=' + item.after_clr_group_id + '&reference_clr_code=' + item.after_clr_group_code + '&type=2'+'&stl_id='+item.stl_id"
                                     target="_blank" class="btn btn-sm btn-info hidden-print" id="excel"
                                     data-toggle="tooltip" data-placement="bottom" title="MBM Shrinkage Report"
                                     data-original-title="Excel Download"><i class="fa fa-file-excel-o"></i></a>
                             </div>
                             <div class="pull-right mb-1">
-                                <a :href="'/store_inventory/inspection/fabric-inspection-excel?gate_in_id=' + item.gate_in_id + '&ref_clr_name=' + item.ref_clr_name + '&reference_clr_id=' + item.reference_clr_id + '&reference_clr_code=' + item.reference_clr_code + '&type=3'+'&stl_id='+item.stl_id"
+                                <a :href="'/store_inventory/inspection/fabric-inspection-excel?gate_in_id=' + item.gate_in_id + '&ref_clr_name=' + item.after_clr_group_name + '&reference_clr_id=' + item.after_clr_group_id + '&reference_clr_code=' + item.after_clr_group_code + '&type=3'+'&stl_id='+item.stl_id"
                                     target="_blank" class="btn btn-sm btn-danger hidden-print" id="excel"
                                     data-toggle="tooltip" data-placement="bottom" title="MBM Shrinkage Report"
                                     data-original-title="Excel Download">
                                     <i class="fa fa-file-pdf-o" aria-hidden="true"></i>
                                 </a>
-                            </div>                            
+                            </div>
                         </div>
                         <div class="col-md-2 text-right">
                             <a class="prev_btn btn btn-danger btn-sm mr-3" data-toggle="tooltip" data-dismiss="modal"
@@ -189,7 +189,7 @@
                                                 :options="Object.values(color)" label="clr_name"
                                                 :reduce="(clr) => clr.clr_id" placeholder="After Color" @input="changeBulkColor"></v-select>
                                             </div>
-                                            
+
                                             After Color
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
@@ -281,7 +281,7 @@
                                             </th>
                                         </template>
                                     </tr>
-                                    
+
                                 </thead>
                                 <tbody>
 
@@ -521,7 +521,7 @@
                 <v-card>
                     <v-card-title class="modal-card-title">
                         <h6 class="font-weight-bold modal-h4 text-center" style="font-size: 12px;">
-                            {{ invoice_no }} - {{ clr_name }} - 
+                            {{ invoice_no }} - {{ clr_name }} -
                             <span style="font-size: 12px;" v-if="(typeof pi_list[0]) !== 'undefined'">
                                 {{ pi_list[0].art_name }}
                             </span>
@@ -882,9 +882,9 @@ export default {
                     "/store_inventory/inspection/fabric-inspection-additional-info-update",
                     {
                         gate_in_id: this.item.gate_in_id,
-                        ref_clr_name: this.item.ref_clr_name,
-                        reference_clr_id: this.item.reference_clr_id,
-                        reference_clr_code: this.item.reference_clr_code,
+                        ref_clr_name: this.item.after_clr_group_name,
+                        reference_clr_id: this.item.after_clr_group_id,
+                        reference_clr_code: this.item.after_clr_group_code,
                         stl_id: this.item.stl_id,
                         additional_info_input: this.additional_info_input,
                     },
@@ -968,9 +968,9 @@ export default {
                         params: {
                             // challan_no: this.item.challan_no,
                             gate_in_id: this.item.gate_in_id,
-                            ref_clr_name: this.item.ref_clr_name,
-                            reference_clr_id: this.item.reference_clr_id,
-                            reference_clr_code: this.item.reference_clr_code,
+                            ref_clr_name: this.item.after_clr_group_name,
+                            reference_clr_id: this.item.after_clr_group_id,
+                            reference_clr_code: this.item.after_clr_group_code,
                             stl_id: this.item.stl_id,
                         },
                     }

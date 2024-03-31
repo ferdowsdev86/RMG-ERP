@@ -13,6 +13,9 @@ Route::group(['prefix' => 'dashboard', 'namespace' => 'Merch'], function () {
     Route::get('unit-wise-summary', 'DashboardController@unit_wise_summary_data');
     Route::get('shipped-target-achieved', 'DashboardController@shipped_target_achieved');
     Route::get('unit-wise-daily-production', 'DashboardController@unit_wise_daily_production');
+    Route::post('order-bom-incomplete', 'DashboardController@order_bom_incomplete');
+    Route::post('unit-bom-order-list', 'DashboardController@unit_bom_order_list');
+    Route::get('order-bom-details/{order_id}', 'DashboardController@bomMonitoringDetailsReport');
 });
 
 Route::get('verify-style-costing-approval-url', 'Merch\Style\StyleApprovalController@verify_approval_url')->withoutMiddleware(['auth']);

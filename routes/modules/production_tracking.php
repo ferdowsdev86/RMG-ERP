@@ -181,6 +181,7 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::post('cut-plan-marker-statement-store','CutPlanController@marker_statement_store');
     Route::post('cut-plan-marker-cutting-store','CutPlanController@marker_cutting_store');
     Route::post('cut-plan-marker-cutting-delete','CutPlanController@markerCuttingDelete');
+    Route::post('cut-plan-marker-remaining-plies-delete','CutPlanController@remainingPliesDelete');
 
     Route::get('po-production-tracking', 'TrackingController@poProductionGet');
     Route::post('po-production-tracking', 'TrackingController@poProductionPost');

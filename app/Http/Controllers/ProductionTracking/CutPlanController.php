@@ -83,17 +83,24 @@ class CutPlanController extends Controller
         $data['status'] ='error';
         DB::beginTransaction();
         try {
-
+            // dd($request->all());
             $dateTime = date('Y-m-d H:i:s');
             if(!empty($request->id)){
+                // delete remove marker
+                if(isset($request->remove_marker) && count($request->remove_marker) > 0){
+                    // delete marker size
+                    CutPlanMarkerStatementSize::whereIn('cp_marker_id', $request->remove_marker)->delete();
+                    // delete marker
+                    CutPlanMarker::whereIn('id', $request->remove_marker)->delete();
+                }
+                unset($request->remove_marker);
                 $orders = DB::table('mr_order_entry')->whereIn('order_id',$request->order_id)->select('order_id','order_code','order_qty','mr_style_stl_id as stl_id')->get()->toArray();
                 $colors = DB::table('mr_material_color')->whereIn('clr_id',$request->clr_id)->select('clr_id','clr_name','clr_addt_name')->get()->toArray();
 
                 $master_collection =  collect($request->all())
                 ->except(['id','order_id','clr_id','code','inseams','po_sizes','sizes','markers','order_qty','se_name',
                 'sup_name','created_by','updated_by','created_at','updated_at','stl_no','order_code',
-                'order_qty','clr_name', 'clr_code_name','b_name','hr_unit_name','unit_id','remaining_plies','order_data','clr_data',
-                'max_bundle_size','size_category','size_colspan'])
+                'order_qty','clr_name', 'clr_code_name','b_name','hr_unit_name','unit_id','remaining_plies','order_data','clr_data', 'max_bundle_size','size_category','size_colspan', 'remove_marker'])
                 ->merge([
                     'order_data' => $orders,
                     'clr_data' => $colors,
@@ -152,8 +159,9 @@ class CutPlanController extends Controller
                         }
                     }
                 }
-            }else{
 
+            }else{
+                unset($request->remove_marker);
                 //Generate Unique Tracking Code
                 $code = date('Ymd');
                 $code_data = CutPlanMaster::where('code','LIKE',"%{$code}%")->orderByDesc('id')->first();
@@ -170,7 +178,7 @@ class CutPlanController extends Controller
                 $colors = DB::table('mr_material_color')->whereIn('clr_id',$request->clr_id)->select('clr_id','clr_name','clr_addt_name')->get()->toArray();
                 $master_data = CutPlanMaster::create(
                     collect($request->all())
-                    ->except(['id','order_id','clr_id','inseams','po_sizes','sizes','markers','order_qty','se_name','sup_name','size_category','size_colspan'])->merge([
+                    ->except(['id','order_id','clr_id','inseams','po_sizes','sizes','markers','order_qty','se_name','sup_name','size_category','size_colspan', 'remove_marker'])->merge([
                     'code' => $code,
                     'order_data' => $orders,
                     'clr_data' => $colors,
@@ -233,7 +241,7 @@ class CutPlanController extends Controller
         ->leftJoin('mr_style as ms','cpm.stl_id','ms.stl_id')
         ->leftJoin('mr_season as mse','ms.mr_season_se_id','mse.se_id')
         ->leftJoin('mr_order_entry as moe','cpm.order_id','moe.order_id')
-        ->leftJoin('hr_unit as u','moe.unit_id','u.hr_unit_id')
+        ->leftJoin('hr_unit as u','cpm.unit_id','u.hr_unit_id')
         ->leftJoin('mr_buyer as mb','moe.mr_buyer_b_id','mb.b_id')
         ->leftJoin('mr_material_color as mmc','cpm.clr_id','mmc.clr_id')
         ->selectRaw("cpm.*,ms.stl_no,
@@ -244,6 +252,14 @@ class CutPlanController extends Controller
             "id","cpm_id", "inseam","size_index","size_no","size_order_qty","size_exc_cut_qty",
             "size_plan_cut_qty","size_balance_qty","size_actual_cut_qty","size_cut_prctg", 'ins_group', 'size_category'
         )->orderBy('id','asc')->get())->values()->all();
+        $cut_sizes = collect($sizes)->map(function($q){
+            $p = (object)[];
+            $p->id = $q->id;
+            $p->size_index = $q->size_index;
+            $p->size_no = $q->inseam.' '.$q->size_no;
+            return $p;
+        });
+        
         /*
         $inseam = collect($sizes)->whereNotNull('inseam')->groupBy('inseam')->map(function($q,$inseam){
             $sizes = collect($q)->pluck('size_no')->unique()->all();
@@ -398,6 +414,7 @@ class CutPlanController extends Controller
         $data['master'] = $master_data;
         $data['inseams'] = $inseam;
         $data['sizes'] = $sizes;
+        $data['cut_sizes'] = $cut_sizes;
         $data['po_sizes'] = $po;
         $data['markers'] = $markers;
         $data['markerStatus'] = $markerStatus;
@@ -421,6 +438,7 @@ class CutPlanController extends Controller
                 ->first();
             }
             $data['master']->sup_name = $bom_costing ? $bom_costing->sup_name : '';
+            
             $file_name = str_replace('','_',$master_data->order_code).'_'.str_replace('','_',$master_data->clr_name).'_Cut_Plan.xlsx';
             return Excel::download(new CutPlanReportExcel($data),$file_name);
         }
@@ -816,7 +834,9 @@ class CutPlanController extends Controller
                                 'code' => isset($getBundle[$m->id])?$getBundle[$m->id]->code??'':'',
                                 'shades' => json_decode($m->shades) ?? [["shade_no" => '',
                                 "shade_qty" => '',
-                                "shade_remarks" => '']]
+                                "shade_remarks" => '',
+                                "initial_status" => 0,
+                                "initial_sizes" => []]]
                             ];
                         })->values()->all()
                     ];
@@ -833,6 +853,7 @@ class CutPlanController extends Controller
 
     public function marker_statement_store(Request $request)
     {
+        // dd($request->all());
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
@@ -1121,6 +1142,7 @@ class CutPlanController extends Controller
                     $poz = clone $pd;
                     unset($poz->sizes);
                     $po_sizes = [];
+                    // dd($cutMark);
                     foreach ($cutMark as $key => $value) {
                         $stQty = 0;
                         $shades = [];
@@ -1147,7 +1169,11 @@ class CutPlanController extends Controller
                                 $checkStQty = $stQty;
                                 if(isset($cutMarkSet[$key]['shades'])){
                                     foreach ($cutMarkSet[$key]['shades'] as $skey => $sh) {
+                                        
                                         if($sh['shade_qty'] == 0 || $checkStQty == 0){
+                                            continue;
+                                        }
+                                        if(isset($sh['initial_status']) && $sh['initial_status'] && !in_array($key, $sh['initial_sizes'])){
                                             continue;
                                         }
                                         if($sh['shade_qty'] >= $checkStQty){
@@ -1935,6 +1961,9 @@ class CutPlanController extends Controller
                                                 if($sh['shade_qty'] == 0 || $checkStQty == 0){
                                                     continue;
                                                 }
+                                                if(isset($sh['initial_status']) && $sh['initial_status'] && !in_array($key, $sh['initial_sizes'])){
+                                                    continue;
+                                                }
                                                 if($sh['shade_qty'] >= $checkStQty){
                                                     $shaData = [
                                                         'shade_no' => $sh['shade_no'],
@@ -2250,6 +2279,23 @@ class CutPlanController extends Controller
             DB::commit();
         } catch (\Exception $e) {
             DB::rollback();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function remainingPliesDelete(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $cpmId = $request->id;
+            $getCPM = CutPlanMarker::findOrFail($cpmId);
+            $totalPlies = $getCPM->total_plies - $request->remove_plies;
+            $totalItemQty = $getCPM->total_cut_qty * $totalPlies;
+            $getCPM->update(['total_plies' => $totalPlies, 'total_item_qty' => $totalItemQty]);
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully remove plies';
+        } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
         }
         return response()->json($data);

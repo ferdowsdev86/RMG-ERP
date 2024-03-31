@@ -176,7 +176,7 @@
                             </div>
                         </div>
                     </div>
-                    @if($user->hasRole(['Top Management']) || $user->id == 18)
+                    @if($user->hasRole(['Top Management']) || $user->id == 18 || $user->id == 190)
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
                           <div class="iq-card-body p-0">
@@ -462,6 +462,18 @@
                                                                 </div>
                                                                 <div class="feature-icon-small">
                                                                     <h5>Quality Report</h5>
+                                                                </div>
+                                                            </div>
+                                                        </a>
+                                                    </div>
+                                                    <div class="col-sm-25  ml-4 mr-0">
+                                                        <a href="{{ url('pms/quotation/approval-list') }}">
+                                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                                <div class="feature-i-small iq-bg-success d-block mauto">
+                                                                    <i class="lar la-check-circle"></i>
+                                                                </div>
+                                                                <div class="feature-icon-small">
+                                                                    <h5>CS Approve</h5>
                                                                 </div>
                                                             </div>
                                                         </a>

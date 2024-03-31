@@ -426,8 +426,8 @@ class GRNController extends Controller
                 'replace_qty.*' => 'required',
             ]);
         }
-// dd($request->all());
-        //return $request->all();
+        // dd($request->all());
+
 
         $purchaseOrder=PurchaseOrder::findOrFail($request->purchase_order_id);
         DB::beginTransaction();
@@ -447,9 +447,35 @@ class GRNController extends Controller
 
             $gprefix='GRN-'.date('y', strtotime(date('Y-m-d'))).'-'.explode('-',$refNo)[3].'-';
             $grnReferenceNo=uniqueCode(16,$gprefix,'pms.goods_received_notes','id');
+            if(isset($request->product_id[0])){
+                foreach ($request->product_id as $key=>$productId){
+                    if ($request->qty[$productId]!=0) {
+                        $sub_total = number_format($request->unit_price[$productId] * $request->qty[$productId],4,'.','');
+                        $discount_percentage = $request->discount_percentage[$productId];
+                        $discount = $sub_total * ($discount_percentage > 0 ? $discount_percentage/100 : 0);
+                        $vat_percentage = $request->vat_percentage[$productId];
+                        $vat = ($sub_total - $discount) * ($vat_percentage > 0 ? $vat_percentage/100 : 0);
+                        $goodsReceiveItems[] = [
+                            'goods_received_note_id' => '',
+                            'product_id' => $productId,
+                            'unit_amount' => $request->unit_price[$productId],
+                            'qty' => $request->qty[$productId],
+                            'sub_total' => $sub_total,
+                            'discount_percentage' => $discount_percentage,
+                            'discount' => $discount,
+                            'vat_percentage' => $vat_percentage,
+                            'vat' => $vat,
+                            'total_amount' => number_format(($sub_total - $discount) + $vat,2,'.',''),
+                        ];
+                    }
+                }
+            }
 
-            $gross_price = (collect($request->unit_amount)->sum() - collect($request->item_discount_amount)->sum()) + collect($request->sub_total_vat_price)->sum();
-
+            $total_price = collect($goodsReceiveItems)->sum('sub_total');
+            $discount = collect($goodsReceiveItems)->sum('discount');
+            $vat = collect($goodsReceiveItems)->sum('vat');
+            $gross_price = collect($goodsReceiveItems)->sum('total_amount');
+            // dd($goodsReceiveItems,$total_price,$discount,$vat,$gross_price);
             $goodsReceivedNote=GoodsReceivedNote::create(
                 [
                     'purchase_order_id'=>$request->purchase_order_id,
@@ -457,37 +483,23 @@ class GRNController extends Controller
                     'grn_reference_no'=>$grnReferenceNo,
                     'challan'=>$request->challan,
                     'challan_file'=>$challanFile,
-                    'total_price'=>$request->total_price,
-                    'discount'=>$request->discount??0,
-                    'vat'=>$request->vat??0,
-                    'gross_price'=>$request->gross_price > 0 ? $request->gross_price : $gross_price,
+                    'total_price'=>$total_price,
+                    'discount'=>$discount,
+                    'vat'=> $vat,
+                    'gross_price'=>$gross_price,
                     'received_date'=>date('Y-m-d',strtotime($request->received_date)),
                     'delivery_by'=>$request->delivery_by,
-                    'receive_by'=>\Auth::user()->id,
+                    'receive_by'=>auth()->user()->id,
                     'note '=>$request->note,
-                    'created_by'=>\Auth::user()->id,
+                    'created_by'=>auth()->user()->id,
                 ]
             );
-
-            if(isset($request->product_id[0])){
-                foreach ($request->product_id as $key=>$productId){
-
-                    if ($request->qty[$productId]!=0) {
-                        $goodsReceiveItems[] = [
-                            'goods_received_note_id' => $goodsReceivedNote->id,
-                            'product_id' => $productId,
-                            'unit_amount' => $request->unit_price[$productId],
-                            'qty' => $request->qty[$productId],
-                            'sub_total' => $request->unit_amount[$productId],
-                            'discount_percentage' => $request->discount_percentage[$productId],
-                            'discount' => $request->item_discount_amount[$productId],
-                            'vat_percentage' => $request->vat_percentage[$productId],
-                            'vat' => $request->sub_total_vat_price[$productId],
-                            'total_amount' => ((isset($request->unit_amount[$productId]) ? $request->unit_amount[$productId] : 0)-(isset($request->item_discount_amount[$productId]) ? $request->item_discount_amount[$productId] : 0))+(isset($request->sub_total_vat_price[$productId]) ? $request->sub_total_vat_price[$productId] : 0),
-                        ];
-                    }
-                }
-            }
+            // dd($goodsReceivedNote->id);
+            $goodsReceiveItems = collect($goodsReceiveItems)->map(function($q) use ($goodsReceivedNote){
+                $q['goods_received_note_id'] = $goodsReceivedNote->id;
+                return $q;
+            })->all();
+            // dd($goodsReceiveItems);
 
             if(isset($request->replace_qty) && is_array($request->replace_qty) && count($request->replace_qty) > 0){
                 foreach($request->replace_qty as $purchase_return_id => $replace_qty){

@@ -203,4 +203,9 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::resource('iou-adjustment', 'Myaccounting\IOUAdjustmentController')
     ->middleware('permission:IOU Adjustment List|IOU Adjustment Edit|IOU Adjustment View');
     Route::post('iou-adjustment-data', 'Myaccounting\IOUAdjustmentController@dataTable');
+
+    Route::resource('bill-adjustment', 'Myaccounting\BillingAdjustmentController');
+    Route::post('bill-adjustment-data', 'Myaccounting\BillingAdjustmentController@dataTable');
+    Route::post('bill-finance-status', 'Myaccounting\BillingAdjustmentController@updateFinanceStatus');
+    Route::post('bill-info', 'Myaccounting\BillingAdjustmentController@bill_info');
 });

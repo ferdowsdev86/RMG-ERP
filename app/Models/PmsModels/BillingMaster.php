@@ -250,7 +250,22 @@ class BillingMaster extends BaseModel
 
     public function count_all()
     {
-        return DB::table($this->table)->get()->count();
+        $query = DB::table($this->table);
+        if(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Top Management'))
+        {
+            if(auth()->user()->canany(['Bill Approval Audit','Bill Approval Audit Head'])){
+                $query->whereIn('status',['1','2','4']);
+            }else{
+                $includeUsers = User::with('employee')->whereHas('employee',function($q){
+                    $q->where('reporting_to',auth()->user()->associate_id);
+                })->pluck('id')->toArray();
+                array_push($includeUsers,auth()->user()->id);
+                $query->where(function($q)  use ($includeUsers){
+                    $q->whereIn('created_by',$includeUsers);
+                });
+            }
+        }
+        return $query->get()->count();
     }
     /******************************************
      * * * End :: Custom Datatable Code * * *

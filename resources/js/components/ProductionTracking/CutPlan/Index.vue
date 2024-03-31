@@ -4,7 +4,7 @@
             <div class="panel panel-info">
                 <div class="col-md-12 text-right top-breadcrumbs">
                     <button class="btn btn-primary btn-sm" @click="addItem"><i class="las la-plus-circle"></i> Add New</button>
-                    <!-- <a :href="base_url+'/production/bundle-cut'" class="btn btn-outline-primary btn-sm"><i class="fa fa-cut"></i> Bundle Cut</a> -->
+                    <a :href="base_url+'/production/bundle-cut'" class="btn btn-outline-primary btn-sm"><i class="fa fa-cut"></i> Bundle Cut</a> 
                 </div>
                 <div class="panel panel-info">
                     <div class="panel-body">
@@ -460,7 +460,7 @@
                                                             <template v-if="item.statements.length === 0">
                                                                 <tr :key="i+'_mark'">
                                                                     <td class="text-center p-0">
-                                                                        <button v-if="i !== 0 && i !== 1 && i === (fields.markers.length - 1)" @click="removeMarker(i)" type="button" class="btn btn-sm btn-danger" style="width:25px;height:25px;padding: 0;"><i class="fa fa-minus-circle"></i></button>
+                                                                        <button v-if="i !== 0 && i !== 1 && i === (fields.markers.length - 1)" @click="removeMarker(i, item.id)" type="button" class="btn btn-sm btn-danger" style="width:25px;height:25px;padding: 0;"><i class="fa fa-minus-circle"></i></button>
                                                                     </td>
                                                                     <td class="text-center p-0">
                                                                         <input type="text" :id="`marker_no_${i}`" v-model="item.marker_no" class="text-center custom-input bg-white" style="width:50px;">
@@ -837,7 +837,10 @@
                                             <td class="text-center">{{!isNaN(st.st_total_item_qty) ? st.st_total_item_qty : 0}}</td>
                                         </tr>
                                         <tr>
-                                            <td :colspan="3"><b>Remaining Plies</b></td>
+                                            <td :colspan="3">
+                                                <b>Remaining Plies </b>
+                                                <a v-if="markerData.remaining_plies > 0" class="btn btn-xs btn-outline-danger" @click="removeRemainingPlies(markerData)"> <i class="fa fa-times"></i></a>
+                                            </td>
                                             <td  v-for="(size,j) in markerData.sizes" :key="j" class="text-center p-0" :style="parseInt(size.size_balance_qty) > 0 ? 'background:rgb(255, 214, 139);' : ''">
                                                 {{parseInt(size.size_balance_qty) > 0 ? size.size_balance_qty : ''}}
                                             </td>
@@ -908,7 +911,9 @@ export default {
             modalType:'Add',
             modalTitle:'',
             order_consumption:'',
-            fields:{},
+            fields:{
+                remove_marker:[],
+            },
             errors:{},
             style_list:[],
             order_list:[],
@@ -1523,7 +1528,8 @@ export default {
                 inseams:[],
                 sizes:[],
                 po_sizes:[],
-                markers:[]
+                markers:[],
+                remove_marker:[]
 
             };
             this.shrinkages = [];
@@ -1550,6 +1556,7 @@ export default {
             this.loading = true;
             this.po_expand = false;
             this.fields.order_id = [];
+            this.fields.remove_marker = [];
             this.fields.clr_id = [];
             if(data.order_id > 0)
             {
@@ -1816,8 +1823,12 @@ export default {
                 statements:[]
             });
         },
-        removeMarker(index){
+        removeMarker(index, mid){
             this.fields.markers.splice(index,1);
+            if(typeof mid !== 'undefined'){
+                this.fields.remove_marker.push(mid);
+            }
+            
             this.callSummedMarker();
         },
         setData()
@@ -2685,12 +2696,34 @@ export default {
                             result[sizeIndex] = currentOrderQtySum + parseInt(size.size_qty,10);
                             return result;
                         }, {});
+                    this.callSummedMarker();
                     this.loading = false;
                 })
                 .catch(err => console.log(err));
             this.calculateConsumption();
             this.modalType = 'Edit';
             this.modalTitle = `${this.fields.code} - Edit Cut Plan`;
+        },
+        async removeRemainingPlies(marker){
+            if (confirm("Are you sure you to delete cut no - "+marker.cut_no+", Remaining Plies - "+marker.remaining_plies)) {
+                console.log(marker)
+                $('.app-loader').show();
+                let url = window.location.origin + '/production/cut-plan-marker-remaining-plies-delete';
+                await axios.post(url, {id: marker.id, remove_plies: marker.remaining_plies})
+                    .then(res => {
+                        // console.log(res.data)
+                        $('.app-loader').hide();
+                        if (res.data.type === 'success') {
+                            this.markerModal = false;
+                            this.refreshStatement();
+                        }
+                        $.notify(res.data.message, res.data.type)
+                    })
+                    .catch(err => {
+                        console.error(err)
+                    })
+                
+            }
         }
         // calculateMarkerCustomInputCutQty(marker,marker_size)
         // {

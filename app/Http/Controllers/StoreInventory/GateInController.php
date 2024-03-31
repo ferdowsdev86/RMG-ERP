@@ -546,49 +546,53 @@ class GateInController extends Controller
             $createdBy = auth()->user()->id;
             //packing info update
             if ($master_data->gi_type == '1') {
-                $cm_st_inspection_master = DB::table('mbmcomm.st_inspection_master')->where('import_master_id', $master_data->id)->first();
-                // $cm_st_inspection_fabric_summery = DB::table('mbmcomm.gate_in_details_fabric_summary')->where('import_master_id', $master_data->id)->get();
-                $cm_st_inspection_fabric = DB::table('mbmcomm.st_inspection_fabric as fab')
-                    ->leftJoin('mbmcomm.po_roll as pr', 'fab.id', 'pr.st_inspection_fabric_id')
-                    ->select('fab.*', 'pr.po_id', 'pr.po_qty', 'pr.roll_qty')
-                    ->where('fab.import_master_id', $master_data->id)->get();
-                if($cm_st_inspection_master && count($cm_st_inspection_fabric) > 0)
+                if(!InspectionMaster::where('gi_id', $gate_in_id)->exists())
                 {
-                    //Inspection Master
-                    $inspection_master = InspectionMaster::create(collect($cm_st_inspection_master)
-                    ->only(['qty', 'act_qty', 'uom', 'inspection_result', 'package_qty'])->merge(['gi_id' => $gate_in_id, 'gi_type' => 2,'type'=>1, 'inspection_date' => date('Y-m-d'), 'created_by' => $createdBy])->all());
+                    $cm_st_inspection_master = DB::table('mbmcomm.st_inspection_master')->where('import_master_id', $master_data->id)->first();
+                    // $cm_st_inspection_fabric_summery = DB::table('mbmcomm.gate_in_details_fabric_summary')->where('import_master_id', $master_data->id)->get();
+                    $cm_st_inspection_fabric = DB::table('mbmcomm.st_inspection_fabric as fab')
+                        ->leftJoin('mbmcomm.po_roll as pr', 'fab.id', 'pr.st_inspection_fabric_id')
+                        ->select('fab.*', 'pr.po_id', 'pr.po_qty', 'pr.roll_qty')
+                        ->where('fab.import_master_id', $master_data->id)->get();
+                    if($cm_st_inspection_master && count($cm_st_inspection_fabric) > 0)
+                    {
+                        //Inspection Master
+                        $inspection_master = InspectionMaster::create(collect($cm_st_inspection_master)
+                        ->only(['qty', 'act_qty', 'uom', 'inspection_result', 'package_qty'])
+                        ->merge(['gi_id' => $gate_in_id, 'gi_type' => 2,'type'=>1, 'inspection_date' => date('Y-m-d'), 'created_by' => $createdBy])
+                        ->all());
 
-                    //Inspection Fabric
-                    $count = 0;
-                    $chunk = collect($cm_st_inspection_fabric)->chunk(20);
-                    foreach ($chunk as $key => $n) {
-                        foreach (collect($n)->toArray() as $rollInfo) {
-                            $rollMonthYear = date('ym');
-                            $maxUniqueNumber = (int)(InspectionFabric::query()
-                                ->where('roll_no_year_month', $rollMonthYear)
-                                ->max('roll_no_unique')) + 1;
+                        //Inspection Fabric
+                        $count = 0;
+                        $chunk = collect($cm_st_inspection_fabric)->chunk(20);
+                        foreach ($chunk as $key => $n) {
+                            foreach (collect($n)->toArray() as $rollInfo) {
+                                $rollMonthYear = date('ym');
+                                $maxUniqueNumber = (int)(InspectionFabric::query()
+                                    ->where('roll_no_year_month', $rollMonthYear)
+                                    ->max('roll_no_unique')) + 1;
 
-                            $newRollNo = $rollMonthYear . str_pad($maxUniqueNumber, 6, 00, STR_PAD_LEFT);
-                            $rollInfo = collect($rollInfo)->except(["po_id", "po_qty", "roll_qty","import_master_id","id"])->merge([
-                                'inspection_id' => $inspection_master->id,
-                                'roll_no' => $newRollNo,
-                                'roll_no_year_month' => $rollMonthYear,
-                                'roll_no_unique' => $maxUniqueNumber,
-                                'created_by' => $createdBy,
-                                'clr_group_id' => $rollInfo->reference_clr_id,
-                                'clr_group_name' => $rollInfo->clr_name,
-                                'clr_group_code' => $rollInfo->reference_clr_code,
-                            ])->all();
-                            $roll = InspectionFabric::create($rollInfo);
-                            if($roll)
-                            {
-                                $count++;
+                                $newRollNo = $rollMonthYear . str_pad($maxUniqueNumber, 6, 00, STR_PAD_LEFT);
+                                $rollInfo = collect($rollInfo)->except(["po_id", "po_qty", "roll_qty","import_master_id","id"])->merge([
+                                    'inspection_id' => $inspection_master->id,
+                                    'roll_no' => $newRollNo,
+                                    'roll_no_year_month' => $rollMonthYear,
+                                    'roll_no_unique' => $maxUniqueNumber,
+                                    'created_by' => $createdBy,
+                                    'clr_group_id' => $rollInfo->reference_clr_id,
+                                    'clr_group_name' => $rollInfo->clr_name,
+                                    'clr_group_code' => $rollInfo->reference_clr_code,
+                                ])->all();
+                                $roll = InspectionFabric::create($rollInfo);
+                                if($roll)
+                                {
+                                    $count++;
+                                }
                             }
                         }
+                        GateIn::findOrFail($gate_in_id)->update(['gi_type' => 2,'status' => 1,'package_status'=>0]);//gi_type = 2 package wise roll entry, status=1 inventory, package_status = 0 Initial Stage
                     }
-                    GateIn::findOrFail($gate_in_id)->update(['gi_type' => 2,'status' => 1,'package_status'=>0]);//gi_type = 2 package wise roll entry, status=1 inventory, package_status = 0 Initial Stage
                 }
-
             }
 
             if ($master_data->gi_type == '2') {
@@ -734,7 +738,7 @@ class GateInController extends Controller
             $shades = thread_shade_by_id();
             $texs = thread_tex_by_id();
             $units = unit_by_id();
-            
+
             $data = [];
             $serial = 1;
             $results = $results->map(function ($result) use ($units, $pis, $uoms, $fabricGIds, $accessoriesGIds, $accessoriesDetails, $tapes, $sizes, $shades, $texs, $suppliers, $colors, $items, $buyers, $articles, &$serial, &$data) {
@@ -742,8 +746,8 @@ class GateInController extends Controller
                 $result->supplier = $suppliers[$result->mr_supplier_id]->sup_name;
                 $result->category = isset($fabricGIds[$result->gi_id]) ? 'Fabric' : 'Accessories';
                 $result->invoice = $result->inv_no;
-                $result->pi = !is_null($result->pi_id) && isset($pis[$result->pi_id]) ? $pis[$result->pi_id]['pi_no'] : null; 
-                $result->booking = !is_null($result->pi_id) && isset($pis[$result->pi_id]) ? $pis[$result->pi_id]['total_pi_qty'] : null; 
+                $result->pi = !is_null($result->pi_id) && isset($pis[$result->pi_id]) ? $pis[$result->pi_id]['pi_no'] : null;
+                $result->booking = !is_null($result->pi_id) && isset($pis[$result->pi_id]) ? $pis[$result->pi_id]['total_pi_qty'] : null;
                 $color = $colors[$result->clr_id]??null;
                 $clr_name = '';
                 if ($color) {
@@ -761,7 +765,7 @@ class GateInController extends Controller
                 $item = $items[$result->mr_cat_item_id];
                 $result->item = $item->item_name;
                 $result->description = $item->description;
-                $result->category = $item->mcat_id == '1' ? 'Fabric' : 'Accessories'; 
+                $result->category = $item->mcat_id == '1' ? 'Fabric' : 'Accessories';
                 $result->buyer = $buyers[$result->mr_buyer_b_id]->b_shortname;
                 $result->article = $result->art_id ? $articles[$result->art_id]->art_name : null;
                 $result->construction = $result->art_id ? $articles[$result->art_id]->construction : null;

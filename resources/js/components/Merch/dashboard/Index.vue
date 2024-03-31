@@ -62,9 +62,59 @@
                             </tbody>
                         </table>
                     </div>
+                    <div class="col-md-8 px-3">
+                        <div class="panel mb-0">
+                            <div class="panel-heading bg-primary py-2">
+                                <h5 class="font-weight-bold text-white">Orders BOM Monitoring</h5>
+                            </div>
+                            <div class="panel-body" style="border-left:1px solid #dee2e6;border-right:1px solid #dee2e6;border-bottom:1px solid #dee2e6;">
+                                <table class="table table-bordered table-sm" style="width: 100%;">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center"><b>Unit</b></th>
+                                            <th class="text-center"><b>Total Orders</b></th>
+                                            <th class="text-center"><b>BOM complete Orders</b></th>
+                                            <th class="text-center"><b>BOM Incomplete Orders</b></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template v-if="unit_bom_orders.length > 0">
+                                            <tr v-for="(unit,i) in unit_bom_orders" :key="i">
+                                                <td class="text-center">{{ unit.unit_name }}</td>
+                                                <td class="text-center text-primary font-weight-bold" >
+                                                    <a class="text-primary" style="cursor:pointer;" @click="showOrderList(unit,'all')">{{ Object.keys(unit.total_order_ids).length }}</a>
+                                                </td>
+                                                <td class="text-center text-success font-weight-bold">
+                                                    <a class="text-success" style="cursor:pointer;"  @click="showOrderList(unit,'complete')">{{ unit.complete_order_ids.length }}</a>
+                                                </td>
+                                                <td class="text-center text-danger font-weight-bold">
+                                                    <a class="text-danger" style="cursor:pointer;" @click="showOrderList(unit,'incomplete')">{{ unit.incomplete_order_ids.length }}</a>
+
+                                                </td>
+                                            </tr>
+                                        </template>
+                                        <template v-else>
+                                            <tr><td class="text-center" colspan="4"><b>No Data Found</b></td></tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center" style="display: flex;justify-content: center;align-items: center;">
+                        <a href="store_inventory/erp-stock" class="btn btn-outline-success font-weight-bold" style="width:70%;">
+                           <img src="assets/img/stock-report.png" alt="Stock Report" style="width:70px;margin-right:10px;"> Stock Report
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
+        <BomOrderList
+            v-if="bomOrderListModal"
+            :unit="bomOrder"
+            @hideModal="bomOrderListModal = false"
+        />
         <OrderDetailsModal
             v-if="orderDetailsModal"
             :serach_params="order_details_search_params"
@@ -85,6 +135,7 @@
             :params="daily_production_params"
             @hideModal="dailyProductionModal = false"
         />
+
     </div>
 </template>
 
@@ -93,13 +144,15 @@ import ReservationModal from "./ReservationModal.vue";
 import OrderDetailsModal from "./OrderDetailsModal.vue";
 import ReceivableShippedModal from "./ReceivableShippedModal.vue";
 import DailyProductionModal from "./DailyProductionModal.vue";
+import BomOrderList from "../../Common/BomOrderList.vue";
 export default {
     name: "MerchDashboard",
     components: {
         ReservationModal,
         OrderDetailsModal,
         ReceivableShippedModal,
-        DailyProductionModal
+        DailyProductionModal,
+        BomOrderList
     },
     data() {
         return {
@@ -108,27 +161,53 @@ export default {
             orderDetailsModal:false,
             receivedShippedModal:false,
             dailyProductionModal:false,
+            bomOrderListModal:false,
             unit_summary:[],
             reservation_search_params:{},
             order_details_search_params:{},
             receivable_shipped_search_params:{},
-            daily_production_params:{}
+            daily_production_params:{},
+            units:[],
+            unit_bom_orders:[],
+            bomOrder:{}
         };
     },
     props: ["attributes"],
     created() {
         this.unitWiseSummary();
+        this.units = this.attributes.units;
+    },
+    mounted() {
+        this.ordersBOMIncompleteSummary();
     },
     computed: {
 
     },
     methods: {
+        showOrderList(unit,type)
+        {
+            this.bomOrder = {...unit,type:type};
+            this.bomOrderListModal = true;
+        },
+        async ordersBOMIncompleteSummary()
+        {
+            this.loading = true;
+            await axios.post(`dashboard/order-bom-incomplete`,{units:Object.values(this.units).map(item => item.hr_unit_id)})
+                .then((response) => {
+                    this.loading = false;
+                    this.unit_bom_orders = response.data;
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                });
+        },
         async unitWiseSummary()
         {
             this.loading = true;
             await axios.get(`dashboard/unit-wise-summary`)
                 .then((response) => {
-                    this.loading = false;
+                    // this.loading = false;
                     this.unit_summary = response.data;
                 })
                 .catch((error) => {

@@ -69,7 +69,7 @@ class TestXYZController extends Controller
         // $salaryStructure = salary_breakdown();
         // dd((float)$salaryStructure->other_benefit);
         
-        return $this->stStockUpdate();
+        // return $this->jobcardupdate();
         return "";
     }
 
@@ -2249,15 +2249,16 @@ class TestXYZController extends Controller
 
         $tb = 'hr_attendance_mbm';
         $data = DB::table($tb)
-            ->select('id', 'in_time', 'out_time')
+            ->select('id', 'in_time', 'out_time', 'ot_hour')
             // ->where('in_date', 'like', '2023-06-%')
-            ->whereIn('in_date', ['2024-03-20'])
+            ->whereIn('in_date', ['2024-03-29'])
+            // ->whereDate('in_date', '>=', '2024-03-12')
             // ->where('remarks', '!=', 'DSI')
             ->whereNotNull('in_time')
             ->whereNotNull('out_time')
             // ->where('remarks', 'BM')
             // ->whereIn('hr_shift_code', ['U1M'])
-            // ->where('ot_hour', 4)
+            // ->where('ot_hour', '>', 8)
             // ->whereNoTNull('o_time')
             // ->take(2000)
             ->get();

@@ -577,7 +577,7 @@ class StockController extends Controller
                     // [ 'label' => 'Machinary', 'value' => 'machinary' ],
                     // [ 'label' => 'Stationary', 'value' => 'stationary' ],
                 ],
-                'units' => collect(unit_by_id())->whereIn('hr_unit_id',auth()->user()->unit_permissions())->map(function ($u) { return ['label'=>$u['hr_unit_short_name'], 'value' => $u['hr_unit_id']]; })->values()->all(),
+                'units' => collect(unit_by_id())->whereIn('hr_unit_id', [1,2,3])->whereIn('hr_unit_id',auth()->user()->unit_permissions())->map(function ($u) { return ['label'=>$u['hr_unit_short_name'], 'value' => $u['hr_unit_id']]; })->values()->all(),
                 'start_date' => $dateTime->format('Y-m-d'),
                 'end_date' => date('Y-m-d'),
                 'current_date' => date('Y-m-d')

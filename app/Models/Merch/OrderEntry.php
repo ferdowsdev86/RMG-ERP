@@ -7,6 +7,7 @@ use App\Models\Merch\MrCommonApproval;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
 use App\Models\Merch\MrOrderBomOtherCosting;
+use App\Models\Inventory\OrderBomCostingBooking;
 use App\Models\Inventory\MrOrderBomCostingBooking;
 
 class OrderEntry extends Model
@@ -214,6 +215,10 @@ class OrderEntry extends Model
     public function bom_costing()
     {
         return $this->hasOne(MrOrderBomOtherCosting::class,'mr_order_entry_order_id','order_id');
+    }
+    public function bom_costing_booking()
+    {
+        return $this->hasMany(OrderBomCostingBooking::class,'order_id','order_id');
     }
 
 

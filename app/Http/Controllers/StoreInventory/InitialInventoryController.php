@@ -1153,7 +1153,7 @@ class InitialInventoryController extends Controller
             $item_color_article_data = collect($art_segregate_pi_data)->groupBy('group_key')->map(function($q,$key) use (&$counter){
                 $counter++;
                 $piData = collect($q)->first();
-                
+
                 return (object)[
                     'mr_cat_item_id' => $piData->mr_cat_item_id,
                     'item_name' => $piData->item_name,
@@ -1689,7 +1689,7 @@ class InitialInventoryController extends Controller
                         $details = collect([]);
                         // dd(collect($size_data)->pluck('cm_pi_size_details_id'));
                         $with_color = collect($size_data)->unique('cm_pi_size_details_id')->where('clr_id', '!=', 0)->whereNotNull('clr_id');
-                       
+
                         if (count($with_color) > 0) {
                             $with_color = collect($with_color)->where('import_child_item_details_id', $item->import_child_details_id)->groupBy('clr_id')->map(function ($q) {
                                 $sd = (object) [];
@@ -3051,6 +3051,7 @@ class InitialInventoryController extends Controller
                         'clr_group_id' => $colors->clr_id,
                         'clr_group_name' => $colors->clr_name,
                         'clr_group_code' => $colors->code,
+
                     ])->except(['cutable_width', 'id'])->all();
                 }
             }
@@ -3440,13 +3441,28 @@ class InitialInventoryController extends Controller
 
             foreach ($gate_in_details_data as $key => $value) {
                 $gi_details = GateInDetails::create(collect($value)->except('roll_id')->all());
-                $inspection_fabric_update = InspectionFabric::whereIn('id', $value['roll_id'])->update([
-                    'gi_child_id' => $gi_details->id, 'order_id' => $gi_details->order_id,
-                    'stl_id' => $gi_details->stl_id, 'clr_id' => $gi_details->clr_id,
-                    'result' => $inputs->send_status == 'inventory' ? 1 : NULL
-                ]);
+                $inspection_fabrics = InspectionFabric::select('id','clr_name','reference_clr_id','reference_clr_code')->whereIn('id', $value['roll_id'])->get();
+                $counter = 0;
+                if(!$inspection_fabrics->isEmpty())
+                {
+                    foreach ($inspection_fabrics as $inspection_fabric) {
+                        $fabricData = InspectionFabric::find($inspection_fabric->id);
+                        $fabricData->update([
+                            'gi_child_id' => $gi_details->id, 'order_id' => $gi_details->order_id,
+                            'stl_id' => $gi_details->stl_id, 'clr_id' => $gi_details->clr_id,
+                            'result' => $inputs->send_status == 'inventory' ? 1 : NULL,
+                            'after_clr_group_id' => $fabricData->reference_clr_id,
+                            'after_clr_group_name' => $fabricData->clr_name,
+                            'after_clr_group_code' => $fabricData->reference_clr_code
+                        ]);
+                        if(!empty($fabricData->after_clr_group_id))
+                        {
+                            $counter++;
+                        }
+                    }
+                }
 
-                if($inspection_fabric_update)
+                if($counter > 0)
                 {
                     $cm_pi_master = CmPiMaster::find($value['pi_id']);
                     $cm_pi_master->received_qty += $value['receive_qty'];
@@ -3611,6 +3627,9 @@ class InitialInventoryController extends Controller
                                         $roll['reference_clr_id'] = $clr['clr_id'];
                                         $roll['clr_name'] =isset($color_list[$clr['clr_id']]) ? $color_list[$clr['clr_id']]->clr_name : '';
                                         $roll['reference_clr_code'] =$key+1;
+                                        $roll['after_clr_group_id'] = $clr['clr_id'];
+                                        $roll['after_clr_group_name'] =isset($color_list[$clr['clr_id']]) ? $color_list[$clr['clr_id']]->clr_name : '';
+                                        $roll['after_clr_group_code'] =$key+1;
                                         $roll['clr_group_id'] =$color['clr_id'];
                                         $roll['clr_group_name'] =$color['clr_name'];
                                         $roll['clr_group_code'] =$color['code'];
@@ -3631,6 +3650,9 @@ class InitialInventoryController extends Controller
                                         $roll['reference_clr_id'] = $clr['clr_id'];
                                         $roll['clr_name'] =isset($color_list[$clr['clr_id']]) ? $color_list[$clr['clr_id']]->clr_name : '';
                                         $roll['reference_clr_code'] =$key+1;
+                                        $roll['after_clr_group_id'] = $clr['clr_id'];
+                                        $roll['after_clr_group_name'] =isset($color_list[$clr['clr_id']]) ? $color_list[$clr['clr_id']]->clr_name : '';
+                                        $roll['after_clr_group_code'] =$key+1;
                                         $roll['clr_group_id'] =$color['clr_id'];
                                         $roll['clr_group_name'] =$color['clr_name'];
                                         $roll['clr_group_code'] =$color['code'];
@@ -3703,7 +3725,8 @@ class InitialInventoryController extends Controller
                     InspectionFabric::where('id',$roll['id'])->update(collect($roll)->only([
                         "stl_id","order_id","clr_id","reference_clr_id","clr_name",
                         "reference_clr_code","clr_group_id", "clr_group_name","clr_group_code",
-                        "sup_roll_no","act_width","inv_yds","lot_no","inv_width","inv_mtr", "shade"
+                        "sup_roll_no","act_width","inv_yds","lot_no","inv_width","inv_mtr", "shade",
+                        "after_clr_group_id","after_clr_group_name","after_clr_group_code"
                     ])->merge(['gi_child_id' => $gi_details->id,'result' => $request->send_status == 'inventory' ? 1 : NULL,
                      'binable' => $request->send_status == 'inventory' ? 1 : NULL])->all());
                 }
@@ -3865,6 +3888,9 @@ class InitialInventoryController extends Controller
                                         $roll['reference_clr_id'] = $clr['clr_id'];
                                         $roll['clr_name'] =isset($color_list[$clr['clr_id']]) ? $color_list[$clr['clr_id']]->clr_name : '';
                                         $roll['reference_clr_code'] =$key+1;
+                                        $roll['after_clr_group_id'] = $clr['clr_id'];
+                                        $roll['after_clr_group_name'] =isset($color_list[$clr['clr_id']]) ? $color_list[$clr['clr_id']]->clr_name : '';
+                                        $roll['after_clr_group_code'] =$key+1;
                                         $pi_qty -= $roll['inv_yds'];
                                         $pi_roll_id[] = $roll['id'];
                                         $pi_data[$pkey]['rolls'][] = $roll;
@@ -3880,6 +3906,9 @@ class InitialInventoryController extends Controller
                                         $roll['reference_clr_id'] = $clr['clr_id'];
                                         $roll['clr_name'] =isset($color_list[$clr['clr_id']]) ? $color_list[$clr['clr_id']]->clr_name : '';
                                         $roll['reference_clr_code'] =$key+1;
+                                        $roll['after_clr_group_id'] = $clr['clr_id'];
+                                        $roll['after_clr_group_name'] =isset($color_list[$clr['clr_id']]) ? $color_list[$clr['clr_id']]->clr_name : '';
+                                        $roll['after_clr_group_code'] =$key+1;
                                         $pi_qty -= $roll['inv_yds'];
                                         $pi_roll_id[] = $roll['id'];
                                         $pi_data[$pkey]['rolls'][] = $roll;
@@ -3947,8 +3976,12 @@ class InitialInventoryController extends Controller
                     if(empty($fabric_roll->shade) && empty($fabric_roll->shrinkage_group))
                     {
                         $fabric_roll->update(collect($roll)->only([
-                                "stl_id", "order_id", "clr_id", "reference_clr_id", "clr_name", "reference_clr_code", "clr_group_id","clr_group_name", "clr_group_code", "sup_roll_no", "act_width", "inv_yds", "lot_no", "inv_width", "inv_mtr", "shade"
-                            ])->merge(['gi_child_id' => $gi_details->id, 'result' => $request->send_status == 'inventory' ? 1 : NULL, 'binable' => $request->send_status == 'inventory' ? 1 : NULL])->all());
+                                "stl_id", "order_id", "clr_id", "reference_clr_id", "clr_name", "reference_clr_code", "clr_group_id",
+                                "clr_group_name", "clr_group_code", "sup_roll_no", "act_width", "inv_yds", "lot_no", "inv_width", "inv_mtr", "shade",
+                                "after_clr_group_id","after_clr_group_name","after_clr_group_code"
+                            ])->merge(['gi_child_id' => $gi_details->id,
+                             'result' => $request->send_status == 'inventory' ? 1 : NULL,
+                              'binable' => $request->send_status == 'inventory' ? 1 : NULL])->all());
                     }
                 }
 

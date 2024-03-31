@@ -68,7 +68,7 @@
                                                 <tr>
                                                     <th style="width: 120px;">Serial</th>
                                                     <th>Buyer</th>
-                                                    <th>Unit</th>
+                                                    <th>Order Unit</th>
                                                     <th style="width: 120px; position: relative">
                                                         <input type="text" v-model="search.order_code" @keyup.enter="getReport('web', 1, true)" class="form-control" placeholder="Order Code" />
                                                         <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
@@ -84,7 +84,6 @@
                                                     <th>Gate In</th>
                                                     <th>Item</th>
                                                     <th>UOM</th>
-                                                    <th>Stock</th>
                                                     <th>Incomplete Stock</th>
                                                     <th>Stock Qty.</th>
                                                 </tr>
@@ -104,9 +103,7 @@
                                                 <template v-else>
                                                     <template v-if="summary != null">
                                                         <tr>
-                                                            <td colspan="7">&nbsp;</td>
-                                                            <th class="text-right">{{ numberFormat(summary.order_qty, 2, '.', ',') }}</th>
-                                                            <td colspan="7">&nbsp;</td>
+                                                            <td colspan="14">&nbsp;</td>
                                                             <th class="text-right">{{ numberFormat(summary.incomplete_stock_qty, 2, '.', ',') }}</th>
                                                             <th class="text-right">{{ numberFormat(summary.stock_qty, 2, '.', ',') }}</th>
                                                         </tr>
@@ -129,7 +126,6 @@
                                                             <td>{{ data.gate_in_code }}</td>
                                                             <td>{{ data.item_name }}</td>
                                                             <td>Yard</td>
-                                                            <td>{{ data.stock }}</td>
                                                             <td class="text-right">{{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}</td>
                                                             <td class="text-right">{{ numberFormat(data.stock_qty, 2, '.', ',') }}</td>
                                                         </tr>

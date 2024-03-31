@@ -307,7 +307,18 @@
                 </span>
             </a>
         </li>
+        <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'gate-in-to-inventory' ? 'active' : '' }}">
+            <a href="{{ url('/store_inventory/gate-in-to-inventory') }}" class="iq-waves-effect">
+            <i class="las la-list-ol"></i>
+                <span>
+                Gate In to Inventory
+                </span>
+            </a>
+        </li>
         @endif
+        {{-- @if (auth()->user()->can('Gate in to Inventory')) --}}
+        
+        {{-- @endif --}}
 
         @if (auth()->user()->canany(['Store Inventory Setup']) || $user->hasRole('Super Admin'))
         <li class="menu-level @if ($segment2 == 'setup') active @endif">

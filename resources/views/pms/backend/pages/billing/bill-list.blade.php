@@ -191,7 +191,8 @@
                             <table class="table table-striped table-bordered table-head" cellspacing="0" width="100%" id="dataTable">
                                 <thead>
                                     <tr class="text-center">
-                                        <th class="text-center">{{__('GRN Reference')}}</th>
+                                        <th class="text-center">{{__('GATE Reference No.')}}</th>
+                                        <th class="text-center">{{__('GRN Reference No.')}}</th>
                                         <th class="text-center">{{__('GRN Date')}}</th>
                                         <th class="text-center">{{__('Challan No')}}</th>
                                         <th class="text-center">{{__('Challan File')}}</th>
@@ -208,14 +209,14 @@
 
                                 </tbody>
                                 <tfoot>
-                                    <td colspan="4" class="text-right"><b>Total Bill Amount</b></td>
+                                    <td colspan="5" class="text-right"><b>Total Bill Amount</b></td>
                                     <td><input type="text" name="bill_amount" id="bill_amount" placeholder="0.00" class="form-control text-right"></td>
                                     <td></td>
                                 </tfoot>
                             </table>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <div class="form-group has-required">
                                 <div class="form-line">
                                     <label>Invoice File <i class="fa fa-info-circle" title="Supported format ::jpeg,jpg,png,gif,pdf & file size max :: 5MB"></i>
@@ -232,7 +233,7 @@
                             </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <div class="form-group">
                                 <div class="form-line">
                                     <label>Vat Challan <i class="fa fa-info-circle" title="Supported format ::jpeg,jpg,png,gif,pdf & file size max :: 5MB"></i>
@@ -244,6 +245,17 @@
                                             <input name="vat_challan_file" type="file" style='position:absolute;z-index:2;top:0;left:0;filter: alpha(opacity=0);-ms-filter:"progid:DXImageTransform.Microsoft.Alpha(Opacity=0)";opacity:0;background-color:transparent;color:transparent;' size="40" onchange='$("#upload-vat-file-info").html($(this).val());'>
                                         </a>
                                         <span class='label label-success' id="upload-vat-file-info"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <div class="form-line">
+                                    <label>Remarks</label>
+                                    <div style="position:relative;">
+                                        <textarea class="form-control" placeholder="Enter Remarks" rows="1" name="remarks"></textarea>
                                     </div>
                                 </div>
                             </div>
@@ -505,7 +517,7 @@
 </div>
 <!-- End :: Search Modal -->
 
-<!-- Start :: Search Modal -->
+<!-- Start :: History Modal -->
 <div class="modal right fade" id="bill_history_modal" data-keyboard="false" data-backdrop="static" role="dialog" aria-labelledby="right_modal_navbar">
     <div class="modal-dialog modal-md navbar-modal" role="document" >
         <div class="modal-content">
@@ -533,7 +545,7 @@
         </div>
     </div>
 </div>
-<!-- End :: Search Modal -->
+<!-- End :: History Modal -->
 @endsection
 
 @section('page-script')
@@ -629,6 +641,7 @@ $(document).ready(function(){
                     $('#billAttachmentForm .po-list').removeClass('d-none');
                     $('#billAttachmentForm .po-number').addClass('d-none');
                     $('#billModal #billAttachmentForm')[0].reset();
+                    $('#billModal #billAttachmentForm #bill_id').val('');
                     $('#billModal #billAttachmentForm input[type="file"]').val('');
                     $('#billModal #billAttachmentForm #upload-file-info').text('');
                     $('#billModal #billAttachmentForm #upload-vat-file-info').text('');
@@ -817,6 +830,7 @@ function UploadPOAttachment(element){
             backdrop: 'static',
         });
         $('#billModal #billAttachmentForm')[0].reset();
+        $('#billModal #billAttachmentForm #bill_id').val();
         $('#billModal #billAttachmentForm input[type="file"]').val('');
         $('#billModal #billAttachmentForm #upload-file-info').text('');
         $('#billModal #billAttachmentForm #upload-vat-file-info').text('');
@@ -844,6 +858,7 @@ function UploadPOAttachment(element){
         let table_data = '';
         Object.values(data.grn_list).forEach(function(grn){
                 table_data += `<tr>
+                        <td class="text-center">${grn.reference_no}</td>
                         <td class="text-center">${grn.grn_reference_no}</td>
                         <td class="text-center">${grn.received_date}</td>
                         <td class="text-center">${grn.challan}</td>
@@ -854,7 +869,7 @@ function UploadPOAttachment(element){
                         <td class="text-center">
                             <div class="custom-control custom-checkbox">
                             <input type="checkbox" value="${grn.grn_id}" name="grn_id[]"
-                            class="custom-control-input select_data" onchange="select_single_item()" checked="${grn.is_checked == '1' ? true : false}" id="checkbox_${grn.grn_id}">
+                            class="custom-control-input select_data" onchange="select_single_item()" ${parseInt(grn.is_checked) === 1 ? 'checked' : ''} id="checkbox_${grn.grn_id}">
                             <label class="custom-control-label" for="checkbox_${grn.grn_id}"></label>
                         </div>
                         </td>
@@ -1000,6 +1015,7 @@ function getPoGrnList(po_id)
             if (data.status == 'success') {
                Object.values(data.grn_list).forEach(function(grn){
                 table_data += `<tr>
+                        <td class="text-center">${grn.reference_no}</td>
                         <td class="text-center">${grn.grn_reference_no}</td>
                         <td class="text-center">${grn.received_date}</td>
                         <td class="text-center">${grn.challan}</td>
@@ -1062,7 +1078,7 @@ function sum_bill_amount(){
             }
         }
     });
-    $('#bill_amount').val(total_bill_amount);
+    $('#bill_amount').val(parseFloat(total_bill_amount).toFixed(2));
 }
 
 function ChangeApprovalStatus(status,id,bill_no)

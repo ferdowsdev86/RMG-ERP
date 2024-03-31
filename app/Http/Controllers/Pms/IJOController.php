@@ -48,7 +48,7 @@ class IJOController extends BaseController
             $no = $request->input('start');
             foreach ($list as $value) {
                 $action = '';
-                if(auth()->user()->canany(['Internal Job Order Edit']) && $value->is_service != 1){
+                if(auth()->user()->canany(['Internal Job Order Edit']) && $value->is_service != 1 && $value->is_send == 'no'){
                     // if($value->count_grn < 1){
                         $action .= '<a class="btn btn-primary btn-sm" target="_blank" href="'.url("pms/internal-job-order-edit/$value->id").'"><i class="fa fa-edit"></i>Edit</a>';
                     // }

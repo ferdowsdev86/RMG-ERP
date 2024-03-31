@@ -217,6 +217,7 @@
                                                             <i class="ace-icon fa fa-download bigger-120"></i>
                                                         </a>
                                                         <a v-else type="button" class="btn btn-xs text-white article-update btn-secondary hidden-print" disabled><i class="ace-icon fa fa-download bigger-120"></i></a>
+                                                        <a type="button" class="btn btn-xs text-white btn-warning" @click="journalView(row)"><i class="fa fa-file-o bigger-120"></i></a>
 
                                                     </template>
                                                     <template v-else-if="column.type === 'custom-html'">
@@ -418,100 +419,7 @@
             </div>
         </div>
         <!-- End :: confirm Dialog Modal -->
-        <!-- Start :: Report Dialog Modal -->
-        <div id="splTrack-modal" v-if="reportDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
-            <div role="document" class="modal-dialog modal-lg">
-                <div class="modal-content" style="width: 700px !important;">
-                    <div class="modal-header">
-                        <h4 class="modal-title text-primary text-left">Journal View</h4>
 
-                        <a class="btn btn-xs btn-danger text-right" target="_blank" :href="'billReceive/jounal-report/'+itemID">
-                                                <i class="fa fa-file-text"></i>
-                                            </a>
-
-                    </div>
-
-                        <div class="modal-body" style="padding: 0px 15px; max-width:700px; ">
-                            <div class="container">
-                                <div class="row">
-                        <div class="col-12">
-                        <table style="width:100%; border-collapse: collapse; margin-bottom:0; font-size:12px; text-align:left" >
-                         <tr>
-                            <td colspan="10" style=" font-weight: bold; text-align: center; font-size:16px;">Cutting Edge Industries Ltd.</td>
-                        </tr>
-                        <tr>
-                            <td colspan="10" style="font-weight: bold; text-align: center; font-size:13px;">M-14 & M-19 , Mirpur , Dhaka.</td>
-                        </tr>
-                         <tr>
-                            <td colspan="10" style="font-weight: bold; text-align: center; font-size:15px;">JOURNAL VOUCHER</td>
-                        </tr>
-                       </table>
-
-                    <table style="padding: 5px; margin-bottom:5px; width:100%;  font-size:12px; " >
-                    <tr >
-                    <td ></td>
-
-                    <td style="text-align: right;"><b>CP-</b></td>
-                    </tr>
-                    <tr >
-                    <td ></td>
-
-                    <td style="text-align: right;"><b>DATE :&nbsp;&nbsp;</b></td>
-                    </tr>
-                    </table>
-                     </div>
-
-                     <div class="col-12">
-                    <table class="table table-bordered table-hover table-head mb-5" style="width:100%; border:1px solid #bfbbbb; border-collapse: collapse; margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
-                    <thead style="font-weight: bold; font-size:12px; text-align: center;">
-                        <tr>
-                            <th style="width:30% !important; border:1px solid #bfbbbb !important; text-align:center;">Head of Account</th>
-                            <th style="width:20% !important; border:1px solid #bfbbbb !important; text-align:center;">Cost Center</th>
-                            <th style="width:30% !important; border:1px solid #bfbbbb !important;  text-align:center;">Narration</th>
-                            <th style="width:20% !important; border:1px solid #bfbbbb !important; text-align:center;">Debit(TK)</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                            <td style="border:1px solid #bfbbbb !important; text-align:left; font-size:12px;">To Head :</td>
-                            <td rowspan="4" style="border:1px solid #bfbbbb !important; text-align:center; font-size:12px;"></td>
-                            <td rowspan="4" style="border:1px solid #bfbbbb !important; text-align:left; font-size:12px;"></td>
-                            <td rowspan="4" style="border:1px solid #bfbbbb !important; text-align:center; font-size:12px;"></td>
-                     </tr>
-                        <tr>
-                            <td style="border:1px solid #bfbbbb !important; text-align:left; font-size:12px;"></td>
-
-                     </tr>
-                     <tr>
-                            <td style="border:1px solid #bfbbbb !important; text-align:left; font-size:12px;">Form Head :</td>
-
-                     </tr>
-                     <tr>
-                            <td style="border:1px solid #bfbbbb !important; text-align:left; font-size:12px;"></td>
-
-                     </tr>
-                       <tr>
-                            <td colspan="3" style="border:1px solid #bfbbbb !important; text-align:left; font-size:12px;"><b>Total :</b> </td>
-                            <td style="border:1px solid #bfbbbb !important; text-align:center;"></td>
-                        </tr>
-                        <tr>
-                            <td colspan="4" style="border:1px solid #bfbbbb !important; text-align:left; font-size:12px;"><b>In Word :</b></td>
-                        </tr>
-
-                    </tbody>
-                </table>
-                     </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="modal-footer text-right">
-                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="closeButton">Close</a>
-                        </div>
-
-                </div>
-            </div>
-        </div>
-        <!-- End :: Report Dialog Modal -->
 
         <!-- Start :: Expense Dialog Modal -->
         <div id="splTrack-modal" v-if="expenseDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
@@ -654,15 +562,17 @@
         <InsuranceSubmissionReport v-if="insuranceView" :item="viewData" @hideModal="insuranceView = false" />
         <CNFChargeExportReport v-if="CNFChargeExportView" :item="viewData" @hideModal="CNFChargeExportView = false" />
         <CNFChargeImportReport v-if="CNFChargeImportView" :item="viewData" @hideModal="CNFChargeImportView = false" />
+        <Journal v-if="journalModal" :item="viewData" :units="attributes.units" @hideModal="journalModal = false" />
     </div>
 </template>
 <script>
 import InsuranceSubmissionReport from "./InsuranceSubmissionReport.vue";
 import CNFChargeExportReport from "./CNFChargeExportReport.vue";
 import CNFChargeImportReport from "./CNFChargeImportReport.vue";
+import Journal from "./Journal.vue";
     export default {
         name: "billFinance",
-        components: {InsuranceSubmissionReport,CNFChargeExportReport,CNFChargeImportReport},
+        components: {InsuranceSubmissionReport,CNFChargeExportReport,CNFChargeImportReport,Journal},
         data() {
             return {
                 confirmButton: false,
@@ -675,6 +585,7 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 insuranceView:false,
                 CNFChargeImportView:false,
                 CNFChargeExportView:false,
+                journalModal:false,
                 url: window.location.origin,
                 loading: true,
                 totalDesserts: 0,
@@ -1185,11 +1096,17 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 }
             },
             journalView(item){
-                this.reportDialog = true;
-                this.itemID = item.id;
+                this.viewData = item;
+                this.journalModal = true;
+
             },
             statusChange() {
                 let flag = false;
+                // if(!this.fieldsConfirm.payment_method)
+                // {
+                //     flag = true;
+                //     $.notify('Payment Method is required','error');
+                // }
                 if(this.fieldsConfirm.payment_method === 3)
                 {
                     if(this.iou_list.length === 0)

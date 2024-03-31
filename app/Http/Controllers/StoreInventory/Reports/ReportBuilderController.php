@@ -1714,10 +1714,19 @@ class ReportBuilderController extends Controller
                     ->where('sif.binable',1)
                     ->where('gi.id', $request->challan_id)
                     ->where('gid.mr_cat_item_id', $items->value);
-                if(count($getInvRoll) > 0){
-                    $invQuery->whereNotIn('roll_no', $getInvRoll);
-                }
+                // if(count($getInvRoll) > 0){
+                //     // $invQuery->whereNotIn('roll_no', $getInvRoll);
+                // }
                 $invData = $invQuery->get();
+                
+                if(count($getInvRoll) > 0){
+                    $invData = $invData->map(function ($data) use ($getInvRoll) {
+                        $data->already_bin = in_array($data->roll_no, $getInvRoll->toArray());
+    
+                        return $data;
+                    });
+                }
+                
             }else{
                 $getInvAcc = collect($getInv)->pluck('acc_code');
                 $invQuery = DB::table("mbm_store_inventory.st_accessories_inspection_summary as a")

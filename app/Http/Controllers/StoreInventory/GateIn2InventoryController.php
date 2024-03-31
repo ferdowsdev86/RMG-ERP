@@ -84,7 +84,8 @@ class GateIn2InventoryController extends Controller
                 $data = DB::table("mbm_store_inventory.st_inspection_fabric as f")
                             ->select(
                                 // DB::raw("sum(f.act_yds) as total_yds"), 
-                                "f.act_yds",
+                                DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"),
+                                // "f.act_yds",'f.inv_yds',
                                 "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", "o.order_qty", "o.pcd", DB::raw("CASE WHEN gi.id = NULL THEN 'N/A' ELSE 'Yes' END as gate_in"), "gi.id as gi_id", "gi.gate_in_code", "f.after_clr_id", "f.reference_clr_id", "f.clr_id", "pi.id as pi_id", "pi.pi_no", DB::raw("CASE WHEN pid.id = NULL THEN 'N/A' ELSE 'Yes' END as pi"), "o.order_id", "f.id"
                             // DB::raw("CASE 
                             //             WHEN after_clr_id = NULL THEN 
@@ -95,29 +96,30 @@ class GateIn2InventoryController extends Controller
                             ->leftJoin("mbm_store_inventory.st_inspection_master as m", "m.id", "f.inspection_id")
                             ->leftJoin('cuttingedgedb.mr_order_entry as o', 'o.order_id', "f.order_id")
                             ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "m.gi_id")
-                            ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.gate_in_id", "gi.id")
+                            ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "f.gi_child_id")
                             ->leftJoin('cuttingedgedb.cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
                             ->leftJoin('cuttingedgedb.cm_pi_master as pi', "pi.id", "pid.pi_id");
                             // ->leftJoin('mbm_store_inventory.st_stocks as s', 's.order_id', 'f.order_id')
                             // ->where('s.item_id', [23, 227])
                             // ->leftJoin('cuttingedgedb.cm_pi_master as pi', "pi.id", "pid.pi_id")
-                            // ->where("f.inspection_id", 42)
+                            // ->where("f.inspection_id", 2612);
                             // ->groupBy('f.order_id')
 
-                if (isset($searchParams->order_code)) {
-                    $data->where('o.order_code', 'LIKE', "%$searchParams->order_code%");
-                }
+                // if (isset($searchParams->order_code)) {
+                //     $data->where('o.order_code', 'LIKE', "%$searchParams->order_code%");
+                // }
 
                 $data = $data->get();
-
+                // dd($data);
                 // $orders = array_unique($data->pluck('order_id')->toArray());
 
                 $s = DB::table("mbm_store_inventory.st_stocks as s")
                         ->select("s.order_id", "s.clr_id", "s.qty", "s.uom_id", "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", "o.order_qty", "o.pcd")
                         ->leftJoin('cuttingedgedb.mr_order_entry as o', 'o.order_id', "s.order_id")
-                        ->where("s.item_type", 1)
-                        // ->whereIn('s.order_id', $orders)
-                        ->whereIn('s.item_id', [23, 227]);
+                        ->where("s.item_type", 1);
+                        // ->whereIn('s.order_id', [8558])
+                        // ->whereIn('s.item_id', [23, 227]);
+                        // ->where('s.item_type', 1);
                 
                 if (isset($searchParams->order_code)) {
                     $s->where('o.order_code', 'LIKE', "%$searchParams->order_code%");

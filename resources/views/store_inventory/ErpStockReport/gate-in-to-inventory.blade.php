@@ -32,8 +32,10 @@
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Ex Factory Date</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Order Qty.</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Color</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Article</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">PI</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Gate In</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Item</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">UOM</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Stock</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Incomplete Stock</th>
@@ -55,8 +57,10 @@
                             <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->ex_factory_date ?? '' }}</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->order_qty, 0, '.', ',') ?? '' }}</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->color ?? '' }}</td>
+                            <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->art_name ?? '' }}</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->pi_no ?? '' }}</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->gate_in_code ?? '' }}</td>
+                            <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->item_name ?? '' }}</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">Yard</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->stock ?? '' }}</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->incomplete_stock_qty, 2, '.', ',') ?? '' }}</td>
@@ -64,7 +68,7 @@
                         @else
                             <td colspan="8">Total</td>
                             <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->order_qty, 0, '.', ',') ?? '' }}</th>
-                            <td colspan="5">&nbsp;</td>
+                            <td colspan="7">&nbsp;</td>
                             <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->incomplete_stock_qty, 2, '.', ',') ?? '' }}</th>
                             <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->stock_qty, 2, '.', ',') ?? '' }}</th>
                         @endif

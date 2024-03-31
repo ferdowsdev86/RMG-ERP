@@ -79,8 +79,10 @@
                                                     <th>Ex Factory Date</th>
                                                     <th>Order Qty.</th>
                                                     <th>Color</th>
+                                                    <th>Article</th>
                                                     <th>PI</th>
                                                     <th>Gate In</th>
+                                                    <th>Item</th>
                                                     <th>UOM</th>
                                                     <th>Stock</th>
                                                     <th>Incomplete Stock</th>
@@ -104,7 +106,7 @@
                                                         <tr>
                                                             <td colspan="7">&nbsp;</td>
                                                             <th class="text-right">{{ numberFormat(summary.order_qty, 2, '.', ',') }}</th>
-                                                            <td colspan="5">&nbsp;</td>
+                                                            <td colspan="7">&nbsp;</td>
                                                             <th class="text-right">{{ numberFormat(summary.incomplete_stock_qty, 2, '.', ',') }}</th>
                                                             <th class="text-right">{{ numberFormat(summary.stock_qty, 2, '.', ',') }}</th>
                                                         </tr>
@@ -120,10 +122,12 @@
                                                             <td>{{ data.ex_factory_date }}</td>
                                                             <td class="text-right">{{ numberFormat(data.order_qty, 2, '.', ',') }}</td>
                                                             <td>{{ data.color }}</td>
+                                                            <td>{{ data.art_name }}</td>
                                                             <td>
                                                                 <a :href="`pi/view/${data.pi_id}/?view_type=store_view`" target="_blank">{{ data.pi_no }}</a>
                                                             </td>
                                                             <td>{{ data.gate_in_code }}</td>
+                                                            <td>{{ data.item_name }}</td>
                                                             <td>Yard</td>
                                                             <td>{{ data.stock }}</td>
                                                             <td class="text-right">{{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}</td>
@@ -131,7 +135,7 @@
                                                         </tr>
                                                     </template>
                                                     <tr v-else>
-                                                        <td colspan="15" class="text-center">
+                                                        <td colspan="17" class="text-center">
                                                             <div class="alert alert-primary" role="alert">
                                                                 <div class="iq-alert-text">{{ fallbackMessge }}</div>
                                                             </div>

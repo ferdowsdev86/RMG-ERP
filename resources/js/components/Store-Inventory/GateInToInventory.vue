@@ -100,6 +100,15 @@
                                                     <div id="seven"></div>
                                                 </div>
                                                 <template v-else>
+                                                    <template v-if="summary != null">
+                                                        <tr>
+                                                            <td colspan="7">&nbsp;</td>
+                                                            <th class="text-right">{{ numberFormat(summary.order_qty, 2, '.', ',') }}</th>
+                                                            <td colspan="5">&nbsp;</td>
+                                                            <th class="text-right">{{ numberFormat(summary.incomplete_stock_qty, 2, '.', ',') }}</th>
+                                                            <th class="text-right">{{ numberFormat(summary.stock_qty, 2, '.', ',') }}</th>
+                                                        </tr>
+                                                    </template>
                                                     <template v-if="tableData.length > 0">
                                                         <tr v-for="data in tableData">
                                                             <td>{{ data.serial }}</td>
@@ -109,7 +118,7 @@
                                                             <td>{{ data.order_month }}, {{ data.order_year }}</td>
                                                             <td>{{ data.pcd }}</td>
                                                             <td>{{ data.ex_factory_date }}</td>
-                                                            <td>{{ numberFormat(data.order_qty, 2, '.', ',') }}</td>
+                                                            <td class="text-right">{{ numberFormat(data.order_qty, 2, '.', ',') }}</td>
                                                             <td>{{ data.color }}</td>
                                                             <td>
                                                                 <a :href="`pi/view/${data.pi_id}/?view_type=store_view`" target="_blank">{{ data.pi_no }}</a>
@@ -117,8 +126,8 @@
                                                             <td>{{ data.gate_in_code }}</td>
                                                             <td>Yard</td>
                                                             <td>{{ data.stock }}</td>
-                                                            <td>{{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}</td>
-                                                            <td>{{ numberFormat(data.stock_qty, 2, '.', ',') }}</td>
+                                                            <td class="text-right">{{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}</td>
+                                                            <td class="text-right">{{ numberFormat(data.stock_qty, 2, '.', ',') }}</td>
                                                         </tr>
                                                     </template>
                                                     <tr v-else>
@@ -160,6 +169,7 @@
             return {
                 loading: false,
                 tableData: [],
+                summary: null,
                 fields: {
                     category: null,
                     unit: null
@@ -220,6 +230,7 @@
                                     .then(res => {
                                         if (res.data.data) {
                                             this.tableData = res.data.data.data;
+                                            this.summary = res.data.summary;
                                         }
 
                                         this.tableData = Object.values(this.tableData);

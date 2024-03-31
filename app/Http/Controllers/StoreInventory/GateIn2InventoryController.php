@@ -105,9 +105,9 @@ class GateIn2InventoryController extends Controller
                             // ->where("f.inspection_id", 2612);
                             // ->groupBy('f.order_id')
 
-                // if (isset($searchParams->order_code)) {
-                //     $data->where('o.order_code', 'LIKE', "%$searchParams->order_code%");
-                // }
+                if (isset($searchParams->order_code)) {
+                    $data->where('o.order_code', 'LIKE', "%$searchParams->order_code%");
+                }
 
                 $data = $data->get();
                 // dd($data);

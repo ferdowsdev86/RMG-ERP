@@ -100,7 +100,8 @@ class GateIn2InventoryController extends Controller
                             ->leftJoin('cuttingedgedb.mr_cat_item as i', 'i.id', 'gid.mr_cat_item_id')
                             ->leftJoin('cuttingedgedb.mr_article as a', 'a.id', 'gid.art_id')
                             ->leftJoin('cuttingedgedb.cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
-                            ->leftJoin('cuttingedgedb.cm_pi_master as pi', "pi.id", "pid.pi_id");
+                            ->leftJoin('cuttingedgedb.cm_pi_master as pi', "pi.id", "pid.pi_id")
+                            ->where('gi.receiver_unit_id', $request->unit);
                             // ->leftJoin('mbm_store_inventory.st_stocks as s', 's.order_id', 'f.order_id')
                             // ->where('s.item_id', [23, 227])
                             // ->leftJoin('cuttingedgedb.cm_pi_master as pi', "pi.id", "pid.pi_id")

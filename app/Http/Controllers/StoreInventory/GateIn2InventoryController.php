@@ -116,7 +116,8 @@ class GateIn2InventoryController extends Controller
                 $s = DB::table("mbm_store_inventory.st_stocks as s")
                         ->select("s.order_id", "s.clr_id", "s.qty", "s.uom_id", "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", "o.order_qty", "o.pcd")
                         ->leftJoin('cuttingedgedb.mr_order_entry as o', 'o.order_id', "s.order_id")
-                        ->where("s.item_type", 1);
+                        ->where("s.item_type", 1)
+                        ->where('s.unit_id', $request->unit);
                         // ->whereIn('s.order_id', [8558])
                         // ->whereIn('s.item_id', [23, 227]);
                         // ->where('s.item_type', 1);
@@ -253,6 +254,13 @@ class GateIn2InventoryController extends Controller
                 
                 // dd($x[1], $x[2]);
 
+                $total = (object)[
+                    'serial' => -1,
+                    'order_qty' => collect($data)->sum('order_qty'),
+                    'incomplete_stock_qty' => collect($data)->sum('incomplete_stock_qty'),
+                    'stock_qty' => collect($data)->sum('stock_qty'),  
+                ];
+
                 $page = $request->has('page') ? $request->page : 1;
                 $perPage = 14;
                 if ($request->has('per_page')) $perPage = $request->per_page;
@@ -264,7 +272,8 @@ class GateIn2InventoryController extends Controller
                 $paginator->appends(['per_page' => $perPage]);
 
                 $data = [
-                    'data' => extract_paginated_response($paginator->toArray())
+                    'data' => extract_paginated_response($paginator->toArray()),
+                    'summary' => $total,
                 ];
 
                 return response()->json($data);        

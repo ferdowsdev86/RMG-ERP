@@ -69,7 +69,7 @@ class TestXYZController extends Controller
         // $salaryStructure = salary_breakdown();
         // dd((float)$salaryStructure->other_benefit);
         
-        return $this->ifterBillProcess();
+        return $this->stStockUpdate();
         return "";
     }
 
@@ -6929,6 +6929,105 @@ class TestXYZController extends Controller
         $unitId= 1;
         $d = $this->dailyLineTarget->updateTargetManPower($production_date, $unitId);
         dd($d);
+    }
+
+    public function stStockUpdate($value='')
+    {
+        $unitid = 3;
+        if($unitid == 1){
+            $binId = 1;
+        }elseif($unitid == 2){
+            $binId = 15;
+        }else{
+            $binId = 11;
+        }
+        $data = [];
+        $ordIds = array_values(array_unique(array_column($data, 'ORDER NO')));
+        $getOrder = DB::table('mr_order_entry')
+            ->select('order_id', 'order_code', 'order_qty')
+            ->whereIn('order_code', $ordIds)
+            ->get()
+            ->keyBy('order_code');
+        $getStock = DB::table('mbm_store_inventory.st_stocks')
+            ->where('unit_id', $unitid)
+            ->get();
+        $getStock = collect($getStock)->map(function($q){
+            $clrId = $q->clr_id != null && $q->clr_id != ''?$q->clr_id:0;
+            $artid = $q->art_id != null && $q->art_id != ''?$q->art_id:0;
+            $q->key = $q->unit_id.'-'.$q->order_id.'-'.$q->item_id.'-'.$clrId.'-'.$artid;
+            return $q;
+        })
+        ->keyBy('key');
+        // ->groupBy('key', true)->map(function($k){
+        //     return $k->sum('qty')??0;
+        // });
+        // dd($getStock);
+        $insert = [];
+        $update = [];
+        foreach ($data as $key => $value) {
+            $orderInfo = $getOrder[$value['ORDER NO']]??'';
+            if($orderInfo != ''){
+                $clr = $value['clr_id'] != null && $value['clr_id']?$value['clr_id']:0;
+                $art = $value['ARTICL ID'] != null && $value['ARTICL ID']?$value['ARTICL ID']:0;
+                $key = $unitid.'-'.$orderInfo->order_id.'-'.$value['item_id'].'-'.$clr.'-'.$art;
+                if($value['uom_id'] == 3){
+                    $qty = number_format((float)$value['STOCK QTY']*1.09361, 2, '.', '');
+                    $value['uom_id'] = 6;
+                }else{
+                    $qty = number_format((float)$value['STOCK QTY'], 2, '.', '');
+                }
+                if(isset($getStock[$key])){
+                    // update
+                    $update[] = [
+                        'data' => [
+                            'qty' => $getStock[$key]->qty+$qty,
+                            'updated_by' => 41
+                        ],
+                        'keyval' => $getStock[$key]->id
+                    ];
+                }else{
+                    // insert
+                    $p = [
+                        'order_id' => $orderInfo->order_id,
+                        'item_id' => $value['item_id'],
+                        'qty' => $qty,
+                        'clr_id' => $value['clr_id'],
+                        'garment_qty' => $orderInfo->order_qty,
+                        'pi_consumption' => $value['CONSUMTION']??0,
+                        'uom_id' => $value['uom_id'],
+                        'item_type' => 1,
+                        'art_id' => $value['ARTICL ID'],
+                        'depends_on' => $clr > 0?1:0,
+                        'bin_id' => $binId,
+                        'unit_id' => $unitid,
+                        'created_by' => 41,
+                    ];
+                    $insert[] = $p;
+                }
+                
+            }
+        }
+        // dd($insert, $update);
+        $tb = 'mbm_store_inventory.st_stocks';
+        if(count($insert) > 0){
+            $chunk = collect($insert)->chunk(100);
+            foreach ($chunk as $key => $n) {        
+                DB::table($tb)->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+
+        // dd($chunked);
+        if(count($update) > 0){
+            $chunked = array_chunk($update, 100);
+            
+            foreach ($chunked as $key => $up) {
+                (new QueryExtra)
+                ->table($tb)
+                ->whereKey('id')
+                ->bulkup($up);
+            }
+        }
+        dd($insert, $update);
     }
 } 
 

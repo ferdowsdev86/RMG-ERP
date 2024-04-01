@@ -546,7 +546,7 @@ export default {
             }else{
                 orders = this.unit.incomplete_order_ids;
             }
-            await axios.post(`dashboard/unit-bom-order-list`,{orders: orders})
+            await axios.post(`/dashboard/unit-bom-order-list`,{orders: orders})
                 .then((response) => {
                     this.loader = false;
                     this.order_list = response.data;
@@ -561,7 +561,7 @@ export default {
             this.qty_show = false;
             this.detailsLoader = true;
             this.order = {};
-            await axios.get(`dashboard/order-bom-details/${order.order_id}`)
+            await axios.get(`/dashboard/order-bom-details/${order.order_id}`)
                 .then((response) => {
                     this.detailsLoader = false;
                     this.order = response.data;

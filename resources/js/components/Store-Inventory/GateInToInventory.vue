@@ -104,8 +104,8 @@
                                                     <template v-if="summary != null">
                                                         <tr>
                                                             <td colspan="14">&nbsp;</td>
-                                                            <th class="text-right">{{ numberFormat(summary.incomplete_stock_qty, 2, '.', ',') }}</th>
-                                                            <th class="text-right">{{ numberFormat(summary.stock_qty, 2, '.', ',') }}</th>
+                                                            <th class="text-right">{{ numberFormat(summary.incomplete_stock_qty, 0, '.', ',') }}</th>
+                                                            <th class="text-right">{{ numberFormat(summary.stock_qty, 0, '.', ',') }}</th>
                                                         </tr>
                                                     </template>
                                                     <template v-if="tableData.length > 0">
@@ -126,7 +126,7 @@
                                                             <td>{{ data.gate_in_code }}</td>
                                                             <td>{{ data.item_name }}</td>
                                                             <td>Yard</td>
-                                                            <td class="text-right">{{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}</td>
+                                                            <td class="text-right" style="cursor: pointer;" @click="openTimeLine(data)">{{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}</td>
                                                             <td class="text-right">{{ numberFormat(data.stock_qty, 2, '.', ',') }}</td>
                                                         </tr>
                                                     </template>
@@ -151,6 +151,43 @@
 
                         <!-- </v-container> -->
                     </v-main>
+                    
+                    <!-- receive  modal -->
+                    <v-dialog v-model="dialog" persistent max-width="500px">
+                        <v-card>
+                            <v-card-title class="modal-card-title">
+                                <h6 class="font-weight-bold modal-h4 text-center">
+                                    Inspection Status
+                                </h6>
+                            </v-card-title>
+
+                            <v-card-text class="card-padding">
+                                <v-container>
+                                    <div class="row" style="margin-top: 20px; margin-bottom: 20px;">
+                                        <div class="col-12">
+                                            <div class="flex-parent">
+                                                <div class="input-flex-container" v-if="dialogData != null">
+                                                    <div class="input" v-if="dialogData.shade_shrinkage_status">
+                                                        <span data-year="Shade Shrinkage" :data-info="`${numberFormat(dialogData.shade_shrinkage_percent, 2, '.', ',')}%`"></span>
+                                                    </div>
+                                                    <div class="input" v-if="dialogData.four_point_status">
+                                                        <span data-year="Four Point" :data-info="`${numberFormat(dialogData.four_point_percent, 2, '.', ',')}%`"></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </v-container>
+                            </v-card-text>
+                            <v-card-actions>
+                                <v-spacer></v-spacer>
+                                <v-btn color="blue darken-1" text @click="modalClose" >
+                                    Close
+                                </v-btn>
+                            </v-card-actions>
+                        </v-card>
+                    </v-dialog>
+                    <!-- end receive modal -->
                 </v-app>
             </div>
         </div>
@@ -183,6 +220,8 @@
                 search: {
                     order_code: ''
                 },
+                dialog: false,
+                dialogData: null,
                 // units: this.attributes.units,
                 // categories: this.attributes.categories,
             };
@@ -238,12 +277,23 @@
                                         this.meta = res.data.data.meta;
 
                                         this.loading = false;
-                                        console.log(res.data);
+                                        // console.log(res.data);
                                         // this.tableData = res.data
                                     })
                     }
                 }  
             },
+            async openTimeLine(data) {
+                await http.get("/store_inventory/open-time-line", { params: data })
+                            .then(res => {
+                                this.dialog = true;
+                                this.dialogData = res.data;
+                            })
+            },
+            modalClose() {
+                this.dialogData = null;
+                this.dialog = false;
+            }
         },
     };
 </script>
@@ -259,4 +309,125 @@
     .elevation-2 td:nth-child(5) {
         padding: 0 !important;
     }
+</style>
+
+<style scoped>
+.v-dialog.v-dialog--active.v-dialog--persistent {
+    width: 900px;
+}
+
+.flex-parent {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.input-flex-container {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  width: 20vw;
+  height: 100px;
+  max-width: 1000px;
+  position: relative;
+  z-index: 0;
+}
+
+.input {
+  width: 25px;
+  height: 25px;
+  background-color: #2C3E50;
+  position: relative;
+  border-radius: 50%;
+}
+.input:hover {
+  cursor: pointer;
+}
+.input::before, .input::after {
+  content: "";
+  display: block;
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: #2C3E50;
+  width: 4vw;
+  height: 5px;
+  max-width: 50px;
+}
+.input::before {
+  left: calc(-4vw + 12.5px);
+}
+.input::after {
+  right: calc(-4vw + 12.5px);
+}
+.input.active {
+  background-color: #2C3E50;
+}
+.input.active::before {
+  background-color: #2C3E50;
+}
+.input.active::after {
+  background-color: #AEB6BF;
+}
+.input.active span {
+  font-weight: 700;
+}
+.input.active span::before {
+  font-size: 13px;
+}
+.input.active span::after {
+  font-size: 15px;
+}
+.input.active ~ .input, .input.active ~ .input::before, .input.active ~ .input::after {
+  background-color: #AEB6BF;
+}
+.input span {
+  width: 1px;
+  height: 1px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  visibility: hidden;
+}
+.input span::before, .input span::after {
+  visibility: visible;
+  position: absolute;
+  left: 50%;
+}
+.input span::after {
+  content: attr(data-year);
+  top: 25px;
+  transform: translateX(-50%);
+  font-size: 14px;
+}
+.input span::before {
+  content: attr(data-info);
+  top: -65px;
+  width: 70px;
+  transform: translateX(-5px) rotateZ(-45deg);
+  font-size: 12px;
+  text-indent: -10px;
+}
+
+.description-flex-container {
+  width: 80vw;
+  font-weight: 400;
+  font-size: 22px;
+  margin-top: 100px;
+  max-width: 1000px;
+}
+.description-flex-container p {
+  margin-top: 0;
+  display: none;
+}
+.description-flex-container p.active {
+  display: block;
+}
+
+
 </style>

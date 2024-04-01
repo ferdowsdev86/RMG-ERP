@@ -4,15 +4,11 @@ namespace App\Http\Controllers\StoreInventory;
 
 use App\Http\Controllers\Controller;
 use App\Models\StoreInventory\StInventory;
-use App\Models\StoreInventory\StoreInventoryIssue;
-use App\Models\StoreInventory\StoreInventoryRequisition;
-use App\Models\StoreInventory\StoreInventoryRequisitionDetails;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\StoreInventory\StoreInventoryReturn;
 use App\Services\Common\CommonService;
 use App\Services\Finance\FinanceService;
 use App\Support\Collection;
-use App\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Validator;

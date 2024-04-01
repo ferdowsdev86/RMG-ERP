@@ -44,8 +44,11 @@ Vue.component('store-inv-issue-pending', require('./../components/Store-Inventor
 Vue.component('store-inv-issue-list', require('./../components/Store-Inventory/Issue/StoreIssueList.vue').default);
 Vue.component('store-inv-issue-pending-create', require('./../components/Store-Inventory/Issue/IPendingCreate.vue').default);
 
+Vue.component('store-inv-return-list', require('./../components/Store-Inventory/Return/StoreIssueList.vue').default);
+
 Vue.component("store-inventory-stock-list",require("../components/Store-Inventory/StoreStockList.vue").default);
 Vue.component("store-inventory-issue-view",require("../components/Store-Inventory/Issue/StoreIusseShow.vue").default);
+Vue.component("store-inventory-return-view",require("../components/Store-Inventory/Return/StoreIusseShow.vue").default);
 Vue.component("gate-in-print-slip",require("../components/Store-Inventory/GateIn/PrintSlip.vue").default);
 Vue.component("challan-receive-print-slip",require("../components/Store-Inventory/ChallanReceived/PrintSlipButton.vue").default);
 Vue.component("challan-receive-status",require("../components/Store-Inventory/ChallanReceived/ChallanReceiveStatus.vue").default);

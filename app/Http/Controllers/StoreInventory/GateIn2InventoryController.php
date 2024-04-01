@@ -83,7 +83,9 @@ class GateIn2InventoryController extends Controller
             if ($request->has('category') == 1) {
                 $data = DB::table("mbm_store_inventory.st_inspection_fabric as f")
                             ->select(
-                                // DB::raw("sum(f.act_yds) as total_yds"), 
+                                // DB::raw("sum(f.act_yds) as total_yds"),
+                                "f.inspection_id",
+                                "f.gi_child_id",
                                 DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"),
                                 // "f.act_yds",'f.inv_yds',
                                 "o.unit_id", "o.mr_buyer_b_id", "o.order_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", "o.order_qty", "o.pcd", DB::raw("CASE WHEN gi.id = NULL THEN 'N/A' ELSE 'Yes' END as gate_in"), "gi.id as gi_id", "gi.gate_in_code", "f.after_clr_id", "f.reference_clr_id", "f.clr_id", "pi.id as pi_id", "pi.pi_no", DB::raw("CASE WHEN pid.id = NULL THEN 'N/A' ELSE 'Yes' END as pi"), "o.order_id", "f.id", "a.id as art_id", "a.art_name", "i.id as item_id", "i.item_name"
@@ -324,5 +326,41 @@ class GateIn2InventoryController extends Controller
         } catch (Exception $e) {
             return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
         }
+    }
+
+    public function openTimeLine(Request $request)
+    {
+        // dd($request->all());
+
+        $data = DB::table("mbm_store_inventory.st_inspection_fabric as f")
+                    ->where("inspection_id", $request->inspection_id)
+                    ->where('gi_child_id', $request->gi_child_id)
+                    ->get();
+
+        $shrinkageCount = 0;
+        $fourPointCount = 0;
+
+        $data->map(function ($item) use (&$shrinkageCount, &$fourPointCount) {
+            if ($item->shrinkage_width != 0) {
+                $shrinkageCount++;
+            }
+
+            if ($item->avg_point != 0) {
+                $fourPointCount++;
+            }
+        });
+        // dd($data->count(), $shrinkageCount, $fourPointCount);
+
+        $response = [];
+
+        $response['shade_shrinkage_status'] = $shrinkageCount > 0 ? 'Yes' : 'No';
+
+        $response['shade_shrinkage_percent'] =  $shrinkageCount / $data->count() * 100;
+
+        $response['four_point_status'] = $fourPointCount > 0 ? 'Yes' : 'No';
+        
+        $response['four_point_percent'] = $fourPointCount / $data->count() * 100;
+
+        return response()->json($response);
     }
 }

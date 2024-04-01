@@ -221,6 +221,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('gate-in-to-inventory', 'GateIn2InventoryController@index');
     Route::get('gate-in-to-inventory-report', 'GateIn2InventoryController@getReport');
 
+    Route::get('open-time-line', 'GateIn2InventoryController@openTimeLine');
+
     //setup
     Route::group(['prefix' => 'setup'], function () {
         Route::resource('/defect_point', 'Setup\DefectPointController');

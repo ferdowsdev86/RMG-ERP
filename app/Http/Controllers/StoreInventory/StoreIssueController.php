@@ -14,6 +14,7 @@ use Rap2hpoutre\FastExcel\FastExcel;
 use App\Services\Common\CommonService;
 use App\Services\Finance\FinanceService;
 use App\Models\StoreInventory\StInventory;
+use App\Models\StoreInventory\StStocks;
 use App\Models\StoreInventory\StoreInventoryIssue;
 use App\Models\StoreInventory\StoreInventoryRequisition;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
@@ -1010,7 +1011,7 @@ class StoreIssueController extends Controller
         $data['type'] = 'error';
         try {
             $getStock = DB::table('mbm_store_inventory.st_stocks')
-                ->select('id', 'item_id', 'qty', 'clr_id', 'pi_consumption', 'uom_id', 'size_length', 'art_id', 'shade_id', 'thread_brand', 'tex_id', 'depends_on', 'tape_id', 'size_id', 'qty')
+                ->select('id', 'item_id', 'qty', 'clr_id', 'pi_consumption', 'uom_id', 'size_length', 'art_id', 'shade_id', 'thread_brand', 'tex_id', 'depends_on', 'tape_id', 'size_id')
                 ->where('order_id', $request->order_id)
                 ->get();
             // dd($getStock);
@@ -1120,14 +1121,15 @@ class StoreIssueController extends Controller
             foreach ($request->items as $items) {
                 foreach ($items['values'] as $key => $value) {
                     if($value['issue_qty'] > 0){
+                        // dd($value);
                         if(!isset($value['qty_inv_seg']) || count($value['qty_inv_seg']) == 0){
                             $getInv = $this->getInventoryRequestWise($value, $request);
-                            
-                            if($getInv == null){
-                                DB::rollback();
-                                $data['message'] = $value['item_name'].' - '.$value['issue_qty'].' stock qty not found';
-                                return $data;
-                            }
+                            // dd($getInv);
+                            // if($getInv == null){
+                            //     DB::rollback();
+                            //     $data['message'] = $value['item_name'].' - '.$value['issue_qty'].' stock qty not found';
+                            //     return $data;
+                            // }
                             $reQty = $value['issue_qty'];
                             $qty_inv_seg = [];
                             foreach ($getInv as $inv) {
@@ -1157,9 +1159,10 @@ class StoreIssueController extends Controller
                                 $stInv->update(['remaining_qty' => 0]); // remaining 0
                             }
                         }
+                        // dd($qty_inv_seg);
                         $inv_segment = $qty_inv_seg;
-                        $piDetailsIds = array_column($inv_segment, 'pi_details_id');
-                        $singleInv = array_values($inv_segment)[0];
+                        $piDetailsIds = array_column($inv_segment, 'pi_details_id')??[];
+                        $singleInv = array_values($inv_segment)[0]??[];
                         $grn_price = 0;
                         $grn_per_price = 0;
                         $item_per_price = 0;
@@ -1186,13 +1189,15 @@ class StoreIssueController extends Controller
                                 $item_per_price = number_format($singleInv['unit_price'] / $texPcs, 3, '.', '');
                             }
                         }
+                        if(count($singleInv)){
+                            $singleInv['group'] = $singleInv['order_id'].$singleInv['item_id'];
+                            $singleInv['issue_qty'] = $value['issue_qty'];
+                            $singleInv['grn_price'] = $grn_price;
+                            $singleInv['grn_per_price'] = $grn_per_price;
+                            $singleInv['item_per_price'] = $item_per_price == 0?$singleInv['unit_price']:$item_per_price;
+                            $inv_details[] = $singleInv;
+                        }
                         
-                        $singleInv['group'] = $singleInv['order_id'].$singleInv['item_id'];
-                        $singleInv['issue_qty'] = $value['issue_qty'];
-                        $singleInv['grn_price'] = $grn_price;
-                        $singleInv['grn_per_price'] = $grn_per_price;
-                        $singleInv['item_per_price'] = $item_per_price == 0?$singleInv['unit_price']:$item_per_price;
-                        $inv_details[] = $singleInv;
                         // requisition details
                         $reqItem = collect($value)->only([
                             "item_id", "uom_id","clr_id", 'size_id','shade_id', 'size_length', 'tex_id','tape_id', 'approved_consumption' 
@@ -1222,12 +1227,15 @@ class StoreIssueController extends Controller
                         ];
                         $details[] = $issueDetails;
                         // stock update
-                        $qty = $value['qty'] - $value['issue_qty'];
-                        DB::table('mbm_store_inventory.st_stocks')->where('id', $value['id'])->update(['qty' => $qty]);
+                        $getStock = StStocks::findOrFail($value['id']);
+                        if($getStock != null && $getStock->qty >= $value['issue_qty']){
+                            $qty = $getStock->qty - $value['issue_qty'];
+                            $getStock->update(['qty' => $qty]);
+                        }
                     }
                 }
             }
-            
+            // dd($details);
             // unit_name, buyer_name, stl_no, order_code
             $request->unit_name = unit_by_id()[$request->unit_id]['hr_unit_short_name'];
             $request->buyer_name = buyer_by_id()[$request->buyer_id]->b_shortname;

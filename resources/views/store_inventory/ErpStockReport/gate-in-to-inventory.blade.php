@@ -65,8 +65,8 @@
                             <td style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->stock_qty, 2, '.', ',') ?? '' }}</td>
                         @else
                             <td colspan="15">Total</td>
-                            <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->incomplete_stock_qty, 2, '.', ',') ?? '' }}</th>
-                            <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->stock_qty, 2, '.', ',') ?? '' }}</th>
+                            <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->incomplete_stock_qty, 0, '.', ',') ?? '' }}</th>
+                            <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->stock_qty, 0, '.', ',') ?? '' }}</th>
                         @endif
                     </tr>
                 @endforeach

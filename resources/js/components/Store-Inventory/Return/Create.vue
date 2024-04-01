@@ -53,7 +53,7 @@
             </div>
         </div>
         <div class="panel panel-info border-panel" v-if="selectedItems.length > 0">
-            <div class="panel-heading">Issue Details</div>
+            <div class="panel-heading">Return Details</div>
             <div class="panel-body">
                 <div v-for="(details, i) in selectedItems" :key="i">
                     <div class="panel border-1">
@@ -67,9 +67,9 @@
                                             <!-- <th class="vertical-align" width="120">UOM</th> -->
                                             <th class="vertical-align" width="120">Article</th>
                                             <th class="vertical-align" width="80">Consumption</th>
-                                            <th class="vertical-align" width="80">App Consumption</th>
+                                            <!-- <th class="vertical-align" width="80">App Consumption</th> -->
                                             <th class="vertical-align" width="100">Stock</th>
-                                            <th class="vertical-align" width="100">Issue</th>
+                                            <th class="vertical-align" width="100">Return</th>
                                         </tr>
                                     </thead>
                                     <tbody class="xyz-body">
@@ -79,9 +79,9 @@
                                                     {{ details.item_name }}
                                                 </h4>
                                             </td>
-                                            <td>
+                                            <!-- <td>
                                                 <input type="number" step="any" v-model="details.approved_consumption" class="form-control cursor-pointer" @input="onGlobalChagne(details, 'approved_consumption')">
-                                            </td>
+                                            </td> -->
                                             <td colspan="2"></td>
                                         </tr>
                                         <template v-for="value in details.values">
@@ -89,9 +89,9 @@
                                                 <td>{{ value.description }}</td>
                                                 <td>{{ value.art_name }}</td>
                                                 <td>{{ value.pi_consumption }}</td>
-                                                <td class="table-warning">
+                                                <!-- <td class="table-warning">
                                                     <input type="number" step="any" v-model="value.approved_consumption" class="form-control cursor-pointer">
-                                                </td>
+                                                </td> -->
                                                 <td>{{ value.qty }} {{ value.uom_name }}</td>
                                                 <td class="table-warning">
                                                     <input type="text" step="any" v-model="value.issue_qty" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
@@ -169,7 +169,7 @@
                                     <div class="col-sm-4 pr-0">
                                         <div class="form-group has-float-label has-required mb-0">
                                             <input type="date" class="form-control" id="issueDate" placeholder="Issue Date" v-model="fields.issue_date" required>
-                                            <label for="issueDate"> Issue Date</label>
+                                            <label for="issueDate">Return Date</label>
                                         </div>
                                     </div>
                                     <div class='col-sm-4 pr0'>
@@ -421,6 +421,7 @@
                 this.fields.order_qty = this.fields.order.order_qty;
                 this.fields.stl_no = this.fields.order.stl_no;
                 this.fields.order_id = this.fields.order.order_id;
+                console.log("this.fields.order", this.fields.order);
             },
             onOrderSearch(search, loading) {
                 if (search.length) {
@@ -527,15 +528,20 @@
                     }
                     if(count === 0)
                     {
-                        // $('.app-loader').show();
+                        $('.app-loader').show();
                         this.fields.items = this.selectedItems;
                         axios.post(this.url + "/store_inventory/manual-return", this.fields)
                         .then(response => {
-                            console.log("response", response);
+                            // console.log("response", response);
+                            $('.app-loader').hide();
+                            if (response.data.type === "success") {
+                                window.location.href = response.data.url;
+                            }
+                            $.notify(response.data.message, response.data.type);
                         })
                         .catch(error => {
                             console.log("error", error);
-                            // $.notify("Something wrong, please try again!", error);
+                            $.notify("Something wrong, please try again!", error);
                         });
                     }else{
                         $.notify(msg, "error");

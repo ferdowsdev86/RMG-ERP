@@ -318,7 +318,7 @@
                     floor_id:'',
                     line_id:'',
                     employee_id:'',
-                    department_id:''
+                    department_id:'65'
                     
                 },
                 unitList: [],
@@ -509,18 +509,21 @@
                     let count = 0;
                     let qty = 0;
                     let msg = '';
-                    Object.values(this.selectedItems).forEach((item) => {
-                        if(item.issue_qty > 0 && item.issue_qty > item.qty)
-                        {
-                            msg = 'Issue qty can not be exists stock qty';
-                            count++;
-                        }else if(item.issue_qty > 0 && (item.approved_consumption === '' || item.approved_consumption === null))
-                        {
-                            msg = 'Approve consumption can not be null!';
-                            count++;
-                        }
-                        qty += parseFloat(item.issue_qty)??0;
+                    Object.values(this.selectedItems).forEach((seItem) => {
+                        Object.values(seItem.values).forEach((item) => {
+                            if(parseFloat(item.issue_qty) > 0 && parseFloat(item.issue_qty) > parseFloat(item.qty))
+                            {
+                                msg = 'Issue qty can not be exists stock qty';
+                                count++;
+                            }else if(item.issue_qty > 0 && (typeof item.approved_consumption == 'undefined' || item.approved_consumption === '' || item.approved_consumption === null))
+                            {
+                                msg = 'Approve consumption can not be null!';
+                                count++;
+                            }
+                            qty += parseFloat(item.issue_qty)??0;
+                        });
                     });
+                    
                     if(parseFloat(qty) < 0.1){
                         msg = 'Issue qty can not be null!';
                         count++; 

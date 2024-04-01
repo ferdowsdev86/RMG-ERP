@@ -1015,6 +1015,7 @@ class StoreIssueController extends Controller
                 ->where('order_id', $request->order_id)
                 ->get();
             // dd($getStock);
+            // dd($request->order_qty);
             $items = item_by_id();
             $colors = material_color_by_id();
             $articles = article_by_id();
@@ -1024,7 +1025,7 @@ class StoreIssueController extends Controller
             $tapes = tape_color_by_id();
             $sizes = size_by_id();
             // dd($items);
-            $getItems = collect($getStock)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes){
+            $getItems = collect($getStock)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $request){
                 $q->item_name = $items[$q->item_id]->item_name;
                 $clr_name = '';
                 if($q->clr_id != null && $q->clr_id != ''){
@@ -1046,6 +1047,7 @@ class StoreIssueController extends Controller
                 $q->description = ltrim($q->description, ', #');
                 $q->issue_qty = 0;
                 $q->required_qty = 0;
+                $q->order_qty = $request->order_qty;
                 unset($q->depends_on, $q->clr_name, $q->shade_name, $q->tex_name, $q->tape_name, $q->size_name);
                 return $q;
             })->sortBy('item_id')->groupBy('item_id', true)->map(function($q){

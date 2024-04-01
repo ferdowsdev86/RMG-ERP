@@ -2,27 +2,8 @@
     <div>
         <div class="panel">
             <div class="panel-body">
-                <div class="row" v-if="loading">
-                    <div class="col">
-                        <div class="panel">
-                            <div class="panel-body pt-5">
-                                <div class="pageload report-section-fixed">
-                                    <div class="animationLoading">
-                                        <div id="container-loader">
-                                            <div id="one"></div>
-                                            <div id="two"></div>
-                                            <div id="three"></div>
-                                        </div>
-                                        <div id="four"></div>
-                                        <div id="five"></div>
-                                        <div id="six"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div v-else class="row">
+
+                <div class="row">
                     <div class="col-md-12">
                         <table class="table table-bordered table-sm">
                             <thead>
@@ -45,20 +26,26 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <template v-if="Object.values(unit_summary).length > 0">
-                                    <tr v-for="(unit,i) in Object.values(unit_summary)" :key="i">
-                                        <td class="text-center">{{ unit.unit_name }}</td>
-                                        <td class="text-center" style="border-top:1px solid white;border-bottom:1px solid white;"></td>
-                                        <td class="text-center" @click="showReservationReportModal(unit)">{{ unit.reservation }}</td>
-                                        <td class="text-center" @click="showOrderDetailsReportModal(unit)">{{ unit.order_qty }}</td>
-                                        <td class="text-center" style="border-top:1px solid white;border-bottom:1px solid white;"></td>
-                                        <td class="text-center" @click="showDailyProductionModal(unit,1)">{{ unit.daily_target }}</td>
-                                        <td class="text-center" @click="showDailyProductionModal(unit,2)">{{ unit.daily_achieved }}</td>
-                                        <td class="text-center" style="border-top:1px solid white;border-bottom:1px solid white;"></td>
-                                        <td class="text-center" @click="showReceivableShiipedReportModal(unit,1)">{{ unit.shipped_target_qty }}</td>
-                                        <td class="text-center" @click="showReceivableShiipedReportModal(unit,2)">{{ unit.shipped_achieved_qty }}</td>
-                                    </tr>
+                                <template v-if="loadingOne">
+                                    <tr><td colspan="10" class="text-center"><i class="fa fa-spinner fa-spin fa-3x fa-fw text-primary"></i></td></tr>
                                 </template>
+                                <template v-else>
+                                    <template v-if="Object.values(unit_summary).length > 0">
+                                        <tr v-for="(unit,i) in Object.values(unit_summary)" :key="i">
+                                            <td class="text-center">{{ unit.unit_name }}</td>
+                                            <td class="text-center" style="border-top:1px solid white;border-bottom:1px solid white;"></td>
+                                            <td class="text-center" @click="showReservationReportModal(unit)">{{ unit.reservation }}</td>
+                                            <td class="text-center" @click="showOrderDetailsReportModal(unit)">{{ unit.order_qty }}</td>
+                                            <td class="text-center" style="border-top:1px solid white;border-bottom:1px solid white;"></td>
+                                            <td class="text-center" @click="showDailyProductionModal(unit,1)">{{ unit.daily_target }}</td>
+                                            <td class="text-center" @click="showDailyProductionModal(unit,2)">{{ unit.daily_achieved }}</td>
+                                            <td class="text-center" style="border-top:1px solid white;border-bottom:1px solid white;"></td>
+                                            <td class="text-center" @click="showReceivableShiipedReportModal(unit,1)">{{ unit.shipped_target_qty }}</td>
+                                            <td class="text-center" @click="showReceivableShiipedReportModal(unit,2)">{{ unit.shipped_achieved_qty }}</td>
+                                        </tr>
+                                    </template>
+                                </template>
+
                             </tbody>
                         </table>
                     </div>
@@ -78,23 +65,28 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <template v-if="unit_bom_orders.length > 0">
-                                            <tr v-for="(unit,i) in unit_bom_orders" :key="i">
-                                                <td class="text-center">{{ unit.unit_name }}</td>
-                                                <td class="text-center text-primary font-weight-bold" >
-                                                    <a class="text-primary" style="cursor:pointer;" @click="showOrderList(unit,'all')">{{ Object.keys(unit.total_order_ids).length }}</a>
-                                                </td>
-                                                <td class="text-center text-success font-weight-bold">
-                                                    <a class="text-success" style="cursor:pointer;"  @click="showOrderList(unit,'complete')">{{ unit.complete_order_ids.length }}</a>
-                                                </td>
-                                                <td class="text-center text-danger font-weight-bold">
-                                                    <a class="text-danger" style="cursor:pointer;" @click="showOrderList(unit,'incomplete')">{{ unit.incomplete_order_ids.length }}</a>
-
-                                                </td>
-                                            </tr>
+                                        <template v-if="loadingTwo">
+                                            <tr><td colspan="4" class="text-center"><i class="fa fa-spinner fa-spin fa-3x fa-fw text-primary"></i></td></tr>
                                         </template>
                                         <template v-else>
-                                            <tr><td class="text-center" colspan="4"><b>No Data Found</b></td></tr>
+                                            <template v-if="unit_bom_orders.length > 0">
+                                                <tr v-for="(unit,i) in unit_bom_orders" :key="i">
+                                                    <td class="text-center">{{ unit.unit_name }}</td>
+                                                    <td class="text-center text-primary font-weight-bold" >
+                                                        <a class="text-primary" style="cursor:pointer;" @click="showOrderList(unit,'all')">{{ Object.keys(unit.total_order_ids).length }}</a>
+                                                    </td>
+                                                    <td class="text-center text-success font-weight-bold">
+                                                        <a class="text-success" style="cursor:pointer;"  @click="showOrderList(unit,'complete')">{{ unit.complete_order_ids.length }}</a>
+                                                    </td>
+                                                    <td class="text-center text-danger font-weight-bold">
+                                                        <a class="text-danger" style="cursor:pointer;" @click="showOrderList(unit,'incomplete')">{{ unit.incomplete_order_ids.length }}</a>
+
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                            <template v-else>
+                                                <tr><td class="text-center" colspan="4"><b>No Data Found</b></td></tr>
+                                            </template>
                                         </template>
                                     </tbody>
                                 </table>
@@ -104,7 +96,7 @@
                     </div>
                     <div class="col-md-4 text-center" style="display: flex;justify-content: center;align-items: center;">
                         <a href="store_inventory/gate-in-to-inventory" class="btn btn-outline-success font-weight-bold" style="width:70%;">
-                           <img src="assets/img/stock-report.png" alt="Stock Report" style="width:70px;margin-right:10px;"> Stock Report
+                           <img src="assets/img/stock-report.png" alt="Stock Report" style="width:60px;margin-right:10px;"> Stock Report
                         </a>
                     </div>
                 </div>
@@ -156,7 +148,8 @@ export default {
     },
     data() {
         return {
-            loading:false,
+            loadingOne:false,
+            loadingTwo:false,
             reservationModal:false,
             orderDetailsModal:false,
             receivedShippedModal:false,
@@ -174,10 +167,10 @@ export default {
     },
     props: ["attributes"],
     created() {
-        this.unitWiseSummary();
         this.units = this.attributes.units;
     },
     mounted() {
+        this.unitWiseSummary();
         this.ordersBOMIncompleteSummary();
     },
     computed: {
@@ -191,10 +184,10 @@ export default {
         },
         async ordersBOMIncompleteSummary()
         {
-            this.loading = true;
+            this.loadingTwo = true;
             await axios.post(`dashboard/order-bom-incomplete`,{units:Object.values(this.units).map(item => item.hr_unit_id)})
                 .then((response) => {
-                    this.loading = false;
+                    this.loadingTwo = false;
                     this.unit_bom_orders = response.data;
                 })
                 .catch((error) => {
@@ -204,10 +197,10 @@ export default {
         },
         async unitWiseSummary()
         {
-            this.loading = true;
+            this.loadingOne = true;
             await axios.get(`dashboard/unit-wise-summary`)
                 .then((response) => {
-                    // this.loading = false;
+                    this.loadingOne = false;
                     this.unit_summary = response.data;
                 })
                 .catch((error) => {

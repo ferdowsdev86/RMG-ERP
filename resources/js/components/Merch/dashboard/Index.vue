@@ -65,7 +65,7 @@
                     <div class="col-md-8 px-3">
                         <div class="panel mb-0">
                             <div class="panel-heading bg-primary py-2">
-                                <h5 class="font-weight-bold text-white">Orders BOM Monitoring</h5>
+                                <h5 class="font-weight-bold text-white">Orders BOM Monitoring (PCD To Next 1 Month)</h5>
                             </div>
                             <div class="panel-body" style="border-left:1px solid #dee2e6;border-right:1px solid #dee2e6;border-bottom:1px solid #dee2e6;">
                                 <table class="table table-bordered table-sm" style="width: 100%;">
@@ -103,7 +103,7 @@
                         </div>
                     </div>
                     <div class="col-md-4 text-center" style="display: flex;justify-content: center;align-items: center;">
-                        <a href="store_inventory/erp-stock" class="btn btn-outline-success font-weight-bold" style="width:70%;">
+                        <a href="store_inventory/gate-in-to-inventory" class="btn btn-outline-success font-weight-bold" style="width:70%;">
                            <img src="assets/img/stock-report.png" alt="Stock Report" style="width:70px;margin-right:10px;"> Stock Report
                         </a>
                     </div>

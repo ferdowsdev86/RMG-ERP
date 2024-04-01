@@ -79,7 +79,10 @@
                                                     <th>Ex Factory Date</th>
                                                     <th>Order Qty.</th>
                                                     <th>Color</th>
+                                                    <th>Style</th>
                                                     <th>Article</th>
+                                                    <th>Composition</th>
+                                                    <th>Construction</th>
                                                     <th>PI</th>
                                                     <th>Gate In</th>
                                                     <th>Item</th>
@@ -103,7 +106,7 @@
                                                 <template v-else>
                                                     <template v-if="summary != null">
                                                         <tr>
-                                                            <td colspan="14">&nbsp;</td>
+                                                            <td colspan="17">&nbsp;</td>
                                                             <th class="text-right">{{ numberFormat(summary.incomplete_stock_qty, 0, '.', ',') }}</th>
                                                             <th class="text-right">{{ numberFormat(summary.stock_qty, 0, '.', ',') }}</th>
                                                         </tr>
@@ -119,7 +122,25 @@
                                                             <td>{{ data.ex_factory_date }}</td>
                                                             <td class="text-right">{{ numberFormat(data.order_qty, 2, '.', ',') }}</td>
                                                             <td>{{ data.color }}</td>
-                                                            <td>{{ data.art_name }}</td>
+                                                            <td>{{ data.stl_no }}</td>
+                                                            <td>
+                                                                <template v-if="data.art_name">
+                                                                    {{ data.art_name }}
+                                                                </template>
+                                                                <template v-else>-</template>
+                                                            </td>
+                                                            <td>
+                                                                <template v-if="data.composition">
+                                                                    {{ data.composition }}
+                                                                </template>
+                                                                <template v-else>-</template>
+                                                            </td>
+                                                            <td>
+                                                                <template v-if="data.construction">
+                                                                    {{ data.construction }}
+                                                                </template>
+                                                                <template v-else>-</template>
+                                                            </td>
                                                             <td>
                                                                 <a :href="`pi/view/${data.pi_id}/?view_type=store_view`" target="_blank">{{ data.pi_no }}</a>
                                                             </td>
@@ -131,7 +152,7 @@
                                                         </tr>
                                                     </template>
                                                     <tr v-else>
-                                                        <td colspan="17" class="text-center">
+                                                        <td colspan="19" class="text-center">
                                                             <div class="alert alert-primary" role="alert">
                                                                 <div class="iq-alert-text">{{ fallbackMessge }}</div>
                                                             </div>
@@ -218,7 +239,7 @@
                 },
                 page: 1,
                 search: {
-                    order_code: ''
+                    order_code: null
                 },
                 dialog: false,
                 dialogData: null,
@@ -257,7 +278,7 @@
                     data.search = this.search;
 
                     if (action != 'web') {
-                        const query = $.param(data);
+                        const query = decodeURI($.param(data));
 
                         window.open(`/store_inventory/gate-in-to-inventory-report?${query}`);
                     } else {

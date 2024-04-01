@@ -439,12 +439,17 @@ class SalaryRepository implements SalaryInterface
                 ->whereBetween('bill_date', [$value['firstDayMonth'], $value['lastDayMonth']])
                 ->where('pay_status', 0)
                 ->get();
-            $bill = collect($getBill)->sum('amount')??0;
+            if(in_array($value['as_unit_id'], [1,4,5])){
+                $bill = collect($getBill)->sum('amount')??0;
+            }else{
+                $bill = collect($getBill)->whereIn('bill_type', [1,2])->sum('amount')??0;
+            }
             $billType = collect($getBill)->groupBy('bill_type', true)->map(function($q){
                 return $q->sum('amount')??0;
             });
             $tiffinBill = $billType[1]??0;
             $dinnerBill = $billType[2]??0;
+            
             if($value['as_unit_id'] == 2){
                 $checkModify = DB::table('hr_salary_modify_log')->where('unit_id', $value['as_unit_id'])->where('s_month', $value['month'])->where('s_year', $value['year'])->where('status', 1)->exists();
                 if($checkModify){
@@ -775,6 +780,7 @@ class SalaryRepository implements SalaryInterface
                 }
                 // all benefit calculate for pay
                 $benefit = $this->makeEmployeeBenefitValue($row);
+                // dd($benefit);
                 // salary store
                 $salaryInfo = $this->slaryStore($benefit);
 

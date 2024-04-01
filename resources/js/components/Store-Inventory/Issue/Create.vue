@@ -66,15 +66,17 @@
                                             <th class="vertical-align" width="220">Item Description</th>
                                             <!-- <th class="vertical-align" width="120">UOM</th> -->
                                             <th class="vertical-align" width="120">Article</th>
+                                            <th class="vertical-align" width="80">Receive Qty</th>
                                             <th class="vertical-align" width="80">Consumption</th>
                                             <th class="vertical-align" width="80">App Consumption</th>
                                             <th class="vertical-align" width="100">Stock</th>
+                                            <th class="vertical-align" width="80">Required Qty</th>
                                             <th class="vertical-align" width="100">Issue</th>
                                         </tr>
                                     </thead>
                                     <tbody class="xyz-body">
                                         <tr class="type-active top_fixed_area">
-                                            <td colspan="3">
+                                            <td colspan="4">
                                                 <h4 class="capilize text-blue" >
                                                     {{ details.item_name }}
                                                 </h4>
@@ -82,17 +84,19 @@
                                             <td>
                                                 <input type="number" step="any" v-model="details.approved_consumption" class="form-control cursor-pointer" @input="onGlobalChagne(details, 'approved_consumption')">
                                             </td>
-                                            <td colspan="2"></td>
+                                            <td colspan="3">{{ parseFloat(details.total_qty).toFixed(2) }}</td>
                                         </tr>
                                         <template v-for="value in details.values">
                                             <tr>
                                                 <td>{{ value.description }}</td>
                                                 <td>{{ value.art_name }}</td>
+                                                <td> {{ value.receive_qty }}</td>
                                                 <td>{{ value.pi_consumption }}</td>
                                                 <td class="table-warning">
-                                                    <input type="number" step="any" v-model="value.approved_consumption" class="form-control cursor-pointer">
+                                                    <input type="number" step="any" v-model="value.approved_consumption" class="form-control cursor-pointer" @input="onChangeConsumption(value)">
                                                 </td>
                                                 <td>{{ value.qty }} {{ value.uom_name }}</td>
+                                                <td> {{ value.required_qty }}</td>
                                                 <td class="table-warning">
                                                     <input type="text" step="any" v-model="value.issue_qty" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
                                                 </td>
@@ -502,6 +506,12 @@
                         val.approved_consumption = data.approved_consumption;
                     }
                 });
+            },
+            onChangeConsumption(value){
+                // console.log(value)
+                if(parseFloat(value.approved_consumption) > 0){
+                    value.required_qty = parseFloat(value.approved_consumption*this.fields.order_qty).toFixed(2);
+                }
             },
             formSubmit(){
                 if(this.selectedItems.length > 0)

@@ -69,7 +69,7 @@ class TestXYZController extends Controller
         // $salaryStructure = salary_breakdown();
         // dd((float)$salaryStructure->other_benefit);
         
-        // return $this->jobcardupdate();
+        return $this->ceilBill();
         return "";
     }
 
@@ -834,8 +834,8 @@ class TestXYZController extends Controller
     {
         $aunit = 2;
         $date = '2024-03-';
-        $start = '12';
-        $end = '21';
+        $start = '22';
+        $end = '31';
 
         $startDate = $date.$start;
         $endDate = $date.$end;
@@ -1118,17 +1118,17 @@ class TestXYZController extends Controller
         
     }
     public function ceilBill(){
-        $date = '2024-02-';
+        $date = '2024-03-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2024-02-01', '2024-02-29'])
+            ->whereBetween('bill_date', ['2024-03-01', '2024-03-31'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        for ($i=01; $i <= 29; $i++) { 
+        for ($i=01; $i <= 11; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_ceil AS m')
@@ -1140,16 +1140,16 @@ class TestXYZController extends Controller
             //     $q->on('s.hr_shift_code', 'm.hr_shift_code');
             // })
             ->where('m.in_date', $day)
-            ->where('m.out_time', '>', $addEndDate.' 04:44:59') //04:44:59, 02:44:59
+            ->where('m.out_time', '>', $addEndDate.' 03:44:59') //04:44:59, 02:44:59
             // ->where('m.out_time', '>', $addEndDate.' 00:00:59')
             // ->where('m.out_time', '<=', $addEndDate .' 00:59:59')
             // ->where('m.out_time', '>', $day.' 18:59:59')
             // ->where('m.out_time', '<=', $day.' 23:59:59')
             // ->where('m.shift_start', '=', $day.' 06:00:00')
-            ->where('m.shift_start', '=', $day.' 20:00:00')
+            ->where('m.shift_start', '=', $day.' 19:00:00')
             // ->where('m.shift_start', '<=', $day.' 06:30:00')
             // ->where('m.in_time', '<', $day.' 10:00:00')
-            ->where('m.night_flag', 1)
+            ->where('m.night_flag', 0)
             ->where('b.as_unit_id', 2)
             ->where('b.as_location', 7)
             ->where('m.remarks', '!=', 'DSI')
@@ -1371,12 +1371,12 @@ class TestXYZController extends Controller
             $q->on('b.as_id', 't.as_id');
         })
         ->whereIn('t.bill_type', [4])
-        ->whereIn('b.as_unit_id', [2])
+        ->whereIn('b.as_unit_id', [3])
         //->where('b.as_subsection_id', 108)
         // ->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
-        ->where('t.bill_date', '>=', '2024-03-12')
-        ->where('t.bill_date', '<=', '2024-03-21')
+        ->where('t.bill_date', '>=', '2024-03-22')
+        ->where('t.bill_date', '<=', '2024-03-31')
         //->where('t.created_at', '>', '2021-06-02 15:00:00')
         //->whereIn('b.as_subsection_id', [185,108])
         //->whereIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])
@@ -6934,7 +6934,7 @@ class TestXYZController extends Controller
 
     public function stStockUpdate($value='')
     {
-        $unitid = 3;
+        $unitid = 2;
         if($unitid == 1){
             $binId = 1;
         }elseif($unitid == 2){
@@ -6965,6 +6965,7 @@ class TestXYZController extends Controller
         // dd($getStock);
         $insert = [];
         $update = [];
+        $orderNotMatch = [];
         foreach ($data as $key => $value) {
             $orderInfo = $getOrder[$value['ORDER NO']]??'';
             if($orderInfo != ''){
@@ -7006,9 +7007,11 @@ class TestXYZController extends Controller
                     $insert[] = $p;
                 }
                 
+            }else{
+                $orderNotMatch[] = $value;
             }
         }
-        // dd($insert, $update);
+        // dd($orderNotMatch, collect($insert)->sum('qty'), $update);
         $tb = 'mbm_store_inventory.st_stocks';
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(100);

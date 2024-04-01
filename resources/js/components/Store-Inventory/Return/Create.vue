@@ -476,7 +476,7 @@
             },
             filterIssueSearch(){
                 this.itemLoading = true;
-                axios.get(this.url+'/store_inventory/stock-order-wise-items', {
+                axios.get(this.url+'/store_inventory/stock-return-order-wise-items', {
                     params: this.fields,
                 })
                 .then(response => {

@@ -148,12 +148,20 @@ class StoreReturnController extends Controller
         if(in_array(1, $unitIds)){
             $data['unit_id'] = '1';
             $data['buyer_id'] = '68';
+            $data['floor_id'] = '112';
+            $data['line_id'] = '620';
         }elseif(in_array(2, $unitIds)){
             $data['unit_id'] = '2';
+            $data['floor_id'] = '85';
+            $data['line_id'] = '290';
         }elseif(in_array(3, $unitIds)){
             $data['unit_id'] = '3';
+            $data['floor_id'] = '67';
+            $data['line_id'] = '241';
         }elseif(in_array(8, $unitIds)){
             $data['unit_id'] = '8';
+            $data['floor_id'] = '85';
+            $data['line_id'] = '290';
         }
         $data['current_date'] = date('Y-m-d');
         return view('store_inventory.return.create', compact("data"));

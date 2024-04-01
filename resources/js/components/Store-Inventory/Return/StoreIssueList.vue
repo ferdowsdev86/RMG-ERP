@@ -99,7 +99,8 @@
                                                     </template>
 
                                                     <template v-else-if="column.type === 'button'">
-                                                        <a class="" :href="url+'/store_inventory/store-return/' +row.i_id +'?send=issue'">{{ row.issue_no }}</a>
+                                                        <!-- <a class="" :href="url+'/store_inventory/store-return/' +row.i_id +'?send=issue'">{{ row.issue_no }}</a> -->
+                                                        <a class="">{{ row.issue_no }}</a>
                                                     </template>
                                                     <template v-else-if="column.type === 'custom-html'">
                                                         <span :class="column.className" v-html="column.modifier(row[column.key], row)"></span>

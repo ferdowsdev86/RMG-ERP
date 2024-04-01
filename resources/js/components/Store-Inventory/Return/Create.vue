@@ -338,6 +338,7 @@
         },
         props: ["attributes"],
         created() {
+            
             this.buyerList = this.attributes.buyerList;
             this.uomList = this.attributes.uomList;
             this.unitList = this.attributes.unitList;
@@ -345,6 +346,9 @@
             this.fields.type = 1;
             this.fields.unit_id = this.attributes.unit_id;
             this.fields.buyer_id = this.attributes.buyer_id;
+            // this.fields.floor_id = this.attributes.floor_id;
+            // this.fields.line_id = this.attributes.line_id;
+            this.fields.department_id = '65';
             this.departments = this.attributes.departments;
             this.getFloors();
         },
@@ -357,7 +361,8 @@
                 this.lines = [];
                 axios.get('/production-tracking/floor-lines?floor_id=' + floor_id)
                     .then(response => {
-                        this.lines = response.data
+                        this.lines = response.data;
+                        // this.fields.line_id = this.attributes.line_id;
                     })
                     .catch(err => {
                         console.error(err)
@@ -386,7 +391,9 @@
                 if (unit_id !== null) {
                     axios.get('/production-tracking/floors?unit_id=' + unit_id)
                         .then(response => {
-                            this.floors = response.data
+                            this.floors = response.data;
+                            // this.fields.floor_id = this.attributes.floor_id;
+                            // this.getFloorLines();
                         })
                         .catch(err => {
                             console.error(err)

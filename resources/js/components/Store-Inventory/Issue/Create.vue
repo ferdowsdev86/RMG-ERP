@@ -66,6 +66,7 @@
                                             <th class="vertical-align" width="220">Item Description</th>
                                             <!-- <th class="vertical-align" width="120">UOM</th> -->
                                             <th class="vertical-align" width="120">Article</th>
+                                            <th class="vertical-align" width="80">Order Qty</th>
                                             <th class="vertical-align" width="80">Receive Qty</th>
                                             <th class="vertical-align" width="80">Consumption</th>
                                             <th class="vertical-align" width="80">App Consumption</th>
@@ -76,7 +77,7 @@
                                     </thead>
                                     <tbody class="xyz-body">
                                         <tr class="type-active top_fixed_area">
-                                            <td colspan="4">
+                                            <td colspan="5">
                                                 <h4 class="capilize text-blue" >
                                                     {{ details.item_name }}
                                                 </h4>
@@ -90,10 +91,13 @@
                                             <tr>
                                                 <td>{{ value.description }}</td>
                                                 <td>{{ value.art_name }}</td>
+                                                <td> 
+                                                    <input type="number" step="any" v-model="value.order_qty" class="form-control cursor-pointer" @input="onChangeReq(value)">
+                                                </td>
                                                 <td> {{ value.receive_qty }}</td>
                                                 <td>{{ value.pi_consumption }}</td>
                                                 <td class="table-warning">
-                                                    <input type="number" step="any" v-model="value.approved_consumption" class="form-control cursor-pointer" @input="onChangeConsumption(value)">
+                                                    <input type="number" step="any" v-model="value.approved_consumption" class="form-control cursor-pointer" @input="onChangeReq(value)">
                                                 </td>
                                                 <td>{{ value.qty }} {{ value.uom_name }}</td>
                                                 <td> {{ value.required_qty }}</td>
@@ -507,10 +511,12 @@
                     }
                 });
             },
-            onChangeConsumption(value){
+            onChangeReq(value){
                 // console.log(value)
-                if(parseFloat(value.approved_consumption) > 0){
-                    value.required_qty = parseFloat(value.approved_consumption*this.fields.order_qty).toFixed(2);
+                if(parseFloat(value.approved_consumption) > 0 && parseFloat(value.order_qty) > 0){
+                    value.required_qty = parseFloat(value.approved_consumption*value.order_qty).toFixed(2);
+                }else{
+                    value.required_qty = 0;
                 }
             },
             formSubmit(){

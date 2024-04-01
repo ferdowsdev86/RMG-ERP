@@ -1128,7 +1128,7 @@ class TestXYZController extends Controller
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        for ($i=01; $i <= 11; $i++) { 
+        for ($i=11; $i <= 11; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_ceil AS m')
@@ -1149,7 +1149,7 @@ class TestXYZController extends Controller
             ->where('m.shift_start', '=', $day.' 19:00:00')
             // ->where('m.shift_start', '<=', $day.' 06:30:00')
             // ->where('m.in_time', '<', $day.' 10:00:00')
-            ->where('m.night_flag', 0)
+            ->where('m.night_flag', 1)
             ->where('b.as_unit_id', 2)
             ->where('b.as_location', 7)
             ->where('m.remarks', '!=', 'DSI')

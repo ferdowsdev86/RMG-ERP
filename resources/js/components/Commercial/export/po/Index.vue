@@ -294,6 +294,11 @@
                                         <th
                                             class="capitalize cursor-pointer text-center"
                                         >
+                                            Actual ex fty
+                                        </th>
+                                        <th
+                                            class="capitalize cursor-pointer text-center"
+                                        >
                                             tod
                                         </th>
                                         <th class="capitalize cursor-pointer text-center"
@@ -341,7 +346,7 @@
                                     <template v-if="!tableData.length">
                                         <tr>
                                             <td
-                                                colspan="21"
+                                                colspan="22"
                                                 class="text-center"
                                             >
                                                 No Records
@@ -455,6 +460,9 @@
                                             </td>
                                             <td class="text-center">
                                                 {{ item.po_ex_fty }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ item.ex_factory_date }}
                                             </td>
                                             <td class="text-center">
                                                 {{ item.tod }}

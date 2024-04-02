@@ -109,7 +109,7 @@ class HourlyProductionOutputService extends BaseService
                                                     ->where('dp.mr_operation_type_id', $dailyProduction->mr_operation_type_id)
                                                     ->where('dp.po_id', $dailyProduction->po_id)
                                                     ->where('dp.clr_id', $dailyProduction->clr_id)
-                                                    ->where('dp.clr_qty', $dailyProduction->clr_qty)
+                                                    // ->where('dp.clr_qty', $dailyProduction->clr_qty)
                                                     ->where('dp.status', 'In')
                                                     ->where('dp.prod_unit_id', $dailyProduction->prod_unit_id)
                                                     ->where('pt.hr_line_id', $dailyProduction->dailyLineTarget->hr_line_id)
@@ -124,13 +124,14 @@ class HourlyProductionOutputService extends BaseService
                                                     ->where('dp.mr_operation_type_id', $dailyProduction->mr_operation_type_id)
                                                     ->where('dp.po_id', $dailyProduction->po_id)
                                                     ->where('dp.clr_id', $dailyProduction->clr_id)
-                                                    ->where('dp.clr_qty', $dailyProduction->clr_qty)
+                                                    // ->where('dp.clr_qty', $dailyProduction->clr_qty)
                                                     ->where('dp.status', 'Out')
                                                     ->where('dp.prod_unit_id', $dailyProduction->prod_unit_id)
                                                     ->where('pt.hr_line_id', $dailyProduction->dailyLineTarget->hr_line_id)
                                                     ->where('dp.prod_date', '<=', $productionDate)
                                                     ->first()->total_prod_qty;
 
+                    // dd($totalOutQtyTillDate, $totalInQtyTillDate);
                     if ($totalOutQtyTillDate > $totalInQtyTillDate) {
                         throw new UserDisplayableException('Production \'OUT\' quantity can not be greated than \'IN\' quantity');
                     }

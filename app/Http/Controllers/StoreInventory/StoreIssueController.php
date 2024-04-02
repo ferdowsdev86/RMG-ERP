@@ -1011,10 +1011,11 @@ class StoreIssueController extends Controller
         $data['type'] = 'error';
         try {
             $getStock = DB::table('mbm_store_inventory.st_stocks')
-                ->select('id', 'item_id', 'qty', 'clr_id', 'pi_consumption', 'uom_id', 'size_length', 'art_id', 'shade_id', 'thread_brand', 'tex_id', 'depends_on', 'tape_id', 'size_id')
+                ->select('id', 'item_id', 'qty', 'clr_id', 'pi_consumption', 'uom_id', 'size_length', 'art_id', 'shade_id', 'thread_brand', 'tex_id', 'depends_on', 'tape_id', 'size_id', 'receive_qty')
                 ->where('order_id', $request->order_id)
                 ->get();
             // dd($getStock);
+            // dd($request->order_qty);
             $items = item_by_id();
             $colors = material_color_by_id();
             $articles = article_by_id();
@@ -1024,7 +1025,7 @@ class StoreIssueController extends Controller
             $tapes = tape_color_by_id();
             $sizes = size_by_id();
             // dd($items);
-            $getItems = collect($getStock)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes){
+            $getItems = collect($getStock)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $request){
                 $q->item_name = $items[$q->item_id]->item_name;
                 $clr_name = '';
                 if($q->clr_id != null && $q->clr_id != ''){
@@ -1045,6 +1046,8 @@ class StoreIssueController extends Controller
                 $q->description = $q->clr_name.$q->size_name.$q->tape_name.$q->size_length.$q->shade_name.$q->tex_name;
                 $q->description = ltrim($q->description, ', #');
                 $q->issue_qty = 0;
+                $q->required_qty = 0;
+                $q->order_qty = $request->order_qty;
                 unset($q->depends_on, $q->clr_name, $q->shade_name, $q->tex_name, $q->tape_name, $q->size_name);
                 return $q;
             })->sortBy('item_id')->groupBy('item_id', true)->map(function($q){
@@ -1056,9 +1059,10 @@ class StoreIssueController extends Controller
                 $item->approved_consumption = '';
                 $item->values = $q->sortBy('description');
                 $item->t_count = $q->count()??1;
+                $item->total_qty = $q->sum('qty')??0;
                 return $item;
             });
-
+            // dd($getItems);
             $data['value'] = $getItems;
             $data['type'] = 'success';
         } catch (\Exception $e) {

@@ -279,13 +279,13 @@ Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], fu
     Route::get('store-return-get-roll', 'StoreReturnController@getRoll');
     Route::get('store-return-pending-list', 'StoreReturnController@issuePendingList');
     Route::resource('store-return', 'StoreReturnController');
-    Route::get('stock-order-wise-items', 'StoreReturnController@ordItems');
+    Route::get('stock-return-order-wise-items', 'StoreReturnController@ordItems');
     Route::post('manual-return', 'StoreReturnController@manualStore');
 
     Route::get('store-return', 'StoreReturnController@list');
     Route::get('store-return-list', 'StoreReturnController@issueList');
 
-    Route::get('issue-list','StoreReturnController@dataTable');
+    Route::get('issue-return-list','StoreReturnController@dataTable');
 });
 
 // direct issue

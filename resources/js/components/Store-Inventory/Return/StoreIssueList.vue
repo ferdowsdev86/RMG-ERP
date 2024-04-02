@@ -189,7 +189,7 @@
                 checkPerPage: "",
                 oldRowIndex: "",
                 showPerPage: [10, 20, 30, 50, 100, "All"],
-                dataUrl: window.location.origin + "/store_inventory/issue-list",
+                dataUrl: window.location.origin + "/store_inventory/issue-return-list",
 
                 options: {
                     loader: false,

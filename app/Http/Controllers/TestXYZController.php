@@ -69,7 +69,7 @@ class TestXYZController extends Controller
         // $salaryStructure = salary_breakdown();
         // dd((float)$salaryStructure->other_benefit);
         
-        // return $this->slaryjob();
+        return $this->slaryjob();
         return "";
     }
 
@@ -832,9 +832,9 @@ class TestXYZController extends Controller
     }
     public function ifterBillProcess()
     {
-        $aunit = 2;
+        $aunit = 10;
         $date = '2024-03-';
-        $start = '22';
+        $start = '12';
         $end = '31';
 
         $startDate = $date.$start;
@@ -1140,12 +1140,12 @@ class TestXYZController extends Controller
             //     $q->on('s.hr_shift_code', 'm.hr_shift_code');
             // })
             ->where('m.in_date', $day)
-            // ->where('m.out_time', '>', $addEndDate.' 03:44:59') //04:44:59, 02:44:59
-            // ->where('m.out_time', '>', $addEndDate.' 00:59:59')
-            // ->where('m.out_time', '<=', $addEndDate .' 00:59:59')
-            ->where('m.out_time', '>', $day.' 21:59:59')
+            // ->where('m.out_time', '>', $addEndDate.' 02:59:59') //04:44:59, 02:44:59
+            // ->where('m.out_time', '>', $addEndDate.' 01:29:59')
+            // ->where('m.out_time', '<=', $addEndDate .' 01:59:59')
+            ->where('m.out_time', '>', $day.' 23:59:59')
             // ->where('m.out_time', '<=', $day.' 23:59:59')
-            ->where('m.shift_start', '=', $day.' 08:00:00')
+            ->where('m.shift_start', '=', $day.' 07:00:00')
             // ->where('m.shift_start', '=', $day.' 19:00:00')
             // ->where('m.shift_start', '<=', $day.' 06:30:00')
             // ->where('m.in_time', '<', $day.' 10:00:00')
@@ -1169,7 +1169,7 @@ class TestXYZController extends Controller
                         'as_id' => $att->as_id,
                         'bill_date' => $att->in_date,
                         'bill_type' => 1,
-                        'amount' => 20,
+                        'amount' => 50,
                         'pay_status' => 0
                     ];
                 
@@ -1398,7 +1398,7 @@ class TestXYZController extends Controller
             $q->on('b.as_id', 't.as_id');
         })
         ->where('t.bill_type', 1)
-        ->whereBetween('t.bill_date', ['2024-03-01', '2024-03-31'])
+        ->whereBetween('t.bill_date', ['2024-03-12', '2024-03-31'])
         ->whereIn('b.as_unit_id', [2])
         //->where('b.as_ot', 1)
         ->whereIn('b.as_section_id', [127,171])
@@ -1408,9 +1408,9 @@ class TestXYZController extends Controller
         //->where('t.pay_status', 1)
         //->groupBy('as_id', true);
         ->whereIn('b.as_location', [7])
-        ->where('t.amount', 20)
+        ->where('t.amount', 30)
         //->get();
-        ->update(['amount' => 25]);
+        ->update(['amount' => 40]);
         return ($getBill);
 
     }
@@ -4884,7 +4884,7 @@ class TestXYZController extends Controller
     }
     public function slaryjob()
     {
-        $asId = 25111; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
+        $asId = 30298; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
         $year = 2024;
         $month = '03';
         $totalDay = 31;

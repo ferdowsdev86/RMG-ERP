@@ -446,7 +446,7 @@
                                             <font style="color:hotpink">{{ eng_to_bn(number_format($prodBonus,2)) }}</font>
                                         </span>
                                     </p>
-                                    @if(in_array($emp->as_unit_id, [1,2,4,5]))
+                                    @if(in_array($emp->as_unit_id, [1,2,4,5,9,10]))
                                     <p style="margin:0;padding:0">
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">
                                             টিফিন
@@ -458,7 +458,7 @@
                                     </p>
                                     <p style="margin:0;padding:0">
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">
-                                        @if(in_array($emp->as_unit_id, [1,4,5]))
+                                        @if(in_array($emp->as_unit_id, [1,4,5,9,10]))
                                             ডিনার
                                         @else
                                             নৈশ

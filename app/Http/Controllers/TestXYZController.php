@@ -1128,7 +1128,7 @@ class TestXYZController extends Controller
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        for ($i=12; $i <= 31; $i++) { 
+        for ($i=11; $i <= 11; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_ceil AS m')
@@ -1141,11 +1141,11 @@ class TestXYZController extends Controller
             // })
             ->where('m.in_date', $day)
             // ->where('m.out_time', '>', $addEndDate.' 02:59:59') //04:44:59, 02:44:59
-            ->where('m.out_time', '>', $addEndDate.' 03:29:59')
-            // ->where('m.out_time', '<=', $addEndDate .' 03:29:59')
-            // ->where('m.out_time', '>', $day.' 23:29:59')
-            // ->where('m.out_time', '<=', $day.' 23:29:59')
-            ->where('m.shift_start', '=', $day.' 08:00:00')
+            // ->where('m.out_time', '>', $addEndDate.' 01:29:59')
+            // ->where('m.out_time', '<=', $addEndDate .' 01:59:59')
+            ->where('m.out_time', '>', $day.' 23:59:59')
+            // ->where('m.out_time', '<=', $day.' 23:59:59')
+            ->where('m.shift_start', '=', $day.' 07:00:00')
             // ->where('m.shift_start', '=', $day.' 19:00:00')
             // ->where('m.shift_start', '<=', $day.' 06:30:00')
             // ->where('m.in_time', '<', $day.' 10:00:00')
@@ -1169,7 +1169,7 @@ class TestXYZController extends Controller
                         'as_id' => $att->as_id,
                         'bill_date' => $att->in_date,
                         'bill_type' => 1,
-                        'amount' => 70,
+                        'amount' => 50,
                         'pay_status' => 0
                     ];
                 
@@ -1177,7 +1177,7 @@ class TestXYZController extends Controller
             }
 
         }
-        // dd($insert);
+        dd($insert);
         // return ($insert);
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(100);
@@ -1375,8 +1375,8 @@ class TestXYZController extends Controller
         //->where('b.as_subsection_id', 108)
         // ->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
-        ->where('t.bill_date', '>=', '2024-03-12')
-        ->where('t.bill_date', '<=', '2024-03-31')
+        ->where('t.bill_date', '>=', '2024-03-11')
+        ->where('t.bill_date', '<=', '2024-03-11')
         //->where('t.created_at', '>', '2021-06-02 15:00:00')
         //->whereIn('b.as_subsection_id', [185,108])
         //->whereIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])
@@ -4884,7 +4884,7 @@ class TestXYZController extends Controller
     }
     public function slaryjob()
     {
-        $asId = 9071; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
+        $asId = 30298; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
         $year = 2024;
         $month = '03';
         $totalDay = 31;

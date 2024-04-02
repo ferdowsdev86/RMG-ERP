@@ -94,6 +94,7 @@
                                 <th style=" font-weight: bold; font-size:13px;">Production Bonus</th>
                                 <th style=" font-weight: bold; font-size:13px;">Tiffin Bill</th>
                                 <th style=" font-weight: bold; font-size:13px;">Dinner Bill</th>
+                                <th style=" font-weight: bold; font-size:13px;">Iftar Bill</th>
                                 <th style=" font-weight: bold; font-size:13px;">Total Deduct</th>
                                 <th style=" font-weight: bold; font-size:13px;">Payable Salary</th>
                                 @if($input['pay_status'] == 'all' || ($input['pay_status'] != 'cash' && $input['pay_status'] != null))
@@ -180,6 +181,7 @@
                                     <td>{{ ($employee->production_bonus+$employee->incentive_adjust) }}</td>
                                     <td>{{ $employee->tiffin_adjust }}</td>
                                     <td>{{ $employee->dinner_adjust }}</td>
+                                    <td>{{ $employee->iftar_adjust }}</td>
                                     <td>{{ $employee->others_deduct+ $employee->food_deduct}}</td>
                                     <td>
                                         @php $totalPay = $employee->total_payable + $employee->stamp; @endphp
@@ -289,6 +291,7 @@
                                     </td>
                                     <td>{{ $employee->tiffin_adjust??0 }}</td>
                                     <td>{{ $employee->dinner_adjust??0 }}</td>
+                                    <td>{{ $employee->iftar_adjust??0 }}</td>
                                     <td>{{ $employee->others_deduct+ $employee->food_deduct}}</td>
                                     <td>
                                         @php $totalPay = $employee->total_payable + $employee->stamp; @endphp

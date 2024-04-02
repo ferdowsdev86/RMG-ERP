@@ -2,6 +2,9 @@
 Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' => 'auth'], function(){
 
     Route::get('/', 'DashboardController@index')->name('dashboard');
+    Route::get('iou-monitoring', 'Report\IOUMonitoringController@index')->name('iou.monitoring');
+    Route::get('iou-monitoring-data', 'Report\IOUMonitoringController@iou_monitoring_data')->name('iou.monitoring.data');
+    Route::post('iou-limit-update', 'Report\IOUMonitoringController@updateIouLimit')->name('iou.limit.update');
     Route::post('update-user-column-visibilities', 'DashboardController@updateUserColumnVisibilities');
     //warehouse
     Route::resource('warehouse', 'WarehouseController')
@@ -267,6 +270,7 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
     Route::get('internal-job-order', 'IJOController@index')
     ->name('ijo.index');
     Route::post('internal-job-order-data', 'IJOController@dataTable');
+    Route::get('internal-job-order-send-to-gate-in/{id}', 'IJOController@sendToGateIn');
     Route::get('internal-job-order-edit/{id}','IJOController@edit')
         ->name('po.cash.approval.edit');
     Route::post('internal-job-order-update','IJOController@update')

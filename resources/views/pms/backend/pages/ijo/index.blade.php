@@ -9,6 +9,7 @@
         border: 1px solid #fba144 !important;
     }
     .dt-buttons button{margin-right: 5px !important;}
+    .swal-title{font-size: 14px;}
     /* .dt-buttons .buttons-csv {
         background: green !important;
         border: 1px solid green !important;
@@ -31,6 +32,9 @@
         top: 0;
         z-index: 10;
         background: #089bab;
+    }
+    .dtable td:last-child{
+        white-space: nowrap !important;
     }
     .dtable thead th {
         vertical-align: middle !important;
@@ -315,6 +319,45 @@ $(document).ready(function(){
         $('#form-filter')[0].reset();
         table.ajax.reload();
     });
+
+    $(document).on('click','.send_to_gate_in',function(){
+        const id = $(this).data('id');
+        const code = $(this).data('code');
+        swal({
+            title: 'Are you sure to send ' + code + ' to gate in? Before send please kindly check the unit price and inventory ledger account.',
+            text: "You won't be able to revert this!",
+            icon: 'warning',
+            buttons: {
+                cancel: true,
+                confirm: {
+                    text: "Yes",
+                    value: true,
+                    visible: true,
+                    closeModal: true
+                },
+            }
+        }).then((value) => {
+            if (value) {
+                $.ajax({
+                    url: "{{url('pms/internal-job-order-send-to-gate-in')}}/"+id,
+                    type: "GET",
+                }).done(function (response) {
+                    if (response.status == "success") {
+                        table.ajax.reload(null, false);
+                        swal({
+                                icon: 'success',
+                                text: response.message,
+                            });
+                    }
+                    if (response.status == "error") {
+                        swal({ icon: 'error',text: response.message});
+                    }
+                }).fail(function () {
+                    swal({icon: 'error',text: 'Somthing went wrong with ajax!'});
+                });
+            }
+        });
+    });
 });
 function printFunction() {
     var base_url = window.location.origin;
@@ -324,6 +367,7 @@ function printFunction() {
 
     print.render(document.getElementById("body"));
 }
+
 </script>
 @endsection
 

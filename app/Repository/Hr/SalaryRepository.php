@@ -129,7 +129,7 @@ class SalaryRepository implements SalaryInterface
             $q->as_designation_id = $q->designation_id;
             $q->food_deduct = $getDeduct[$q->as_id]->food_deduct??0;
             $q->others_deduct = $getDeduct[$q->as_id]->other_deduct??0;
-            $q->others_adjust = ($q->tiffin_adjust+$q->dinner_adjust+$q->incentive_adjust);
+            $q->others_adjust = ($q->tiffin_adjust+$q->dinner_adjust+$q->incentive_adjust+$q->iftar_adjust);
             $q->serial = $q->temp_id;
             $q->as_doj = date('Y-m-d', strtotime($q->as_doj));
             $q->service_length = Carbon::createFromFormat('Y-m-d', $q->as_doj)->diff(Carbon::now())->format('%y')??'';
@@ -270,7 +270,7 @@ class SalaryRepository implements SalaryInterface
             $params['unit_id'][] = $params['unit_id'];
         }
         $data = DB::table($tableName.' as s')
-        ->select('as_id', 'gross', 'salary_payable', 'tiffin_adjust', 'dinner_adjust', 'incentive_adjust', 'stamp', 'partial_amount', 'total_payable', 'cash_payable', 'bank_payable', 'tds', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'), DB::raw('tiffin_adjust + dinner_adjust + incentive_adjust as others_adjust'), 'attendance_bonus', 'ot_hour', 'ot_rate', 'ot_status', 'subsec.hr_subsec_department_id as department_id')
+        ->select('as_id', 'gross', 'salary_payable', 'tiffin_adjust', 'iftar_adjust', 'dinner_adjust', 'incentive_adjust', 'stamp', 'partial_amount', 'total_payable', 'cash_payable', 'bank_payable', 'tds', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'), DB::raw('tiffin_adjust + dinner_adjust + incentive_adjust + iftar_adjust as others_adjust'), 'attendance_bonus', 'ot_hour', 'ot_rate', 'ot_status', 'subsec.hr_subsec_department_id as department_id')
         ->leftJoin('hr_subsection as subsec', 's.sub_section_id', 'subsec.hr_subsec_id')
         ->whereIn('emp_status', $params['emp_status'])
         ->where('year', $yearMonthExp[0])
@@ -418,6 +418,7 @@ class SalaryRepository implements SalaryInterface
         $bill = 0;
         $tiffinBill = 0;
         $dinnerBill = 0;
+        $iftarBill = 0;
         $incentiveBonus = 0;
         if($salaryAdjust != null){
             $adj = DB::table('hr_salary_adjust_details')
@@ -432,14 +433,14 @@ class SalaryRepository implements SalaryInterface
         }
         
         // only mbm, ceil unit bill adjustment like tiffin, dinner, incentive
-        if(in_array($value['as_unit_id'], [1,2,4,5])){
+        if(in_array($value['as_unit_id'], [1,2,4,5,9,10])){
             $getBill = DB::table('hr_bill')
                 ->select('bill_type', 'amount')
                 ->where('as_id', $value['as_id'])
                 ->whereBetween('bill_date', [$value['firstDayMonth'], $value['lastDayMonth']])
                 ->where('pay_status', 0)
                 ->get();
-            if(in_array($value['as_unit_id'], [1,4,5])){
+            if(in_array($value['as_unit_id'], [1,4,5,9,10])){
                 $bill = collect($getBill)->sum('amount')??0;
             }else{
                 $bill = collect($getBill)->whereIn('bill_type', [1,2])->sum('amount')??0;
@@ -449,6 +450,7 @@ class SalaryRepository implements SalaryInterface
             });
             $tiffinBill = $billType[1]??0;
             $dinnerBill = $billType[2]??0;
+            $iftarBill = $billType[4]??0;
             
             if($value['as_unit_id'] == 2){
                 $checkModify = DB::table('hr_salary_modify_log')->where('unit_id', $value['as_unit_id'])->where('s_month', $value['month'])->where('s_year', $value['year'])->where('status', 1)->exists();
@@ -483,6 +485,7 @@ class SalaryRepository implements SalaryInterface
             'billAdjust' => ((float) $bill),
             'tiffinBillAdjust' => ((float) $tiffinBill),
             'dinnerBillAdjust' => ((float) $dinnerBill),
+            'iftarBillAdjust' => ((float) $iftarBill),
             'incentiveAdjust' => ((float) $incentiveBonus)
         ];
         
@@ -616,6 +619,7 @@ class SalaryRepository implements SalaryInterface
                 'production_bonus' => $value['productionBonus'],
                 'tiffin_adjust' => $value['tiffinBillAdjust'],
                 'dinner_adjust' => $value['dinnerBillAdjust'],
+                'iftar_adjust' => $value['iftarBillAdjust'],
                 'incentive_adjust' => $value['incentiveAdjust'],
                 'leave_adjust' => $value['leaveAdjust'],
                 'stamp' => $value['stamp'],

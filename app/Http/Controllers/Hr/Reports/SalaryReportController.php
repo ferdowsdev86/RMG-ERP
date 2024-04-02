@@ -56,7 +56,7 @@ class SalaryReportController extends Controller
                     $q->old_ot_hour = $q->ot_hour;
                     $q->remain_ot_hour = $cusSalary->ot_hour;
                     $q->ot_hour = $q->ot_hour - $cusSalary->ot_hour;
-                    $q->others_adjust = $q->others_adjust - ($cusSalary->tiffin_adjust+$cusSalary->dinner_adjust);
+                    $q->others_adjust = $q->others_adjust - ($cusSalary->tiffin_adjust+$cusSalary->dinner_adjust+$cusSalary->iftar_adjust);
                     $q->old_total_payable = $q->total_payable;
                     $q->remain_total_payable = $cusSalary->total_payable;
                     $q->total_payable = $q->total_payable - $cusSalary->total_payable;

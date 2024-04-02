@@ -28,7 +28,7 @@ class AttSalTransferController extends Controller
 
     public function index()
     {
-        // return $this->dataModify();
+        return $this->attTransfer();
     }
 
     public function salaryTransfer()
@@ -39,8 +39,8 @@ class AttSalTransferController extends Controller
         // $endDate = date('Y-m-t', strtotime($startDate));
         $getSalary = HrMonthlySalary::select($select)
             ->where('year', 2024)
-            ->where('month', '02')
-            ->whereIn('unit_id', [2])
+            ->where('month', '03')
+            ->whereIn('unit_id', [8])
             // ->where('ot_status', 0)
             ->get()
             ->toArray();
@@ -59,8 +59,8 @@ class AttSalTransferController extends Controller
         // $tableName = 'hr_attendance_cew';
         $exclude_columns = ['id'];
         $select = array_diff($table_columns, (array) $exclude_columns);
-        $startDate = date('Y-m-d', strtotime('2024-02-21'));
-        $endDate = date('Y-m-d', strtotime('2024-02-29'));
+        $startDate = date('Y-m-d', strtotime('2024-03-27'));
+        $endDate = date('Y-m-d', strtotime('2024-03-31'));
         // $endDate = date('Y-m-t', strtotime($startDate));
 
         $getAttendance = AttCEIL::select($select)
@@ -68,7 +68,7 @@ class AttSalTransferController extends Controller
             ->get()
             ->toArray();
         // dd(count($getAttendance));
-        $chunked = array_chunk($getAttendance, 300);
+        $chunked = array_chunk($getAttendance, 800);
         foreach ($chunked as $key => $insert) {
             DB::table('hr_att_temp')->insertOrIgnore($insert);
         }

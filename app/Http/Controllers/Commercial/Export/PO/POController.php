@@ -37,6 +37,24 @@ class POController extends Controller
     {
         $data['type'] = 'error';
         try {
+            $units = unit_by_id();
+            $buyers = buyer_by_id();
+            $brands = brand_by_id();
+            $months = [
+                '1' => 'January',
+                '2' => 'February',
+                '3' => 'March',
+                '4' => 'April',
+                '5' => 'May',
+                '6' => 'June',
+                '7' => 'July',
+                '8' => 'August',
+                '9' => 'September',
+                '10' => 'Ocotober',
+                '11' => 'November',
+                '12' => 'December',
+            ];
+
             $unit =  $request->unit;
             $buyer = $request->buyer;
             $brand = $request->brand;
@@ -47,15 +65,18 @@ class POController extends Controller
             $to_date = $request->to_date;
             $po_data = DB::table('mr_purchase_order as a')
             ->select('a.po_id',
-                'e.hr_unit_short_name as unit',
+                // 'e.hr_unit_short_name as unit',
                 'b.order_code as order_no',
-                'd.b_name as buyer','b.mr_buyer_b_id as b_id',
+                // 'd.b_name as buyer',
+                'b.mr_buyer_b_id as b_id',
+                'b.unit_id',
+                'b.mr_brand_br_id as brand_id',
                 'c.stl_no as style',
                 'a.po_no',
                 'cnt.cnt_name as country',
                 'a.po_qty',
                 'mc.clr_name as color_name',
-                'f.br_name as brand',
+                // 'f.br_name as brand',
                 'a.po_qty as color_qty',
                 'a.po_ex_fty as final_inspection_date',
                 DB::raw('DATE_ADD(a.po_ex_fty, INTERVAL 1 DAY) as tod'),
@@ -84,40 +105,42 @@ class POController extends Controller
                 DB::raw('(CASE
                 WHEN a.selling_fob < "0" THEN a.country_fob
                 ELSE a.selling_fob
-                END) as unit_price_po'),
-                DB::raw('(CASE
-                WHEN b.order_month = "1" THEN "January"
-                WHEN b.order_month = "2" THEN "February"
-                WHEN b.order_month = "3" THEN "March"
-                WHEN b.order_month = "4" THEN "April"
-                WHEN b.order_month = "5" THEN "May"
-                WHEN b.order_month = "6" THEN "June"
-                WHEN b.order_month = "7" THEN "July"
-                WHEN b.order_month = "8" THEN "August"
-                WHEN b.order_month = "9" THEN "September"
-                WHEN b.order_month = "10" THEN "October"
-                WHEN b.order_month = "11" THEN "November"
-                WHEN b.order_month = "12" THEN "December"
-                ELSE ""
-                END) as order_month'),
+                END) as unit_price_po'),'b.order_month',
+                // DB::raw('(CASE
+                // WHEN b.order_month = "1" THEN "January"
+                // WHEN b.order_month = "2" THEN "February"
+                // WHEN b.order_month = "3" THEN "March"
+                // WHEN b.order_month = "4" THEN "April"
+                // WHEN b.order_month = "5" THEN "May"
+                // WHEN b.order_month = "6" THEN "June"
+                // WHEN b.order_month = "7" THEN "July"
+                // WHEN b.order_month = "8" THEN "August"
+                // WHEN b.order_month = "9" THEN "September"
+                // WHEN b.order_month = "10" THEN "October"
+                // WHEN b.order_month = "11" THEN "November"
+                // WHEN b.order_month = "12" THEN "December"
+                // ELSE ""
+                // END) as order_month'),
                 'b.order_year',
                 DB::raw('(CASE
-                WHEN d.b_id = "68" THEN a.others
+                WHEN b.mr_buyer_b_id = "68" THEN a.others
                 ELSE ""
-                END) as dc_code_plant'),
-                DB::raw("(SELECT e.invoice_no FROM mbmcomm.export_child_po_info as ecp INNER JOIN mbmcomm.export_master as e
-                ON ecp.export_master_id = e.id WHERE ecp.mr_purchase_order_id = a.po_id AND ecp.export_master_id IS NOT NULL ORDER BY ecp.id DESC LIMIT 1) as invoice_no")
+                END) as dc_code_plant'),'e.invoice_no','e.ex_factory_date'
+                // DB::raw("(SELECT e.invoice_no FROM mbmcomm.export_child_po_info as ecp INNER JOIN mbmcomm.export_master as e
+                // ON ecp.export_master_id = e.id WHERE ecp.mr_purchase_order_id = a.po_id AND ecp.export_master_id IS NOT NULL ORDER BY ecp.id DESC LIMIT 1) as invoice_no"),
                 // DB::raw("(SELECT e.elc_no FROM mbmcomm.export_child_po_info as ecp INNER JOIN mbmcomm.export_master as e
                 // ON ecp.export_master_id = e.id WHERE ecp.mr_purchase_order_id = a.po_id AND ecp.export_master_id IS NOT NULL ORDER BY ecp.id DESC LIMIT 1) as elc_no")
             )
-            ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
-            ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
+            ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', 'b.order_id')
+            ->leftJoin('mr_country as cnt', 'a.po_delivery_country', 'cnt.cnt_id')
             ->leftJoin('mr_material_color as mc', 'a.clr_id','=','mc.clr_id')
-            ->leftJoin('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
-            ->leftJoin('mr_stl_bom_other_costing as g', 'c.stl_id', '=', 'g.mr_style_stl_id')
-            ->leftJoin('mr_buyer as d', 'b.mr_buyer_b_id', '=', 'd.b_id')
-            ->leftJoin('mr_brand as f', 'b.mr_brand_br_id', '=', 'f.br_id')
-            ->leftJoin('hr_unit as e', 'b.unit_id', '=', 'e.hr_unit_id')
+            ->leftJoin('mr_style as c', 'b.mr_style_stl_id', 'c.stl_id')
+            ->leftJoin('mr_stl_bom_other_costing as g', 'c.stl_id', 'g.mr_style_stl_id')
+            ->leftJoin('mbmcomm.export_child_po_info as ecp', 'a.po_id', 'ecp.mr_purchase_order_id')
+            ->leftJoin('mbmcomm.export_master as e', 'ecp.export_master_id', 'e.id')
+            // ->leftJoin('mr_buyer as d', 'b.mr_buyer_b_id', '=', 'd.b_id')
+            // ->leftJoin('mr_brand as f', 'b.mr_brand_br_id', '=', 'f.br_id')
+            // ->leftJoin('hr_unit as e', 'b.unit_id', '=', 'e.hr_unit_id')
             ->leftJoin('mr_order_operation_n_cost as wsh', function ($join) {
                 $join->on('b.order_id', '=', 'wsh.mr_order_entry_order_id')
                     ->where('wsh.mr_operation_opr_id', 9)
@@ -177,20 +200,23 @@ class POController extends Controller
                 $p->file_no =isset($file_info[$p->file_no_id])? $file_info[$p->file_no_id] : '';
                 return $p;
             });
-            $data['value'] = collect($po_data)->map(function ($q) use ($sales_contact_info){
+            $data['value'] = collect($po_data)->map(function ($q) use ($sales_contact_info,$units,$buyers,$brands,$months){
                 $order_bom_costing_booking = DB::table('mr_order_bom_costing_booking as mro')
-                 ->select('ar.art_name','mrs.sup_name','mrc.cnt_name')
-                 ->leftJoin('mr_article as ar', 'mro.mr_article_id', '=', 'ar.id')
-                 ->leftJoin('mr_supplier as mrs', 'mrs.sup_id', '=', 'ar.mr_supplier_sup_id')
-                 ->leftJoin('mr_country as mrc', 'mrs.cnt_id', '=', 'mrc.cnt_id')
-                 ->where('order_id',$q->order_id)
-                 ->where('mr_material_category_mcat_id',1)
-                 ->orderBy('order_id', 'asc')
-                 ->first();
-
-                 $q->article = $order_bom_costing_booking->art_name;
-                 $q->sup_name = $order_bom_costing_booking->sup_name;
-                 $q->cnt_name = $order_bom_costing_booking->cnt_name;
+                    ->select('ar.art_name','mrs.sup_name','mrc.cnt_name')
+                    ->leftJoin('mr_article as ar', 'mro.mr_article_id', '=', 'ar.id')
+                    ->leftJoin('mr_supplier as mrs', 'mrs.sup_id', '=', 'ar.mr_supplier_sup_id')
+                    ->leftJoin('mr_country as mrc', 'mrs.cnt_id', '=', 'mrc.cnt_id')
+                    ->where('order_id',$q->order_id)
+                    ->where('mr_material_category_mcat_id',1)
+                    ->orderBy('order_id', 'asc')
+                    ->first();
+                $q->order_month = $months[$q->order_month];
+                $q->unit = isset($units[$q->unit_id]) ? $units[$q->unit_id]['hr_unit_short_name'] : null;
+                $q->buyer = isset($buyers[$q->b_id]) ? $buyers[$q->b_id]->b_name : null;
+                $q->brand = isset($brands[$q->brand_id]) ? $brands[$q->brand_id]->br_name : null;
+                $q->article = $order_bom_costing_booking->art_name;
+                $q->sup_name = $order_bom_costing_booking->sup_name;
+                $q->cnt_name = $order_bom_costing_booking->cnt_name;
                 $erp_file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
                 $q->sales_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
                 $q->file_no = !empty($erp_file_no)  ? $erp_file_no : '';

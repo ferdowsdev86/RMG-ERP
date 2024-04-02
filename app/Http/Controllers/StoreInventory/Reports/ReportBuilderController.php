@@ -1701,7 +1701,7 @@ class ReportBuilderController extends Controller
                 ->whereNotNull('si.bin_id')
                 ->whereNotNull('si.ware_house_id')
                 ->get();
-            
+                
             if($items->mr_cat_id == '1'){
                 $getInvRoll = collect($getInv)->pluck('roll');
                 $invQuery = DB::table('mbm_store_inventory.st_inspection_fabric as sif')
@@ -1719,13 +1719,13 @@ class ReportBuilderController extends Controller
                 // }
                 $invData = $invQuery->get();
                 
-                if(count($getInvRoll) > 0){
+                // if(count($getInvRoll) > 0){
                     $invData = $invData->map(function ($data) use ($getInvRoll) {
                         $data->already_bin = in_array($data->roll_no, $getInvRoll->toArray());
     
                         return $data;
                     });
-                }
+                // }
                 
             }else{
                 $getInvAcc = collect($getInv)->pluck('acc_code');
@@ -1742,10 +1742,18 @@ class ReportBuilderController extends Controller
                     })
                     ->where('g.id', $request->challan_id)
                     ->where('gd.mr_cat_item_id', $items->value);
-                    if(count($getInvAcc) > 0){
-                        $invQuery->whereNotIn('acc_code', $getInvAcc);
-                    }
+                    // if(count($getInvAcc) > 0){
+                    //     $invQuery->whereNotIn('acc_code', $getInvAcc);
+                    // }
                 $invData = $invQuery->get();
+
+                // if(count($getInvAcc) > 0) {
+                    $invData = $invData->map(function ($data) use ($getInvAcc) {
+                        $data->already_bin = in_array($data->roll_no, $getInvAcc->toArray());
+    
+                        return $data;
+                    });
+                // }
             }
             $data['value'] = $invData;
             // $data['input'] = $request->all();

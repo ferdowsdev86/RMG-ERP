@@ -446,7 +446,7 @@ class SalaryRepository implements SalaryInterface
             $tiffinBill = $billType[1]??0;
             $dinnerBill = $billType[2]??0;
             
-            if(in_array($value['as_unit_id'], [1,4,5,9,10]) || in_array($value['as_location'], [12])){
+            if(in_array($value['as_unit_id'], [1,4,5,9,10]) || in_array($value['as_location'], [12,13])){
                 $bill = collect($getBill)->sum('amount')??0;
                 $iftarBill = $billType[4]??0;
             }else{

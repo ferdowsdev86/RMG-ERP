@@ -49,10 +49,8 @@ class IJOController extends BaseController
             foreach ($list as $value) {
                 $action = '';
                 if(auth()->user()->canany(['Internal Job Order Edit']) && $value->is_service != 1 && $value->is_send == 'no'){
-                    // if($value->count_grn < 1){
-                        $action .= '<a class="btn btn-primary btn-sm" target="_blank" href="'.url("pms/internal-job-order-edit/$value->id").'"><i class="fa fa-edit"></i>Edit</a>';
-                    // }
-
+                        $action .= '<a class="btn btn-primary btn-sm mr-3" target="_blank" href="'.url("pms/internal-job-order-edit/$value->id").'"><i class="fa fa-edit"></i></a>';
+                        $action .= '<a class="btn btn-success btn-sm send_to_gate_in" data-id="'.$value->id.'" data-code="'.$value->reference_no.'"><i class="fa fa-paper-plane"></i></a>';
                 }
                 $no++;
                 $row = [];
@@ -139,4 +137,17 @@ class IJOController extends BaseController
         return response()->json($data);
     }
 
+    public function sendToGateIn(int $id)
+    {
+        $is_send = PurchaseOrder::find($id)->update(['is_send' => 'yes']);
+        if($is_send)
+        {
+            $data['status'] = 'success';
+            $data['message'] = 'Sent to gate in';
+        }else{
+            $data['status'] = 'error';
+            $data['message'] = 'Failed to send';
+        }
+        return response()->json($data);
+    }
 }

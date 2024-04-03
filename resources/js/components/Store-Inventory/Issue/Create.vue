@@ -70,6 +70,8 @@
                                             <th class="vertical-align" width="80">Receive Qty</th>
                                             <th class="vertical-align" width="80">Consumption</th>
                                             <th class="vertical-align" width="80">App Consumption</th>
+                                            <th class="vertical-align" width="80">Total Required</th>
+                                            <th class="vertical-align" width="80">Total Issued</th>
                                             <th class="vertical-align" width="100">Stock</th>
                                             <th class="vertical-align" width="80">Required Qty</th>
                                             <th class="vertical-align" width="100">Issue</th>
@@ -85,6 +87,7 @@
                                             <td>
                                                 <input type="number" step="any" v-model="details.approved_consumption" class="form-control cursor-pointer" @input="onGlobalChagne(details, 'approved_consumption')">
                                             </td>
+                                            <td colspan="2"></td>
                                             <td colspan="3">{{ parseFloat(details.total_qty).toFixed(2) }}</td>
                                         </tr>
                                         <template v-for="value in details.values">
@@ -99,6 +102,8 @@
                                                 <td class="table-warning">
                                                     <input type="number" step="any" v-model="value.approved_consumption" class="form-control cursor-pointer" @input="onChangeReq(value)">
                                                 </td>
+                                                <td>{{ value.total_require_qty }} {{ value.uom_name }}</td>
+                                                <td>{{ value.issued_qty }} {{ value.uom_name }}</td>
                                                 <td>{{ value.qty }} {{ value.uom_name }}</td>
                                                 <td> {{ value.required_qty }}</td>
                                                 <td class="table-warning">
@@ -513,8 +518,13 @@
             },
             onChangeReq(value){
                 // console.log(value)
+                value.total_require_qty = 0;
                 if(parseFloat(value.approved_consumption) > 0 && parseFloat(value.order_qty) > 0){
-                    value.required_qty = parseFloat(value.approved_consumption*value.order_qty).toFixed(2);
+                    value.required_qty = parseFloat((value.approved_consumption*value.order_qty)-value.issued_qty).toFixed(2);
+                    value.total_require_qty = parseFloat(value.approved_consumption*value.order_qty).toFixed(2);
+                    if(value.required_qty < 0){
+                        value.required_qty = 0;
+                    }
                 }else{
                     value.required_qty = 0;
                 }

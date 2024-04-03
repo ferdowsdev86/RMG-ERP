@@ -149,21 +149,6 @@ class ShipmentScheduleController extends Controller
                 'c.stl_smv as smv',
                 'c.techpack as techpack',
                 'u.name as sender_name','b.order_month','e.invoice_no','e.ex_factory_date',
-                // DB::raw('(CASE
-                // WHEN b.order_month = "1" THEN "January"
-				// WHEN b.order_month = "2" THEN "February"
-				// WHEN b.order_month = "3" THEN "March"
-				// WHEN b.order_month = "4" THEN "April"
-				// WHEN b.order_month = "5" THEN "May"
-				// WHEN b.order_month = "6" THEN "June"
-			    // WHEN b.order_month = "7" THEN "July"
-			    // WHEN b.order_month = "8" THEN "August"
-			    // WHEN b.order_month = "9" THEN "September"
-				// WHEN b.order_month = "10" THEN "October"
-				// WHEN b.order_month = "11" THEN "November"
-				// WHEN b.order_month = "12" THEN "December"
-                // ELSE ""
-                // END) as order_month'),
                 'wsh.unit_price as wash','elc.elc_no')
             ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
             ->leftJoin('contract_pi_orders as cpo', 'a.mr_order_entry_order_id', '=', 'cpo.order_id')
@@ -173,11 +158,11 @@ class ShipmentScheduleController extends Controller
             ->leftJoin('mr_material_color as mc', 'a.clr_id','=','mc.clr_id')
             ->leftJoin('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
             ->leftJoin('mr_stl_bom_other_costing as g', 'c.stl_id', '=', 'g.mr_style_stl_id')
-            ->leftJoin('mbmcomm.export_child_po_info as ecp', 'a.po_id', 'ecp.mr_purchase_order_id')
+            ->leftJoin('mbmcomm.export_child_po_info as ecp', function($join) {
+                $join->on('a.po_id', '=', 'ecp.mr_purchase_order_id')
+                     ->where('ecp.export_master_id', '!=', 0);
+            })
             ->leftJoin('mbmcomm.export_master as e', 'ecp.export_master_id', 'e.id')
-            // ->leftJoin('mr_buyer as d', 'b.mr_buyer_b_id', '=', 'd.b_id')
-            // ->leftJoin('mr_brand as f', 'b.mr_brand_br_id', '=', 'f.br_id')
-            // ->leftJoin('hr_unit as e', 'b.unit_id', '=', 'e.hr_unit_id')
             ->leftJoin('users as u', 'a.sent_by', '=', 'u.id')
             ->leftJoin('mr_order_operation_n_cost as wsh', function ($join) {
                 $join->on('b.order_id', '=', 'wsh.mr_order_entry_order_id')

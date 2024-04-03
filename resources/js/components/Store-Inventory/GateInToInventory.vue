@@ -147,7 +147,9 @@
                                                             <td>{{ data.gate_in_code }}</td>
                                                             <td>{{ data.item_name }}</td>
                                                             <td>Yard</td>
-                                                            <td class="text-right" style="cursor: pointer;" @click="openTimeLine(data)">{{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}</td>
+                                                            <td class="text-right">
+                                                                <span class="hover-text-primary" style="cursor: pointer;" @click="openTimeLine(data)">{{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}</span>
+                                                            </td>
                                                             <td class="text-right">{{ numberFormat(data.stock_qty, 2, '.', ',') }}</td>
                                                         </tr>
                                                     </template>
@@ -186,21 +188,42 @@
                                 <v-container>
                                     <div class="row" style="margin-top: 20px; margin-bottom: 20px;">
                                         <div class="col-12">
-                                            <div class="flex-parent">
-                                                <div class="input-flex-container" v-if="dialogData != null">
-                                                    <div class="input" v-if="dialogData.shade_shrinkage_status">
-                                                        <span data-year="Shade Shrinkage" :data-info="`${numberFormat(dialogData.shade_shrinkage_percent, 2, '.', ',')}%`"></span>
+                                            <template v-if="dialogLoading">
+                                                <div class="animationLoading" id="report" style="height: 100px; width: 100%; padding: 0; margin: 0;">
+                                                    <div id="container-loader">
+                                                        <div id="one"></div>
+                                                        <div id="two"></div>
+                                                        <div id="three"></div>
                                                     </div>
-                                                    <div class="input" v-if="dialogData.four_point_status">
-                                                        <span data-year="Four Point" :data-info="`${numberFormat(dialogData.four_point_percent, 2, '.', ',')}%`"></span>
+                                                    <div id="four"></div>
+                                                </div>
+                                            </template>
+                                            <template v-else>
+                                                <div class="flex-parent">
+                                                    <div class="input-flex-container" v-if="dialogData != null">
+                                                        <div class="input" v-if="dialogData.gate_in_status">
+                                                            <span data-year="Gate In" data-info=""></span>
+                                                        </div>
+                                                        <div class="input" v-if="dialogData.shade_shrinkage_status">
+                                                            <span data-year="Shade Shrinkage" :data-info="`${numberFormat(dialogData.shade_shrinkage_percent, 2, '.', ',')}%`"></span>
+                                                        </div>
+                                                        <div class="input" v-if="dialogData.four_point_status">
+                                                            <span data-year="Four Point" :data-info="`${numberFormat(dialogData.four_point_percent, 2, '.', ',')}%`"></span>
+                                                        </div>
+                                                        <div class="input" v-if="dialogData.bin_status">
+                                                            <span data-year="Bin" :data-info="`${numberFormat(dialogData.bin_percentages, 2, '.', ',')}%`"></span>
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </div>
+                                            </template>
                                         </div>
                                     </div>
                                 </v-container>
                             </v-card-text>
                             <v-card-actions>
+                                <v-btn color="green darken-1" text @click="details(dialogOpenFor)" >
+                                    Details
+                                </v-btn>
                                 <v-spacer></v-spacer>
                                 <v-btn color="blue darken-1" text @click="modalClose" >
                                     Close
@@ -212,17 +235,20 @@
                 </v-app>
             </div>
         </div>
+        <FabricInspectionDetails v-if="fabricInspectionModal" :item="fabricInspectionData"
+            @hideModal="fabricInspectionModal = false; modalClose(); getReport('web', 1, true)" :unit="fields.unit" />
     </div>
     <!-- /.page-content -->
 </template>
 
 <script>
+    import FabricInspectionDetails from "./FabricInspectionDetails";
     import { http } from "@/http";
     import Pagination from 'vue-pagination-2';
 
     export default {
         name: "GateInToInventoryReport",
-        components: { Pagination },
+        components: { Pagination, FabricInspectionDetails },
         data() {
             return {
                 loading: false,
@@ -243,6 +269,10 @@
                 },
                 dialog: false,
                 dialogData: null,
+                dialogLoading: false,
+                dialogOpenFor: {},
+                fabricInspectionData: null,
+                fabricInspectionModal: false,
                 // units: this.attributes.units,
                 // categories: this.attributes.categories,
             };
@@ -305,15 +335,43 @@
                 }  
             },
             async openTimeLine(data) {
-                await http.get("/store_inventory/open-time-line", { params: data })
+                // if (data.incomplete_stock_qty > 0) {
+                    if (data.inspection_id != undefined && data.gi_child_id != undefined) {
+                        this.dialogOpenFor = data;
+
+                        data = {
+                            "inspection_id": data.inspection_id,
+                            "gi_child_id": data.gi_child_id,
+                        }
+
+                        this.dialog = true;
+                        this.dialogLoading = true;
+
+                        await http.get("/store_inventory/open-time-line", { params: data })
                             .then(res => {
-                                this.dialog = true;
+                                this.dialogLoading = false;
                                 this.dialogData = res.data;
                             })
+                    } else {
+                        $.notify("This record is directly inserted into stock", 'info');
+                    }
+                    
+                // } else {
+                //     $.notify("This value is 0", 'error');
+                // }
+                
             },
             modalClose() {
                 this.dialogData = null;
                 this.dialog = false;
+            },
+            async details(data) {
+                // console.log(data);
+                await http.get("/store_inventory/details-from-inspection", { params: data }).then(res => {
+                    this.fabricInspectionData = res.data.tableData[0];
+                    this.fabricInspectionModal = true;
+                    // console.log(this.fabricInspectionData);
+                });
             }
         },
     };
@@ -333,6 +391,10 @@
 </style>
 
 <style scoped>
+.hover-text-primary:hover {
+    color: #0cb0c2;
+}
+
 .v-dialog.v-dialog--active.v-dialog--persistent {
     width: 900px;
 }

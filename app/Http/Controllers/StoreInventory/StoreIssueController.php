@@ -1011,7 +1011,7 @@ class StoreIssueController extends Controller
         $data['type'] = 'error';
         try {
             $getStock = DB::table('mbm_store_inventory.st_stocks')
-                ->select('id', 'item_id', 'qty', 'clr_id', 'pi_consumption', 'uom_id', 'size_length', 'art_id', 'shade_id', 'thread_brand', 'tex_id', 'depends_on', 'tape_id', 'size_id', 'receive_qty')
+                ->select('id', 'item_id', 'qty', 'clr_id', 'pi_consumption', 'uom_id', 'size_length', 'art_id', 'shade_id', 'thread_brand', 'tex_id', 'depends_on', 'tape_id', 'size_id', 'receive_qty', 'order_qty', 'issued_qty', 'approved_consumption')
                 ->where('order_id', $request->order_id)
                 ->get();
             // dd($getStock);
@@ -1045,9 +1045,18 @@ class StoreIssueController extends Controller
                 $q->size_length = $q->size_length !=null?', #Length-'.$q->size_length:'';
                 $q->description = $q->clr_name.$q->size_name.$q->tape_name.$q->size_length.$q->shade_name.$q->tex_name;
                 $q->description = ltrim($q->description, ', #');
+                // $q->order_qty = $q->order_qty > 0?$q->order_qty:$request->order_qty;
+                $q->total_require_qty = 0;
+                if($q->order_qty > 0 && $q->approved_consumption > 0){
+                    $q->required_qty = number_format(($q->order_qty*$q->approved_consumption)-$q->issued_qty, 2, '.', '');
+                    $q->total_require_qty = number_format($q->order_qty*$q->approved_consumption, 2, '.', '');
+                    if($q->required_qty < 0){
+                        $q->required_qty = 0;
+                    }
+                }else{
+                    $q->required_qty = 0;
+                }
                 $q->issue_qty = 0;
-                $q->required_qty = 0;
-                $q->order_qty = $request->order_qty;
                 unset($q->depends_on, $q->clr_name, $q->shade_name, $q->tex_name, $q->tape_name, $q->size_name);
                 return $q;
             })->sortBy('item_id')->groupBy('item_id', true)->map(function($q){
@@ -1224,7 +1233,9 @@ class StoreIssueController extends Controller
                             'item_id' => $value['item_id'],
                             'uom_id' => $value['uom_id'],
                             'qty' => $value['issue_qty'],
-                            'req_qty' => $value['issue_qty'],
+                            'req_qty' => $value['required_qty'],
+                            'approved_consumption' => $value['approved_consumption'],
+                            'order_qty' => $value['order_qty'],
                             'qty_seg' => json_encode($inv_segment),
                             'requisition_details_id' => $req_id,
                             'description' => $value['description']??null
@@ -1234,7 +1245,20 @@ class StoreIssueController extends Controller
                         $getStock = StStocks::findOrFail($value['id']);
                         if($getStock != null && $getStock->qty >= $value['issue_qty']){
                             $qty = $getStock->qty - $value['issue_qty'];
-                            $getStock->update(['qty' => $qty]);
+                            $appConsumption = $value['approved_consumption'] > 0?$value['approved_consumption']:$getStock->approved_consumption;
+                            $ordQty = $value['order_qty'] > 0?$value['order_qty']:$getStock->order_qty;
+                            $issuedQty = ($getStock->issued_qty+$value['issue_qty']);
+                            $getStock->update(
+                                [
+                                    'qty' => $qty,
+                                    'order_qty' => $ordQty,
+                                    'approved_consumption' => $appConsumption,
+                                    'issued_qty' => $issuedQty,
+                                ]);
+                        }else{
+                            DB::rollback();
+                            $data['message'] = $value['item_name'].' - '.$value['issue_qty'].' stock qty not found';
+                            return $data;
                         }
                     }
                 }

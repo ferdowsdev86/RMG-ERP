@@ -4884,7 +4884,7 @@ class TestXYZController extends Controller
     }
     public function slaryjob()
     {
-        $asId = 12861; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
+        $asId = 2979; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
         $year = 2024;
         $month = '03';
         $totalDay = 31;

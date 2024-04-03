@@ -222,6 +222,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('gate-in-to-inventory-report', 'GateIn2InventoryController@getReport');
 
     Route::get('open-time-line', 'GateIn2InventoryController@openTimeLine');
+    Route::get('details-from-inspection', 'GateIn2InventoryController@detailsFromInspection');
+    Route::get('inspection-entry-from-gate-in-to-inventory', 'GateIn2InventoryController@inspectionEntry');
+    Route::get('transfer-to-bin-without-stock', 'GateIn2InventoryController@transferToBinWithoutStock');
 
     //setup
     Route::group(['prefix' => 'setup'], function () {

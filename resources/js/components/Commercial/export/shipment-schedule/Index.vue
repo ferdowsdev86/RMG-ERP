@@ -269,6 +269,7 @@
                                             </th>
                                             <th class="capitalize cursor-pointer text-center">Unit</th>
                                             <th class="capitalize cursor-pointer text-center">Buyer&nbsp;Contract</th>
+                                            <th class="capitalize cursor-pointer text-center">Invoice No</th>
                                             <th class="capitalize cursor-pointer text-center">Style</th>
                                             <th class="capitalize cursor-pointer text-center">Order&nbsp;No</th>
                                             <th class="capitalize cursor-pointer text-center">Buyer</th>
@@ -284,6 +285,7 @@
                                             <th class="capitalize cursor-pointer text-center">Carton&nbsp;Size</th>
                                             <th class="capitalize cursor-pointer text-center">Final&nbsp;inspection&nbsp;<br>Date</th>
                                             <th class="capitalize cursor-pointer text-center">PO&nbsp;<br>Ex-fty</th>
+                                            <th class="capitalize cursor-pointer text-center">Actual Ex-fty</th>
                                             <th class="cursor-pointer text-center">Time&nbsp;Of&nbsp;Delivery</th>
                                             <th class="cursor-pointer text-center">Month</th>
                                             <th class="cursor-pointer text-center">Year</th>
@@ -320,7 +322,7 @@
                                     </thead>
                                     <tbody>
                                         <tr v-show="!tableData.length">
-                                            <td class="text-center text-danger" colspan="39">No Data Found</td>
+                                            <td class="text-center text-danger" colspan="41">No Data Found</td>
                                         </tr>
                                         <tr v-show="tableData.length" v-for="(item, i) in tableData" :key="i"
                                             :class="item.request_status === '1' ? 'table-warning' : ''">
@@ -331,6 +333,7 @@
                                             </td>
                                             <td class="text-left">{{ item.unit }}</td>
                                             <td class="text-left">{{ item.buyer_contract }}</td>
+                                            <td class="text-left">{{ item.invoice_no }}</td>
                                             <td class="text-left">{{ item.style }}</td>
                                             <td class="text-left">{{ item.order_no }}</td>
                                             <td class="text-center">{{ item.buyer }}</td>
@@ -348,6 +351,7 @@
                                             <td class="text-center">{{ item.carton_size }}</td>
                                             <td class="text-center">{{ item.final_inspection_date }}</td>
                                             <td class="text-center">{{ item.po_ex_fty }}</td>
+                                            <td class="text-center">{{ item.ex_factory_date }}</td>
                                             <td class="text-center">{{ item.tod }}</td>
                                             <td class="text-center">{{ item.order_month }}</td>
                                             <td class="text-center">{{ item.order_year }}</td>

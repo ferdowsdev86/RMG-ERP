@@ -832,7 +832,7 @@ class TestXYZController extends Controller
     }
     public function ifterBillProcess()
     {
-        $aunit = 10;
+        $aunit = 3;
         $date = '2024-03-';
         $start = '12';
         $end = '31';
@@ -863,7 +863,7 @@ class TestXYZController extends Controller
             $getatt = DB::table($tbm)
             ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id')
             ->where('m.in_date', $day)
-            ->whereNotIn('m.as_id', [6982, 4706, 3820, 6983, 6972, 7102, 6970, 7093, 4021, 1722, 5813, 9043, 1721, 6977, 4653, 5812, 9837, 15146, 15416, 15494, 16644, 17397, 20093, 23656, 24158, 25844, 28239, 29485, 30320, 31695, 31696, 31827, 31646, 32240, 32478])
+            ->whereIn('m.as_id', [1716,2979,12861])
             ->get()
             ->keyBy('asdate')
             ->toArray();
@@ -1177,7 +1177,7 @@ class TestXYZController extends Controller
             }
 
         }
-        dd($insert);
+        // dd($insert);
         // return ($insert);
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(100);
@@ -1398,7 +1398,7 @@ class TestXYZController extends Controller
             $q->on('b.as_id', 't.as_id');
         })
         ->where('t.bill_type', 1)
-        ->whereBetween('t.bill_date', ['2024-03-12', '2024-03-31'])
+        ->whereBetween('t.bill_date', ['2024-03-11', '2024-03-11'])
         ->whereIn('b.as_unit_id', [2])
         //->where('b.as_ot', 1)
         ->whereIn('b.as_section_id', [127,171])
@@ -1408,9 +1408,9 @@ class TestXYZController extends Controller
         //->where('t.pay_status', 1)
         //->groupBy('as_id', true);
         ->whereIn('b.as_location', [7])
-        ->where('t.amount', 30)
+        ->where('t.amount', 20)
         //->get();
-        ->update(['amount' => 40]);
+        ->update(['amount' => 25]);
         return ($getBill);
 
     }
@@ -4884,7 +4884,7 @@ class TestXYZController extends Controller
     }
     public function slaryjob()
     {
-        $asId = 30298; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
+        $asId = 12861; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
         $year = 2024;
         $month = '03';
         $totalDay = 31;

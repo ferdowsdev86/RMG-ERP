@@ -3982,6 +3982,7 @@ class InitialInventoryController extends Controller
                     'gate_in_id' => $request->gi_id,
                     'import_master_id' => $gi_data->import_master_id,
                     'clr_id' => $pi['clr_id'],
+                    'order_id' => $pi['order_id']
                 ],
                     [
                         'pi_id' => $pi['cm_pi_master_id'],
@@ -4019,13 +4020,24 @@ class InitialInventoryController extends Controller
                     $fabric_roll = InspectionFabric::find($roll['id']);
                     if(empty($fabric_roll->shade) && empty($fabric_roll->shrinkage_group))
                     {
-                        $fabric_roll->update(collect($roll)->only([
+                        if($fabric_roll->after_clr_group_id)
+                        {
+                            $fabric_roll->update(collect($roll)->only([
+                                "stl_id", "order_id", "clr_id", "reference_clr_id", "clr_name", "reference_clr_code", "clr_group_id",
+                                "clr_group_name", "clr_group_code", "sup_roll_no", "act_width", "inv_yds", "lot_no", "inv_width", "inv_mtr", "shade"
+                            ])->merge(['gi_child_id' => $gi_details->id,
+                             'result' => $request->send_status == 'inventory' ? 1 : NULL,
+                              'binable' => $request->send_status == 'inventory' ? 1 : NULL])->all());
+                        }else{
+                            $fabric_roll->update(collect($roll)->only([
                                 "stl_id", "order_id", "clr_id", "reference_clr_id", "clr_name", "reference_clr_code", "clr_group_id",
                                 "clr_group_name", "clr_group_code", "sup_roll_no", "act_width", "inv_yds", "lot_no", "inv_width", "inv_mtr", "shade",
                                 "after_clr_group_id","after_clr_group_name","after_clr_group_code"
                             ])->merge(['gi_child_id' => $gi_details->id,
                              'result' => $request->send_status == 'inventory' ? 1 : NULL,
                               'binable' => $request->send_status == 'inventory' ? 1 : NULL])->all());
+                        }
+
                     }
                 }
 

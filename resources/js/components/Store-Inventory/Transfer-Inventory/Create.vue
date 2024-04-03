@@ -1,0 +1,412 @@
+<template>
+    <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:95% !important;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
+                        <i class="las la-chevron-left"></i>
+                    </a>
+                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
+                        Create New Challan
+                    </h5>
+                </div>
+                <div class="modal-body" style="padding-top: 20px">
+                    <template v-if="loader">
+                        <div class="row" >
+                            <div class="col">
+                                <div class="panel">
+                                    <div class="panel-body pt-5">
+                                        <div class="pageload report-section-fixed">
+                                            <div class="animationLoading">
+                                                <div id="container-loader">
+                                                    <div id="one"></div>
+                                                    <div id="two"></div>
+                                                    <div id="three"></div>
+                                                </div>
+                                                <div id="four"></div>
+                                                <div id="five"></div>
+                                                <div id="six"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                    <template v-else>
+                        <div class="row">
+                            <div class="col-md-2">
+                                <div class="form-group has-required has-float-label mb-0">
+                                    <v-select id="unit" class="select-data" v-model="inputField.unit_id"
+                                        :options="Object.values($parent.attributes.units)" disabled label="hr_unit_short_name"
+                                            :reduce="(unit) => unit.hr_unit_id"
+                                        placeholder="Select Unit..."></v-select>
+                                    <label for="unit">Unit</label>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group has-required has-float-label mb-0">
+                                    <v-select id="unit" class="select-data" v-model="inputField.to_unit_id"
+                                        :options="Object.values($parent.attributes.units)" label="hr_unit_short_name"
+                                            :reduce="(unit) => unit.hr_unit_id"
+                                        placeholder="Select Unit..."></v-select>
+                                    <label for="unit">Transfer Unit</label>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-sm-4 px-1">
+                                <div class="form-group has-required has-float-label mb-0">
+                                    <v-select v-model="inputField.gi_id" :filterable="false" @input="getRollList" :options="challans" label="challan_no"
+                                        :reduce="challan=>challan.id" @search="onSearch" id="challan_no" placeholder="Type to search challan ...">
+                                    <template slot="no-options">
+                                    Type to search challan ...
+                                    </template>
+                                    </v-select>
+                                    <label for="challan_no" >Challan</label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <div class="form-group has-float-label mb-0">
+                                    <input type="text" id="challan_no" v-model="inputField.challan_no"
+                                        class="form-control" autocomplete="off" placeholder="Enter Challan Number"
+                                        readonly="readonly" />
+                                    <label for="challan_no">Transfer Challan No.</label>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group has-float-label  mb-0">
+                                    <input type="date" v-model="inputField.challan_date"
+                                        class="form-control" id="challan_date" autocomplete="off" />
+                                    <label for="challan_date">Challan Date</label>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group has-float-label  mb-0">
+                                    <input  type="text" id="transport_name" v-model="inputField.transport_name"
+                                        class="form-control" autocomplete="off" placeholder="Enter Transport Name" />
+                                    <label for="transport_name">Transport Name</label>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group has-float-label  mb-0">
+                                    <input type="text" id="vehicle_no" v-model="inputField.vehicle_no"
+                                        class="form-control" autocomplete="off" placeholder="Enter Vehicle Number" />
+                                    <label for="vehicle_no">Vehicle Number</label>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group has-float-label  mb-0">
+                                    <input type="text" id="driver_name" v-model="inputField.driver_name"
+                                        class="form-control" autocomplete="off" placeholder="Enter Driver Name" />
+                                    <label for="driver_name">Driver Name</label>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group has-float-label  mb-0">
+                                    <input type="text" id="licence_no" v-model="inputField.licence_no"
+                                        class="form-control" autocomplete="off" placeholder="Enter Licence Number" />
+                                    <label for="licence_no">Licence Number</label>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group has-float-label  mb-0">
+                                    <input type="text" id="contact" v-model="inputField.contact" class="form-control" />
+                                    <label for="contact">Contact</label>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="row">
+                            <div class="px-3 w-100 table-responsive"
+                                style="max-height: calc(100vh - 250px); z-index: 0">
+                                <table class="table table-sm table-bordered table-hover">
+                                    <thead>
+                                        <tr class="sticky-top" style="background: aliceblue;">
+                                            <th class="bg-primary sticky-head text-center">Check</th>
+                                            <th class="bg-primary sticky-head text-center">Sl</th>
+                                            <th class="bg-primary sticky-head text-center">Roll No.</th>
+                                            <th class="bg-primary sticky-head text-center">Supplier Roll No.</th>
+                                            <th class="bg-primary sticky-head text-center">Order</th>
+                                            <th class="bg-primary sticky-head text-center">Style</th>
+                                            <th class="bg-primary sticky-head text-center">PO No.</th>
+                                            <th class="bg-primary sticky-head text-center">Color</th>
+                                            <th class="bg-primary sticky-head text-center">Qty (Yds)</th>
+                                            <th class="bg-primary sticky-head text-center">Four Point</th>
+                                            <th class="bg-primary sticky-head text-center">Fabric Inspection</th>
+                                            <th class="bg-primary sticky-head text-center">BIN</th>
+                                        </tr>
+                                        <tr>
+                                            <td class="sticky-head2 text-center"><input type="checkbox" :checked="checkAll" @change="checkAllRolls" /></td>
+                                            <td class="sticky-head2"></td>
+                                            <td class="sticky-head2">
+                                                <input type="text" class="form-control bg-white" style="width:120px;" id="roll_no"
+                                                   v-model="search_params.roll_no" autocomplete="off" />
+                                            </td>
+                                            <td class="sticky-head2">
+                                                <input type="text" class="form-control bg-white" style="width:120px;" id="sup_roll_no"
+                                                   v-model="search_params.sup_roll_no" autocomplete="off" />
+                                            </td>
+                                            <td class="sticky-head2">
+                                                <input type="text" class="form-control bg-white" style="width:120px;" id="order_code"
+                                                   v-model="search_params.order_code" autocomplete="off" />
+                                            </td>
+                                            <td class="sticky-head2">
+                                                <input type="text" class="form-control bg-white" style="width:120px;" id="stl_no"
+                                                   v-model="search_params.stl_no" autocomplete="off" />
+                                            </td>
+                                            <td class="sticky-head2">
+                                                <input type="text" class="form-control bg-white" style="width:120px;" id="po_no"
+                                                   v-model="search_params.po_no" autocomplete="off" />
+                                            </td>
+                                            <td class="sticky-head2">
+                                                <input type="text" class="form-control bg-white" style="width:120px;" id="clr_name"
+                                                   v-model="search_params.clr_name" autocomplete="off" />
+                                            </td>
+                                            <td class="sticky-head2" colspan="4"></td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template v-if="rollLoader">
+                                            <tr><td colspan="12" class="text-center"><i class="fa fa-spinner fa-spin fa-3x text-primary"></i></td></tr>
+                                        </template>
+                                        <template v-else>
+                                            <template v-if="rollListData.length > 0">
+                                                <tr v-for="(roll,i) in rollListData" :key="i">
+                                                    <td class="text-center"><input type="checkbox" :id="`bci_id_${roll.id}`" :name="`roll_id_${roll.id}`" v-model="inputField.rolls" :value="roll.id" @change="checkAll = inputField.rolls.length === rollListData.length ? true : false;" /></td>
+                                                    <td class="text-center">{{i+1}}</td>
+                                                    <td class="text-center">{{roll.roll_no}}</td>
+                                                    <td class="text-center">{{roll.sup_roll_no}}</td>
+                                                    <td class="text-center">{{roll.order_code}}</td>
+                                                    <td class="text-center">{{roll.stl_no}}</td>
+                                                    <td class="text-center">{{roll.po_no}}</td>
+                                                    <td class="text-center">{{roll.clr_name}}</td>
+                                                    <td class="text-center">{{roll.inv_yds}}</td>
+                                                    <td class="text-center" :class="parseInt(roll.inspection_status) === 1 ? 'bg-success' : 'bg-danger'">{{parseInt(roll.inspection_status) === 1 ? 'Yes' : 'No'}}</td>
+                                                    <td class="text-center" :class="parseInt(roll.inspection_entry_status) === 1 ? 'bg-success' : 'bg-danger'">{{parseInt(roll.inspection_entry_status) === 1 ? 'Yes' : 'No'}}</td>
+                                                    <td class="text-center" :class="roll.bin_id ? 'bg-success' : 'bg-danger'">{{roll.bin_id === 1 ? 'Yes' : 'No'}}</td>
+                                                </tr>
+                                            </template>
+                                            <template v-else><tr><td colspan="12" class="text-center text-danger font-weight-bold">No Data Available</td></tr></template>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                        @click="$emit('hideModal')">
+                        <i class="las la-times"></i> Close
+                    </button>
+                    <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                        @click="save()">
+                        <i class="las la-check"></i> Save
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+export default {
+    name: "TransferInventoryCreate",
+    data() {
+        return {
+            rollLoader: false,
+            loader: true,
+            checkAll: false,
+            challans: [],
+            roll_list:[],
+            resultData: null,
+            inputField: {
+                unit_id: null,
+                to_unit_id: null,
+                gi_id: null,
+                challan_no: null,
+                challan_date: null,
+                challan_type: 2,
+                transport_name: null,
+                vehicle_no:null,
+                driver_name:null,
+                licence_no:null,
+                contact:null,
+                total_roll:0,
+                total_roll_qty:0,
+                rolls: [],
+            },
+            search_params:{
+                roll_no:'',
+                sup_roll_no:'',
+                order_code:'',
+                stl_no:'',
+                po_no:'',
+                clr_name:''
+            },
+            dialog: false,
+            order: [],
+            selectedOrder: [],
+            cat_item: [],
+            filter_po_no: "",
+            search_po_no: "",
+        };
+    },
+    created() {
+        this.loader = false;
+        this.inputField.unit_id = parseInt(this.$parent.attributes.user_unit_id);
+        this.inputField.challan_date = this.$parent.attributes.current_date;
+    },
+    watch:{
+        "inputField.to_unit_id": function(value){
+            if(parseInt(this.inputField.unit_id) === parseInt(value))
+            {
+                this.inputField.to_unit_id = null;
+                $.notify('From unit and to unit can\'t be same!','error');
+            }
+        },
+    },
+    computed: {
+        rollListData()
+        {
+            if (this.roll_list.length > 0) {
+                const rolls = this.roll_list.filter((item) => {
+                    const anyConditionNonEmpty = Object.values(this.search_params).some(value => value.trim() !== '');
+                    if (!anyConditionNonEmpty) {
+                        // If all conditions are empty, return true for all items
+                        return true;
+                    }
+                    return Object.entries(this.search_params).every(([key, conditionValue]) => {
+                        const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
+                        // Check if condition is non-empty before filtering
+                        if (conditionValue.trim() === '') {
+                            return true;
+                        }
+                        return itemValue.includes(conditionValue.toLowerCase().trim());
+                    });
+                });
+                return rolls;
+            }
+            return [];
+        },
+    },
+    methods: {
+        async onSearch(search, loading){
+            if(search.length >= 3) {
+                loading(true);
+                await axios.post(`/store_inventory/challan-list/`,{challan_no:search})
+                .then(response => {
+                    this.challans = response.data;
+                })
+                .catch(error => {
+                    console.log(error)
+                    this.errors = true
+                })
+                .finally(() => {
+                    loading(false);
+                })
+            }
+        },
+        async getRollList() {
+            this.check_rolls = [];
+            this.roll_list = [];
+            if (this.inputField.gi_id) {
+                this.rollLoader = true;
+                await axios.get(`/store_inventory/roll-list/${this.inputField.gi_id}`)
+                    .then((response) => {
+                        this.roll_list = response.data;
+                        this.rollLoader = false;
+                    });
+            }
+        },
+        checkAllRolls()
+        {
+            this.checkAll = !this.checkAll;
+            this.inputField.rolls  = this.checkAll ? this.rollListData.map(item => item.id) : [];
+        },
+        save() {
+            if (this.inputField.unit == null) {
+                $.notify("Provide Unit First!", "error");
+            } else if (this.inputField.buyer == null) {
+                $.notify("Provide Buyer First!", "error");
+            } else if (this.inputField.challan_type == null) {
+                $.notify("Provide Challan Type First!", "error");
+            } else {
+                if (this.inputField.challan_type == 1) {
+                    this.inputField.tracking_id = null;
+                }
+                try {
+                    axios
+                        .post("/production/challan/list", this.inputField)
+                        .then(function (response) {
+                            $.notify(response.data.message, response.data.type);
+                            if (response.data.type === "success") {
+                                setTimeout(function () {
+                                    window.location.href =
+                                        window.location.origin +
+                                        "/production/challan/list";
+                                }, 500);
+                            }
+                        });
+                } catch (e) {
+                    console.log(e);
+                }
+            }
+        },
+
+    },
+};
+</script>
+
+<style scoped>
+.modal-header {
+    position: sticky;
+    top: 0;
+    background-color: inherit;
+    z-index: 1055;
+}
+
+.modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 1rem 1rem;
+    border-bottom: 1px solid #dee2e6;
+    border-top-left-radius: calc(0.3rem - 1px);
+    border-top-right-radius: calc(0.3rem - 1px);
+}
+
+.modal-footer {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    width: 100%;
+    background-color: inherit;
+    z-index: 1055;
+    background: #fff;
+}
+
+.modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0.75rem;
+    border-top: 1px solid #dee2e6;
+    border-bottom-right-radius: calc(0.3rem - 1px);
+    border-bottom-left-radius: calc(0.3rem - 1px);
+}
+
+.sticky-head{
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    background: #089bab;
+}
+.sticky-head2{
+    position: sticky;
+    top: 30px;
+    z-index: 999;
+    background: #f3f3f3;
+}
+</style>

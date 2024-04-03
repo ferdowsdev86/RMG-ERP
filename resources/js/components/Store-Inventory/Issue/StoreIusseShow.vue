@@ -126,7 +126,7 @@
                                                     {{ data.order_qty}}
                                                 </td>
                                                 <td class="text-center">
-                                                 
+                                                 {{ data.approved_consumption }}
                                                 </td>
                                                 <td class="text-center">
                                                     {{ data.issue_req_qty}}

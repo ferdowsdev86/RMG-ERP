@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Hr;
 use App\Http\Controllers\Controller;
 use App\Models\Hr\AttCEIL;
 use App\Models\Hr\AttCEW;
+use App\Models\Hr\AttTemp;
 use App\Models\Hr\HrMonthlySalary;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Repository\Hr\OvertimeRepository;
@@ -28,7 +29,7 @@ class AttSalTransferController extends Controller
 
     public function index()
     {
-        return $this->attTransfer();
+        return $this->dataModify();
     }
 
     public function salaryTransfer()
@@ -40,7 +41,7 @@ class AttSalTransferController extends Controller
         $getSalary = HrMonthlySalary::select($select)
             ->where('year', 2024)
             ->where('month', '03')
-            ->whereIn('unit_id', [8])
+            ->whereIn('unit_id', [2])
             // ->where('ot_status', 0)
             ->get()
             ->toArray();
@@ -78,14 +79,14 @@ class AttSalTransferController extends Controller
     public function dataModify()
     {
         $shift_out_limit = 5;
-        $startDate = date('Y-m-d', strtotime('2024-02-24'));
-        $endDate = date('Y-m-d', strtotime('2024-02-29'));
+        $startDate = date('Y-m-d', strtotime('2024-03-01'));
+        $endDate = date('Y-m-d', strtotime('2024-03-31'));
         // $endDate = date('Y-m-t', strtotime($startDate));
-        $tableName = 'hr_attendance_ceil';
+        $tableName = 'hr_attendance_cew';
         $getAttendance = DB::table($tableName)
-            ->select('id', 'as_id', 'in_date', 'in_time', 'out_time', 'hr_shift_code', 'ot_hour', 'remarks', 'night_flag')
+            ->select('id', 'as_id', 'in_date', 'in_time', 'out_time', 'hr_shift_code', 'ot_hour', 'remarks', 'night_flag', 'shift_end', 'break_minute')
             ->whereBetween('in_date', [$startDate, $endDate])
-            // ->whereNotIn('as_id', [4539,4569,4536,4516,4523,4518,3130,4520,4521,4548,3120,4499,4504,4541,10152,9742,12065,14796,14797,14801,14803,15128,16595,17249,17516,20095,20545,20932,22339,23135,23209,23265,25841,25963,28204,28205,28206,28728,28731])
+            // ->whereNotIn('as_id', [9742,15128,12065,28204,28205,28206,3120,28728,3130,28731,20545,22339,23135,17249,25963,17516,20095,4499,4504,4516,4518,4520,10152,4521,23209,4523,4536,4539,4541,4548,20932,14796,14797,14801,14803,16595,4569,23265,25841])
             // ->whereNull('o_time')
             // ->where('ot_hour', '>', 5)
             // ->where('ot_hour', 0)
@@ -109,7 +110,7 @@ class AttSalTransferController extends Controller
             ->keyBy('hr_shift_code');
         $getShiftData = array_merge($getShiftMaster->toArray(), $getShiftHistory->toArray());
         $extraBreak = DB::table('hr_shift_extra_break')
-            ->where('start_date', '>', '2023-03-22')
+            ->where('start_date', '>', '2024-03-11')
             ->whereIn('hr_shift_id', array_column($getShiftData, 'hr_shift_id'))
             ->get()
             ->keyBy('hr_shift_id');
@@ -137,15 +138,21 @@ class AttSalTransferController extends Controller
             }else{
                 $f_out_time = Carbon::parse($outTime)->addHours($shift_out_limit)->format('Y-m-d H:i:s');
             }
-            
+            // dd($extra_break);
             if($extra_break != '' && $inDate >= $extra_break->start_date && $inDate <= $extra_break->end_date){
                 $extra_start = $outDate.' '.$extra_break->hr_break_start_time;
                 $extra_end = Carbon::parse($extra_start)->addMinutes($extra_break->hr_shift_break_time)->format('Y-m-d H:i:s');
-                if($f_out_time >= $extra_start && $f_out_time <= $extra_end){
+                
+                if($f_out_time >= $extra_start && $extra_end <= $f_out_time){
                     $f_out_time = Carbon::parse($f_out_time)->addMinutes($extra_break->hr_shift_break_time)->format('Y-m-d H:i:s');
+                }elseif($f_out_time > $extra_start && $f_out_time <= $extra_end){
+                    dd($f_out_time, $extra_start);
+                    $min = $f_out_time - $extra_start;
                 }
+                // dd($f_out_time, $extra_start, $extra_end, $extra_break);
             }
             if($q->out_time > $f_out_time){
+                // dd($q, $q->out_time, $f_out_time);
                 $addMin = Carbon::parse($f_out_time)->subSeconds(rand(0,539))->format('Y-m-d H:i:s');
                 $q->o_time = $q->out_time;
                 $q->out_time = $addMin;
@@ -195,7 +202,7 @@ class AttSalTransferController extends Controller
             }
         }
         $hour_diff = collect($hour_diff)->sortByDesc('as_id');
-        // dd($hour_diff, $data);
+        // dd($data);
         // return (new FastExcel(collect($hour_diff)))->download('att-issue.xlsx');
         $chunked = array_chunk($data, 300);
         foreach ($chunked as $key => $update) {
@@ -209,5 +216,68 @@ class AttSalTransferController extends Controller
         return count($data);
         return 'success';
         
+    }
+
+    public function dataModifyReverse()
+    {
+
+        $table_columns = Schema::getColumnListing('hr_att_temp');
+        // $tableName = 'hr_attendance_cew';
+        $exclude_columns = ['id'];
+        $select = array_diff($table_columns, (array) $exclude_columns);
+        $startDate = date('Y-m-d', strtotime('2024-03-25'));
+        $endDate = date('Y-m-d', strtotime('2024-03-31'));
+        // $endDate = date('Y-m-t', strtotime($startDate));
+
+        $getAttendance = AttTemp::select($select)
+            ->select('hr_att_temp.as_id', 'hr_att_temp.in_date', 'hr_att_temp.in_time', 'hr_att_temp.out_time', 'hr_att_temp.hr_shift_code', 'hr_att_temp.remarks', 'hr_att_temp.created_at', 'hr_att_temp.updated_by', 'hr_att_temp.created_by', 'hr_att_temp.updated_at', 'hr_att_temp.ot_hour', 'hr_att_temp.late_status', 'hr_att_temp.line_id', 'hr_att_temp.in_unit', 'hr_att_temp.out_unit', 'hr_att_temp.o_time', 'hr_att_temp.late_start', 'hr_att_temp.break_minute', 'hr_att_temp.shift_start', 'hr_att_temp.shift_end', 'hr_att_temp.night_flag')
+            ->leftJoin('hr_as_basic_info as b', 'hr_att_temp.as_id', 'b.as_id')
+            ->where('b.as_unit_id', 2)
+            ->whereBetween('in_date', [$startDate, $endDate])
+            ->get()
+            ->toArray();
+        // dd(count($getAttendance));
+        $chunked = array_chunk($getAttendance, 800);
+        foreach ($chunked as $key => $insert) {
+            DB::table('hr_attendance_ceil')->insertOrIgnore($insert);
+        }
+
+        dd(count($getAttendance));
+
+
+        $startDate = date('Y-m-d', strtotime('2024-03-11'));
+        $endDate = date('Y-m-d', strtotime('2024-03-16'));
+        $table_columns = Schema::getColumnListing('hr_attendance_ceil');
+        // $tableName = 'hr_attendance_cew';
+        $exclude_columns = ['id'];
+        $select = array_diff($table_columns, (array) $exclude_columns);
+
+
+        $getAttendance = DB::table('hr_att_temp as t')
+            ->select('t.as_id', 't.in_date', 't.in_time', 't.out_time', 't.hr_shift_code', 't.remarks', 't.created_at', 't.updated_by', 't.created_by', 't.updated_at', 't.ot_hour', 't.late_status', 't.line_id', 't.in_unit', 't.out_unit', 't.o_time', 't.late_start', 't.break_minute', 't.shift_start', 't.shift_end', 't.night_flag')
+            ->leftJoin('hr_as_basic_info as b', 't.as_id', 'b.as_id')
+            ->whereBetween('t.in_date', [$startDate, $endDate])
+            ->where('b.as_unit_id', 2)
+            ->take(1)
+            ->get()
+            ->toArray();
+        // $getAttendance = DB::table('hr_att_temp as t')
+        //     ->select('t.as_id', 't.in_date', 't.in_time', 't.out_time', 't.hr_shift_code', 't.remarks', 't.created_at', 't.updated_by', 't.created_by', 't.updated_at', 't.ot_hour', 't.late_status', 't.line_id', 't.in_unit', 't.out_unit', 't.o_time', 't.late_start', 't.break_minute', 't.shift_start', 't.shift_end', 't.night_flag')
+        //     ->leftJoin('hr_as_basic_info as b', 't.as_id', 'b.as_id')
+        //     ->whereBetween('t.in_date', [$startDate, $endDate])
+        //     ->where('b.as_unit_id', 2)
+        //     ->take(1)
+        //     ->get()
+        //     ->toArray();
+        // dd($getAttendance);
+        // dd(count($getAttendance));
+        $chunked = array_chunk($getAttendance, 800);
+        $d = DB::table('hr_attendance_ceil')->insertOrIgnore($getAttendance);
+        dd($d);
+        foreach ($chunked as $key => $insert) {
+            dd($insert);
+            DB::table('hr_attendance_ceil')->insertOrIgnore($insert);
+        }
+        return count($getAttendance);
     }
 }

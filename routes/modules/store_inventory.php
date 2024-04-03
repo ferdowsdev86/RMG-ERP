@@ -6,6 +6,11 @@ Route::get('store_inventory/pi/view/{pi_id}', 'Merch\ProformaInvoice\ProformaInv
 Route::get('store_inventory/checking-info', 'Merch\ProformaInvoice\ProformaInvoiceController@showList');
 Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function () {
     Route::get('/', 'DashboardController@index');
+
+    Route::resource('transfer-inventory', 'TransferInventoryController');
+    Route::get('transfer-inventory-data', 'TransferInventoryController@dataTable');
+    Route::post('challan-list', 'TransferInventoryController@challan_list');
+    Route::get('roll-list/{gi_id}', 'TransferInventoryController@roll_list');
     //Reports
     Route::group(['prefix' => 'reports', 'namespace' => 'Reports'], function () {
         Route::get('builder', 'ReportBuilderController@index');
@@ -347,4 +352,4 @@ Route::group(['prefix' => 'stationary-inventory', 'namespace' => 'DirectInventor
     Route::post('get-items-by-category', 'DirectMachinaryInventoryController@getStationaryItemsByCategory');
     Route::post('get-items-by-search', 'DirectMachinaryInventoryController@getStationaryItemsBySearch');
 });
-// 
+//

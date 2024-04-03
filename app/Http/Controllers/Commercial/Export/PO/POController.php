@@ -136,7 +136,10 @@ class POController extends Controller
             ->leftJoin('mr_material_color as mc', 'a.clr_id','=','mc.clr_id')
             ->leftJoin('mr_style as c', 'b.mr_style_stl_id', 'c.stl_id')
             ->leftJoin('mr_stl_bom_other_costing as g', 'c.stl_id', 'g.mr_style_stl_id')
-            ->leftJoin('mbmcomm.export_child_po_info as ecp', 'a.po_id', 'ecp.mr_purchase_order_id')
+            ->leftJoin('mbmcomm.export_child_po_info as ecp', function($join) {
+                $join->on('a.po_id', '=', 'ecp.mr_purchase_order_id')
+                     ->where('ecp.export_master_id', '!=', 0);
+            })
             ->leftJoin('mbmcomm.export_master as e', 'ecp.export_master_id', 'e.id')
             // ->leftJoin('mr_buyer as d', 'b.mr_buyer_b_id', '=', 'd.b_id')
             // ->leftJoin('mr_brand as f', 'b.mr_brand_br_id', '=', 'f.br_id')

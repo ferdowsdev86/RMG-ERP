@@ -93,3 +93,4 @@ Vue.component('store-inv-bin', require('./../components/Store-Inventory/final_in
 
 Vue.component("store-gete-in-to-inventory",require("../components/Store-Inventory/GateInToInventory.vue").default);
 Vue.component("store-dashboard",require("../components/Store-Inventory/Dashboard/Index.vue").default);
+Vue.component("transfer-inventory",require("../components/Store-Inventory/Transfer-Inventory/Index.vue").default);

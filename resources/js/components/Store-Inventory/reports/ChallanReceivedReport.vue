@@ -48,13 +48,14 @@
                                             <td>PO/PI</td>
                                             <td>LC No</td>
                                             <td>Order No</td>
-                                            <td>Garment Ex-Fty</td>
+                                            <td>Garm. Ex Fty</td>
                                             <td>File No</td>
                                             <td>Grn No</td>
                                             <td>Item Name</td>
                                             <td>Description</td>
                                             <td>Color</td>
                                             <td>Fabric Article</td>
+                                            <td>Type</td>
                                             <td>Roll</td>
                                             <td>PKG</td>
                                             <td>UOM</td>
@@ -65,7 +66,7 @@
                                         <tr v-for="challanData in data['fab']">
                                             <td>{{ challanData.receive_date }}</td>
                                             <td>{{ challanData.sup_name }}</td>
-                                            <td>{{ challanData.b_name }}</td>
+                                            <td>{{ challanData.b_shortname }}</td>
                                             <td>{{ challanData.challan_no }}</td>
                                             <td>{{ challanData.stl_no }}</td>
                                             <td>{{ challanData.pi_no }}</td>
@@ -78,10 +79,11 @@
                                             <td>{{ challanData.description }}</td>
                                             <td>{{ challanData.clr_name }}</td>
                                             <td>{{ challanData.art_name }}</td>
-                                            <td>{{ challanData.total_roll_qty }}</td>
-                                            <td>{{ challanData.package_qty }}</td>
+                                            <td>{{ challanData.direct_status }}</td>
+                                            <td>{{ challanData.roll_count }}</td>
+                                            <td>{{ challanData.package }}</td>
                                             <td>{{ challanData.pkg_uom }}</td>
-                                            <td>{{ challanData.receive_qty }}</td>
+                                            <td>{{ challanData.challan_qty || 'Pending' }}</td>
                                         </tr>
                                     </tbody>
                                 </table>                            
@@ -120,7 +122,7 @@
                                             <td>{{ challanDataAcc.hr_unit_short_name }}</td>
                                             <td>{{ challanDataAcc.receive_date }}</td>
                                             <td>{{ challanDataAcc.sup_name }}</td>
-                                            <td>{{ challanDataAcc.b_name }}</td>
+                                            <td>{{ challanDataAcc.b_shortname }}</td>
                                             <td>{{ challanDataAcc.challan_no }}</td>
                                             <td>{{ challanDataAcc.stl_no }}</td>
                                             <td>{{ challanDataAcc.pi_no }}</td>
@@ -131,7 +133,7 @@
                                             <td>{{ challanDataAcc.clr_name }}</td>
                                             <td>{{ challanDataAcc.art_name }}</td>
                                             <td>{{ challanDataAcc.pkg_uom }}</td>
-                                            <td>{{ challanDataAcc.receive_qty }}</td>
+                                            <td>{{ challanDataAcc.challan_qty || 'Pending' }}</td>
                                         </tr>
                                     </tbody>
                                 </table>                            

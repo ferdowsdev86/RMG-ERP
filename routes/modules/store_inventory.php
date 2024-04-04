@@ -6,6 +6,11 @@ Route::get('store_inventory/pi/view/{pi_id}', 'Merch\ProformaInvoice\ProformaInv
 Route::get('store_inventory/checking-info', 'Merch\ProformaInvoice\ProformaInvoiceController@showList');
 Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function () {
     Route::get('/', 'DashboardController@index');
+
+    Route::resource('transfer-inventory', 'TransferInventoryController');
+    Route::get('transfer-inventory-data', 'TransferInventoryController@dataTable');
+    Route::post('challan-list', 'TransferInventoryController@challan_list');
+    Route::get('roll-list/{gi_id}', 'TransferInventoryController@roll_list');
     //Reports
     Route::group(['prefix' => 'reports', 'namespace' => 'Reports'], function () {
         Route::get('builder', 'ReportBuilderController@index');
@@ -222,6 +227,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('gate-in-to-inventory-report', 'GateIn2InventoryController@getReport');
 
     Route::get('open-time-line', 'GateIn2InventoryController@openTimeLine');
+    Route::get('details-from-inspection', 'GateIn2InventoryController@detailsFromInspection');
+    Route::get('inspection-entry-from-gate-in-to-inventory', 'GateIn2InventoryController@inspectionEntry');
+    Route::get('transfer-to-bin-without-stock', 'GateIn2InventoryController@transferToBinWithoutStock');
 
     //setup
     Route::group(['prefix' => 'setup'], function () {
@@ -344,4 +352,4 @@ Route::group(['prefix' => 'stationary-inventory', 'namespace' => 'DirectInventor
     Route::post('get-items-by-category', 'DirectMachinaryInventoryController@getStationaryItemsByCategory');
     Route::post('get-items-by-search', 'DirectMachinaryInventoryController@getStationaryItemsBySearch');
 });
-// 
+//

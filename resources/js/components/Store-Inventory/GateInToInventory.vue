@@ -63,7 +63,7 @@
                                     </div>
 
                                     <div class="row">
-                                        <table class="table table-bordered">
+                                        <table class="table table-bordered table-responsive">
                                             <thead>
                                                 <tr>
                                                     <th style="width: 120px;">Serial</th>
@@ -147,7 +147,9 @@
                                                             <td>{{ data.gate_in_code }}</td>
                                                             <td>{{ data.item_name }}</td>
                                                             <td>Yard</td>
-                                                            <td class="text-right" style="cursor: pointer;" @click="openTimeLine(data)">{{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}</td>
+                                                            <td class="text-right">
+                                                                <span class="hover-text-primary" style="cursor: pointer;" @click="openTimeLine(data)">{{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}</span>
+                                                            </td>
                                                             <td class="text-right">{{ numberFormat(data.stock_qty, 2, '.', ',') }}</td>
                                                         </tr>
                                                     </template>
@@ -186,23 +188,45 @@
                                 <v-container>
                                     <div class="row" style="margin-top: 20px; margin-bottom: 20px;">
                                         <div class="col-12">
-                                            <div class="flex-parent">
-                                                <div class="input-flex-container" v-if="dialogData != null">
-                                                    <div class="input" v-if="dialogData.shade_shrinkage_status">
-                                                        <span data-year="Shade Shrinkage" :data-info="`${numberFormat(dialogData.shade_shrinkage_percent, 2, '.', ',')}%`"></span>
+                                            <template v-if="dialogLoading">
+                                                <div class="animationLoading" id="report" style="height: 100px; width: 100%; padding: 0; margin: 0;">
+                                                    <div id="container-loader">
+                                                        <div id="one"></div>
+                                                        <div id="two"></div>
+                                                        <div id="three"></div>
                                                     </div>
-                                                    <div class="input" v-if="dialogData.four_point_status">
-                                                        <span data-year="Four Point" :data-info="`${numberFormat(dialogData.four_point_percent, 2, '.', ',')}%`"></span>
+                                                    <div id="four"></div>
+                                                </div>
+                                            </template>
+                                            <template v-else>
+                                                <div class="flex-parent">
+                                                    <div class="input-flex-container" v-if="dialogData != null">
+                                                        <div class="input has-value" v-if="dialogData.gate_in_status">
+                                                            <span data-year="Gate In" :data-info="`Total Roll Qty: ${dialogData.gate_in_qty}`"></span>
+                                                        </div>
+                                                        <div class="input" v-if="dialogData.shade_shrinkage_status" :class="`${dialogData.shade_shrinkage_percent == 0 ? 'has-zero' : 'has-value'}`" :style="`background-color: ${dialogData.shade_shrinkage_percent == 0 ? '#e1e1e1' : '#2C3E50'}`">
+                                                            <span data-year="Shade Shrinkage" :data-info="`${numberFormat(dialogData.shade_shrinkage_percent, 2, '.', ',')}%`"></span>
+                                                        </div>
+                                                        <div class="input" v-if="dialogData.four_point_status" :class="`${dialogData.four_point_percent == 0 ? 'has-zero' : 'has-value'}`" :style="`background-color: ${dialogData.four_point_percent == 0 ? '#e1e1e1' : '#2C3E50'}`">
+                                                            <span data-year="Four Point" :data-info="`${numberFormat(dialogData.four_point_percent, 2, '.', ',')}%`"></span>
+                                                        </div>
+                                                        <div class="input" v-if="dialogData.bin_status" :class="`${dialogData.bin_percentages == 0 ? 'has-zero' : 'has-value'}`" :style="`background-color: ${dialogData.bin_percentages == 0 ? '#e1e1e1' : '#2C3E50'}`">
+                                                            <span data-year="Bin" :data-info="`${numberFormat(dialogData.bin_percentages, 2, '.', ',')}%`"></span>
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </div>
+                                            </template>
                                         </div>
                                     </div>
                                 </v-container>
                             </v-card-text>
                             <v-card-actions>
+                                <!-- <button class="btn btn-sm btn-info">Details</button> -->
+                                <v-btn color="green darken-1" elevated @click="details(dialogOpenFor)" >
+                                    Details
+                                </v-btn>
                                 <v-spacer></v-spacer>
-                                <v-btn color="blue darken-1" text @click="modalClose" >
+                                <v-btn color="red darken-1" elevated @click="modalClose" >
                                     Close
                                 </v-btn>
                             </v-card-actions>
@@ -212,17 +236,20 @@
                 </v-app>
             </div>
         </div>
+        <FabricInspectionDetails v-if="fabricInspectionModal" :item="fabricInspectionData"
+            @hideModal="fabricInspectionModal = false; modalClose(); getReport('web', 1, true)" :unit="fields.unit" />
     </div>
     <!-- /.page-content -->
 </template>
 
 <script>
+    import FabricInspectionDetails from "./FabricInspectionDetails";
     import { http } from "@/http";
     import Pagination from 'vue-pagination-2';
 
     export default {
         name: "GateInToInventoryReport",
-        components: { Pagination },
+        components: { Pagination, FabricInspectionDetails },
         data() {
             return {
                 loading: false,
@@ -243,6 +270,10 @@
                 },
                 dialog: false,
                 dialogData: null,
+                dialogLoading: false,
+                dialogOpenFor: {},
+                fabricInspectionData: null,
+                fabricInspectionModal: false,
                 // units: this.attributes.units,
                 // categories: this.attributes.categories,
             };
@@ -305,15 +336,44 @@
                 }  
             },
             async openTimeLine(data) {
-                await http.get("/store_inventory/open-time-line", { params: data })
+                // if (data.incomplete_stock_qty > 0) {
+                    if (data.inspection_id != undefined && data.gi_child_id != undefined) {
+                        this.dialogOpenFor = data;
+
+                        data = {
+                            "inspection_id": data.inspection_id,
+                            "gi_child_id": data.gi_child_id,
+                            "stock": data.bin_qty
+                        }
+
+                        this.dialog = true;
+                        this.dialogLoading = true;
+
+                        await http.get("/store_inventory/open-time-line", { params: data })
                             .then(res => {
-                                this.dialog = true;
+                                this.dialogLoading = false;
                                 this.dialogData = res.data;
                             })
+                    } else {
+                        $.notify("This record is directly inserted into stock", 'info');
+                    }
+                    
+                // } else {
+                //     $.notify("This value is 0", 'error');
+                // }
+                
             },
             modalClose() {
                 this.dialogData = null;
                 this.dialog = false;
+            },
+            async details(data) {
+                // console.log(data);
+                await http.get("/store_inventory/details-from-inspection", { params: data }).then(res => {
+                    this.fabricInspectionData = res.data.tableData[0];
+                    this.fabricInspectionModal = true;
+                    // console.log(this.fabricInspectionData);
+                });
             }
         },
     };
@@ -333,6 +393,10 @@
 </style>
 
 <style scoped>
+.hover-text-primary:hover {
+    color: #0cb0c2;
+}
+
 .v-dialog.v-dialog--active.v-dialog--persistent {
     width: 900px;
 }
@@ -367,17 +431,34 @@
 .input:hover {
   cursor: pointer;
 }
-.input::before, .input::after {
+/* .input::before,  */
+.input::after {
   content: "";
   display: block;
   position: absolute;
   z-index: -1;
   top: 50%;
   transform: translateY(-50%);
-  background-color: #2C3E50;
   width: 4vw;
   height: 5px;
   max-width: 50px;
+}
+
+.input:last-child::after {
+  content: "";
+  display: block;
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  max-width: 0;
+}
+
+.input.has-value::before, 
+.input.has-value::after {
+  background-color: #2C3E50;
 }
 .input::before {
   left: calc(-4vw + 12.5px);
@@ -403,7 +484,9 @@
 .input.active span::after {
   font-size: 15px;
 }
-.input.active ~ .input, .input.active ~ .input::before, .input.active ~ .input::after {
+.input.active ~ .input, 
+.input.active ~ .input::before, 
+.input.active ~ .input::after {
   background-color: #AEB6BF;
 }
 .input span {
@@ -415,7 +498,8 @@
   transform: translate(-50%, -50%);
   visibility: hidden;
 }
-.input span::before, .input span::after {
+.input span::before, 
+.input span::after {
   visibility: visible;
   position: absolute;
   left: 50%;
@@ -433,6 +517,11 @@
   transform: translateX(-5px) rotateZ(-45deg);
   font-size: 12px;
   text-indent: -10px;
+}
+
+.input.has-zero::before, 
+.input.has-zero::after {
+  background-color: #e1e1e1;
 }
 
 .description-flex-container {

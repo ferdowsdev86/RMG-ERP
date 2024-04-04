@@ -1,0 +1,40 @@
+<?php
+namespace App\Http\Controllers\StoreInventory;
+
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use App\Services\StoreInventory\TransferInventoryService;
+
+class TransferInventoryController extends Controller
+{
+    protected $transferInventory;
+    public function __construct(TransferInventoryService $transferInventory)
+    {
+          $this->transferInventory = $transferInventory;
+    }
+    public function index()
+    {
+        $data = $this->transferInventory->index();
+        return view('store_inventory.transfer-inventory.index', compact('data'));
+    }
+
+    public function dataTable(Request $request)
+    {
+        return $this->transferInventory->dataTable($request);
+    }
+
+    public function store(Request $request)
+    {
+        return response()->json($this->transferInventory->store($request));
+    }
+
+    public function challan_list(Request $request)
+    {
+        return response()->json($this->transferInventory->challan_list($request));
+    }
+
+    public function roll_list(int $gi_id)
+    {
+        return response()->json($this->transferInventory->roll_list($gi_id));
+    }
+}

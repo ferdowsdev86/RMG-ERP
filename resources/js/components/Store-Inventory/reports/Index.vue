@@ -102,12 +102,12 @@
                         <!-- Start :: Available Columns Checkbox -->
                         <div class="report_format_section">
                             <hr />
-                            <div v-if="fields.report_type === 'initial_inventory'" class="form-group has-float-label select-search-group capitalize">
+                            <div v-if="fields.report_type === 'initial_inventory' || fields.report_type === 'challan_received'" class="form-group has-float-label select-search-group capitalize">
                                 <v-select v-model="fields.category" :options="categories" label="key" :reduce="(report_type) => report_type.value" id="category" placeholder="Type To Search category"></v-select>
                                 <label for="category">Category</label>
                             </div>
                             <!-- <template v-if="fields.searchBy == 'challan'"> -->
-                                <div  v-if="!['erp_issue','erp_received','order_status','direct_issue','direct_received'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize " :class="fields.report_type != 'initial_inventory'?'has-required':''">
+                                <div  v-if="!['erp_issue','erp_received','order_status','direct_issue','direct_received'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize " :class="(fields.report_type != 'initial_inventory' && fields.report_type != 'challan_received')?'has-required':''">
                                     <v-select v-model="fields.challans"
                                         :options="challans"
                                         :filterable="false"
@@ -415,6 +415,7 @@ export default {
                 { key: "Direct Issue", value: "direct_issue" },
                 { key: "Direct Received", value: "direct_received" },
                 { key: "Initial Inventory", value: "initial_inventory" },
+                { key: "Challan Received", value: "challan_received" },
 
             ],
             items:[],
@@ -530,7 +531,7 @@ export default {
             let flag = true;
             let message = '';
 
-            if(!['erp_issue','erp_received','order_status','direct_issue','direct_received', 'initial_inventory'].includes(this.fields.report_type) && !this.fields.challans){
+            if(!['erp_issue','erp_received','order_status','direct_issue','direct_received','challan_received', 'initial_inventory'].includes(this.fields.report_type) && !this.fields.challans){
                 flag = false;
                 message = "Challan No required!";
             }
@@ -539,7 +540,6 @@ export default {
                 flag = false;
                 message = "Date fields required!";
             }
-
             // if (this.fields.report_type === "four_point_inspection") {
             //     if(this.fields.clr_id == null || this.fields.clr_id == "")
             //     {

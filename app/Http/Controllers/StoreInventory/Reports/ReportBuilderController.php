@@ -235,8 +235,9 @@ class ReportBuilderController extends Controller
                 'gi.receiver_unit_id',
                 'gi.gate_in_code',
                 'msu.sup_name',
-                'mb.b_name',
+                'mb.b_shortname',
                 'gi.challan_no',
+                DB::raw('CASE WHEN gi.direct_status = 0 THEN "Commercial" ELSE "Direct" END AS direct_status'),
                 'ms.stl_no',
                 'pi.pi_no',
                 'bm.lc_number',
@@ -247,17 +248,18 @@ class ReportBuilderController extends Controller
                 'ma.art_name',
                 DB::raw("COALESCE(mci.item_name, 'Fabric') as item_name"),
                 'mci.description',
-                'gi.total_roll_qty',
-                'sim.package_qty',
+                'gi.package',
                 'uom.measurement_short_name as pkg_uom',
-                'gid.receive_qty'
+                'gid.receive_qty',
+                DB::raw('(SELECT SUM(sif.inv_yds) FROM mbm_store_inventory.st_inspection_fabric as sif LEFT JOIN mbm_store_inventory.st_inspection_master as sim ON sim.id = sif.inspection_id WHERE sim.gi_id = gi.id) as challan_qty'),
+                DB::raw('(SELECT COUNT(sif.id) FROM mbm_store_inventory.st_inspection_fabric as sif LEFT JOIN mbm_store_inventory.st_inspection_master as sim ON sim.id = sif.inspection_id WHERE sim.gi_id = gi.id) as roll_count'),
             )
             ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'gid.gate_in_id', '=', 'gi.id')
             ->leftJoin('mbmcomm.import_master AS im', 'im.id', '=', 'gi.import_master_id')
             ->leftJoin('mbm_store_inventory.st_inspection_master AS sim', 'sim.gi_id', '=', 'gi.id')
             ->leftJoin('mbmcomm.btb_master AS bm', 'bm.id', '=', 'im.btb_master_id')
             ->leftJoin('mr_order_entry AS moe', 'moe.order_id', '=', 'gid.order_id')
-            ->leftJoin('uom', 'uom.id', '=', 'im.pkg_uom_id')
+            ->leftJoin('uom', 'uom.id', '=', 'gi.pkg_uom_id')
             ->leftJoin('mr_material_color AS mc', 'mc.clr_id', '=', 'gid.clr_id')
             ->leftJoin('mr_article AS ma', 'ma.id', '=', 'gid.art_id')
             ->leftJoin('cm_file AS cf', 'cf.id', '=', 'bm.file_id')

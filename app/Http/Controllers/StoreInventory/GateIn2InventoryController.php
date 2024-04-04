@@ -270,14 +270,23 @@ class GateIn2InventoryController extends Controller
     public function openTimeLine(Request $request)
     {
         $data = DB::table("mbm_store_inventory.st_inspection_fabric as f")
-                    ->where("inspection_id", $request->inspection_id)
-                    ->where('gi_child_id', $request->gi_child_id)
+                    ->select("f.shrinkage_width", "f.avg_point", "i.qty", "i.bin_id", DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"))
+                    ->leftJoin("mbm_store_inventory.st_inventory as i", "i.roll", "f.roll_no")
+                    ->where("f.inspection_id", $request->inspection_id)
+                    ->where('f.gi_child_id', $request->gi_child_id)
                     ->get();
         
-        // dd($request->all(), $data);
+        $gateIn = DB::table("mbm_store_inventory.gate_in as gi")
+                    ->select("gi.total_roll_qty")
+                    ->leftJoin("mbm_store_inventory.gate_in_details as gid", "gid.gate_in_id", "gi.id")
+                    ->where("gid.id", $request->gi_child_id)
+                    ->get()->first();
 
         $shrinkageCount = 0;
         $fourPointCount = 0;
+
+        $totalActYds = $data->sum('act_yds');
+        $totalBinQty = $data->where('bin_id', "!=", null)->sum('qty');
 
         $data->map(function ($item) use (&$shrinkageCount, &$fourPointCount) {
             if ($item->shrinkage_width != 0) {
@@ -293,6 +302,8 @@ class GateIn2InventoryController extends Controller
 
         $response['gate_in_status'] = isset($request->gi_child_id) ? 'Yes' : 'No';
 
+        $response['gate_in_qty'] = $gateIn->total_roll_qty ?? 0;
+
         $response['shade_shrinkage_status'] = $shrinkageCount > 0 ? 'Yes' : 'No';
 
         $response['shade_shrinkage_percent'] =  $shrinkageCount / $data->count() * 100;
@@ -301,9 +312,9 @@ class GateIn2InventoryController extends Controller
         
         $response['four_point_percent'] = $fourPointCount / $data->count() * 100;
 
-        $response['bin_status'] = 'Yes';
+        $response['bin_status'] = $totalBinQty == 0 ? 'No' : 'Yes';
 
-        $response['bin_percentages'] = 100;
+        $response['bin_percentages'] = $totalBinQty == 0 ? 0 : (int)$totalBinQty / $totalActYds * 100;
 
         return response()->json($response);
     }
@@ -584,7 +595,7 @@ class GateIn2InventoryController extends Controller
             });
 
             DB::commit();
-            
+
             return response()->json(["message" => "Your selected roll has been marked as inventory!"]);
         } catch (Exception $ex) {
 

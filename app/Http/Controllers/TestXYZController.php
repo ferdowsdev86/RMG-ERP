@@ -69,7 +69,7 @@ class TestXYZController extends Controller
         // $salaryStructure = salary_breakdown();
         // dd((float)$salaryStructure->other_benefit);
         
-        return $this->slaryjob();
+        // return $this->buyerSalaryProcess();
         return "";
     }
 
@@ -3656,16 +3656,17 @@ class TestXYZController extends Controller
 
 
 
-        $buyerId = 7; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm, 7=aql
+        $buyerId = 3; //3 = ceil2, 4 = ceil4, 8 =ceil, 9=mbm, 7=aql
         
         $insert = [
-            
+            10152,
+            4541
         ];
         
-        $date = '2024-01-01';
+        $date = '2024-02-01';
 
         $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
-
+        // dd($buyer);
         $queue = (new ProcessBuyerSalary($buyer, date('m', strtotime($date)), date('Y', strtotime($date)), ($insert)))
         ->onQueue('buyersalary')
         ->delay(Carbon::now()->addSeconds(2));

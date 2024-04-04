@@ -63,7 +63,7 @@
                                     </div>
 
                                     <div class="row">
-                                        <table class="table table-bordered">
+                                        <table class="table table-bordered table-responsive">
                                             <thead>
                                                 <tr>
                                                     <th style="width: 120px;">Serial</th>
@@ -201,16 +201,16 @@
                                             <template v-else>
                                                 <div class="flex-parent">
                                                     <div class="input-flex-container" v-if="dialogData != null">
-                                                        <div class="input" v-if="dialogData.gate_in_status">
-                                                            <span data-year="Gate In" data-info=""></span>
+                                                        <div class="input has-value" v-if="dialogData.gate_in_status">
+                                                            <span data-year="Gate In" :data-info="`Total Roll Qty: ${dialogData.gate_in_qty}`"></span>
                                                         </div>
-                                                        <div class="input" v-if="dialogData.shade_shrinkage_status">
+                                                        <div class="input" v-if="dialogData.shade_shrinkage_status" :class="`${dialogData.shade_shrinkage_percent == 0 ? 'has-zero' : 'has-value'}`" :style="`background-color: ${dialogData.shade_shrinkage_percent == 0 ? '#e1e1e1' : '#2C3E50'}`">
                                                             <span data-year="Shade Shrinkage" :data-info="`${numberFormat(dialogData.shade_shrinkage_percent, 2, '.', ',')}%`"></span>
                                                         </div>
-                                                        <div class="input" v-if="dialogData.four_point_status">
+                                                        <div class="input" v-if="dialogData.four_point_status" :class="`${dialogData.four_point_percent == 0 ? 'has-zero' : 'has-value'}`" :style="`background-color: ${dialogData.four_point_percent == 0 ? '#e1e1e1' : '#2C3E50'}`">
                                                             <span data-year="Four Point" :data-info="`${numberFormat(dialogData.four_point_percent, 2, '.', ',')}%`"></span>
                                                         </div>
-                                                        <div class="input" v-if="dialogData.bin_status">
+                                                        <div class="input" v-if="dialogData.bin_status" :class="`${dialogData.bin_percentages == 0 ? 'has-zero' : 'has-value'}`" :style="`background-color: ${dialogData.bin_percentages == 0 ? '#e1e1e1' : '#2C3E50'}`">
                                                             <span data-year="Bin" :data-info="`${numberFormat(dialogData.bin_percentages, 2, '.', ',')}%`"></span>
                                                         </div>
                                                     </div>
@@ -221,11 +221,12 @@
                                 </v-container>
                             </v-card-text>
                             <v-card-actions>
-                                <v-btn color="green darken-1" text @click="details(dialogOpenFor)" >
+                                <!-- <button class="btn btn-sm btn-info">Details</button> -->
+                                <v-btn color="green darken-1" elevated @click="details(dialogOpenFor)" >
                                     Details
                                 </v-btn>
                                 <v-spacer></v-spacer>
-                                <v-btn color="blue darken-1" text @click="modalClose" >
+                                <v-btn color="red darken-1" elevated @click="modalClose" >
                                     Close
                                 </v-btn>
                             </v-card-actions>
@@ -342,6 +343,7 @@
                         data = {
                             "inspection_id": data.inspection_id,
                             "gi_child_id": data.gi_child_id,
+                            "stock": data.bin_qty
                         }
 
                         this.dialog = true;
@@ -429,17 +431,34 @@
 .input:hover {
   cursor: pointer;
 }
-.input::before, .input::after {
+/* .input::before,  */
+.input::after {
   content: "";
   display: block;
   position: absolute;
   z-index: -1;
   top: 50%;
   transform: translateY(-50%);
-  background-color: #2C3E50;
   width: 4vw;
   height: 5px;
   max-width: 50px;
+}
+
+.input:last-child::after {
+  content: "";
+  display: block;
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  max-width: 0;
+}
+
+.input.has-value::before, 
+.input.has-value::after {
+  background-color: #2C3E50;
 }
 .input::before {
   left: calc(-4vw + 12.5px);
@@ -465,7 +484,9 @@
 .input.active span::after {
   font-size: 15px;
 }
-.input.active ~ .input, .input.active ~ .input::before, .input.active ~ .input::after {
+.input.active ~ .input, 
+.input.active ~ .input::before, 
+.input.active ~ .input::after {
   background-color: #AEB6BF;
 }
 .input span {
@@ -477,7 +498,8 @@
   transform: translate(-50%, -50%);
   visibility: hidden;
 }
-.input span::before, .input span::after {
+.input span::before, 
+.input span::after {
   visibility: visible;
   position: absolute;
   left: 50%;
@@ -495,6 +517,11 @@
   transform: translateX(-5px) rotateZ(-45deg);
   font-size: 12px;
   text-indent: -10px;
+}
+
+.input.has-zero::before, 
+.input.has-zero::after {
+  background-color: #e1e1e1;
 }
 
 .description-flex-container {

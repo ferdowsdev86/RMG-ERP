@@ -4,7 +4,7 @@
             <div class="panel panel-info">
                 <div class="col-md-12 text-right top-breadcrumbs">
                     <button class="btn btn-primary btn-sm" @click="addItem"><i class="las la-plus-circle"></i> Add New</button>
-                    <a :href="base_url+'/production/bundle-cut'" class="btn btn-outline-primary btn-sm"><i class="fa fa-cut"></i> Bundle Cut</a> 
+                    <a :href="base_url+'/production/bundle-cut'" class="btn btn-outline-primary btn-sm"><i class="fa fa-cut"></i> Bundle Cut</a>
                 </div>
                 <div class="panel panel-info">
                     <div class="panel-body">
@@ -75,7 +75,6 @@
                                                             <template v-else>
                                                                 {{ row[column.key] }}
                                                             </template>
-
                                                         </template>
                                                         <template v-else-if="column.type === 'link'">
                                                             <a :href="column.url">{{ row[column.key] }}</a>
@@ -83,7 +82,6 @@
                                                         <template v-else-if="column.type === 'object'">
                                                             {{ column.modifier(row[column.key], row) }}
                                                         </template>
-
 
                                                         <template v-else-if="column.type === 'action'">
                                                             <div class="btn-group">
@@ -2696,7 +2694,7 @@ export default {
                             result[sizeIndex] = currentOrderQtySum + parseInt(size.size_qty,10);
                             return result;
                         }, {});
-                    this.callSummedMarker();
+                    // this.callSummedMarker();
                     this.loading = false;
                 })
                 .catch(err => console.log(err));

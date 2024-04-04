@@ -71,8 +71,12 @@ class TestXYZController extends Controller
         // $salaryStructure = salary_breakdown();
         // dd((float)$salaryStructure->other_benefit);
         
+
         // return $this->ifterBillProcess();
         // return $this->_incomplete2Complete();
+
+        return $this->slaryjob();
+
         return "";
     }
 
@@ -949,10 +953,10 @@ class TestXYZController extends Controller
     }
     public function ifterBillProcess()
     {
-        $aunit = 2;
+        $aunit = 3;
         $date = '2024-03-';
         $start = '12';
-        $end = '21';
+        $end = '31';
 
         $startDate = $date.$start;
         $endDate = $date.$end;
@@ -980,7 +984,7 @@ class TestXYZController extends Controller
             $getatt = DB::table($tbm)
             ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id')
             ->where('m.in_date', $day)
-            ->whereNotIn('m.as_id', [6982, 4706, 3820, 6983, 6972, 7102, 6970, 7093, 4021, 1722, 5813, 9043, 1721, 6977, 4653, 5812, 9837, 15146, 15416, 15494, 16644, 17397, 20093, 23656, 24158, 25844, 28239, 29485, 30320, 31695, 31696, 31827, 31646, 32240, 32478])
+            ->whereIn('m.as_id', [1716,2979,12861])
             ->get()
             ->keyBy('asdate')
             ->toArray();
@@ -1235,17 +1239,17 @@ class TestXYZController extends Controller
         
     }
     public function ceilBill(){
-        $date = '2024-02-';
+        $date = '2024-03-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2024-02-01', '2024-02-29'])
+            ->whereBetween('bill_date', ['2024-03-01', '2024-03-31'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        for ($i=01; $i <= 29; $i++) { 
+        for ($i=11; $i <= 11; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_ceil AS m')
@@ -1257,16 +1261,16 @@ class TestXYZController extends Controller
             //     $q->on('s.hr_shift_code', 'm.hr_shift_code');
             // })
             ->where('m.in_date', $day)
-            ->where('m.out_time', '>', $addEndDate.' 04:44:59') //04:44:59, 02:44:59
-            // ->where('m.out_time', '>', $addEndDate.' 00:00:59')
-            // ->where('m.out_time', '<=', $addEndDate .' 00:59:59')
-            // ->where('m.out_time', '>', $day.' 18:59:59')
+            // ->where('m.out_time', '>', $addEndDate.' 02:59:59') //04:44:59, 02:44:59
+            // ->where('m.out_time', '>', $addEndDate.' 01:29:59')
+            // ->where('m.out_time', '<=', $addEndDate .' 01:59:59')
+            ->where('m.out_time', '>', $day.' 23:59:59')
             // ->where('m.out_time', '<=', $day.' 23:59:59')
-            // ->where('m.shift_start', '=', $day.' 06:00:00')
-            ->where('m.shift_start', '=', $day.' 20:00:00')
+            ->where('m.shift_start', '=', $day.' 07:00:00')
+            // ->where('m.shift_start', '=', $day.' 19:00:00')
             // ->where('m.shift_start', '<=', $day.' 06:30:00')
             // ->where('m.in_time', '<', $day.' 10:00:00')
-            ->where('m.night_flag', 1)
+            ->where('m.night_flag', 0)
             ->where('b.as_unit_id', 2)
             ->where('b.as_location', 7)
             ->where('m.remarks', '!=', 'DSI')
@@ -1285,7 +1289,7 @@ class TestXYZController extends Controller
                     $insert[] = [
                         'as_id' => $att->as_id,
                         'bill_date' => $att->in_date,
-                        'bill_type' => 2,
+                        'bill_type' => 1,
                         'amount' => 50,
                         'pay_status' => 0
                     ];
@@ -1487,13 +1491,13 @@ class TestXYZController extends Controller
         ->leftJoin('hr_as_basic_info AS b', function($q){
             $q->on('b.as_id', 't.as_id');
         })
-        ->whereIn('t.bill_type', [4])
+        ->whereIn('t.bill_type', [1])
         ->whereIn('b.as_unit_id', [2])
         //->where('b.as_subsection_id', 108)
         // ->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
-        ->where('t.bill_date', '>=', '2024-03-12')
-        ->where('t.bill_date', '<=', '2024-03-21')
+        ->where('t.bill_date', '>=', '2024-03-11')
+        ->where('t.bill_date', '<=', '2024-03-11')
         //->where('t.created_at', '>', '2021-06-02 15:00:00')
         //->whereIn('b.as_subsection_id', [185,108])
         //->whereIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])
@@ -1515,7 +1519,7 @@ class TestXYZController extends Controller
             $q->on('b.as_id', 't.as_id');
         })
         ->where('t.bill_type', 1)
-        ->whereBetween('t.bill_date', ['2024-02-01', '2024-02-29'])
+        ->whereBetween('t.bill_date', ['2024-03-11', '2024-03-11'])
         ->whereIn('b.as_unit_id', [2])
         //->where('b.as_ot', 1)
         ->whereIn('b.as_section_id', [127,171])
@@ -2366,15 +2370,16 @@ class TestXYZController extends Controller
 
         $tb = 'hr_attendance_mbm';
         $data = DB::table($tb)
-            ->select('id', 'in_time', 'out_time')
+            ->select('id', 'in_time', 'out_time', 'ot_hour')
             // ->where('in_date', 'like', '2023-06-%')
-            ->whereIn('in_date', ['2024-03-20'])
+            ->whereIn('in_date', ['2024-03-29'])
+            // ->whereDate('in_date', '>=', '2024-03-12')
             // ->where('remarks', '!=', 'DSI')
             ->whereNotNull('in_time')
             ->whereNotNull('out_time')
             // ->where('remarks', 'BM')
             // ->whereIn('hr_shift_code', ['U1M'])
-            // ->where('ot_hour', 4)
+            // ->where('ot_hour', '>', 8)
             // ->whereNoTNull('o_time')
             // ->take(2000)
             ->get();
@@ -5000,9 +5005,9 @@ class TestXYZController extends Controller
     }
     public function slaryjob()
     {
-        $asId = 30273; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
-        $year = 2023;
-        $month = '08';
+        $asId = 2979; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
+        $year = 2024;
+        $month = '03';
         $totalDay = 31;
         $d = $this->salary->employeeMonthlySalaryProcess($asId, $month, $year, $totalDay);
         dd($d);
@@ -7046,6 +7051,108 @@ class TestXYZController extends Controller
         $unitId= 1;
         $d = $this->dailyLineTarget->updateTargetManPower($production_date, $unitId);
         dd($d);
+    }
+
+    public function stStockUpdate($value='')
+    {
+        $unitid = 2;
+        if($unitid == 1){
+            $binId = 1;
+        }elseif($unitid == 2){
+            $binId = 15;
+        }else{
+            $binId = 11;
+        }
+        $data = [];
+        $ordIds = array_values(array_unique(array_column($data, 'ORDER NO')));
+        $getOrder = DB::table('mr_order_entry')
+            ->select('order_id', 'order_code', 'order_qty')
+            ->whereIn('order_code', $ordIds)
+            ->get()
+            ->keyBy('order_code');
+        $getStock = DB::table('mbm_store_inventory.st_stocks')
+            ->where('unit_id', $unitid)
+            ->get();
+        $getStock = collect($getStock)->map(function($q){
+            $clrId = $q->clr_id != null && $q->clr_id != ''?$q->clr_id:0;
+            $artid = $q->art_id != null && $q->art_id != ''?$q->art_id:0;
+            $q->key = $q->unit_id.'-'.$q->order_id.'-'.$q->item_id.'-'.$clrId.'-'.$artid;
+            return $q;
+        })
+        ->keyBy('key');
+        // ->groupBy('key', true)->map(function($k){
+        //     return $k->sum('qty')??0;
+        // });
+        // dd($getStock);
+        $insert = [];
+        $update = [];
+        $orderNotMatch = [];
+        foreach ($data as $key => $value) {
+            $orderInfo = $getOrder[$value['ORDER NO']]??'';
+            if($orderInfo != ''){
+                $clr = $value['clr_id'] != null && $value['clr_id']?$value['clr_id']:0;
+                $art = $value['ARTICL ID'] != null && $value['ARTICL ID']?$value['ARTICL ID']:0;
+                $key = $unitid.'-'.$orderInfo->order_id.'-'.$value['item_id'].'-'.$clr.'-'.$art;
+                if($value['uom_id'] == 3){
+                    $qty = number_format((float)$value['STOCK QTY']*1.09361, 2, '.', '');
+                    $value['uom_id'] = 6;
+                }else{
+                    $qty = number_format((float)$value['STOCK QTY'], 2, '.', '');
+                }
+                if(isset($getStock[$key])){
+                    // update
+                    $update[] = [
+                        'data' => [
+                            'qty' => $getStock[$key]->qty+$qty,
+                            'updated_by' => 41
+                        ],
+                        'keyval' => $getStock[$key]->id
+                    ];
+                }else{
+                    // insert
+                    $p = [
+                        'order_id' => $orderInfo->order_id,
+                        'item_id' => $value['item_id'],
+                        'qty' => $qty,
+                        'clr_id' => $value['clr_id'],
+                        'garment_qty' => $orderInfo->order_qty,
+                        'pi_consumption' => $value['CONSUMTION']??0,
+                        'uom_id' => $value['uom_id'],
+                        'item_type' => 1,
+                        'art_id' => $value['ARTICL ID'],
+                        'depends_on' => $clr > 0?1:0,
+                        'bin_id' => $binId,
+                        'unit_id' => $unitid,
+                        'created_by' => 41,
+                    ];
+                    $insert[] = $p;
+                }
+                
+            }else{
+                $orderNotMatch[] = $value;
+            }
+        }
+        // dd($orderNotMatch, collect($insert)->sum('qty'), $update);
+        $tb = 'mbm_store_inventory.st_stocks';
+        if(count($insert) > 0){
+            $chunk = collect($insert)->chunk(100);
+            foreach ($chunk as $key => $n) {        
+                DB::table($tb)->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+
+        // dd($chunked);
+        if(count($update) > 0){
+            $chunked = array_chunk($update, 100);
+            
+            foreach ($chunked as $key => $up) {
+                (new QueryExtra)
+                ->table($tb)
+                ->whereKey('id')
+                ->bulkup($up);
+            }
+        }
+        dd($insert, $update);
     }
 } 
 

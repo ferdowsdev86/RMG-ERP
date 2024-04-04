@@ -44,8 +44,11 @@ Vue.component('store-inv-issue-pending', require('./../components/Store-Inventor
 Vue.component('store-inv-issue-list', require('./../components/Store-Inventory/Issue/StoreIssueList.vue').default);
 Vue.component('store-inv-issue-pending-create', require('./../components/Store-Inventory/Issue/IPendingCreate.vue').default);
 
+Vue.component('store-inv-return-list', require('./../components/Store-Inventory/Return/StoreIssueList.vue').default);
+
 Vue.component("store-inventory-stock-list",require("../components/Store-Inventory/StoreStockList.vue").default);
 Vue.component("store-inventory-issue-view",require("../components/Store-Inventory/Issue/StoreIusseShow.vue").default);
+Vue.component("store-inventory-return-view",require("../components/Store-Inventory/Return/StoreIusseShow.vue").default);
 Vue.component("gate-in-print-slip",require("../components/Store-Inventory/GateIn/PrintSlip.vue").default);
 Vue.component("challan-receive-print-slip",require("../components/Store-Inventory/ChallanReceived/PrintSlipButton.vue").default);
 Vue.component("challan-receive-status",require("../components/Store-Inventory/ChallanReceived/ChallanReceiveStatus.vue").default);
@@ -58,7 +61,7 @@ Vue.component('store-pi-forwarding-list', require('../components/Store-Inventory
 
 Vue.component("direct-gate-in",require("../components/Store-Inventory/DirectGateIn/Index.vue").default);
 
-// issue 
+// issue
 Vue.component('store-inventory-direct-issue-create', require('../components/Store-Inventory/DirectIssue/Create.vue').default);
 Vue.component('store-inventory-direct-issue-edit', require('../components/Store-Inventory/DirectIssue/Edit.vue').default);
 
@@ -89,3 +92,5 @@ Vue.component("receive-n-issue-transaction-report", require("../components/Store
 Vue.component('store-inv-bin', require('./../components/Store-Inventory/final_inventory/BinAssign.vue').default);
 
 Vue.component("store-gete-in-to-inventory",require("../components/Store-Inventory/GateInToInventory.vue").default);
+Vue.component("store-dashboard",require("../components/Store-Inventory/Dashboard/Index.vue").default);
+Vue.component("transfer-inventory",require("../components/Store-Inventory/Transfer-Inventory/Index.vue").default);

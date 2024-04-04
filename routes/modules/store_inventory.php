@@ -6,6 +6,11 @@ Route::get('store_inventory/pi/view/{pi_id}', 'Merch\ProformaInvoice\ProformaInv
 Route::get('store_inventory/checking-info', 'Merch\ProformaInvoice\ProformaInvoiceController@showList');
 Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function () {
     Route::get('/', 'DashboardController@index');
+
+    Route::resource('transfer-inventory', 'TransferInventoryController');
+    Route::get('transfer-inventory-data', 'TransferInventoryController@dataTable');
+    Route::post('challan-list', 'TransferInventoryController@challan_list');
+    Route::get('roll-list/{gi_id}', 'TransferInventoryController@roll_list');
     //Reports
     Route::group(['prefix' => 'reports', 'namespace' => 'Reports'], function () {
         Route::get('builder', 'ReportBuilderController@index');
@@ -276,20 +281,20 @@ Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], fu
 });
 
 // issue return
-// Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], function () {
-//     Route::get('store-return-pending', 'StoreReturnController@issuePending');
-//     Route::get('store-return-pending/{id}', 'StoreReturnController@pendingView');
-//     Route::get('store-return-get-roll', 'StoreReturnController@getRoll');
-//     Route::get('store-return-pending-list', 'StoreReturnController@issuePendingList');
-//     Route::resource('store-return', 'StoreReturnController');
-//     Route::get('stock-order-wise-items', 'StoreReturnController@ordItems');
-//     Route::post('manual-return', 'StoreReturnController@manualStore');
+Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], function () {
+    Route::get('store-return-pending', 'StoreReturnController@issuePending');
+    Route::get('store-return-pending/{id}', 'StoreReturnController@pendingView');
+    Route::get('store-return-get-roll', 'StoreReturnController@getRoll');
+    Route::get('store-return-pending-list', 'StoreReturnController@issuePendingList');
+    Route::resource('store-return', 'StoreReturnController');
+    Route::get('stock-return-order-wise-items', 'StoreReturnController@ordItems');
+    Route::post('manual-return', 'StoreReturnController@manualStore');
 
-//     Route::get('store-return', 'StoreReturnController@issue');
-//     Route::get('store-return-list', 'StoreReturnController@issueList');
+    Route::get('store-return', 'StoreReturnController@list');
+    Route::get('store-return-list', 'StoreReturnController@issueList');
 
-//     Route::get('issue-list','StoreReturnController@dataTable');
-// });
+    Route::get('issue-return-list','StoreReturnController@dataTable');
+});
 
 // direct issue
 Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function(){
@@ -347,4 +352,4 @@ Route::group(['prefix' => 'stationary-inventory', 'namespace' => 'DirectInventor
     Route::post('get-items-by-category', 'DirectMachinaryInventoryController@getStationaryItemsByCategory');
     Route::post('get-items-by-search', 'DirectMachinaryInventoryController@getStationaryItemsBySearch');
 });
-// 
+//

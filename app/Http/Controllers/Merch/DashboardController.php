@@ -13,7 +13,11 @@ use DB, ACL;
 
 class DashboardController extends Controller
 {
-
+    public function __construct()
+    {
+        ini_set('zlib.output_compression', 1);
+        ini_set('max_execution_time', 800);
+    }
     /* public function __construct() {
 
        $variable2 = "I am Data 2";
@@ -148,6 +152,7 @@ class DashboardController extends Controller
             'from_date'=> date('Y-m-d'),
             'to_date'=> date('Y-m-t'),
             'month_first_date'=> date('Y-m-01'),
+            'units' => collect(unit_by_id())->whereIn('hr_unit_id',[1,2,3,16])->all()
         ];
         return view('merch.dashboard.index',compact('data'));
 
@@ -705,4 +710,218 @@ class DashboardController extends Controller
 
         // return $salary_data;
     // }
+
+    public function order_bom_incomplete(Request $request)
+    {
+
+        $starDate = date('Y-m-d');
+        $endDate = date('Y-m-d',strtotime("+1 month", strtotime($starDate)));
+
+        $orders = OrderEntry::with(['bom_costing_booking.pi_details','unit'])->whereHas('bom_costing_booking')->whereBetween('pcd',[$starDate,$endDate])
+        ->whereIn('unit_id',$request->units)->where('order_qty','>',0)->get();
+
+        $bom_incomplete_orders = [];
+        foreach ($orders as $order) {
+            $order_data = ['order_id'=>$order->order_id,'unit_id'=>$order->unit_id,'unit_name' => $order->unit->hr_unit_short_name,'status' => 2];//status:: 1 = Complete,2=Incomplete
+            if($order->mr_buyer_b_id == 49)
+            {
+                $bom_costing_fabric = collect($order->bom_costing_booking)->where('mr_material_category_mcat_id',1)->sortByDesc('consumption')->first();
+            }else{
+                $bom_costing_fabric = collect($order->bom_costing_booking)->where('mr_material_category_mcat_id',1)->whereIn('mr_cat_item_id',[23,227])->first();
+            }
+            // dd($bom_costing_fabric);
+            if(!empty($bom_costing_fabric))
+            {
+            //     $bom_incomplete_orders[] = $order_data;
+            // }else{
+
+
+                if(collect($bom_costing_fabric->pi_details)->count() > 0)
+                {
+                    $order_data['status'] = 1;
+                    // $bom_incomplete_orders[] = $order_data;
+                // }else{
+                //     $bom_costing_accessories = collect($order->bom_costing_booking)->where('mr_material_category_mcat_id',2)->whereIn('mr_cat_item_id',[26,167]);
+                //     if($bom_costing_accessories->count() > 0)
+                //     {
+                //         foreach ($bom_costing_accessories as $bom) {
+                //             if(collect($bom->pi_details)->count() == 0)
+                //             {
+                //                 $bom_incomplete_orders[] = $order_data;
+                //             }
+                //         }
+
+                //     }
+                }
+            }
+            $bom_incomplete_orders[] = $order_data;
+        }
+        $unit_bom_orders = count($bom_incomplete_orders) > 0 ? collect($bom_incomplete_orders)->groupBy('unit_id')->map(function($q,$unit_id){
+            $total_order_ids = collect($q)->pluck('status','order_id')->all();
+            $complete_order_ids = collect($q)->where('status',1)->pluck('order_id')->unique()->all();
+            $incomplete_order_ids = collect($q)->where('status',2)->pluck('order_id')->unique()->all();
+            if(count($total_order_ids) > 0){
+                return [
+                    'unit_id' => $unit_id,
+                    'unit_name' => collect($q)->first()['unit_name'],
+                    'total_order_ids' => $total_order_ids,
+                    'complete_order_ids' => $complete_order_ids,
+                    'incomplete_order_ids' => $incomplete_order_ids,
+                ];
+            }
+            return null;
+        })->filter()->sortBy('unit_id')->values()->all() : [];
+        return response()->json($unit_bom_orders);
+    }
+
+    public function unit_bom_order_list(Request $request)
+    {
+        $orders = $request->orders;
+        $brands = brand_by_id();
+        $buyers = buyer_by_id();
+        $seasons = season_by_id();
+        $productType = product_type_by_id();
+        $gmtType = garment_type_by_id();
+
+        $order_list = collect(DB::table('mr_order_entry as a')
+        ->select(
+            'a.unit_id',
+            'a.order_id',
+            'a.order_code',
+            'a.order_qty',
+            'a.mr_buyer_b_id as b_id',
+            'a.mr_brand_br_id as brand_id',
+            DB::raw("DATE_FORMAT(a.order_delivery_date,'%d-%b-%y') as order_delivery_date"),
+            DB::raw("DATE_FORMAT(a.pcd,'%d-%b-%y') as pcd_date"),
+            'a.mr_season_se_id',
+            'c.stl_no',
+            'c.stl_smv as smv',
+            // 'bc.cm',
+            // 'a.pcd as pcd_date',
+            'c.stl_id', 'c.prd_type_id', 'c.gmt_id',
+            DB::raw('round((a.order_qty*c.stl_smv)/60) as sah'),'c.gender',
+        )
+        ->leftJoin('mr_style as c', 'a.mr_style_stl_id', 'c.stl_id')
+        // ->leftJoin('mr_order_bom_other_costing as bc', 'a.order_id', '=', 'bc.mr_order_entry_order_id')
+        ->whereIn('a.order_id',$orders)
+        ->orderBy('a.pcd','asc')
+        ->get())->map(function($q) use ($brands,$buyers,$seasons, $productType, $gmtType){
+            $q->buyer = isset($buyers[$q->b_id]) ? $buyers[$q->b_id]->b_shortname : null;
+            $q->brand = isset($brands[$q->brand_id]) ? $brands[$q->brand_id]->br_name : null;
+            $q->season = isset($seasons[$q->mr_season_se_id]) ? $seasons[$q->mr_season_se_id]->se_name : null;
+            $q->product_type = isset($productType[$q->prd_type_id]) ? $productType[$q->prd_type_id]->prd_type_name : null;
+            $q->garment_type = isset($gmtType[$q->gmt_id]) ? $gmtType[$q->gmt_id]->gmt_name : null;
+            return $q;
+        })->values()->all();
+
+        return response()->json($order_list);
+
+    }
+
+    public function bomMonitoringDetailsReport(int $order_id)
+    {
+        $data = [];
+        $buyer = buyer_by_id();
+        $item = item_by_id();
+
+        $order = DB::table('mr_order_entry as a')
+        ->leftJoin('mr_style as b', 'a.mr_style_stl_id', 'b.stl_id')
+        ->leftJoin('hr_unit as c', 'a.unit_id', 'c.hr_unit_id')
+        // ->leFtJoin('mr_season as d','a.mr_season_se_id' ,'d.se_id')
+        ->where('a.order_qty', '>', 0)
+        ->select('a.order_id', 'a.order_code', 'a.order_qty', 'a.mr_buyer_b_id', 'a.order_delivery_date','a.pcd', 'b.stl_no', 'c.hr_unit_short_name')
+        ->where('a.order_id', $order_id)
+        ->get();
+
+        $ord_bom_cost_bk = DB::table('mr_order_bom_costing_booking')->select('mr_cat_item_id', 'order_id', 'uom', 'id as bom_cost_bk_id', 'consumption', 'extra_percent', 'garments_qty', 'precost_req_qty', 'precost_unit_price', 'precost_value', DB::raw('CASE WHEN mr_material_category_mcat_id = "1" THEN "Fab"  ELSE "Trims" END as main_item'), DB::raw('FORMAT(((consumption / 100) * extra_percent) + consumption, 4) as unit_consumption'))->whereIn('order_id', $order->pluck('order_id'))->orderBy('mr_material_category_mcat_id', 'asc')->get()->groupBy('order_id');
+
+        $booking_details = DB::table('mr_booking')->select('mr_order_bom_costing_booking_id as bom_cost_bk_id', 'booking_consumption', 'mr_booking_id', 'booking_qty')->whereIn('order_id', $order->pluck('order_id'))->get()->groupBy('bom_cost_bk_id');
+        // dd($booking_details);
+        $pi_dtl = DB::table('cm_pi_details as cd')
+        ->leftJoin('cm_pi_master as cm', 'cd.pi_id', 'cm.id')
+        ->select('cd.pi_id', 'cd.mr_order_bom_costing_booking_id as bom_cost_bk_id', 'cd.consumption as pi_consumption', 'cd.pi_qty', 'cd.pi_value', 'cm.btb_status', 'cd.pi_unit_price','cd.id as pi_details_id', 'cm.contract_id', 'cm.mr_supplier_sup_id', 'cm.pi_no')->whereIn('cd.order_id', $order->pluck('order_id'))->get();
+        $piIds = collect($pi_dtl)->pluck('pi_id');
+        $pi_details = $pi_dtl->groupBy('bom_cost_bk_id');
+        // dd($pi_details);
+        $sales_contract = DB::table('cm_sales_contract as cs')
+            ->select('cs.id', 'cs.lc_contract_no', 'cf.file_no')
+            ->leftJoin('cm_file as cf', 'cs.file_no_id', 'cf.id')
+            ->get()
+            ->keyBy('id');
+        // $consignment = DB::table('mbmcomm.import_child')->select('cm_pi_master_id')->whereIn('cm_pi_master_id', $pi_dtl->unique('pi_id')->pluck('pi_id'))->get()->keyBy('cm_pi_master_id')->unique();
+
+        $consignment = DB::table('mbmcomm.import_child as ic')->select('ic.cm_pi_master_id', 'bm.lc_number','bm.total_amend_amount')
+            ->leftJoin('mbmcomm.import_master as im', 'ic.import_id', 'im.id')
+            ->leftJoin('mbmcomm.btb_master as bm', 'im.btb_master_id', 'bm.id')->whereIn('ic.cm_pi_master_id', $piIds)->get()->keyBy('cm_pi_master_id')->unique();
+        $consingItemWise = DB::table('mbmcomm.import_child_item_details as icid')
+            ->select('icid.cm_pi_master_id','icid.cm_pi_details_id', DB::raw('SUM(icid.qty) AS qty'), DB::raw('SUM(icid.imp_value) AS value'))
+            ->whereIn('icid.cm_pi_master_id', $piIds)
+            ->groupBy('cm_pi_details_id')
+            ->get()
+            ->keyBy('cm_pi_details_id');
+        // dd($consingItemWise);
+        $st_inventory = DB::table('mbm_store_inventory.st_inventory')->select('gate_in_details_id', 'qty')->whereIn('order_id', $order->pluck('order_id'))->get();
+        $gate_in_details = DB::table('mbm_store_inventory.gate_in_details as a')
+            ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', 'b.id')
+            ->select('a.id as gate_in_details_id', 'b.mr_order_bom_costing_booking_id as bom_cost_bk_id')
+            ->whereIn('a.id', $st_inventory->pluck('gate_in_details_id')->unique())->get()->keyBy('gate_in_details_id');
+        collect($st_inventory)->map(function ($q) use ($gate_in_details) {
+            $q->bom_cost_bk_id = $gate_in_details[$q->gate_in_details_id]->bom_cost_bk_id ?? null;
+            return $q;
+        });
+        $supplier = supplier_by_id();
+        $st_inventory = $st_inventory->groupBy('bom_cost_bk_id');
+        collect($order)->map(function ($q) use ($buyer, $item, $ord_bom_cost_bk, $booking_details,  $pi_details, $consignment, $consingItemWise, $st_inventory, $sales_contract, $supplier) {
+            $q->buyer = $buyer[$q->mr_buyer_b_id]->b_shortname ?? null;
+            $q->ord_bom_cost_bk = isset($ord_bom_cost_bk[$q->order_id])?$ord_bom_cost_bk[$q->order_id]->groupBy('main_item') : null;
+            collect($q->ord_bom_cost_bk)->map(function ($z) use ($item, $booking_details, $pi_details, $consignment, $consingItemWise, $st_inventory, $sales_contract, $supplier) {
+                collect($z)->map(function ($p) use ($item, $booking_details, $pi_details, $consignment, $consingItemWise, $st_inventory, $sales_contract, $supplier) {
+                    $p->item_name = $item[$p->mr_cat_item_id]->item_name ?? null;
+                    $p->unit_consumption = number_format($p->unit_consumption, 4, '.', '');
+                    $p->pi_id = isset($pi_details[$p->bom_cost_bk_id]) ? $pi_details[$p->bom_cost_bk_id][0]->pi_id : null;
+                    $p->pi_consumption = isset($pi_details[$p->bom_cost_bk_id]) ? $pi_details[$p->bom_cost_bk_id]->avg('pi_consumption') : null;
+                    $p->pi_price = isset($pi_details[$p->bom_cost_bk_id]) ? $pi_details[$p->bom_cost_bk_id]->avg('pi_unit_price') : null;
+                    $p->pi_details_id = isset($pi_details[$p->bom_cost_bk_id]) ? $pi_details[$p->bom_cost_bk_id]->pluck('pi_details_id')->first():'';
+                    $supplier_id = isset($pi_details[$p->bom_cost_bk_id]) ? $pi_details[$p->bom_cost_bk_id]->pluck('mr_supplier_sup_id')->first():'';
+                    $p->pi_no = isset($pi_details[$p->bom_cost_bk_id]) ? $pi_details[$p->bom_cost_bk_id]->pluck('pi_no')->first():'';
+                    $p->supplier_no = $supplier_id != ''?$supplier[$supplier_id]->sup_name:'';
+                    $contract_id = isset($pi_details[$p->bom_cost_bk_id]) ? $pi_details[$p->bom_cost_bk_id]->pluck('contract_id')->first():'';
+                    if($contract_id != ''){
+                        $p->contract_no = $sales_contract[$contract_id]->lc_contract_no??'';
+                        $p->file_no = $sales_contract[$contract_id]->file_no??'';
+                    }else{
+                        $p->contract_no = '';
+                        $p->file_no = '';
+                    }
+                    $p->pi_qty = isset($pi_details[$p->bom_cost_bk_id]) ? $pi_details[$p->bom_cost_bk_id]->sum('pi_qty') : 0;
+                    $p->pi_value = isset($pi_details[$p->bom_cost_bk_id]) ? $pi_details[$p->bom_cost_bk_id]->sum('pi_value') : 0;
+                    $p->pi_status = isset($pi_details[$p->bom_cost_bk_id]) ? '1' : '0';
+
+                    $p->booking_consumption = isset($booking_details[$p->bom_cost_bk_id]) ? $booking_details[$p->bom_cost_bk_id]->avg('booking_consumption') : null;
+                    $p->booking_no = isset($booking_details[$p->bom_cost_bk_id]) ? $booking_details[$p->bom_cost_bk_id]->pluck('mr_booking_id')->first() : null;
+                    $p->booking_qty = isset($booking_details[$p->bom_cost_bk_id]) ? $booking_details[$p->bom_cost_bk_id]->sum('booking_qty') : 0;
+                    $p->booking_status = isset($booking_details[$p->bom_cost_bk_id]) ? '1': '0';
+
+                    $p->btb_status = isset($pi_details[$p->bom_cost_bk_id]) ? $pi_details[$p->bom_cost_bk_id][0]->btb_status : '0';
+                    $p->consignment_status = isset($pi_details[$p->bom_cost_bk_id]) && isset($consignment[$p->pi_id]) ? '1' : '0';
+                    $p->consignment_qty = $consingItemWise[$p->pi_details_id]->qty??0;
+                    $p->consignment_value = $consingItemWise[$p->pi_details_id]->value??0;
+                    $p->lc_no = $consignment[$p->pi_id]->lc_number??'';
+                    $p->lc_value = $consignment[$p->pi_id]->total_amend_amount??0;
+                    $p->received_status = isset($st_inventory[$p->bom_cost_bk_id]) ? '1' : '0';
+                    $p->received_qty = isset($st_inventory[$p->bom_cost_bk_id]) ? $st_inventory[$p->bom_cost_bk_id]->sum('qty') : null;
+
+                    $p->receive_percentage = isset($st_inventory[$p->bom_cost_bk_id]) ? number_format(($p->received_qty / $p->pi_qty) * 100, 2, '.', '')  : '0';
+                    /*if($p->item_name == 'Pocketing 2'){
+                        dd($pi_details[$p->bom_cost_bk_id], $p);
+                    }*/
+                    return $p;
+                });
+            });
+            return $q;
+        });
+        $data = $order[0];
+        // dd($data);
+        return response()->json($data);
+    }
 }

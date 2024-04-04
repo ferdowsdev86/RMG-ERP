@@ -185,6 +185,24 @@ class ReportBuilderController extends Controller
                 // }
 
                 return response()->json($result);
+            }   elseif ($input['report_type'] == 'challan_received') {
+                $data = $this->challan_received_report($input, 1);
+                $dataAcc = $this->challan_received_report($input, 2);
+                $result['data']['fab']  = $data['all'];
+                $result['data']['fabCount']  = $data['count'];
+                $result['data']['acc']  = $dataAcc['all'];
+                $result['data']['accCount']  = $dataAcc['count'];
+                $result['total_count']  = [$data['count'], $dataAcc['count']];
+                $result['input'] = $input;
+                $urldata = http_build_query($input) . "\n";
+                $result['url_data'] = url("/store_inventory/reports/builder?$urldata&export=excel");
+                // if (isset($input['export']) && $input['export'] == 'excel') {
+                //     $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                //     $filename .= '.xlsx';
+                //     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                // }
+
+                return response()->json($result);
             }
 
             $urldata = http_build_query($input) . "\n";
@@ -205,6 +223,68 @@ class ReportBuilderController extends Controller
         }
 
         return response()->json($result);
+    }
+
+    public function challan_received_report($input, $itemType)
+    {
+        $query = DB::table('mbm_store_inventory.gate_in AS gi')
+            ->select(
+                'gi.id',
+                'u.hr_unit_short_name',
+                'gi.receive_date',
+                'gi.receiver_unit_id',
+                'gi.gate_in_code',
+                'msu.sup_name',
+                'mb.b_shortname',
+                'gi.challan_no',
+                DB::raw('CASE WHEN gi.direct_status = 0 THEN "Commercial" ELSE "Direct" END AS direct_status'),
+                'ms.stl_no',
+                'pi.pi_no',
+                'bm.lc_number',
+                'moe.order_code',
+                'moe.order_delivery_date',
+                'cf.file_no',
+                'mc.clr_name',
+                'ma.art_name',
+                DB::raw("COALESCE(mci.item_name, 'Fabric') as item_name"),
+                'mci.description',
+                'gi.package',
+                'uom.measurement_short_name as pkg_uom',
+                'gid.receive_qty',
+                DB::raw('(SELECT SUM(sif.inv_yds) FROM mbm_store_inventory.st_inspection_fabric as sif LEFT JOIN mbm_store_inventory.st_inspection_master as sim ON sim.id = sif.inspection_id WHERE sim.gi_id = gi.id) as challan_qty'),
+                DB::raw('(SELECT COUNT(sif.id) FROM mbm_store_inventory.st_inspection_fabric as sif LEFT JOIN mbm_store_inventory.st_inspection_master as sim ON sim.id = sif.inspection_id WHERE sim.gi_id = gi.id) as roll_count'),
+            )
+            ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'gid.gate_in_id', '=', 'gi.id')
+            ->leftJoin('mbmcomm.import_master AS im', 'im.id', '=', 'gi.import_master_id')
+            ->leftJoin('mbm_store_inventory.st_inspection_master AS sim', 'sim.gi_id', '=', 'gi.id')
+            ->leftJoin('mbmcomm.btb_master AS bm', 'bm.id', '=', 'im.btb_master_id')
+            ->leftJoin('mr_order_entry AS moe', 'moe.order_id', '=', 'gid.order_id')
+            ->leftJoin('uom', 'uom.id', '=', 'gi.pkg_uom_id')
+            ->leftJoin('mr_material_color AS mc', 'mc.clr_id', '=', 'gid.clr_id')
+            ->leftJoin('mr_article AS ma', 'ma.id', '=', 'gid.art_id')
+            ->leftJoin('cm_file AS cf', 'cf.id', '=', 'bm.file_id')
+            ->leftJoin('mr_cat_item AS mci', 'mci.id', '=', 'gid.mr_cat_item_id')
+            ->leftJoin('mr_style AS ms', 'ms.stl_id', '=', 'gid.stl_id')
+            ->leftJoin('mr_supplier AS msu', 'msu.sup_id', '=', 'gi.mr_supplier_id')
+            ->leftJoin('mr_buyer AS mb', 'mb.b_id', '=', 'gi.mr_buyer_b_id')
+            ->leftJoin('cm_pi_master AS pi', 'pi.id', '=', 'gid.pi_id')
+            ->leftJoin('hr_unit AS u', 'u.hr_unit_id', '=', 'gi.unit_id')
+            ->where('gi.mr_cat_id', $itemType)
+            ->when(isset($input['challans']), function ($query) use ($input) {
+                return $query->where('gi.id', $input['challans']);
+            })
+            ->when(isset($input['unit']), function ($query) use ($input) {
+                return $query->whereIn('gi.receiver_unit_id', $input['unit']);
+            });
+
+            if (isset($input['from_date']) && isset($input['to_date'])) {
+                $query = $query->whereDate('gi.created_at', '>=', $input['from_date'])
+                               ->whereDate('gi.created_at', '<=', $input['to_date']);
+            }            
+            
+            $result['all'] = $query->get();
+            $result['count'] = collect($result['all'])->groupBy('id')->count(); 
+        return $result;
     }
 
     public function accessories_status_report($input)
@@ -228,7 +308,7 @@ class ReportBuilderController extends Controller
                 'h.hr_unit_short_name',
                 'g.inv_no',
                 'g.gate_in_code',
-                'g.receive_date',
+                'g.created_at',
                 's.stl_no',
                 'b.b_shortname',
                 'sp.sup_name',

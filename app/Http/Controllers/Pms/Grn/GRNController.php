@@ -288,7 +288,12 @@ class GRNController extends Controller
             $order = PurchaseOrder::where([['reference_no', $request->po_reference],['is_service','<>',1]])
             ->first();
             if(isset($order->id)){
-                return redirect('pms/grn/grn-list/create/'.$order->id);
+                if($order->is_send == 'yes')
+                {
+                    return redirect('pms/grn/grn-list/create/'.$order->id);
+                }else{
+                    return $this->backWithError('The purchase has not yet been sent for gate entry. Please contact the responsible person to ensure it is dispatched!');
+                }
             }
             return $this->backWithError('Purchase order not found!');
         }else{
@@ -328,8 +333,8 @@ class GRNController extends Controller
             //     return $query->where('is_service', 0);
             // })
             ->where([
-                'id' => $id
-                // 'is_send' => 'yes'
+                'id' => $id,
+                'is_send' => 'yes'
             ])
             ->first();
 

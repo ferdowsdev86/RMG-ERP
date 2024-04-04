@@ -66,15 +66,20 @@
                                             <th class="vertical-align" width="220">Item Description</th>
                                             <!-- <th class="vertical-align" width="120">UOM</th> -->
                                             <th class="vertical-align" width="120">Article</th>
+                                            <th class="vertical-align" width="80">Order Qty</th>
+                                            <th class="vertical-align" width="80">Receive Qty</th>
                                             <th class="vertical-align" width="80">Consumption</th>
                                             <th class="vertical-align" width="80">App Consumption</th>
+                                            <th class="vertical-align" width="80">Total Required</th>
+                                            <th class="vertical-align" width="80">Total Issued</th>
                                             <th class="vertical-align" width="100">Stock</th>
+                                            <th class="vertical-align" width="80">Required Qty</th>
                                             <th class="vertical-align" width="100">Issue</th>
                                         </tr>
                                     </thead>
                                     <tbody class="xyz-body">
                                         <tr class="type-active top_fixed_area">
-                                            <td colspan="3">
+                                            <td colspan="5">
                                                 <h4 class="capilize text-blue" >
                                                     {{ details.item_name }}
                                                 </h4>
@@ -83,16 +88,24 @@
                                                 <input type="number" step="any" v-model="details.approved_consumption" class="form-control cursor-pointer" @input="onGlobalChagne(details, 'approved_consumption')">
                                             </td>
                                             <td colspan="2"></td>
+                                            <td colspan="3">{{ parseFloat(details.total_qty).toFixed(2) }}</td>
                                         </tr>
                                         <template v-for="value in details.values">
                                             <tr>
                                                 <td>{{ value.description }}</td>
                                                 <td>{{ value.art_name }}</td>
+                                                <td> 
+                                                    <input type="number" step="any" v-model="value.order_qty" class="form-control cursor-pointer" @input="onChangeReq(value)">
+                                                </td>
+                                                <td> {{ value.receive_qty }}</td>
                                                 <td>{{ value.pi_consumption }}</td>
                                                 <td class="table-warning">
-                                                    <input type="number" step="any" v-model="value.approved_consumption" class="form-control cursor-pointer">
+                                                    <input type="number" step="any" v-model="value.approved_consumption" class="form-control cursor-pointer" @input="onChangeReq(value)">
                                                 </td>
+                                                <td>{{ value.total_require_qty }} {{ value.uom_name }}</td>
+                                                <td>{{ value.issued_qty }} {{ value.uom_name }}</td>
                                                 <td>{{ value.qty }} {{ value.uom_name }}</td>
+                                                <td> {{ value.required_qty }}</td>
                                                 <td class="table-warning">
                                                     <input type="text" step="any" v-model="value.issue_qty" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
                                                 </td>
@@ -318,7 +331,7 @@
                     floor_id:'',
                     line_id:'',
                     employee_id:'',
-                    department_id:''
+                    department_id:'65'
                     
                 },
                 unitList: [],
@@ -503,24 +516,40 @@
                     }
                 });
             },
+            onChangeReq(value){
+                // console.log(value)
+                value.total_require_qty = 0;
+                if(parseFloat(value.approved_consumption) > 0 && parseFloat(value.order_qty) > 0){
+                    value.required_qty = parseFloat((value.approved_consumption*value.order_qty)-value.issued_qty).toFixed(2);
+                    value.total_require_qty = parseFloat(value.approved_consumption*value.order_qty).toFixed(2);
+                    if(value.required_qty < 0){
+                        value.required_qty = 0;
+                    }
+                }else{
+                    value.required_qty = 0;
+                }
+            },
             formSubmit(){
                 if(this.selectedItems.length > 0)
                 {
                     let count = 0;
                     let qty = 0;
                     let msg = '';
-                    Object.values(this.selectedItems).forEach((item) => {
-                        if(item.issue_qty > 0 && item.issue_qty > item.qty)
-                        {
-                            msg = 'Issue qty can not be exists stock qty';
-                            count++;
-                        }else if(item.issue_qty > 0 && (item.approved_consumption === '' || item.approved_consumption === null))
-                        {
-                            msg = 'Approve consumption can not be null!';
-                            count++;
-                        }
-                        qty += parseFloat(item.issue_qty)??0;
+                    Object.values(this.selectedItems).forEach((seItem) => {
+                        Object.values(seItem.values).forEach((item) => {
+                            if(parseFloat(item.issue_qty) > 0 && parseFloat(item.issue_qty) > parseFloat(item.qty))
+                            {
+                                msg = 'Issue qty can not be exists stock qty';
+                                count++;
+                            }else if(item.issue_qty > 0 && (typeof item.approved_consumption == 'undefined' || item.approved_consumption === '' || item.approved_consumption === null))
+                            {
+                                msg = 'Approve consumption can not be null!';
+                                count++;
+                            }
+                            qty += parseFloat(item.issue_qty)??0;
+                        });
                     });
+                    
                     if(parseFloat(qty) < 0.1){
                         msg = 'Issue qty can not be null!';
                         count++; 

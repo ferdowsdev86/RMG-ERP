@@ -600,6 +600,15 @@
                 ></InitialInventoryReport>
             </div>
             <!-- End :: initial_inventory -->
+            <!-- Start :: challan_received -->
+            <div v-else-if="fields.report_type === 'challan_received'">
+                <ChallanReceivedReport
+                    :data="getData.data"
+                    :fields="fields"
+                    :attributes="attributes"
+                ></ChallanReceivedReport>
+            </div>
+            <!-- End :: challan_received -->
 
             <!-- Start :: Dynamic Report Builder (Arman)-->
             <div v-else>
@@ -850,6 +859,7 @@ import ERPReceiveReport from "./ERPReceiveReport";
 import DirectIssueReport from "./DirectIssueReport";
 import DirectReceiveReport from "./DirectReceiveReport";
 import InitialInventoryReport from "./InitialInventoryReport";
+import ChallanReceivedReport from "./ChallanReceivedReport";
 
 
 export default {
@@ -862,7 +872,8 @@ export default {
         ERPReceiveReport,
         DirectIssueReport,
         DirectReceiveReport,
-        InitialInventoryReport
+        InitialInventoryReport,
+        ChallanReceivedReport
     },
     data() {
         return {
@@ -879,7 +890,7 @@ export default {
             },
             searchValue: "",
             urldata: "",
-            staticReports: ['four_point_inspection','fabric_inspection','accessories_status','erp_issue','erp_received','direct_issue','direct_received', 'initial_inventory'],
+            staticReports: ['four_point_inspection','fabric_inspection','accessories_status','erp_issue','erp_received','direct_issue','direct_received', 'initial_inventory','challan_received'],
             passChallanLoading:false,
             resultData: {
                 fabric_inspection: [

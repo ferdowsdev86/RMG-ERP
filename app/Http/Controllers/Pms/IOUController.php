@@ -23,7 +23,7 @@ class IOUController extends BaseController
     {
         $data['title'] = 'IOU';
         $settings = accountDefaultSettings();
-        $data['iou_limit'] = isset($settings['iou_limit']) ? $settings['iou_limit'] : 0;
+        $data['iou_limit'] = auth()->user()->iou_limit ?? 0;
         $data['iou_days'] = isset($settings['iou_days']) ? $settings['iou_days'] : 0;
         if(auth()->user()->hasRole('Super Admin'))
         {

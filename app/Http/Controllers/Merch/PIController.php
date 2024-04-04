@@ -157,7 +157,7 @@ class PIController extends Controller
             ->where('bm.id', $id)
             ->first();
         if(in_array($pi_master->status, [1,3,6]) && !auth()->user()->hasRole("Super Admin")){
-            if($data->status == 3 && $data->create_status == 2){
+            if($pi_master->status == 3 && $pi_master->create_status == 2){
                 // access
             }else{
                 toastr()->error('PI is already locked to edit');

@@ -170,7 +170,7 @@ class BillAuditController extends Controller
                     if($finalFlag == 0)
                     {
 
-                        $approve_data_exist = false;
+                        // $approve_data_exist = false;
                         $notification_data = [];
                         if(auth()->user()->canany(['Cost and Freight Bill Audit Head','Bill Approval Audit Head']))
                         {
@@ -207,10 +207,10 @@ class BillAuditController extends Controller
                             }
                         }
 
-                        $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
-                                ->whereIn('permission',[$nextPermission])
-                                ->whereIn('status',[0,1])
-                                ->where('subject_id',$billReceive->id)->exists();
+                        // $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
+                        //         ->whereIn('permission',[$nextPermission])
+                        //         ->whereIn('status',[0,1])
+                        //         ->where('subject_id',$billReceive->id)->exists();
                         $billReceive->update();
                         $users =  User::permission($nextProcess['permission'])->get();
 
@@ -222,7 +222,8 @@ class BillAuditController extends Controller
                             return response()->json($data);
                         }
 
-                        if($nextProcess != null && $approve_data_exist)
+                        // if($nextProcess != null && $approve_data_exist)
+                        if($nextProcess != null)
                         {
                             $approval = array(
                                 'process_id' => $nextProcess['id'],

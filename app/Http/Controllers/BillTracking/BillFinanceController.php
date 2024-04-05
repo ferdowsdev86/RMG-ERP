@@ -166,7 +166,7 @@ class BillFinanceController extends Controller
 
                     if($finalFlag == 0)
                     {
-                        $approve_data_exist = false;
+                        // $approve_data_exist = false;
                         $notification_data = [];
                         if(auth()->user()->canany(['Cost and Freight Bill Finance Reviewer','Bill Approval Finance Reviewer']))
                         {
@@ -186,10 +186,10 @@ class BillFinanceController extends Controller
                                 $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for approval. Bill Invoice No. $billReceive->invoice_no";
                                 $comment = 'Fiance Reviewed And Sent For Approval';
                             }
-                            $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
-                                ->whereIn('permission',[$nextPermission])
-                                ->whereIn('status',[0,1])
-                                ->where('subject_id',$billReceive->id)->exists();
+                            // $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
+                            //     ->whereIn('permission',[$nextPermission])
+                            //     ->whereIn('status',[0,1])
+                            //     ->where('subject_id',$billReceive->id)->exists();
                         }elseif(auth()->user()->canany(['Cost and Freight Bill Finance','Bill Approval Finance']))
                         {
                             $nextPermission = end($approvalProcessKeys);
@@ -198,10 +198,10 @@ class BillFinanceController extends Controller
                             $notification_data['url'] = url('/bill-finance');
                             $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for settlement. Bill Invoice No. $billReceive->invoice_no";
                             $comment = 'Fiance Approved And Sent For Settlement';
-                            $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
-                                ->whereIn('permission',[$nextPermission])
-                                ->whereIn('status',[0,1])
-                                ->where('subject_id',$billReceive->id)->exists();
+                            // $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
+                            //     ->whereIn('permission',[$nextPermission])
+                            //     ->whereIn('status',[0,1])
+                            //     ->where('subject_id',$billReceive->id)->exists();
                         }elseif (auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement'])){
                             $billReceive->status = 16;
                             $billReceive->bank_id = $request->bank_id;
@@ -216,7 +216,8 @@ class BillFinanceController extends Controller
                         }
                         $billReceive->update();
 
-                        if($nextProcess != null && $approve_data_exist)
+                        // if($nextProcess != null && $approve_data_exist)
+                        if($nextProcess != null)
                         {
                             $users =  User::permission($nextProcess['permission'])->get();
                             $approval = array(

@@ -200,7 +200,7 @@ class BillApprovalController extends Controller
 
                         $flag = 1;
                         if($finalFlag == 0){
-                            $approve_data_exist = false;
+                            // $approve_data_exist = false;
                             $notification_data = [];
                             if($billReceive->bill_receive_type == 1 && $billReceive->transport_bill_type == 1)
                             {
@@ -209,10 +209,10 @@ class BillApprovalController extends Controller
                                 $users =  User::permission($nextProcess['permission'])->get();
                                 $notification_data['url'] = url('/bill-finance');
                                 $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for approval. Bill Invoice No. $billReceive->invoice_noe";
-                                $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
-                                ->whereIn('permission',[$nextPermission])
-                                ->whereIn('status',[0,1])
-                                ->where('subject_id',$billReceive->id)->exists();
+                                // $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
+                                // ->whereIn('permission',[$nextPermission])
+                                // ->whereIn('status',[0,1])
+                                // ->where('subject_id',$billReceive->id)->exists();
 
                             }else{
                                 if($billReceive->status == 1)
@@ -226,10 +226,10 @@ class BillApprovalController extends Controller
                                         })->get();
                                         $notification_data['url'] = url('/bill-tracking-approval');
                                         $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill submitted for approval. Bill Invoice No. $billReceive->invoice_no";
-                                        $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
-                                        ->whereIn('permission',[$nextPermission])
-                                        ->whereIn('status',[0])
-                                        ->where('subject_id',$billReceive->id)->exists();
+                                        // $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
+                                        // ->whereIn('permission',[$nextPermission])
+                                        // ->whereIn('status',[0])
+                                        // ->where('subject_id',$billReceive->id)->exists();
                                     }else{
                                         $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
                                         $nextProcess = $approvalProcess[$nextPermission];
@@ -238,10 +238,10 @@ class BillApprovalController extends Controller
                                         })->get();
                                         $notification_data['url'] = url('/bill-tracking-approval');
                                         $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill submitted for approval. Bill Invoice No. $billReceive->invoice_no";
-                                        $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
-                                        ->whereIn('permission',[$nextPermission])
-                                        ->whereIn('status',[0,1])
-                                        ->where('subject_id',$billReceive->id)->exists();
+                                        // $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
+                                        // ->whereIn('permission',[$nextPermission])
+                                        // ->whereIn('status',[0,1])
+                                        // ->where('subject_id',$billReceive->id)->exists();
                                     }
 
                                 }elseif ($billReceive->status == 5) {
@@ -250,10 +250,10 @@ class BillApprovalController extends Controller
                                     $users =  User::permission($nextProcess['permission'])->get();
                                     $notification_data['url'] = url('/bill-audit');
                                     $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for approval. Bill Invoice No. $billReceive->invoice_noe";
-                                    $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
-                                    ->whereIn('permission',[$nextPermission])
-                                    ->whereIn('status',[0,1])
-                                    ->where('subject_id',$billReceive->id)->exists();
+                                    // $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
+                                    // ->whereIn('permission',[$nextPermission])
+                                    // ->whereIn('status',[0,1])
+                                    // ->where('subject_id',$billReceive->id)->exists();
                                 }
                             }
                             if(count($users) == 0){
@@ -264,7 +264,8 @@ class BillApprovalController extends Controller
                                 return response()->json($data);
                             }
 
-                            if($nextProcess != null && $approve_data_exist)
+                            // if($nextProcess != null && $approve_data_exist)
+                            if($nextProcess != null)
                             {
                                 $approval = array(
                                     'process_id' => $nextProcess['id'],

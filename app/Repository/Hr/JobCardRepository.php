@@ -124,6 +124,38 @@ class JobCardRepository
         $data['line'] = line_by_id();
         $data['floor'] = floor_by_id();
         $data['getShift'] = $this->shiftRepository->getMonthlyShiftPropertiesByEmployee($value['associate_id'], date('Y-m', strtotime($value['yearMonth'])));
+        foreach ($data['getShift'] as $date => $q) {
+            $day = date('D', strtotime($date));
+            $breakMiniute = '';
+            $desFlag = 0;
+            foreach ($q->break_rules as $key => $break_rules) {
+                if(!in_array($day, explode(',', $break_rules['days']))){
+                    continue;
+                }
+                if($break_rules['designations'] != null){
+                    if(!in_array($value['as_designation_id'], explode(',', $break_rules['designations']))){
+                        continue;
+                    }else{
+                        $desFlag = 1;
+                    }
+                }
+                
+                if($break_rules['start_date'] == null && $break_rules['end_date'] == null){
+                    $breakMiniute = $break_rules['break_time'];
+                }elseif($break_rules['end_date'] == null){
+                    $breakMiniute = $break_rules['break_time'];
+                }elseif($date >= $break_rules['start_date'] && $date <= $break_rules['end_date']){
+                    $breakMiniute = $break_rules['break_time'];
+                }
+                if($desFlag == 1){
+                    break;
+                }
+            }
+            if($breakMiniute != ''){
+                $data['getShift'][$date]->time = clone $data['getShift'][$date]->time;
+                $data['getShift'][$date]->time->hr_shift_break_time = $breakMiniute;
+            }
+        }
         
         return $data;
     }

@@ -36,11 +36,9 @@
                         <tr>
                             <td colspan="2">
                                 <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 2;">
-                                    Style/Color: {{roll.stl_no}}
-                                    {{ (roll.stl_no && item.clr_name) ? '/' : '' }}
-                                    {{item.clr_name}}
+                                    Style/Color: {{roll.stl_no}} / {{ roll.ref_clr_name }} 
                                     <span v-if="item && (item.clr_code || (item.color && item.color.hasOwnProperty('clr_addt_name')))">
-                                        ({{ item.clr_code || (item.color && item.color.clr_addt_name) }})
+                                        ({{ roll.clr_code || (roll.color && roll.color.clr_addt_name) }})
                                     </span>
                                 </b>
                             </td>

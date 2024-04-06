@@ -157,8 +157,13 @@ class PIController extends Controller
             ->where('bm.id', $id)
             ->first();
         if(in_array($pi_master->status, [1,3,6]) && !auth()->user()->hasRole("Super Admin")){
-            toastr()->error('PI is already locked to edit');
-            return back();
+            if($pi_master->status == 3 && $pi_master->create_status == 2){
+                // access
+            }else{
+                toastr()->error('PI is already locked to edit');
+                return back();
+            }
+            
         }
         $piDetails = DB::table('cm_pi_details as p')
             ->select('p.*', 'b.mr_booking_id', 'b.art_id', 'o.mr_season_se_id', 's.sup_name', 'o.order_code', 'uom.measurement_short_name as uom_name')

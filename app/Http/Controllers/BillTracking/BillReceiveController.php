@@ -550,31 +550,31 @@ class BillReceiveController extends Controller
                     'created_at' => date('Y-m-d H:i:s')
                 ];
                 $billReceive->save();
-                $approve_data_exist = false;
-                if(in_array($billReceive->status,[1,3]))
-                {
-                    if(in_array($billReceive->bill_receive_type,[10]))
-                    {
-                        $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
-                        ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver'])
-                        ->whereIn('status',[0,1])
-                        ->where('subject_id',$id)->exists();
-                    }else{
-                        $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
-                        ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver','Own Bill Approver'])
-                        ->whereIn('status',[0])
-                        ->where('subject_id',$id)->exists();
-                    }
+                // $approve_data_exist = false;
+                // if(in_array($billReceive->status,[1,3]))
+                // {
+                //     if(in_array($billReceive->bill_receive_type,[10]))
+                //     {
+                //         $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
+                //         ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver'])
+                //         ->whereIn('status',[0,1])
+                //         ->where('subject_id',$id)->exists();
+                //     }else{
+                //         $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
+                //         ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver','Own Bill Approver'])
+                //         ->whereIn('status',[0])
+                //         ->where('subject_id',$id)->exists();
+                //     }
 
-                }elseif ($billReceive->status == 10) {
-                    $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
-                    ->whereIn('permission',['Cost and Freight Bill Reviewer','Bill Approval Reviewer'])
-                    ->whereIn('status',[0,1])
-                    ->where('subject_id',$id)->exists();
-                }
-                // dd($approve_data_exist,$users);
-                if($approve_data_exist)
-                {
+                // }elseif ($billReceive->status == 10) {
+                //     $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
+                //     ->whereIn('permission',['Cost and Freight Bill Reviewer','Bill Approval Reviewer'])
+                //     ->whereIn('status',[0,1])
+                //     ->where('subject_id',$id)->exists();
+                // }
+
+                // if($approve_data_exist)
+                // {
                     $notified_users = [];
                     if(!$users->isEmpty())
                     {
@@ -598,7 +598,7 @@ class BillReceiveController extends Controller
                         'created_at' => date('Y-m-d H:i:s'),
                         'notified_id' => $approval['notified_id']
                     ]);
-                }
+                // }
 
                 Cache::forget('typewise_approval_count');
             }

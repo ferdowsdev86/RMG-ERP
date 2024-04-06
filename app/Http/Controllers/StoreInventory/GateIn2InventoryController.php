@@ -417,7 +417,9 @@ class GateIn2InventoryController extends Controller
                                                 'f.clr_name as ref_clr_name',
                                                 'im.gi_id as gate_in_id',
                                                 // 'pr.po_id'
-                                                "inv.qty as bin_qty"
+                                                "inv.qty as bin_qty",
+                                                DB::raw("CASE WHEN `f`.`status` = 0 THEN 'NO' ELSE 'YES' END as four_point_status"),
+                                                DB::raw("CASE WHEN `f`.`inspection_entry_status` = 0 THEN 'NO' ELSE 'YES' END as shade_shrinkage_status")
                                             )
                                             ->leftJoin('mbm_store_inventory.st_inspection_master AS im', 'f.inspection_id', 'im.id')
                                             ->leftJoin('mbm_store_inventory.gate_in AS g', 'im.gi_id', 'g.id')

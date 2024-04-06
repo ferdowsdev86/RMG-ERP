@@ -339,6 +339,13 @@ class ProductController extends Controller
             unset($inputs['supplier']);
             unset($inputs['buffer_inventory']);
             unset($inputs['sku']);
+            unset($inputs["inventory_account_id"]);
+            unset($inputs["cogs_account_id"]);
+            unset($inputs["cwip_asset_account_id"]);
+            unset($inputs["depreciation_method_id"]);
+            unset($inputs["depreciation_cost_account_id"]);
+            unset($inputs["inventory_adjustments_account_id"]);
+            unset($inputs["depreciation_disposal_account_id"]);
 
             $inputs['is_service'] = Category::findOrFail($request->category_id)->is_service;
 
@@ -590,6 +597,13 @@ class ProductController extends Controller
             unset($inputs['_method']);
             unset($inputs['supplier']);
             unset($inputs['buffer_inventory']);
+            unset($inputs["inventory_account_id"]);
+            unset($inputs["cogs_account_id"]);
+            unset($inputs["cwip_asset_account_id"]);
+            unset($inputs["depreciation_method_id"]);
+            unset($inputs["depreciation_cost_account_id"]);
+            unset($inputs["inventory_adjustments_account_id"]);
+            unset($inputs["depreciation_disposal_account_id"]);
 
             $product->update($inputs);
             $product->suppliers()->sync($suppliers);

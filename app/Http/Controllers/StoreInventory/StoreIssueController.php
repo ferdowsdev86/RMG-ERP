@@ -1228,21 +1228,7 @@ class StoreIssueController extends Controller
                         ])->all();
                         // dd($reqItem);
                         $req_id = StoreInventoryRequisitionDetails::insertGetId($reqItem);
-                        // issue update
-                        $issueDetails = [
-                            'issue_id' => $issueId,
-                            'order_id' => $request->order_id,
-                            'item_id' => $value['item_id'],
-                            'uom_id' => $value['uom_id'],
-                            'qty' => $value['issue_qty'],
-                            'req_qty' => $value['required_qty'],
-                            'approved_consumption' => $value['approved_consumption'],
-                            'order_qty' => $value['order_qty'],
-                            'qty_seg' => json_encode($inv_segment),
-                            'requisition_details_id' => $req_id,
-                            'description' => $value['description']??null
-                        ];
-                        $details[] = $issueDetails;
+                        
                         // stock update
                         $getStock = StStocks::findOrFail($value['id']);
                         if($getStock != null && $getStock->qty >= $value['issue_qty']){
@@ -1262,6 +1248,23 @@ class StoreIssueController extends Controller
                             $data['message'] = $value['item_name'].' - '.$value['issue_qty'].' stock qty not found';
                             return $data;
                         }
+                        // issue update
+                        $issueDetails = [
+                            'stock_id' => $getStock->id,
+                            'issue_id' => $issueId,
+                            'order_id' => $request->order_id,
+                            'item_id' => $value['item_id'],
+                            'clr_id' => $value['clr_id']??null,
+                            'uom_id' => $value['uom_id'],
+                            'qty' => $value['issue_qty'],
+                            'req_qty' => $value['required_qty'],
+                            'approved_consumption' => $value['approved_consumption'],
+                            'order_qty' => $value['order_qty'],
+                            'qty_seg' => json_encode($inv_segment),
+                            'requisition_details_id' => $req_id,
+                            'description' => $value['description']??null
+                        ];
+                        $details[] = $issueDetails;
                     }
                 }
             }

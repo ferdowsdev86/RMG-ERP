@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Response;
+use Exception;
 use Carbon\Carbon;
 use App\Models\Hr\Line;
 use App\Models\Employee;
@@ -27,6 +28,7 @@ use App\Repository\Hr\ShiftRepository;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Repository\Hr\SalaryRepository;
 use App\Jobs\ProcessAttendanceInOutTime;
+use App\Models\StoreInventory\StInventory;
 use App\Repository\Hr\RecruitmentRepository;
 use App\Models\PmsModels\Accounts\FiscalYear;
 use App\Repository\Hr\AttendacneSynRepository;
@@ -70,7 +72,122 @@ class TestXYZController extends Controller
         // dd((float)$salaryStructure->other_benefit);
         
         return $this->stStockUpdate();
+
         return "";
+    }
+
+    private function _incomplete2Complete()
+    {
+        DB::beginTransaction();
+        $data = DB::table("mbm_store_inventory.st_inspection_fabric as f")
+                            ->select(
+                                "f.id",
+                                "f.inspection_id",
+                                "f.gi_child_id",
+                                DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"),
+                                "o.unit_id", "o.mr_buyer_b_id", "o.order_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", "o.order_qty", "o.pcd", DB::raw("CASE WHEN gi.id = NULL THEN 'N/A' ELSE 'Yes' END as gate_in"), "gi.id as gi_id", "gi.gate_in_code", "f.after_clr_id", "f.reference_clr_id", "f.clr_id", "pi.id as pi_id", "pi.pi_no", DB::raw("CASE WHEN pid.id = NULL THEN 'N/A' ELSE 'Yes' END as pi"), "o.order_id", "f.id", "a.id as art_id", "a.art_name", "a.composition", "a.construction", "i.id as item_id", "i.item_name", "s.stl_no", "f.roll_no", "inv.qty as bin_qty"
+                            )
+                            ->leftJoin("mbm_store_inventory.st_inspection_master as m", "m.id", "f.inspection_id")
+                            ->leftJoin('cuttingedgedb.mr_order_entry as o', 'o.order_id', "f.order_id")
+                            ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "m.gi_id")
+                            ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "f.gi_child_id")
+                            ->leftJoin('cuttingedgedb.mr_style as s', 's.stl_id', 'f.stl_id')
+                            ->leftJoin('cuttingedgedb.mr_cat_item as i', 'i.id', 'gid.mr_cat_item_id')
+                            ->leftJoin('cuttingedgedb.mr_article as a', 'a.id', 'gid.art_id')
+                            ->leftJoin('cuttingedgedb.cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
+                            ->leftJoin('cuttingedgedb.cm_pi_master as pi', "pi.id", "pid.pi_id")
+                            ->leftJoin('mbm_store_inventory.st_inventory as inv', "inv.roll", "f.roll_no")
+                            ->whereNotIn("f.order_id", [8418, 8420, 8477, 8484, 8526, 8529, 8596, 8600, 8640, 8654, 8658, 8703, 9326, 9358, 10299, 10302])
+                            ->where('inv.qty', NULL)
+                            ->where("f.order_id", "<>", NULL)
+                            ->where('gi.receiver_unit_id', 1);
+
+        $data = $data->limit(1000)->get();
+
+        $ids = $data->pluck('id')->toArray();
+
+        dump($ids);
+
+        $this->_transferToBinWithoutStock($ids);
+
+        DB::commit();
+    }
+
+    private function _transferToBinWithoutStock($ids)
+    {
+        DB::beginTransaction();
+        try {
+            // $request->ids;
+
+            // if (count($request->ids) == 0) {
+            //     throw new UserDisplayableException("Please select some roll.");
+            // }
+
+            // $binId = 11;
+            // if ($request->unit == 1) {
+            //     $binId = 1;
+            // } elseif ($request->unit == 2) {
+            //     $binId = 15;
+            // }
+
+            $warehouseId = DB::table("mbm_store_inventory.st_bin as b")->select("b.warehouse_id")->where("b.id", 1)->get()->first()->warehouse_id;
+
+            $data = DB::table("mbm_store_inventory.st_inspection_fabric as f")
+                        ->select("f.id", "f.inspection_id", "f.roll_no", "g.id as gate_in_id", "f.gi_child_id", "gid.cm_pi_details_id", "f.clr_id", "f.stl_id", "o.mr_buyer_b_id", "g.challan_no", "o.order_id", "gid.mr_cat_item_id", "gid.pi_uom_id", DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"), "pid.mr_supplier_sup_id")
+                        ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
+                        ->leftJoin('mbm_store_inventory.gate_in AS g', 'gid.gate_in_id', 'g.id')
+                        ->leftJoin("cuttingedgedb.cm_pi_details as pid", "pid.id", "gid.cm_pi_details_id")
+                        ->leftJoin('cuttingedgedb.mr_order_entry as o', 'o.order_id', "f.order_id")
+                        ->whereIn("f.id", $ids)
+                        ->get();
+
+            $data->map(function ($d) use ($warehouseId) {
+
+                $articleQuery = DB::table("mbm_store_inventory.st_inspection_fabric as f")
+                ->select("gid.art_id")
+                ->leftJoin("mbm_store_inventory.gate_in_details as gid", "gid.id", "f.gi_child_id")
+                ->where('inspection_id', $d->inspection_id)
+                ->where('roll_no', $d->roll_no)->first();
+
+                $articleId = isset($articleQuery->art_id) ? $articleQuery->art_id : null;
+
+                $storeData = StInventory::create([
+                    'inspection_id' => $d->inspection_id,
+                    'roll' => $d->roll_no,
+                    'item_inspection_id' => $d->id,
+                    'ware_house_id' => $warehouseId,
+                    'bin_id' => 1,
+                    'gate_in_id' => $d->gate_in_id,
+                    'gate_in_details_id' => $d->gi_child_id,
+                    'pi_details_id' => $d->cm_pi_details_id,
+                    'unit_price' => '',
+                    'clr_id' => $d->clr_id,
+                    'sup_id' => $d->mr_supplier_sup_id,
+                    'style_id' => $d->stl_id,
+                    'buyer_id' => $d->mr_buyer_b_id,
+                    'challan_no' => $d->challan_no,
+                    'order_id' => $d->order_id,
+                    'item_id' => $d->mr_cat_item_id,
+                    'uom_id' => $d->pi_uom_id,
+                    'qty' => $d->act_yds,
+                    'stock_qty' => 0,
+                    'remaining_qty' => $d->act_yds,
+                    'inspection_type' => 'Fabric',
+                    'created_by' => auth()->user()->id,
+                    'art_id' => $articleId,
+                    'unit_id' => 1,
+                ]);
+                
+            });
+
+            DB::commit();
+
+            return response()->json(["message" => "Your selected roll has been marked as inventory!"]);
+        } catch (Exception $ex) {
+
+            DB::rollBack();
+            return response()->json(["message" => $ex->getMessage()], 400);
+        }
     }
 
 

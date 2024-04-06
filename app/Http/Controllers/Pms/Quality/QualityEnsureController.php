@@ -4,10 +4,11 @@ namespace App\Http\Controllers\Pms\Quality;
 
 use DataTables;
 use Illuminate\Http\Request;
-use DB,Auth,Session,redirect;
+use Auth,Session,redirect;
 
 use App\Models\PmsModels\Grn\Faq;
 use App\Models\PmsModels\Product;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\PmsModels\Warehouses;
 use Illuminate\Support\Facades\Mail;
@@ -18,8 +19,8 @@ use Illuminate\Database\Eloquent\Builder;
 use App\Models\PmsModels\Grn\ReturnChangeFaq;
 use App\Models\PmsModels\Grn\GoodsReceivedItem;
 use App\Models\PmsModels\Grn\GoodsReceivedNote;
-use App\Models\PmsModels\Purchase\PurchaseOrder;
 
+use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\PmsModels\Grn\GoodsReceivedSummary;
 use App\Models\PmsModels\Purchase\PurchaseOrderItem;
 use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
@@ -243,7 +244,7 @@ class QualityEnsureController extends Controller
     {
 
         $model = GoodsReceivedItem::findOrFail($request->id);
-
+        // return $model;
         // $product = Product::findOrFail($model->product_id);
 
         if(isset($model->id) && $request->quality_ensure==='approved'){
@@ -296,13 +297,10 @@ class QualityEnsureController extends Controller
                     'new_text' => $newText,
                     'message' => 'Successfully Updated this Item Quality Status!!'
                 ]);
-            }catch (\Throwable $th){
+            }catch (\Exception $th){
                 DB::rollback();
-                return response()->json([
-                    'success' => false,
-                    'message' => $th->getMessage()
-                ]);
-            }
+                return response()->json($th);
+            }            
 
         }elseif(isset($model->id) && $request->quality_ensure==='return-change' || $request->quality_ensure==='return'){
 
@@ -436,9 +434,10 @@ class QualityEnsureController extends Controller
             $requisitions = $goodsReceivedItem->relGoodsReceivedNote->relPurchaseOrder->purchaseOrderRequisitions->pluck('requisition_id')->toArray();
             $requisitionItems = RequisitionItem::whereIn('requisition_id', $requisitions)->where('product_id', $goodsReceivedItem->product_id)->get();
             if(isset($requisitionItems[0])){
+
                 foreach($requisitionItems as $key => $requisitionItem){
                     if($qc_qty>0){
-                        $this_qc_qty = round(($percentage > 0 ? ($requisitionItem->qty*($percentage/100)) : 0));
+                        $this_qc_qty = round(($percentage > 0 ? ($requisitionItem->qty*($percentage/100)) : 0)); 
                         $this_qc_qty = ($this_qc_qty > $qc_qty ? $qc_qty : $this_qc_qty);
 
                         // array_push($array, [
@@ -448,11 +447,10 @@ class QualityEnsureController extends Controller
                         // ]);
 
                         $requisitionItem->qc_qty = $this_qc_qty;
-                        $requisitionItem->save();
-
+                        $requisitionItem->save(); 
                         if($requisitionItem->parent_id)
                         {
-                            $referemceRequisitionItem = RequisitionItem::find($requisitionItem->parent_id)->update(['qc_qty' =>  $this_qc_qty]);
+                            $referemceRequisitionItem = DB::table('pms.requisition_items')->where('id',$requisitionItem->parent_id)->update(['qc_qty' =>  $this_qc_qty]);
                         }
                         $qc_qty = ($qc_qty - $this_qc_qty);
                     }

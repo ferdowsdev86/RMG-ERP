@@ -128,27 +128,29 @@ class JobCardRepository
             $day = date('D', strtotime($date));
             $breakMiniute = '';
             $desFlag = 0;
-            foreach ($q->break_rules as $key => $break_rules) {
-                if(!in_array($day, explode(',', $break_rules['days']))){
-                    continue;
-                }
-                if($break_rules['designations'] != null){
-                    if(!in_array($value['as_designation_id'], explode(',', $break_rules['designations']))){
+            if($q->break_rules != null && $data['lock'] == 1){
+                foreach ($q->break_rules as $key => $break_rules) {
+                    if(!in_array($day, explode(',', $break_rules['days']))){
                         continue;
-                    }else{
-                        $desFlag = 1;
                     }
-                }
-                
-                if($break_rules['start_date'] == null && $break_rules['end_date'] == null){
-                    $breakMiniute = $break_rules['break_time'];
-                }elseif($break_rules['end_date'] == null){
-                    $breakMiniute = $break_rules['break_time'];
-                }elseif($date >= $break_rules['start_date'] && $date <= $break_rules['end_date']){
-                    $breakMiniute = $break_rules['break_time'];
-                }
-                if($desFlag == 1){
-                    break;
+                    if($break_rules['designations'] != null){
+                        if(!in_array($value['as_designation_id'], explode(',', $break_rules['designations']))){
+                            continue;
+                        }else{
+                            $desFlag = 1;
+                        }
+                    }
+                    
+                    if($break_rules['start_date'] == null && $break_rules['end_date'] == null){
+                        $breakMiniute = $break_rules['break_time'];
+                    }elseif($break_rules['end_date'] == null){
+                        $breakMiniute = $break_rules['break_time'];
+                    }elseif($date >= $break_rules['start_date'] && $date <= $break_rules['end_date']){
+                        $breakMiniute = $break_rules['break_time'];
+                    }
+                    if($desFlag == 1){
+                        break;
+                    }
                 }
             }
             if($breakMiniute != ''){

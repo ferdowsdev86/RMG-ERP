@@ -71,15 +71,7 @@ class TestXYZController extends Controller
         // $salaryStructure = salary_breakdown();
         // dd((float)$salaryStructure->other_benefit);
         
-
-
-        // return $this->ifterBillProcess();
-        // return $this->_incomplete2Complete();
-
-        // return $this->slaryjob();
-
-
-        // return $this->buyerSalaryProcess();
+        return $this->stStockUpdate();
 
         return "";
     }
@@ -7060,7 +7052,7 @@ class TestXYZController extends Controller
 
     public function stStockUpdate($value='')
     {
-        $unitid = 2;
+        $unitid = 1;
         if($unitid == 1){
             $binId = 1;
         }elseif($unitid == 2){
@@ -7119,6 +7111,7 @@ class TestXYZController extends Controller
                         'order_id' => $orderInfo->order_id,
                         'item_id' => $value['item_id'],
                         'qty' => $qty,
+                        'receive_qty' => $qty,
                         'clr_id' => $value['clr_id'],
                         'garment_qty' => $orderInfo->order_qty,
                         'pi_consumption' => $value['CONSUMTION']??0,

@@ -135,6 +135,8 @@
                                                 Shrinkage Width
                                             </th>
                                         </template>
+                                        <th scope="col" class="text-center" style="width: 110px; background: rgb(108, 178, 235) !important;">Four Point</th>
+                                        <th scope="col" class="text-center" style="width: 110px; background: rgb(108, 178, 235) !important;">Shade Shrinkage</th>
                                         <th scope="col" class="text-center" style="width: 110px; background: rgb(108, 178, 235) !important;">
                                             <div class="custom-control custom-checkbox">
                                                 <input type="checkbox" class="custom-control-input bg-success" id="checkall" v-model="checkAllStatus" @click="checkAll()">
@@ -205,6 +207,12 @@
                                         </td>
                                         <td class="text-center">
                                             {{ row.avg_shrinkage_width }}
+                                        </td>
+                                        <td class="text-center">
+                                            {{ row.four_point_status }}
+                                        </td>
+                                        <td class="text-center">
+                                            {{ row.shade_shrinkage_status }}
                                         </td>
                                         <td>
                                             <input type="checkbox" :id="`check_${index}`" :name="`check_${index}`" style="margin-right: 5px;" v-model="row.checked" />

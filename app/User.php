@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
 use App\Models\UserLog;
 use App\Models\Employee;
 use App\Models\Merch\MrTeam;
+use App\Models\PmsModels\EmployeeLedger;
 use App\Models\UserActivity;
 use Spatie\Permission\Traits\HasRoles;
 use Illuminate\Notifications\Notifiable;
@@ -228,5 +229,10 @@ class User extends Authenticatable
         $this->api_token = $token;
         $this->save();
         return $token;
+    }
+
+    public function ledger()
+    {
+        return $this->hasMany(EmployeeLedger::class,'employee_id','id');
     }
 }

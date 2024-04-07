@@ -1,4 +1,4 @@
-<script src="{{ asset('js/app.js') }}"></script>
+<script src="{{ asset('js/purchase_app.js') }}"></script>
 <script src="{{asset('assets/js/all.js')}}"></script>
 <!-- jQuery Confirm alert -->
 <script src="{{asset('assets/js/jquery-confirm/jquery-confirm.min.js')}}"></script>
@@ -25,7 +25,7 @@
     $('.mask-money').maskMoney(
         {thousands:'', decimal:'.',allowZero: true,allowEmpty:true
     });
-    
+
     function formatMoneyMusking(number, digit, cCode){
         return number.toLocaleString('fullwide', {maximumFractionDigits:digit, style:'currency', currency:cCode, useGrouping:true}).replaceAll(cCode,'');
     }
@@ -42,11 +42,11 @@
             language: {
               emptyTable: "No data available right now"
             },
-            
+
             iDisplayLength: -1,
 
             // sScrollX: "100%",
-            
+
             sScrollXInner: "100%",
             scrollCollapse: true,
 
@@ -91,7 +91,7 @@
                 "visible": false
             }]
         });
-        
+
         $('.buttons-collection').addClass('btn-sm');
         $('.buttons-copy').removeClass('btn-secondary').addClass('btn-sm btn-warning').html('<i class="las la-copy"></i>').attr('title', "Copy");
         $('.buttons-csv').removeClass('btn-secondary').addClass('btn-sm btn-success').html('<i class="las la-file-csv"></i>').attr('title', "CSV");
@@ -220,7 +220,7 @@
         if(this_link == "" || this_link == "/pms"){
             jQuery.noConflict()
         }
-        
+
         // $('.select2').select2();
 
         // $(".select2-tags").select2({

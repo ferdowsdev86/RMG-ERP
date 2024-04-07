@@ -343,7 +343,7 @@
                         data = {
                             "inspection_id": data.inspection_id,
                             "gi_child_id": data.gi_child_id,
-                            "stock": data.bin_qty
+                            "stock": data.bin_qty ?? 0
                         }
 
                         this.dialog = true;

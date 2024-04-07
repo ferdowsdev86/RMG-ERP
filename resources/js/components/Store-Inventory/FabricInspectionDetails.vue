@@ -74,25 +74,25 @@
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
                                             Sup&nbsp;Roll&nbsp;No.
                                         </th>
-                                        <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
+                                        <!-- <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
                                             Supplier Length (Yds.)
-                                        </th>
+                                        </th> -->
                                         <th scope="col" rowspan="2" class="text-center bg-primary">
                                             Style | Order
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary">
                                             PO No
                                         </th>
-                                        <th scope="col" rowspan="2" class="text-center bg-primary">
+                                        <!-- <th scope="col" rowspan="2" class="text-center bg-primary">
                                             PI No
-                                        </th>
+                                        </th> -->
 
 
                                         <!-- <th scope="col" class="text-center bg-primary" style="width: 110px;">
                                             Style No
                                         </th> -->
 
-                                        <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
+                                        <!-- <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
                                             Actual Width
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
@@ -100,19 +100,19 @@
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
                                             Shade
-                                        </th>
+                                        </th> -->
                                         
                                         <th scope="col" rowspan="2" class="text-center" style="width: 110px; position: relative; background-color: #0cb1c4;">
                                             After Color
                                         </th>
-                                        <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
+                                        <!-- <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
                                             Avg. Shrinkage Length
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
                                             Avg. Shrinkage Width
-                                        </th>
+                                        </th> -->
                                         
-                                        <template v-for="(wash_index,m) in number_of_wash">
+                                        <!-- <template v-for="(wash_index,m) in number_of_wash">
                                             
                                             <th scope="col" class="text-center" :key="m+'_9'"
                                                 :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
@@ -134,7 +134,7 @@
                                                 style="width: 110px;">
                                                 Shrinkage Width
                                             </th>
-                                        </template>
+                                        </template> -->
                                         <th scope="col" class="text-center" style="width: 110px; background: rgb(108, 178, 235) !important;">Four Point</th>
                                         <th scope="col" class="text-center" style="width: 110px; background: rgb(108, 178, 235) !important;">Shade Shrinkage</th>
                                         <th scope="col" class="text-center" style="width: 110px; background: rgb(108, 178, 235) !important;">
@@ -158,9 +158,9 @@
                                         <td class="text-center">
                                             {{ row.sup_roll_no ?? '' }}
                                         </td>
-                                        <td class="text-center">
+                                        <!-- <td class="text-center">
                                             {{ row.inv_yds }}
-                                        </td>
+                                        </td> -->
                                         <td class="text-center">
                                             {{ row.order_id.length > 0 && Object.values(order_list)[Object.values(order_list).findIndex(r => r.order_id = row.order_id)] ? Object.values(order_list)[Object.values(order_list).findIndex(r => r.order_id = row.order_id)].style_order : '-' }}
                                         </td>
@@ -168,14 +168,14 @@
                                         <td class="text-center">
                                             {{ row.po_id.length > 0 && Object.values(po_list)[Object.values(po_list).findIndex(r => r.po_id = row.po_id)] ? Object.values(po_list)[Object.values(po_list).findIndex(r => r.po_id = row.po_id)].po_no : '-' }}
                                         </td>
-                                        <td class="text-center">
+                                        <!-- <td class="text-center">
                                             {{ row.gi_child_id.length > 0 && Object.values(pi_list)[Object.values(pi_list).findIndex(r => r.po_id = row.gi_child_id)] ? Object.values(pi_list)[Object.values(pi_list).findIndex(r => r.po_id = row.gi_child_id)].pi_no : '-' }}
-                                        </td>
+                                        </td> -->
                                         <!-- <td class="text-center">
                                             {{ row.stl_no }}
                                         </td> -->
 
-                                        <td class="text-center">
+                                        <!-- <td class="text-center">
                                             {{ row.act_width }}
                                         </td>
                                         <td class="text-center">
@@ -183,8 +183,8 @@
                                         </td>
                                         <td class="text-center">
                                             {{ row.shade }}
-                                        </td>
-                                        <template v-for="(wash, w_i) in row.wash_data">
+                                        </td> -->
+                                        <!-- <template v-for="(wash, w_i) in row.wash_data">
                                             
                                             <td :key="index+'_'+w_i+'_9'" class="text-center">
                                                 {{ wash.avg_length }}
@@ -198,20 +198,21 @@
                                             <td :key="index+'_'+w_i+'_12'" class="text-center">
                                                 {{ wash.shrinkage_width }}
                                             </td>
-                                        </template>
+                                        </template> -->
                                         <td class="text-center">
-                                            {{ row.after_clr_id && row.after_clr_id.length > 0 && Object.values(color)[Object.values(color).findIndex(r => r.clr_id = row.after_clr_id)] ? Object.values(color)[Object.values(color).findIndex(r => r.clr_id = row.after_clr_id)].clr_name : '-' }}
+                                            {{ row.ref_clr_name }}
+                                            <!-- {{ row.after_clr_id && row.after_clr_id.length > 0 && Object.values(color)[Object.values(color).findIndex(r => r.clr_id = row.after_clr_id)] ? Object.values(color)[Object.values(color).findIndex(r => r.clr_id = row.after_clr_id)].clr_name : '-' }} -->
                                         </td>
-                                        <td class="text-center">
+                                        <!-- <td class="text-center">
                                             {{ row.avg_shrinkage_length }}
                                         </td>
                                         <td class="text-center">
                                             {{ row.avg_shrinkage_width }}
-                                        </td>
-                                        <td class="text-center">
+                                        </td> -->
+                                        <td class="text-center" :class="row.four_point_status == 'No' ? 'bg-danger' : 'bg-success'">
                                             {{ row.four_point_status }}
                                         </td>
-                                        <td class="text-center">
+                                        <td class="text-center" :class="row.shade_shrinkage_status   == 'No' ? 'bg-danger' : 'bg-success'">
                                             {{ row.shade_shrinkage_status }}
                                         </td>
                                         <td>

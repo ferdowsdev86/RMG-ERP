@@ -44,7 +44,7 @@ class FourPointInspectionController extends Controller
                     $to_date = $request->to_date;
                 }
             }
-            // DB::enableQueryLog();
+            
             $query = DB::table('mbm_store_inventory.st_inspection_fabric as f')
                         ->leftJoin('mbm_store_inventory.st_inspection_master as m','f.inspection_id','m.id')
                         ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')
@@ -60,7 +60,8 @@ class FourPointInspectionController extends Controller
                         ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
                             $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
                         })
-                        ->select('f.id','f.roll_no','f.sup_roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
+                        ->select('f.id','f.roll_no','f.sup_roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name', 
+                        "f.fabric_length",
                         DB::raw("CASE WHEN f.inspection_status = '1' THEN 'Done' ELSE 'Pending' END AS inspection_status_label"),
                         // DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE 'Pending' END AS result_label"),
                         // DB::raw("CASE WHEN f.result = '1' THEN 'bg-success'  WHEN f.result = '0' THEN 'bg-danger' ELSE '' END AS result_bg"),
@@ -68,7 +69,7 @@ class FourPointInspectionController extends Controller
                         DB::raw("CASE WHEN r.is_passed = '1' THEN 'Pass' WHEN r.is_passed = '0' THEN 'Fail' ELSE 'Pending' END AS result"),
                         DB::raw("CASE WHEN r.is_passed = '1' THEN 'bg-success'  WHEN r.is_passed = '0' THEN 'bg-danger' ELSE '' END AS result_bg")
                     );
-
+                    
             if ($request->has('clr_name')) {
                 $query->where('c.clr_name', 'like', '%'.$request->clr_name.'%');
             }
@@ -85,7 +86,7 @@ class FourPointInspectionController extends Controller
                 $query->where('f.inv_width', 'like', '%'.$request->inv_width.'%');
             }
             if ($request->has('act_width')) {
-                $query->where('f.act_width', 'like', '%'.$request->act_width.'%');
+                $query->where('f.fabric_length', 'like', '%'.$request->act_width.'%');
             }
             if ($request->has('inspection_status_label')) {
                 if ($request->inspection_status_label == 2) {
@@ -113,9 +114,8 @@ class FourPointInspectionController extends Controller
             }
             $query = $query->paginate($limit);
 
-            // dd($query);
             return FabricRollResource::collection($query);
-        }catch (\Throwable $th) {
+        } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();     
             return response()->json($data);
         }
@@ -198,6 +198,7 @@ class FourPointInspectionController extends Controller
     public function store(Request $request)
     {
         $data['type'] = 'error';
+
         DB::beginTransaction();
         try {
             $inspected_fabric = InspectionFabric::with('defect_points')->findOrFail($request->id);

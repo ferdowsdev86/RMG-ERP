@@ -345,7 +345,7 @@
                                                     </tr>
                                                     <tr>
                                                         <td colspan="2"><b>Actual</b></td>
-                                                        <td colspan="3" class="text-right">{{ fabricInputs.act_yds }} y</td>
+                                                        <td colspan="3" class="text-right">{{ fabricInputs.fabric_length }} y</td>
                                                         <td colspan="3" class="text-right">{{ fabricInputs.act_width }} width</td>
                                                     </tr>
                                                 </tbody>

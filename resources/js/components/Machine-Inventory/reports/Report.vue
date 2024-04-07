@@ -47,19 +47,19 @@
                         <div class="report-section-fixed" v-on:scroll="onScroll">
                             <table
                                 v-if="fields.report_type === 'skill-matrix'"
-                                class="table table-bordered table-hover table-head"
+                                class="table table-bordered table-hover table-head table-sm skill-report-table"
                                 style="width: 100%; border: 0 !important; margin-bottom: 0; font-size: 14px; text-align: left;"
                                 border="1"
                                 cellpadding="5"
                             >
                                 <thead>
                                     <tr>
-                                        <th :colspan="columnSequence.length" class="text-center text-white bg-primary">Operator Detail</th>
+                                        <th :colspan="columnSequence.length" class="text-center text-white bg-primary left-fixed-header">Operator Detail</th>
                                         <th :colspan="getData.columnOprCount" class="text-center text-white bg-success">Operation Skill Detail</th>
                                         <th :colspan="getData.columnSumCount" class="text-center text-white bg-info">Operator Summary</th>
                                     </tr>
-                                    <tr>
-                                        <th v-for="col in columnSequence" class="capitalize cursor-pointer text-center bg-primary text-white" @click="sortBy(col.name)">
+                                    <tr class="left-fixed-row">
+                                        <th v-for="col in columnSequence" class="capitalize cursor-pointer text-center bg-primary text-white left-fixed" @click="sortBy(col.name)">
                                             <span v-html="columnName(col)"></span>
                                             <!-- <span class="dataTables_filter">
                                                 <i :class="sort.field === col.name && sort.desc?'las la-sort-amount-down':'las la-sort-amount-up'"></i>
@@ -75,7 +75,7 @@
                                 </thead>
                                 <tbody>
                                     <tr v-for="(d) in sortedData">
-                                        <td v-for="col in columnSequence">
+                                        <td class="left-fixed" v-for="col in columnSequence">
                                             <p v-if="col.name === 'name' ||col.name === 'designation' ||col.name === 'department'||col.name === 'service_length'" class="">
                                                 <a
                                                     class="text-black"
@@ -114,7 +114,7 @@
                             <template v-else>
                                 <div class="row m-0" id="report-section-print">
                                     <div class="col-12" style="margin-bottom: 20px;" v-if="!lineWiseDesignation && !lineWiseOperation">
-                                        <table class="table table-bordered table-hover table-head" style="width: 100%; border: 0 !important; margin-bottom: 0; font-size: 14px; text-align: left;" border="1" cellpadding="5">
+                                        <table class="table table-bordered table-hover table-head table-sm skill-report-table" style="width: 100%; border: 0 !important; margin-bottom: 0; font-size: 14px; text-align: left;" border="1" cellpadding="5">
                                             <thead>
                                                 <!-- <tr>
                                                     <th class="bg-success text-white text-center" :colspan="4">Unit Wise Summary</th>
@@ -142,7 +142,7 @@
                                     </div>
 
                                     <div class="col-12" style="margin-bottom: 20px;" v-if="lineWiseDesignation || lineWiseOperation">
-                                        <table class="table table-bordered table-hover table-head" style="width: 100%; border: 0 !important; margin-bottom: 0; font-size: 14px; text-align: left;" border="1" cellpadding="5">
+                                        <table class="table table-bordered table-hover table-head table-sm skill-report-table" style="width: 100%; border: 0 !important; margin-bottom: 0; font-size: 14px; text-align: left;" border="1" cellpadding="5">
                                             <thead>
                                                 <tr>
                                                     <th class="bg-info text-white text-center">Line</th>
@@ -450,6 +450,74 @@
     };
 </script>
 <style scoped>
+    .skill-report-table th span, .skill-report-table td span, .skill-report-table a.text-black, .skill-report-table p {
+        font-size: 10px;
+    }
+    .skill-report-table th.left-fixed:nth-child(1), .skill-report-table td.left-fixed:nth-child(1) {
+        left: 0;
+    }
+    .skill-report-table th.left-fixed:nth-child(2), .skill-report-table td.left-fixed:nth-child(2) {
+        left: 105.7px;
+    }
+    .skill-report-table th.left-fixed:nth-child(3), .skill-report-table td.left-fixed:nth-child(3) {
+        left: 212px;
+    }
+    .skill-report-table th.left-fixed:nth-child(4), .skill-report-table td.left-fixed:nth-child(4) {
+        left: 317.5px;
+    }
+    .skill-report-table th.left-fixed:nth-child(5), .skill-report-table td.left-fixed:nth-child(5) {
+        left: 423px;
+    }
+    .skill-report-table th.left-fixed:nth-child(6), .skill-report-table td.left-fixed:nth-child(6) {
+        left: 529px;
+    }
+    .skill-report-table th.left-fixed:nth-child(7), .skill-report-table td.left-fixed:nth-child(7) {
+        left: 634.5px;
+    }
+    .skill-report-table th.left-fixed:nth-child(8), .skill-report-table td.left-fixed:nth-child(8) {
+        left: 741px;
+    }
+    .skill-report-table th.left-fixed:nth-child(9), .skill-report-table td.left-fixed:nth-child(9) {
+        left: 846px;
+    }
+    .skill-report-table th.left-fixed:nth-child(10), .skill-report-table td.left-fixed:nth-child(10) {
+        left: 952px;
+    }
+    .skill-report-table th.left-fixed:nth-child(11), .skill-report-table td.left-fixed:nth-child(11) {
+        left: 1058px;
+    }
+    .skill-report-table th.left-fixed:nth-child(12), .skill-report-table td.left-fixed:nth-child(12) {
+        left: 1163px;
+    }
+    .skill-report-table th.left-fixed:nth-child(13), .skill-report-table td.left-fixed:nth-child(13) {
+        left: 1269px;
+    }
+    .skill-report-table th.left-fixed:nth-child(14), .skill-report-table td.left-fixed:nth-child(14) {
+        left: 1375px;
+    }
+    .skill-report-table th.left-fixed:nth-child(15), .skill-report-table td.left-fixed:nth-child(15) {
+        left: 1480px;
+    }
+    .skill-report-table th.left-fixed:nth-child(16), .skill-report-table td.left-fixed:nth-child(16) {
+        left: 1586px;
+    }
+    .skill-report-table{
+      table-layout: auto;
+    }
+    td.left-fixed {
+        background: white;
+    }
+    th.left-fixed-header {
+        position: sticky;
+        left: 0;
+        z-index: 999 !important;
+    }
+    td.left-fixed, th.left-fixed {
+        position: sticky;
+    }
+    .skill-report-table th.left-fixed {
+        z-index: 999 !important;
+    }
     .custom-control-label {
         min-width: 45px;
     }
@@ -462,6 +530,8 @@
     }
 
     #report-section table thead tr th {
+        min-width: 105.7px;
+        text-wrap: nowrap;
         position: sticky;
         top: 0;
         border-bottom: 1px solid #ccc;

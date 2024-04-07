@@ -65,7 +65,7 @@ class FabricInspectionController extends Controller
             ->whereNotNull('f.clr_name')
             ->whereNotNull('f.reference_clr_code')
             ->orderBy('f.id', 'asc')
-            ->where('g.challan_no','E23-00054')
+            // ->where('g.challan_no','E23-00054')
             // ->groupBy(['g.challan_no', 'f.reference_clr_id',  'f.clr_name','f.reference_clr_code' ])
             ->get();
         // dd(collect($tableData)->groupBy('ref_code'));

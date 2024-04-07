@@ -224,7 +224,7 @@
                                             <a style="padding: 0.15rem 0.2rem;" class="btn btn-primary" @click="showInspectionDetails(item)"><i class="las la-eye"></i></a>
                                             <a style="padding: 0.15rem 0.2rem;" class="btn btn-info" @click="getfabricRollData(item.roll_no)"><i class="las la-edit"></i></a>
                                         </td>
-                                        <td class="text-center">{{ item.act_yds }}</td>
+                                        <td class="text-center">{{ item.fabric_length ?? 0 }}</td>
                                         <td class="text-center">{{ item.inv_width }}</td>
                                         <td class="text-center">{{ item.act_width }}</td>
                                         <td class="text-center">{{ item.total_point }}</td>

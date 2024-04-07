@@ -107,6 +107,18 @@
                                                                 &#8593; &#8595;
                                                             </span>
                                                         </template>
+                                                        <template v-else-if="column.orderable && index == 4">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.gate_in_challan" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8595;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8593;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                                &#8593; &#8595;
+                                                            </span>
+                                                        </template>
 
                                                         <!-- <template v-else-if="column.orderable && index == 2">
                                                             <v-select v-model="options.filter.unit_id"
@@ -154,7 +166,7 @@
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
                                                             <template v-if="column.key == 'unit_name'">
-                                                                {{ attributes.units[row.unit_id].hr_unit_short_name }}
+                                                                {{ attributes.units.find(item => parseInt(item.hr_unit_id) == parseInt(row.unit_id)).hr_unit_short_name }}
                                                             </template>
                                                             <template>
                                                                 {{ row[column.key] }}
@@ -229,6 +241,7 @@
                     </div>
                 </div>
                 <CreateModal v-if="createModal" @hideModal="createModal = false" />
+                <ViewModal v-if="viewModal" :id="viewId" @hideModal="viewModal = false" />
             </div>
         </div>
         <!-- /.page-content -->
@@ -237,18 +250,19 @@
 
 <script>
     import CreateModal from "./Create";
+    import ViewModal from "./View";
 
     export default {
         name: "TransferInventory",
         components: {
-            CreateModal
+            CreateModal,ViewModal
         },
         props: [ 'attributes' ],
         data() {
             return {
                 viewChallanId: null,
                 viewModal: false,
-                viewData: {},
+                viewId: null,
                 createModal: false,
                 createData: {},
                 filterPoNOInput: "",
@@ -299,6 +313,14 @@
                             textAlign: "center",
                         },
                         {
+                            title: "Transferred Challan No.",
+                            type: "text",
+                            key: "gate_in_challan",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
                             title: "Total Roll Qty",
                             type: "text",
                             key: "total_rolls",
@@ -342,6 +364,7 @@
                     filter: {
                         challan_no: "",
                         unit_id: "",
+                        gate_in_challan:"",
                         destination: "",
                     },
                 },
@@ -479,9 +502,8 @@
             },
             //End::DataTable
 
-            viewChallanModal(challan_id) {
-                this.viewChallanId = challan_id;
-
+            viewChallanModal(id) {
+                this.viewId = id;
                 this.viewModal = true;
             },
         },

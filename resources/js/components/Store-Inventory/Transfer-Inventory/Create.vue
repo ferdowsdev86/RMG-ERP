@@ -326,7 +326,7 @@ export default {
         async onSearch(search, loading){
             if(search.length >= 3) {
                 loading(true);
-                await axios.post(`/store_inventory/challan-list/`,{challan_no:search})
+                await axios.post(`/store_inventory/challan-list`,{challan_no:search})
                 .then(response => {
                     this.challans = response.data;
                 })

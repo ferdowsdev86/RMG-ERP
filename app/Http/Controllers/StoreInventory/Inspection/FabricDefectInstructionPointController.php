@@ -68,7 +68,7 @@ class FabricDefectInstructionPointController extends Controller
                         DB::raw("CASE WHEN f.inspection_status = '1' THEN 'Done' ELSE '' END AS inspection_status_label"),
                         // DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
                         // DB::raw("CASE WHEN f.result = '1' THEN 'bg-success'  WHEN f.result = '0' THEN 'bg-danger' ELSE '' END AS result_bg"),
-                        'f.inspection_status','f.sup_roll_no','f.total_point','f.avg_point','g.challan_no',DB::raw('DATE_FORMAT(f.inspection_date,"%d-%b-%Y") AS inspection_date'),
+                        'f.inspection_status','f.sup_roll_no','f.total_point','f.avg_point','g.challan_no',DB::raw('DATE_FORMAT(f.inspection_date,"%d-%b-%Y") AS inspection_date'), 'f.fabric_length',
                         DB::raw("CASE WHEN r.is_passed = '1' THEN 'Pass' WHEN r.is_passed = '0' THEN 'Fail' ELSE 'Pending' END AS result"),
                         DB::raw("CASE WHEN r.is_passed = '1' THEN 'bg-success'  WHEN r.is_passed = '0' THEN 'bg-danger' ELSE '' END AS result_bg")
                         )
@@ -137,6 +137,8 @@ class FabricDefectInstructionPointController extends Controller
 
             if($inspection_fabrics) {
                 $inspection_fabrics->inspection_date = $inspection_fabrics->inspection_date ?? date('Y-m-d');
+
+                $inspection_fabrics->relaxation_time = $inspection_fabrics->relaxation_time == null ? 0 : $inspection_fabrics->relaxation_time;
             
                 $fabric_defects = DB::table('mbm_store_inventory.st_defect_point as dp')
                                     ->leftJoin('mbm_store_inventory.st_inspection_fabric_defect as fd','dp.id','fd.defect_point_id')
@@ -173,7 +175,6 @@ class FabricDefectInstructionPointController extends Controller
      */
     public function store(Request $request)
     {
-        //
 
         $data['type'] = 'error';
         DB::beginTransaction();

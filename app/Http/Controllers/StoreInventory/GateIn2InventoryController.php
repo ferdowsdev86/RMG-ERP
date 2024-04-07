@@ -270,7 +270,7 @@ class GateIn2InventoryController extends Controller
     public function openTimeLine(Request $request)
     {
         $data = DB::table("mbm_store_inventory.st_inspection_fabric as f")
-                    ->select("f.shrinkage_width", "f.avg_point", "i.qty", "i.bin_id", DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"))
+                    ->select("f.shrinkage_width", "f.avg_point", "i.qty", "i.bin_id", DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"), "f.inspection_status", "f.inspection_entry_status")
                     ->leftJoin("mbm_store_inventory.st_inventory as i", "i.roll", "f.roll_no")
                     ->where("f.inspection_id", $request->inspection_id)
                     ->where('f.gi_child_id', $request->gi_child_id)
@@ -286,15 +286,25 @@ class GateIn2InventoryController extends Controller
         $fourPointCount = 0;
 
         $totalActYds = $data->sum('act_yds');
-        $totalBinQty = $data->where('bin_id', "!=", null)->sum('qty');
+        // $totalBinQty = $data->where('bin_id', "!=", null)->sum('qty');
 
-        $data->map(function ($item) use (&$shrinkageCount, &$fourPointCount) {
+        $inspectionStatus = 0;
+        $inspectionEntryStatus = 0;
+        $data->map(function ($item) use (&$shrinkageCount, &$fourPointCount, &$inspectionStatus, &$inspectionEntryStatus) {
             if ($item->shrinkage_width != 0) {
                 $shrinkageCount++;
             }
 
             if ($item->avg_point != 0) {
                 $fourPointCount++;
+            }
+
+            if ($item->inspection_status == 1) {
+                $inspectionStatus++;
+            }
+
+            if ($item->inspection_entry_status == 1) {
+                $inspectionEntryStatus++;
             }
         });
      
@@ -304,17 +314,17 @@ class GateIn2InventoryController extends Controller
 
         $response['gate_in_qty'] = $gateIn->total_roll_qty ?? 0;
 
-        $response['shade_shrinkage_status'] = $shrinkageCount > 0 ? 'Yes' : 'No';
+        $response['shade_shrinkage_status'] = $inspectionEntryStatus > 0 ? 'Yes' : 'No';
 
         $response['shade_shrinkage_percent'] =  $shrinkageCount / $data->count() * 100;
 
-        $response['four_point_status'] = $fourPointCount > 0 ? 'Yes' : 'No';
+        $response['four_point_status'] = $inspectionStatus > 0 ? 'Yes' : 'No';
         
         $response['four_point_percent'] = $fourPointCount / $data->count() * 100;
 
-        $response['bin_status'] = $totalBinQty == 0 ? 'No' : 'Yes';
+        $response['bin_status'] = $request->stock == 0 ? 'No' : 'Yes';
 
-        $response['bin_percentages'] = $totalBinQty == 0 ? 0 : (int)$totalBinQty / $totalActYds * 100;
+        $response['bin_percentages'] = $request->stock == 0 ? 0 : (int)$request->stock / $totalActYds * 100;
 
         return response()->json($response);
     }
@@ -418,8 +428,8 @@ class GateIn2InventoryController extends Controller
                                                 'im.gi_id as gate_in_id',
                                                 // 'pr.po_id'
                                                 "inv.qty as bin_qty",
-                                                DB::raw("CASE WHEN `f`.`status` = 0 THEN 'NO' ELSE 'YES' END as four_point_status"),
-                                                DB::raw("CASE WHEN `f`.`inspection_entry_status` = 0 THEN 'NO' ELSE 'YES' END as shade_shrinkage_status")
+                                                DB::raw("CASE WHEN `f`.`status` = 0 THEN 'No' ELSE 'Yes' END as four_point_status"),
+                                                DB::raw("CASE WHEN `f`.`inspection_entry_status` = 0 THEN 'No' ELSE 'Yes' END as shade_shrinkage_status")
                                             )
                                             ->leftJoin('mbm_store_inventory.st_inspection_master AS im', 'f.inspection_id', 'im.id')
                                             ->leftJoin('mbm_store_inventory.gate_in AS g', 'im.gi_id', 'g.id')

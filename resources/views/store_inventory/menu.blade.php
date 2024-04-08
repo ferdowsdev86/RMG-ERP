@@ -121,6 +121,16 @@
             </a>
         </li>
         @endif
+        @if ($user->can(['Transfer Inventory']))
+        <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'transfer-inventory' ? 'active' : '' }}">
+            <a href="{{ url('/store_inventory/transfer-inventory') }}" class="iq-waves-effect">
+                <i class="fa fa-exchange"></i>
+                <span>
+                    Transfer Inventory
+                </span>
+            </a>
+        </li>
+        @endif
          @if ($user->can(['Store Inventory Challan Received']))
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'challan_received' ? 'active' : '' }}">
             <a href="{{ url('/store_inventory/challan_received') }}" class="iq-waves-effect">
@@ -227,7 +237,7 @@
 
                 <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'receive_n_issue_transaction') active @endif">
                    <a href="{{ url('direct-inventory/receive_n_issue_transaction') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Receive/ Issue Transaction</a>
-               </li> 
+               </li>
 
             </ul>
         </li>
@@ -266,7 +276,7 @@
             <a href="#final_inventory" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-truck-loading"></i><span>Final Inventory</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="final_inventory" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 @if($user->canany(['Fabric Inventory', 'Accessories Inventory']))
-                <li class="@if($segment3 == 'fabric') active @endif">
+                <li class="@if($segment3 == 'bin_inventory') active @endif">
                     <a href="{{ url('/store_inventory/final_inventory/bin_inventory') }}"><i class="las la-boxes"></i> Bin Inventory</a>
                 </li>
                 @endif
@@ -332,7 +342,7 @@
         </li>
         @endif
         {{-- @if (auth()->user()->can('Gate in to Inventory')) --}}
-        
+
         {{-- @endif --}}
 
         @if (auth()->user()->canany(['Store Inventory Setup']) || $user->hasRole('Super Admin'))

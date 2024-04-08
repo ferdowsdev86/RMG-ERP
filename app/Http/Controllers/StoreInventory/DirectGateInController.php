@@ -167,7 +167,7 @@ class DirectGateInController extends Controller
                     'mr_supplier_id' => $request->supplier_id ?? null,
                     'mr_buyer_b_id' => collect($request->pi)->where('check', true)->first()['mr_buyer_b_id'] ?? null,
                     'unit_id' => collect($request->pi)->where('check', true)->first()['unit_id'] ?? null,
-                    'receiver_unit_id' => auth()->user()->employee->as_unit_id,
+                    'receiver_unit_id' => auth()->user()->unit_permissions()[0]??1,
                     'created_by' => auth()->user()->id,
                 ]);
 
@@ -179,7 +179,7 @@ class DirectGateInController extends Controller
                     'mr_supplier_id' => $request->supplier_id ?? null,
                     'mr_buyer_b_id' => collect($request->pi)->where('check', true)->first()['mr_buyer_b_id'] ?? null,
                     'unit_id' => collect($request->pi)->where('check', true)->first()['unit_id'] ?? null,
-                    'receiver_unit_id' => auth()->user()->employee->as_unit_id,
+                    'receiver_unit_id' => auth()->user()->unit_permissions()[0]??1,
                     'receive_date' => $request->receive_date,
                     'status' => 1,
                     'direct_status' => 1,

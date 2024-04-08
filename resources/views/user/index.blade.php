@@ -478,6 +478,18 @@
                                                             </div>
                                                         </a>
                                                     </div>
+                                                    <div class="col-sm-25  ml-4 mr-0">
+                                                        <a href="{{ url('pms/iou-monitoring') }}">
+                                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                                <div class="feature-i-small iq-bg-danger d-block mauto">
+                                                                    <i class="las la-desktop"></i>
+                                                                </div>
+                                                                <div class="feature-icon-small">
+                                                                    <h5>IOU Monitoring</h5>
+                                                                </div>
+                                                            </div>
+                                                        </a>
+                                                    </div>
                                                   </div>
                                                 </div>
                                               </section>

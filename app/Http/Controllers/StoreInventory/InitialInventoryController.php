@@ -47,7 +47,6 @@ class InitialInventoryController extends Controller
     }
     function list(Request $request)
     {
-
         $query1 = DB::table('mbm_store_inventory.gate_in AS gi')
             ->leftJoin('mbmcomm.import_master AS a', 'gi.import_master_id', 'a.id')
             ->leftJoin('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
@@ -61,6 +60,7 @@ class InitialInventoryController extends Controller
             ->leftJoin('uom', 'gi.pkg_uom_id', 'uom.id')
             ->leftJoin('uom as acu', 'a.acc_uom_id', 'acu.id')
             ->where('gi.status', '>', 0)
+            ->whereIn('gi.receiver_unit_id', auth()->user()->unit_permissions())
             ->where('gi.d_gate_in_master_id', null)
             ->select(
                 'a.*',
@@ -128,6 +128,7 @@ class InitialInventoryController extends Controller
             ->leftJoin('uom', 'gi.pkg_uom_id', 'uom.id')
             ->leftJoin('uom as acu', 'a.acc_uom_id', 'acu.id')
             ->where('gi.status', '>', 0)
+            ->whereIn('gi.receiver_unit_id', auth()->user()->unit_permissions())
             ->groupBy('dgn.id')
             ->select(
                 'a.*',
@@ -3045,7 +3046,7 @@ class InitialInventoryController extends Controller
                 foreach (collect($n)->toArray() as $rollInfo) {
                     $result = InspectionFabricDraft::updateOrCreate([
                         'id' => isset($rollInfo['id']) ? $rollInfo['id'] : null
-                    ], collect($rollInfo)->except(['id'])->all());
+                    ], collect($rollInfo)->except(['id','stl_no'])->all());
                     if ($result) {
                         $counter++;
                     }
@@ -3121,7 +3122,7 @@ class InitialInventoryController extends Controller
                 foreach ($chunk as $key => $n) {
                     foreach (collect($n)->toArray() as $rollInfo) {
 
-                        $rollInfo = collect($rollInfo)->except(['gi_id', 'id'])->all();
+                        $rollInfo = collect($rollInfo)->except(['gi_id', 'id','stl_no'])->all();
                         $rollMonthYear = date('ym');
                         $maxUniqueNumber = (int)(InspectionFabric::query()
                             ->where('roll_no_year_month', $rollMonthYear)

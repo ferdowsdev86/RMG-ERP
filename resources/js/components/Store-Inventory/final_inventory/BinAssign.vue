@@ -24,7 +24,20 @@
         </div>
         <div class="panel panel-info border-panel">
             <div class="panel-heading">
-                Inventory Details <span class="pull-right" v-if="selectedData.length > 0"> Total row: {{ selectedData.length }}, Total Qty: {{ total_qty }}</span>
+                <div class="row">
+                    <div class="col">
+                        Inventory Details 
+                    </div>
+                    <div class="col p-0">
+                        <ul class="color-bar m-0 pl-0 pr-0">
+                            <li><span class="color-label bg-default border-1"></span><span class="lib-label"> Not Bin </span></li>
+                            <li><span class="color-label color-success"></span><span class="lib-label"> Already Bin </span></li>
+                        </ul>
+                    </div>
+                    <div class="col">
+                        <span class="pull-right" v-if="selectedData.length > 0"> Total row: {{ selectedData.length }}, Total Qty: {{ total_qty }}</span>
+                    </div>
+                </div>
             </div>
             <div class="panel-body">
                 <div v-if="resLoading">
@@ -78,6 +91,7 @@
                                             </th>
                                             <th class="vertical-align" width="80">SG</th>
                                             <th class="vertical-align" width="80">Shade</th>
+                                            <th class="vertical-align" width="80">Bin</th>
                                         </tr>
                                         <tr class="text-center active" v-else>
                                             <th class="capitalize cursor-pointer text-center" width="50">
@@ -97,7 +111,7 @@
                                     <tbody class="xyz-body" v-if="fields.item.mr_cat_id === '1'">
                                         <template v-if="tableDataList.length > 0">
                                             <template v-for="value in tableDataList">
-                                                <tr>
+                                                <tr :class="value.already_bin?'table-success':''">
                                                     <td class="text-center">
                                                         <input type="checkbox" v-model="ids" :id="'checkbox_'+value.id" :value="value.id" @change='updateCheckall($event, value)' :disabled="value.already_bin">
                                                     </td>
@@ -110,12 +124,13 @@
                                                     <td>{{ value.order_code }}</td>
                                                     <td>{{ value.shrinkage_group }}</td>
                                                     <td>{{ value.shade }}</td>
+                                                    <td>{{ value.bin_name }}</td>
                                                 </tr>
                                             </template>
                                         </template>
                                         <template v-else>
                                             <tr>
-                                                <td colspan="10" class="text-center">No result found!</td>
+                                                <td colspan="11" class="text-center">No result found!</td>
                                             </tr>
                                         </template>
                                     </tbody>
@@ -308,18 +323,21 @@
                     });
             },
             onSearchInvoice(search, loading) {
-                loading(true);
-                axios.get(`/store_inventory/reports/invoices?search_text=${search}`)
-                .then((response) => {
-                    this.challans = response.data;
-                })
-                .catch((error) => {
-                    console.log(error);
-                    this.errors = true;
-                })
-                .finally(() => {
-                    loading(false);
-                });
+                if(search != ''){
+                    loading(true);
+                    axios.get(`/store_inventory/reports/invoices?search_text=${search}`)
+                    .then((response) => {
+                        this.challans = response.data;
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    })
+                    .finally(() => {
+                        loading(false);
+                    });
+                }
+                
             },
             getItem(){
                 this.itemLoading = true;
@@ -330,6 +348,7 @@
                     if(response.data.type === 'error'){
                         $.notify(response.data.message, response.data.type);
                     }else{
+
                         this.items = response.data.value;
                         this.itemLoading = false;
                     }
@@ -627,5 +646,13 @@ input::placeholder {
   font-weight: bold;
   opacity: 1;
   color: black;
+}
+.color-bar li {
+    width: 50%;
+}
+.color-success{
+    background:#c7eed8;
+    color: #fff;
+    border-color: #98dfb6;
 }
 </style>

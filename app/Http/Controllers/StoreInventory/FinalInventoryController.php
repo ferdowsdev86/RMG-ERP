@@ -641,7 +641,7 @@ class FinalInventoryController extends Controller
     public function getWareHouse()
     {
 
-        $data = DB::table('mbm_store_inventory.st_warehouse')->get();
+        $data = DB::table('mbm_store_inventory.st_warehouse')->whereIn('unit_id', auth()->user()->unit_permissions())->get();
 
         return response()->json($data);
 
@@ -766,6 +766,7 @@ class FinalInventoryController extends Controller
                             'pi_details_id' => $row['cm_pi_details_id'],
                             'unit_price' => $unitPrice,
                             'clr_id' => $row['clr_id'],
+                            'art_id' => $row['art_id']??null,
                             'sup_id' => $row['sup_id'],
                             'style_id' => $row['stl_id'],
                             'buyer_id' => $row['b_id'],
@@ -780,7 +781,8 @@ class FinalInventoryController extends Controller
                             'created_by' => auth()->user()->id
                         ];
                         $invInsert[] = $p;
-                        $p['groupKey'] = $row['order_id'].'-'.$row['item_id'].'-'.$row['clr_id'];
+
+                        $p['groupKey'] = $row['order_id'].'-'.$row['item_id'].'-'.$row['clr_id'].'-'.$row['art_id'];
                         $p['pi_consumption'] = $pi_consumption;
                         $p['garment_qty'] = $row['garments_qty'];
                         $p['unit_id'] = $request->unit_id;
@@ -789,20 +791,22 @@ class FinalInventoryController extends Controller
                 }
                 // stock update
                 if(count($stInvData) > 0){
-                    $clrWiseStock = collect($stInvData)->groupBy('groupKey', true)->values();
+                    $clrWiseStock = collect($stInvData)->groupBy('groupKey', true);
                     $ordId = collect($selectItem)->pluck('order_id')->first();
                     $itemId = collect($selectItem)->pluck('item_id')->first();
                     $stData = StStocks::where('order_id', $ordId)
-                        ->select('id', 'qty', DB::raw("CONCAT_WS('-', order_id, item_id, clr_id) as item_clr"))
+                        ->select('id', 'qty', 'receive_qty', DB::raw("CONCAT(CONCAT(CONCAT(order_id, '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as item_clr"))
                         ->where('item_id', $itemId)
                         ->get()
                         ->groupBy('item_clr', true);
+                    // dd($clrWiseStock, $stData);
                     foreach ($clrWiseStock as $key => $value) {
                         $p = $value->first();
                         $st = [];
                         $st['order_id'] = $p['order_id'];
                         $st['item_id'] = $p['item_id'];
                         $st['clr_id'] = $p['clr_id'];
+                        $st['art_id'] = $p['art_id']??null;
                         $st['garment_qty'] = $p['garment_qty'];
                         $st['pi_consumption'] = $p['pi_consumption'];
                         $st['uom_id'] = $p['uom_id'];
@@ -811,6 +815,7 @@ class FinalInventoryController extends Controller
                         $st['item_type'] = 1;
                         $st['created_by'] = auth()->user()->id;
                         $st['qty'] = $value->sum('qty')??0;
+                        $st['receive_qty'] = $value->sum('qty')??0;
                         if(isset($stData[$key])){
                             $preStock = $stData[$key]->first();
                             $stockUpdate[] =
@@ -818,6 +823,7 @@ class FinalInventoryController extends Controller
                                 'data' => 
                                 [
                                     'qty' => $preStock->qty+$st['qty'],
+                                    'receive_qty' => $preStock->receive_qty+$st['qty'],
                                     'bin_id' => $st['bin_id'],
                                     'unit_id' => $st['unit_id'],
                                     'updated_by' => auth()->user()->id

@@ -64,6 +64,7 @@ class FabricInspectionController extends Controller
             ->whereNotNull('f.gi_child_id')
             ->whereNotNull('f.clr_name')
             ->whereNotNull('f.reference_clr_code')
+            ->whereIn('g.receiver_unit_id', auth()->user()->unit_permissions())
             ->orderBy('f.id', 'asc')
             // ->where('g.challan_no','E23-00054')
             // ->groupBy(['g.challan_no', 'f.reference_clr_id',  'f.clr_name','f.reference_clr_code' ])
@@ -654,12 +655,12 @@ class FabricInspectionController extends Controller
                                                 'g.package',
                                                 // DB::raw("COALESCE(st.stl_no,gst.stl_no) as stl_no"),
                                                 'g.challan_no',
-                                                'g.unit_id',
+                                                'g.receiver_unit_id as unit_id',
                                                 'g.inv_no',
                                                 'g.mr_supplier_id',
                                                 DB::raw("DATE_FORMAT(g.created_at, '%M-%Y') monthyear"),
                                                 // 'clr.clr_name',
-                                                'f.clr_name as ref_clr_name',
+                                                'f.after_clr_group_name as ref_clr_name',
                                                 'im.gi_id as gate_in_id',
                                                 // 'pr.po_id'
                                             )

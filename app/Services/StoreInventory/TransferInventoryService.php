@@ -12,6 +12,7 @@ use App\Models\StoreInventory\InspectionFabric;
 use App\Models\StoreInventory\InspectionMaster;
 use App\Models\StoreInventory\StoreInventoryStocks;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Commercial\ImportMaster;
 
 class TransferInventoryService
 {
@@ -215,13 +216,17 @@ class TransferInventoryService
                     'inspection_result' => '0',
                     'package_qty' => $request->total_roll_qty,
                     'comment' => null,
-                    'gi_type' => null,
+                    'gi_type' => 2,
                     'receiver_unit_id' => $request->to_unit_id,
                 ]);
                 $new_inspection_master->save();
                 $old_inspection_master->qty = $old_inspection_master->qty - $request->total_roll_qty;
                 $old_inspection_master->package_qty = $old_inspection_master->package_qty - $request->total_rolls;
                 $old_inspection_master->update();
+                if($old_inspection_master->import_master_id)
+                {
+                    ImportMaster::findOrFail($old_inspection_master->import_master_id)->update(['store_receive_status' => 3]);
+                }
                 //Gate in details data
                 $gate_in_details = collect($rolls)->whereNotNull('gi_child_id')->groupBy('gi_child_id')->map(function($q,$key){
                     return (Object)[

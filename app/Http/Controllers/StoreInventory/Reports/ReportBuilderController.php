@@ -59,7 +59,7 @@ class ReportBuilderController extends Controller
             DB::enableQueryLog();
             $clrs = DB::table("mr_material_color as clr")
                 ->select(DB::raw("CONCAT_WS('-', clr.clr_addt_name,clr.clr_name) as label"), 'clr.clr_id as value')
-                ->leftJoin('mbm_store_inventory.st_inspection_fabric as sif', 'sif.clr_id', 'clr.clr_id')
+                ->leftJoin('mbm_store_inventory.st_inspection_fabric as sif', 'sif.reference_clr_id', 'clr.clr_id')
                 ->leftJoin('mbm_store_inventory.st_inspection_master as sim', 'sim.id', 'sif.inspection_id')
                 ->where('sim.gi_id', $request->gate_in_id)
                 ->distinct()
@@ -631,13 +631,13 @@ class ReportBuilderController extends Controller
         $inspection_master = $inspection_master->first();
         
         $fabric_inspection = DB::table('mbm_store_inventory.st_inspection_fabric as f')
-                                ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
+                                ->leftJoin('mr_material_color as c','f.reference_clr_id','c.clr_id')
                                 ->leftJoin('users as u','f.inspected_by','u.id')
                                 ->leftJoin('mr_style as st','f.stl_id','st.stl_id')
                                 ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'gid.id', 'f.gi_child_id')
                                 ->leftJoin('cm_pi_details as cpd', 'cpd.id', 'gid.cm_pi_details_id')
                                 ->leftJoin('mr_article as art', 'art.id', 'cpd.art_id')
-                                ->select('st.stl_no', 'art.composition', 'art.construction', 'f.id','f.roll_no', 'f.sup_roll_no', 'f.inv_width','f.remarks','f.fabric_width as act_width','f.lot_no','f.inv_yds','f.act_yds', 'f.clr_id', 'c.clr_name', 'c.clr_code', 'c.clr_addt_name', 'u.name','st.stl_no','f.fabric_width_first','f.fabric_width_middle','f.fabric_width_last',
+                                ->select('st.stl_no', 'art.composition', 'art.construction', 'f.id','f.roll_no', 'f.sup_roll_no', 'f.inv_width','f.remarks','f.fabric_width as act_width','f.lot_no','f.inv_yds','f.act_yds', 'c.clr_id', 'c.clr_name', 'c.clr_code', 'c.clr_addt_name', 'u.name','st.stl_no','f.fabric_width_first','f.fabric_width_middle','f.fabric_width_last',
                                 DB::raw("CASE WHEN f.inspection_status = '2' THEN 'Complete'
                                 WHEN f.inspection_status = '1' THEN 'Processing' ELSE '' END AS inspection_status_text"),'f.inspection_status',
                                 'f.total_point','f.avg_point',
@@ -649,7 +649,7 @@ class ReportBuilderController extends Controller
                                     $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
                                 })
                                 ->when(isset($input['clr_id']), function ($q) use ($input) {
-                                    $q->where('f.clr_id', $input['clr_id']);
+                                    $q->where('f.reference_clr_id', $input['clr_id']);
                                 });
         if (isset($input['clr_id'])) {
             $colorWiseRollCount = $fabric_inspection->get()->count();
@@ -658,7 +658,7 @@ class ReportBuilderController extends Controller
 
         $fabric_inspection = $fabric_inspection->where('f.inspection_status', 1)->orderBy('inspection_date', 'ASC')->get();
 
-
+        
         $firstInspectionDate = $fabric_inspection->first()->inspection_date;
         $styles = implode(', ', array_unique($fabric_inspection->filter(function($item) { return !is_null($item); })->pluck('stl_no')->toArray()));
         $composition = implode(', ', array_unique($fabric_inspection->pluck('composition')->filter(function($item) { return !is_null($item); })->toArray()));
@@ -990,26 +990,31 @@ class ReportBuilderController extends Controller
                 ->where('id', $request->result_id)
                 ->update(['binable' => 1]);
 
-            DB::table('mbm_store_inventory.st_inspection_fabric')
+            $check = DB::table('mbm_store_inventory.st_inspection_fabric')
                 ->where('inspection_id', $result->st_inspection_id)
                 ->where('st_inspection_result_id', $result->id)
-                ->where('clr_id', $result->clr_id)
+                ->where('reference_clr_id', $result->clr_id)
                 ->update(['binable' => 1]);
 
             // DB::rollback();
+            if($check){
+                $data = [];
+                $data['id'] = $result->id;
+                $data['notes'] = null;
+                $data['is_passed'] = 1;
+                $data['clr_id'] = $result->clr_id;
+                $data['result'] = "Pass";
+                $data['binable'] = "1";
+                $data['binable_status'] = "binable";
 
-            $data = [];
-            $data['id'] = $result->id;
-            $data['notes'] = null;
-            $data['is_passed'] = 1;
-            $data['clr_id'] = $result->clr_id;
-            $data['result'] = "Pass";
-            $data['binable'] = "1";
-            $data['binable_status'] = "binable";
+                DB::commit();
 
-            DB::commit();
-
-            return response()->json(['type' => 'success', 'message' => "Mark as binable operation successful!", 'data' => $data], 200);
+                return response()->json(['type' => 'success', 'message' => "Mark as binable operation successful!", 'data' => $data], 200);
+            }else{
+                DB::rollBack();
+                return response()->json(['type' => 'error', 'message' => 'failed to binable!'], 400);
+            }
+            
         } catch (\Exception $exception) {
             DB::rollBack();
             return response()->json(['type' => 'error', 'message' => $exception->getMessage()], 400);
@@ -1056,7 +1061,7 @@ class ReportBuilderController extends Controller
                                     ->first();
 
             $fabric_inspection_query = DB::table('mbm_store_inventory.st_inspection_fabric as f')
-                                    ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
+                                    ->leftJoin('mr_material_color as c','f.reference_clr_id','c.clr_id')
                                     ->leftJoin('users as u','f.inspected_by','u.id')
                                     ->leftJoin('mr_style as st','f.stl_id','st.stl_id')
                                     ->select('f.id','f.roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_id','c.clr_name','u.name','st.stl_no',
@@ -1072,7 +1077,7 @@ class ReportBuilderController extends Controller
                                     });
 
             if ($request->has('clr_id') && !is_null($request->clr_id)) {
-                $fabric_inspection_query->where('f.clr_id', $request->clr_id);
+                $fabric_inspection_query->where('c.clr_id', $request->clr_id);
             }
 
             $fabric_inspection = $fabric_inspection_query->get();
@@ -1292,7 +1297,7 @@ class ReportBuilderController extends Controller
 
                         DB::table('mbm_store_inventory.st_inspection_fabric as f')
                             ->where('f.inspection_id', $inspection_master->id)
-                            ->where('f.clr_id', $clr)
+                            ->where('f.reference_clr_id', $clr)
                             ->update(['result'=>1,'status'=>1, 'binable' => false, 'st_inspection_result_id' => $result_id ]);
                     } else {
                         $inspection_result = 2; // fail
@@ -1304,7 +1309,7 @@ class ReportBuilderController extends Controller
                         
                         DB::table('mbm_store_inventory.st_inspection_fabric as f')
                                 ->where('f.inspection_id', $inspection_master->id)
-                                ->where('f.clr_id', $clr)
+                                ->where('f.reference_clr_id', $clr)
                                 ->update(['result'=>0,'status'=>2, 'binable' => false, 'st_inspection_result_id' => $result_id]);
                     }
 
@@ -1586,7 +1591,12 @@ class ReportBuilderController extends Controller
 
     public function invoice_list(Request $request)
     {
-        $data =  GateIn::whereHas('inspection_master')->where('challan_no','LIKE',"%{$request->search_text}%")->orWhere('inv_no', 'LIKE', "%{$request->search_text}%")
+        $data =  GateIn::whereHas('inspection_master')
+            ->whereIn('receiver_unit_id', auth()->user()->unit_permissions())
+            ->where(function($q)use($request){
+                $q->where('challan_no','LIKE',"%{$request->search_text}%")
+                ->orWhere('inv_no', 'LIKE', "%{$request->search_text}%");
+            })
         ->select('id as value', DB::raw("CONCAT_WS('-', challan_no, inv_no) as label"))->get();
 
         return response()->json($data);
@@ -1751,7 +1761,9 @@ class ReportBuilderController extends Controller
                     ->where('gi.id', $request->challan_id)
                     ->select('gid.mr_cat_item_id as value', 'i.item_name as label', 'gi.mr_cat_id')
                     ->get()
-                    ->unique('value');
+                    ->unique('value')
+                    ->values()
+                    ->toArray();
                 $data['type'] = 'success';
             }
         } catch (\Exception $e) {
@@ -1776,21 +1788,22 @@ class ReportBuilderController extends Controller
             }
             $cat = $items->mr_cat_id;
             $getInv = DB::table('mbm_store_inventory.st_inventory as si')
-                ->select('id', 'roll', 'acc_code')
+                ->select('id', 'roll', 'acc_code', 'bin_id', 'ware_house_id')
                 ->where('si.gate_in_id', $request->challan_id)
                 ->whereNotNull('si.bin_id')
                 ->whereNotNull('si.ware_house_id')
                 ->get();
                 
             if($items->mr_cat_id == '1'){
-                $getInvRoll = collect($getInv)->pluck('roll');
+                $getInvRoll = collect($getInv)->keyBy('roll');
                 $invQuery = DB::table('mbm_store_inventory.st_inspection_fabric as sif')
-                    ->select('sif.id', 'sif.sup_roll_no', 'sif.roll_no', 'sif.inspection_id', 'sif.inv_yds', 'sif.inv_yds as qty', 'sif.act_yds', 'sif.shrinkage_group', 'sif.shade', 'mr_style.stl_no', 'o.order_code', 'c.clr_name', DB::raw("'0' as checked"), DB::raw("CONCAT_WS('-', c.clr_name, c.clr_addt_name) as clr_add_name"), 'o.order_qty as garments_qty', 'gid.cm_pi_details_id', 'gid.pi_unit_price', 'gid.pi_id', 'sif.clr_id', 'sif.order_id', 'gid.mr_cat_item_id as item_id', 'sif.gi_child_id as gid_id', 'gid.gate_in_id as gi_id', 'sif.stl_id', 'gi.mr_supplier_id as sup_id', 'gi.mr_buyer_b_id as b_id', 'gid.pi_uom_id as uom_id', 'gi.challan_no')
+                    ->select('sif.id', 'sif.sup_roll_no', 'sif.roll_no', 'sif.inspection_id', 'sif.inv_yds', 'sif.inv_yds as qty', 'sif.act_yds', 'sif.shrinkage_group', 'sif.shade', 'mr_style.stl_no', 'o.order_code', 'c.clr_name', DB::raw("'0' as checked"), DB::raw("CONCAT_WS('-', c.clr_name, c.clr_addt_name) as clr_add_name"), 'o.order_qty as garments_qty', 'gid.cm_pi_details_id', 'gid.pi_unit_price', 'gid.pi_id', 'c.clr_id', 'sif.order_id', 'gid.mr_cat_item_id as item_id', 'sif.gi_child_id as gid_id', 'gid.gate_in_id as gi_id', 'sif.stl_id', 'gi.mr_supplier_id as sup_id', 'gi.mr_buyer_b_id as b_id', 'gid.pi_uom_id as uom_id', 'gi.challan_no', 'gid.art_id')
                     ->leftJoin('mbm_store_inventory.gate_in_details as gid','gid.id','sif.gi_child_id')
                     ->leftJoin('mbm_store_inventory.gate_in as gi','gi.id','gid.gate_in_id')
                     ->leftJoin('mr_style','mr_style.stl_id','sif.stl_id')
                     ->leftJoin('mr_order_entry as o','o.order_id','sif.order_id')
-                    ->leftJoin('mr_material_color as c','sif.clr_id','c.clr_id')
+                    ->leftJoin('mr_material_color as c','sif.after_clr_group_id','c.clr_id')
+                    ->whereIn('gi.receiver_unit_id', auth()->user()->unit_permissions())
                     ->where('sif.binable',1)
                     ->where('gi.id', $request->challan_id)
                     ->where('gid.mr_cat_item_id', $items->value);
@@ -1798,11 +1811,17 @@ class ReportBuilderController extends Controller
                 //     // $invQuery->whereNotIn('roll_no', $getInvRoll);
                 // }
                 $invData = $invQuery->get();
-                
+                // dd($invData);
+                $getBin = DB::table('mbm_store_inventory.st_bin')
+                    ->pluck('name', 'id');
                 // if(count($getInvRoll) > 0){
-                    $invData = $invData->map(function ($data) use ($getInvRoll) {
-                        $data->already_bin = in_array($data->roll_no, $getInvRoll->toArray());
-    
+                    $invData = $invData->map(function ($data) use ($getInvRoll, $getBin) {
+                        $invRoll = $getInvRoll[$data->roll_no]??'';
+                        $data->already_bin = isset($getInvRoll[$data->roll_no])?true:false;
+                        $data->bin_name = '';
+                        if($invRoll != ''){
+                            $data->bin_name = $getBin[$invRoll->bin_id]??'';
+                        }
                         return $data;
                     });
                 // }

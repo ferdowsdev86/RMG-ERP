@@ -66,7 +66,7 @@ class FabricInspectionController extends Controller
             ->whereNotNull('f.reference_clr_code')
             ->whereIn('g.receiver_unit_id', auth()->user()->unit_permissions())
             ->orderBy('f.id', 'asc')
-            // ->where('g.challan_no','IP230810012')
+            // ->where('g.challan_no','E23-00054')
             // ->groupBy(['g.challan_no', 'f.reference_clr_id',  'f.clr_name','f.reference_clr_code' ])
             ->get();
         // dd(collect($tableData)->groupBy('ref_code'));
@@ -914,7 +914,8 @@ class FabricInspectionController extends Controller
 
                                             ->where([
                                                 ['inm.gi_id', $request->gate_in_id], ['f.after_clr_group_id', $request->reference_clr_id],
-                                                ['f.after_clr_group_code', $request->reference_clr_code], ['f.after_clr_group_name', $request->ref_clr_name],
+                                                ['f.after_clr_group_code', $request->reference_clr_code],
+                                                // ['f.after_clr_group_name', $request->ref_clr_name],
                                                 ['f.stl_id', $request->stl_id]
                                             ])
                                             ->get();

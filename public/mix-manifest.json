@@ -7,6 +7,7 @@
     "/js/merchandising_app.js": "/js/merchandising_app.js",
     "/js/others_app.js": "/js/others_app.js",
     "/js/production_app.js": "/js/production_app.js",
+    "/js/purchase_app.js": "/js/purchase_app.js",
     "/js/socket.js": "/js/socket.js",
     "/js/store_app.js": "/js/store_app.js",
     "/js/transport_app.js": "/js/transport_app.js",

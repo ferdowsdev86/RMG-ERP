@@ -23,6 +23,11 @@ class TransferInventoryController extends Controller
         return $this->transferInventory->dataTable($request);
     }
 
+    public function show(int $id)
+    {
+        return response()->json($this->transferInventory->show($id));
+    }
+
     public function store(Request $request)
     {
         return response()->json($this->transferInventory->store($request));

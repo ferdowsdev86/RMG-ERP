@@ -167,8 +167,9 @@
                                     <div class="form-group has-float-label" style="border: 1px solid #dee2e6;border-radius: 5px;padding: 5px;text-align: left;">
                                         <label class="bg-white">Adjustment Type</label>
                                         <div style="display: flex;">
-                                            <input type="radio" name="type" id="type_1" class="mr-2" value="1" onchange="$('.iou_section').addClass('d-none');"> Auto
-                                            <input type="radio" name="type" id="type_2" class="ml-3 mr-2" value="2" onchange="$('.iou_section').removeClass('d-none');"> Manual
+                                            <input type="radio" name="type" id="type_1" class="mr-2" value="1" onchange="setAutoIOUAdjustment()"> Auto
+                                            <input type="radio" name="type" id="type_2" class="ml-3 mr-2" value="2" onchange="setManualIOUAdjustment()"> Manual
+                                            <input type="radio" name="type" id="type_3" class="ml-3 mr-2" value="3" onchange="setCashPayment()"> Cash
                                         </div>
                                     </div>
                                 </div>
@@ -207,7 +208,7 @@
                                             <input type="text" readonly class="form-control text-right" name="total_bill_amount" id="total_bill_amount" />
                                         </td>
                                     </tr>
-                                    <tr>
+                                    <tr class="total_iou_amount">
                                         <td colspan="3"></td>
                                         <td class="text-right font-weight-bold">Total IOU Amount</td>
                                         <td class="text-right font-weight-bold">
@@ -222,7 +223,7 @@
                                             <input type="text" class="form-control text-right" name="total_receivable_amount" onkeyup="dueAmount()" id="total_receivable_amount" />
                                         </td>
                                     </tr>
-                                    <tr>
+                                    <tr class="total_due_amount">
                                         <td colspan="3">
                                             <div class="form-group receive_cash d-none mb-0" style="display: flex;align-items: center;">
                                                 <input type="checkbox" name="receive_cash" id="receive_cash" onchange="receiveCash()"> <b>Received Cash</b>
@@ -618,6 +619,7 @@ $(document).ready(function(){
                     .done(function(response) {
                         $('#billModal #employee_info').text('');
                         $('#billModal #remarks').val('');
+                        $('.total_iou_amount,.total_due_amount').removeClass('d-none');
                         $('.iou_section,.receive_cash,.total_receivable_amount,.total_payable_amount').addClass('d-none');
                         $('#billModal #type_1').prop('checked',true);
                         $('#billModal #type_2').prop('checked',false);
@@ -790,6 +792,7 @@ $(document).ready(function(){
     });
     $('#btn-filter').click(function () {
         table.ajax.reload();
+        $('#right_modal_navbar').modal('hide');
     });
 
     $('#btn-reset').click(function () {
@@ -801,6 +804,7 @@ $(document).ready(function(){
         $("#form-filter #status").val('').trigger('change');
         $("#form-filter #payment_status").val('').trigger('change');
         table.ajax.reload();
+        $('#right_modal_navbar').modal('hide');
     });
 });
 function showPODetails(element){
@@ -1163,9 +1167,49 @@ function setBillAmount()
     }else{
         total_iou_amount = $('#total_user_iou_amount').val();
     }
+    $('.total_iou_amount').removeClass('d-none');
     $('#total_iou_amount').val(total_iou_amount);
     $('#total_due_amount').val('0.00')
+    $('.total_receivable_amount,.total_payable_amount').addClass('d-none');
     const total_bill_amount = $('#total_bill_amount').val();
+    billCalculation(total_iou_amount,total_bill_amount);
+}
+
+function setCashPayment()
+{
+    $('.iou_section,.total_iou_amount').addClass('d-none');
+    $('#total_iou_amount').val('0.00');
+    $('.total_receivable_amount,.total_due_amount').addClass('d-none');
+    $('#total_payable_amount').val($('#total_bill_amount').val());
+    $('.total_payable_amount').removeClass('d-none');
+}
+
+function setAutoIOUAdjustment()
+{
+    $('.iou_section').addClass('d-none');
+    $('.total_iou_amount,.total_due_amount').removeClass('d-none');
+    let total_iou_amount = 0;
+    total_iou_amount = $('#total_user_iou_amount').val();
+    $('#total_iou_amount').val(total_iou_amount);
+    $('#total_due_amount').val('0.00')
+    $('.total_receivable_amount,.total_payable_amount').addClass('d-none');
+    const total_bill_amount = $('#total_bill_amount').val();
+    billCalculation(total_iou_amount,total_bill_amount);
+}
+function setManualIOUAdjustment()
+{
+    let total_iou_amount = 0;
+    $('.iou_section').removeClass('d-none');
+    $('.total_iou_amount,.total_due_amount').removeClass('d-none');
+    $('#total_iou_amount').val('0.00');
+    $('#total_due_amount').val('0.00')
+    $('.total_receivable_amount,.total_payable_amount').addClass('d-none');
+    const total_bill_amount = $('#total_bill_amount').val();
+    billCalculation(total_iou_amount,total_bill_amount);
+}
+
+function billCalculation(total_iou_amount,total_bill_amount)
+{
     if(parseFloat(total_iou_amount) > 0 &&  parseFloat(total_bill_amount) > 0)
     {
         if(parseFloat(total_iou_amount) > parseFloat(total_bill_amount))

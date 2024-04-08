@@ -3046,7 +3046,7 @@ class InitialInventoryController extends Controller
                 foreach (collect($n)->toArray() as $rollInfo) {
                     $result = InspectionFabricDraft::updateOrCreate([
                         'id' => isset($rollInfo['id']) ? $rollInfo['id'] : null
-                    ], collect($rollInfo)->except(['id'])->all());
+                    ], collect($rollInfo)->except(['id','stl_no'])->all());
                     if ($result) {
                         $counter++;
                     }
@@ -3122,7 +3122,7 @@ class InitialInventoryController extends Controller
                 foreach ($chunk as $key => $n) {
                     foreach (collect($n)->toArray() as $rollInfo) {
 
-                        $rollInfo = collect($rollInfo)->except(['gi_id', 'id'])->all();
+                        $rollInfo = collect($rollInfo)->except(['gi_id', 'id','stl_no'])->all();
                         $rollMonthYear = date('ym');
                         $maxUniqueNumber = (int)(InspectionFabric::query()
                             ->where('roll_no_year_month', $rollMonthYear)

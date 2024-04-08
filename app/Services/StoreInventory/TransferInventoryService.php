@@ -167,6 +167,7 @@ class TransferInventoryService
                             }
                             $stock  = StoreInventoryStocks::find($order_stock->id);
                             $stock->qty = $stock->qty - $total_qty;
+                            $stock->receive_qty = $stock->receive_qty - $total_qty;
                             $stock->update();
                         }
                     }
@@ -386,7 +387,7 @@ class TransferInventoryService
                 if($inspection_update)
                 {
                     $data['status'] = 'success';
-                    $data['message'] = "Challan No. $challanNo has been created successfully.";
+                    $data['message'] = "Challan No. $challan_no has been created successfully.";
                 }else{
                     $data['message'] = 'Failed to create challan! Try again.';
                 }

@@ -71,14 +71,14 @@ class TestXYZController extends Controller
         // $salaryStructure = salary_breakdown();
         // dd((float)$salaryStructure->other_benefit);
         
-        return $this->stStockUpdate();
+        // return $this->_incomplete2Complete();
 
         return "";
     }
 
     private function _incomplete2Complete()
     {
-        DB::beginTransaction();
+        // DB::beginTransaction();
         $data = DB::table("mbm_store_inventory.st_inspection_fabric as f")
                             ->select(
                                 "f.id",
@@ -102,7 +102,8 @@ class TestXYZController extends Controller
                             ->where("f.order_id", "<>", NULL)
                             ->where('gi.receiver_unit_id', 1);
 
-        $data = $data->limit(1000)->get();
+                            // dd($data->get()->count());
+        $data = $data->limit(5000)->get();
 
         $ids = $data->pluck('id')->toArray();
 
@@ -110,13 +111,13 @@ class TestXYZController extends Controller
 
         $this->_transferToBinWithoutStock($ids);
 
-        DB::commit();
+        // DB::commit();
     }
 
     private function _transferToBinWithoutStock($ids)
     {
-        DB::beginTransaction();
-        try {
+        // DB::beginTransaction();
+        // try {
             // $request->ids;
 
             // if (count($request->ids) == 0) {
@@ -159,7 +160,7 @@ class TestXYZController extends Controller
                     'bin_id' => 1,
                     'gate_in_id' => $d->gate_in_id,
                     'gate_in_details_id' => $d->gi_child_id,
-                    'pi_details_id' => $d->cm_pi_details_id,
+                    'pi_details_id' => $d->cm_pi_details_id ?? 0,
                     'unit_price' => '',
                     'clr_id' => $d->clr_id,
                     'sup_id' => $d->mr_supplier_sup_id,
@@ -167,9 +168,9 @@ class TestXYZController extends Controller
                     'buyer_id' => $d->mr_buyer_b_id,
                     'challan_no' => $d->challan_no,
                     'order_id' => $d->order_id,
-                    'item_id' => $d->mr_cat_item_id,
-                    'uom_id' => $d->pi_uom_id,
-                    'qty' => $d->act_yds,
+                    'item_id' => $d->mr_cat_item_id ?? 0,
+                    'uom_id' => $d->pi_uom_id ?? 0,
+                    'qty' => $d->act_yds ?? 0,
                     'stock_qty' => 0,
                     'remaining_qty' => $d->act_yds,
                     'inspection_type' => 'Fabric',
@@ -177,17 +178,19 @@ class TestXYZController extends Controller
                     'art_id' => $articleId,
                     'unit_id' => 1,
                 ]);
+
+                \Log::info($storeData->id);
                 
             });
 
-            DB::commit();
+            // DB::commit();
 
-            return response()->json(["message" => "Your selected roll has been marked as inventory!"]);
-        } catch (Exception $ex) {
+            // return response()->json(["message" => "Your selected roll has been marked as inventory!"]);
+        // } catch (Exception $ex) {
 
-            DB::rollBack();
-            return response()->json(["message" => $ex->getMessage()], 400);
-        }
+        //     // DB::rollBack();
+        //     return response()->json(["message" => $ex->getMessage()], 400);
+        // }
     }
 
 

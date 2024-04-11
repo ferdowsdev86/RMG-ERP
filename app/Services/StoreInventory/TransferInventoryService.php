@@ -131,7 +131,7 @@ class TransferInventoryService
 
                 if($bin_rolls->count() > 0)
                 {
-                    $order_stock_groups = collect($rolls)->groupBy('stock_key')->map(function($q){
+                    $order_stock_groups = collect($bin_rolls)->groupBy('stock_key')->map(function($q){
                         $roll = collect($q)->first();
                         return (Object)[
                             'order_id' => $roll->order_id,
@@ -139,12 +139,12 @@ class TransferInventoryService
                             'item_id' => $roll->mr_cat_item_id,
                             'art_id' => $roll->art_id,
                             'unit_id' => $roll->receiver_unit_id,
+                            'qty'     => collect($q)->sum('inv_yds')
                         ];
                     })->values();
 
                     foreach ($order_stock_groups as $stock_order) {
-                        $group =  $stock_order->order_id.'_'.$stock_order->clr_id.'_'.$stock_order->item_id.'_'.$stock_order->art_id.'_'.$stock_order->unit_id;
-                        $total_qty = collect($rolls)->where('stock_key',$group)->sum('inv_yds');
+                        // $group =  $stock_order->order_id.'_'.$stock_order->clr_id.'_'.$stock_order->item_id.'_'.$stock_order->art_id.'_'.$stock_order->unit_id;
                         $order_stock = DB::table('mbm_store_inventory.st_stocks as ss')
                                         ->join('mr_order_entry as o','ss.order_id','o.order_id')
                                         ->where([
@@ -159,15 +159,15 @@ class TransferInventoryService
 
                         if($order_stock)
                         {
-                            if($order_stock->qty < $total_qty)
+                            if($order_stock->qty < $stock_order->qty)
                             {
-                                $data['message'] = "Order $order_stock->order_code transfer qty ($total_qty Yds) can't be greter than stock qty ($order_stock->qty Yds)";
+                                $data['message'] = "Order $order_stock->order_code transfer qty ($stock_order->qty Yds) can't be greter than stock qty ($order_stock->qty Yds)";
                                 DB::rollBack();
                                 return $data;
                             }
                             $stock  = StoreInventoryStocks::find($order_stock->id);
-                            $stock->qty = $stock->qty - $total_qty;
-                            $stock->receive_qty = $stock->receive_qty - $total_qty;
+                            $stock->qty = $stock->qty - $stock_order->qty;
+                            $stock->receive_qty = $stock->receive_qty - $stock_order->qty;
                             $stock->update();
                         }
                     }

@@ -51,6 +51,7 @@
                                             || fields.report_type === 'po_wise_ex_bd'
                                             || fields.report_type === 'consignment_import_monitoring'
                                             || fields.report_type === 'export_elc_monitoring'
+                                            || fields.report_type === 'import_payment_monitoring'
                                         "
                                         v-model="fields.file_no"
                                         multiple
@@ -229,7 +230,7 @@
                                     ></v-select>
 
                                     <v-select
-                                        v-else-if="['import_monitoring','export_history','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_prc','export_sms_and_photo_sample_history','export_elc_monitoring'].includes(fields.report_type)"
+                                        v-else-if="['import_monitoring','export_history','import_payment_monitoring','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_prc','export_sms_and_photo_sample_history','export_elc_monitoring'].includes(fields.report_type)"
                                         v-model="fields.bank" multiple
                                         :options="attributes.erp_banks"
                                         label="bank_name"
@@ -386,6 +387,7 @@
                                  || fields.report_type === 'po_wise_ex_bd'
                                  || fields.report_type === 'sales_contract_monitoring'
                                  || fields.report_type === 'export_prc'
+                                 || fields.report_type === 'import_payment_monitoring'
                                   "
                             >
                                 <v-select
@@ -420,7 +422,7 @@
                                 <label for="buyer"> Buyer </label>
                             </div>
                             <div class="form-group has-float-label select-search-group"
-                                v-if="fields.report_type === 'import_monitoring'"
+                                v-if="fields.report_type === 'import_monitoring' || fields.report_type === 'import_payment_monitoring'"
                             >
                                 <v-select
                                     v-model="fields.erp_suppliers" multiple
@@ -499,7 +501,8 @@
 
                                 <label for="preference_criterion">Preference Criterion </label>
                             </div>
-                            <div class="form-group has-float-label select-search-group has-required" v-if="fields.report_type === 'lcaf' || fields.report_type === 'lc'">
+                            <div class="form-group has-float-label select-search-group"  :class="fields.report_type !== 'import_payment_monitoring' ? 'has-required' : ''"
+                            v-if="fields.report_type === 'lcaf' || fields.report_type === 'lc' || fields.report_type === 'import_payment_monitoring'">
                                 <v-select
                                     v-model="fields.lc_no"
                                     :options="attributes.lc_no"
@@ -662,6 +665,7 @@
                                  && fields.report_type !== 'cash_incentive_monitoring'
                                  && fields.report_type !== 'sales_contract_monitoring'
                                  && fields.report_type !== 'export_elc_monitoring'
+                                 && fields.report_type !== 'import_payment_monitoring'
                                 "
                             >
                                 <div class="col">
@@ -902,6 +906,52 @@
                                                 </div>
                                             </div>
                                         </template>
+                                    </div>
+                                </template>
+                            </div>
+                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'import_payment_monitoring'">
+                                <v-select v-model="import_dates_checked" multiple @input="setImportSearchDates"
+                                    :options="import_search_dates" label="key"
+                                    :reduce="
+                                        (dates) => dates.value
+                                    " id="dates"
+                                    placeholder="Choose Dates..."
+                                ></v-select>
+                                <label for="dates">Dates</label>
+                            </div>
+                            <div class="row mt-2" id="range-form" v-if="fields.report_type === 'import_payment_monitoring'">
+                                <template v-for="(dates,i) in fields.import_search_dates">
+                                    <div class="col-md-12" :key="i">
+                                        <div class="row">
+                                            <div class="col py-0">
+                                                <div class="form-group has-float-label">
+                                                    <input
+                                                        type="date"
+                                                        v-model="dates.from_value"
+                                                        @change="setImportFromDate(i)"
+                                                        class="report_date datepicker form-control"
+                                                        :id="dates.from_value"
+                                                        placeholder="Y-m-d"
+                                                        autocomplete="off"
+                                                    />
+                                                    <label :for="dates.from_value">{{ dates.from_key }}</label>
+                                                </div>
+                                            </div>
+                                            <div class="col py-0">
+                                                <div class="form-group has-float-label">
+                                                    <input
+                                                        type="date"
+                                                        v-model="dates.to_value"
+                                                        @change="setImportToDate(i)"
+                                                        class="report_date datepicker form-control"
+                                                        :id="dates.to_value"
+                                                        placeholder="Y-m-d"
+                                                        autocomplete="off"
+                                                    />
+                                                    <label :for="dates.to_value">{{ dates.to_key }}</label>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </template>
                             </div>
@@ -1205,6 +1255,7 @@ export default {
                     { sl: 29, name: "doc_date" },
                 ],
                 export_search_dates:[],
+                import_search_dates:[],
                 monitoring_type:"",
                 delivery_date:"",
                 lc_type: "",
@@ -1226,6 +1277,13 @@ export default {
                 {key:'Bank Sub Date',value:'bank_sub_date'},
                 {key:'ETA Destination Date',value:'eta_destination_date'},
                 {key:'RDT',value:'rdt'}
+            ],
+            import_dates_checked:[],
+            import_search_dates:[
+                {key:'Acceptance Date',value:'acceptance_date'},
+                {key:'Due Date',value:'due_date'},
+                {key:'Supplier Due Date',value:'supplier_due_date'},
+                {key:'Payment Date',value:'dad_date'},
             ],
             availableColumn: [
                 { sl: 1, name: "file_no" },
@@ -1291,6 +1349,7 @@ export default {
                 { key: "File Wise Sales Contract Monitoring", value: "file_wise_sales_contract_monitoring" },
                 { key: "Import Monitoring", value: "import_monitoring" },
                 { key: "File Wise Import Monitoring", value: "file_wise_import_monitoring" },
+                { key: "Import Payment Monitoring", value: "import_payment_monitoring" },
                 // { key: "Import Bill Due Monitoring", value: "import_bill_due_monitoring" },
                 // { key: "Import Bill Due Summary", value: "import_bill_due_summary" },
                 // { key: "Export Bill Receive", value: "export_bill_receive" },
@@ -1436,6 +1495,17 @@ export default {
                 let from_date_key = 'From '+date.key;
                 let to_date_key = 'To '+date.key;
                 this.fields.export_search_dates.push({search_key:date.value,from_key:from_date_key,to_key:to_date_key,from_value:'',to_value:''});
+            });
+        },
+        setImportSearchDates(){
+            this.fields.import_search_dates = [];
+            Object.values(this.import_dates_checked).forEach((item) => {
+                let date = this.import_search_dates.filter((date) => {
+                        return (date.value === item);
+                    })[0];
+                let from_date_key = 'From '+date.key;
+                let to_date_key = 'To '+date.key;
+                this.fields.import_search_dates.push({search_key:date.value,from_key:from_date_key,to_key:to_date_key,from_value:'',to_value:''});
             });
         },
         filter() {
@@ -2062,6 +2132,10 @@ export default {
                 this.fields.export_invoice_type = 1;
                 this.columnSection = false;
             }
+            if(this.fields.report_type ==='import_payment_monitoring')
+            {
+                this.columnSection = false;
+            }
             if(this.fields.report_type ==='file_wise_export_monitoring')
             {
                 this.columnSection = false;
@@ -2258,6 +2332,21 @@ export default {
                     Date.parse(this.fields.export_search_dates[i].from_value)
                 ) {
                     $.notify(`${fields.export_search_dates[i].to_key} must be greater than or equal ${fields.export_search_dates[i].from_key}`,"error");
+                }
+            }
+        },
+        setImportFromDate(i) {
+            if (this.fields.import_search_dates[i].from_value) {
+                this.fields.import_search_dates[i].to_value = this.fields.import_search_dates[i].from_value;
+            }
+        },
+        setImportToDate(i) {
+            if (this.fields.import_search_dates[i].from_value && this.fields.import_search_dates[i].to_value) {
+                if (
+                    Date.parse(this.fields.import_search_dates[i].to_value) <
+                    Date.parse(this.fields.import_search_dates[i].from_value)
+                ) {
+                    $.notify(`${fields.import_search_dates[i].to_key} must be greater than or equal ${fields.import_search_dates[i].from_key}`,"error");
                 }
             }
         },

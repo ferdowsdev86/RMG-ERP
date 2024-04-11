@@ -25,6 +25,7 @@ use App\Models\Commercial\BudgetForcastingDetail;
 use App\Models\Commercial\Setup\SetupShippingMode;
 use Maatwebsite\Excel\Facades\Excel as FacadesExcel;
 use App\Exports\Commercial\ConsignmentMonitoringFocReport;
+use App\Models\Commercial\Bank\BankAcceptanceImport;
 use Excel, DateTime, DatePeriod, DateInterval, stdClass, PDF;
 
 // use Box\Spout\Writer\Style\Style as DesignStyle;
@@ -44,8 +45,8 @@ class ReportBuilderController extends Controller
         $data['input'] = $request->all();
         $data['export_report_from_date'] = date('Y-m-d',strtotime('-180 days',strtotime(date('Y-m-d'))));
         $data['export_report_to_date'] = date('Y-m-d');
-        $data['units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get();
-        $data['erp_banks'] = DB::table('bank')->select('id','bank_name')->get();
+        $data['units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->where('hr_unit_id','<>',5)->orderBy('hr_unit_id','asc')->get();
+        $data['erp_banks'] = DB::table('bank')->select('id','bank_name','short_code')->get();
         $data['export_master'] = DB::table('mbmcomm.export_master')->select('invoice_no','id')->whereNotNull('invoice_no')->get();
         $data['lc_no'] = DB::table('mbmcomm.btb_master')->select('lc_number','id')->whereNotNull('lc_number')->get();
         $data['erp_files'] = DB::table('cm_file')->select('id','file_no')->orderBy('file_no','asc')->get();
@@ -60,10 +61,10 @@ class ReportBuilderController extends Controller
         // $data['banks'] = $oracleDB->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
         $data['buyers'] = buyer_by_id();
         $data['suppliers'] = supplier_by_id();
+        $data['currencies'] = currency_by_id();
         $data['generator_name'] = auth()->user()->name;
         $data['export_prc_from_date'] = date('Y-01-01');
         $data['export_prc_to_date'] = date('Y-m-d');
-
         return view('commercial.reports.index', compact('data'));
     }
 
@@ -99,6 +100,19 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             } elseif ($input['report_type'] == 'import_bill_due_summary') {
                 $data = $this->import_bill_due_summary($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'import_payment_monitoring') {
+                $data = $this->import_payment_monitoring($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
@@ -808,6 +822,56 @@ class ReportBuilderController extends Controller
             return $q;
         });
         return $data;
+    }
+
+    public function import_payment_monitoring($input)
+    {
+        $file_ids = isset($input['file_no']) ? $input['file_no'] : [];
+        $bank_ids = isset($input['bank']) ? $input['bank'] : [];
+        $supplier_ids = isset($input['erp_suppliers']) ? $input['erp_suppliers'] : [];
+        $unit_id = isset($input['unit']) ? $input['unit'] : null;
+        $btb_master_id = isset($input['lc_no']) ? $input['lc_no'] : null;
+        $data = BankAcceptanceImport::with(['btb_master:id,lc_number,file_id,bank_id,mr_supplier_id,lc_currency','btb_master.file','import_masters:id,transp_doc_no1,cm_bank_acpt_id'])
+        ->when(count($file_ids) > 0,function($query) use ($file_ids){
+            $query->whereHas('btb_master',function($q) use ($file_ids){
+                $q->whereIn('file_id',$file_ids);
+            });
+        })
+        ->when(count($bank_ids) > 0,function($query) use ($bank_ids){
+            $query->whereHas('btb_master',function($q) use ($bank_ids){
+                $q->whereIn('bank_id',$bank_ids);
+            });
+        })
+        ->when(count($supplier_ids) > 0,function($query) use ($supplier_ids){
+            $query->whereHas('btb_master',function($q) use ($supplier_ids){
+                $q->whereIn('mr_supplier_id',$supplier_ids);
+            });
+        })
+        ->when(!empty($unit_id),function($query) use ($unit_id){
+            $query->whereHas('btb_master.file',function($q) use ($unit_id){
+                $q->whereIn('hr_unit',$unit_id);
+            });
+        })
+        ->when(!empty($btb_master_id),function($q) use ($btb_master_id){
+            $q->where('btb_master_id',$btb_master_id);
+        });
+        if(isset($input['import_search_dates']) && count($input['import_search_dates']) > 0)
+        {
+            foreach ($input['import_search_dates'] as $value) {
+                // dd($value);
+                if(isset($input['export']) && $input['export'] == 'excel')
+                {
+                    $value = json_decode(collect($value));
+                }else{
+                    $value = json_decode($value);
+                }
+                $data = $data->when(!empty($value->from_value) && !empty($value->to_value),function($q) use ($value){
+                    $q->whereBetween($value->search_key,[$value->from_value,$value->to_value])->orderBy($value->search_key,'asc');
+                });
+            }
+        }
+        // dd($data->get());
+        return $data->get();
     }
 
     public function import_bill_due_summary($input)
@@ -2438,8 +2502,6 @@ class ReportBuilderController extends Controller
 
         return response()->json($result);
     }
-
-
 
     public function po_wise_export_report($input)
     {

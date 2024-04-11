@@ -959,6 +959,7 @@ class BillReceiveController extends Controller
 
         return response()->json(['messages' => 'No File Found!']);
     }
+
     public function getCategories()
     {
         $data['internal_categories'] = collect(ImportBillCategory::with('import_types')->where('status', '1')->where('imp_exp', 'LIKE', '%1%')->orderBy('sorting', 'asc')->orderBy('type', 'asc')->get())->map(function ($q) {
@@ -1388,5 +1389,52 @@ class BillReceiveController extends Controller
         }
 
         return response()->json($data);
+    }
+
+    public function bill_history(int $id)
+    {
+        $bill_history = MrCommonApproval::with(['creator','approver'])->where('subject_id',$id)->where(function($q){
+            $q->where('approval_name','bill_approval')->orWhere('approval_name','cf_bill');
+        })->orderBy('id','asc')->get();
+        $history = [];
+        if(!$bill_history->isEmpty())
+        {
+            $icons = [0 => "las la-clock",1=> "las la-check-circle",2=> "las la-times-circle"];
+            $bg = [0 => "bg-warning",1=> "bg-success",2=> "bg-danger"];
+            $status = [0 => "Pending",1=> "Approved",2=> "Rejected"];
+            $satge = [
+                'Bill Approval Approver' => 'Sent To HOD Approve',
+                'Cost and Freight Bill Approver' => 'Sent To HOD Approve',
+                'Cost and Freight Bill Reviewer' => 'Sent To Reviewer',
+                'Bill Approval Audit' => 'Sent To Audit',
+                'Cost and Freight Bill Audit' => 'Sent To Audit',
+                'Bill Approval Audit Head' => 'Sent To Audit Head',
+                'Cost and Freight Bill Audit Head' => 'Sent To Audit Head',
+                'Bill Approval Finance Reviewer' => 'Sent To Finance Reviewer',
+                'Cost and Freight Bill Finance Reviewer' => 'Sent To Finance Reviewer',
+                'Bill Approval Finance' => 'Sent To Finance HOD Approve',
+                'Cost and Freight Bill Finance' => 'Sent To Finance HOD Approve',
+                'Bill Approval Settlement' => 'Sent To Finance Settlement',
+                'Cost and Freight Bill Settlement' => 'Sent To Finance Settlement',
+            ];
+
+            foreach ($bill_history as $value) {
+                $notifer = User::whereIn('id',explode(',',$value->notified_id))->pluck('name')->toArray();
+                $history[] = [
+                    'stage' => $satge[$value->permission],
+                    'comment' => $value->comment,
+                    'status' => $status[$value->status],
+                    'icon'    => $icons[$value->status],
+                    'bg'      => $bg[$value->status],
+                    'creator' => $value->creator->name,
+                    'notified_user' => count($notifer) > 0 ? implode(', ',$notifer) : '',
+                    'approver' => optional($value->approver)->name,
+                    'send_date'    => date('d-M-Y h:i:s A',strtotime($value->created_at)),
+                    'approve_date'  => date('d-M-Y h:i:s A',strtotime($value->updated_at))
+                ];
+            }
+        }
+        // dd($history);
+        return response()->json($history);
     }
 }

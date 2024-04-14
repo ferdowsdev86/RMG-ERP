@@ -1405,7 +1405,7 @@ export default {
                 },
                 {
                     key: "EPZ wise report",
-                    value: "depz_wise_report"
+                    value: "epz_wise_report"
                 },
                 {
                     key: "Buyer wise report",
@@ -1843,37 +1843,168 @@ export default {
                 this.availableColumn = this.fields.columns;
             }
             if (this.fields.report_type === "consignment_import_monitoring") {
-                if (this.fields.monitoring_type === 'air_wise_report') {
-                    this.availableColumn = [
+                this.availableColumn = [
                         { sl: 1, name: "file_no" },
-                        { sl: 2, name: "l_c_number" },
-                        { sl: 3, name: "buyer_name" },
+                        { sl: 2, name: "buyer" },
+                        { sl: 3, name: "package" },
                         { sl: 4, name: "age" },
-                        { sl: 5, name: "sup_name" },
+                        { sl: 5, name: "supplier" },
                         { sl: 6, name: "country" },
-                        { sl: 7, name: "item" },
-                        { sl: 8, name: "package" },
+                        { sl: 7, name: "l_c_number" },
+                        { sl: 8, name: "item" },
                         { sl: 9, name: "value" },
-                        { sl: 10, name: "weight" },
-                        { sl: 11, name: "quantity" },
-                        { sl: 12, name: "bl_no" },
-                        { sl: 13, name: "hbl_no" },
-                        { sl: 14, name: "bl_date" },
-                        { sl: 15, name: "doc_type" },
-                        { sl: 16, name: "doc_recv_date" },
-                        { sl: 17, name: "doc_entry_date" },
-                        { sl: 18, name: "doc_dispatch_date" },
-                        { sl: 19, name: "bank_sub_date" },
-                        { sl: 20, name: "cargo_arrive_date" }, // fac_arrive_date
-                        { sl: 21, name: "berth_date" },
-                        { sl: 22, name: "noting_date" },
-                        { sl: 23, name: "assesment_date" },
-                        { sl: 24, name: "examine_date" },
-                        // { sl: 25, name: "delivery_date" },
-                        // { sl: 25, name: "eta_ctg" },
+                        { sl: 10, name: "doc_type" },
+                        { sl: 11, name: "doc_recv_date" },
+                        { sl: 12, name: "doc_entry_date" },
+                        { sl: 13, name: "container" },//---
+                        { sl: 14, name: "freight" },
+                        { sl: 15, name: "master_bl" },//delivery_challan_no
+                        { sl: 16, name: "bl_date" },//challan_date
+                        { sl: 17, name: "hbl" },
+                        { sl: 18, name: "fcl_lcl" },
+                        { sl: 19, name: "cbm" },
+                        { sl: 20, name: "weight" },
+                        { sl: 21, name: "mother_vessel" },
+                        { sl: 22, name: "feeder_vessel" },
+                        { sl: 23, name: "doc_dispatch_date" },
+                        { sl: 24, name: "eta" },
+                        { sl: 25, name: "arriving_date" },
+                        { sl: 26, name: "outer" },//---
+                        { sl: 27, name: "vsl_berth" },
+                        { sl: 28, name: "container_unshift_date" },
+                        { sl: 29, name: "goods_unshift_date" },
+                        { sl: 30, name: "noting_date" },
+                        { sl: 31, name: "assesment_date" },
+                        { sl: 32, name: "examine_date" },
+                        { sl: 33, name: "delivery_date" },
+
+                        { sl: 34, name: "quantity" },
+                        { sl: 35, name: "bank_sub_date" },
+                        { sl: 36, name: "outer_vsl" },
+                        { sl: 37, name: "doc_date" },
+                        { sl: 38, name: "invoice_date" },
+                        { sl: 39, name: "invoice_no" },
+                        { sl: 40, name: "feeder_voyage_no" },
+                        { sl: 41, name: "mother_voyage_no" },
+                        { sl: 42, name: "epz" },
+                        { sl: 43, name: "loading_port" },
+                        { sl: 44, name: "currency" }
+                    ];
+                    this.focColumn = [
+                        { sl: 1, name: "file_no" },
+                        { sl: 2, name: "buyer" },
+                        { sl: 3, name: "package" },
+                        { sl: 4, name: "age" },
+                        { sl: 5, name: "supplier" },
+                        { sl: 6, name: "country" },
+                        { sl: 7, name: "foc_no" },
+                        { sl: 8, name: "item" },
+                        { sl: 9, name: "value" },
+                        { sl: 10, name: "doc_type" },
+                        { sl: 11, name: "doc_recv_date" },
+                        { sl: 12, name: "doc_entry_date" },
+                        { sl: 13, name: "container" },//---
+                        { sl: 14, name: "freight" },
+                        { sl: 15, name: "master_bl" },//delivery_challan_no
+                        { sl: 16, name: "bl_date" },//challan_date
+                        { sl: 17, name: "hbl" },
+                        { sl: 18, name: "fcl_lcl" },
+                        { sl: 19, name: "cbm" },
+                        { sl: 20, name: "weight" },
+                        { sl: 21, name: "mother_vessel" },
+                        { sl: 22, name: "feeder_vessel" },
+                        { sl: 23, name: "doc_dispatch_date" },
+                        { sl: 24, name: "eta" },
+                        { sl: 25, name: "arriving_date" },
+                        { sl: 26, name: "outer" },//---
+                        { sl: 27, name: "vsl_berth" },
+                        { sl: 28, name: "container_unshift_date" },
+                        { sl: 29, name: "goods_unshift_date" },
+                        { sl: 30, name: "noting_date" },
+                        { sl: 31, name: "assesment_date" },
+                        { sl: 32, name: "examine_date" },
+                        { sl: 33, name: "delivery_date" },
+                        { sl: 34, name: "quantity" },
+                        { sl: 35, name: "bank_sub_date" },
+                        { sl: 36, name: "outer_vsl" },
+                        { sl: 37, name: "doc_date" },
+                        { sl: 38, name: "invoice_date" },
+                        { sl: 39, name: "invoice_no" },
+                        { sl: 40, name: "feeder_voyage_no" },
+                        { sl: 41, name: "mother_voyage_no" },
+                        { sl: 42, name: "epz" },
+                        { sl: 43, name: "loading_port" },
+                        { sl: 44, name: "currency" },
+                        { sl: 45, name: "delivery_point" }
+                    ];
+                    if(this.fields.monitoring_type === 'air_wise_report')
+                    {
+                        this.fields.columns = this.availableColumn.filter(column => ![6,13,17,18,19,21,22,24,26,27,28,29,34,35,36,37,38,39,40,41,42,43,44,45].includes(column.sl));
+                        this.fields.focColumns = this.focColumn.filter(column => ![6,13,17,18,19,21,22,24,26,27,28,29,34,35,36,37,38,39,40,41,42,43,44].includes(column.sl));
+                    }else if (this.fields.monitoring_type === 'sea_ship_wise_report'){
+                        this.fields.columns = this.availableColumn.filter(column => ![6,14,17,25,27,34,35,36,37,38,39,40,41,42,43,44,45].includes(column.sl));
+                        this.fields.focColumns = this.focColumn.filter(column => ![6,14,17,25,27,34,35,36,37,38,39,40,41,42,43,44].includes(column.sl));
+                    }else if (this.fields.monitoring_type === 'land_road_wise_report'){
+                        this.fields.columns = this.availableColumn.filter(column => ![6,13,14,17,18,19,21,22,24,26,34,35,36,37,38,39,40,41,42,43,44,45].includes(column.sl));
+                        this.fields.focColumns = this.focColumn.filter(column => ![6,13,14,17,18,19,21,22,24,26,34,35,36,37,38,39,40,41,42,43,44].includes(column.sl));
+                    }else if (this.fields.monitoring_type === 'epz_wise_report'){
+                        this.availableColumn[this.availableColumn.findIndex(item => item.name === 'master_bl')].name = "delivery_challan_no";
+                        this.availableColumn[this.availableColumn.findIndex(item => item.name === 'bl_date')].name = "challan_date";
+                        this.fields.columns = this.availableColumn.filter(column => ![6,13,14,17,18,19,21,22,24,25,26,27,28,29,34,35,36,37,38,39,40,41,43,44,45].includes(column.sl));
+                        this.focColumn[this.focColumn.findIndex(item => item.name === 'master_bl')].name = "delivery_challan_no";
+                        this.focColumn[this.focColumn.findIndex(item => item.name === 'bl_date')].name = "challan_date";
+                        this.fields.focColumns = this.focColumn.filter(column => ![6,13,14,17,18,19,21,22,24,25,26,27,28,29,34,35,36,37,38,39,40,41,43,44].includes(column.sl));
+                    }else if (this.fields.monitoring_type === "buyer_wise_report") {
+                        this.availableColumn = [
+                            { sl: 1, name: "file_no" },
+                            { sl: 2, name: "bank" },
+                            { sl: 3, name: "lc_number" },
+                            { sl: 4, name: "supplier" },
+                            { sl: 5, name: "consignment_value" },
+                            { sl: 6, name: "item" },
+                            { sl: 7, name: "pkg" },
+                            { sl: 8, name: "mother_vessel" },
+                            { sl: 9, name: "container_and_size" },
+                            { sl: 10, name: "bl" },
+                            { sl: 11, name: "bl_date" },
+                            { sl: 12, name: "feeder_vessel" },
+                            { sl: 13, name: "eta" },
+                            { sl: 14, name: "outer" },
+                            { sl: 15, name: "cbm" },
+                            { sl: 16, name: "weight" },
+                            { sl: 17, name: "document_dispatch"},
+                            { sl: 18, name: "delivery_date"},
+                        ];
+                        this.fields.columns = this.availableColumn;
+                        this.focColumn = [
+                        { sl: 1, name: "file_no" },
+                        { sl: 2, name: "buyer_name" },
+                        { sl: 3, name: "age" },
+                        { sl: 4, name: "sup_name" },
+                        { sl: 5, name: "country" },
+                        { sl: 6, name: "item" },
+                        { sl: 7, name: "package" },
+                        { sl: 8, name: "value" },
+                        { sl: 9, name: "weight" },
+                        { sl: 10, name: "quantity" },
+                        { sl: 11, name: "bl_no" },
+                        { sl: 12, name: "hbl_no" },
+                        { sl: 13, name: "bl_date" },
+                        { sl: 14, name: "doc_type" },
+                        { sl: 15, name: "doc_recv_date" },
+                        { sl: 16, name: "doc_entry_date" },
+                        { sl: 17, name: "doc_dispatch_date" },
+                        { sl: 18, name: "bank_sub_date" },
+                        { sl: 19, name: "cargo_arrive_date" }, // fac_arrive_date
+                        { sl: 20, name: "berth_date" },
+                        { sl: 21, name: "noting_date" },
+                        { sl: 22, name: "assesment_date" },
+                        { sl: 23, name: "examine_date" },
+                        { sl: 24, name: "delivery_date" },
+                        { sl: 25, name: "eta_ctg" },
                         { sl: 26, name: "outer_vsl" },
-                        // { sl: 27, name: "container_unstuff_date" },
-                        // { sl: 28, name: "goods_unstuff_date" },
+                        { sl: 27, name: "container_unstuff_date" },
+                        { sl: 28, name: "goods_unstuff_date" },
                         { sl: 29, name: "doc_date" },
                         { sl: 30, name: "freight" },
                         { sl: 31, name: "invoice_date" },
@@ -1884,197 +2015,37 @@ export default {
                         { sl: 36, name: "mother_voyage_no" },
                         { sl: 37, name: "vsl_berth" },
                         { sl: 38, name: "loading_port" },
-                        { sl: 39, name: "currency" }
-                    ]
-                    this.fields.columns = [
+                        { sl: 39, name: "currency" },
+                        { sl: 40, name: "delivery_point" }
+                        ];
+                        this.fields.focColumns = [
                         { sl: 1, name: "file_no" },
-                        { sl: 2, name: "l_c_number" },
-                        { sl: 3, name: "buyer_name" },
-                        { sl: 4, name: "age" },
-                        { sl: 5, name: "sup_name" },
-                        { sl: 6, name: "country" },
-                        { sl: 7, name: "item" },
-                        { sl: 8, name: "package" },
-                        { sl: 9, name: "value" },
-                        { sl: 10, name: "weight" },
-                        { sl: 11, name: "quantity" },
-                        { sl: 12, name: "bl_no" },
-                        // { sl: 13, name: "hbl_no" },
-                        { sl: 14, name: "bl_date" },
-                        { sl: 15, name: "doc_type" },
-                        { sl: 16, name: "doc_recv_date" },
-                        { sl: 17, name: "doc_entry_date" },
-                        { sl: 18, name: "doc_dispatch_date" },
-                        { sl: 19, name: "bank_sub_date" },
-                        { sl: 20, name: "cargo_arrive_date" }, // fac_arrive_date
-                        { sl: 21, name: "berth_date" },
-                        { sl: 22, name: "noting_date" },
-                        { sl: 23, name: "assesment_date" },
-                        { sl: 24, name: "examine_date" },
-                        // { sl: 25, name: "delivery_date" },
-                    ];
-
-                    if (this.fields.delivery_date != 'not_delivered') {
-                        this.availableColumn.push({ sl: 25, name: "delivery_date" });
-                        this.fields.columns.push({ sl: 25, name: "delivery_date" });
+                        { sl: 2, name: "buyer_name" },
+                        { sl: 3, name: "age" },
+                        { sl: 4, name: "sup_name" },
+                        { sl: 5, name: "country" },
+                        { sl: 6, name: "item" },
+                        { sl: 7, name: "package" },
+                        { sl: 8, name: "value" },
+                        { sl: 9, name: "weight" },
+                        { sl: 10, name: "quantity" },
+                        { sl: 11, name: "bl_no" },
+                        { sl: 12, name: "hbl_no" },
+                        { sl: 13, name: "bl_date" },
+                        { sl: 14, name: "doc_type" },
+                        { sl: 16, name: "doc_entry_date" },
+                        { sl: 17, name: "doc_dispatch_date" },
+                        { sl: 18, name: "bank_sub_date" },
+                        { sl: 19, name: "cargo_arrive_date" }, // fac_arrive_date
+                        { sl: 20, name: "berth_date" },
+                        { sl: 21, name: "noting_date" },
+                        { sl: 22, name: "assesment_date" },
+                        { sl: 23, name: "examine_date" },
+                        { sl: 24, name: "delivery_date" },
+                        { sl: 29, name: "doc_date" },
+                        { sl: 30, name: "delivery_point" }
+                        ];
                     }
-                }
-                else if (this.fields.monitoring_type === 'sea_ship_wise_report' || this.fields.monitoring_type === 'land_road_wise_report'){
-                    this.availableColumn = [
-                        // { sl: 1, name: "ship_mode" },
-                        // { sl: 2, name: "epz" },
-                        { sl: 3, name: "file_no" },
-                        { sl: 4, name: "import_l_c_number" },
-                        { sl: 5, name: "buyer" },
-                        { sl: 6, name: "supplier_name" },
-                        { sl: 7, name: "consignment_value" },
-                        { sl: 8, name: "container" },
-                        { sl: 9, name: "master_bl" },
-                        { sl: 10, name: "bl_date" },
-                        { sl: 11, name: "house_bl" },
-                        { sl: 12, name: "fcl" },
-                        { sl: 13, name: "cbm" },
-                        { sl: 14, name: "mother_vessel" },
-                        { sl: 14, name: "fdr_vessel_name" },
-                        { sl: 15, name: "package" },
-                        { sl: 16, name: "document_dispatch" },
-                        { sl: 17, name: "eta" },
-                        { sl: 18, name: "outer" },
-                        { sl: 19, name: "vsl_berth" },
-                        { sl: 20, name: "container_unshift_date" },
-                        { sl: 21, name: "goods_unshift_date" },
-                        { sl: 22, name: "age" },
-                        { sl: 23, name: "noting" },
-                        { sl: 24, name: "assesment" },
-                        { sl: 25, name: "examine" },
-                        { sl: 26, name: "delivery_date" },
-                    ]
-                    this.fields.columns = [
-                        // { sl: 1, name: "ship_mode" },
-                        // { sl: 2, name: "epz" },
-                        { sl: 3, name: "file_no" },
-                        { sl: 4, name: "import_l_c_number" },
-                        { sl: 5, name: "buyer" },
-                        { sl: 6, name: "supplier_name" },
-                        { sl: 7, name: "consignment_value" },
-                        { sl: 8, name: "container" },
-                        { sl: 9, name: "master_bl" },
-                        { sl: 10, name: "bl_date" },
-                        { sl: 11, name: "house_bl" },
-                        { sl: 12, name: "fcl" },
-                        { sl: 13, name: "cbm" },
-                        { sl: 14, name: "mother_vessel" },
-                        { sl: 14, name: "fdr_vessel_name" },
-                        { sl: 15, name: "package" },
-                        { sl: 16, name: "document_dispatch" },
-                        { sl: 17, name: "eta" },
-                        { sl: 18, name: "outer" },
-                        { sl: 19, name: "vsl_berth" },
-                        { sl: 20, name: "container_unshift_date" },
-                        { sl: 21, name: "goods_unshift_date" },
-                        { sl: 22, name: "age" },
-                        { sl: 23, name: "noting" },
-                        { sl: 24, name: "assesment" },
-                        { sl: 25, name: "examine" },
-                        { sl: 26, name: "delivery_date" },
-                    ];
-                } else if (this.fields.monitoring_type === "buyer_wise_report") {
-                    this.availableColumn = [
-                        { sl: 1, name: "file_no" },
-                        { sl: 2, name: "bank" },
-                        { sl: 3, name: "lc_number" },
-                        { sl: 4, name: "supplier" },
-                        { sl: 5, name: "consignment_value" },
-                        { sl: 6, name: "item" },
-                        { sl: 7, name: "pkg" },
-                        { sl: 8, name: "mother_vessel" },
-                        { sl: 9, name: "container_and_size" },
-                        { sl: 10, name: "bl" },
-                        { sl: 11, name: "bl_date" },
-                        { sl: 12, name: "feeder_vessel" },
-                        { sl: 13, name: "eta" },
-                        { sl: 14, name: "outer" },
-                        { sl: 15, name: "cbm" },
-                        { sl: 16, name: "weight" },
-                        { sl: 17, name: "document_dispatch"},
-                        { sl: 18, name: "delivery_date"},
-                    ]
-                    this.fields.columns = [
-                        { sl: 1, name: "file_no" },
-                        { sl: 2, name: "bank" },
-                        { sl: 3, name: "lc_number" },
-                        { sl: 4, name: "supplier" },
-                        { sl: 5, name: "consignment_value" },
-                        { sl: 6, name: "item" },
-                        { sl: 7, name: "pkg" },
-                        { sl: 8, name: "mother_vessel" },
-                        { sl: 9, name: "container_and_size" },
-                        { sl: 10, name: "bl" },
-                        { sl: 11, name: "bl_date" },
-                        { sl: 12, name: "feeder_vessel" },
-                        { sl: 13, name: "eta" },
-                        { sl: 14, name: "outer" },
-                        { sl: 15, name: "cbm" },
-                        { sl: 16, name: "weight" },
-                        { sl: 17, name: "document_dispatch"},
-                        { sl: 18, name: "delivery_date"},
-                    ];
-                }else {
-                    this.availableColumn = [
-                        { sl: 2, name: "epz" },
-                        { sl: 3, name: "file_no" },
-                        { sl: 4, name: "import_l_c_number" },
-                        { sl: 5, name: "buyer" },
-                        { sl: 6, name: "supplier_name" },
-                        { sl: 7, name: "consignment_value" },
-                        { sl: 8, name: "container" },
-                        { sl: 9, name: "master_bl" },
-                        { sl: 10, name: "bl_date" },
-                        { sl: 11, name: "house_bl" },
-                        { sl: 12, name: "fcl" },
-                        { sl: 13, name: "cbm" },
-                        { sl: 14, name: "fdr_vessel_name" },
-                        { sl: 15, name: "package" },
-                        { sl: 16, name: "document_dispatch" },
-                        { sl: 17, name: "eta" },
-                        { sl: 18, name: "outer" },
-                        { sl: 19, name: "vsl_berth" },
-                        { sl: 20, name: "container_unshift_date" },
-                        { sl: 21, name: "goods_unshift_date" },
-                        { sl: 22, name: "age" },
-                        { sl: 23, name: "noting" },
-                        { sl: 24, name: "assesment" },
-                        { sl: 25, name: "examine" },
-                        { sl: 26, name: "delivery_date" },
-                    ]
-                    this.fields.columns = [
-                        { sl: 2, name: "epz" },
-                        { sl: 3, name: "file_no" },
-                        { sl: 4, name: "import_l_c_number" },
-                        { sl: 5, name: "buyer" },
-                        { sl: 6, name: "supplier_name" },
-                        { sl: 7, name: "consignment_value" },
-                        { sl: 8, name: "container" },
-                        { sl: 9, name: "master_bl" },
-                        { sl: 10, name: "bl_date" },
-                        { sl: 11, name: "house_bl" },
-                        { sl: 12, name: "fcl" },
-                        { sl: 13, name: "cbm" },
-                        { sl: 14, name: "fdr_vessel_name" },
-                        { sl: 15, name: "package" },
-                        { sl: 16, name: "document_dispatch" },
-                        { sl: 17, name: "eta" },
-                        { sl: 18, name: "outer" },
-                        { sl: 19, name: "vsl_berth" },
-                        { sl: 20, name: "container_unshift_date" },
-                        { sl: 21, name: "goods_unshift_date" },
-                        { sl: 22, name: "age" },
-                        { sl: 23, name: "noting" },
-                        { sl: 24, name: "assesment" },
-                        { sl: 25, name: "examine" },
-                        { sl: 26, name: "delivery_date" },
-                    ];
-                }
             }
             if(this.fields.report_type ==='import_vat_return')
             {
@@ -2240,7 +2211,7 @@ export default {
                         { sl: 68, name: "ex_rate" },
                         { sl: 69, name: "rdt" },
                     ];
-                this.fields.columns = this.availableColumn;
+                this.fields.columns = this.availableColumn.filter(column => [1,2,3,4,5,6,14,18,19,20,21,22,23,35,36,40,49,50,51,52,63,69].includes(column.sl));
             }
             if(['export_epp_charge'].includes(this.fields.report_type))
             {

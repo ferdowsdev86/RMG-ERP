@@ -182,7 +182,7 @@ class TransferInventoryService
                     'receiver_unit_id' => $request->to_unit_id,
                     'package' => $request->total_rolls,
                     'ref_gi_id' => $request->gi_id,
-                    'status' => 2,
+                    'status' => 0,
                     'gi_type' => '0',
                     'grn_status' => '0',
                     'package_status' => 1,

@@ -826,92 +826,55 @@
         <!-- bill Receive history modal -->
         <div id="right_modal_item" v-if="billReceiveHistoryDialog" role="dialog" aria-labelledby="right_modal_item"
              class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5);">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 24% !important;">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 40% !important;">
                 <div class="modal-content">
                     <div class="modal-header">
                         <a class="view prev_btn-job" @click="billReceiveHistoryDialog=false" data-toggle="tooltip"
-                           data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
-                            <i class="las la-chevron-left"></i>
+                           data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+                            <i class="las la-chevron-right"></i>
                         </a>
-                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"></h5>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Bill Receive Tracking</h5>
                     </div>
                     <div class="modal-body" style="padding-top: 0;">
                         <div class="container">
-                            <div class="panel iq-card-block iq-card-stretch iq-card-height"
-                                 style="height: calc(100% - 10px);">
-                                <div class="panel-heading d-flex justify-content-between">
-                                    <h6>Bill Receive Tracking</h6>
-                                </div>
+                            <div class="panel iq-card-block iq-card-stretch iq-card-height" style="height: calc(100% - 10px);">
                                 <div class="panel-body">
-                                    <ul class="iq-timeline">
-                                        <li v-for="(history,i) in billReceiveHistoryData" :key="i">
-                                            <div class="timeline-dots" style="border: 3px solid green;"
-                                                 v-if="history.status == 0 && history.receive_status == 0"></div>
-                                            <div class="timeline-dots" style="border: 3px solid green;"
-                                                 v-else-if="history.status==2||history.receive_status==1"></div>
-                                            <div class="timeline-dots" style="border: 3px solid green;"
-                                                 v-else-if="history.status==3||history.receive_status==2"></div>
-                                            <div class="timeline-dots" style="border: 3px solid red;"
-                                                 v-else-if="history.status==4||history.receive_status==0"></div>
-                                            <div class="timeline-dots" style="border: 3px solid green;"
-                                                 v-else-if="(history.status==6||history.receive_status==4)"></div>
-                                            <div class="timeline-dots" style="border: 3px solid red;"
-                                                 v-else-if="history.status==5||history.receive_status==0"></div>
-                                            <div class="timeline-dots" style="border: 3px solid green;"
-                                                 v-else-if="(history.status==9||history.receive_status==5)"></div>
-                                            <div class="timeline-dots" style="border: 3px solid red;"
-                                                 v-else-if="history.status==9||history.receive_status==0"></div>
-                                            <div class="timeline-dots" style="border: 3px solid red;"
-                                                 v-else-if="history.status==7||history.receive_status==0"></div>
-                                            <div class="timeline-dots" style="border: 3px solid green;"
-                                                 v-else-if="history.status==1 || history.receive_status==2"></div>
-
-                                            <div class="float-left mb-1 text-primary" v-if="history.receive_status==0">
-                                                <b class="text-black">Bill Receive </b> <br/>
-                                                -{{ history.created_by != null ? getUser[history.created_by] : '' }}
-                                            </div>
-                                            <div class="float-left mb-1 text-primary" v-if="history.receive_status==1">
-                                                <b class="text-black">Audit </b> <br/>
-                                                -{{ history.created_by != null ? getUser[history.created_by] : '' }}
-                                            </div>
-                                            <div class="float-left mb-1 text-primary" v-if="history.receive_status==2">
-                                                <b class="text-black">Finance </b> <br/>
-                                                -{{ history.created_by != null ? getUser[history.created_by] : '' }}
-                                            </div>
-                                            <div class="float-left mb-1 text-primary" v-if="history.receive_status==4">
-                                                <b class="text-black">Bill Approval</b> <br/>
-                                                -{{ history.created_by != null ? getUser[history.created_by] : '' }}
-                                            </div>
-                                            <div class="float-left mb-1 text-primary"
-                                                 v-if="(history.receive_status==5)">
-                                                <b class="text-black">GRIR Pass</b> <br/>
-                                                -{{ history.created_by != null ? getUser[history.created_by] : '' }}
-                                            </div>
-
-                                            <small class="float-right mt-1 text-success"
-                                                   v-if="history.status==0 && history.receive_status==0">{{
-                                                    history.date
-                                                }}</small>
-                                            <small class="float-right mt-1 text-danger"
-                                                   v-else-if="(history.status==4||history.receive_status==0||history.status==5||history.status==7||history.status==9)">{{
-                                                    history.date
-                                                }}</small>
-                                            <small class="float-right mt-1 text-success"
-                                                   v-else>{{ history.date }}</small>
-
-                                            <div class="d-inline-block w-100 text-success"
-                                                 v-if="history.status==0 && history.receive_status==0">
-                                                {{ history.comment }}
-                                            </div>
-                                            <div class="d-inline-block w-100 text-danger"
-                                                 v-else-if="(history.status==4||history.receive_status==0||history.status==5||history.status==7||history.status==9)">
-                                                {{ history.comment }}
-                                            </div>
-                                            <div class="d-inline-block w-100 text-success" v-else>
-                                                {{ history.comment }}
-                                            </div>
-                                        </li>
-                                    </ul>
+                                    <template v-if="billReceiveHistoryLoader">
+                                        <div class="col-md-12 text-center py-5">
+                                            <i class="fa fa-spinner fa-spin text-primary fa-3x"></i>
+                                        </div>
+                                    </template>
+                                    <template v-else>
+                                        <ul class="speciality-list m-0 p-0">
+                                            <template v-if="billReceiveHistoryData.length > 0">
+                                                <li v-for="(data,i) in billReceiveHistoryData" :key="i" class="d-flex mb-4 align-items-center">
+                                                    <div class="user-img img-fluid">
+                                                        <a href="#" :class="data.bg" style="padding-top:4px;">
+                                                            <i :class="data.icon" style="font-size:20px;"></i>
+                                                        </a>
+                                                    </div>
+                                                    <div class="media-support-info ml-3">
+                                                        <h6 style="text-transform:uppercase;font-size:10px;">
+                                                        {{data.stage}}
+                                                        <small class="float-right mt-1 text-dark" style="font-size:9px;">{{ data.send_date }}</small>
+                                                        </h6>
+                                                        <small><b>Notified To:</b> {{data.notified_user}}</small>
+                                                        <template v-if="data.status !== 'Pending'">
+                                                            <h6  style="text-transform:capitalize !important;font-size:10px;"><b class="text-dark">{{ data.status }} By </b>- {{ data.approver }}
+                                                                <small class="float-right mt-1 text-dark" style="font-size:9px;">{{ data.approve_date }}</small>
+                                                            </h6>
+                                                            <span class="mb-0">
+                                                            <blockquote style="font-size:10px;"><b>Remarks:</b> {{ data.comment }}</blockquote>
+                                                            </span>
+                                                        </template>
+                                                    </div>
+                                                </li>
+                                            </template>
+                                            <template v-else>
+                                                <li class="mb-4 text-center text-danger">No Data Available</li>
+                                            </template>
+                                        </ul>
+                                    </template>
                                 </div>
                             </div>
                         </div>
@@ -1178,6 +1141,7 @@ export default {
             enableExcel: false,
             billReceiveDialog: false,
             billReceiveHistoryDialog: false,
+            billReceiveHistoryLoader: false,
             dialogDelete: false,
             dialog: false,
             truck_no: [],
@@ -1525,9 +1489,15 @@ export default {
         onFileChange(event) {
             this.inputField.files = event.target.files;
         },
-        billReceiveHistory(data, k = null) {
+        async billReceiveHistory(bill) {
+            this.billReceiveHistoryData = [];
             this.billReceiveHistoryDialog = true;
-            this.billReceiveHistoryData = data.bill_receive_history;
+            this.billReceiveHistoryLoader = true;
+            await axios.get("/bill-history/" + bill.id).then((response) => {
+                this.billReceiveHistoryData = response.data;
+                this.billReceiveHistoryLoader = false;
+
+            });
         },
         invoice() {
             $("#billReceiveDialog").modal("hide");
@@ -2152,7 +2122,7 @@ export default {
 #right_modal_item .modal-header {
     display: flex;
     align-items: flex-start;
-    justify-content: space-between;
+    justify-content: flex-start;
     padding: 1rem 1rem;
     border-bottom: 1px solid #dee2e6;
     border-top-left-radius: calc(0.3rem - 1px);

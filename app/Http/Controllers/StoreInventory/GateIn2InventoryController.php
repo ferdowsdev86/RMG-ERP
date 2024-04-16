@@ -94,14 +94,14 @@ class GateIn2InventoryController extends Controller
                                 "o.unit_id", "o.mr_buyer_b_id", "o.order_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", "o.order_qty", "o.pcd", DB::raw("CASE WHEN gi.id = NULL THEN 'N/A' ELSE 'Yes' END as gate_in"), "gi.id as gi_id", "gi.gate_in_code", "f.after_clr_id", "f.reference_clr_id", "f.clr_id", "pi.id as pi_id", "pi.pi_no", DB::raw("CASE WHEN pid.id = NULL THEN 'N/A' ELSE 'Yes' END as pi"), "o.order_id", "f.id", "a.id as art_id", "a.art_name", "a.composition", "a.construction", "i.id as item_id", "i.item_name", "s.stl_no", "f.roll_no", "inv.qty as bin_qty"
                             )
                             ->leftJoin("mbm_store_inventory.st_inspection_master as m", "m.id", "f.inspection_id")
-                            ->leftJoin('cuttingedgedb.mr_order_entry as o', 'o.order_id', "f.order_id")
+                            ->leftJoin('mr_order_entry as o', 'o.order_id', "f.order_id")
                             ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "m.gi_id")
                             ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "f.gi_child_id")
-                            ->leftJoin('cuttingedgedb.mr_style as s', 's.stl_id', 'f.stl_id')
-                            ->leftJoin('cuttingedgedb.mr_cat_item as i', 'i.id', 'gid.mr_cat_item_id')
-                            ->leftJoin('cuttingedgedb.mr_article as a', 'a.id', 'gid.art_id')
-                            ->leftJoin('cuttingedgedb.cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
-                            ->leftJoin('cuttingedgedb.cm_pi_master as pi', "pi.id", "pid.pi_id")
+                            ->leftJoin('mr_style as s', 's.stl_id', 'f.stl_id')
+                            ->leftJoin('mr_cat_item as i', 'i.id', 'gid.mr_cat_item_id')
+                            ->leftJoin('mr_article as a', 'a.id', 'gid.art_id')
+                            ->leftJoin('cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
+                            ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
                             ->leftJoin('mbm_store_inventory.st_inventory as inv', "inv.roll", "f.roll_no")
                             ->where('inv.qty', NULL)
                             ->where("f.order_id", "<>", NULL)
@@ -115,9 +115,9 @@ class GateIn2InventoryController extends Controller
 
                 $s = DB::table("mbm_store_inventory.st_stocks as s")
                         ->select("s.order_id", "s.clr_id", "s.qty", "s.uom_id", "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", "o.order_qty", "o.pcd", "a.art_name", "a.composition", "a.construction", "i.item_name", "i.id as item_id", DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, a.id, i.id) as grp_key"))
-                        ->leftJoin('cuttingedgedb.mr_order_entry as o', 'o.order_id', "s.order_id")
-                        ->leftJoin('cuttingedgedb.mr_cat_item as i', 'i.id', 's.item_id')
-                        ->leftJoin('cuttingedgedb.mr_article as a', 'a.id', 's.art_id')
+                        ->leftJoin('mr_order_entry as o', 'o.order_id', "s.order_id")
+                        ->leftJoin('mr_cat_item as i', 'i.id', 's.item_id')
+                        ->leftJoin('mr_article as a', 'a.id', 's.art_id')
                         ->where("s.item_type", 1)
                         ->where('s.unit_id', $request->unit);
 
@@ -562,8 +562,8 @@ class GateIn2InventoryController extends Controller
                         ->select("f.id", "f.inspection_id", "f.roll_no", "g.id as gate_in_id", "f.gi_child_id", "gid.cm_pi_details_id", "f.clr_id", "f.stl_id", "o.mr_buyer_b_id", "g.challan_no", "o.order_id", "gid.mr_cat_item_id", "gid.pi_uom_id", DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"), "pid.mr_supplier_sup_id")
                         ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
                         ->leftJoin('mbm_store_inventory.gate_in AS g', 'gid.gate_in_id', 'g.id')
-                        ->leftJoin("cuttingedgedb.cm_pi_details as pid", "pid.id", "gid.cm_pi_details_id")
-                        ->leftJoin('cuttingedgedb.mr_order_entry as o', 'o.order_id', "f.order_id")
+                        ->leftJoin("cm_pi_details as pid", "pid.id", "gid.cm_pi_details_id")
+                        ->leftJoin('mr_order_entry as o', 'o.order_id', "f.order_id")
                         ->whereIn("f.id", $request->ids)
                         ->get();
 

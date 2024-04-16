@@ -48,7 +48,7 @@ class FourPointInspectionController extends Controller
             $query = DB::table('mbm_store_inventory.st_inspection_fabric as f')
                         ->leftJoin('mbm_store_inventory.st_inspection_master as m','f.inspection_id','m.id')
                         ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')
-                        ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
+                        ->leftJoin('mr_material_color as c','f.reference_clr_id','c.clr_id')
                         ->leftJoin('users as u','f.inspected_by','u.id')
                         ->leftJoin('mbm_store_inventory.st_inspection_results as r', 'r.id', 'f.st_inspection_result_id')
                         ->when($challan_no,function($q) use ($challan_no){
@@ -136,7 +136,7 @@ class FourPointInspectionController extends Controller
             ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
             ->leftJoin('uom AS um', 'm.uom', 'um.id')
             ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
-            ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
+            ->leftJoin('mr_material_color as c','f.reference_clr_id','c.clr_id')
             ->leftJoin('users as u','f.inspected_by','u.id')
             ->select('f.id','f.roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','u.name',
             DB::raw("CASE WHEN f.inspection_status = '2' THEN 'Complete'

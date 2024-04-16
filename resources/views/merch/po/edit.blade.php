@@ -177,7 +177,12 @@
 		            	<div class="row mb-3">
 		            		<div class="col pr-0">
 		                		<div class="form-group has-float-label has-required mb-0">
-		                			@if(isset($po->po_plan) && $po->po_plan > 1)
+		                			<!-- @if(isset($po->po_plan) && $po->po_plan > 1)
+                                	<input type="text" name="po_no" id="po_no" class="form-control " autocomplete="off" onClick="this.select()" value="{{ $po->po_no }}" placeholder="Enter PO Number" readonly>
+                                	@else
+                                	<input type="text" name="po_no" id="po_no" class="form-control " autocomplete="off" onClick="this.select()" value="{{ $po->po_no }}" placeholder="Enter PO Number" required>
+                                	@endif -->
+                                	@if(isset($po->po_plan) && $po->po_plan > 1 && !auth()->user()->can('PO Special Edit'))
                                 	<input type="text" name="po_no" id="po_no" class="form-control " autocomplete="off" onClick="this.select()" value="{{ $po->po_no }}" placeholder="Enter PO Number" readonly>
                                 	@else
                                 	<input type="text" name="po_no" id="po_no" class="form-control " autocomplete="off" onClick="this.select()" value="{{ $po->po_no }}" placeholder="Enter PO Number" required>

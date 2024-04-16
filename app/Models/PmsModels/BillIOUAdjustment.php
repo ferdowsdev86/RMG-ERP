@@ -141,7 +141,7 @@ class BillIOUAdjustment extends BaseModel
         }
         //search query
         if (!empty($this->_po_no)) {
-            $query->whereHas('purchase_order', function($query){
+            $query->whereHas('ijo', function($query){
                 return $query->where('reference_no', 'like', '%' . $this->_po_no . '%');
             });
         }
@@ -156,7 +156,7 @@ class BillIOUAdjustment extends BaseModel
             });
         }
         if (!empty($this->_unit_id)) {
-            $query->whereHas('purchase_order.Unit', function($query){
+            $query->whereHas('ijo.Unit', function($query){
                 return $query->where('hr_unit_id', 'like', '%' . $this->_unit_id . '%');
             });
         }

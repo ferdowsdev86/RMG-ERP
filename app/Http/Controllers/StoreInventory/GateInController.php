@@ -92,6 +92,7 @@ class GateInController extends Controller
             ->get();
         $gate_in_data = DB::table('mbm_store_inventory.gate_in')
             ->whereIn('import_master_id', $data->pluck('id'))
+            ->whereNotIn('status',[1,2])
             ->orderByDesc('id')
             ->get();
 

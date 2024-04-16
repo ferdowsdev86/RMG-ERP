@@ -293,6 +293,49 @@ class EmployeeRepository
         }
 
         return $collection;
+
+        /*$collection = collect($dataRow)->reject(function ($item) {
+            return in_array($item['as_id'], config('base.ignore_salary'));
+        })->sortByDesc('gross');
+
+        $inputFilters = [
+            'employee' => 'as_id',
+            'min_sal' => 'gross',
+            'max_sal' => 'gross',
+            'unit' => 'as_unit_id',
+            'location' => 'as_location',
+            'area' => 'as_area_id',
+            'department' => 'as_department_id',
+            'section' => 'as_section_id',
+            'subSection' => 'as_subsection_id',
+            'designation' => 'as_designation_id',
+            'otnonot' => 'ot_status',
+            'floor_id' => 'as_floor_id',
+            'line_id' => 'as_line_id',
+        ];
+
+        foreach ($input as $key => $value) {
+            if (isset($inputFilters[$key]) && $value !== null && $value !== 'all') {
+                if ($value === 'cash') {
+                    $collection = $collection->where('cash_payable', '>', 0);
+                } elseif ($key === 'min_sal' || $key === 'max_sal') {
+                    $collection = $collection->whereBetween($inputFilters[$key], [$input['min_sal'], $input['max_sal']]);
+                } else {
+                    $collection = $collection->whereIn($inputFilters[$key], (array)$value);
+                }
+            }
+        }
+
+        if (isset($input['selected'])) {
+            if ($input['selected'] === 'null') {
+                $collection = $collection->whereNull($input['report_group']);
+            } else {
+                $collection = $collection->where($input['report_group'], $input['selected']);
+            }
+        }
+
+        return $collection;
+        */
     }
     public function getEmployeeByFilterAll($input, $dataRow)
     {
@@ -387,6 +430,55 @@ class EmployeeRepository
         }
 
         return $collection;
+
+        /*$collection = collect($dataRow);
+
+        $inputFilters = [
+            'employee' => 'as_id',
+            'min_sal' => 'gross',
+            'max_sal' => 'gross',
+            'unit' => 'as_unit_id',
+            'location' => 'as_location',
+            'pay_status' => function ($value) {
+                return $value === 'cash' ? ['cash_payable', '>', 0] : ($value !== 'all' ? ['pay_type', $value] : null);
+            },
+            'area' => 'as_area_id',
+            'department' => 'as_department_id',
+            'section' => 'as_section_id',
+            'subSection' => 'as_subsection_id',
+            'designation' => 'as_designation_id',
+            'otnonot' => 'ot_status',
+            'floor_id' => 'as_floor_id',
+            'line_id' => 'as_line_id',
+            'min_len' => 'service_length',
+            'max_len' => 'service_length',
+            'from_doj' => 'as_doj',
+            'to_doj' => 'as_doj',
+            'from_grade' => 'grade_sequence',
+            'to_grade' => 'grade_sequence',
+            'selected' => function ($value, $reportGroup) {
+                return $value === 'null' ? ['report_group', null] : [$reportGroup, $value];
+            },
+        ];
+
+        foreach ($input as $key => $value) {
+            if (isset($inputFilters[$key]) && $value !== null) {
+                $filter = $inputFilters[$key];
+                if (is_callable($filter)) {
+                    $filter = $filter($value, $input['report_group']);
+                }
+                if ($filter !== null) {
+                    if (is_array($filter)) {
+                        $collection = $collection->where(...$filter);
+                    } else {
+                        $collection = $collection->whereIn($filter, (array)$value);
+                    }
+                }
+            }
+        }
+
+        return $collection;
+        */
     }
 
     public function getEmployeeByFilterAllEmp($input, $dataRow)
@@ -483,6 +575,54 @@ class EmployeeRepository
         }
 
         return $collection;
+        /*$collection = collect($dataRow);
+
+        $filterMap = [
+            'employee' => 'associate_id',
+            'min_sal' => 'gross',
+            'max_sal' => 'gross',
+            'unit' => 'as_unit_id',
+            'location' => 'as_location',
+            'pay_status' => function ($value) {
+                return $value === 'cash' ? ['cash_payable', '>', 0] : ($value !== 'all' ? ['pay_type', $value] : null);
+            },
+            'area' => 'as_area_id',
+            'department' => 'as_department_id',
+            'section' => 'as_section_id',
+            'subSection' => 'as_subsection_id',
+            'designation' => 'as_designation_id',
+            'otnonot' => 'ot_status',
+            'floor_id' => 'as_floor_id',
+            'line_id' => 'as_line_id',
+            'min_len' => 'service_length',
+            'max_len' => 'service_length',
+            'from_doj' => 'as_doj',
+            'to_doj' => 'as_doj',
+            'from_grade' => 'grade_sequence',
+            'to_grade' => 'grade_sequence',
+            'selected' => function ($value, $reportGroup) {
+                return $value === 'null' ? ['report_group', null] : [$reportGroup, $value];
+            },
+        ];
+
+        foreach ($input as $key => $value) {
+            if (isset($filterMap[$key]) && $value !== null) {
+                $filter = $filterMap[$key];
+                if (is_callable($filter)) {
+                    $filter = $filter($value, $input['report_group']);
+                }
+                if ($filter !== null) {
+                    if (is_array($filter)) {
+                        $collection = $collection->where(...$filter);
+                    } else {
+                        $collection = $collection->whereIn($filter, (array)$value);
+                    }
+                }
+            }
+        }
+
+        return $collection;
+        */
     }
 
     public function getEmployeeByFilterBonus($input, $dataRow)
@@ -547,6 +687,48 @@ class EmployeeRepository
         }
 
         return $collection;
+
+        /*$collection = collect($dataRow)->reject(function ($item) {
+            return in_array($item['as_id'], config('base.ignore_salary'));
+        })->sortByDesc('gross');
+
+        $inputFilters = [
+            'employee' => 'as_id',
+            'min_sal' => 'gross',
+            'max_sal' => 'gross',
+            'unit' => 'as_unit_id',
+            'location' => 'as_location',
+            'area' => 'as_area_id',
+            'department' => 'as_department_id',
+            'section' => 'as_section_id',
+            'subSection' => 'as_subsection_id',
+            'designation' => 'as_designation_id',
+            'otnonot' => 'ot_status',
+            'floor_id' => 'as_floor_id',
+            'line_id' => 'as_line_id',
+            'selected' => function ($value, $reportGroup) {
+                return $value === 'null' ? ['report_group', null] : [$reportGroup, $value];
+            },
+        ];
+
+        foreach ($input as $key => $value) {
+            if (isset($inputFilters[$key]) && $value !== null) {
+                $filter = $inputFilters[$key];
+                if (is_callable($filter)) {
+                    $filter = $filter($value, $input['report_group']);
+                }
+                if ($filter !== null) {
+                    if (is_array($filter)) {
+                        $collection = $collection->where(...$filter);
+                    } else {
+                        $collection = $collection->whereIn($filter, (array)$value);
+                    }
+                }
+            }
+        }
+
+        return $collection;
+        */
     }
 
     public function QueryBuild($input, $date = null)

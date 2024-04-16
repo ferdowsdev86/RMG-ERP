@@ -625,10 +625,10 @@ class HourlyProductionOutputService extends BaseService
     }
 
     private function detectNthHour(): int {
-        $this->start = 6;
+        $this->start = 8;
         $current = Carbon::now()->format('H');
-        if($current < 6){
-            $current = 6;
+        if($current < 8){
+            $current = 8;
         }
         return $current - $this->start + 1;
     }

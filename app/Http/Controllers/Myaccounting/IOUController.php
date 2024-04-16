@@ -204,7 +204,7 @@ class IOUController extends BaseController
                     'type' => 'iou',
                     'source' => $iou->id
                 ]);
-                $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'IOU', $item_data,$exchangeRateId, 0, 0, 0, $iou->cost_center_id, $json_data);
+                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'IOU', $item_data,$exchangeRateId, 0, 0, 0, $iou->cost_center_id, $json_data);
                 $bank_account = BankAccount::where('chart_of_account_id',$iou->cr_coa_id)->first();
                 EmployeeLedger::create([
                     'employee_id' => $iou->employee_id,
@@ -217,7 +217,8 @@ class IOUController extends BaseController
                     'bank_account_id' => $bank_account ? $bank_account->id : 0,
                     'exchange_rate_id' => $exchangeRateId,
                     'subject_type' => 'App\Models\PmsModels\IOU',
-                    'subject_id'   => $iou->id
+                    'subject_id'   => $iou->id,
+                    'entry_id' => $journal['entry']->id
                 ]);
                 $data['status'] = 'success';
                 $data['message'] = 'Data has been saved';

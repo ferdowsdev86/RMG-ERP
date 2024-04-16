@@ -209,7 +209,7 @@
                                                         <td class="text-center">{{roll.inv_yds}}</td>
                                                         <td class="text-center" :class="parseInt(roll.inspection_status) === 1 ? 'bg-success' : 'bg-danger'">{{parseInt(roll.inspection_status) === 1 ? 'Yes' : 'No'}}</td>
                                                         <td class="text-center" :class="parseInt(roll.inspection_entry_status) === 1 ? 'bg-success' : 'bg-danger'">{{parseInt(roll.inspection_entry_status) === 1 ? 'Yes' : 'No'}}</td>
-                                                        <td class="text-center" :class="roll.bin_id ? 'bg-success' : 'bg-danger'">{{roll.bin_id === 1 ? 'Yes' : 'No'}}</td>
+                                                        <td class="text-center" :class="roll.bin_id ? 'bg-success' : 'bg-danger'">{{roll.bin_id ? 'Yes' : 'No'}}</td>
                                                     </tr>
                                                 </template>
                                             </template>

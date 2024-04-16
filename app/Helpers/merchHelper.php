@@ -358,6 +358,14 @@ if(!function_exists('agents_by_id')){
         });
     }
 }
+if(!function_exists('currency_by_id')){
+    function currency_by_id(){
+        return Cache::remember('currency_by_id', Carbon::now()->addHour(12), function(){
+            return DB::table('currencies')
+            ->get()->keyBy('id')->toArray();
+        });
+    }
+}
 
 if(!function_exists('convert_number_to_words')){
     function convert_number_to_words($number,$currency) {

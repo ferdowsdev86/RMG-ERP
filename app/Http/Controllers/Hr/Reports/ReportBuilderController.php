@@ -504,26 +504,10 @@ class ReportBuilderController extends Controller
         if(isset($input['min_sal']) && $input['min_sal'] != null){
             $collection = collect($collection)->whereBetween('salary', [$input['min_sal'], $input['max_sal']]);
         }
-        
-        // if(isset($input['unit']) && count($input['unit']) > 0){
-        //     $collection = collect($collection)->whereIn('as_unit_id', $input['unit']);
-        // }
-
-        // if(isset($input['location']) && count($input['location']) > 0){
-        //     $collection = collect($collection)->whereIn('as_location', $input['location']);
-        // }
 
         if(isset($input['area']) && $input['area'] != null){
             $collection = collect($collection)->where('as_area_id', $input['area']);
         }
-
-        // if(isset($input['department']) && count($input['department']) > 0){
-        //     $collection = collect($collection)->whereIn('as_department_id', $input['department']);
-        // }
-
-        // if(isset($input['section']) && count($input['section']) > 0){
-        //     $collection = collect($collection)->whereIn('as_section_id', $input['section']);
-        // }
 
         if(isset($input['subSection']) && $input['subSection'] != null){
             $collection = collect($collection)->where('as_subsection_id', $input['subSection']);
@@ -569,14 +553,6 @@ class ReportBuilderController extends Controller
         if(!empty(array_intersect([2,5], $input['emp_status'])) && isset($input['to_eoj']) && $input['to_eoj'] != null){
             $collection = collect($collection)->whereNotIn('as_status', [1,6])->where('as_status_date', '<=', $input['to_eoj'].'-31');
         }
-
-        // if(isset($input['from_grade']) && $input['from_grade'] != null){
-        //     $collection = collect($collection)->where('grade_sequence', '>=', $input['from_grade']);
-        // }
-
-        // if(isset($input['to_grade']) && $input['to_grade'] != null){
-        //     $collection = collect($collection)->where('grade_sequence', '<=', $input['to_grade']);
-        // }
         
         if(isset($input['selected'])){
             if($input['selected'] == 'null'){
@@ -587,6 +563,61 @@ class ReportBuilderController extends Controller
         }
 
         return $collection;
+
+        /*$collection = collect($dataRow);
+
+        $inputFilters = [
+            'employee' => 'as_id',
+            'min_sal' => 'salary',
+            'max_sal' => 'salary',
+            'area' => 'as_area_id',
+            'subSection' => 'as_subsection_id',
+            'designation' => function ($query) use ($input) {
+                if (count($input['designation']) == 1 && isset($input['designation_condition'])) {
+                    if (isset($input['to_designation_sequence'])) {
+                        return ['grade_sequence', '>=', $input['designation_sequence'], 'and', 'grade_sequence', '<=', $input['to_designation_sequence']];
+                    } else {
+                        return ['grade_sequence', $input['designation_condition'], $input['designation_sequence']];
+                    }
+                } else {
+                    return ['as_designation_id', $input['designation']];
+                }
+            },
+            'emp_type' => 'as_emp_type_id',
+            'otnonot' => 'ot_status',
+            'min_len' => 'service_length',
+            'max_len' => 'service_length',
+            'from_doj' => function ($query) use ($input) {
+                return ['doj', '>=', date('Y-m-d', strtotime($input['from_doj'].'-01'))];
+            },
+            'to_doj' => function ($query) use ($input) {
+                return ['doj', '<=', $input['to_doj'].'-31'];
+            },
+            'from_eoj' => function ($query) use ($input) {
+                return ['as_status_date', '>=', date('Y-m-d', strtotime($input['from_eoj'].'-01'))];
+            },
+            'to_eoj' => function ($query) use ($input) {
+                return ['as_status_date', '<=', $input['to_eoj'].'-31'];
+            },
+            'selected' => function ($query) use ($input) {
+                return $input['selected'] == 'null' ? ['report_group', null] : [$input['report_group'], $input['selected']];
+            },
+        ];
+
+        foreach ($input as $key => $value) {
+            if (isset($inputFilters[$key]) && $value !== null) {
+                $filter = $inputFilters[$key];
+                if (is_callable($filter)) {
+                    $filter = $filter($collection);
+                }
+                if ($filter !== null) {
+                    $collection = $collection->where(...$filter);
+                }
+            }
+        }
+
+        return $collection;
+        */
     }
 
     public function getConditionSymbol($value='')
@@ -603,6 +634,17 @@ class ReportBuilderController extends Controller
             $sym = '=';
         }
         return $sym;
+        /*$symbols = [
+            'less than' => '<',
+            'greater than' => '>',
+            'equal less than' => '<=',
+            'equal greater than' => '>=',
+            'default' => '=',
+        ];
+
+        $sym = $symbols[$value] ?? $symbols['default'];
+        return $sym;
+        */
     }
 
     public function getAttendanceData($unit, $startDate, $endDate, $input)

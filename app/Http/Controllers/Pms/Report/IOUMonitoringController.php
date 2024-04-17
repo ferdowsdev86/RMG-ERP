@@ -54,11 +54,11 @@ class IOUMonitoringController extends Controller
         ->when(count($employee_ids) == 0 && count($employees) > 0,function($q) use ($employees){
             $q->whereIn('created_by',collect($employees)->pluck('id')->all());
         })
-        ->selectRaw('created_by,COUNT(*) as total_ijo')
+        ->selectRaw('created_by,SUM(gross_price) as total_amount')
         ->groupBy('created_by')
         ->get()->keyBy('created_by');
 
-        $ijo_list_has_gate_in = PurchaseOrder::whereDoesntHave('bills')
+        $ijo_list_has_gate_in = collect(PurchaseOrder::with('relGoodReceiveNote')->whereDoesntHave('bills')
         ->whereHas('relGoodReceiveNote')
         ->where([['is_send','yes'],['is_service','<>',1],['reference_no','LIKE',"IJO%"]])
         ->when(count($employee_ids) > 0,function($q) use ($employee_ids){
@@ -67,9 +67,13 @@ class IOUMonitoringController extends Controller
         ->when(count($employee_ids) == 0 && count($employees) > 0,function($q) use ($employees){
             $q->whereIn('created_by',collect($employees)->pluck('id')->all());
         })
-        ->selectRaw('created_by,COUNT(*) as total_ijo')
-        ->groupBy('created_by')
-        ->get()->keyBy('created_by');
+        // ->selectRaw('created_by,COUNT(*) as total_ijo')
+        // ->groupBy('created_by')
+        ->get())->groupBy('created_by')->map(function($q){
+            return collect($q)->map(function($p){
+                return $p->relGoodReceiveNote->sum('gross_price');
+            })->sum();
+        });
 
         // dd($ijo_list_sent_to_gate_in,$ijo_list_has_gate_in);
         // collect(DB::table('pms.goods_received_notes as grn')
@@ -120,12 +124,13 @@ class IOUMonitoringController extends Controller
         if(count($employees) > 0)
         {
             $data = collect($employees)->map(function($q) use ($ijo_list_sent_to_gate_in,$ijo_list_has_gate_in,$purchase_bills,$other_bills){
-                $q->ijo_list_sent_to_gate_in = isset($ijo_list_sent_to_gate_in[$q->id]) ? $ijo_list_sent_to_gate_in[$q->id]->total_ijo : 0;
-                $q->ijo_list_has_gate_in = isset($ijo_list_has_gate_in[$q->id]) ? $ijo_list_has_gate_in[$q->id]->total_ijo : 0;
+                $q->ijo_list_sent_to_gate_in = isset($ijo_list_sent_to_gate_in[$q->id]) ? $ijo_list_sent_to_gate_in[$q->id]->total_amount : 0;
+                $q->ijo_list_has_gate_in = isset($ijo_list_has_gate_in[$q->id]) ? $ijo_list_has_gate_in[$q->id] : 0;
                 $q->purchase_bill_amount = isset($purchase_bills[$q->id]) ? $purchase_bills[$q->id]->bill_amount : 0;
-                $q->others_bill_amount = isset($other_bills[$q->id]) ? $other_bills[$q->id]->bill_amount : 0;
-                $due_amount = $q->iou_amount - ($q->purchase_bill_amount + $q->others_bill_amount);
-                $q->due_amount = $due_amount > 0 ? $due_amount : 0;
+                $cash_in_hand = $q->iou_amount - ($q->ijo_list_sent_to_gate_in + $q->ijo_list_has_gate_in + $q->purchase_bill_amount);
+                // $q->others_bill_amount = isset($other_bills[$q->id]) ? $other_bills[$q->id]->bill_amount : 0;
+                // $due_amount = $q->iou_amount - ($q->purchase_bill_amount + $q->others_bill_amount);
+                $q->cash_in_hand = $cash_in_hand > 0 ? $cash_in_hand : 0;
                 return $q;
             });
         }else{

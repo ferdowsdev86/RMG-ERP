@@ -84,11 +84,11 @@
                                         <th class="sticky-head bg-primary" style="text-align:center;">Designation</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">IOU Limit</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">IOU Amount</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;">Sent To Gate In</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;">Gate In</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;">Purchase Bill</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;">Others Bill</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;">Outstanding After Adjustment</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Available For <br>Gate In</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Available For <br>Bill Submit</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Bill Submitted</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Cash In Hand</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Adjustable Amount</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;" v-if="iou_limit_edit">Action</th>
                                     </tr>
                                 </thead>
@@ -109,11 +109,11 @@
 
                                             </td>
                                             <td style="text-align:right;">{{ numberFormat(employee.iou_amount) }}</td>
-                                            <td class="text-primary" style="text-align:right;cursor: pointer;" @click="parseInt(employee.ijo_list_sent_to_gate_in) > 0 ? showIjoList(employee.id,1) : null">{{ employee.ijo_list_sent_to_gate_in }}</td>
-                                            <td class="text-primary" style="text-align:right;cursor: pointer;" @click="parseInt(employee.ijo_list_has_gate_in) > 0 ? showIjoList(employee.id,2) : null">{{ employee.ijo_list_has_gate_in }}</td>
+                                            <td class="text-primary" style="text-align:right;cursor: pointer;" @click="parseInt(employee.ijo_list_sent_to_gate_in) > 0 ? showIjoList(employee.id,1) : null">{{ numberFormat(employee.ijo_list_sent_to_gate_in) }}</td>
+                                            <td class="text-primary" style="text-align:right;cursor: pointer;" @click="parseInt(employee.ijo_list_has_gate_in) > 0 ? showIjoList(employee.id,2) : null">{{ numberFormat(employee.ijo_list_has_gate_in) }}</td>
                                             <td style="text-align:right;">{{ numberFormat(employee.purchase_bill_amount) }}</td>
-                                            <td style="text-align:right;">{{ numberFormat(employee.others_bill_amount) }}</td>
-                                            <td style="text-align:right;">{{ numberFormat(employee.due_amount) }}</td>
+                                            <td style="text-align:right;">{{ numberFormat(employee.cash_in_hand) }}</td>
+                                            <td style="text-align:right;">{{ numberFormat(employee.purchase_bill_amount) }}</td>
                                             <td style="text-align:center;" v-if="iou_limit_edit">
                                                 <template v-if="!editBtn && index !== i">
                                                     <button type="button" class="btn btn-sm btn-outline-primary" @click="editBtn=true;index=i;iou_limit=employee.iou_limit;"><i class="fa fa-edit"></i></button>
@@ -306,7 +306,14 @@ export default {
         },
         numberFormat(value)
         {
-            return new Intl.NumberFormat('en-IN').format(parseFloat(value));
+            return new Intl.NumberFormat('en-IN',{
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(parseFloat(value));
+        },
+        dateFormat(date)
+        {
+            return moment(date).format('DD-MMM-YY');
         },
         async updateIOULimit(employee)
         {

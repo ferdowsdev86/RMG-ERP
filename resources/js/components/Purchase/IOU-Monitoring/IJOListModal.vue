@@ -9,7 +9,7 @@
                                title="" data-original-title="Back" class="view prev_btn"
                                @click="$emit('hideModal')"><i class="las la-chevron-left"></i></a>
                            <h5 style="float:left;" id="modal-title-right" class="modal-title right-modal-title text-center">
-                               <template>IJO List {{ parseInt(type) === 1 ? 'Send To Gate In' : 'Waiting For Bill Submit' }}</template>
+                               <template>IJO List {{ parseInt(type) === 1 ? 'Available For Gate In' : 'Available For Bill Submit' }}</template>
                            </h5>
                        </div>
                    </div>
@@ -47,6 +47,7 @@
                                                <th class="text-center sticky-head font-weight-bold">Reference No</th>
                                                <th class="text-center sticky-head font-weight-bold">Amount</th>
                                                <th class="text-center sticky-head font-weight-bold">IOU No.</th>
+                                               <th class="text-center sticky-head font-weight-bold">{{ parseInt(type) === 1 ? 'Sent Date' : 'Challan Date' }}</th>
                                            </tr>
                                        </thead>
                                        <tbody>
@@ -58,8 +59,15 @@
                                                    <td class="text-right" v-if="parseInt(type) === 1">{{ $parent.numberFormat(ijo.gross_price) }}</td>
                                                    <td class="text-right" v-else>{{ $parent.numberFormat(ijo.rel_good_receive_note.reduce((total,item) => parseFloat(total) + parseFloat(item.gross_price||0),0))}}</td>
                                                    <td class="text-center">{{ijo.iou?.iou_code}}</td>
+                                                   <td class="text-center">{{ parseInt(type) === 1 ? $parent.dateFormat(ijo.updated_at) : $parent.dateFormat(ijo.rel_good_receive_note[0].received_date) }}</td>
                                                </tr>
+                                               <tr>
+                                                    <td colspan="3" class="text-right"><b>Total</b></td>
+                                                    <td class="text-right"><b>{{ parseInt(type) === 1 ? $parent.numberFormat(ijo_list.reduce((total,item) => parseFloat(total) + parseFloat(item.gross_price||0),0)) : totalGrossPrice() }}</b></td>
+                                                    <td colspan="2"></td>
+                                                </tr>
                                            </template>
+
                                        </tbody>
                                    </table>
                                </div>
@@ -88,7 +96,20 @@ export default {
 
        };
    },
+   methods: {
+        totalGrossPrice() {
+            if(parseInt(this.type) === 2)
+            {
+                return this.$parent.numberFormat(this.ijo_list.reduce((acc, item) => {
+                    const sumPerItem = item.rel_good_receive_note.reduce((innerAcc, note) => innerAcc + parseFloat(note.gross_price||0), 0);
+                    return acc + sumPerItem;
+                }, 0));
+            }else{
+                return 0;
+            }
 
+        }
+   },
 
 };
 </script>

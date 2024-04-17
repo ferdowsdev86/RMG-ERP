@@ -78,18 +78,22 @@
                             <table class="table table-bordered table-sm employee-table">
                                 <thead>
                                     <tr>
-                                        <th class="sticky-head bg-primary" style="text-align:center;">SL</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;">Employee</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;">Department</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;">Designation</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;">IOU Limit</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;">IOU Amount</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;">Available For <br>Gate In</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;">Available For <br>Bill Submit</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;">Bill Submitted</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;">Cash In Hand</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;">Adjustable Amount</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;" v-if="iou_limit_edit">Action</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;" rowspan="2">SL</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;" rowspan="2">Employee</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;" rowspan="2">Department</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;" rowspan="2">Designation</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;" rowspan="2">IOU Limit</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;" rowspan="2">IOU Amount</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;" rowspan="2">Waiting For <br>Gate In</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;" rowspan="2">Waiting For <br>Bill Submit</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;" colspan="3">Bill Submitted Stage</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;" rowspan="2">Cash In Hand</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;" v-if="iou_limit_edit" rowspan="2">Action</th>
+                                    </tr>
+                                    <tr>
+                                        <th class="sticky-head2 bg-primary" style="text-align:center;">Initial</th>
+                                        <th class="sticky-head2 bg-primary" style="text-align:center;">Audit</th>
+                                        <th class="sticky-head2 bg-primary" style="text-align:center;">Finance</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -108,12 +112,14 @@
                                                 </template>
 
                                             </td>
-                                            <td style="text-align:right;">{{ numberFormat(employee.iou_amount) }}</td>
+                                            <td class="text-primary" style="text-align:right;cursor: pointer;" @click="parseInt(employee.iou_amount) > 0 ? showIOUList(employee.id) : null">{{ numberFormat(employee.iou_amount) }}</td>
                                             <td class="text-primary" style="text-align:right;cursor: pointer;" @click="parseInt(employee.ijo_list_sent_to_gate_in) > 0 ? showIjoList(employee.id,1) : null">{{ numberFormat(employee.ijo_list_sent_to_gate_in) }}</td>
                                             <td class="text-primary" style="text-align:right;cursor: pointer;" @click="parseInt(employee.ijo_list_has_gate_in) > 0 ? showIjoList(employee.id,2) : null">{{ numberFormat(employee.ijo_list_has_gate_in) }}</td>
-                                            <td style="text-align:right;">{{ numberFormat(employee.purchase_bill_amount) }}</td>
+                                            <td  class="text-primary" style="text-align:right;cursor: pointer;" @click="parseInt(employee.initial_stage_amount) > 0 ? showbillStageList(employee.initial_stage_records,1) : null">{{ numberFormat(employee.initial_stage_amount) }}</td>
+                                            <td  class="text-primary" style="text-align:right;cursor: pointer;" @click="parseInt(employee.audit_stage_amount) > 0 ? showbillStageList(employee.audit_stage_records,2) : null">{{ numberFormat(employee.audit_stage_amount) }}</td>
+                                            <td  class="text-primary" style="text-align:right;cursor: pointer;" @click="parseInt(employee.finance_stage_amount) > 0 ? showbillStageList(employee.finance_stage_records,3) : null">{{ numberFormat(employee.finance_stage_amount) }}</td>
                                             <td style="text-align:right;">{{ numberFormat(employee.cash_in_hand) }}</td>
-                                            <td style="text-align:right;">{{ numberFormat(employee.purchase_bill_amount) }}</td>
+
                                             <td style="text-align:center;" v-if="iou_limit_edit">
                                                 <template v-if="!editBtn && index !== i">
                                                     <button type="button" class="btn btn-sm btn-outline-primary" @click="editBtn=true;index=i;iou_limit=employee.iou_limit;"><i class="fa fa-edit"></i></button>
@@ -129,7 +135,7 @@
                                         </tr>
                                     </template>
                                     <template v-else>
-                                        <tr><td :colspan="iou_limit_edit ? 12 : 11" style="text-align:center;font-weight:bold;color:red;">No Data Available</td></tr>
+                                        <tr><td :colspan="iou_limit_edit ? 13 : 12" style="text-align:center;font-weight:bold;color:red;">No Data Available</td></tr>
                                     </template>
                                 </tbody>
                             </table>
@@ -143,23 +149,39 @@
             :ijo_list="ijoList" :type="type"
             @hideModal="ijoListModal = false"
         />
+        <BillStageModal
+            v-if="billStageListModal"
+            :bill_list="billList" :type="type"
+            @hideModal="billStageListModal = false"
+        />
+        <IOUListModal
+            v-if="iouListModal"
+            :iou_list="iouList"
+            @hideModal="iouListModal = false"
+        />
     </div>
 </template>
 
 <script>
 import moment from 'moment';
 import IJOListModal from './IJOListModal.vue';
+import BillStageModal from './BillStageModal.vue';
+import IOUListModal from './IOUListModal.vue';
 export default {
     name:'IOUMonitoring',
-    components:{IJOListModal},
+    components:{IJOListModal,BillStageModal,IOUListModal},
     data() {
         return {
             loader:false,
             btnLoader:false,
             editBtn:false,
             ijoListModal:false,
+            billStageListModal:false,
+            iouListModal:false,
             ijoListLoader:false,
             ijoList:[],
+            billList:[],
+            iouList:[],
             type:'',
             index:'',
             iou_limit:'',
@@ -265,6 +287,25 @@ export default {
                     console.log(err);
                 });
         },
+        async showIOUList(id) {
+            this.iouListModal = true;
+            this.ijoListLoader = true;
+            this.iouList = [];
+            await axios
+                .get(`employee-iou-list/${id}`)
+                .then((res) => {
+                    this.iouList = res.data;
+                    this.ijoListLoader = false;
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+        },
+        showbillStageList(records,type) {
+            this.billStageListModal = true;
+            this.billList = [...records];
+            this.type = type;
+        },
         async getListData() {
             this.loader = true;
             this.employee_data = [],this.departments = [];
@@ -346,6 +387,12 @@ export default {
 .sticky-head{
     position: sticky;
     top: 0;
+    z-index: 999;
+    background: #089bab;
+}
+.sticky-head2{
+    position: sticky;
+    top: 30px;
     z-index: 999;
     background: #089bab;
 }

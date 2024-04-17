@@ -307,9 +307,13 @@ export default {
         numberFormat(value)
         {
             return new Intl.NumberFormat('en-IN',{
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 0
-    }).format(parseFloat(value));
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(parseFloat(value));
+        },
+        dateFormat(date)
+        {
+            return moment(date).format('DD-MMM-YY');
         },
         async updateIOULimit(employee)
         {

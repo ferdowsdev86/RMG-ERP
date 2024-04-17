@@ -73,7 +73,7 @@ class TestXYZController extends Controller
         
         // return $this->_incomplete2Complete();
 
-        // return $this->buyerAttProcessWithSalary();
+        // return $this->ifterBillProcess();
 
         return "";
     }
@@ -954,10 +954,10 @@ class TestXYZController extends Controller
     }
     public function ifterBillProcess()
     {
-        $aunit = 3;
-        $date = '2024-03-';
-        $start = '12';
-        $end = '31';
+        $aunit = 1;
+        $date = '2024-04-';
+        $start = '01';
+        $end = '10';
 
         $startDate = $date.$start;
         $endDate = $date.$end;
@@ -985,7 +985,7 @@ class TestXYZController extends Controller
             $getatt = DB::table($tbm)
             ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id')
             ->where('m.in_date', $day)
-            ->whereIn('m.as_id', [1716,2979,12861])
+            // ->whereIn('m.as_id', [1716,2979,12861])
             ->get()
             ->keyBy('asdate')
             ->toArray();

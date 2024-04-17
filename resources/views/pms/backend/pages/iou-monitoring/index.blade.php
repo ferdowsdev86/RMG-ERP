@@ -11,7 +11,7 @@
 <div class="main-content">
     <div class="main-content-inner">
         @include('inc/message')
-        <iou-monitoring  />
+        <iou-monitoring :iou_limit_edit="{{ json_encode($iou_limit_edit) }}"  />
     </div>
 </div>
 

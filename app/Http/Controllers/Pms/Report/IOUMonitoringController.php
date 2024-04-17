@@ -19,7 +19,20 @@ class IOUMonitoringController extends Controller
 
     private function employees(Request $request)
     {
-        $ids = isset($request->ids) ? $request->ids : [];
+        $ids = [];
+        if(isset($request->ids))
+        {
+            $ids =  $request->ids;
+        }else{
+            if(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Top Management'))
+            {
+                $includeUsers = User::with('employee')->whereHas('employee',function($q){
+                    $q->where('reporting_to',auth()->user()->associate_id);
+                })->pluck('id')->toArray();
+                array_push($includeUsers,auth()->user()->id);
+                $ids = $includeUsers;
+            }
+        }
         return DB::table('users as u')
         ->join('hr_as_basic_info as i', 'u.associate_id', 'i.associate_id')
         ->join('hr_department as d', 'i.as_department_id', 'd.hr_department_id')

@@ -356,7 +356,7 @@ class BillFinanceController extends Controller
 
     public function employee_iou_list(int $id)
     {
-        $iou_list = IOU::where('created_by',$id)->where([['is_service',1],['aj_status','<>',2]])->get();
+        $iou_list = IOU::where('created_by',$id)->where([['aj_status','<>',2]])->get();
         return response()->json($iou_list);
     }
 

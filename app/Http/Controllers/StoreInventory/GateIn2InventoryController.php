@@ -316,11 +316,11 @@ class GateIn2InventoryController extends Controller
 
         $response['shade_shrinkage_status'] = $inspectionEntryStatus > 0 ? 'Yes' : 'No';
 
-        $response['shade_shrinkage_percent'] =  $shrinkageCount / $data->count() * 100;
+        $response['shade_shrinkage_percent'] = $inspectionEntryStatus / $data->count() * 100;
 
         $response['four_point_status'] = $inspectionStatus > 0 ? 'Yes' : 'No';
         
-        $response['four_point_percent'] = $fourPointCount / $data->count() * 100;
+        $response['four_point_percent'] = $inspectionStatus / $data->count() * 100;
 
         $response['bin_status'] = $request->stock == 0 ? 'No' : 'Yes';
 

@@ -35,6 +35,9 @@
                         </ul>
                     </div>
                     <div class="col">
+                        <a @click="printAllSlip" style="float: right" id="slip" data-toggle="tooltip" data-placement="bottom" title="Slip Print" data-original-title="Slip Print" class="btn btn-sm btn-secondary hidden-print"><i aria-hidden="true" class="fa fa-barcode"></i></a>
+                    </div>
+                    <div class="col">
                         <span class="pull-right" v-if="selectedData.length > 0"> Total row: {{ selectedData.length }}, Total Qty: {{ total_qty }}</span>
                     </div>
                 </div>
@@ -92,6 +95,7 @@
                                             <th class="vertical-align" width="80">SG</th>
                                             <th class="vertical-align" width="80">Shade</th>
                                             <th class="vertical-align" width="80">Bin</th>
+                                            <th class="vertical-align" width="20">Barcode</th>
                                         </tr>
                                         <tr class="text-center active" v-else>
                                             <th class="capitalize cursor-pointer text-center" width="50">
@@ -125,6 +129,11 @@
                                                     <td>{{ value.shrinkage_group }}</td>
                                                     <td>{{ value.shade }}</td>
                                                     <td>{{ value.bin_name }}</td>
+                                                    <td @click="printSlip(value.roll_no, value, value.ref_clr_name ? value.ref_clr_name : '' + value.clr_name ? value.clr_name : '');" class="text-center">
+                                                        <barcode :value="value.roll_no" tag="svg"
+                                                            :options="{ height: 15, width: 0.8, displayValue: false, }">
+                                                        </barcode>
+                                                    </td>
                                                 </tr>
                                             </template>
                                         </template>
@@ -199,13 +208,28 @@
                 </div>
             </div>
         </div>
+        <SlipPrint :data="slip_data" v-if="printDialog" class="slippart" style="display: none;"></SlipPrint>
+        <AllSlipPrint :item="{rolls:filteredInspectionData}" v-if="allPrint" class="slippart" style="display: none;" />
     </div>
 </template>
 <script>
+    import SlipPrint from './SlipPrint.vue';
+    import AllSlipPrint from './AllSlipPrint.vue';
+
+    import {http} from "@/http"
+
     export default {
         name: "storeInventoryBinAssign",
+        components: {
+            SlipPrint, 
+            AllSlipPrint
+        },
         data() {
             return {
+                printDialog: false,
+                allPrint: false,
+                slip_data: {},
+                filteredInspectionData: [],
                 url: window.location.origin,
                 errors:{},
                 challans: [],
@@ -524,6 +548,51 @@
                     $.notify(msg, 'error');
                 }
                 
+            },
+            printSlip(roll_no, roll, color) {
+                this.printDialog = false;
+                roll.barcode_status = '1';
+
+                http.get(`${this.url}/store_inventory/final_inventory/get_article_n_gate_in_data`, { params: { roll_no: roll_no } })
+                    .then(response => {
+                        this.slip_data.roll = roll;
+                        this.slip_data.roll_no = roll_no;
+                        this.slip_data.inv_yds = roll.inv_yds;
+                        this.slip_data.sup_roll_no = roll.sup_roll_no;
+                        this.slip_data.article = response.data.article;
+                        this.slip_data.color = color;
+                        this.slip_data.buyer = response.data.buyer;
+                        this.slip_data.gate_in_data = response.data.gate_in_data;
+                        this.printDialog = true;
+                    })
+            },
+            printAllSlip() {
+                let rolls = [];
+                let y = [];
+                this.tableDataList.map(x => {
+                    rolls.push(x.roll_no)
+                    y[x.roll_no] =  x;
+                });
+
+                // console.log(y)
+
+                http.get(`${this.url}/store_inventory/final_inventory/get_article_n_gate_in_data`, { params: { roll_no: rolls } })
+                    .then(response => {
+                        let data = response.data
+                        data = data.map(r => {
+                            let roll = r.gate_in_data.roll_no;
+                            
+                            return {...r, ...y[roll]};
+                        })
+
+                        this.filteredInspectionData = data;
+
+                        this.allPrint = true;
+
+                        setTimeout(() => {
+                            this.allPrint = false;
+                        }, 10);
+                    })
             }
         },
     };

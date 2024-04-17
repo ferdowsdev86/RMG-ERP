@@ -178,6 +178,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         // bin inventory
         Route::get('/bin_inventory', 'FinalInventoryController@binIndex');
         Route::post('/bin_inventory_store', 'FinalInventoryController@binStore');
+
+        Route::get('/get_article_n_gate_in_data', 'FinalInventoryController@getArticleNGateInData');
     });
 
 

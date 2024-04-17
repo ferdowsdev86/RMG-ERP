@@ -184,7 +184,7 @@ class TransferInventoryService
                     'ref_gi_id' => $request->gi_id,
                     'status' => 0,
                     'gi_type' => '0',
-                    'grn_status' => '0',
+                    'grn_status' => 2,
                     'package_status' => 1,
                     'send_status' => null,
                     'receive_status' => null,
@@ -224,9 +224,9 @@ class TransferInventoryService
                 $old_inspection_master->qty = $old_inspection_master->qty - $request->total_roll_qty;
                 $old_inspection_master->package_qty = $old_inspection_master->package_qty - $request->total_rolls;
                 $old_inspection_master->update();
-                if($old_inspection_master->import_master_id)
+                if($old_gate_in->import_master_id)
                 {
-                    ImportMaster::findOrFail($old_inspection_master->import_master_id)->update(['store_receive_status' => 3]);
+                    ImportMaster::findOrFail($old_gate_in->import_master_id)->update(['store_receive_status' => 3]);
                 }
                 //Gate in details data
                 $gate_in_details = collect($rolls)->whereNotNull('gi_child_id')->groupBy('gi_child_id')->map(function($q,$key){
@@ -417,7 +417,7 @@ class TransferInventoryService
         ->leftJoin('mbm_store_inventory.st_inventory as inv','f.roll_no','inv.roll')
         ->where('im.gi_id',$gi_id)
         ->selectRaw("f.id,f.roll_no,f.sup_roll_no,o.order_code,s.stl_no,po.po_no,f.inspection_entry_status,
-        f.inspection_status,f.inv_yds,f.clr_group_name,inv.bin_id,f.clr_group_name as clr_name")
+        f.inspection_status,f.inv_yds,f.clr_group_name,inv.bin_id,f.clr_group_name as clr_name,f.after_clr_group_name")
         ->orderBy('f.id','asc')
         ->get();
     }

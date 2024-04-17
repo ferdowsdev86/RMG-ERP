@@ -96,10 +96,10 @@ class BillTrackingService
                 $bill_rcv_credit_acc_id  = $default_coa['emp_adv_coa'];
                 if($billReceive->iou_adjust == 2 && $billReceive->iou_id)
                 {
-                    $iou_list = IOUAdjustment::with('debit_coa','employee')->where('id',$billReceive->iou_id)->get();
+                    $iou_list = IOUAdjustment::with('debit_coa','employee')->where('id',$billReceive->iou_id)->whereNotNull('paid_by')->get();
                  }elseif ($billReceive->iou_adjust == 1) {
                     $iou_list = IOUAdjustment::with('debit_coa','employee')
-                    ->where([['created_by',$billReceive->created_by],['aj_status','<>',2]])
+                    ->where([['created_by',$billReceive->created_by],['aj_status','<>',2]])->whereNotNull('paid_by')
                     ->orderBy('id','asc')
                     ->get();
                 }

@@ -5,6 +5,7 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
     Route::get('iou-monitoring', 'Report\IOUMonitoringController@index')->name('iou.monitoring');
     Route::get('iou-monitoring-data', 'Report\IOUMonitoringController@iou_monitoring_data')->name('iou.monitoring.data');
     Route::post('employee-ijo-list', 'Report\IOUMonitoringController@employee_ijo_list');
+    Route::get('employee-iou-list/{id}', 'Report\IOUMonitoringController@employee_iou_list');
     Route::post('iou-limit-update', 'Report\IOUMonitoringController@updateIouLimit')->name('iou.limit.update');
     Route::post('update-user-column-visibilities', 'DashboardController@updateUserColumnVisibilities');
     //warehouse

@@ -468,6 +468,7 @@ class RequisitionController extends Controller
             ->whereNotIn('ibct.id',[62,64])//62=Duty Amount,64=Terminal handling Except This Import External Charges
             ->get();
 
+
             return view('pms.backend.pages.requisitions.create', compact('title', 'requisition', 'prefix', 'categories', 'fixedAssetCategories', 'cwipCategories',
              'unitId', 'task','commercial_services','userList','merch_products','units'));
         }catch (Throwable $th){
@@ -669,6 +670,21 @@ class RequisitionController extends Controller
                 $total_amount = $request->total_amount;
             }elseif ($request->type == 1) {
                 $total_amount = $request->stotal_amount;
+                $user_due = employee_due(auth()->user()->id);
+                $settings = accountDefaultSettings();
+                $iou_limit = auth()->user()->iou_limit ?? 0;
+                $iou_days = isset($settings['iou_days']) ? $settings['iou_days'] : 0;
+                if(($total_amount+$user_due) > $iou_limit)
+                {
+                    $text = "Total IOU Limit is $iou_limit.";
+                    if($user_due > 0)
+                    {
+                        $text .= " Your Previous due $user_due.";
+                    }
+                    $text .= "Your can create ".($iou_limit - $user_due)." amount IOU Now.";
+                    return $this->backWithError($text);
+                }
+
             }elseif ($request->type == 2) {
                 $total_amount = $request->ctotal_amount;
             }elseif ($request->type == 3) {

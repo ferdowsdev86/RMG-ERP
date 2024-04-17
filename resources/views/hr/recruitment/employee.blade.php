@@ -100,7 +100,7 @@ table th {
             </ul>
  
         </div>
-
+        <input type="hidden" value="{{ $info->associate_id }}" id="as_id" name="as_id">
         <div class="row">
       		<div class="col-4">
 		        <div class="iq-card iq-card-block iq-card-stretch iq-card-height iq-user-profile-block" style="height: calc(100% - 80px);">
@@ -1720,7 +1720,7 @@ table th {
 
 		                                 <div class="row mt-3" id="choice_1_div" name="choice_1_div">
 						                    <div class="col-sm-3">
-						                       <input type="hidden" value="{{ $info->associate_id }}" id="as_id" name="as_id">
+						                       
 						                        
 						                    </div>
 						                    <div class="col-sm-2">

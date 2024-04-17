@@ -14,15 +14,18 @@ class ApprovalSectionController extends Controller
 {
     public function index($user_agent = null, $approval_name = null)
     {  
-        $query = MrCommonApproval::select('id', 'notified_id', 'approval_name', 'description', 'permission')
+        $getData = MrCommonApproval::select('id', 'notified_id', 'approval_name', 'description', 'permission')
             ->where('status', 0)
             ->get();
-        $getData = collect($query)->map(function($q){
-            $notiEx = explode(',', $q->notified_id);
-            if((auth()->user()->canany([$q->permission]) && in_array(auth()->user()->id, $notiEx)) || auth()->user()->hasRole('Super Admin')){
-                return $q;
-            }
-        })->filter();
+        if(!auth()->user()->hasRole('Super Admin')){
+            $getData = collect($getData)->map(function($q){
+                $notiEx = explode(',', $q->notified_id);
+                if((in_array(auth()->user()->id, $notiEx))){
+                    return $q;
+                }
+            })->filter();
+        }
+        
 
         $getData = collect($getData)->groupBy('approval_name', true)
             ->map(function($q, $k){

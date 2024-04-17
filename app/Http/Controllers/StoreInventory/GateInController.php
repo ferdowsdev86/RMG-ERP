@@ -196,6 +196,25 @@ class GateInController extends Controller
             return $q;
         });
 
+        /*$uomMap = collect($uom)->map->measurement_short_name;
+
+        $data = collect($data)->map(function ($q) use ($gate_in_data, $uomMap) {
+            $q->pkg_uom = $uomMap[$q->pkg_uom_id] ?? null;
+            if ($q->lc_status == 'Local') {
+                $fabQty = isset($q->fab_qty) && $q->fab_qty != 0 ? $q->fab_qty : '';
+                $accQty = isset($q->acc_qty) && $q->acc_qty != 0 ? ',' . $q->acc_qty : '';
+                $q->package = $fabQty . $accQty;
+                $fabUom = $uomMap[$q->fab_uom_id] ?? null;
+                $accUom = $uomMap[$q->acc_uom_id] ?? null;
+                $q->pkg_uom = $fabUom . ($fabQty && $accQty ? ',' : '') . $accUom;
+            }
+            $gi = $gate_in_data->where('import_master_id', $q->id)->last();
+            $q->challan_no = optional($gi)->challan_no;
+            $q->gate_in_code = optional($gi)->gate_in_code;
+            $q->gate_in_id = optional($gi)->id;
+            return $q;
+        });*/
+
         return Excel::download(new GateInExport($data, $columns), 'Gate-in-list.csv');
     }
 

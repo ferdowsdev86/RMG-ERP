@@ -243,6 +243,58 @@ class FinalInventoryController extends Controller
         }
     }
 
+    public function getArticleNGateInData(Request $request)
+    {
+        $x = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
+                ->select('f.roll_no', 'a.art_name', 'g.receiver_unit_id', 'g.challan_no', 'g.mr_buyer_b_id', 'g.mr_supplier_id', 'g.inv_no', 'g.package', DB::raw("DATE_FORMAT(g.created_at, '%M-%Y') as monthyear"))
+                ->leftJoin('mbm_store_inventory.gate_in_details AS d', 'd.id', 'f.gi_child_id')
+                ->leftJoin('mbm_store_inventory.gate_in AS g', 'g.id', 'd.gate_in_id')
+                ->leftJoin('mr_article AS a', 'a.id', 'd.art_id');
+
+                $x = is_array($request->roll_no) 
+                        ? $x->whereIn("f.roll_no", $request->roll_no)->get() 
+                        : $x->where("f.roll_no", $request->roll_no)->get();
+
+        // dd($x);
+        // $x = is_array($request->roll_no) ? $x->get() : $x->get()->first();
+
+        if ($x->count() > 1) {
+            $data = [];
+            $x->map(function($y) use (&$data) {
+                $data[] = [
+                    'article' => $y->art_name,
+                    'buyer' => buyer_by_id()[$y->mr_buyer_b_id]->b_shortname,
+                    'gate_in_data' => [
+                        'roll_no' => $y->roll_no,
+                        'challan_no' => $y->challan_no,
+                        'hr_unit_short_name' => unit_by_id()[$y->receiver_unit_id]['hr_unit_short_name'],
+                        'inv_no' => $y->inv_no,
+                        'monthyear' => $y->monthyear,
+                        'package' => $y->package,
+                        'sup_name' => supplier_by_id()[$y->mr_supplier_id]->sup_name,
+                    ]
+                ];
+            });
+
+            return response()->json($data);
+        } else {
+            return response()->json([
+                'article' => $x[0]->art_name,
+                'buyer' => buyer_by_id()[$x[0]->mr_buyer_b_id]->b_shortname,
+                'gate_in_data' => [
+                    'roll_no' => $x[0]->roll_no,
+                    'challan_no' => $x[0]->challan_no,
+                    'hr_unit_short_name' => unit_by_id()[$x[0]->receiver_unit_id]['hr_unit_short_name'],
+                    'inv_no' => $x[0]->inv_no,
+                    'monthyear' => $x[0]->monthyear,
+                    'package' => $x[0]->package,
+                    'sup_name' => supplier_by_id()[$x[0]->mr_supplier_id]->sup_name,
+                ]
+            ]);
+        }
+        
+    }
+
     public function rollList(Request $request)
     {
         // $query = DB::table('mbm_store_inventory.st_inspection_fabric')

@@ -159,7 +159,7 @@ class IOUController extends BaseController
             {
                 $iou = IOU::with(['employee','po','fiscalYear','cost_center','currency','debit_coa','credit_coa'])->findOrFail($request->update_id);
                 PurchaseOrder::whereIn('id',collect($iou->po)->pluck('id')->all())->update([
-                    'is_send'     =>   'yes',
+                    // 'is_send'     =>   'yes',
                     'cash_status' => "approved",
                 ]);
 

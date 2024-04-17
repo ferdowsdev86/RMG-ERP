@@ -449,8 +449,8 @@ class GRNStockInController extends Controller
             if(isset($purchase_order_id[0]) && $entry['success']){
                 foreach($purchase_order_id as $key => $po_id){
                     $purchaseOrder = PurchaseOrder::with('relQuotation')->findOrFail($po_id);
-                    $purchaseOrder->is_send = 'yes';
-                    $purchaseOrder->save();
+                    // $purchaseOrder->is_send = 'yes';
+                    // $purchaseOrder->save();
                     \App\Models\PmsModels\Purchase\PurchaseOrderEntry::updateOrCreate([
                         'supplier_id' =>  $purchaseOrder->relQuotation->supplier_id,
                         'purchase_order_id' => $po_id,

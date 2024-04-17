@@ -151,6 +151,7 @@
                                             <th class="bg-primary sticky-head text-center">Order</th>
                                             <th class="bg-primary sticky-head text-center">Style</th>
                                             <th class="bg-primary sticky-head text-center">PO No.</th>
+                                            <th class="bg-primary sticky-head text-center">Supplier Color</th>
                                             <th class="bg-primary sticky-head text-center">Color</th>
                                             <th class="bg-primary sticky-head text-center">Qty (Yds)</th>
                                             <th class="bg-primary sticky-head text-center">Four Point</th>
@@ -184,17 +185,21 @@
                                                 <input type="text" class="form-control bg-white" style="width:120px;" id="clr_name"
                                                    v-model="search_params.clr_name" autocomplete="off" />
                                             </td>
+                                            <td class="sticky-head2">
+                                                <input type="text" class="form-control bg-white" style="width:120px;" id="after_clr_group_name"
+                                                   v-model="search_params.after_clr_group_name" autocomplete="off" />
+                                            </td>
                                             <td class="sticky-head2" colspan="4"></td>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <template v-if="rollLoader">
-                                            <tr><td colspan="12" class="text-center"><i class="fa fa-spinner fa-spin fa-3x text-primary"></i></td></tr>
+                                            <tr><td colspan="13" class="text-center"><i class="fa fa-spinner fa-spin fa-3x text-primary"></i></td></tr>
                                         </template>
                                         <template v-else>
                                             <template v-if="rollListData.length > 0">
                                                 <template v-for="(rollList,i) in rollListData">
-                                                    <tr v-for="(roll,j) in rollList" :key="i+'_'+j">
+                                                    <tr v-for="(roll,j) in rollList" :key="i+'_'+j" :style="`background:${inputField.rolls.includes(roll.id) ? '#c6e7c6' : ''}`">
                                                         <td class="text-center">
                                                             <input type="checkbox" :id="`bci_id_${roll.id}`" :name="`roll_id_${roll.id}`" v-model="inputField.rolls"
                                                              :value="roll.id" @change="calculateTotalRoll" />
@@ -206,6 +211,7 @@
                                                         <td class="text-center">{{roll.stl_no}}</td>
                                                         <td class="text-center">{{roll.po_no}}</td>
                                                         <td class="text-center">{{roll.clr_name}}</td>
+                                                        <td class="text-center">{{roll.after_clr_group_name}}</td>
                                                         <td class="text-center">{{roll.inv_yds}}</td>
                                                         <td class="text-center" :class="parseInt(roll.inspection_status) === 1 ? 'bg-success' : 'bg-danger'">{{parseInt(roll.inspection_status) === 1 ? 'Yes' : 'No'}}</td>
                                                         <td class="text-center" :class="parseInt(roll.inspection_entry_status) === 1 ? 'bg-success' : 'bg-danger'">{{parseInt(roll.inspection_entry_status) === 1 ? 'Yes' : 'No'}}</td>
@@ -213,7 +219,7 @@
                                                     </tr>
                                                 </template>
                                             </template>
-                                            <template v-else><tr><td colspan="12" class="text-center text-danger font-weight-bold">No Data Available</td></tr></template>
+                                            <template v-else><tr><td colspan="13" class="text-center text-danger font-weight-bold">No Data Available</td></tr></template>
                                         </template>
                                     </tbody>
                                 </table>
@@ -272,7 +278,8 @@ export default {
                 order_code:'',
                 stl_no:'',
                 po_no:'',
-                clr_name:''
+                clr_name:'',
+                after_clr_group_name:''
             },
             dialog: false,
             order: [],

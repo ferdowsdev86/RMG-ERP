@@ -42,8 +42,7 @@
                     <td colspan="2" style="font-size: 11px; border: 1px solid black;"><b>From:</b></td>
                     <td colspan="3" style="font-size: 11px; border: 1px solid black;">{{ ucfirst($userName) }}</td>
                     <td colspan="2" style="font-size: 11px; border: 1px solid black;"><b>Ref No:</b></td>
-                    <td colspan="3"
-                        style="font-size: 11px; border: 1px solid black;">{{ $bookingMaster[0]->mr_booking_id??'' }}</td>
+                    <td colspan="3" style="font-size: 11px; border: 1px solid black;">' {{ $bookingMaster[0]->mr_booking_id??'' }}</td>
                 </tr>
                 <tr>
                     <td colspan="2" style="font-size: 11px; border: 1px solid black;"><b>Subject:</b></td>

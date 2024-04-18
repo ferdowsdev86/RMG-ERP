@@ -2443,6 +2443,7 @@ export default {
                 this.slip_data.roll = roll;
                 this.slip_data.roll_no = roll.roll_no;
                 this.slip_data.inv_yds = roll.inv_yds;
+                this.slip_data.inv_mtr = roll.inv_mtr;
                 this.slip_data.sup_roll_no = roll.sup_roll_no;
                 this.slip_data.article = '';
                 this.slip_data.color = this.colors[this.color_index].clr_name;

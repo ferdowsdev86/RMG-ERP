@@ -12,6 +12,7 @@
                 <th>Quantity</th>
                 @if($order->mr_buyer_b_id == '68')
                 <th>Delay Code</th>
+                <th>Vendor code</th>
                 @elseif($order->mr_buyer_b_id == '49')
                 <th>Pre Recycled</th>
                 @endif
@@ -71,6 +72,7 @@
                             @endif
                             
                         </td>
+                        <td>{{ $po->vendor_code }}</td>
                         @elseif($order->mr_buyer_b_id == '49')
                         <td style="@if($po->re_cycle_flag == 1) background-color:#bce6cc @endif"> 
                             @php

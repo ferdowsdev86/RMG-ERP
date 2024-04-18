@@ -293,6 +293,62 @@ class EmployeeRepository
         }
 
         return $collection;
+        /*$input['unit'] = collect($input['unit'])->filter()->toArray();
+        $input['location'] = collect($input['location'])->filter()->toArray();
+        
+        $collection = collect($dataRow)
+            ->reject(function ($item) {
+                return in_array($item->as_id, config('base.ignore_salary'));
+            })
+            ->when(!empty($input['unit']), function ($query) use ($input) {
+                return $query->whereIn('as_unit_id', $input['unit']);
+            })
+            ->when(!empty($input['location']), function ($query) use ($input) {
+                return $query->whereIn('as_location', $input['location']);
+            })
+            ->when(!empty($input['employee']) && $input['employee'] !== null && $input['report_format'] == 0, function ($query) use ($input) {
+                return $query->where('as_id', 'LIKE', '%' . $input['employee'] . '%');
+            })
+            ->when(!empty($input['min_sal']), function ($query) use ($input) {
+                return $query->whereBetween('gross', [$input['min_sal'], $input['max_sal']]);
+            })
+            ->when(!empty($input['pay_status']), function ($query) use ($input) {
+                if ($input['pay_status'] == 'cash') {
+                    return $query->where('cash_payable', '>', 0);
+                } elseif ($input['pay_status'] !== 'all') {
+                    return $query->where('pay_type', $input['pay_status']);
+                }
+            })
+            ->when(!empty($input['area']), function ($query) use ($input) {
+                return $query->where('as_area_id', $input['area']);
+            })
+            ->when(!empty($input['department']), function ($query) use ($input) {
+                return $query->where('as_department_id', $input['department']);
+            })
+            ->when(!empty($input['section']), function ($query) use ($input) {
+                return $query->where('as_section_id', $input['section']);
+            })
+            ->when(!empty($input['subSection']), function ($query) use ($input) {
+                return $query->where('as_subsection_id', $input['subSection']);
+            })
+            ->when(!empty($input['designation']), function ($query) use ($input) {
+                return $query->where('as_designation_id', $input['designation']);
+            })
+            ->when(!empty($input['otnonot']), function ($query) use ($input) {
+                return $query->where('ot_status', $input['otnonot']);
+            })
+            ->when(!empty($input['floor_id']), function ($query) use ($input) {
+                return $query->where('as_floor_id', $input['floor_id']);
+            })
+            ->when(!empty($input['line_id']), function ($query) use ($input) {
+                return $query->where('as_line_id', $input['line_id']);
+            })
+            ->when(isset($input['selected']), function ($query) use ($input) {
+                return $input['selected'] === 'null' ? $query->whereNull($input['report_group']) : $query->where($input['report_group'], $input['selected']);
+            })
+            ->sortByDesc('gross');
+
+        return $collection;*/
 
         /*$collection = collect($dataRow)->reject(function ($item) {
             return in_array($item['as_id'], config('base.ignore_salary'));

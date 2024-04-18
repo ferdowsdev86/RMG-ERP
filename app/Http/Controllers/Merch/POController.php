@@ -46,11 +46,32 @@ class POController extends Controller
         // $d = $this->poService->poOrcStoreUpdate(11940);
         // $d = $this->poService->poOrcMultiStoreUpd();
         // return $d;
+        $orderPoQty = PurchaseOrder::orderWisePoQty();
+        $poFiles = DB::table('mr_po_file')
+            ->select('po_id', 'file')
+            ->latest('po_id')
+            ->distinct()
+            ->get()
+            ->keyBy('po_id');
+        $super_admin = auth()->user()->hasRole("Super Admin");
+        $view_po_action = auth()->user()->can("View Po Action");
+        $order_wise_po_list = auth()->user()->can("Order wise PO List");
+        $edit_po = auth()->user()->can("Edit Po");
+        $view_po = auth()->user()->can("View Po");
+        $po_costing = auth()->user()->can("PO Costing");
+        $po_details_costing = auth()->user()->can("PO Details Costing");
+        $po_syn = auth()->user()->can("PO Data Syn");
+        $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+        $countries = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
+        $colors = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+        return view('merch.po.new-list', compact('orderPoQty', 'poFiles', 'countries', 'colors', 'super_admin', 'view_po_action', 'order_wise_po_list', 'edit_po', 'view_po', 'po_costing', 'po_details_costing', 'po_syn', 'unitList', 'buyerList'));
         return view("merch.po.list");
     }
 
     public function newIndex()
     {
+        return view("merch.po.list");
         $orderPoQty = PurchaseOrder::orderWisePoQty();
         $poFiles = DB::table('mr_po_file')
             ->select('po_id', 'file')
@@ -564,6 +585,7 @@ class POController extends Controller
                     're_cycle_flag',
                     'rfid_requirement',
                     'hanger_status',
+                    'vendor_code'
                 ],
                 "desc"
             );
@@ -816,7 +838,8 @@ class POController extends Controller
                     "lock_status",
                     'selling_fob',
                     'priority_flag',
-                    're_cycle_flag'
+                    're_cycle_flag',
+                    'vendor_code'
                 ],
                 "desc"
             );
@@ -1132,10 +1155,21 @@ class POController extends Controller
 
     public function poDeleteMail($poId, $poNo)
     {
+        $flag = 0;
         $poCutting = DB::table('mbm_production.cut_plan_po_size')
             ->where('po_id', $poId)
             ->exists();
         if($poCutting){
+            $flag = 1;
+        }else{
+            $poProduction = DB::table('daily_productions')
+                ->where('po_id', $poId)
+                ->exists();
+            if($poProduction){
+                $flag = 1;
+            }
+        }
+        if($flag == 1){
             $mail["btn_link"] = url('/');
             $mail["subject"] = "PO(".$poNo.") deleted in ERP";
             $mail['body'] = 'This is to inform you that <b>PO('.$poNo.')</b>, deleted by '.auth()->user()->name.'('.auth()->user()->associate_id.')';
@@ -1510,15 +1544,21 @@ class POController extends Controller
             $logActivity = 0;
             // PO create
             $getPo = PurchaseOrder::findOrFail($id);
+            if(!isset($input['po_no'])){
+                $input['po_no'] = $getPo->po_no;
+            }
+            if(!isset($input['po_ex_fty'])){
+                $input['po_ex_fty'] = $getPo->po_ex_fty;
+            }
             
-            if($getPo->po_no != $input['po_no'] || $getPo->po_qty != $input['po_qty']){
+            if($getPo->po_no != $input['po_no'] || $getPo->po_qty != $input['po_qty'] || $getPo->po_ex_fty != $input['po_ex_fty']){
                 $logActivity = 1;
                 // check mail eligible or not
                 if(isset($input['po_plan']) && $input['po_plan'] != 0){
                     $orderInfo = DB::table('mr_order_entry as o')->select('order_code', 'mr_buyer_b_id', 'b_name')->leftJoin('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')->where('order_id', $request->order_id)->first();
                     $mail["btn_link"] = url('/');
                     $mail["subject"] = "PO(".$getPo->po_no.") Information update";
-                    $mail['body'] = 'This is to inform you that <b>PO('.$getPo->po_no.')</b>, PO No/PO qty changed by '.auth()->user()->name.'('.auth()->user()->associate_id.')<br></br>PO NO - '.$getPo->po_no.' - '.$input['po_no'].'<br> PO Qty - '.$getPo->po_qty.' - '.$input['po_qty'].'<br> Order No - '.$orderInfo->order_code.'<br> Buyer - '.$orderInfo->b_name;
+                    $mail['body'] = 'This is to inform you that <b>PO('.$getPo->po_no.')</b>, PO No/PO qty/PO Ex-factory changed by '.auth()->user()->name.'('.auth()->user()->associate_id.')<br></br>PO NO - '.$getPo->po_no.' - '.$input['po_no'].'<br> PO Qty - '.$getPo->po_qty.' - '.$input['po_qty'].'<br> PO Ex-factory - '.$getPo->po_ex_fty.' - '.$input['po_ex_fty'].'<br> Order No - '.$orderInfo->order_code.'<br> Buyer - '.$orderInfo->b_name;
                     $users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com', 'cutting@mbmdhaka.com'])->get();
                     // dd($users);
                     foreach ($users as $user) {
@@ -1592,12 +1632,7 @@ class POController extends Controller
                     }
                 }
             }
-            if(!isset($input['po_no'])){
-                $input['po_no'] = $getPo->po_no;
-            }
-            if(!isset($input['po_ex_fty'])){
-                $input['po_ex_fty'] = $getPo->po_ex_fty;
-            }
+            
             if(config('app.env') != 'local'){
                 $this->poService->poOrcStoreUpdate($id);
                 $this->poService->poOrcStore($input['po_no']);

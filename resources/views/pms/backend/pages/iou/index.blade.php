@@ -62,6 +62,19 @@
     .modal-open .modal {
         overflow-y: hidden;
     }
+    .sticky-head{
+        position: sticky;
+        top:0;
+        z-index: 999;
+        background: #089bab;
+        color: white;
+    }
+    .sticky-head2{
+        position: sticky;
+        bottom:0;
+        z-index: 999;
+        background: white;
+    }
 </style>
 @endsection
 
@@ -154,23 +167,24 @@
                                 <input type="hidden" name="employee_due" id="employee_due" class="form-control">
                             </div>
                         </div>
-                        <div class="col-md-12">
+                        <div class="col-md-12 table-responsive" style="height: 300px;overflow:auto;">
                             <table class="table table-bordered table-sm" id="po_table">
                                 <thead>
-                                    <th class="bg-primary text-white text-center">Reference No</th>
-                                    <th class="bg-primary text-white text-center">Date</th>
-                                    <th class="bg-primary text-white text-center">Qty</th>
-                                    <th class="bg-primary text-white text-center">Amount (BDT)</th>
-                                    <th class="bg-primary text-white text-center"><i class="fa fa-trash text-white"></i></th>
+                                    <th class="bg-primary text-white text-center sticky-head">Reference No</th>
+                                    <th class="bg-primary text-white text-center sticky-head">Date</th>
+                                    <th class="bg-primary text-white text-center sticky-head">Qty</th>
+                                    <th class="bg-primary text-white text-center sticky-head">Amount (BDT)</th>
+                                    <th class="bg-primary text-white text-center sticky-head"><i class="fa fa-trash text-white"></i></th>
                                 </thead>
                                 <tbody>
                                 </tbody>
                                 <tfoot>
                                     <tr>
-                                        <td><button class="btn btn-success btn-sm" type="button" id="addMoreRow"><i class="fa fa-plus-square"></i></button></td>
-                                        <td class="text-right"><b>Total</b></td>
-                                        <td><input type="text" name="total_qty" id="total_qty" class="form-control text-center" readonly></td>
-                                        <td><input type="text" name="total_amount" id="total_amount" class="form-control text-right" readonly></td>
+                                        <td class="sticky-head2"><button class="btn btn-success btn-sm" type="button" id="addMoreRow"><i class="fa fa-plus-square"></i></button></td>
+                                        <td class="text-right  sticky-head2"><b>Total</b></td>
+                                        <td class="sticky-head2"><input type="text" name="total_qty" id="total_qty" class="form-control text-center" readonly></td>
+                                        <td class="sticky-head2"><input type="text" name="total_amount" id="total_amount" class="form-control text-right" readonly></td>
+                                        <td class="sticky-head2"></td>
                                     </tr>
                                 </tfoot>
                             </table>
@@ -527,7 +541,7 @@ $(document).ready(function(){
                             <td><input type="text" onkeyup="calculateTotal()"  id="form_data_amount_1" name="form_data[1][amount]" class="form-control text-right amount"/></td>
                             <td></td>
                         </tr>`;
-                        $('#store_or_update_form #po_table tbody').empty().html(thtml); 
+                        $('#store_or_update_form #po_table tbody').empty().html(thtml);
                         $('.select2').select2({
                             placeholder: 'Search for an option',
                             allowClear: true,

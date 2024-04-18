@@ -243,7 +243,39 @@ export default {
                             action: this.poSyncAction,
                             disabled: row => this.super_admin == true ? false : this.po_syn
                         },
-                    ] : [],
+                    ] : [
+                        {
+                            label: "View PO",
+                            icon: "fa-eye",
+                            url: row => `merch/po-profile/${row.po_id}`,
+                            disabled: row => false
+                        },
+                        {
+                            label: "PO File",
+                            icon: "fa-file-text-o",
+                            target: "_blank",
+                            url: row => {
+                                const poFiles = this.poFiles;
+                                const poId = row.po_id;
+
+                                if (poFiles && poFiles[poId] && poFiles[poId]['file']) {
+                                    return poFiles[poId]['file'];
+                                } else {
+                                    return '';
+                                }
+                            },
+                            disabled: row => {
+                                const poFiles = this.poFiles;
+                                const poId = row.po_id;
+
+                                if (poFiles && poFiles[poId] && poFiles[poId]['file'] && poFiles[poId]['file'].length > 0) {
+                                    return false;
+                                } else {
+                                    return true;
+                                }
+                            }
+                        },
+                    ],
                 },
             ],
             exports: {

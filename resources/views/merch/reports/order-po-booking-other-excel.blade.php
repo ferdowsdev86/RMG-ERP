@@ -132,6 +132,7 @@
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">Article</th>
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="20">Description</th>
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="20">PO No</th>
+                <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="20">Vendor Code</th>
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="20">Country</th>
                 @if ($buyer_id != 47)
                     <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">Construction
@@ -177,6 +178,7 @@
                         @endif
                     </td>
                     <td style="font-size: 11px; border: 1px solid black;">{{ $booking->po_no??'' }}</td>
+                    <td style="font-size: 11px; border: 1px solid black;">{{ $booking->vendor_code??'' }}</td>
                     <td style="font-size: 11px; border: 1px solid black;">{{ $country[$booking->country_id]->cnt_name??'' }}</td>
                     @if ($buyer_id != 47)
                         <td style="font-size: 11px; border: 1px solid black;">{{ $booking->construction??'' }}</td>

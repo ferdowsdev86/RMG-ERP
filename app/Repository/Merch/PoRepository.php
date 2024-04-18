@@ -339,7 +339,8 @@ class PoRepository implements PoInterface
             }
             
             // po update
-            PurchaseOrder::where('po_id', $poId)->update([
+            $purchase = PurchaseOrder::findOrFail($poId);
+            $purchase->update([
                 'po_qty' => $totalPoQty,
                 'selling_fob' => $params['summery']['selling_fob']??$po->selling_fob,
                 'clr_id' => $params['summery']['clr_id'],
@@ -383,7 +384,10 @@ class PoRepository implements PoInterface
                 }
             }
             // 
-            $this->poDeleteMail($poId, $poNo);
+            // $this->poDeleteMail($poId, $poNo);
+            if($po->po_qty != $totalPoQty || $po->po_no != $params['summery']['po_no'] || $po->po_ex_fty != $params['summery']['po_ex_fty']){
+                $this->poUpdateMail($po, $params, $totalPoQty);
+            }
             DB::commit();
 
             $result['type'] = 'success';
@@ -405,7 +409,8 @@ class PoRepository implements PoInterface
         try {
             $poId = $po->po_id;
             // po update
-            PurchaseOrder::where('po_id', $poId)->update([
+            $purchase = PurchaseOrder::findOrFail($poId);
+            $purchase->update([
                 'selling_fob' => $params['summery']['selling_fob']??$po->selling_fob,
                 'clr_id' => $params['summery']['clr_id']??$po->clr_id,
                 'po_delivery_country' => $params['summery']['po_delivery_country']??$po->po_delivery_country,
@@ -448,6 +453,9 @@ class PoRepository implements PoInterface
                         $this->poOrcSingleStore($p);
                     }
                 }
+            }
+            if($po->po_no != $params['summery']['po_no'] || $po->po_ex_fty != $params['summery']['po_ex_fty']){
+                $this->poUpdateMail($po, $params, $po->po_qty);
             }
             DB::commit();
 
@@ -620,15 +628,59 @@ class PoRepository implements PoInterface
 
     public function poDeleteMail($poId, $poNo)
     {
+        $flag = 0;
         $poCutting = DB::table('mbm_production.cut_plan_po_size')
             ->where('po_id', $poId)
             ->exists();
         if($poCutting){
+            $flag = 1;
+        }else{
+            $poProduction = DB::table('daily_productions')
+                ->where('po_id', $poId)
+                ->exists();
+            if($poProduction){
+                $flag = 1;
+            }
+        }
+        if($flag == 1){
             $mail["btn_link"] = url('/');
             $mail["subject"] = "PO(".$poNo.") deleted in ERP";
             $mail['body'] = 'This is to inform you that <b>PO('.$poNo.')</b>, deleted by '.auth()->user()->name.'('.auth()->user()->associate_id.')';
             $users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com', 'cutting@mbmdhaka.com'])->get();
             
+            foreach ($users as $user) {
+                $user->notify(
+                    (new NotifyWithEmail($mail))->delay(
+                        now()->addSeconds(2)
+                    )
+                );
+            }
+        }
+    }
+
+    public function poUpdateMail($po, $params, $totalPoQty)
+    {
+        $poId = $po->po_id;
+        $flag = 0;
+        $poCutting = DB::table('mbm_production.cut_plan_po_size')
+            ->where('po_id', $poId)
+            ->exists();
+        if($poCutting){
+            $flag = 1;
+        }else{
+            $poProduction = DB::table('daily_productions')
+                ->where('po_id', $poId)
+                ->exists();
+            if($poProduction){
+                $flag = 1;
+            }
+        }
+        if($flag == 1){
+            $mail["btn_link"] = url('/');
+            $mail["subject"] = "PO(".$po->po_no.") Information update";
+            $mail['body'] = 'This is to inform you that <b>PO('.$po->po_no.')</b>, PO No/PO qty/PO Ex-factory changed by '.auth()->user()->name.'('.auth()->user()->associate_id.')<br></br>PO NO - '.$po->po_no.' - '.$params['summery']['po_no'].'<br> PO Qty - '.$po->po_qty.' - '.$totalPoQty.'<br> PO Ex-factory - '.$po->po_ex_fty.' - '.$params['summery']['po_ex_fty'];
+            $users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com', 'cutting@mbmdhaka.com'])->get();
+            // dd($users);
             foreach ($users as $user) {
                 $user->notify(
                     (new NotifyWithEmail($mail))->delay(

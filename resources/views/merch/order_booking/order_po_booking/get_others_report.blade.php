@@ -54,6 +54,7 @@ $totalBooking = 0;
                 @if ($buyer_id != 47)
                 @if (($buyer_id == 68)&&($depends_on == 2 || $depends_on == 3 ))
                 <th width="5%">PO No</th>
+                <th width="5%">Vendor Code</th>
                 @else
                 <th width="5%">Construction</th>
                 @endif
@@ -94,10 +95,11 @@ $totalBooking = 0;
                     @endif
                 </td>
                 @if ($buyer_id != 47)
-                 @if (($buyer_id == 68)&&($depends_on == 2 || $depends_on == 3 ))
+                @if (($buyer_id == 68)&&($depends_on == 2 || $depends_on == 3 ))
                 <td>{{ $booking->po_no??'' }}</td>
+                <td>{{ $booking->vendor_code??'' }}</td>
                 @else
-               <td>{{ $booking->construction??'' }}</td>
+                <td>{{ $booking->construction??'' }}</td>
                 @endif
                 
                 <td>

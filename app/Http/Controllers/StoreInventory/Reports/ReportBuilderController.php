@@ -188,9 +188,21 @@ class ReportBuilderController extends Controller
             }   elseif ($input['report_type'] == 'challan_received') {
                 $data = $this->challan_received_report($input, 1);
                 $dataAcc = $this->challan_received_report($input, 2);
-                $result['data']['fab']  = $data['all'];
+                $result['data']['fab']  = collect($data['all'])->groupBy('challan_no')->map(function($q,$key){
+                    return [
+                        'challan_no' => $key,
+                        'items' => $q,
+                        'visible' => false,
+                    ];
+                })->values()->all();
                 $result['data']['fabCount']  = $data['count'];
-                $result['data']['acc']  = $dataAcc['all'];
+                $result['data']['acc']  = collect($dataAcc['all'])->groupBy('challan_no')->map(function($q,$key){
+                    return [
+                        'challan_no' => $key,
+                        'items' => $q,
+                        'visible' => false,
+                    ];
+                })->values()->all();
                 $result['data']['accCount']  = $dataAcc['count'];
                 $result['total_count']  = [$data['count'], $dataAcc['count']];
                 $result['input'] = $input;
@@ -230,6 +242,7 @@ class ReportBuilderController extends Controller
         $query = DB::table('mbm_store_inventory.gate_in AS gi')
             ->select(
                 'gi.id',
+                'gi.mr_cat_id',
                 'u.hr_unit_short_name',
                 'gi.receive_date',
                 'gi.receiver_unit_id',
@@ -251,8 +264,9 @@ class ReportBuilderController extends Controller
                 'gi.package',
                 'uom.measurement_short_name as pkg_uom',
                 'gid.receive_qty',
-                DB::raw('(SELECT SUM(sif.inv_yds) FROM mbm_store_inventory.st_inspection_fabric as sif LEFT JOIN mbm_store_inventory.st_inspection_master as sim ON sim.id = sif.inspection_id WHERE sim.gi_id = gi.id) as challan_qty'),
+                DB::raw('(SELECT ROUND(SUM(sif.inv_yds), 2) FROM mbm_store_inventory.st_inspection_fabric as sif LEFT JOIN mbm_store_inventory.st_inspection_master as sim ON sim.id = sif.inspection_id WHERE sim.gi_id = gi.id) as challan_qty'),
                 DB::raw('(SELECT COUNT(sif.id) FROM mbm_store_inventory.st_inspection_fabric as sif LEFT JOIN mbm_store_inventory.st_inspection_master as sim ON sim.id = sif.inspection_id WHERE sim.gi_id = gi.id) as roll_count'),
+                DB::raw('(SELECT SUM(sad.receive_qty) FROM mbm_store_inventory.st_accessories_details as sad WHERE sad.gate_in_id = gi.id) as acc_received'),
             )
             ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'gid.gate_in_id', '=', 'gi.id')
             ->leftJoin('mbmcomm.import_master AS im', 'im.id', '=', 'gi.import_master_id')

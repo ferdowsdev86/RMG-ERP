@@ -1259,7 +1259,6 @@
                             <section id="features">
                               <div class="container-fluid p-0 text-center">
                                   <div class="row">
-
                                         @if ($user->can('IOU Monitoring'))
                                           <div class="col-md-4 pr-0">
                                               <a href="{{ url('pms/iou-monitoring') }}">

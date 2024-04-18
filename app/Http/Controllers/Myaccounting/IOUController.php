@@ -152,26 +152,19 @@ class IOUController extends BaseController
         DB::beginTransaction();
         try {
 
-            $iou_data = IOU::findOrFail($request->update_id)->update(collect($request->all())
-            ->except(['update_id'])->merge(['approval_status'=>'1','paid_by'=>auth()->user()->id,'paid_date'=>date('Y-m-d H:i:s')])->all());
+            $iou_data = IOU::findOrFail($request->update_id);
 
-            if($iou_data)
+            if($iou_data && empty($iou_data->paid_by))
             {
+                $iou_data->update(collect($request->all())
+                ->except(['update_id'])->merge(['paid_by'=>auth()->user()->id,'paid_date'=>date('Y-m-d H:i:s')])->all());
                 $iou = IOU::with(['employee','po','fiscalYear','cost_center','currency','debit_coa','credit_coa'])->findOrFail($request->update_id);
+
                 PurchaseOrder::whereIn('id',collect($iou->po)->pluck('id')->all())->update([
-                    // 'is_send'     =>   'yes',
                     'cash_status' => "approved",
                 ]);
-
-                SupplierPayment::where('purchase_order_id',collect($iou->po)->pluck('id')->all())
-                    ->where('bill_type', "po-advance")
-                    ->update([
-                        'status' =>"audited",
-                    ]);
-
                 $rate = getExchangeRates($request->pcr_id, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
                 $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
-
                 $json_data = (object)[
                     'source_point' => 'IOU EMPLOYEE ADVANCE',
                     'show_json_data' => 1,
@@ -205,23 +198,30 @@ class IOUController extends BaseController
                     'source' => $iou->id
                 ]);
                 $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'IOU', $item_data,$exchangeRateId, 0, 0, 0, $iou->cost_center_id, $json_data);
-                $bank_account = BankAccount::where('chart_of_account_id',$iou->cr_coa_id)->first();
-                EmployeeLedger::create([
-                    'employee_id' => $iou->employee_id,
-                    'date' => date('Y-m-d',strtotime($iou->approved_date)),
-                    'debit' => $iou->total_amount,
-                    'credit' => 0,
-                    'payment_type' => $iou->payment_type,
-                    'payment_details' => 'IOU Employee Advance Payment',
-                    'notes' => "IOU :: $iou->iou_code Employee Advance To ". $iou->employee->name.' ['.$iou->employee->associate_id."] Paid By ".$iou->credit_coa->name.' ['.$iou->credit_coa->code.']',
-                    'bank_account_id' => $bank_account ? $bank_account->id : 0,
-                    'exchange_rate_id' => $exchangeRateId,
-                    'subject_type' => 'App\Models\PmsModels\IOU',
-                    'subject_id'   => $iou->id,
-                    'entry_id' => $journal['entry']->id
-                ]);
-                $data['status'] = 'success';
-                $data['message'] = 'Data has been saved';
+                if($journal['success'] == true){
+                    $bank_account = BankAccount::where('chart_of_account_id',$iou->cr_coa_id)->first();
+                    if(!EmployeeLedger::where([['subject_id',$iou->id],['employee_id',$iou->employee_id], ['debit','>',0]])->exists())
+                    {
+                        EmployeeLedger::create([
+                            'employee_id' => $iou->employee_id,
+                            'date' => date('Y-m-d',strtotime($iou->approved_date)),
+                            'debit' => $iou->total_amount,
+                            'credit' => 0,
+                            'payment_type' => $iou->payment_type,
+                            'payment_details' => 'IOU Employee Advance Payment',
+                            'notes' => "IOU :: $iou->iou_code Employee Advance To ". $iou->employee->name.' ['.$iou->employee->associate_id."] Paid By ".$iou->credit_coa->name.' ['.$iou->credit_coa->code.']',
+                            'bank_account_id' => $bank_account ? $bank_account->id : 0,
+                            'exchange_rate_id' => $exchangeRateId,
+                            'subject_type' => 'App\Models\PmsModels\IOU',
+                            'subject_id'   => $iou->id,
+                            'entry_id' => $journal['entry']->id
+                        ]);
+                    }
+                    $data['status'] = 'success';
+                    $data['message'] = 'Data has been saved';
+                }else{
+                    $data['message'] = 'Failed to create journal';
+                }
             }else{
                 $data['message'] = 'Failed to save';
             }

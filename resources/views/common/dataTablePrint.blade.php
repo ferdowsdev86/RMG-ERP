@@ -52,10 +52,18 @@
                             {{ $unitList[$exportData->{$column['key']}] ?? '' }}
                         @elseif ($column['key'] == 'mr_buyer_b_id' && isset($buyerList))
                             {{ $buyerList[$exportData->{$column['key']}] ?? '' }}
+                        @elseif ($column['key'] == 'art_id' && isset($articles))
+                            {{ $articles[$exportData->{$column['key']}] ?? '' }}
                         @elseif ($column['key'] == 'clr_id' && isset($colors))
                             {{ $colors[$exportData->{$column['key']}] ?? '' }}
                         @elseif ($column['key'] == 'po_delivery_country' && isset($countries))
                             {{ $countries[$exportData->{$column['key']}] ?? '' }}
+                        @elseif ($column['key'] == 'pkg_uom_id' && isset($uom))
+                            {{ $uom[$exportData->{$column['key']}] ?? '' }}
+                        @elseif ($column['key'] == 'mr_supplier_id' && isset($supplier))
+                            {{ $supplier[$exportData->{$column['key']}] ?? '' }}
+                        @elseif ($column['key'] == 'gate_in_id' && isset($received_by_gate_in_id))
+                            {{ $received_by_gate_in_id[$exportData->{$column['key']}] ?? '' }}
                         @else
                             {{ $exportData->{$column['key']} ?? '' }}
                         @endif

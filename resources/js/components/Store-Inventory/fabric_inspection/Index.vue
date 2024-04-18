@@ -1,147 +1,147 @@
 <template>
-    <div class="panel panel-info">
+    <div class="panel panel-info"> 
         <div class="panel-body">
-            <v-app>
-                <v-main>
-                    <v-row>
-                        <v-col>
-                            <div class="panel-heading">
-                                <v-card-title class="custom-header">
-                                    Fabric Inspection List
-                                    <v-spacer></v-spacer>
-                                    <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify"
-                                        label="Search" single-line hide-details></v-text-field>
-                                </v-card-title>
-                            </div>
-                            <div class="panel-body">
-                                <v-data-table :headers="headers" :items="filteredData" :items-per-page="15" :search="search"
-                                    class="elevation-2">
-                                    <template #item.index="{ item }">
-                                        {{ tableData.indexOf(item) + 1 }}
-                                    </template>
-                                    <template v-slot:item.actions="{ item }">
-                                        <a data-toggle="tooltip" data-placement="top" title=""
-                                            data-original-title="Fabric Inspection" @click="inspectionAction(item)">
-                                            <i class="las la-clipboard-list f-25 btn"
-                                                :class="item.inspection_entry_status == '1' ? 'text-green' : 'text-yellow'"></i>
-                                        </a>
-                                    </template>
-                                </v-data-table>
-                            </div>
-                        </v-col>
-                    </v-row>
-                </v-main>
-            </v-app>
-        </div>
+            <DataTable
+                :dataUrl="dataUrl"
+                :columns="columns"
+                ref="inside"
+                :exports="exports"
+            />
+        </div> 
         <FabricInspectionModal v-if="fabricInspectionModal" :item="fabricInspectionData"
             @hideModal="fabricInspectionModal = false" />
     </div>
 </template>
 
 <script>
+import DataTable from '../../DataTable.vue';
 import FabricInspectionModal from "./FabricInspectionModal";
 
 export default {
     name: "fabric_inspection_List",
     components: {
-        FabricInspectionModal,
+        DataTable,
+        FabricInspectionModal
     },
     data() {
         return {
             fabricInspectionModal: false,
             fabricInspectionData: null,
             search: null,
-            headers: [
+            dataUrl: "/store_inventory/inspection/fabric-inspection-data",
+            columns: [
                 {
-                    text: "SL",
-                    align: "center",
-                    sortable: false,
-                    value: "index",
-                    // width: "7px",
-                    divider: true,
-                    class: "custom-header",
+                    title: "SL",
+                    type: "sl",
+                    key: "sl",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: 'center'
                 },
                 {
-                    text: "Invoice No.",
-                    value: "inv_no",
-                    align: "center",
-                    // width: "20%",
-                    divider: true,
+                    title: "Invoice No.",
+                    type: "text",
+                    key: "inv_no",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
                 },
                 {
-                    text: "Challan No.",
-                    value: "challan_no",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
+                    title: "Challan No",
+                    type: "text",
+                    key: "challan_no",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
                 },
                 {
-                    text: "Color",
-                    value: "ref_clr_name",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
+                    title: "Color",
+                    type: "text",
+                    key: "ref_clr_name",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center'
                 },
                 {
-                    text: "Article",
-                    value: "art_name",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
+                    title: "Article",
+                    type: "text",
+                    key: "art_id",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    render: row => this.data.articles[row.art_id]
                 },
                 {
-                    text: "Buyer",
-                    value: "b_name",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
+                    title: "Buyer",
+                    type: "text",
+                    key: "mr_buyer_b_id",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: "85px",
+                    render: row => this.data.buyers[row.mr_buyer_b_id]
                 },
                 {
-                    text: "Supplier",
-                    value: "sup_name",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
+                    title: "Supplier",
+                    type: "text",
+                    key: "mr_supplier_id",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    render: row => this.data.suppliers[row.mr_supplier_id]
                 },
                 {
-                    text: "Package Qty",
-                    value: "package",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
+                    title: "Package Qty",
+                    type: "text",
+                    key: "package",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center'
                 },
                 {
-                    text: "Total Roll",
-                    value: "total_roll",
-                    align: "center",
-                    // width: "105px",
-                    filterable: true,
-                    divider: true,
+                    title: "Total Roll",
+                    type: "text",
+                    key: "total_roll",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
                 },
                 {
-                    text: "Total Inv Yds",
-                    value: "total_inv_yds",
-                    align: "center",
-                    // width: "105px",
-                    filterable: true,
-                    divider: true,
+                    title: "Total Inv Yds",
+                    type: "text",
+                    key: "total_inv_yds",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
                 },
-
                 {
-                    text: "Actions",
-                    value: "actions",
-                    // width: "100px",
-                    align: "center",
-                    sortable: false,
-                    divider: true,
+                    title: "Action",
+                    type: "custom-link",
+                    key: "actions",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: false,
+                    textAlign: 'center',
+                    render: row => 'inspection_fabric',
+                    icon: row => row.inspection_entry_status == '1' ? 'las la-clipboard-list f-25 btn text-green':'las la-clipboard-list f-25 btn text-yellow',
+                    action: row => this.inspectionAction(row),
                 },
             ],
+            exports: {
+                csv: "",
+                excel: true,
+                pdf: "",
+                print: true,
+            },
         };
     },
 
@@ -154,20 +154,6 @@ export default {
     computed: {
         filteredData() {
             let conditions = [];
-
-            // if (this.filterIlcNbrInput) {
-            //     conditions.push(this.filterIlcNbr);
-            // }
-            // if (this.filterItemNameInput) {
-            //     conditions.push(this.filterItemName);
-            // }
-            // if (this.filterItemCodeInput) {
-            //     conditions.push(this.filterItemCode);
-            // }
-            // if (this.filterDescriptionInput) {
-            //     conditions.push(this.filterDescription);
-            // }
-
             if (conditions.length > 0) {
                 return this.tableData.filter((data) => {
                     return conditions.every((condition) => {
@@ -175,7 +161,6 @@ export default {
                     });
                 });
             }
-
             return this.tableData;
         },
     },
@@ -187,4 +172,24 @@ export default {
     },
 };
 </script>
-<style ></style>
+<style scoped>
+    a.tooltip-container {
+        position: relative;
+    }
+    .tooltip-text {
+        display: none;
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 99999999999999999999;
+        font-family: sans-serif;
+        padding: 5px 8px;
+        background-color: black;
+        color: #fff;
+        border-radius: 6px;
+        text-wrap: nowrap;
+    }
+    .tooltip-container:hover .tooltip-text {
+        display: block;
+    }
+</style>

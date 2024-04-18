@@ -62,7 +62,7 @@
 
                             <td class="w-50">
                                 <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 1;">Roll Qty:
-                                    {{ roll.inv_yds ? roll.inv_yds + ' yd' : 0 }} {{ roll.inv_mrt ? roll.inv_mrt + ' m' : '' }}</b>
+                                    {{ roll.inv_yds ? roll.inv_yds + ' yd' : 0 }} {{ roll.inv_mtr ? ' | ' + roll.inv_mtr + ' m' : '' }}</b>
                             </td>
                         </tr>
                         <tr>
@@ -77,7 +77,7 @@
                         </tr>
                         <tr v-if="roll.shade != '' && roll.shade != null">
                             <td colspan="2" class="w-50" style="position: relative">
-                                <b style="border: 1px solid #000; border-radius: 30px; padding: 5px;">Shade : {{ roll.shade }}</b> <b style="border: 1px solid #000; border-radius: 30px; padding: 5px;">SG#:{{ roll.shrinkage_group }}</b> <b style="border: 1px solid #000; border-radius: 30px; padding: 5px;">{{ gate_in_data.monthyear }} </b>
+                                <b style="border: 1px solid #000; border-radius: 30px; padding: 5px;">Shade : {{ roll.shade }}</b> <b style="border: 1px solid #000; border-radius: 30px; padding: 5px;">SG#:{{ roll.shrinkage_group }}</b> <b v-if="gate_in_data.monthyear" style="border: 1px solid #000; border-radius: 30px; padding: 5px;">{{ gate_in_data.monthyear }} </b>
                                 <b style="margin-left: 10px; font-size:18px; font-weight: 700; color:green; border: 1px solid green; border-radius: 120px; padding: 12px 5px; position: absolute; top: 35px; right: 2px;"> Pass </b>
                             </td>
                         </tr>

@@ -140,6 +140,8 @@ class BillTrackingService
                             $adjusted_amount = $iou_due_amount == $billAmount ? $billAmount : ($iou_due_amount > $billAmount ? $billAmount : $iou_due_amount);
                             $billAmount -= $adjusted_amount;
                             $iou_data->total_rcvd_amount += $adjusted_amount;
+                            $iou_total_aj_amount += $adjusted_amount;
+                            $total_aj_amount += $adjusted_amount;
                             $iou_data->aj_status = $iou_data->total_rcvd_amount == $iou_data->total_amount ? 2 : 1;//1=Partial,2=Full
                             // $iou_data->total_rcvd_amount += $iou_total_aj_amount;
                             // $iou_data->aj_status = $iou_data->total_rcvd_amount == $iou_data->total_amount ? 2 : 1;//1=Partial,2=Full
@@ -155,7 +157,7 @@ class BillTrackingService
                 }
 
             }
-          
+
             if ($billReceive->bill_receive_type == 13) {
 
                 $supplier = $this->supplier_info($billReceive);

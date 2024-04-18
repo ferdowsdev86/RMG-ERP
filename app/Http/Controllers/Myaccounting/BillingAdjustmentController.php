@@ -335,9 +335,9 @@ class BillingAdjustmentController extends BaseController
                     return response()->json($data);
                 }
             }else{
-                if(isset($request->iou_id) && count($request->iou_id) > 0 && $request->type == 2)
+                if(isset($request->iou) && count($request->iou) > 0 && $request->type == 2)
                 {
-                    $iou_list = IOU::whereIn('id',$request->iou_id)->where('aj_status','<>',2)->whereNotNull('paid_by')->orderBy('id','asc')->get();
+                    $iou_list = IOU::whereIn('id',$request->iou)->where('aj_status','<>',2)->whereNotNull('paid_by')->orderBy('id','asc')->get();
                 }else{
                     $iou_list = IOU::where([['employee_id',$created_by],['aj_status','<>',2]])->whereNotNull('paid_by')->orderBy('id','asc')->get();
                 }

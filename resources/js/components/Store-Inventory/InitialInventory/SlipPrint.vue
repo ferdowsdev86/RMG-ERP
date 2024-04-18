@@ -55,7 +55,7 @@
                     </td>
                     <td class="w-50">
                         <b>Roll Qty:
-                        {{ data.inv_yds ? data.inv_yds + ' yd' : 0 }} {{ data.inv_mrt ? data.inv_mrt + ' m' : '' }}</b>
+                        {{ data.inv_yds ? data.inv_yds + ' yd' : 0 }} {{ data.inv_mtr ? ' | ' + data.inv_mtr + ' m' : '' }}</b>
                     </td>
                 </tr>
 

@@ -62,7 +62,7 @@
 
                             <td class="w-50">
                                 <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 1;">Roll Qty:
-                                    {{ roll.inv_yds ? roll.inv_yds + ' yd' : 0 }} {{ roll.inv_mrt ? roll.inv_mrt + ' m' : '' }}</b>
+                                    {{ roll.inv_yds ? roll.inv_yds + ' yd' : 0 }} {{ roll.inv_mtr ? ' | ' + roll.inv_mtr + ' m' : '' }}</b>
                             </td>
                         </tr>
                         <tr>

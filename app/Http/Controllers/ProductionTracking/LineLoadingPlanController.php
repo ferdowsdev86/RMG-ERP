@@ -256,6 +256,9 @@ class LineLoadingPlanController extends Controller
                                     }
                                     $planMonYear = array_values(array_unique($fileDates))[0]??'';
                                     $planMonYear = $planMonYear != ''?date('Y-m', strtotime($planMonYear)):'';
+                                    if($planMonYear == ''){
+                                        continue;
+                                    }
                                     // dd($planMonYear);
                                     // input date
                                     $input_date = $row[$dateKey];

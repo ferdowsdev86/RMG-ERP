@@ -3476,27 +3476,28 @@ class ReportBuilderController extends Controller
             ->groupBy('gid.mr_order_bom_costing_booking_id')
             ->get()
             ->keyBy('obcb_id');
-
-        // Fetching the trims inventory data for orders
-        $trimsInv = DB::table('mbm_store_inventory.st_accessories_details as f')
+ 
+        // Fetching the trims inventory data for orders trimsInv
+        $trimsDetails = DB::table('mbm_store_inventory.st_accessories_details as f')
             ->select('f.order_id', 'gid.mr_cat_item_id as item_id', 'gid.mr_order_bom_costing_booking_id as obcb_id', DB::raw('SUM(CASE WHEN f.qty > 0 THEN f.qty ELSE f.receive_qty END) as act_yds'))
-            ->leftJoin('mbm_store_inventory.st_accessories_inspection_summary as ais', 'f.st_acc_inspection_sum_id', 'ais.id')
             ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'f.gate_in_details_id', 'gid.id')
-            ->leftJoin('mbm_store_inventory.st_inventory as inv', 'ais.acc_code', '=', 'inv.acc_code')
-            // ->whereNull('inv.qty')
             ->whereIn('f.order_id', $ordIds)
-            ->where('inv.inspection_type', 'Accessories')
-            // ->where('f.mr_cat_item_id', 640)
             ->groupBy('gid.mr_order_bom_costing_booking_id')
             ->get()
             ->keyBy('obcb_id');
-        // dd($fabInv, $trimsInv);
+        $trimsInv = DB::table('mbm_store_inventory.st_inventory as f')
+            ->select('f.order_id', 'f.item_id', 'gid.mr_order_bom_costing_booking_id as obcb_id', DB::raw('SUM(f.qty) as bin_qty'))
+            ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'f.gate_in_details_id', 'gid.id')
+            ->whereIn('f.order_id', $ordIds)
+            ->groupBy('gid.mr_order_bom_costing_booking_id')
+            ->get()
+            ->keyBy('obcb_id');
         // Fetching buyer, supplier and item data
         $buyer = buyer_by_id();
         $item = item_by_id();
         $supplier = supplier_by_id();
         // Processing each order
-        collect($order)->each(function ($q) use ($buyer, $item, $ord_bom_cost_bk, $booking_details, $pi_details, $consignment, $consingItemWise, $st_inventory, $sales_contract, $supplier, $fabInv, $trimsInv) {
+        collect($order)->each(function ($q) use ($buyer, $item, $ord_bom_cost_bk, $booking_details, $pi_details, $consignment, $consingItemWise, $st_inventory, $sales_contract, $supplier, $fabInv, $trimsInv, $trimsDetails) {
             // Adding buyer information to the order
             $q->buyer = $buyer[$q->mr_buyer_b_id]->b_shortname ?? null;
             
@@ -3504,8 +3505,8 @@ class ReportBuilderController extends Controller
             $q->ord_bom_cost_bk = isset($ord_bom_cost_bk[$q->order_id]) ? $ord_bom_cost_bk[$q->order_id]->groupBy('main_item') : null;
             
             // Processing each BOM cost breakdown item
-            collect($q->ord_bom_cost_bk)->each(function ($z, $key) use ($item, $booking_details, $pi_details, $consignment, $consingItemWise, $st_inventory, $sales_contract, $supplier, $q, $fabInv, $trimsInv) {
-                collect($z)->each(function ($p) use ($item, $booking_details, $pi_details, $consignment, $consingItemWise, $st_inventory, $sales_contract, $supplier, $q, $fabInv, $trimsInv) {
+            collect($q->ord_bom_cost_bk)->each(function ($z, $key) use ($item, $booking_details, $pi_details, $consignment, $consingItemWise, $st_inventory, $sales_contract, $supplier, $q, $fabInv, $trimsInv, $trimsDetails) {
+                collect($z)->each(function ($p) use ($item, $booking_details, $pi_details, $consignment, $consingItemWise, $st_inventory, $sales_contract, $supplier, $q, $fabInv, $trimsInv, $trimsDetails) {
                     // Adding item name to the BOM cost breakdown item
                     $p->item_name = $item[$p->mr_cat_item_id]->item_name ?? null;
                     
@@ -3547,7 +3548,7 @@ class ReportBuilderController extends Controller
                         $actYds = $fabInv[$p->bom_cost_bk_id]->act_yds??0;
                         $binYds = $fabInv[$p->bom_cost_bk_id]->bin_qty??0;
                     }else{
-                        $actYds = $trimsInv[$p->bom_cost_bk_id]->act_yds??0;
+                        $actYds = $trimsDetails[$p->bom_cost_bk_id]->act_yds??0;
                         $binYds = $trimsInv[$p->bom_cost_bk_id]->bin_qty??0;
                     }
                     // $p->received_status = isset($st_inventory[$q->order_id.'-'.$p->mr_cat_item_id]) ? '1' : '0';

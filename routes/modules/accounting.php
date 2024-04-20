@@ -54,12 +54,14 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::get('cheque-books/{id}/tag-transactions','Myaccounting\ChequeBookController@tagTransaction');//->middleware('permission:cheque-book-tag-transactions');
     Route::post('cheque-books/{id}/tag-transactions','Myaccounting\ChequeBookController@tagTransactions');//->middleware('permission:cheque-book-tag-transactions');
+    Route::get('bank-cheque-book-avaliable-check/{id}','Myaccounting\ChequeBookController@bank_cheque_book_avaliable_check');
 
     Route::resource('cheque-register','Myaccounting\ChequeRegisterController');//->middleware('permission:cheque-register');
     Route::get('cheque-register-data','Myaccounting\ChequeRegisterController@dataTable');
     Route::post('cheque-date-update','Myaccounting\ChequeRegisterController@chequeDateUpdate');
     Route::post('cheque-print-status-update','Myaccounting\ChequeRegisterController@chequePrintStatusUpdate');
     Route::post('cheque-damage-status-update','Myaccounting\ChequeRegisterController@chequeDamageStatusUpdate');
+
     //--------Cheque Register End-------//
 
     //--------Reports Start-------//

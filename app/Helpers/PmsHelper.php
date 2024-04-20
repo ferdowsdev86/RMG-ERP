@@ -1356,6 +1356,11 @@ function paymentTypes($ap = false){
 			'title' => "Cheque Number",
 			'placeholder' => "No Cheque Available!",
 		],
+		'cash_cheque' => [
+			'name' => "Cash & Cheque",
+			'title' => "Cash & Cheque Number",
+			'placeholder' => "No Cheque Available!",
+		],
 		'fund-transfer' => [
 			'name' => "Fund Transfer (RTGS)",
 			'title' => "RTGS Number",

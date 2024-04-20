@@ -1088,6 +1088,7 @@ class StoreIssueController extends Controller
         $validator = Validator::make($request->all(), [
             'issue_date' => 'required',
             'employee_id' => 'required',
+            'ref_order_id' => 'required',
             'floor_id' => 'required',
             'line_id' => 'required',
         ]);
@@ -1118,7 +1119,7 @@ class StoreIssueController extends Controller
             // 
             $issueNo = $this->getIssueNo($request->unit_id);
             $issue = collect($request)->only([
-                "unit_id", "buyer_id","issue_date","floor_id","line_id","employee_id","department_id"
+                "unit_id", "buyer_id","issue_date","floor_id","line_id","employee_id","department_id", 'ref_order_id'
             ])->merge([
                 'issue_no' => 'M'.$issueNo,
                 'requisition_id' => $requisition->id,
@@ -1258,6 +1259,7 @@ class StoreIssueController extends Controller
                             'uom_id' => $value['uom_id'],
                             'qty' => $value['issue_qty'],
                             'req_qty' => $value['required_qty'],
+                            'balance_qty' => $qty,
                             'approved_consumption' => $value['approved_consumption'],
                             'order_qty' => $value['order_qty'],
                             'qty_seg' => json_encode($inv_segment),

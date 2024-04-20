@@ -137,6 +137,7 @@
 
 				<form action="{{ route('pms.accounts.supplier.payment.store') }}" method="post" accept-charset="utf-8" id="supplier-payment-form">
 				@csrf
+				<input type="hidden" name="supplier_id" value="{{ request()->get('supplier_id') }}">
 				<input type="hidden" name="currency_id" value="{{ request()->get('currency_id') }}">
 				<input type="hidden" name="payment_currency_id" value="{{ request()->get('payment_currency_id') }}">
 				<input type="hidden" name="datetime" value="{{ request()->has('datetime') ? request()->get('datetime') : date('Y-m-d H:i:s') }}">
@@ -146,13 +147,15 @@
 	            </div>
 	            <div class="panel panel-info mt-2 p-3">
 	            	<div class="row">
-						<div class="col-md-10">
+						<div class="col-md-12">
 							@include('payment', [
 								'currency_id' => request()->get('payment_currency_id')
 							])
 						</div>
-						<div class="col-md-2 pt-5 mt-2">
-							<button class="btn btn-success rounded btn-block mt-5 mb-2" type="submit" id="supplier-payment-button"> <i class="las la-check"></i>&nbsp;Submit Payments</button>
+						<div class="col-md-12 text-right">
+							<button class="btn btn-success rounded btn-sm mt-5 mb-2" type="submit" id="supplier-payment-button">
+                                <i class="las la-check-circle"></i>&nbsp;Submit Payments
+                            </button>
 						</div>
 					</div>
 	            </div>
@@ -198,6 +201,21 @@
 				});
 			});
 		});
+
+        $(document).on('change','#bank_account_id',function(){
+            $.ajax({
+                url: "{{url('accounting/bank-cheque-book-avaliable-check')}}/"+$('#bank_account_id option:selected').val(),
+                type: "GET",
+                success: function (data) {
+                    if (data.status == 'error') {
+                        $.notify(data.message,data.status);
+                    }
+                },
+                error: function (xhr, ajaxOption, thrownError) {
+                    console.log(thrownError + '\r\n' + xhr.statusText + '\r\n' + xhr.responseText);
+                }
+            });
+        });
 	});
 
 	function isNumberKey(evt) {
@@ -238,30 +256,30 @@
 	}
 
 	function calculatePaymentAmount(element, due, where) {
-		// var advance_clearings = element.parent().parent().parent().find('.advance_clearings').val();
-		
-		// var clearing_amounts_input = element.parent().parent().parent().find('.clearing_amounts');
-		// clearing_amount = (clearing_amounts_input.val() != '' ? parseFloat(clearing_amounts_input.val()).toFixed(4) : 0);
+		var advance_clearings = element.parent().parent().parent().find('.advance_clearings').val();
 
-		// var paying_amount_input = element.parent().parent().parent().find('.pay-amounts');
-		// paying_amount = (paying_amount_input.val() != '' ? parseFloat(paying_amount_input.val()).toFixed(4) : 0);
+		var clearing_amounts_input = element.parent().parent().parent().find('.clearing_amounts');
+		clearing_amount = (clearing_amounts_input.val() != '' ? parseFloat(clearing_amounts_input.val()).toFixed(4) : 0);
 
-		// if(advance_clearings == 1){
-		// 	if(where == 'select' || where == 'clearing'){
-		// 		paying_amount_input.val(parseFloat(parseFloat(due)+parseFloat(clearing_amount)).toFixed(4));
-		// 		paying_amount_input.attr('max', parseFloat(parseFloat(due)+parseFloat(clearing_amount)).toFixed(4));
-		// 	}else if(where == 'payment'){
-		// 		if(parseFloat(paying_amount) < parseFloat(clearing_amount)){
-		// 			paying_amount_input.val(parseFloat(parseFloat(clearing_amount)).toFixed(4));
-		// 			paying_amount_input.attr('max', parseFloat(parseFloat(clearing_amount)).toFixed(4));
-		// 		}
-		// 	}
-		// }else{
-		// 	if(parseFloat(paying_amount) > parseFloat(due)){
-		// 		paying_amount_input.val(parseFloat(parseFloat(due)).toFixed(4));
-		// 		paying_amount_input.attr('max', parseFloat(parseFloat(due)).toFixed(4));
-		// 	}
-		// }
+		var paying_amount_input = element.parent().parent().parent().find('.pay-amounts');
+		paying_amount = (paying_amount_input.val() != '' ? parseFloat(paying_amount_input.val()).toFixed(4) : 0);
+
+		if(advance_clearings == 1){
+			if(where == 'select' || where == 'clearing'){
+				paying_amount_input.val(parseFloat(parseFloat(due)+parseFloat(clearing_amount)).toFixed(4));
+				paying_amount_input.attr('max', parseFloat(parseFloat(due)+parseFloat(clearing_amount)).toFixed(4));
+			}else if(where == 'payment'){
+				if(parseFloat(paying_amount) < parseFloat(clearing_amount)){
+					paying_amount_input.val(parseFloat(parseFloat(clearing_amount)).toFixed(4));
+					paying_amount_input.attr('max', parseFloat(parseFloat(clearing_amount)).toFixed(4));
+				}
+			}
+		}else{
+			if(parseFloat(paying_amount) > parseFloat(due)){
+				paying_amount_input.val(parseFloat(parseFloat(due)).toFixed(4));
+				paying_amount_input.attr('max', parseFloat(parseFloat(due)).toFixed(4));
+			}
+		}
 
 		calculatePayAmount();
 	}
@@ -328,7 +346,48 @@
 		});
 
 		var symbol = "{{ isset($currency->symbol) ? $currency->symbol : '' }}";
-		$('#pay-amounts').html('<strong>'+(symbol)+'&nbsp;'+(pay_amount.toFixed(2))+'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</strong>');
+		$('#pay-amounts').html('<strong>Total Payable Amount: '+(symbol)+'&nbsp;'+(pay_amount.toFixed(2))+'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</strong>');
 	}
+
+    function checkPayment()
+    {
+        var pay_amount = 0;
+		$.each($('.payment-checkboxes'), function(index, val) {
+			var amount = ($(this).closest('tr').find('.pay-amounts') ? $(this).closest('tr').find('.pay-amounts').val() : 0);
+            console.log("amount = "+amount);
+			if($(this).is(':checked') && amount != undefined){
+				pay_amount += parseFloat(amount != "" ? amount : 0);
+			}
+		});
+
+		var symbol = "{{ isset($currency->symbol) ? $currency->symbol : '' }}";
+		$('#pay-amounts').html('<strong>Total Payable Amount: '+(symbol)+'&nbsp;'+(pay_amount.toFixed(2))+'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</strong>');
+    }
+
+    function checkPaymentType(element) {
+        $('.cash-amount,.cheque-amount,.cheque-type').hide();
+		if(element.val() == 'cash'){
+			$('.bank-account').hide();
+			$('.choose-ledger').hide();
+		}else if (element.val() == 'cheque') {
+			$('.choose-ledger').hide();
+			$('.bank-account').show();
+			$('.cheque-type').show();
+		}else if (element.val() == 'cash_cheque') {
+			$('.choose-ledger').hide();
+			$('.bank-account').show();
+            $('.cash-amount,.cheque-amount,.cheque-type').show();
+		}else if (element.val() == 'fund-transfer') {
+			$('.choose-ledger').hide();
+			$('.bank-account').show();
+		}else if(element.val() == 'others-gl'){
+			$('.bank-account').hide();
+			$('.choose-ledger').show();
+		}
+
+		$('#payment_details').attr('placeholder', element.find(':selected').attr('data-type-placeholder'));
+	}
+
+	$('.this-page-select2').select2();
 </script>
 @endsection

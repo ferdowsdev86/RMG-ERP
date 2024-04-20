@@ -121,13 +121,13 @@
                 <div class="panel panel-info border-panel">
                     <div class="panel-body">
                         <div class='row'>
-                            <div class='col-sm-6'>
+                            <div class='col-sm-4'>
                                 <div class="form-group has-float-label mb-0">
                                     <textarea v-model="fields.remarks" id="remarks" class="form-control" rows="2"></textarea>
                                     <label for="remarks">Remarks</label>
                                 </div>
                             </div>
-                            <div class='col-sm-6'>
+                            <div class='col-sm-8'>
                                 <div class='row'>
                                     <div class="col-md-4 pr-0">
                                         <div class="form-group has-float-label">
@@ -169,23 +169,32 @@
                                         </div>
                                     </div>
                                     <div class="col-md-4 pr-0">
-                                        <div class="form-group m-0 has-float-label select-search-group">
+                                        <div class="form-group m-0 has-float-label select-search-group has-required">
                                             <v-select v-model="fields.employee_id" :options="employees" label="name" :reduce="employee=>employee.id" id="employee_id" @search="onSearch" placeholder="Type to search employee ...">
                                                 <template slot="no-options">
                                                 Type to search employee ...
                                                 </template>
                                             </v-select>
-                                            <label for="employee_id">Employee ID<span
-                                                class="text-danger">*</span></label>
+                                            <label for="employee_id">Employee ID</label>
                                         </div>
                                     </div>
-                                    <div class="col-sm-4 pr-0">
+                                    <div class="col-sm-3 pr-0">
+                                        <div class="form-group has-float-label has-required">
+                                            <v-select v-model="fields.ref_order_id" :options="order_list" label="order_code" :reduce="(order) =>order.order_id" id="ref_order_id" @search="onOrderSearch" placeholder="Search order No. ...">
+                                                <template slot="no-options">
+                                                    Type to search Order No. ...
+                                                </template>
+                                            </v-select>
+                                            <label for="ref_order_id">Ref Order No.</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3 pr-0">
                                         <div class="form-group has-float-label has-required mb-0">
                                             <input type="date" class="form-control" id="issueDate" placeholder="Issue Date" v-model="fields.issue_date" required>
                                             <label for="issueDate"> Issue Date</label>
                                         </div>
                                     </div>
-                                    <div class='col-sm-4 pr0'>
+                                    <div class='col-sm-2 pr0'>
                                         <div class="submit-invoice invoice-save-btn pull-right">
                                             <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button>
                                         </div>
@@ -323,6 +332,7 @@
                 fields:{
                     unit_id:"",
                     order_id:"",
+                    ref_order_id:"",
                     style_id:"",
                     buyer_id:"",
                     remarks:"",
@@ -485,9 +495,10 @@
                     params: this.fields,
                 })
                 .then(response => {
-                    console.log(response.data)
+                    // console.log(response.data)
                     if(response.data.type === 'success'){
                         this.itemList = response.data.value;
+                        this.fields.ref_order_id = this.fields.order_id;
                     }else{
                         $.notify(response.data.message, response.data.type);
                     }
@@ -552,6 +563,10 @@
                     
                     if(parseFloat(qty) < 0.1){
                         msg = 'Issue qty can not be null!';
+                        count++; 
+                    }
+                    if(this.fields.ref_order_id == null){
+                        msg = 'Ref order can not be null!';
                         count++; 
                     }
                     if(count === 0)

@@ -114,6 +114,7 @@ class FabricInspectionController extends Controller
             'g.package',
             'f.inspection_entry_status',
             'g.mr_buyer_b_id',
+            'g.mr_buyer_b_id as b_id',
             'g.id as gate_id',
             'g.shrinkage_sheet',
             'g.mr_supplier_id',

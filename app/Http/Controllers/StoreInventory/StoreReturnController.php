@@ -888,7 +888,7 @@ class StoreReturnController extends Controller
         $data['type'] = 'error';
         try {
             $getStock = DB::table('mbm_store_inventory.st_stocks')
-                ->select('id', 'item_id', 'qty', 'clr_id', 'pi_consumption', 'uom_id', 'size_length', 'art_id', 'shade_id', 'thread_brand', 'tex_id', 'depends_on', 'tape_id', 'size_id', 'qty')
+                ->select('id', 'item_id', 'qty', 'clr_id', 'pi_consumption', 'uom_id', 'size_length', 'art_id', 'shade_id', 'thread_brand', 'tex_id', 'depends_on', 'tape_id', 'size_id', 'qty', 'leftover_qty')
                 ->where('order_id', $request->order_id)
                 ->get();
             // dd($getStock);
@@ -946,7 +946,7 @@ class StoreReturnController extends Controller
 
     public function manualStore(Request $request)
     {   
-        // dd($request->all());
+        // return response()->json($request->all());
         $data['type'] = 'error';
         $validator = Validator::make($request->all(), [
             'issue_date' => 'required',
@@ -1004,7 +1004,9 @@ class StoreReturnController extends Controller
                         $details[] = $issueDetails;
                         // stock update
                         $qty = $value['qty'] + $value['issue_qty'];
-                        DB::table('mbm_store_inventory.st_stocks')->where('id', $value['id'])->update(['qty' => $qty]);
+                        $leftover_qty = $value['leftover_qty'] + $value['issue_qty'];
+                        $updatedArray = $request->left_over ? ['leftover_qty' => $leftover_qty] : ['qty' => $qty];
+                        DB::table('mbm_store_inventory.st_stocks')->where('id', $value['id'])->update($updatedArray);
                     }
                 }
             }

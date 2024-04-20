@@ -65,7 +65,9 @@ class POController extends Controller
         $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
         $countries = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
         $colors = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
-        return view('merch.po.new-list', compact('orderPoQty', 'poFiles', 'countries', 'colors', 'super_admin', 'view_po_action', 'order_wise_po_list', 'edit_po', 'view_po', 'po_costing', 'po_details_costing', 'po_syn', 'unitList', 'buyerList'));
+        $ports = collect(port_by_id())->pluck('port_name', 'id');
+        // return $ports;
+        return view('merch.po.new-list', compact('orderPoQty', 'poFiles', 'ports', 'countries', 'colors', 'super_admin', 'view_po_action', 'order_wise_po_list', 'edit_po', 'view_po', 'po_costing', 'po_details_costing', 'po_syn', 'unitList', 'buyerList'));
         return view("merch.po.list");
     }
 
@@ -91,19 +93,21 @@ class POController extends Controller
         $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
         $countries = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
         $colors = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
-        return view('merch.po.new-list', compact('orderPoQty', 'poFiles', 'countries', 'colors', 'super_admin', 'view_po_action', 'order_wise_po_list', 'edit_po', 'view_po', 'po_costing', 'po_details_costing', 'po_syn', 'unitList', 'buyerList'));
+        $ports = collect(port_by_id())->pluck('port_name', 'id');
+        return view('merch.po.new-list', compact('orderPoQty', 'poFiles', 'ports', 'countries', 'colors', 'super_admin', 'view_po_action', 'order_wise_po_list', 'edit_po', 'view_po', 'po_costing', 'po_details_costing', 'po_syn', 'unitList', 'buyerList'));
     }
 
     public function newData(Request $request)
     {  
         $query = DB::table("mr_purchase_order as po")
-            ->select( "po.po_no", "po.po_qty", "po.remarks", "po.po_ex_fty", "po.po_delivery_country",
-            "po.country_fob", "po.clr_id", "po.po_id", "po.sent_commercial", "po.po_status",
-            "po.selling_fob","o.order_code","o.unit_id", "o.mr_buyer_b_id","o.order_qty",
+            ->select( "po.po_no", "po.po_qty", "po.remarks", "po.po_ex_fty", "po.po_delivery_country", "po.priority_flag","po.others",
+            "po.country_fob", "po.clr_id", "po.po_id", "po.sent_commercial", "po.po_status", "po.port_id","po.rfid_requirement",
+            "po.selling_fob","o.order_code","o.unit_id", "o.mr_buyer_b_id", "o.order_qty", "po.hanger_status", "po.vendor_code",
             DB::raw("CONCAT(s.stl_no,'-', ms.se_name) AS stl_no"), "ms.se_name", "po.mr_order_entry_order_id as order_id")
             ->leftJoin("mr_order_entry as o", "po.mr_order_entry_order_id", "o.order_id")
             ->leftJoin("mr_style as s", "o.mr_style_stl_id", "s.stl_id")
             ->leftJoin("mr_season as ms", "s.mr_season_se_id", "ms.se_id")
+            ->whereIn('o.mr_buyer_b_id', auth()->user()->buyer_permissions())
             // For DataTable
             ->when($request->filled('search'), function ($q) use ($request) {
                 $q->where('o.order_code', 'like', "%{$request->search}%")
@@ -159,6 +163,53 @@ class POController extends Controller
                                     })->keys()->toArray();
                                     $q->whereIn('po.clr_id', $filteredColors);
                                     break;
+                                case 'others':
+                                    $ports = collect(port_by_id())->pluck('port_name', 'id');
+                                    $filteredPorts = $ports->filter(function ($clr_name) use ($value) {
+                                        return stripos($clr_name, $value) !== false;
+                                    })->keys()->toArray();
+                                    $q->whereIn('po.port_id', $filteredPorts)
+                                    ->orWhere($name, 'like', "%{$value}%");
+                                    break;
+                                case 'priority_flag':
+                                        $q->where(function ($query) use ($value) {
+                                            $strings_to_match = ['D8', 'd', 'D', '8'];
+                                            $inv = 0;
+                                            foreach ($strings_to_match as $str) {
+                                                if (stripos($value, $str) !== false) {
+                                                    $inv = 1;
+                                                    break;
+                                                }
+                                            }
+                                            $query->where('po.priority_flag', '=', $inv);
+                                        });
+                                        break;
+                                case 'rfid':
+                                        $q->where(function ($query) use ($value) {
+                                            $strings_to_match = ['Yes', 'YES', 'Y', 'E', 'S', 'Ye', 'YE', 'y', 'e', 's','yes','ye'];
+                                            $inv = 0;
+                                            foreach ($strings_to_match as $str) {
+                                                if (stripos($value, $str) !== false) {
+                                                    $inv = 1;
+                                                    break;
+                                                }
+                                            }
+                                            $query->where('po.rfid_requirement', '=', $inv);
+                                        });
+                                        break;
+                                case 'hanger_status':
+                                        $q->where(function ($query) use ($value) {
+                                            $strings_to_match = ['Yes', 'YES', 'Y', 'E', 'S', 'Ye', 'YE', 'y', 'e', 's','yes','ye'];
+                                            $inv = 0;
+                                            foreach ($strings_to_match as $str) {
+                                                if (stripos($value, $str) !== false) {
+                                                    $inv = 1;
+                                                    break;
+                                                }
+                                            }
+                                            $query->where('po.hanger_status', '=', $inv);
+                                        });
+                                        break;
                                 case 'stl_no':
                                     $q->where(function ($query) use ($value) {
                                         $query->where('s.stl_no', 'like', "%{$value}%")

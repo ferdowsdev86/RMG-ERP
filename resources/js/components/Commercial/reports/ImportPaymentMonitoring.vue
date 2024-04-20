@@ -186,6 +186,38 @@
                     acc[key].totalPaidAmount += parseFloat(dad_amount||0);
                     return acc;
                 }, {}) : [];
+                /*
+                const groupedData = data.reduce((acc, item) => {
+                    const { value, dad_amount, btb_master: { lc_currency, file: { hr_unit } } } = item;
+
+                    // Convert string values to floats for proper arithmetic operations
+                    const numericValue = parseFloat(value) || 0;
+                    const numericDadAmount = parseFloat(dad_amount) || 0;
+
+                    // Ensure we initialize structures for each unit
+                    if (!acc[hr_unit]) {
+                        acc[hr_unit] = { unit: hr_unit, currencies: [] };
+                    }
+
+                    // Find or create currency entry
+                    let currencyEntry = acc[hr_unit].currencies.find(c => c.currency === lc_currency);
+                    if (!currencyEntry) {
+                        currencyEntry = {
+                            currency: lc_currency,
+                            totalAmount: 0,
+                            totalPaidAmount: 0
+                        };
+                        acc[hr_unit].currencies.push(currencyEntry);
+                    }
+
+                    // Aggregate the values
+                    currencyEntry.totalAmount += numericValue;
+                    currencyEntry.totalPaidAmount += numericDadAmount;  // Assuming dad_amount as paid amount
+                    return acc;
+                }, {});
+
+                const result = Object.values(groupedData);
+                */
             }
         },
         methods: {

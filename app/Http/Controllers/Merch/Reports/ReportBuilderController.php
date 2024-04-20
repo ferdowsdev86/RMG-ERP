@@ -3447,7 +3447,7 @@ class ReportBuilderController extends Controller
 
         // Fetching st_inventory data
         $st_inventory_records = DB::table('mbm_store_inventory.st_stocks')
-            ->select('order_id', 'item_id', DB::raw('SUM(receive_qty) as receive_qty'), DB::raw('SUM(qty) as stock_qty'))
+            ->select('order_id', 'item_id', DB::raw('SUM(receive_qty) as receive_qty'), DB::raw('SUM(qty) as stock_qty'), DB::raw('SUM(receive_qty-qty) as issue_qty'))
             ->whereIn('order_id', $ordIds)
             ->groupBy('order_id', 'item_id')
             ->get();
@@ -3462,6 +3462,7 @@ class ReportBuilderController extends Controller
                 'item_id' => $record->item_id,
                 'receive_qty' => $record->receive_qty,
                 'stock_qty' => $record->stock_qty,
+                'issue_qty' => $record->issue_qty,
             ];
         }
 
@@ -3559,6 +3560,7 @@ class ReportBuilderController extends Controller
                     $p->received_qty = $receiveQty+$p->incomplete_qty;
                     $p->gate_in_qty = $actYds;
                     $p->stock_qty = isset($st_inventory[$q->order_id.'-'.$p->mr_cat_item_id]) && isset($st_inventory[$q->order_id.'-'.$p->mr_cat_item_id]['stock_qty'])?round($st_inventory[$q->order_id.'-'.$p->mr_cat_item_id]['stock_qty']):0;
+                    $p->issue_qty = isset($st_inventory[$q->order_id.'-'.$p->mr_cat_item_id]) && isset($st_inventory[$q->order_id.'-'.$p->mr_cat_item_id]['issue_qty'])?round($st_inventory[$q->order_id.'-'.$p->mr_cat_item_id]['issue_qty']):0;
                     if($p->received_qty > 0 && $p->pi_qty > 0){
                         $p->receive_percentage = number_format(($p->received_qty / $p->pi_qty) * 100, 2, '.', '');
                     }else{

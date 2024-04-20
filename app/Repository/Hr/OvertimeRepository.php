@@ -276,7 +276,7 @@ class OvertimeRepository
 			//breakMinute 60
 			$romadarStart = date('Y-m-d', strtotime('2024-03-12'));
 			$romadarEnd = date('Y-m-d', strtotime('2024-04-11'));
-			if($shift->time->hr_shift_unit_id == 2 && ($date >= $romadarStart) && ($date <= $romadarEnd)){
+			if(($date >= $romadarStart) && ($date <= $romadarEnd)){
 				$breakMin = 30;
 				$shiftBreakStart = Carbon::parse($shiftOutTime)->addHours(15)->format('Y-m-d H:i:s');
 			}else{

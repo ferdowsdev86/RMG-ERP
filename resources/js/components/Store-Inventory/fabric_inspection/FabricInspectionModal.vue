@@ -25,7 +25,7 @@
                                     </button>
                                 </div>
                                 <div class="col-sm-2 pr-0">
-                                    <div class="form-group has-float-label select-search-group" style="background:red" v-if="item.b_id == '68'">
+                                    <div class="form-group has-float-label select-search-group" style="background:red">
                                         <v-select @input="shrinkageGroupOnChange" v-model="item.shrinkage_sheet" :options="shrinkage_sheets" label="name" :reduce="(sheet) => sheet.id" id="shrinkage_sheet" placeholder=""> </v-select>
                                         <label for="shrinkage_sheet">Sheet </label>
                                     </div>

@@ -114,7 +114,7 @@ class GateIn2InventoryController extends Controller
                 $data = $data->get();
 
                 $s = DB::table("mbm_store_inventory.st_stocks as s")
-                        ->select("s.order_id", "s.clr_id", "s.qty", "s.uom_id", "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", "o.order_qty", "o.pcd", "a.art_name", "a.composition", "a.construction", "i.item_name", "i.id as item_id", DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, a.id, i.id) as grp_key"))
+                        ->select("s.order_id", "s.clr_id", "s.qty", "s.leftover_qty as leftover", "s.uom_id", "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", "o.order_qty", "o.pcd", "a.art_name", "a.composition", "a.construction", "i.item_name", "i.id as item_id", DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, a.id, i.id) as grp_key"))
                         ->leftJoin('mr_order_entry as o', 'o.order_id', "s.order_id")
                         ->leftJoin('mr_cat_item as i', 'i.id', 's.item_id')
                         ->leftJoin('mr_article as a', 'a.id', 's.art_id')
@@ -208,6 +208,7 @@ class GateIn2InventoryController extends Controller
                             'stock' => 'Yes',
                             'stock_qty' => $a->qty,
                             'incomplete_stock_qty' => 0,
+                            'leftover' => $a->leftover,
                             'order_month' => Carbon::create()->month($a->order_month)->Format('F'),
                             'color' => isset($colors[$a->clr_id]) ? $colors[$a->clr_id]->clr_name : 'N/A',
                             'item_name' => $a->item_name,
@@ -242,7 +243,8 @@ class GateIn2InventoryController extends Controller
                     'serial' => -1,
                     'order_qty' => collect($data)->sum('order_qty'),
                     'incomplete_stock_qty' => collect($data)->sum('incomplete_stock_qty'),
-                    'stock_qty' => collect($data)->sum('stock_qty'),  
+                    'stock_qty' => collect($data)->sum('stock_qty'),
+                    'leftover' => collect($data)->sum('leftover'),
                 ];
 
                 $page = $request->has('page') ? $request->page : 1;

@@ -89,6 +89,7 @@
                                                     <th>UOM</th>
                                                     <th>Incomplete Stock</th>
                                                     <th>Stock Qty.</th>
+                                                    <th>Leftover Qty.</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -109,6 +110,7 @@
                                                             <td colspan="17">&nbsp;</td>
                                                             <th class="text-right">{{ numberFormat(summary.incomplete_stock_qty, 0, '.', ',') }}</th>
                                                             <th class="text-right">{{ numberFormat(summary.stock_qty, 0, '.', ',') }}</th>
+                                                            <th class="text-right">{{ numberFormat(summary.leftover, 0, '.', ',') }}</th>
                                                         </tr>
                                                     </template>
                                                     <template v-if="tableData.length > 0">
@@ -151,10 +153,11 @@
                                                                 <span class="hover-text-primary" style="cursor: pointer;" @click="openTimeLine(data)">{{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}</span>
                                                             </td>
                                                             <td class="text-right">{{ numberFormat(data.stock_qty, 2, '.', ',') }}</td>
+                                                            <td class="text-right">{{ numberFormat(data.leftover, 2, '.', ',') }}</td>
                                                         </tr>
                                                     </template>
                                                     <tr v-else>
-                                                        <td colspan="19" class="text-center">
+                                                        <td colspan="20" class="text-center">
                                                             <div class="alert alert-primary" role="alert">
                                                                 <div class="iq-alert-text">{{ fallbackMessge }}</div>
                                                             </div>

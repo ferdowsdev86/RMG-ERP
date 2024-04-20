@@ -15,7 +15,7 @@
                     {{-- <td colspan="23" style="text-align: center; font-weight: bold;"><h1>{{$heading['unit_name']}}</h1></td> --}}
                 </tr>
                 <tr class="text-center">
-                    <td colspan="12" style="text-align: center; font-weight: bold;"><h3>{{ $heading['title'] }}</h3></td>
+                    <td colspan="12" style="text-align: center; font-weight: bold;"><h3>{{ $attrs['title'] }}</h3></td>
                 </tr>
                 
             </thead>
@@ -69,9 +69,9 @@
                             <td style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->leftover, 2, '.', ',') ?? '' }}</td>
                         @else
                             <td colspan="16">Total</td>
-                            <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9; font-weight: bold;">{{ number_format($row->incomplete_stock_qty, 0, '.', ',') ?? '' }}</th>
-                            <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9; font-weight: bold;">{{ number_format($row->stock_qty, 0, '.', ',') ?? '' }}</th>
-                            <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9; font-weight: bold;">{{ number_format($row->leftover, 0, '.', ',') ?? '' }}</th>
+                            <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9; font-weight: bold;">{{ $attrs['prev_request']['has_incomplete'] == 'true' && $row->incomplete_stock_qty ? number_format($row->incomplete_stock_qty, 0, '.', ',') : '' }}</th>
+                            <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9; font-weight: bold;">{{ $attrs['prev_request']['has_stock'] == 'true' && $row->stock_qty ? number_format($row->stock_qty, 0, '.', ',') : '' }}</th>
+                            <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9; font-weight: bold;">{{ $attrs['prev_request']['has_leftover'] == 'true' && $row->leftover ? number_format($row->leftover, 0, '.', ',') : '' }}</th>
                         @endif
                     </tr>
                 @endforeach

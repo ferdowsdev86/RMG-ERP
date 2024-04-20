@@ -86,6 +86,7 @@ class GateIn2InventoryController extends Controller
             }
 
             if ($request->has('category') == 1) {
+                
                 $data = DB::table("mbm_store_inventory.st_inspection_fabric as f")
                             ->select(
                                 "f.inspection_id",
@@ -222,6 +223,34 @@ class GateIn2InventoryController extends Controller
                         $serial++;
                     }
                 });
+                $finalData = [];
+                if(($request->has_leftover === 'true' && $request->has_incomplete === 'true' && $request->has_stock == 'true')) {
+                    $finalData = $data;
+                } else {
+                    if($request->has_incomplete === 'true') {
+                        $inc = $data->where('incomplete_stock_qty', '>', 0)->toArray();
+                        if(count($inc) > 0) {
+                            $finalData = count($finalData) > 0?array_merge($finalData, $inc):$inc;
+                        }
+                        
+                    }
+
+                    if($request->has_stock === 'true') {
+                        $sto = $data->where('stock_qty', '>', 0)->toArray();
+                        if(count($sto) > 0) {
+                            $finalData = count($finalData) > 0 ?array_merge($finalData, $sto):$sto;
+                        }
+                    }
+
+                    if($request->has_leftover === 'true') {
+                        $lettov = $data->where('leftover', '>', 0)->toArray();
+                        if(count($lettov) > 0) {
+                            $finalData = count($finalData) > 0 ?array_merge($finalData, $lettov):$lettov;
+                        }
+                    }
+                }
+                $data = collect($finalData)->keyBy('serial')->unique('serial');
+
                 if ($request->has('action')) {
                     $data = $data->toArray();
 
@@ -237,6 +266,7 @@ class GateIn2InventoryController extends Controller
                         $data, 
                         [
                             'title' => "Gate In To Inventory Report",
+                            'prev_request' => $request->all(),
                         ]
                     ), "gate-in-to-inventory.xlsx");
                 }
@@ -248,7 +278,7 @@ class GateIn2InventoryController extends Controller
                     'stock_qty' => collect($data)->sum('stock_qty'),
                     'leftover' => collect($data)->sum('leftover'),
                 ];
-
+                
                 $page = $request->has('page') ? $request->page : 1;
                 $perPage = 14;
                 if ($request->has('per_page')) $perPage = $request->per_page;
@@ -262,6 +292,7 @@ class GateIn2InventoryController extends Controller
                 $data = [
                     'data' => extract_paginated_response($paginator->toArray()),
                     'summary' => $total,
+                    'prev_request' => $request->all()
                 ];
 
                 return response()->json($data);        

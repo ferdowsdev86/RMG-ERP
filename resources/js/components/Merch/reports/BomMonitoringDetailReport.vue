@@ -73,6 +73,9 @@
                                     Stock QTY
                                 </th>
                                 <th scope="col" class="table-customization-flat">
+                                    Issue QTY
+                                </th>
+                                <th scope="col" class="table-customization-flat">
                                     Received (%)
                                 </th>
                             </tr>
@@ -97,15 +100,15 @@
                                     <th scope="col" colspan="2" style="background-color: #c6e0f5;">
                                         Buyer: {{ order.buyer }}
                                     </th>
-                                    <th scope="col" colspan="3" style="background-color: #c6e0f5;">
+                                    <th scope="col" colspan="4" style="background-color: #c6e0f5;">
                                         Style: {{ order.stl_no }}
                                     </th>
                                 </tr>
                                 <template v-for="( cat_bm_data, b_key, b_index ) in order.ord_bom_cost_bk">
                                     <template>
                                         <tr class="sticky-top" style="top:80px; z-index: 0;">
-                                            <th colspan="14" style="background-color: #d6d8db;" v-if="b_key == 'Fab'">Fabric</th>
-                                            <th colspan="14" style="background-color: #d6d8db;" v-else>Trims</th>
+                                            <th colspan="15" style="background-color: #d6d8db;" v-if="b_key == 'Fab'">Fabric</th>
+                                            <th colspan="15" style="background-color: #d6d8db;" v-else>Trims</th>
                                         </tr>
                                         <template v-for="(bm_data, bm_key) in cat_bm_data">
                                             <tr>
@@ -191,6 +194,7 @@
                                                 <td>{{ bm_data.gate_in_qty }}</td>
                                                 <td>{{ bm_data.incomplete_qty }}</td>
                                                 <td>{{ bm_data.stock_qty }}</td>
+                                                <td>{{ bm_data.issue_qty }}</td>
                                                 <td class="text-center"
                                                     :class="bm_data.receive_percentage == '100' ? 'bg-success' : ''">{{
                                                         bm_data.receive_percentage + ' %' }}

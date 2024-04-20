@@ -8,7 +8,7 @@
 			$vat = 0;
 			$pay_now = systemDoubleValue($pay_now-$vat, 4);
 			$currency_gain_loss = ($paymentDetails['bill-amount']-$paymentDetails['payment-paid'])-($paymentDetails['payment-bill-amount']-$paymentDetails['payment-payment-paid']);
-			
+
 			$system_gain_loss = 0;
 			if($systemExchangeRate){
 				$system_gain_loss = ($paymentDetails['system-old-bill-amount']-$paymentDetails['system-old-payment-paid'])-($paymentDetails['system-bill-amount']-$paymentDetails['system-payment-paid']);
@@ -109,7 +109,7 @@
 			}
 
 			$pay_now = systemDoubleValue($pay_now-$vat, 4);
-			
+
 			$currency_gain_loss = ((in_array($payment->bill_type, ['po-advance', 'grn']) ? $paymentDetails['bill-amount']-$paymentDetails['payment-paid'] : $poDetails['po-due']))-((in_array($payment->bill_type, ['po-advance', 'grn']) ? $paymentDetails['payment-bill-amount']-$paymentDetails['payment-payment-paid'] : $poDetails['payment-po-due']));
 
 			$system_gain_loss = 0;
@@ -140,7 +140,7 @@
 					<label for="pay-amounts-{{ $payment->id }}">
 						<strong>Pay Amount</strong>
 					</label>
-					<input type="number" step="any" min="0" max="{{ $pay_now }}" class="form-control text-right pay-amounts rounded" name="pay_amount[{{ $payment->id }}]" onkeypress="return isNumberKey(event)" onchange="calculatePaymentAmount($(this), '{{ systemDoubleValue(($pay_now), ) }}', 'payment')" value="{{ systemDoubleValue(($pay_now), 4) }}" readonly>
+					<input type="number" step="any" min="0" max="{{ $pay_now }}" class="form-control text-right pay-amounts rounded" name="pay_amount[{{ $payment->id }}]" onkeypress="return isNumberKey(event)" onchange="calculatePaymentAmount($(this), '{{ systemDoubleValue(($pay_now), ) }}', 'payment')" value="{{ systemDoubleValue(($pay_now), 4) }}" >
 				</div>
 			</div>
 		</div>
@@ -216,7 +216,7 @@
 				</div>
 			@endif
 		</div>
-		
+
 		@endif
 	</div>
 

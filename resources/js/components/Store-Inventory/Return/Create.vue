@@ -172,7 +172,15 @@
                                             <label for="issueDate">Return Date</label>
                                         </div>
                                     </div>
-                                    <div class='col-sm-4 pr0'>
+                                    <div class="col-sm-2 pr-0">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" v-model="fields.left_over" id="flexCheckDefault">
+                                            <label class="form-check-label" for="flexCheckDefault">
+                                                Left Over
+                                            </label>    
+                                        </div>
+                                    </div>
+                                    <div class='col-sm-2 pr0'>
                                         <div class="submit-invoice invoice-save-btn pull-right">
                                             <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button>
                                         </div>

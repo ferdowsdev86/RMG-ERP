@@ -33,10 +33,70 @@ class FabricInspectionController extends Controller
 
     public function index()
     {
+        $tableData = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
+            ->select(
+                'f.*',
+                'im.imp_code',
+                'im.inv_no',
+                's.sup_name',
+                'b.b_name',
+                'b.b_id',
+                'g.package',
+                'st.stl_no',
+                'g.challan_no',
+                'g.id as gate_id',
+                'g.shrinkage_sheet',
+                'gid.gate_in_id',
+                // DB::raw('ROUND(sum(f.inv_yds),2) as total_inv_yds'),
+                DB::raw("CONCAT(CONCAT(gid.gate_in_id,'_',CONCAT(f.after_clr_group_id,'_',CONCAT(REPLACE(f.after_clr_group_name,' ','_'),'_',f.after_clr_group_code))),'_',f.stl_id) as ref_code"),
+                'clr.clr_name',
+                'gid.art_id',
+                'art.art_name',
+                'f.after_clr_group_name as ref_clr_name'
+            )
+            ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
+            ->leftJoin('mbm_store_inventory.gate_in AS g', 'gid.gate_in_id', 'g.id')
+            ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
+            ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
+            ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
+            ->leftJoin('mr_style AS st', 'f.stl_id', 'st.stl_id')
+            ->leftJoin('mr_material_color AS clr', 'f.clr_id', 'clr.clr_id')
+            ->leftJoin('mr_article AS art', 'gid.art_id', 'art.id')
+            ->whereNotNull('f.gi_child_id')
+            ->whereNotNull('f.clr_name')
+            ->whereNotNull('f.reference_clr_code')
+            ->whereIn('g.receiver_unit_id', auth()->user()->unit_permissions())
+            ->orderBy('f.id', 'asc')
+            // ->where('g.challan_no','E23-00054')
+            // ->groupBy(['g.challan_no', 'f.reference_clr_id',  'f.clr_name','f.reference_clr_code' ])
+            ->get();
+        // dd(collect($tableData)->groupBy('ref_code'));
+        $data['tableData'] = collect($tableData)->groupBy('ref_code')->map(function ($q) {
+            $data = (object)[];
+            $data = collect($q)->first();
+            $data->total_roll = collect($q)->count();
+            $data->total_inv_yds = number_format(collect($q)->sum('inv_yds'), 2, '.', ',');
+            return $data;
+        })->values()->all();
+        $data['styles']  = DB::table('mr_style')->select(["stl_id", "stl_no"])
+            ->orderBy('stl_id', 'desc')
+            ->get();
+
+        $data['po_list'] = DB::table('mr_purchase_order')->select('po_id', 'po_no')
+            ->whereNotNull('po_no')
+            ->get();
+        $data['color'] = material_color_by_id();
+        $data['buyers'] = DB::table('mr_buyer')->select('b_name', 'b_id')->get();
+        $data['suppliers'] = DB::table('mr_supplier')->select('sup_name', 'sup_id')->get();
+        return view('store_inventory.inspection.fabric.index', compact('data'));
+    }
+    
+    public function new()
+    {
         $data['buyers'] = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
         $data['suppliers'] = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
         $data['articles'] = collect(article_by_id())->pluck('art_name', 'id');
-        return view('store_inventory.inspection.fabric.index', compact('data'));
+        return view('store_inventory.inspection.fabric.index_new', compact('data'));
     }
 
     function dataTable(Request $request)
@@ -54,7 +114,9 @@ class FabricInspectionController extends Controller
             'g.package',
             'f.inspection_entry_status',
             'g.mr_buyer_b_id',
+            'g.mr_buyer_b_id as b_id',
             'g.id as gate_id',
+            'g.shrinkage_sheet',
             'g.mr_supplier_id',
             DB::raw("CONCAT(CONCAT(gid.gate_in_id,'_',CONCAT(f.after_clr_group_id,'_',CONCAT(REPLACE(f.after_clr_group_name,' ','_'),'_',f.after_clr_group_code))),'_',f.stl_id) as ref_code"),
             'gid.art_id',

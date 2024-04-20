@@ -264,11 +264,12 @@ class ReportBuilderController extends Controller
                 'gi.package',
                 'uom.measurement_short_name as pkg_uom',
                 'gid.receive_qty',
+                'gid.gate_in_id',
                 DB::raw('(SELECT ROUND(SUM(sif.inv_yds), 2) FROM mbm_store_inventory.st_inspection_fabric as sif LEFT JOIN mbm_store_inventory.st_inspection_master as sim ON sim.id = sif.inspection_id WHERE sim.gi_id = gi.id) as challan_qty'),
                 DB::raw('(SELECT COUNT(sif.id) FROM mbm_store_inventory.st_inspection_fabric as sif LEFT JOIN mbm_store_inventory.st_inspection_master as sim ON sim.id = sif.inspection_id WHERE sim.gi_id = gi.id) as roll_count'),
                 DB::raw('(SELECT SUM(sad.receive_qty) FROM mbm_store_inventory.st_accessories_details as sad WHERE sad.gate_in_id = gi.id) as acc_received'),
             )
-            ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'gid.gate_in_id', '=', 'gi.id')
+            ->join('mbm_store_inventory.gate_in_details AS gid', 'gid.gate_in_id', '=', 'gi.id')
             ->leftJoin('mbmcomm.import_master AS im', 'im.id', '=', 'gi.import_master_id')
             ->leftJoin('mbm_store_inventory.st_inspection_master AS sim', 'sim.gi_id', '=', 'gi.id')
             ->leftJoin('mbmcomm.btb_master AS bm', 'bm.id', '=', 'im.btb_master_id')

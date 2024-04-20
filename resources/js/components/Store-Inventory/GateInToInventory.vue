@@ -49,7 +49,28 @@
                                             </div>
                                         </div>
 
-                                        <div class="col-md-6"></div>
+                                        <div class="col-md-1">
+                                            <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
+                                                <input type="checkbox" id="has_incomplete" class="custom-control-input bg-primary unit" v-model="fields.has_incomplete" value="1">
+                                                <label for="has_incomplete" class="custom-control-label">Incomplete</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-1">
+                                            <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
+                                                <input type="checkbox" id="has_stock" class="custom-control-input bg-primary unit" v-model="fields.has_stock" value="1">
+                                                <label for="has_stock" class="custom-control-label">Stock</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-1">
+                                            <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
+                                                <input type="checkbox" id="has_leftover" class="custom-control-input bg-primary unit" v-model="fields.has_leftover" value="1">
+                                                <label for="has_leftover" class="custom-control-label">Leftover</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-3">&nbsp;</div>
 
                                         <div class="col-md-2 pb-0">
                                             <div class="form-group text-center pull-right">
@@ -108,14 +129,14 @@
                                                     <template v-if="summary != null">
                                                         <tr>
                                                             <td colspan="17">&nbsp;</td>
-                                                            <th class="text-right">{{ numberFormat(summary.incomplete_stock_qty, 0, '.', ',') }}</th>
-                                                            <th class="text-right">{{ numberFormat(summary.stock_qty, 0, '.', ',') }}</th>
-                                                            <th class="text-right">{{ numberFormat(summary.leftover, 0, '.', ',') }}</th>
+                                                            <th class="text-right"><template v-if="prev_request && prev_request.has_incomplete == 'true'">{{ numberFormat(summary.incomplete_stock_qty, 0, '.', ',') }}</template></th>
+                                                            <th class="text-right"><template v-if="prev_request && prev_request.has_stock == 'true'">{{ numberFormat(summary.stock_qty, 0, '.', ',') }}</template></th>
+                                                            <th class="text-right"><template v-if="prev_request && prev_request.has_leftover == 'true'">{{ numberFormat(summary.leftover, 0, '.', ',') }}</template></th>
                                                         </tr>
                                                     </template>
                                                     <template v-if="tableData.length > 0">
-                                                        <tr v-for="data in tableData">
-                                                            <td>{{ data.serial }}</td>
+                                                        <tr v-for="(data, key) in tableData" :key="key">
+                                                            <td>{{ (meta.current_page * meta.per_page) - meta.per_page + key + 1  }}</td>
                                                             <td>{{ data.buyer }}</td>
                                                             <td>{{ data.unit }}</td>
                                                             <td>{{ data.order_code }}</td>
@@ -258,9 +279,13 @@
                 loading: false,
                 tableData: [],
                 summary: null,
+                prev_request: null,
                 fields: {
                     category: null,
-                    unit: null
+                    unit: null,
+                    has_incomplete: true,
+                    has_stock: true,
+                    has_leftover: true,
                 },
                 links: {},
                 meta: {
@@ -310,6 +335,9 @@
 
                     data.page = this.page;
                     data.search = this.search;
+                    data.has_incomplete = this.fields.has_incomplete;
+                    data.has_stock = this.fields.has_stock;
+                    data.has_leftover = this.fields.has_leftover;
 
                     if (action != 'web') {
                         const query = decodeURI($.param(data));
@@ -325,6 +353,7 @@
                                         if (res.data.data) {
                                             this.tableData = res.data.data.data;
                                             this.summary = res.data.summary;
+                                            this.prev_request = res.data.prev_request;
                                         }
 
                                         this.tableData = Object.values(this.tableData);

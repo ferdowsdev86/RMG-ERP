@@ -520,7 +520,6 @@ class ReportBuilderController extends Controller
              ->leftJoin('hr_unit as u', 'si.unit_id','u.hr_unit_id')
              ->selectRaw("u.hr_unit_short_name as unit_name,b.b_name,s.stl_no,o.order_code,sid.item_name,sid.issue_qty as qty,
              sid.uom,DATE_FORMAT(si.issue_date,'%d-%b-%y') as issue_date,
-             CASE WHEN si.type = 1 THEN 'FABRIC' ELSE 'ACCESSORIES' END as category,
              CONCAT(si.order_id,'_',CONCAT(REPLACE(sid.item_name,'','_'),'_',REPLACE(DATE_FORMAT(si.issue_date,'%d-%b-%y'),'-','_'))) as item_date")
              ->whereIn('si.type',[1,2])
              ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
@@ -556,8 +555,7 @@ class ReportBuilderController extends Controller
                     "item_name" =>  $item_data->item_name,
                     "qty" => collect($q)->sum('qty'),
                     "uom" =>  $item_data->uom,
-                    "issue_date" =>  $item_data->issue_date,
-                    "category" => $item_data->category
+                    "issue_date" =>  $item_data->issue_date
                 ];
             })->values();
         }

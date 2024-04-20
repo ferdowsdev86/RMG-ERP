@@ -186,6 +186,7 @@ class GateIn2InventoryController extends Controller
 
                     $item->composition = isset($item->composition) ? htmlspecialchars($item->composition) : '';
                     $item->construction = isset($item->construction) ? htmlspecialchars($item->construction) : '';
+                    $item->leftover = 0; // act as fallback
     
                     $serial++;
 
@@ -228,7 +229,8 @@ class GateIn2InventoryController extends Controller
                         'serial' => -1,
                         'order_qty' => collect($data)->sum('order_qty'),
                         'incomplete_stock_qty' => collect($data)->sum('incomplete_stock_qty'),
-                        'stock_qty' => collect($data)->sum('stock_qty'),  
+                        'stock_qty' => collect($data)->sum('stock_qty'),
+                        'leftover' => collect($data)->sum('leftover'),  
                     ]);
 
                     return Excel::download(new GateInToInventory(

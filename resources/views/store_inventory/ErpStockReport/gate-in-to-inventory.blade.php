@@ -32,14 +32,15 @@
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Ex Factory Date</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Order Qty.</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Color</th>
-                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Article</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Style</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Article</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">PI</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Gate In</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Item</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">UOM</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Incomplete Stock</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Stock Qty.</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Leftover Qty.</th>
                 </tr>
             </thead>
             
@@ -56,8 +57,8 @@
                             <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->pcd ?? '' }}</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->ex_factory_date ?? '' }}</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->order_qty, 0, '.', ',') ?? '' }}</td>
-                            <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->style_no ?? '' }}</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->color ?? '' }}</td>
+                            <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->stl_no ?? '' }}</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->art_name ?? '' }}</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->pi_no ?? '' }}</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{ $row->gate_in_code ?? '' }}</td>
@@ -65,10 +66,12 @@
                             <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">Yard</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->incomplete_stock_qty, 2, '.', ',') ?? '' }}</td>
                             <td style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->stock_qty, 2, '.', ',') ?? '' }}</td>
+                            <td style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->leftover, 2, '.', ',') ?? '' }}</td>
                         @else
                             <td colspan="16">Total</td>
-                            <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->incomplete_stock_qty, 0, '.', ',') ?? '' }}</th>
-                            <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9;">{{ number_format($row->stock_qty, 0, '.', ',') ?? '' }}</th>
+                            <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9; font-weight: bold;">{{ number_format($row->incomplete_stock_qty, 0, '.', ',') ?? '' }}</th>
+                            <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9; font-weight: bold;">{{ number_format($row->stock_qty, 0, '.', ',') ?? '' }}</th>
+                            <th style="border: 1px solid black; vertical-align: middle; text-align: right; background-color: #fde9d9; font-weight: bold;">{{ number_format($row->leftover, 0, '.', ',') ?? '' }}</th>
                         @endif
                     </tr>
                 @endforeach

@@ -3,6 +3,7 @@
 namespace App\Models\PmsModels\Grn;
 
 use App\Models\BaseModel;
+use App\Models\PmsModels\Accounts\EntryItem;
 use Illuminate\Support\Facades\DB;
 use App\Models\PmsModels\Warehouses;
 use App\Models\PmsModels\RequisitionDelivery;
@@ -48,6 +49,11 @@ class GoodsReceivedItemStockIn extends BaseModel
     public function relWarehouse()
     {
         return $this->belongsTo(Warehouses::class, 'warehouse_id', 'id');
+    }
+
+    public function entry_item()
+    {
+        return $this->hasOne(EntryItem::class, 'source', 'id')->where('type','grn')->where('debit_credit','D');
     }
 
     public function fixedAssetLocation()

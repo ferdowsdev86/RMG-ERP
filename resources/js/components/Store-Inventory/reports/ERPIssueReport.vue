@@ -28,6 +28,12 @@
                         <h4 class="text-center font-weight-bold">
                             ERP ISSUE REPORT
                         </h4>
+                        <h6 style=" font-weight: bold; text-align: center;" v-if="fields.from_date">
+                            From {{ fields.from_date }} to {{ fields.to_date }}
+                        </h6>
+                        <h6 style=" font-weight: bold; text-align: center; text-transform: capitalize;" v-if="fields.from_date">
+                            Total Qty: {{ new Intl.NumberFormat('en-IN').format(totalQuantity) }}
+                        </h6>
                         <div class="report-gsp-fixed" id="printArea">
                             <table class="table table-bordered table-sm">
                                 <thead class="bg-primary">
@@ -37,7 +43,6 @@
                                         <th>Buyer</th>
                                         <th>Style</th>
                                         <th>Order</th>
-                                        <th>Category</th>
                                         <th>Item</th>
                                         <th>UOM</th>
                                         <th>Qty</th>
@@ -55,7 +60,6 @@
                                             <td class="text-center">{{ item.b_name }}</td>
                                             <td class="text-center">{{ item.stl_no }}</td>
                                             <td class="text-center">{{ item.order_code }}</td>
-                                            <td class="text-center">{{ item.category }}</td>
                                             <td class="text-center">{{ item.item_name }}</td>
                                             <td class="text-center">{{ item.uom }}</td>
                                             <td class="text-center">{{ new Intl.NumberFormat('en-IN').format(item.qty) }}</td>
@@ -84,6 +88,12 @@ export default {
     props: ["data", "fields"],
 
     created() {},
+
+    computed: {
+        totalQuantity: function() {
+            return this.data.reduce((acc, item) => acc + item.qty, 0);
+        }
+    },
 
     methods: {
         onScroll: function (event) {},

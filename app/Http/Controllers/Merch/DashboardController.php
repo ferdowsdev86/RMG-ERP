@@ -912,7 +912,7 @@ class DashboardController extends Controller
             ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'f.gi_child_id', 'gid.id')
             ->leftJoin('mbm_store_inventory.st_inventory as inv', 'inv.roll', '=', 'f.roll_no')
             // ->whereNull('inv.qty')
-            ->where('inv.inspection_type', 'Fabric')
+            // ->where('inv.inspection_type', 'Fabric')
             ->whereIn('f.order_id', $ordIds)
             ->groupBy('gid.mr_order_bom_costing_booking_id')
             ->get()

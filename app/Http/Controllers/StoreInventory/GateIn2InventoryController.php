@@ -92,7 +92,7 @@ class GateIn2InventoryController extends Controller
                                 "f.inspection_id",
                                 "f.gi_child_id",
                                 DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"),
-                                "o.unit_id", "o.mr_buyer_b_id", "o.order_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", "o.order_qty", "o.pcd", DB::raw("CASE WHEN gi.id = NULL THEN 'N/A' ELSE 'Yes' END as gate_in"), "gi.id as gi_id", "gi.gate_in_code", "f.after_clr_id", "f.reference_clr_id", "f.clr_id", "pi.id as pi_id", "pi.pi_no", DB::raw("CASE WHEN pid.id = NULL THEN 'N/A' ELSE 'Yes' END as pi"), "o.order_id", "f.id", "a.id as art_id", "a.art_name", "a.composition", "a.construction", "i.id as item_id", "i.item_name", "s.stl_no", "f.roll_no", "inv.qty as bin_qty"
+                                "o.unit_id", "o.mr_buyer_b_id", "o.order_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", "o.order_qty", "o.pcd", DB::raw("CASE WHEN gi.id = NULL THEN 'N/A' ELSE 'Yes' END as gate_in"), "gi.id as gi_id", "gi.gate_in_code", "f.after_clr_id", "f.reference_clr_id", "f.clr_id", "f.after_clr_group_id", "pi.id as pi_id", "pi.pi_no", DB::raw("CASE WHEN pid.id = NULL THEN 'N/A' ELSE 'Yes' END as pi"), "o.order_id", "f.id", "a.id as art_id", "a.art_name", "a.composition", "a.construction", "i.id as item_id", "i.item_name", "s.stl_no", "f.roll_no", "inv.qty as bin_qty"
                             )
                             ->leftJoin("mbm_store_inventory.st_inspection_master as m", "m.id", "f.inspection_id")
                             ->leftJoin('mr_order_entry as o', 'o.order_id', "f.order_id")
@@ -107,6 +107,7 @@ class GateIn2InventoryController extends Controller
                             ->where('inv.qty', NULL)
                             ->where("f.order_id", "<>", NULL)
                             ->where('gi.receiver_unit_id', $request->unit);
+
 
                 if (isset($searchParams['order_code']) && !is_null($searchParams['order_code'])) {
                     $data->where('o.order_code', 'LIKE', '%'.$searchParams['order_code'].'%');
@@ -133,7 +134,7 @@ class GateIn2InventoryController extends Controller
         
                             return $a;
                         });
-                // dd($s);
+                        
                 $colors = material_color_by_id();
 
                 $_data = [];
@@ -147,13 +148,14 @@ class GateIn2InventoryController extends Controller
                         $item->clr = $item->clr_id;
                     }
 
-                    $item->grp_key = $item->order_id . '-' . $item->clr . '-' . $item->art_id . '-' . $item->item_id;
+                    $item->grp_key = $item->inspection_id . '-' . $item->order_id . '-' . $item->after_clr_group_id . '-' . $item->art_id . '-' . $item->item_id;
 
                     return $item;
                 })->groupBy('grp_key')->map(function($grpWise) use (&$_data) {
                     $a = $grpWise->first();
                     $a->total_yds = $grpWise->sum('act_yds');
                     $a->total_bin_qty = $grpWise->sum('bin_qty');
+                    // $a->_total_roll_qty = $grpWise->count();
 
                     $_data[] = $a;
                 });
@@ -182,7 +184,7 @@ class GateIn2InventoryController extends Controller
                     }
 
                     $item->order_month = Carbon::create()->month($item->order_month)->format('F');
-                    $item->color = isset($colors[$item->clr]) ? $colors[$item->clr]->clr_name : 'N/A';
+                    $item->color = isset($colors[$item->after_clr_group_id]) ? $colors[$item->after_clr_group_id]->clr_name : 'N/A';
 
 
                     $item->composition = isset($item->composition) ? htmlspecialchars($item->composition) : '';
@@ -305,15 +307,27 @@ class GateIn2InventoryController extends Controller
     public function openTimeLine(Request $request)
     {
         $data = DB::table("mbm_store_inventory.st_inspection_fabric as f")
-                    ->select("f.shrinkage_width", "f.avg_point", "i.qty", "i.bin_id", DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"), "f.inspection_status", "f.inspection_entry_status")
+                    ->select("f.shrinkage_width", "f.avg_point", "i.qty", "i.bin_id", DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"), "f.inspection_status", "f.inspection_entry_status", "f.inspection_date", "f.created_at")
+                    ->leftJoin("mbm_store_inventory.st_inspection_master as m", "m.id", "f.inspection_id")
+                    ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "m.gi_id")
+                    ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "f.gi_child_id")
                     ->leftJoin("mbm_store_inventory.st_inventory as i", "i.roll", "f.roll_no")
+                    ->leftJoin('mr_cat_item as im', 'im.id', 'gid.mr_cat_item_id')
+                    ->leftJoin('mr_article as a', 'a.id', 'gid.art_id')
                     ->where("f.inspection_id", $request->inspection_id)
-                    ->where('f.gi_child_id', $request->gi_child_id)
+                    // ->where('f.gi_child_id', $request->gi_child_id)
+                    ->where('f.after_clr_group_id', $request->after_clr_group_id)
+                    ->where('f.order_id', $request->order_id)
+                    ->where('a.id', $request->art_id)
+                    ->where('im.id', $request->item_id)
                     ->get();
+
+        $inspection_date = $data->where("inspection_date", '!=', null)->min('inspection_date') ?? Carbon::parse($data->min('created_at'))->format('Y-m-d');
         
         $gateIn = DB::table("mbm_store_inventory.gate_in as gi")
-                    ->select("gi.total_roll_qty")
+                    ->select("gi.total_roll_qty", "gi.receive_date")
                     ->leftJoin("mbm_store_inventory.gate_in_details as gid", "gid.gate_in_id", "gi.id")
+                    // ->leftJoin("mbm_store_inventory.st_inspection_fabrics as f", "f.gi_child_id", "gid.id")
                     ->where("gid.id", $request->gi_child_id)
                     ->get()->first();
 
@@ -325,6 +339,7 @@ class GateIn2InventoryController extends Controller
 
         $inspectionStatus = 0;
         $inspectionEntryStatus = 0;
+        $numberOfRoll = $data->count();
         $data->map(function ($item) use (&$shrinkageCount, &$fourPointCount, &$inspectionStatus, &$inspectionEntryStatus) {
             if ($item->shrinkage_width != 0) {
                 $shrinkageCount++;
@@ -345,19 +360,31 @@ class GateIn2InventoryController extends Controller
      
         $response = [];
 
+        $response['gate_in_date'] = $gateIn->receive_date ?? 0;
+
         $response['gate_in_status'] = isset($request->gi_child_id) ? 'Yes' : 'No';
 
-        $response['gate_in_qty'] = $gateIn->total_roll_qty ?? 0;
+        $response['gate_in_qty'] = $numberOfRoll ?? 0;
+        
+        $response['gate_in_yds'] = $totalActYds;
+
+        $response['inspection_date'] = $inspection_date;
 
         $response['shade_shrinkage_status'] = $inspectionEntryStatus > 0 ? 'Yes' : 'No';
 
-        $response['shade_shrinkage_percent'] = $inspectionEntryStatus / $data->count() * 100;
+        $response['shade_shrinkage_percent'] = $inspectionEntryStatus / $numberOfRoll * 100;
+
+        $response['shade_shrinkage_count'] = $inspectionEntryStatus;
 
         $response['four_point_status'] = $inspectionStatus > 0 ? 'Yes' : 'No';
         
-        $response['four_point_percent'] = $inspectionStatus / $data->count() * 100;
+        $response['four_point_percent'] = $inspectionStatus / $numberOfRoll * 100;
+
+        $response['four_point_count'] = $inspectionStatus;
 
         $response['bin_status'] = $request->stock == 0 ? 'No' : 'Yes';
+
+        $response['bin_date'] = 'n/a';
 
         $response['bin_percentages'] = $request->stock == 0 ? 0 : (int)$request->stock / $totalActYds * 100;
 

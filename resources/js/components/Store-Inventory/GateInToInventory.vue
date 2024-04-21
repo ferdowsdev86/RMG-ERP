@@ -200,19 +200,19 @@
                     </v-main>
                     
                     <!-- receive  modal -->
-                    <v-dialog v-model="dialog" persistent max-width="500px">
+                    <v-dialog v-model="dialog" persistent max-width="700px">
                         <v-card>
                             <v-card-title class="modal-card-title">
                                 <h6 class="font-weight-bold modal-h4 text-center">
-                                    Inspection Status
+                                    Gate In to Bin Tracking
                                 </h6>
                             </v-card-title>
 
                             <v-card-text class="card-padding">
                                 <v-container>
                                     <div class="row" style="margin-top: 20px; margin-bottom: 20px;">
-                                        <div class="col-12">
-                                            <template v-if="dialogLoading">
+                                        <div class="col-12" v-if="dialogLoading">
+                                            <!-- <template> -->
                                                 <div class="animationLoading" id="report" style="height: 100px; width: 100%; padding: 0; margin: 0;">
                                                     <div id="container-loader">
                                                         <div id="one"></div>
@@ -221,38 +221,98 @@
                                                     </div>
                                                     <div id="four"></div>
                                                 </div>
-                                            </template>
-                                            <template v-else>
-                                                <div class="flex-parent">
+                                            <!-- </template> -->
+                                        </div>
+                                        <div class="col-12 timeline-area" v-else>
+                                            <!-- <template> -->
+                                                <template v-if="dialogData">
+                                                    <div class="row">
+                                                        <div class="col-md-2">
+                                                            <div :style="`width: 62px; height: 62px; padding: 8px; border: 4px solid ${dialogData.gate_in_status == 'Yes' ? '#43a047' : '#ccc'}; border-radius: 42px; background-color: white;`">
+                                                                <i class="las la-people-carry" style="font-size: 38px; color: #43a047c4;"></i>
+                                                            </div>
+                                                            
+                                                        </div>
+                                                        <div class="col-md-10" style="border-bottom: 1px solid #ccc;">
+                                                            <h5>Gate IN</h5>
+                                                            <small style="font-size: 12px;">{{ dialogData.gate_in_date }}</small>
+                                                            <p style="font-size: 14px;">Total Roll Qty: {{ dialogData.gate_in_qty }} Length: {{ numberFormat(dialogData.gate_in_yds, 2, '.', ',') }} Yds</p>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-md-2">
+                                                            <div :style="`width: 62px; height: 62px; padding: 8px; border: 4px solid ${dialogData.shade_shrinkage_status == 'Yes' ? '#089bab' : '#ccc'}; border-radius: 42px; background-color: white;`">
+                                                                <i class="lab la-readme" style="font-size: 38px; color: #089babc4;"></i>
+                                                            </div>
+                                                            
+                                                        </div>
+                                                        <div class="col-md-10" style="border-bottom: 1px solid #ccc;">
+                                                            <h5>Shade Shrinkage</h5>
+                                                            <small style="font-size: 12px;">{{ dialogData.inspection_date }}</small>
+                                                            <p style="font-size: 14px;">{{ numberFormat(dialogData.shade_shrinkage_percent, 2, '.', ',') }}% for {{ dialogData.shade_shrinkage_count }} rolls</p>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-md-2">
+                                                            <div :style="`width: 62px; height: 62px; padding: 8px; border: 4px solid ${dialogData.four_point_status == 'Yes' ? '#7c43a0' : '#ccc'}; border-radius: 42px; background-color: white;`">
+                                                                <i class="las la-border-all" style="font-size: 38px; color: #7c43a0c4;"></i>
+                                                            </div>
+                                                            
+                                                        </div>
+                                                        <div class="col-md-10" style="border-bottom: 1px solid #ccc;">
+                                                            <h5>Four Point</h5>
+                                                            <small style="font-size: 12px;">{{ dialogData.inspection_date }}</small>
+                                                            <p style="font-size: 14px;">{{ numberFormat(dialogData.four_point_percent, 2, '.', ',') }}% for {{ dialogData.four_point_count }} rolls</p>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-md-2">
+                                                            <div :style="`width: 62px; height: 62px; padding: 8px; border: 4px solid ${dialogData.bin_status == 'Yes' ? '#35b2e5' : '#ccc'}; border-radius: 42px; background-color: white;`">
+                                                                <i class="las la-boxes" style="font-size: 38px; color: #35b2e5c4;"></i>
+                                                            </div>
+                                                            
+                                                        </div>
+                                                        <div class="col-md-10" style="border-bottom: 1px solid #ccc;">
+                                                            <h5>Bin</h5>
+                                                            <small style="font-size: 12px;">{{ dialogData.bin_date }}</small>
+                                                            <p style="font-size: 14px;">{{ numberFormat(dialogData.bin_percentages, 2, '.', ',') }}%</p>
+                                                        </div>
+                                                    </div>
+                                                </template>
+                                                
+
+                                                <!-- <div class="flex-parent">
                                                     <div class="input-flex-container" v-if="dialogData != null">
                                                         <div class="input has-value" v-if="dialogData.gate_in_status">
-                                                            <span data-year="Gate In" :data-info="`Total Roll Qty: ${dialogData.gate_in_qty}`"></span>
+                                                            <span data-year="Gate In" :data-info="`Total Roll Qty: ${dialogData.gate_in_qty} Length: ${dialogData.gate_in_yds} Yds`"></span>
                                                         </div>
                                                         <div class="input" v-if="dialogData.shade_shrinkage_status" :class="`${dialogData.shade_shrinkage_percent == 0 ? 'has-zero' : 'has-value'}`" :style="`background-color: ${dialogData.shade_shrinkage_percent == 0 ? '#e1e1e1' : '#2C3E50'}`">
-                                                            <span data-year="Shade Shrinkage" :data-info="`${numberFormat(dialogData.shade_shrinkage_percent, 2, '.', ',')}%`"></span>
+                                                            <span data-year="Shade Shrinkage" :data-info="`${numberFormat(dialogData.shade_shrinkage_percent, 2, '.', ',')}% for ${dialogData.shade_shrinkage_count} rolls`"></span>
                                                         </div>
                                                         <div class="input" v-if="dialogData.four_point_status" :class="`${dialogData.four_point_percent == 0 ? 'has-zero' : 'has-value'}`" :style="`background-color: ${dialogData.four_point_percent == 0 ? '#e1e1e1' : '#2C3E50'}`">
-                                                            <span data-year="Four Point" :data-info="`${numberFormat(dialogData.four_point_percent, 2, '.', ',')}%`"></span>
+                                                            <span data-year="Four Point" :data-info="`${numberFormat(dialogData.four_point_percent, 2, '.', ',')}% for ${dialogData.four_point_count} rolls`"></span>
                                                         </div>
                                                         <div class="input" v-if="dialogData.bin_status" :class="`${dialogData.bin_percentages == 0 ? 'has-zero' : 'has-value'}`" :style="`background-color: ${dialogData.bin_percentages == 0 ? '#e1e1e1' : '#2C3E50'}`">
                                                             <span data-year="Bin" :data-info="`${numberFormat(dialogData.bin_percentages, 2, '.', ',')}%`"></span>
                                                         </div>
                                                     </div>
-                                                </div>
-                                            </template>
+                                                </div> -->
+                                            <!-- </template> -->
                                         </div>
                                     </div>
                                 </v-container>
                             </v-card-text>
                             <v-card-actions>
                                 <!-- <button class="btn btn-sm btn-info">Details</button> -->
-                                <v-btn color="green darken-1" elevated @click="details(dialogOpenFor)" >
+                                <button type="button" class="btn btn-outline-success mb-3" @click="details(dialogOpenFor)">Details</button>
+                                <!-- <v-btn color="green darken-1" elevated >
                                     Details
-                                </v-btn>
+                                </v-btn> -->
                                 <v-spacer></v-spacer>
-                                <v-btn color="red darken-1" elevated @click="modalClose" >
+                                <button type="button" class="btn btn-outline-danger mb-3" @click="modalClose">Close</button>
+                                <!-- <v-btn color="red darken-1" elevated @click="modalClose" >
                                     Close
-                                </v-btn>
+                                </v-btn> -->
                             </v-card-actions>
                         </v-card>
                     </v-dialog>
@@ -375,6 +435,10 @@
                         data = {
                             "inspection_id": data.inspection_id,
                             "gi_child_id": data.gi_child_id,
+                            "after_clr_group_id": data.after_clr_group_id,
+                            "order_id": data.order_id,
+                            "art_id": data.art_id,
+                            "item_id": data.item_id,
                             "stock": data.bin_qty ?? 0
                         }
 
@@ -425,6 +489,45 @@
 </style>
 
 <style scoped>
+/* .VuePagination {
+    position: relative;
+    width: 100vw;
+}
+
+.VuePagination > nav > p {
+    position: absolute;
+    top: 8px;
+    left: 500px;
+} */
+
+.v-btn__content {
+    color: white !important;
+}
+
+.timeline-area:before {
+    content: '';
+    position: absolute;
+    left: 46px;
+    transform: translateX(-50%);
+    width: 4px;
+    height: 320px;
+    background-color: #ccc;
+}
+
+.iq-timeline0 li .timeline-dots1 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border: 3px solid #05bbc9;
+    border-radius: 90px;
+    padding: 5px;
+    background: white;
+    height: 2.5rem;
+    width: 2.5rem;
+    line-height: 25px;
+    text-align: center;
+}
+
 .hover-text-primary:hover {
     color: #0cb0c2;
 }
@@ -544,8 +647,8 @@
 }
 .input span::before {
   content: attr(data-info);
-  top: -65px;
-  width: 70px;
+  top: -70px;
+  width: 97px;
   transform: translateX(-5px) rotateZ(-45deg);
   font-size: 12px;
   text-indent: -10px;

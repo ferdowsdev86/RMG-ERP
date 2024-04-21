@@ -4,6 +4,7 @@ namespace App\Models\StoreInventory;
 
 use App\Models\Merch\MrSupplierShade;
 use App\Models\Merch\TexCount;
+use App\Models\Merch\OrderEntry;
 use Illuminate\Database\Eloquent\Model;
 
 class StStocks extends Model
@@ -23,5 +24,10 @@ class StStocks extends Model
     public function tex()
     {
         return $this->belongsTo(TexCount::class, 'tex_id', 'id')->select(['tex_name', 'id']);
+    }
+
+    public function order()
+    {
+        return $this->belongsTo(OrderEntry::class, 'order_id', 'order_id');
     }
 }

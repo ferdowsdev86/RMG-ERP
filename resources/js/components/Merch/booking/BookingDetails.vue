@@ -36,18 +36,21 @@
                                                         <label for="article">Article </label>
                                                     </div>
                                                 </div>
-                                                <div class='col-xs-12 col-sm-2 pr-0'>
+                                                <div class='col-xs-12 col-sm-1 pr-0'>
                                                     <div class="form-group has-float-label">
                                                         <input type="text" class="form-control" id="uom" :value="detailSingle.orderBom.uom" placeholder="UOM" autocomplete="off" readonly>
                                                         <label for="uom">UOM</label>
                                                     </div>
                                                 </div>
 
-                                                <div class='col-xs-12 col-sm-2 pr-0'>
+                                                <div class='col-xs-12 col-sm-1 pr-0'>
                                                     <div class="form-group has-float-label" v-if="detailSingle.orderBom.mr_material_category_mcat_id === '1'">
                                                         <input type="text" class="form-control" id="width" :value="detailSingle.orderBom.size" placeholder="Width" autocomplete="off" readonly>
                                                         <label for="width">Width</label>
                                                     </div>
+                                                </div>
+                                                <div class='col-xs-12 col-sm-1 pr-0'>
+                                                    <a @click="checkStock(detailSingle.orderBom.mr_cat_item_id, detailSingle.orderBom.item_name, detailSingle.orderBom.mr_article_id, detailSingle.orderBom.article_name)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Check Stock" class="btn view no-padding"><i class="las la-warehouse"></i></a>
                                                 </div>
 
                                             </div>
@@ -450,6 +453,55 @@
                 </div>
             </div>
         </div>
+        <!-- bom modal -->
+        <div class="modal fade apps-modal" id="bomModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:auto;width: 75%;left: 12%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 300px;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area p-4">
+                        <h4 class="font-weight-bold text-center">Stock On Item : {{ select_item }}, Article : {{ select_article }}</h4>
+                        <hr>
+                        <div v-if="search_flag" class="animationLoading">
+                            <div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div>
+                        </div>
+                        <div v-else class="item_section quick-bom-table">
+                            <table  class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
+                                <thead>
+                                    <tr class="text-center active">
+                                        <th width="15" class="vertical-align">SL</th>
+                                        <th width="80" class="vertical-align">Order No</th>
+                                        <th width="250" class="vertical-align">Item Description</th>
+                                        <th width="80" class="vertical-align">Consumption </th>
+                                        <th width="80" class="vertical-align">Stock</th>
+                                        <th width="80" class="vertical-align">LeftOver</th>
+                                    </tr>
+                                    
+                                </thead>
+                                
+                                <tbody class="xyz-body">
+                                    <tr v-for="(item, k) in getStock.data" :key="k" class="text-center active">
+                                        <td>{{ k+1 }}</td>
+                                        <td> {{ item.order_code }}</td>
+                                        <td> {{ item.description }}</td>
+                                        <td> {{ item.consumption }}</td>
+                                        <td> {{ item.qty }}</td>
+                                        <td> {{ item.leftover_qty }}</td>
+                                    </tr>
+                                    <tr v-if="getStock.data.length > 0">
+                                        <td colspan="4" class="text-center"><h4>Total:</h4></td>
+                                        <td class="text-center"><h4>{{ getStock.total_qty }}</h4></td>
+                                        <td class="text-center"><h4>{{ getStock.total_leftover }}</h4></td>
+                                    </tr>
+                                    <tr v-else>
+                                        <td colspan="6" class="text-center"><h4>No stock found!</h4></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div> 
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 <script>
@@ -469,6 +521,15 @@
                     qty: 0,
                     value: 0,
                     garment_qty: 0
+                },
+                select_item: '',
+                select_article: '',
+                search_flag: false,
+                getStock: {
+                    data: [],
+                    total_qty: 0,
+                    total_leftover: 0,
+
                 }
             }
         },
@@ -1092,6 +1153,37 @@
                 }
 
             },
+            checkStock(item_id, item_name, art_id, art_name){
+                this.getStock = [];
+                this.select_item = item_name;
+                this.select_article = art_name;
+                this.search_flag = true;
+                $("#bomModal").modal('show');
+
+                axios.get(this.url+'/merch/item-wise-stock-check', {
+                    params: {
+                        item_id: item_id,
+                        art_id: art_id,
+                        buyer_id: this.fields.buyer_id,
+                    },
+                })
+                .then(response => {
+                    console.log(response.data)
+                    if(response.data.type === 'success'){
+                        this.getStock = response.data.value;
+                        setTimeout(() => this.search_flag = false, 500);
+                    }else{
+                        $.notify(response.data.message, response.data.type);
+                    }
+                    
+
+                })
+                .catch(error => {
+                    console.log(error)
+                    this.errors = true;
+                })
+                console.log(item_id, item_name, art_id, art_name)
+            }
         },
         mounted(){
             let self = this;

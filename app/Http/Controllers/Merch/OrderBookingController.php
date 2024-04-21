@@ -12,6 +12,7 @@ use App\Models\Merch\MrBookingMaster;
 use App\Models\Merch\MrSupplierShade;
 use App\Services\Merch\BookingPiService;
 use App\Repository\Merch\BookingPiRepository;
+use App\Models\StoreInventory\StStocks;
 
 class OrderBookingController extends Controller
 {
@@ -5930,5 +5931,68 @@ class OrderBookingController extends Controller
         }
         $getData = collect($getData)->keyBy('mr_order_bom_costing_booking_id');
         return $this->bookingPiService->itemCategoryWiseSummary($getData);
+    }
+
+    public function getStock(Request $request)
+    {
+        // dd($request->all());
+        $data['type'] = 'error';
+        try {
+            $stockQuery = StStocks::with('order')
+                ->where('item_id', $request->item_id)
+                ->where(function($q){
+                    $q->where('qty', '>', 0)
+                    ->orWhere('leftover_qty', '>', 0);
+                })
+                ->whereHas('order', function($q)use($request){
+                    $q->where('mr_buyer_b_id', $request->buyer_id);
+                });
+            if(isset($request->art_id) && $request->art_id > 0){
+                $stockQuery->where('art_id', $request->art_id);
+            }
+            $stockData = $stockQuery->get();
+
+            $colors = material_color_by_id();
+            $uoms = uom_by_id();
+            $shades = thread_shade_by_id();
+            $texs = thread_tex_by_id();
+            $tapes = tape_color_by_id();
+            $sizes = size_by_id();
+            $getItems = collect($stockData)->map(function($q)use($colors, $shades, $texs, $tapes, $sizes, $uoms){
+                $clr_name = '';
+                if($q->clr_id != null && $q->clr_id != ''){
+                    $clr = $colors[$q->clr_id]->clr_name??'';
+                    $clrAdd = $colors[$q->clr_id]->clr_addt_name??'';
+                    $clr_name = '#Color-'.$clr.' | '.$clrAdd;
+                }
+                $p = (object)[];
+                $p->clr_name = $clr_name;
+                $p->order_code = $q->order->order_code;
+                $p->uom_name = $q->uom_id !=null && $q->uom_id != '0'?$uoms[$q->uom_id]->measurement_name:'';
+                $shade_name = $q->shade_id !=null?', #shade-'.$shades[$q->shade_id]->shade_name:'';
+                $tex_name = $q->tex_id !=null?', #tex-'.$texs[$q->tex_id]->tex_name:'';
+                $tape_name = $q->tape_id !=null?', #tape-'.$tapes[$q->tape_id]->tape_color:'';
+                $size_name = $q->size_id !=null?', #size-'.$sizes[$q->size_id]->mr_product_pallete_name:'';
+                $size_length = $q->size_length !=null?', #Length-'.$q->size_length:'';
+                $p->description = $p->clr_name.$size_name.$tape_name.$size_length.$shade_name.$tex_name;
+                $p->description = ltrim($p->description, ', #');
+                $p->qty = $q->qty;
+                $p->leftover_qty = $q->leftover_qty;
+                $p->consumption = $q->pi_consumption;
+                return $p;
+            });
+            $totalQty = collect($getItems)->sum('qty')??0;
+            $totalLeftoverQty = collect($getItems)->sum('leftover_qty')??0;
+            $data['type'] = 'success';
+            $data['value'] = [
+                'data' => $getItems,
+                'total_qty' => $totalQty,
+                'total_leftover' => $totalLeftoverQty,
+            ];
+            // dd($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
     }
 }

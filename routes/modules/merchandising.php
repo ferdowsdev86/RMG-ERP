@@ -851,6 +851,9 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     // greige to assort booking
     Route::get('order-assort-booking/{id}', 'OrderBookingController@greigeToassort');
     Route::post('order-assort-booking-report', 'OrderBookingController@greigeToassortReport');
+
+    // item-wise-stock-check
+    Route::get('item-wise-stock-check', 'OrderBookingController@getStock');
 });
 
 /*

@@ -3472,12 +3472,10 @@ class ReportBuilderController extends Controller
             ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'f.gi_child_id', 'gid.id')
             ->leftJoin('mbm_store_inventory.st_inventory as inv', 'inv.roll', '=', 'f.roll_no')
             // ->whereNull('inv.qty')
-            ->where('inv.inspection_type', 'Fabric')
             ->whereIn('f.order_id', $ordIds)
             ->groupBy('gid.mr_order_bom_costing_booking_id')
             ->get()
             ->keyBy('obcb_id');
- 
         // Fetching the trims inventory data for orders trimsInv
         $trimsDetails = DB::table('mbm_store_inventory.st_accessories_details as f')
             ->select('f.order_id', 'gid.mr_cat_item_id as item_id', 'gid.mr_order_bom_costing_booking_id as obcb_id', DB::raw('SUM(CASE WHEN f.qty > 0 THEN f.qty ELSE f.receive_qty END) as act_yds'))

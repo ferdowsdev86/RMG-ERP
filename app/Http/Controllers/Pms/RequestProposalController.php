@@ -1331,7 +1331,7 @@ class RequestProposalController extends Controller
             ]);
 
             $requisition = RequisitionItem::with([
-                'requisition',
+                'requisition','product','material',
                 'product.productUnit',
                 'product.attributes.attributeOption.attribute'
             ])
@@ -1362,9 +1362,9 @@ class RequestProposalController extends Controller
 
             $currencyTypes = CurrencyType::with(['currencies'])->get();
             $supplier = Suppliers::where('deletable', 'no')->first();
-
+            $chartOfAccountsOptions = chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers());
             if ($requisition->count() > 0) {
-                return view('pms.backend.pages.store.store-inventory-purchase', compact('title','requisition','req_id','supplierList','prefix','requisitionIds', 'currencyTypes', 'supplier'));
+                return view('pms.backend.pages.store.store-inventory-purchase', compact('title','req','requisition','req_id','supplierList','prefix','requisitionIds', 'currencyTypes', 'supplier','chartOfAccountsOptions'));
             }else{
                 return $this->backWithError('Already purchase this requisition.');
             }
@@ -1610,6 +1610,9 @@ class RequestProposalController extends Controller
                     'estimate_total_price' => ($request->estimate_sub_total_price[$product_id]-$request->item_discount_amount[$product_id])+$request->sub_total_vat_price[$product_id],
                     'total_price' => ($request->estimate_sub_total_price[$product_id]-$request->item_discount_amount[$product_id])+$request->sub_total_vat_price[$product_id],
                     'created_at'=>date('Y-m-d h:i'),
+                    'coa_type' => isset($request->po_items[$product_id]['coa_type']) ? $request->po_items[$product_id]['coa_type'] : null,
+                    'inventory_account_id' => isset($request->po_items[$product_id]['coa_type']) && $request->po_items[$product_id]['coa_type'] == 1 ? $request->po_items[$product_id]['account_id'] : 0,
+                    'cwip_asset_account_id' => isset($request->po_items[$product_id]['coa_type']) && $request->po_items[$product_id]['coa_type'] == 2 ? $request->po_items[$product_id]['account_id'] : 0,
                 ];
                 $collectProductId[] = $product_id;
                 $requestProposalDetailsInput[]=[

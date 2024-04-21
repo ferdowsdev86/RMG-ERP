@@ -21,6 +21,7 @@ class ChequeBookController extends Controller
     {
         return array(
             ['SL', 'SL'],
+            ['bank', 'bank', 'text-center'],
             ['bank_account', 'bank_account', 'text-center'],
             ['book_number', 'book_number', 'text-center'],
             ['receiving_date', 'receiving_date', 'text-center'],
@@ -39,12 +40,21 @@ class ChequeBookController extends Controller
 
             if (request()->ajax()) {
                 return DataTables::of(ChequeBook::with([
-                        'bankAccount.currency', 'pages', 'creator'
+                        'bankAccount.currency','pages', 'creator'
                     ]))
                     ->addIndexColumn()
+                    ->addColumn('bank', function ($book) {
+                        return isset($book->bankAccount) ? $book->bankAccount->bank_name : '';
+                    })
+                    ->filterColumn('bank', function ($query, $keyword) {
+                        return $query->whereHas('bankAccount', function ($query) use ($keyword) {
+                            $query->where('bank_name', 'LIKE', '%' . $keyword . '%');
+                        });
+                    })
                     ->addColumn('bank_account', function ($book) {
                         return $book->bankAccount ? $book->bankAccount->name.' ('.$book->bankAccount->number.') ('.($book->bankAccount->currency ? $book->bankAccount->currency->code : '').')' : '';
                     })
+
                     ->filterColumn('bank_account', function ($query, $keyword) {
                         return $query->whereHas('bankAccount', function ($query) use ($keyword) {
                             $query->where('name', 'LIKE', '%' . $keyword . '%')
@@ -425,5 +435,24 @@ class ChequeBookController extends Controller
                 'message' => $th->getMessage()
             ]);
         }
+    }
+
+    public function bank_cheque_book_avaliable_check(int $id)
+    {
+        $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
+        ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+        ->where('cb.bank_account_id',$id)
+        ->whereNull('cbp.entry_id')
+        ->select('cbp.*')
+        ->orderBy('cbp.id','asc')
+        ->first();
+        if($cheque_book_page)
+        {
+            $data['status'] = 'success';
+        }else{
+            $data['status'] = 'error';
+            $data['message'] = 'No cheque book found!';
+        }
+        return response()->json($data);
     }
 }

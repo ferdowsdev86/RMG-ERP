@@ -18,6 +18,7 @@ use App\Models\PmsModels\Accounts\Currency;
 use DB;
 use Auth;
 use App;
+use App\Models\PmsModels\Accounts\CostCentre;
 use DataTables;
 
 class SupplierPaymentController extends Controller
@@ -368,7 +369,7 @@ class SupplierPaymentController extends Controller
                                 'advance-paid' => $advancePaid,
                                 'payment-advance-paid' => $advancePaidForPayment,
                                 'system-advance-paid' => $advancePaidForSystem,
-                                'po-due' => $poDue,
+                                'po-due' => $poDue > 0 ? $poDue : 0,
                                 'payment-po-due' => $paymentPoDue,
                                 'system-old-po-due' => $systemOldPoDue,
                                 'system-po-due' => $systemPoDue,
@@ -482,7 +483,7 @@ class SupplierPaymentController extends Controller
         $grnAmount = 0;
         if($payment->relPurchaseOrder->relGoodReceiveNote->count() > 0){
             foreach($payment->relPurchaseOrder->relGoodReceiveNote as $key => $grn){
-                if(isset($grn->billingChallan->relPurchaseOrderAttachment->purchase_order_id) && $grn->billingChallan->relPurchaseOrderAttachment->purchase_order_id == $payment->relPurchaseOrder->id && $grn->billingChallan->relPurchaseOrderAttachment->goods_received_note_id == $payment->goods_received_note_id && $grn->billingChallan->relPurchaseOrderAttachment->bill_type == $payment->bill_type){
+                if($grn->bill_status == 1){
                     $grnAmount += $grn->gross_price;
                 }
             }
@@ -789,7 +790,7 @@ class SupplierPaymentController extends Controller
 
         DB::beginTransaction();
         try{
-
+            // dd($request->all());
             $systemCurrency = systemCurrency();
             $systemExchangeRates = getExchangeRates($systemCurrency->id, date('Y-m-d', strtotime($request->datetime)), date('H:i:s', strtotime($request->datetime)));
             $systemExchangeRate = isset($systemExchangeRates['rate']->id) ? $systemExchangeRates['rate']->id : false;
@@ -799,14 +800,38 @@ class SupplierPaymentController extends Controller
 
             $purchase_order_id = [];
             $amounts = [];
+            $supplier = Suppliers::find($request->supplier_id);
             $payments = SupplierPayment::whereIn('id', $request->payment_id)->get();
-
+            $paymentData = [];
+            $accountDefaultSettings = accountDefaultSettings();
             if(isset($payments[0])){
+                $credit_account = $request->chart_of_account_id;
+                if($request->payment_type == 'cash'){
+                    $credit_account = $accountDefaultSettings['cash_in_hand_account'];
+                }elseif($request->payment_type == 'cheque' || $request->payment_type == 'fund-transfer'){
+                    $bankAccount = BankAccount::find($request->bank_account_id);
+                    if(isset($bankAccount->chart_of_account_id) && $bankAccount->chart_of_account_id > 0){
+                        $credit_account = $bankAccount->chart_of_account_id;
+                    }else{
+                        $credit_account = $accountDefaultSettings['bank_account'];
+                    }
+                }elseif ($request->payment_type == 'cash_cheque') {
+                    $cash_account = $accountDefaultSettings['cash_in_hand_account'];
+                    $bankAccount = BankAccount::find($request->bank_account_id);
+                    if(isset($bankAccount->chart_of_account_id) && $bankAccount->chart_of_account_id > 0){
+                        $bank_account = $bankAccount->chart_of_account_id;
+                    }else{
+                        $bank_account = $accountDefaultSettings['bank_account'];
+                    }
+                }
+                $total_payment_amount = 0;
+                $items = [];
+                $cost_centers = [];
                 foreach($payments as $key => $payment){
                     if(isset($request->pay_amount[$payment->id])){
-
                         $paid_amount = DB::table('pms.supplier_ledgers')->where('supplier_payment_id', $payment->id)->sum('debit');
                         $bill_amount = ($payment->bill_type == "po-advance" ? $payment->pay_amount : $payment->bill_amount);
+
                         $due_amount = $bill_amount-$paid_amount;
                         $pay_amount = $request->pay_amount[$payment->id];
                         $vat_amount = $request->vat_amount[$payment->id];
@@ -816,35 +841,175 @@ class SupplierPaymentController extends Controller
                         $system_gain = isset($request->system_gain[$payment->id]) ? $request->system_gain[$payment->id] : 0;
                         $system_loss = isset($request->system_loss[$payment->id]) ? $request->system_loss[$payment->id] : 0;
 
-                        // return [
-                        //     'paid_amount' => $paid_amount,
-                        //     'bill_amount' => $bill_amount,
-                        //     'due_amount' => $due_amount,
-                        //     'pay_amount' => $pay_amount,
-                        //     'vat_amount' => $vat_amount,
-                        //     'tax_amount' => $tax_amount,
-                        //     'gain' => $gain,
-                        //     'loss' => $loss,
-                        //     'system_gain' => $system_gain,
-                        //     'system_loss' => $system_loss,
-                        // ];
-
                         if($due_amount > 0){
-                            $payment->pay_amount = ($payment->bill_type == "po-advance" ? $payment->pay_amount : $payment->bill_amount);
+                            $payment->pay_amount =  $payment->bill_type == "po-advance" ? $pay_amount : ($payment->pay_amount + $pay_amount);
+                            $payment->pay_date =  date('Y-m-d H:i:s');
                             $payment->save();
-
-                            $supplierLedger = saveSupplierLedger($payment->supplier_id, date('Y-m-d', strtotime($payment->transection_date)), ($payment->bill_type == "po-advance" ? $payment->pay_amount : $payment->bill_amount), 0, $request->payment_type, $request->payment_details, 'Supplier Payment :: '.ucwords($payment->bill_type), ($request->payment_type == 'cash' ? 0 : $request->bank_account_id), $payment->id, $exchangeRateId);
-
-                            if($payment->bill_type == "po-advance"){
-                                $this->processAdvancePayment($payment, $pay_amount, $request->payment_type, $request->bank_account_id, $request->chart_of_account_id, $request->payment_details, $vat_amount, $tax_amount, $gain, $loss, $exchangeRateId, $request->hidden_datetime, $supplierLedger->id, $systemExchangeRate, $system_gain, $system_loss, $request->narration);
-                            }else{
-                                $this->processPOPayment($payment, $pay_amount, $request->payment_type, $request->bank_account_id, $request->chart_of_account_id, isset($request->advance_clearings[$payment->id]) ? $request->advance_clearings[$payment->id] : 0, isset($request->clearing_amounts[$payment->id]) ? $request->clearing_amounts[$payment->id] : 0, $request->payment_details, $vat_amount, $tax_amount, $gain, $loss, $exchangeRateId, $request->hidden_datetime, $supplierLedger->id, $systemExchangeRate, $system_gain, $system_loss, $request->narration);
-                            }
+                            $total_payment_amount += $pay_amount;
+                            $paymentData[] = [
+                                'due_amount' => $due_amount,
+                                'pay_amount' => $pay_amount,
+                                'vat_amount' => $vat_amount,
+                                'tax_amount' => $tax_amount,
+                                'bill_type'  => $payment->bill_type,
+                                'po_no'  => $payment->relPurchaseOrder->reference_no,
+                                'bill_no'    => $payment->bill_type == 'po' ? $payment->bill_number : null
+                            ];
+                            $cost_centers[] = $payment->relPurchaseOrder->cost_centre_id;
+                            saveSupplierLedger($payment->supplier_id, date('Y-m-d', strtotime($payment->transection_date)), $pay_amount, 0, $request->payment_type, $request->payment_details, 'Supplier Payment :: '.ucwords($payment->bill_type), ($request->payment_type == 'cash' ? 0 : $request->bank_account_id), $payment->id, $exchangeRateId);
                         }
                     }
                 }
-            }
 
+                if(collect($cost_centers)->unique()->filter()->count() > 1)
+                {
+                    DB::rollback();
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Cost center must be same!'
+                    ]);
+                }else{
+                    $cost_center_id = collect($cost_centers)[0];
+                    $json_data = (object)[
+                        'source_point' => 'SUPPLIER PAYMENT',
+                        'show_json_data' => 1,
+                        'details' => [
+                            ['key'=> 'SUPPLIER','value'=> $supplier->name],
+                            ['key'=> 'BILL NO.','value'=> implode(', ',collect($paymentData)->pluck('bill_no')->unique()->filter()->all())],
+                            ['key'=> 'PO NO.','value'=> implode(', ',collect($paymentData)->pluck('po_no')->unique()->filter()->all())],
+                            ['key'=> 'AMOUNT','value'=> 'BDT '.number_format(collect($paymentData)->sum('pay_amount'),2,'.',',')],
+                            ['key'=> 'DATE','value'=> date('d-M-Y h:i:s A')],
+                        ],
+                        'subject_id' => null,
+                        'subject_type' => 'supplier-payment'
+                    ];
+                    $bill_types = collect($paymentData)->groupBy('bill_type')->map(function($q){
+                        return (Object)[
+                            "pay_amount" => collect($q)->sum('pay_amount'),
+                            "vat_amount" => collect($q)->sum('vat_amount'),
+                            "tax_amount" => collect($q)->sum('tax_amount')
+                        ];
+                    });
+
+                    if(isset($bill_types['po-advance']))
+                    {
+                        $debit_account = (isset($supplier->advance_account_id) && $supplier->advance_account_id > 0 ? $supplier->advance_account_id : $accountDefaultSettings['supplier_advance_account']);
+                        $items[] = [
+                            'cost_centre_id' => $payment->relPurchaseOrder->cost_centre_id,
+                            'chart_of_account_id' => $debit_account,
+                            'debit' => $bill_types['po-advance']->pay_amount+$bill_types['po-advance']->vat_amount+$bill_types['po-advance']->tax_amount,
+                            'credit' => 0,
+                            'narration' => 'Supplier Advance Payment :: Advance Debit',
+                            'type' => 'advance-payment',
+                            'source' => null
+                        ];
+                    }
+                    if(isset($bill_types['po']))
+                    {
+                        $debit_account = (isset($supplier->payable_account_id) && $supplier->payable_account_id > 0 ? $supplier->payable_account_id : $accountDefaultSettings['supplier_payable_account']);
+                        $items[] = [
+                            'cost_centre_id' => $payment->relPurchaseOrder->cost_centre_id,
+                            'chart_of_account_id' => $debit_account,
+                            'debit' => $bill_types['po']->pay_amount+$bill_types['po']->vat_amount+$bill_types['po']->tax_amount,
+                            'credit' => 0,
+                            'narration' => 'Supplier Payment :: Payable Debit',
+                            'type' => 'supplier-payment',
+                            'source' => null
+                        ];
+                    }
+
+                    $vat_amount = collect($paymentData)->sum('vat_amount');
+                    if($vat_amount > 0){
+                        array_push($items, [
+                            'cost_centre_id' => $payment->relPurchaseOrder->cost_centre_id,
+                            'chart_of_account_id' => $accountDefaultSettings['vat_payable'],
+                            'debit' => 0,
+                            'credit' => $vat_amount,
+                            'narration' => 'Supplier Payment :: '.ucwords(str_replace('-', ' ', $request->payment_type)).' Vat Credit',
+                            'type' => 'supplier-payment',
+                            'source' => null
+                        ]);
+                    }
+                    $tax_amount = collect($paymentData)->sum('tax_amount');
+                    if($tax_amount > 0){
+                        array_push($items,[
+                            'cost_centre_id' => $payment->relPurchaseOrder->cost_centre_id,
+                            'chart_of_account_id' => $accountDefaultSettings['tax_payable'],
+                            'debit' => 0,
+                            'credit' => $tax_amount,
+                            'narration' => 'Supplier Payment :: '.ucwords(str_replace('-', ' ', $request->payment_type)).' Tax Credit',
+                            'type' => 'supplier-payment',
+                            'source' => null
+                        ]);
+                    }
+
+                    if($request->payment_type == 'cash_cheque')
+                    {
+                        if($request->cash_amount > 0 && $request->cheque_amount > 0)
+                        {
+                            $items[] = [
+                                    'cost_centre_id' => $cost_center_id,
+                                    'chart_of_account_id' => $cash_account,
+                                    'debit' => 0,
+                                    'credit' => $request->cash_amount,
+                                    'narration' => 'Supplier Payment :: Cash Credit',
+                                    'type' => 'supplier-payment',
+                                    'source' => null
+                            ];
+                            $items[] = [
+                                'cost_centre_id' => $cost_center_id,
+                                'chart_of_account_id' => $bank_account,
+                                'debit' => 0,
+                                'credit' => $request->cheque_amount,
+                                'narration' => 'Supplier Payment :: Bank Credit',
+                                'type' => 'supplier-payment',
+                                'source' => null
+                            ];
+                        }else{
+                            DB::rollback();
+                            return response()->json([
+                                'success' => false,
+                                'message' => 'Cash and cheque amount must be greater than 0'
+                            ]);
+                        }
+                    }else{
+                        $items[] = [
+                                'cost_centre_id' => $cost_center_id,
+                                'chart_of_account_id' => $credit_account,
+                                'debit' => 0,
+                                'credit' => $total_payment_amount,
+                                'narration' => 'Supplier Payment :: '.ucwords(str_replace('-', ' ', $request->payment_type)).' Credit',
+                                'type' => 'supplier-payment',
+                                'source' => null
+                        ];
+                    }
+
+                    $entry = saveLedgerEntries(4, date('Y-m-d',strtotime($request->datetime)), 1, '', $request->payment_details, $items,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_center_id),$json_data);
+                    if($entry['success'] == true)
+                    {
+                        if(in_array($request->payment_type,['cheque','cash_cheque'])){
+                            $supplier_type = 'App\Models\PmsModels\Suppliers';
+                            $supplier_id = $request->supplier_id;
+                            $chequeData = saveCheque($request->bank_account_id, $entry['entry']->id, 0, date('Y-m-d H:i:s'), 'payment', $request->cheque_type, $request->payment_details, 'C', ($request->payment_type == 'cash_cheque' ? $request->cheque_amount : $total_payment_amount ), '',$supplier_type,$supplier_id);
+                            if($chequeData['status'] == 'error')
+                            {
+                                DB::rollback();
+                                return response()->json([
+                                    'success' => false,
+                                    'message' => $chequeData['message']
+                                ]);
+                            }
+                        }
+                    }else{
+                        DB::rollback();
+                        return response()->json([
+                            'success' => false,
+                            'message' => $entry['message']
+                        ]);
+                    }
+
+                }
+            }
             DB::commit();
             session()->flash('message', 'Payment has been proessed Successfully.');
             session()->flash('alert-type', 'success');
@@ -952,19 +1117,21 @@ class SupplierPaymentController extends Controller
             $chequeData = saveCheque($bankAccount->id, $entry['entry']->id, $supplier_ledger_id, date('Y-m-d H:i:s'), 'advance-payment', $payment_type, $payment_details, 'C', $pay_amount, $narration,$supplier_type,$supplier_id);
             if($chequeData['status'] == 'error')
             {
-                return response()->json([
+                return [
                     'success' => false,
                     'message' => $chequeData['message']
-                ]);
+                ];
             }
         }
 
         $this->saveSystemGainLoss($payment, $debit_account, $accountDefaultSettings, $datetime, $entry['entry']->number, $narration, $systemExchangeRate, $system_gain, $system_loss, 'advance');
+
+        return $entry;
     }
 
     public function processPOPayment($payment, $pay_amount, $payment_type, $bank_account_id, $chart_of_account_id, $advance_clearings = 0, $clearing_amounts = 0, $payment_details = '', $vat_amount = 0, $tax_amount = 0, $gain = 0, $loss = 0, $exchange_rate_id = false, $datetime = false, $supplier_ledger_id = 0, $systemExchangeRate = false, $system_gain = 0, $system_loss = 0, $narration = '')
     {
-
+        dd($pay_amount);
         $accountDefaultSettings = accountDefaultSettings();
 
         if($advance_clearings == 1 && $clearing_amounts > 0){
@@ -1100,14 +1267,15 @@ class SupplierPaymentController extends Controller
             $chequeData = saveCheque($bankAccount->id, $entry['entry']->id, $supplier_ledger_id, date('Y-m-d H:i:s'), 'payment', $payment_type, $payment_details, 'C', ($pay_amount+$vat_amount+$tax_amount), $narration,$supplier_type,$supplier_id);
             if($chequeData['status'] == 'error')
             {
-                return response()->json([
+                return [
                     'success' => false,
                     'message' => $chequeData['message']
-                ]);
+                ];
             }
         }
 
         $this->saveSystemGainLoss($payment, $debit_account, $accountDefaultSettings, $datetime, $entry['entry']->number, $narration, $systemExchangeRate, $system_gain, $system_loss, 'supplier-payment');
+        return $entry;
     }
 
     public function saveSystemGainLoss($payment, $debit_account, $accountDefaultSettings, $datetime, $number, $narration, $systemExchangeRate, $system_gain, $system_loss, $type)

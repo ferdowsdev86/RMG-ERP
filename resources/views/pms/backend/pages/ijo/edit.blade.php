@@ -175,20 +175,23 @@
                                                 </td>
                                                 <td colspan="12" style="padding: 10px;">
                                                     <div class="form-group has-float-label has-required select-search-group accountHead-{{ $item->product_id }}" style="width:60% !important;">
-                                                        <select name="po_items[{{$key}}][account_id]" id="account_id-{{ $item->product_id }}" class="form-control select2 account_id" style="width:60% !important;">{!! $chartOfAccountsOptions !!}</select>
+                                                        <select name="po_items[{{$key}}][account_id]" id="account_id-{{ $item->product_id }}" class="form-control select2 account_id" style="width:60% !important;">
+                                                            <option value="">Select Please</option>
+                                                            {!! $chartOfAccountsOptions !!}
+                                                        </select>
                                                         <label for="account_id-{{ $item->product_id }}" id="accountLabel-{{ $item->product_id }}">Inventory Account</label>
                                                     </div>
                                                 </td>
                                             </tr>
                                             @else
-                                            @php
-                                                $inventory_account_id = '';
-                                                if($requisition->type == 3){
-                                                        $inventory_account_id= $item->relMaterial->inventory_account_id;
-                                                }else{
-                                                        $inventory_account_id = $item->relProduct->inventory_account_id;
-                                                }
-                                            @endphp
+                                                @php
+                                                    $inventory_account_id = '';
+                                                    if($requisition->type == 3){
+                                                            $inventory_account_id= $item->relMaterial->inventory_account_id;
+                                                    }else{
+                                                            $inventory_account_id = $item->relProduct->inventory_account_id;
+                                                    }
+                                                @endphp
 
                                                 @if(empty($inventory_account_id))
                                                 <tr>
@@ -204,7 +207,10 @@
                                                     </td>
                                                     <td colspan="12" style="padding: 10px;">
                                                         <div class="form-group has-float-label has-required select-search-group accountHead-{{ $item->product_id }} d-none" style="width:60% !important;">
-                                                            <select name="po_items[{{$key}}][account_id]" id="account_id-{{ $item->product_id }}" class="form-control select2 account_id" style="width:60% !important;">{!! $chartOfAccountsOptions !!}</select>
+                                                            <select name="po_items[{{$key}}][account_id]" id="account_id-{{ $item->product_id }}" class="form-control select2 account_id" style="width:60% !important;">
+                                                                <option value="">Select Please</option>
+                                                                {!! $chartOfAccountsOptions !!}
+                                                            </select>
                                                             <label for="account_id-{{ $item->product_id }}" id="accountLabel-{{ $item->product_id }}">Inventory Account</label>
                                                         </div>
                                                     </td>

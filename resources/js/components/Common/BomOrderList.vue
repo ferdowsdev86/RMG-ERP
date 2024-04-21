@@ -145,8 +145,8 @@
                                 </div>
                                 <div v-else class="row">
                                     <div class="col-md-12">
-                                        <table class="table table-bordered table-hover table-sm" border="1" cellpadding="5">
-                                            <thead class="bg-primary">
+                                        <table class="table table-bordered table-hover table-head table-sm" border="1" cellpadding="5">
+                                            <thead>
                                                 <tr class="sticky-top" style="height: 45px; z-index: 0;">
                                                     <th scope="col" class="table-customization-flat">SL.</th>
                                                     <th scope="col" class="table-customization-flat">Item</th>
@@ -171,13 +171,20 @@
                                                         Consignment
                                                     </th>
                                                     <th scope="col" class="table-customization-flat">
-                                                        Receive
+                                                        Gate IN
+                                                    </th>
+
+                                                    <!-- <th scope="col" class="table-customization-flat">
+                                                        Shade Shrinkage
+                                                    </th> -->
+                                                    <th scope="col" class="table-customization-flat">
+                                                        Incomplete QTY
                                                     </th>
                                                     <th scope="col" class="table-customization-flat">
-                                                        PI QTY
+                                                        Stock QTY
                                                     </th>
                                                     <th scope="col" class="table-customization-flat">
-                                                        Received QTY
+                                                        Issue QTY
                                                     </th>
                                                     <th scope="col" class="table-customization-flat">
                                                         Received (%)
@@ -185,32 +192,32 @@
                                                 </tr>
 
                                             </thead>
-
                                             <tbody>
                                                 <tr class="sticky-top" style="top:45px;height: 35px; z-index: 0;">
-                                                    <th scope="col" colspan="3" style="background-color: #b1dcff;">
+                                                    <th scope="col" colspan="3" style="background-color: #c6e0f5;">
                                                         Order NO: {{ order.order_code }}
                                                     </th>
-                                                    <th scope="col" colspan="2" style="background-color: #b1dcff;">
+                                                    <th scope="col" colspan="2" style="background-color: #c6e0f5;">
                                                         Order QTY:{{ order.order_qty }}
                                                     </th>
-                                                    <th scope="col" colspan="2" style="background-color: #b1dcff;">
+                                                    <th scope="col" colspan="2" style="background-color: #c6e0f5;">
                                                         Delivery Date: {{ order.order_delivery_date }}
                                                     </th>
-                                                    <th scope="col" colspan="2" style="background-color: #b1dcff;">
+                                                    <th scope="col" colspan="2" style="background-color: #c6e0f5;">
                                                         PCD: {{ order.pcd }}
                                                     </th>
-                                                    <th scope="col" colspan="2" style="background-color: #b1dcff;">
+                                                    <th scope="col" colspan="2" style="background-color: #c6e0f5;">
                                                         Buyer: {{ order.buyer }}
                                                     </th>
-                                                    <th scope="col" colspan="3" style="background-color: #b1dcff;">
+                                                    <th scope="col" colspan="4" style="background-color: #c6e0f5;">
                                                         Style: {{ order.stl_no }}
                                                     </th>
                                                 </tr>
                                                 <template v-for="( cat_bm_data, b_key, b_index ) in order.ord_bom_cost_bk">
-                                                    <template v-if="b_key == 'Fab'">
+                                                    <template>
                                                         <tr class="sticky-top" style="top:80px; z-index: 0;">
-                                                            <th colspan="14">Fabric</th>
+                                                            <th colspan="15" style="background-color: #d6d8db;" v-if="b_key == 'Fab'">Fabric</th>
+                                                            <th colspan="15" style="background-color: #d6d8db;" v-else>Trims</th>
                                                         </tr>
                                                         <template v-for="(bm_data, bm_key) in cat_bm_data">
                                                             <tr>
@@ -282,7 +289,7 @@
                                                                         <span v-else>Not&nbsp;Done</span>
                                                                     </template>
                                                                 </th>
-                                                                <th class="text-center"
+                                                                <!-- <th class="text-center"
                                                                     :style="bm_data.received_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
                                                                     <template v-if="qty_show">
                                                                         {{ bm_data.received_qty }}
@@ -292,9 +299,11 @@
                                                                         <span v-else>Not&nbsp;Done</span>
                                                                     </template>
 
-                                                                </th>
-                                                                <td>{{ bm_data.pi_qty }}</td>
-                                                                <td>{{ bm_data.received_qty }}</td>
+                                                                </th> -->
+                                                                <td>{{ bm_data.gate_in_qty }}</td>
+                                                                <td>{{ bm_data.incomplete_qty }}</td>
+                                                                <td>{{ bm_data.stock_qty }}</td>
+                                                                <td>{{ bm_data.issue_qty }}</td>
                                                                 <td class="text-center"
                                                                     :class="bm_data.receive_percentage == '100' ? 'bg-success' : ''">{{
                                                                         bm_data.receive_percentage + ' %' }}
@@ -302,99 +311,6 @@
                                                             </tr>
                                                         </template>
                                                     </template>
-                                                    <template v-if="b_key == 'Trims'">
-                                                        <tr class="sticky-top" style="top:80px; z-index: 0;">
-                                                            <th colspan="14">Trims</th>
-                                                        </tr>
-                                                        <template v-for="(bm_data, bm_key) in cat_bm_data">
-                                                            <tr>
-                                                                <th scope="row" style=" z-index: 0;">{{ bm_key + 1 }}</th>
-                                                                <td>{{ bm_data.item_name }}</td>
-                                                                <td>{{ bm_data.uom }}</td>
-                                                                <td>{{ bm_data.consumption }}</td>
-                                                                <td>{{ bm_data.extra_percent }}</td>
-                                                                <td>
-                                                                    {{
-                                                                        parseFloat(
-                                                                            parseFloat(
-                                                                                bm_data.consumption
-                                                                            ) +
-                                                                            parseFloat(
-                                                                                parseFloat(
-                                                                                    parseFloat(
-                                                                                        bm_data.consumption
-                                                                                    ) *
-                                                                                    parseFloat(
-                                                                                        parseFloat(
-                                                                                            bm_data.extra_percent
-                                                                                        ) / 100
-                                                                                    )
-                                                                                )
-                                                                            )
-                                                                        ).toFixed(2)
-                                                                    }}
-                                                                </td>
-                                                                <th class="text-center"
-                                                                    :style="bm_data.booking_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
-                                                                    <template v-if="qty_show">
-                                                                        {{ bm_data.booking_qty }}
-                                                                    </template>
-                                                                    <template v-else>
-                                                                        <a v-if="bm_data.booking_status == '1'"
-                                                                        @click="bomModalClick(order, bm_data, 'booking')">Done</a>
-                                                                        <span v-else>Not&nbsp;Done</span>
-                                                                    </template>
-
-                                                                </th>
-                                                                <th class="text-center"
-                                                                    :style="bm_data.pi_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
-                                                                    <template v-if="qty_show">
-                                                                        {{ bm_data.pi_qty }}
-                                                                    </template>
-                                                                    <template v-else>
-                                                                        <a v-if="bm_data.pi_status == '1'" @click="bomModalClick(order, bm_data, 'pi')"> Done</a>
-                                                                        <span v-else>Not&nbsp;Done</span>
-                                                                    </template>
-                                                                </th>
-                                                                <th class="text-center"
-                                                                    :style="bm_data.btb_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
-                                                                    <template v-if="qty_show">
-                                                                        {{ bm_data.pi_qty }}
-                                                                    </template>
-                                                                    <template v-else>
-                                                                        <a v-if="bm_data.btb_status == '1'" @click="bomModalClick(order, bm_data, 'btb')"> Done</a>
-                                                                        <span v-else>Not&nbsp;Done</span>
-                                                                    </template>
-                                                                </th>
-                                                                <th class="text-center"
-                                                                    :style="bm_data.consignment_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
-                                                                    <template v-if="qty_show">
-                                                                        {{ bm_data.consignment_qty }}
-                                                                    </template>
-                                                                    <template v-else>
-                                                                        <a v-if="bm_data.consignment_status == '1'" @click="bomModalClick(order, bm_data, 'consignment')"> Done</a>
-                                                                        <span v-else>Not&nbsp;Done</span>
-                                                                    </template>
-                                                                </th>
-                                                                <th class="text-center"
-                                                                    :style="bm_data.received_status == '1' ? 'background-color: #5ddf33;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
-                                                                    <template v-if="qty_show">
-                                                                        {{ bm_data.received_qty }}
-                                                                    </template>
-                                                                    <template v-else>
-                                                                        <a v-if="bm_data.received_status == '1'" @click="bomModalClick(order, bm_data, 'receive')"> Done</a>
-                                                                        <span v-else>Not&nbsp;Done</span>
-                                                                    </template>
-                                                                </th>
-                                                                <td>{{ bm_data.pi_qty }}</td>
-                                                                <td>{{ bm_data.received_qty }}</td>
-                                                                <td class="text-center"
-                                                                    :class="bm_data.receive_percentage == '100' ? 'bg-success' : ''">{{
-                                                                        bm_data.receive_percentage + ' %' }}</td>
-                                                            </tr>
-                                                        </template>
-                                                    </template>
-
 
                                                 </template>
                                             </tbody>
@@ -453,6 +369,7 @@
                                                     <li v-if="bm_modal.type == 'booking'"><strong>Booking No :</strong> {{ bm_modal.bom_info.booking_no }}</li>
                                                     <li v-if="bm_modal.type == 'pi' || bm_modal.type == 'btb' || bm_modal.type == 'consignment' || bm_modal.type == 'receive'"><strong>File No :</strong> {{ bm_modal.bom_info.file_no }}</li>
                                                     <li v-if="bm_modal.type == 'pi' || bm_modal.type == 'btb' || bm_modal.type == 'consignment' || bm_modal.type == 'receive'"><strong>Contract :</strong> {{ bm_modal.bom_info.contract_no }}</li>
+                                                    <li v-if="bm_modal.type == 'pi' || bm_modal.type == 'btb' || bm_modal.type == 'consignment' || bm_modal.type == 'receive'"><strong>BL No :</strong> {{ bm_modal.bom_info.bl_no }}</li>
                                                     <!-- <li><strong>BL Date :</strong> </li> -->
                                                 </ul>
                                             </div>

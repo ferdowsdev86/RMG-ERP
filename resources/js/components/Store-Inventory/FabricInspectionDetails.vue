@@ -212,7 +212,7 @@
                                         <td class="text-center" :class="row.four_point_status == 'No' ? 'bg-danger' : 'bg-success'">
                                             {{ row.four_point_status }}
                                         </td>
-                                        <td class="text-center" :class="row.shade_shrinkage_status   == 'No' ? 'bg-danger' : 'bg-success'">
+                                        <td class="text-center" :class="row.shade_shrinkage_status == 'No' ? 'bg-danger' : 'bg-success'">
                                             {{ row.shade_shrinkage_status }}
                                         </td>
                                         <td>

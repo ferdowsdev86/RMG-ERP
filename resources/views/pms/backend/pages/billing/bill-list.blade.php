@@ -294,6 +294,33 @@
 </div>
 <!-- End :: PO Modal -->
 
+
+<!-- Requisition Details Modal Start -->
+<div class="modal" id="requisitionModal">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+
+            <!-- Modal Header -->
+            <div class="modal-header requisition-header" style="cursor: move;">
+                <h4 class="modal-title">Requisition Details</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+
+            <!-- Modal body -->
+            <div class="modal-body" id="tableData">
+
+            </div>
+
+            <!-- Modal footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+<!-- Requisition Details Modal End -->
+
 <!-- Start :: Audit Approval Remarks modal -->
 <div id="approvalModal" class="modal" aria-modal="true" role="dialog">
     <div class="modal-dialog">
@@ -559,6 +586,22 @@ $(document).ready(function(){
     $('body').addClass('sidebar-main');
     $("#POdetailsModel").draggable({
       handle: ".po-header" // Set the header as the handle for dragging
+    });
+    $("#requisitionModal").draggable({
+      handle: ".requisition-header" // Set the header as the handle for dragging
+    });
+    $(document).on('click','.showRequistion', function (e) {
+        $.ajax({
+            url: e.target.getAttribute('data-src'),
+            type: 'get',
+            dataType: 'json',
+            data: '',
+            success: function (response) {
+                    $('#requisitionModal').find('#tableData').html(response);
+                    $('#requisitionModal').find('.modal-title').html(`Requisition Details`);
+                    $('#requisitionModal').modal('show');
+            }
+        });
     });
     table = $('#dataTable').DataTable({
         "processing": true, //Feature control the processing indicator

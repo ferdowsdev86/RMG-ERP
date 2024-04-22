@@ -71,12 +71,54 @@ class TestXYZController extends Controller
         // $salaryStructure = salary_breakdown();
         // dd((float)$salaryStructure->other_benefit);
         
-        // return $this->_incomplete2Complete();
+        // return $this->_incomplete2Complete2();
 
         // return $this->buyerAttProcessWithSalary();
-
+        // return $this->ptSewingUpdate();
         return "";
     }
+    
+    // private function _incomplete2Complete2()
+    // {
+    //     // DB::beginTransaction();
+    //     $data = DB::table("mbm_store_inventory.st_inspection_fabric as f")
+    //                         ->select(
+    //                             "f.id",
+    //                             "f.inspection_id",
+    //                             "f.gi_child_id",
+    //                             DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"),
+    //                             "o.unit_id", "o.mr_buyer_b_id", "o.order_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", "o.order_qty", "o.pcd", DB::raw("CASE WHEN gi.id = NULL THEN 'N/A' ELSE 'Yes' END as gate_in"), "gi.id as gi_id", "gi.gate_in_code", "f.after_clr_id", "f.reference_clr_id", "f.clr_id", "pi.id as pi_id", "pi.pi_no", DB::raw("CASE WHEN pid.id = NULL THEN 'N/A' ELSE 'Yes' END as pi"), "o.order_id", "f.id", "a.id as art_id", "a.art_name", "a.composition", "a.construction", "i.id as item_id", "i.item_name", "s.stl_no", "f.roll_no", "inv.qty as bin_qty"
+    //                         )
+    //                         ->leftJoin("mbm_store_inventory.st_inspection_master as m", "m.id", "f.inspection_id")
+    //                         ->leftJoin('cuttingedgedb.mr_order_entry as o', 'o.order_id', "f.order_id")
+    //                         ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "m.gi_id")
+    //                         ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "f.gi_child_id")
+    //                         ->leftJoin('cuttingedgedb.mr_style as s', 's.stl_id', 'f.stl_id')
+    //                         ->leftJoin('cuttingedgedb.mr_cat_item as i', 'i.id', 'gid.mr_cat_item_id')
+    //                         ->leftJoin('cuttingedgedb.mr_article as a', 'a.id', 'gid.art_id')
+    //                         ->leftJoin('cuttingedgedb.cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
+    //                         ->leftJoin('cuttingedgedb.cm_pi_master as pi', "pi.id", "pid.pi_id")
+    //                         ->leftJoin('mbm_store_inventory.st_inventory as inv', "inv.roll", "f.roll_no")
+    //                         ->whereIn("f.order_id", [2113, 3425, 3427, 3430, 3431, 4410, 4411, 4418, 5365, 5379, 5387, 5395, 5405, 5408, 5501, 6642, 6829, 6830, 6831, 6832, 6833, 6868, 3222, 3330, 3342, 3600, 3653, 3660, 3661, 3748, 3779, 3784, 3864, 3917, 3921, 3922, 3926, 3932, 3937, 3938, 4220, 4342, 4343, 4369, 3095, 3096, 3364, 3370, 3447, 3448, 3451, 3452, 3460, 3466, 3897, 3898, 3900, 3902, 4023, 4025, 4370, 4855, 4858, 4291, 4598, 4886, 4898, 4907, 4980, 4981, 4983, 5080, 5207, 5208, 5209, 5210, 5211, 5289, 5295, 5296, 5301, 5308, 5311, 5352, 5356, 5777, 5807, 5822, 6059, 6209, 6355, 6676, 6695, 3006, 3159, 3160, 3180, 3227, 3285, 3287, 3288, 3290, 3358, 3366, 3477, 3478, 3482, 3572, 3678, 3685, 3689, 3690, 3879, 3880, 3883, 3991, 3992, 3993, 4014, 4066, 4077, 4290, 4296, 4306, 4307, 4322, 4354, 4356, 4940, 5233, 4839, 4889, 5719, 5782, 5805, 5835, 5836, 5947, 5979, 5985, 5989, 5991, 6046, 6252, 6664, 7111, 6536, 6600, 6608, 7216, 7217, 7241, 8090, 5645, 5654, 6934, 7040, 4769, 5321, 5436, 5453, 5484, 5499, 5503, 5532, 5533, 5539, 5542, 5589, 5601, 5620, 5624, 5692, 5750, 5757, 6294, 6867, 6921, 7186, 5992, 5993, 5994, 5995, 6015, 6018, 6028, 6035, 6036, 3372, 6566, 6567, 6568, 6569, 5642, 7344, 8359, 8807, 8809, 9004, 9005, 9006, 9007, 9008, 9009, 9010, 9011, 9012, 9013, 9014, 9015, 9016, 9017, 9018, 9019, 9020, 9021, 9022, 9023, 9025, 9026, 9027, 9028, 9029, 9030, 9031, 9032, 9033, 9034, 9035, 9036, 9038, 9039, 9040, 9043, 9044, 9045, 9560, 9562, 9565, 9566, 9580, 9581, 8728, 8764, 8768, 9104, 9105, 9122, 9139, 9197, 9452, 9453, 9454, 9523, 9638, 7256, 8137, 8138, 8165, 8168, 8227, 8360, 8369, 8794, 8795, 8796, 9146, 9147, 9148, 9149, 9235, 9330, 9553, 9584, 9586, 9587, 9597, 9598, 8115, 8130, 8131, 8179, 8225, 9082, 9152, 9513, 9515, 9198, 6298, 6322, 6677, 6763, 6764, 6767, 6775, 7302, 7310, 7311, 7312, 7313, 7354, 7359, 7369, 7399, 7400, 7401, 7421, 7437, 7773, 7826, 7885, 7887, 7918, 7922, 7925, 8548, 7306, 7307, 7424, 7427, 7776, 7777, 7778, 7801, 7805, 7855, 7903, 7904, 7906, 7908, 7953, 7959, 7961, 7980, 7981, 7989, 7990, 8015, 8021, 8069, 8197, 8269, 8270, 8274, 8278, 8282, 8283, 8312, 8314, 8315, 8324, 8325, 8329, 8330, 8333, 8340, 8341, 8342, 8348, 8451, 8463, 8470, 8488, 8494, 8555, 8558, 8560, 8561, 8565, 8566, 8569, 8570, 8574, 8587, 8607, 8608, 8609, 8622, 8624, 8625, 8626, 8628, 8630, 8641, 8642, 8643, 8649, 8655, 8667, 8682, 8684, 8687, 8688, 8689, 8694, 8700, 8701, 8717, 8718, 8845, 8848, 8849, 8851, 8852, 8857, 8859, 8860, 8867, 8872, 8873, 8874, 8875, 8879, 8887, 8895, 8901, 8906, 8912, 8916, 8918, 8919, 8933, 8935, 8937, 8938, 8942, 8943, 8944, 8945, 8946, 8947, 8949, 8951, 8953, 8954, 8957, 8985, 9263, 9264, 9333, 9335, 9336, 9348, 9349, 9350, 9355, 9368, 9370, 9457, 9458, 9477, 9659, 9660, 9661, 9667, 9669, 9670, 9672, 9673, 9674, 9675, 9676, 9681, 9682, 9683, 9684, 9686, 9687, 9688, 9689, 9690, 9691, 9692, 9694, 9695, 9701, 9702, 9703, 9704, 9705, 9706, 9707, 9708, 9709, 9710, 9711, 9712, 9713, 9714, 9715, 9716, 9718, 9719, 9720, 9723, 9724, 9848, 9849, 9852, 9853, 9865, 9867, 9870, 9874, 9879, 6662, 6901, 7740, 7742, 9215, 9217, 9219, 9220, 7536, 7705, 7711, 8132, 8133, 6931, 7226, 9742, 7139, 7260, 7964, 7188, 7917, 7973, 7974, 7975, 8074, 8078, 8080])
+    //                         // ->whereIn('a.id', [3312, 3196, 1733, 3125, 3124, 4357, 4132, 4318, 4388, 4389, 4204, 3557, 1775, 3412, 3575, 4498, 3147, 4346, 4341, 4192, 3812, 3371, 3726, 3924, 3146, 4324, 4333, 3813, 3373, 4840, 4304, 4508, 3207, 3208, 1546, 1550, 3651, 2113, 2046, 3182, 2089, 1577, 3183, 4292, 2673, 2430, 2096, 3187, 2108, 2111, 3180, 4138, 2121, 2122, 3189, 2107, 3190, 3181, 4451, 4150, 4145, 4151, 4136, 4450, 3854, 4503, 1591, 4348, 3795, 1587, 2674, 4175, 4006, 3081, 1806, 4297, 1915, 3733, 2268, 3078, 3549, 3492, 3991, 2200, 3836, 3892, 4427, 3773, 3038, 1821, 3218, 3292, 1695, 2713, 4187, 3295, 3794, 3809, 1876, 1878, 2203, 3253, 3669, 3213, 4260, 4376, 4458, 4267, 2145, 3564, 178, 1998, 2905, 106, 2502, 1530, 2498, 1996, 1928, 4434, 3583, 3341, 4124, 3598, 4536, 4546, 1780, 4387, 2961, 2033, 4173, 1793, 3258, 3257, 4393, 4147, 4502, 1747, 2416, 3000, 4255, 3481, 4174, 4029, 4592, 4584, 4591, 4261, 3470, 2615, 4217, 3480, 2168, 2024, 3111, 2345, 3539, 3265, 1921, 3990, 4269, 3946, 3811, 3198, 1781, 3199, 3840, 3536, 3609, 4028, 4321, 3382, 3437, 4524, 4363, 1934, 1920, 4230, 3581, 2842, 3944, 2460, 4019, 1989, 2843, 3239, 3664, 4319, 1785, 1846, 4165, 3572, 2382, 1820, 4218, 2011, 3670, 3511, 4245, 3434, 4247, 3602, 3309, 3607, 3135])
+    //                         ->where('gi.created_at', '<', '2024-04-17 14:59:59')
+    //                         ->where('inv.qty', NULL)
+    //                         ->where("f.order_id", "<>", NULL)
+    //                         ->where('gi.receiver_unit_id', 2);
+
+    //                         // dd($data->get()->count());
+    //     $data = $data->get();
+
+    //     // dd($data->count());
+
+    //     $ids = $data->pluck('id')->toArray();
+
+    //     dump($ids);
+
+    //     $this->_transferToBinWithoutStock($ids);
+
+    //     // DB::commit();
+    // }
 
     private function _incomplete2Complete()
     {
@@ -133,7 +175,7 @@ class TestXYZController extends Controller
             //     $binId = 15;
             // }
 
-            $warehouseId = DB::table("mbm_store_inventory.st_bin as b")->select("b.warehouse_id")->where("b.id", 1)->get()->first()->warehouse_id;
+            $warehouseId = DB::table("mbm_store_inventory.st_bin as b")->select("b.warehouse_id")->where("b.id", 15)->get()->first()->warehouse_id;
 
             $data = DB::table("mbm_store_inventory.st_inspection_fabric as f")
                         ->select("f.id", "f.inspection_id", "f.roll_no", "g.id as gate_in_id", "f.gi_child_id", "gid.cm_pi_details_id", "f.clr_id", "f.stl_id", "o.mr_buyer_b_id", "g.challan_no", "o.order_id", "gid.mr_cat_item_id", "gid.pi_uom_id", DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"), "pid.mr_supplier_sup_id")
@@ -159,7 +201,7 @@ class TestXYZController extends Controller
                     'roll' => $d->roll_no,
                     'item_inspection_id' => $d->id,
                     'ware_house_id' => $warehouseId,
-                    'bin_id' => 1,
+                    'bin_id' => 15,
                     'gate_in_id' => $d->gate_in_id,
                     'gate_in_details_id' => $d->gi_child_id,
                     'pi_details_id' => $d->cm_pi_details_id ?? 0,
@@ -178,8 +220,34 @@ class TestXYZController extends Controller
                     'inspection_type' => 'Fabric',
                     'created_by' => auth()->user()->id,
                     'art_id' => $articleId,
-                    'unit_id' => 1,
+                    'unit_id' => 2,
                 ]);
+                // dump([
+                //     'inspection_id' => $d->inspection_id,
+                //     'roll' => $d->roll_no,
+                //     'item_inspection_id' => $d->id,
+                //     'ware_house_id' => $warehouseId,
+                //     'bin_id' => 15,
+                //     'gate_in_id' => $d->gate_in_id,
+                //     'gate_in_details_id' => $d->gi_child_id,
+                //     'pi_details_id' => $d->cm_pi_details_id ?? 0,
+                //     'unit_price' => '',
+                //     'clr_id' => $d->clr_id,
+                //     'sup_id' => $d->mr_supplier_sup_id,
+                //     'style_id' => $d->stl_id,
+                //     'buyer_id' => $d->mr_buyer_b_id,
+                //     'challan_no' => $d->challan_no,
+                //     'order_id' => $d->order_id,
+                //     'item_id' => $d->mr_cat_item_id ?? 0,
+                //     'uom_id' => $d->pi_uom_id ?? 0,
+                //     'qty' => $d->act_yds ?? 0,
+                //     'stock_qty' => 0,
+                //     'remaining_qty' => $d->act_yds,
+                //     'inspection_type' => 'Fabric',
+                //     'created_by' => auth()->user()->id,
+                //     'art_id' => $articleId,
+                //     'unit_id' => 1,
+                // ]);
 
                 \Log::info($storeData->id);
                 
@@ -6728,7 +6796,7 @@ class TestXYZController extends Controller
 
     public function ptSewingUpdate($value='')
     {
-        $dates = ['2024-01-05'];
+        $dates = ['2024-04-08'];
         $ptUpdate = [];
         $getLine = line_by_id();
         $d = [];

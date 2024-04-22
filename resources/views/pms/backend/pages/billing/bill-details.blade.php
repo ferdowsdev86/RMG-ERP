@@ -28,7 +28,10 @@
                     <td style="padding: 0px 5px;"><b>: </b><a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" class="font-weight-bold text-primary"
                         data-src="{{route('pms.purchase.order-list.show',$bill->po_id)}}">{{$bill->purchase_order->reference_no}}</a></td>
                     <td style="padding: 0px 5px;text-align: right;"><b>Requisition No.:</b></td>
-                    <td style="padding: 0px 5px;text-align: right;">{{rtrim(implode(', ',collect($bill->purchase_order->purchaseOrderRequisitions)->map(function($q){return $q->requisition->reference_no;})->all()),', ')}}</td>
+                    <td style="padding: 0px 5px;text-align: right;">{!! rtrim(implode(', ',collect($bill->purchase_order->purchaseOrderRequisitions)->map(function($q){
+                        return '<a href="javascript:void(0)" data-src="'.route('pms.requisition.list.view.show',$q->requisition->id).'" class="btn btn-link requisition m-1 rounded showRequistion">'. $q->requisition->reference_no .'</a>';
+
+                    })->all()),', ') !!}</td>
                 </tr>
             </tbody>
         </table>

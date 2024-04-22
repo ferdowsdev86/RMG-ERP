@@ -196,7 +196,7 @@
                                             </td>
 
                                             <td class="text-center">
-                                                <input type="number" id="po-{{ $item->id }}" name="po_qty[{{$item->product_id}}]"class="form-control bg-white po-qty check-po-qty" data-id="{{$item->product_id}}" onkeypress="return isNumberKey(event);" onchange="checkPOQty()" onkeyup="checkPOQty()">
+                                                <input type="number" id="po-{{ $item->id }}" name="po_qty[{{$item->product_id}}]" step="any" class="form-control bg-white po-qty check-po-qty" data-id="{{$item->product_id}}" onkeypress="return isNumberKey(event);" onchange="checkPOQty()" onkeyup="checkPOQty()">
                                             </td>
                                             <td class="text-right po-amount">0.00</td>
                                             <td class="text-right po-amount-system-currency">0.00</td>

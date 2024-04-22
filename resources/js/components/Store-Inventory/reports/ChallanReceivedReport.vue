@@ -22,121 +22,183 @@
                                     >
                                         <i class="las la-print"></i>
                                     </button>
+                                    <button type="button" @click="excelDownload()" class="inline btn btn-success btn-sm"
+                                    data-toggle="tooltip"
+                                    data-placement="top" title="" data-original-title="Order Po Booking" target="_blank">
+                                        <i class="fa fa-file-excel-o"></i>
+                                    </button>
                                 </div>
                             </div>
                         </div>
-                        <h4 style=" margin: 4px 10px; font-weight: bold; text-align: center; text-transform: capitalize;">Challan Received Report </h4>
-                        <h6 style=" font-weight: bold; text-align: center; text-transform: capitalize;" v-if="fields.from_date">
-                            ( From {{ fields.from_date }} To {{ fields.to_date }} )
-                        </h6>
-                        <h6 style=" font-weight: bold; text-align: center; text-transform: capitalize;">
-                            Total Challan : {{ data['fabCount'] }}
-                        </h6>
-                        <div v-if="fields.category == 1 || fields.category == '' || fields.category == null">
-                            <h6 style=" font-weight: bold; text-align: center; text-transform: capitalize;">
-                                Category : Fabric
+                        <div id="printArea">
+                            <h4 style=" margin: 4px 10px; font-weight: bold; text-align: center; text-transform: capitalize;">Challan Received Report </h4>
+                            <h6 style=" font-weight: bold; text-align: center; text-transform: capitalize;" v-if="fields.from_date">
+                                ( From {{ fields.from_date }} To {{ fields.to_date }} )
                             </h6>
-                            <div class="report-gsp-fixed chalan-received-table" id="printArea">
-                                <table class="table table-bordered table-sm mb-0">
-                                    <thead class="bg-primary">
-                                        <tr>
-                                            <td>Received Date</td>
-                                            <td>Supplier</td>
-                                            <td>Buyer</td>
-                                            <td>Invoice/ Challan</td>
-                                            <td>Style</td>
-                                            <td>PO/PI</td>
-                                            <td>LC No</td>
-                                            <td>Order No</td>
-                                            <td>Garm. Ex Fty</td>
-                                            <td>File No</td>
-                                            <td>Grn No</td>
-                                            <td>Item Name</td>
-                                            <td>Description</td>
-                                            <td>Color</td>
-                                            <td>Fabric Article</td>
-                                            <td>Type</td>
-                                            <td>Roll</td>
-                                            <td>PKG</td>
-                                            <td>UOM</td>
-                                            <td>Invoice/Challan Qty</td>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-for="challanData in data['fab']">
-                                            <td>{{ challanData.receive_date }}</td>
-                                            <td>{{ challanData.sup_name }}</td>
-                                            <td>{{ challanData.b_shortname }}</td>
-                                            <td>{{ challanData.challan_no }}</td>
-                                            <td>{{ challanData.stl_no }}</td>
-                                            <td>{{ challanData.pi_no }}</td>
-                                            <td>{{ challanData.lc_number }}</td>
-                                            <td>{{ challanData.order_code }}</td>
-                                            <td>{{ challanData.order_delivery_date }}</td>
-                                            <td>{{ challanData.file_no }}</td>
-                                            <td>{{ challanData.gate_in_code }}</td>
-                                            <td>{{ challanData.item_name }}</td>
-                                            <td>{{ challanData.description }}</td>
-                                            <td>{{ challanData.clr_name }}</td>
-                                            <td>{{ challanData.art_name }}</td>
-                                            <td>{{ challanData.direct_status }}</td>
-                                            <td>{{ challanData.roll_count }}</td>
-                                            <td>{{ challanData.package }}</td>
-                                            <td>{{ challanData.pkg_uom }}</td>
-                                            <td>{{ challanData.challan_qty || 'Pending' }}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>                            
+                            <h6 style=" font-weight: bold; text-align: center; text-transform: capitalize;">
+                                Total Challan : {{ data['fabCount'] }}
+                            </h6>
+                            <div v-if="fields.category == 1 || fields.category == '' || fields.category == null">
+                                <h6 style=" font-weight: bold; text-align: center; text-transform: capitalize;">
+                                    Category : Fabric
+                                </h6>
+                                <div class="report-gsp-fixed chalan-received-table table-responsive" style="height: 400px;">
+                                    <table class="table table-bordered table-sm mb-0" border="1">
+                                        <thead class="bg-primary">
+                                            <tr>
+                                                <th class="sticky-head bg-primary">Received Date</th>
+                                                <th class="sticky-head bg-primary">Supplier</th>
+                                                <th class="sticky-head bg-primary">Buyer</th>
+                                                <th class="sticky-head bg-primary">Invoice/ Challan</th>
+                                                <th class="sticky-head bg-primary">Style</th>
+                                                <th class="sticky-head bg-primary">PO/PI</th>
+                                                <th class="sticky-head bg-primary">LC No</th>
+                                                <th class="sticky-head bg-primary">Order No</th>
+                                                <th class="sticky-head bg-primary">Garm. Ex Fty</th>
+                                                <th class="sticky-head bg-primary">File No</th>
+                                                <th class="sticky-head bg-primary">Grn No</th>
+                                                <th class="sticky-head bg-primary">Item Name</th>
+                                                <th class="sticky-head bg-primary">Description</th>
+                                                <th class="sticky-head bg-primary">Color</th>
+                                                <th class="sticky-head bg-primary">Fabric Article</th>
+                                                <th class="sticky-head bg-primary">Type</th>
+                                                <th class="sticky-head bg-primary">Roll</th>
+                                                <th class="sticky-head bg-primary">PKG</th>
+                                                <th class="sticky-head bg-primary">UOM</th>
+                                                <th class="sticky-head bg-primary">Invoice/Challan Qty</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-for="(challanData,i) in data['fab']">
+                                                <template v-if="challanData.visible">
+                                                    <tr v-for="(item,j) in challanData.items" :key="i+'_fab_'+j" :class="excelGenerate == true ? 'excel-generate' : ''">
+                                                        <td><i v-if="j === 0" class="fa fa-minus-square mr-3 text-danger fa-2x" @click="challanData.visible  = !challanData.visible;excelGenerate = !excelGenerate;"></i> {{ item.receive_date }}</td>
+                                                        <td>{{ item.sup_name }}</td>
+                                                        <td>{{ item.b_shortname }}</td>
+                                                        <td>{{ item.challan_no }}</td>
+                                                        <td>{{ item.stl_no }}</td>
+                                                        <td>{{ item.pi_no }}</td>
+                                                        <td>{{ item.lc_number }}</td>
+                                                        <td>{{ item.order_code }}</td>
+                                                        <td>{{ item.order_delivery_date }}</td>
+                                                        <td>{{ item.file_no }}</td>
+                                                        <td>{{ item.gate_in_code }}</td>
+                                                        <td>{{ item.item_name }}</td>
+                                                        <td>{{ item.description }}</td>
+                                                        <td>{{ item.clr_name }}</td>
+                                                        <td>{{ item.art_name }}</td>
+                                                        <td>{{ item.direct_status }}</td>
+                                                        <td>{{ item.roll_count }}</td>
+                                                        <td>{{ item.package }}</td>
+                                                        <td>{{ item.pkg_uom }}</td>
+                                                        <td>{{ item.challan_qty || 'Pending' }}</td>
+                                                    </tr>
+                                                </template>
+                                                <template v-else>
+                                                    <template v-for="(item,j) in challanData.items">
+                                                        <tr v-if="j === 0" :key="i+'_fab_'+j">
+                                                            <td><i v-if="challanData.items.length > 1" class="fa fa-plus-square mr-3 text-primary fa-2x" @click="challanData.visible  = !challanData.visible;excelGenerate = !excelGenerate;"></i>{{ item.receive_date }}</td>
+                                                            <td>{{ item.sup_name }}</td>
+                                                            <td>{{ item.b_shortname }}</td>
+                                                            <td>{{ item.challan_no }}</td>
+                                                            <td>{{ item.stl_no }}</td>
+                                                            <td>{{ item.pi_no }}</td>
+                                                            <td>{{ item.lc_number }}</td>
+                                                            <td>{{ item.order_code }}</td>
+                                                            <td>{{ item.order_delivery_date }}</td>
+                                                            <td>{{ item.file_no }}</td>
+                                                            <td>{{ item.gate_in_code }}</td>
+                                                            <td>{{ item.item_name }}</td>
+                                                            <td>{{ item.description }}</td>
+                                                            <td>{{ item.clr_name }}</td>
+                                                            <td>{{ item.art_name }}</td>
+                                                            <td>{{ item.direct_status }}</td>
+                                                            <td>{{ item.roll_count }}</td>
+                                                            <td>{{ item.package }}</td>
+                                                            <td>{{ item.pkg_uom }}</td>
+                                                            <td>{{ item.challan_qty || 'Pending' }}</td>
+                                                        </tr>
+                                                    </template>
+                                                </template>
+                                            </template>
+                                        </tbody>
+                                    </table>                            
+                                </div>
                             </div>
-                        </div>
-                        <h6 style=" font-weight: bold; text-align: center; text-transform: capitalize;">
-                            Total Challan : {{ data['accCount'] }}
-                        </h6>
-                        <div v-if="fields.category == 2 || fields.category == '' || fields.category == null">
                             <h6 style=" font-weight: bold; text-align: center; text-transform: capitalize;">
-                                Category : Accessories
+                                Total Challan : {{ data['accCount'] }}
                             </h6>
-                            <div class="report-gsp-fixed chalan-received-table" id="printArea">
-                                <table class="table table-bordered table-sm mb-0">
-                                    <thead class="bg-primary">
-                                        <tr>
-                                            <td>Unit</td>
-                                            <td>Received Date</td>
-                                            <td>Supplier</td>
-                                            <td>Buyer</td>
-                                            <td>Invoice/ Challan</td>
-                                            <td>Style</td>
-                                            <td>PO/PI</td>
-                                            <td>Order No</td>
-                                            <td>File No</td>
-                                            <td>Grn No</td>
-                                            <td>Item Name</td>
-                                            <td>Color</td>
-                                            <td>Fabric Article</td>
-                                            <td>UOM</td>
-                                            <td>Invoice/Challan Qty</td>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-for="challanDataAcc in data['acc']">
-                                            <td>{{ challanDataAcc.hr_unit_short_name }}</td>
-                                            <td>{{ challanDataAcc.receive_date }}</td>
-                                            <td>{{ challanDataAcc.sup_name }}</td>
-                                            <td>{{ challanDataAcc.b_shortname }}</td>
-                                            <td>{{ challanDataAcc.challan_no }}</td>
-                                            <td>{{ challanDataAcc.stl_no }}</td>
-                                            <td>{{ challanDataAcc.pi_no }}</td>
-                                            <td>{{ challanDataAcc.order_code }}</td>
-                                            <td>{{ challanDataAcc.file_no }}</td>
-                                            <td>{{ challanDataAcc.gate_in_code }}</td>
-                                            <td>{{ challanDataAcc.item_name }}</td>
-                                            <td>{{ challanDataAcc.clr_name }}</td>
-                                            <td>{{ challanDataAcc.art_name }}</td>
-                                            <td>{{ challanDataAcc.pkg_uom }}</td>
-                                            <td>{{ challanDataAcc.challan_qty || 'Pending' }}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>                            
+                            <div v-if="fields.category == 2 || fields.category == '' || fields.category == null">
+                                <h6 style=" font-weight: bold; text-align: center; text-transform: capitalize;">
+                                    Category : Accessories
+                                </h6>
+                                <div class="report-gsp-fixed chalan-received-table table-responsive" style="height: 400px;">
+                                    <table class="table table-bordered table-sm mb-0" border="1">
+                                        <thead class="bg-primary">
+                                            <tr>
+                                                <th class="sticky-head bg-primary">Unit</th>
+                                                <th class="sticky-head bg-primary">Received Date</th>
+                                                <th class="sticky-head bg-primary">Supplier</th>
+                                                <th class="sticky-head bg-primary">Buyer</th>
+                                                <th class="sticky-head bg-primary">Invoice/ Challan</th>
+                                                <th class="sticky-head bg-primary">Style</th>
+                                                <th class="sticky-head bg-primary">PO/PI</th>
+                                                <th class="sticky-head bg-primary">Order No</th>
+                                                <th class="sticky-head bg-primary">File No</th>
+                                                <th class="sticky-head bg-primary">Grn No</th>
+                                                <th class="sticky-head bg-primary">Item Name</th>
+                                                <th class="sticky-head bg-primary">Color</th>
+                                                <th class="sticky-head bg-primary">Fabric Article</th>
+                                                <th class="sticky-head bg-primary">UOM</th>
+                                                <th class="sticky-head bg-primary">Invoice/Challan Qty</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-for="(challanData,i) in data['acc']">
+                                                <template v-if="challanData.visible">
+                                                    <tr v-for="(item,j) in challanData.items" :key="i+'_fab_'+j" :class="excelGenerate === true ? 'excel-generate' : ''">
+                                                        <td><i v-if="j === 0" class="fa fa-minus-square mr-3 text-danger fa-2x" @click="challanData.visible  = !challanData.visible;excelGenerate = !excelGenerate;"></i> {{ item.hr_unit_short_name }}</td> 
+                                                        <td>{{ item.receive_date }}</td>
+                                                        <td>{{ item.sup_name }}</td>
+                                                        <td>{{ item.b_shortname }}</td>
+                                                        <td>{{ item.challan_no }}</td>
+                                                        <td>{{ item.stl_no }}</td>
+                                                        <td>{{ item.pi_no }}</td>
+                                                        <td>{{ item.order_code }}</td>
+                                                        <td>{{ item.file_no }}</td>
+                                                        <td>{{ item.gate_in_code }}</td>
+                                                        <td>{{ item.item_name }}</td>
+                                                        <td>{{ item.clr_name }}</td>
+                                                        <td>{{ item.art_name }}</td>
+                                                        <td>{{ item.pkg_uom }}</td>
+                                                        <td>{{ item.acc_received || 'Pending' }}</td>
+                                                    </tr>
+                                                </template>
+                                                <template v-else>
+                                                    <template v-for="(item,j) in challanData.items">
+                                                        <tr v-if="j === 0" :key="i+'_fab_'+j">
+                                                            <td><i v-if="challanData.items.length > 1" class="fa fa-plus-square mr-3 text-primary fa-2x" @click="challanData.visible  = !challanData.visible;excelGenerate = !excelGenerate;"></i>{{ item.hr_unit_short_name }}</td>
+                                                            <td>{{ item.receive_date }}</td>
+                                                            <td>{{ item.sup_name }}</td>
+                                                            <td>{{ item.b_shortname }}</td>
+                                                            <td>{{ item.challan_no }}</td>
+                                                            <td>{{ item.stl_no }}</td>
+                                                            <td>{{ item.pi_no }}</td>
+                                                            <td>{{ item.order_code }}</td>
+                                                            <td>{{ item.file_no }}</td>
+                                                            <td>{{ item.gate_in_code }}</td>
+                                                            <td>{{ item.item_name }}</td>
+                                                            <td>{{ item.clr_name }}</td>
+                                                            <td>{{ item.art_name }}</td>
+                                                            <td>{{ item.pkg_uom }}</td>
+                                                            <td>{{ item.acc_received || 'Pending' }}</td>
+                                                        </tr>
+                                                    </template>
+                                                </template>
+                                            </template>
+                                        </tbody>
+                                    </table>                            
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -152,6 +214,7 @@ export default {
         return {
             base_url: window.location.origin,
             date: new Date(),
+            excelGenerate: false,
         };
     },
     props: ["data", "fields", "attributes"],
@@ -177,11 +240,31 @@ export default {
         },
 
         excelDownload() {
-            var url =
-                "data:application/vnd.ms-excel," +
-                encodeURIComponent($("#printarea").html());
-            location.href = url;
-            return false;
+            this.excelGenerate = false;
+            this.data.fab.map(val => val.visible = val.items.length > 1 ? true : false);
+            this.data.acc.map(val => val.visible = val.items.length > 1 ? true : false);
+
+            const executeSubsequentCode = () => {
+                var contentClone = $("#printArea").clone();
+                var excelContent = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:x='urn:schemas-microsoft-com:office:excel' xmlns='http://www.w3.org/TR/REC-html40'>";
+                excelContent += "<head><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Sheet 1</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head>";
+                excelContent += "<body>";
+                excelContent += contentClone.html();
+                excelContent += "</body></html>";
+                var blob = new Blob([excelContent], { type: 'application/vnd.ms-excel' });
+                var url = window.URL.createObjectURL(blob);
+                var a = document.createElement("a");
+                a.href = url;
+                a.download = "challan-receive-report.xls";
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(function () { window.URL.revokeObjectURL(url); }, 0);
+                document.body.removeChild(a);
+            };
+            setTimeout(() => {
+                executeSubsequentCode();
+            }, 3000);
+            this.excelGenerate = true;
         },
 
         printIssueReport() {
@@ -206,5 +289,15 @@ export default {
 <style scoped>
 .chalan-received-table td {
     font-size: 10px;
+}
+.excel-generate {
+    background:#e2fde2;
+}
+.sticky-head{
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    background: #089bab;
+    color:white;
 }
 </style>

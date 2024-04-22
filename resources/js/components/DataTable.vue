@@ -79,6 +79,15 @@
                                                 @input="filter(column.key, $event.target.value)"
                                                 ref="inputRef"
                                             />
+                                            <input
+                                                v-else-if="column.type === 'custom-link'"
+                                                type="text"
+                                                :placeholder="column.title" 
+                                                :style="{ width: column.width || '100%' }"
+                                                class="bg-white filter-input" 
+                                                @input="filter(column.key, $event.target.value)"
+                                                ref="inputRef"
+                                            />
                                             <v-select
                                                 v-else-if="column.type === 'select'"
                                                 :options="column.options"
@@ -143,7 +152,7 @@
                                 <loader v-if="options.loader" :columns="columns" />
                                 <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index"
                                     :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
-                                    <td :style="`text-align:${column.textAlign}`" @click="closeOption" @contextmenu="openDropDown($event, row_index)"
+                                    <td :style="`text-align:${column.textAlign || 'center'}`" @click="closeOption" @contextmenu="openDropDown($event, row_index)"
                                         v-for="(column, column_index) in columns" v-if="column.isVisible" :key="column_index">
                                         <template v-if="column.type === 'sl'">
                                             {{ options.meta.current_page > 1 ? options.meta.per_page * (options.meta.current_page - 1) + row_index + 1 : row_index + 1 }}
@@ -192,23 +201,33 @@
                                                             :class="action.disabled(row)"
                                                             :disabled="action.disabled(row)"
                                                             @click.stop=""
-                                                        > 
+                                                        >
                                                             <i class="text-primary ace-icon fa" :class="action.icon"></i>
-                                                            <span class="text-black">{{ action.label }}</span>
+                                                            <span class="text-black">{{ typeof action.label === 'function' ? action.label(row) : action.label }}</span>
                                                         </a>
-                                                        <a v-else-if="action.action" class="dropdown-item btn btn-sm hidden-print" @click="action.action(row, row_index)">
+                                                        <a v-else-if="action.action" class="dropdown-item btn btn-sm hidden-print" @click="action.action(row, row_index)" :disabled="action.disabled(row)">
                                                             <i class="text-primary ace-icon fa" :class="action.icon"></i>
-                                                            <span class="text-black">{{ action.label }}</span>
+                                                            <span class="text-black">{{ typeof action.label === 'function' ? action.label(row) : action.label }}</span>
                                                         </a>
                                                     </div>
                                                 </div>
                                             </div>
                                         </template>
+                                        <template v-else-if="column.type === 'custom-link'">
+                                            <a v-if="column.render(row) == 'inspection_fabric'" style="color: #3490dc;" @click.prevent="column.action(row)" class="tooltip-container">
+                                                <i :class="column.icon(row)"></i>
+                                                <span class="tooltip-text-if">Inspection Fabric</span>
+                                            </a>
+                                            <a v-else style="color: #3490dc;" @click.prevent="column.action(row)">
+                                                <span v-html="column.render(row)"></span>
+                                            </a>
+                                        </template>
                                         <template v-else-if="column.type === 'custom-html'">
-                                            <span :class="column.className"
-                                                v-if="typeof column.render === 'function'"
-                                                v-html="column.render(row)"
-                                            ></span>
+                                            <span :class="column.className">
+                                                <template v-if="typeof column.render === 'function'">
+                                                    <span v-html="column.render(row)"></span>
+                                                </template>
+                                            </span>
                                         </template>
                                     </td>
                                 </tr>
@@ -362,7 +381,10 @@ export default {
                 }else{
                     $("#open-dropdown-" + row_index).css({ "left": -left + "px", "top": "0px" });
                 }
-                document.getElementById('open-dropdown-' + row_index).classList.add('show');
+                const dropdown = document.getElementById('open-dropdown-' + row_index);
+                if (dropdown) {
+                    dropdown.classList.add('show');
+                }
             }
         },
         closeOption() {
@@ -477,11 +499,13 @@ export default {
             }else{
                 params = Object.assign(this.options.request, this.options.filter, { export: type });
             }
+            console.log('dataUrl', dataUrl);
             await axios
                 .get(dataUrl, {
                     params: params
                 })
                 .then((res) => {
+                    console.log("res", res);
                     if (res.data.download) {
                         window.open(res.data.download, '_blank');
                         // console.log("res.data.download", res.data.download);
@@ -692,6 +716,7 @@ table#app-table tr th {
     top: 0;
     z-index: 10;
     background: #089bab;
+    padding: 0.7rem;
 }
 th.text-center.table-title {
     vertical-align: middle;

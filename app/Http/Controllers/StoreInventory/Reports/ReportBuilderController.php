@@ -188,9 +188,21 @@ class ReportBuilderController extends Controller
             }   elseif ($input['report_type'] == 'challan_received') {
                 $data = $this->challan_received_report($input, 1);
                 $dataAcc = $this->challan_received_report($input, 2);
-                $result['data']['fab']  = $data['all'];
+                $result['data']['fab']  = collect($data['all'])->groupBy('challan_no')->map(function($q,$key){
+                    return [
+                        'challan_no' => $key,
+                        'items' => $q,
+                        'visible' => false,
+                    ];
+                })->values()->all();
                 $result['data']['fabCount']  = $data['count'];
-                $result['data']['acc']  = $dataAcc['all'];
+                $result['data']['acc']  = collect($dataAcc['all'])->groupBy('challan_no')->map(function($q,$key){
+                    return [
+                        'challan_no' => $key,
+                        'items' => $q,
+                        'visible' => false,
+                    ];
+                })->values()->all();
                 $result['data']['accCount']  = $dataAcc['count'];
                 $result['total_count']  = [$data['count'], $dataAcc['count']];
                 $result['input'] = $input;
@@ -230,6 +242,7 @@ class ReportBuilderController extends Controller
         $query = DB::table('mbm_store_inventory.gate_in AS gi')
             ->select(
                 'gi.id',
+                'gi.mr_cat_id',
                 'u.hr_unit_short_name',
                 'gi.receive_date',
                 'gi.receiver_unit_id',
@@ -251,10 +264,12 @@ class ReportBuilderController extends Controller
                 'gi.package',
                 'uom.measurement_short_name as pkg_uom',
                 'gid.receive_qty',
-                DB::raw('(SELECT SUM(sif.inv_yds) FROM mbm_store_inventory.st_inspection_fabric as sif LEFT JOIN mbm_store_inventory.st_inspection_master as sim ON sim.id = sif.inspection_id WHERE sim.gi_id = gi.id) as challan_qty'),
+                'gid.gate_in_id',
+                DB::raw('(SELECT ROUND(SUM(sif.inv_yds), 2) FROM mbm_store_inventory.st_inspection_fabric as sif LEFT JOIN mbm_store_inventory.st_inspection_master as sim ON sim.id = sif.inspection_id WHERE sim.gi_id = gi.id) as challan_qty'),
                 DB::raw('(SELECT COUNT(sif.id) FROM mbm_store_inventory.st_inspection_fabric as sif LEFT JOIN mbm_store_inventory.st_inspection_master as sim ON sim.id = sif.inspection_id WHERE sim.gi_id = gi.id) as roll_count'),
+                DB::raw('(SELECT SUM(sad.receive_qty) FROM mbm_store_inventory.st_accessories_details as sad WHERE sad.gate_in_id = gi.id) as acc_received'),
             )
-            ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'gid.gate_in_id', '=', 'gi.id')
+            ->join('mbm_store_inventory.gate_in_details AS gid', 'gid.gate_in_id', '=', 'gi.id')
             ->leftJoin('mbmcomm.import_master AS im', 'im.id', '=', 'gi.import_master_id')
             ->leftJoin('mbm_store_inventory.st_inspection_master AS sim', 'sim.gi_id', '=', 'gi.id')
             ->leftJoin('mbmcomm.btb_master AS bm', 'bm.id', '=', 'im.btb_master_id')
@@ -505,7 +520,6 @@ class ReportBuilderController extends Controller
              ->leftJoin('hr_unit as u', 'si.unit_id','u.hr_unit_id')
              ->selectRaw("u.hr_unit_short_name as unit_name,b.b_name,s.stl_no,o.order_code,sid.item_name,sid.issue_qty as qty,
              sid.uom,DATE_FORMAT(si.issue_date,'%d-%b-%y') as issue_date,
-             CASE WHEN si.type = 1 THEN 'FABRIC' ELSE 'ACCESSORIES' END as category,
              CONCAT(si.order_id,'_',CONCAT(REPLACE(sid.item_name,'','_'),'_',REPLACE(DATE_FORMAT(si.issue_date,'%d-%b-%y'),'-','_'))) as item_date")
              ->whereIn('si.type',[1,2])
              ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
@@ -541,8 +555,7 @@ class ReportBuilderController extends Controller
                     "item_name" =>  $item_data->item_name,
                     "qty" => collect($q)->sum('qty'),
                     "uom" =>  $item_data->uom,
-                    "issue_date" =>  $item_data->issue_date,
-                    "category" => $item_data->category
+                    "issue_date" =>  $item_data->issue_date
                 ];
             })->values();
         }
@@ -1807,7 +1820,7 @@ class ReportBuilderController extends Controller
             if($items->mr_cat_id == '1'){
                 $getInvRoll = collect($getInv)->keyBy('roll');
                 $invQuery = DB::table('mbm_store_inventory.st_inspection_fabric as sif')
-                    ->select('sif.id', 'sif.sup_roll_no', 'sif.roll_no', 'sif.inspection_id', 'sif.inv_yds', 'sif.inv_yds as qty', 'sif.act_yds', 'sif.shrinkage_group', 'sif.shade', 'mr_style.stl_no', 'o.order_code', 'c.clr_name', DB::raw("'0' as checked"), DB::raw("CONCAT_WS('-', c.clr_name, c.clr_addt_name) as clr_add_name"), 'o.order_qty as garments_qty', 'gid.cm_pi_details_id', 'gid.pi_unit_price', 'gid.pi_id', 'c.clr_id', 'sif.order_id', 'gid.mr_cat_item_id as item_id', 'sif.gi_child_id as gid_id', 'gid.gate_in_id as gi_id', 'sif.stl_id', 'gi.mr_supplier_id as sup_id', 'gi.mr_buyer_b_id as b_id', 'gid.pi_uom_id as uom_id', 'gi.challan_no', 'gid.art_id')
+                    ->select('sif.id', 'sif.sup_roll_no', 'sif.roll_no', 'sif.inspection_id', 'sif.inv_yds', 'sif.inv_yds as qty', 'sif.act_yds', 'sif.shrinkage_group', 'sif.shade', 'mr_style.stl_no', 'o.order_code', 'c.clr_name', DB::raw("'0' as checked"), DB::raw("CONCAT_WS('-', c.clr_name, c.clr_addt_name) as clr_add_name"), 'o.order_qty as garments_qty', 'gid.cm_pi_details_id', 'gid.pi_unit_price', 'gid.pi_id', 'c.clr_id', 'sif.order_id', 'gid.mr_cat_item_id as item_id', 'sif.gi_child_id as gid_id', 'gid.gate_in_id as gi_id', 'sif.stl_id', 'gi.mr_supplier_id as sup_id', 'gi.mr_buyer_b_id as b_id', 'gid.pi_uom_id as uom_id', 'gi.challan_no', 'gid.art_id', 'gid.mr_order_bom_costing_booking_id as bom_id', DB::raw('CASE WHEN gid.garment_qty > 0 THEN gid.garment_qty ELSE o.order_qty END as item_order_qty'))
                     ->leftJoin('mbm_store_inventory.gate_in_details as gid','gid.id','sif.gi_child_id')
                     ->leftJoin('mbm_store_inventory.gate_in as gi','gi.id','gid.gate_in_id')
                     ->leftJoin('mr_style','mr_style.stl_id','sif.stl_id')
@@ -1839,7 +1852,7 @@ class ReportBuilderController extends Controller
             }else{
                 $getInvAcc = collect($getInv)->pluck('acc_code');
                 $invQuery = DB::table("mbm_store_inventory.st_accessories_inspection_summary as a")
-                    ->select('a.id', "a.acc_code", "a.inspection_id", "a.received_qty as qty", "stl.stl_no", 'ord.order_code', 'c.clr_name', DB::raw("'0' as checked"), DB::raw("CONCAT_WS('-', c.clr_name, c.clr_addt_name) as clr_add_name"), 'ord.order_qty as garments_qty', 'gd.cm_pi_details_id', 'gd.pi_unit_price', 'gd.pi_id', 'gd.clr_id', 'gd.order_id', 'gd.mr_cat_item_id as item_id', 'a.gi_child_id as gid_id', 'gd.gate_in_id as gi_id', 'a.stl_id', 'g.mr_supplier_id as sup_id', 'g.mr_buyer_b_id as b_id', 'gd.pi_uom_id as uom_id', 'g.challan_no')
+                    ->select('a.id', "a.acc_code", "a.inspection_id", "a.received_qty as qty", "stl.stl_no", 'ord.order_code', 'c.clr_name', DB::raw("'0' as checked"), DB::raw("CONCAT_WS('-', c.clr_name, c.clr_addt_name) as clr_add_name"), 'ord.order_qty as garments_qty', 'gd.cm_pi_details_id', 'gd.pi_unit_price', 'gd.pi_id', 'gd.clr_id', 'gd.order_id', 'gd.mr_cat_item_id as item_id', 'a.gi_child_id as gid_id', 'gd.gate_in_id as gi_id', 'a.stl_id', 'g.mr_supplier_id as sup_id', 'g.mr_buyer_b_id as b_id', 'gd.pi_uom_id as uom_id', 'g.challan_no', 'gd.mr_order_bom_costing_booking_id as bom_id', DB::raw('CASE WHEN gd.garment_qty > 0 THEN gd.garment_qty ELSE ord.order_qty END as item_order_qty'))
                     ->leftJoin("mbm_store_inventory.gate_in_details as gd", "a.gi_child_id", "gd.id")
                     ->leftJoin("mbm_store_inventory.gate_in as g", "g.id", "gd.gate_in_id")
                     ->leftJoin("mr_order_entry as ord", "ord.order_id", "gd.order_id")

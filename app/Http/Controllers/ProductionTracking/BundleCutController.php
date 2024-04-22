@@ -288,8 +288,8 @@ class BundleCutController extends Controller
         ->join('mbm_production.bundle_cut_size_shade AS csz','sp.bcss_id','csz.id')
         ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
         ->join('mbm_production.bundle_cut_size AS sz', 'sz.id', 'csz.bc_size_id')
-        ->join('mr_material_color AS cl', 'bcm.po_remarks', 'cl.clr_name')
         ->leftJoin('mr_purchase_order as mpo','csz.po_id','mpo.po_id')
+        ->join('mr_material_color AS cl', 'mpo.clr_id', 'cl.clr_id')
         ->leftJoin('mr_country as c','mpo.po_delivery_country','c.cnt_id')
         ->select('sp.barcode','s.shade','s.shade_remarks','sz.size_no as size','csz.size_group','csz.bundle_no', 'csz.start_ply',
         DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as group_code"),'sp.bcss_id',
@@ -300,6 +300,7 @@ class BundleCutController extends Controller
         // ->orderBy('sp.bcss_id','asc')
         ->orderBy('sp.id','asc')
         ->get()->unique('barcode');
+        // dd($slip_records);
         $countries = collect($slip_records)->pluck('country', 'cnt_id');
         $countries = collect($countries)->map(function($q, $k){
             $c = (object)[];

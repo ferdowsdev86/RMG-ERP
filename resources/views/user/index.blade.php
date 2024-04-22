@@ -657,6 +657,8 @@
                                           </a>
                                         </div>
                                       @endif
+
+
                                     </div>
                                   </div>
                               </section>
@@ -1005,6 +1007,8 @@
                       </div>
                       @endif
                     @endif
+
+
                     @if($user->canany(['Sewing WIP Report','Cutting Production Report', 'Daily Production List', 'Wash Production Report', 'Finishing Production Report']))
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
@@ -1151,6 +1155,7 @@
                           </div>
                        </div>
                       </div>
+
                     @else
                     <div class="col-lg-12">
                        <div class="iq-card m-0">
@@ -1239,6 +1244,42 @@
                           </div>
                        </div>
                       </div>
+                    @endif
+
+                    @if($user->canany(['IOU Monitoring']))
+                    <div class="col-lg-12">
+                     <div class="iq-card m-0">
+                        <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
+                           <div class="iq-header-title">
+                              <h4 class="card-title text-primary border-left-heading">Purchase</h4>
+                           </div>
+                        </div>
+                        <div class="iq-card-body p-0">
+                          <div class="hr-section">
+                            <section id="features">
+                              <div class="container-fluid p-0 text-center">
+                                  <div class="row">
+                                        @if ($user->can('IOU Monitoring'))
+                                          <div class="col-md-4 pr-0">
+                                              <a href="{{ url('pms/iou-monitoring') }}">
+                                                  <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                      <div class="feature-i-small iq-bg-danger d-block mauto">
+                                                          <i class="las la-desktop"></i>
+                                                      </div>
+                                                      <div class="feature-icon-small">
+                                                          <h5>IOU Monitoring</h5>
+                                                      </div>
+                                                  </div>
+                                              </a>
+                                          </div>
+                                        @endif
+                                  </div>
+                                </div>
+                            </section>
+                          </div>
+                        </div>
+                     </div>
+                    </div>
                     @endif
                </div>
             </div>

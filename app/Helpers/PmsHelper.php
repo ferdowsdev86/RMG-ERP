@@ -1356,6 +1356,11 @@ function paymentTypes($ap = false){
 			'title' => "Cheque Number",
 			'placeholder' => "No Cheque Available!",
 		],
+		'cash_cheque' => [
+			'name' => "Cash & Cheque",
+			'title' => "Cash & Cheque Number",
+			'placeholder' => "No Cheque Available!",
+		],
 		'fund-transfer' => [
 			'name' => "Fund Transfer (RTGS)",
 			'title' => "RTGS Number",
@@ -1768,4 +1773,17 @@ function getPODueAmount($purchaseOrder){
                      ->where('supplier_id', $purchaseOrder->relQuotation->supplier_id);
     })->sum('debit');
     return systemDoubleValue($purchaseOrder->gross_price-($advanceBooked+$paid), 2);
+}
+
+
+function employee_due($id)
+{
+    $previous_data = DB::table('pms.employee_ledgers')
+                                        ->selectRaw('SUM(debit) - SUM(credit) as balance')
+                                        ->when($id,function($q) use ($id){
+                                            $q->where('employee_id',$id);
+                                        })
+                                        ->groupBy('employee_id')
+                                        ->first();
+    return $previous_data ? $previous_data->balance : 0;
 }

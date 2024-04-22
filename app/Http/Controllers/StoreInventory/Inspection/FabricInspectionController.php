@@ -16,7 +16,8 @@ use App\Exports\StoreInventory\ExportFabricInspection;
 use App\Exports\StoreInventory\FebricInspectionExport;
 use App\Exports\StoreInventory\ExportFabricInspectionMulti;
 use App\Exports\StoreInventory\ExportFabricInspectionCutMulti;
-use App\Http\Resources\StoreInventory\FabricInspectionResource;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use Rap2hpoutre\FastExcel\FastExcel;
 use App\Http\Resources\StoreInventory\FabricInspectionRollDataTableCollection;
 
 class FabricInspectionController extends Controller
@@ -88,6 +89,133 @@ class FabricInspectionController extends Controller
         $data['buyers'] = DB::table('mr_buyer')->select('b_name', 'b_id')->get();
         $data['suppliers'] = DB::table('mr_supplier')->select('sup_name', 'sup_id')->get();
         return view('store_inventory.inspection.fabric.index', compact('data'));
+    }
+    
+    public function new()
+    {
+        $data['buyers'] = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+        $data['suppliers'] = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
+        $data['articles'] = collect(article_by_id())->pluck('art_name', 'id');
+        return view('store_inventory.inspection.fabric.index_new', compact('data'));
+    }
+
+    function dataTable(Request $request)
+    {
+        $query = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
+        ->select(
+            'im.inv_no',
+            'g.id as gate_in_id',
+            'g.challan_no',
+            'f.stl_id',
+            'f.after_clr_group_id',
+            'f.after_clr_group_name',
+            'f.after_clr_group_code',
+            'f.after_clr_group_name as ref_clr_name',
+            'g.package',
+            'f.inspection_entry_status',
+            'g.mr_buyer_b_id',
+            'g.mr_buyer_b_id as b_id',
+            'g.id as gate_id',
+            'g.shrinkage_sheet',
+            'g.mr_supplier_id',
+            DB::raw("CONCAT(CONCAT(gid.gate_in_id,'_',CONCAT(f.after_clr_group_id,'_',CONCAT(REPLACE(f.after_clr_group_name,' ','_'),'_',f.after_clr_group_code))),'_',f.stl_id) as ref_code"),
+            'gid.art_id',
+            DB::raw("SUM(f.inv_yds) as total_inv_yds"),
+            DB::raw("COUNT(f.id) as total_roll")
+        )
+        ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
+        ->leftJoin('mbm_store_inventory.gate_in AS g', 'gid.gate_in_id', 'g.id')
+        ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
+        ->whereNotNull('f.gi_child_id')
+        ->whereNotNull('f.clr_id')
+        ->whereNotNull('f.reference_clr_code')
+        ->whereIn('g.receiver_unit_id', auth()->user()->unit_permissions())
+        ->groupBy('ref_code')
+        ->orderBy('f.id', 'desc')
+        ->when($request->filled('filter'), function ($q) use ($request) {
+            $filter = json_decode($request->filter, true);                
+            if ($filter) {
+                foreach ($filter as $name => $value) {
+                    $value = trim($value);
+                    if (!empty($value)) {
+                        switch ($name) {
+                            case 'art_id':
+                                $articleList = collect(article_by_id())->pluck('art_name', 'id');
+                                $filteredArticleIds = $articleList->filter(function ($shortname) use ($value) {
+                                    return stripos($shortname, $value) !== false;
+                                })->keys()->toArray();
+                                $q->whereIn('gid.art_id', $filteredArticleIds);
+                                break;
+                            case 'mr_supplier_id':
+                                $supplierList = collect(supplier_by_id())->pluck('sup_name', 'sup_id');
+                                $filteredSupplierIds = $supplierList->filter(function ($shortname) use ($value) {
+                                    return stripos($shortname, $value) !== false;
+                                })->keys()->toArray();
+                                $q->whereIn('g.mr_supplier_id', $filteredSupplierIds);
+                                break;
+                            case 'b_name':
+                                $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+                                $filteredBuyerIds = $buyerList->filter(function ($shortname) use ($value) {
+                                    return stripos($shortname, $value) !== false;
+                                })->keys()->toArray();
+                                $q->whereIn('g.mr_buyer_b_id', $filteredBuyerIds);
+                                break;
+                            case 'ref_clr_name':
+                                $q->where('f.after_clr_group_name', 'like', "%{$value}%");
+                                break;
+                            case 'inv_no':
+                                $q->where('im.inv_no', '=', $value);
+                                break;
+                            default:
+                                $q->where($name, 'like', "%{$value}%");
+                                break;
+                        }
+                    }
+                }
+            }                
+        });
+        $filename = 'Initial-Inventory-List.xlsx';
+                $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+                $supplier = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
+                $articles = collect(article_by_id())->pluck('art_name', 'id');
+        if($request->export == 'excel'){
+            $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($articles, $buyerList, $supplier) {
+                return [
+                    'Invoice No' => $row->inv_no,
+                    'Challan No' => $row->challan_no,
+                    'Color' => $row->ref_clr_name,
+                    'Article' => $articles[$row->art_id] ?? "",
+                    'Buyer' => $buyerList[$row->mr_buyer_b_id] ?? "",
+                    'Supplier' => $supplier[$row->mr_supplier_id] ?? "",
+                    'Package Qty' => $row->package,
+                    'Total Roll' => $row->total_roll,
+                    'Total Inv Yds' => $row->total_inv_yds,
+                ];                
+            });
+            $explodedPath = explode('/', $exportedFilePath);
+            $fileName = $explodedPath[count($explodedPath) - 1];
+            return response()->json(['download' => config('app.url').'/'.$fileName]);
+        } elseif ($request->export == 'print') {
+            $columns = json_decode(request()->get('columns'), true);
+            foreach ($columns as $key => $column) {
+                if (isset($column['key']) && $column['key'] == 'po_status') {
+                    unset($columns[$key]);
+                    break;
+                }
+            }
+            $data = $query->get();
+            $output = view('common.dataTablePrint', compact('data', 'columns', 'articles', 'supplier','buyerList'))->render();
+            return response()->json(['html' => $output]);
+        }
+
+        $perPage = $request->filled('per_page') ? $request->per_page : 20; 
+        $results = $query->when($perPage == 'All', function ($q) {
+            return $q->count() > 0 ? $q->count() : 1;
+        }, function ($q) use ($perPage) {
+            return $q->paginate($perPage);
+        });
+
+        return new QueryBuilderBaseDataTableCollection($results);
     }
 
     public function list()

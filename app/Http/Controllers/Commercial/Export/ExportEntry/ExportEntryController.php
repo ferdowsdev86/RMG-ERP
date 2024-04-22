@@ -1163,8 +1163,8 @@ class ExportEntryController extends Controller
                     WHEN cnt.cnt_code = 'UPIM' THEN 'UPIM'
                     WHEN cnt.cnt_code = 'USA' THEN 'OVS-USA'
                     END AS headline"),
-                    'd.po_no',
-                    DB::raw("CONCAT(d.po_no,' ',(CASE WHEN cnt.cnt_code = 'ITALY' THEN 'OVS-IT'
+                    DB::raw("REPLACE(d.po_no,'.','') as po_no"),
+                    DB::raw("CONCAT(REPLACE(d.po_no,'.',''),' ',(CASE WHEN cnt.cnt_code = 'ITALY' THEN 'OVS-IT'
                     WHEN cnt.cnt_code = 'WARM' THEN 'OVS-W'
                     WHEN cnt.cnt_code = 'COLD' THEN 'OVS-C'
                     WHEN (cnt.cnt_code = 'ZALANDO' OR cnt.cnt_code = 'E-COMM ZALANDO,') THEN 'OVS-EZ'
@@ -1584,8 +1584,8 @@ class ExportEntryController extends Controller
                     WHEN cnt.cnt_code = 'UPIM' THEN 'UPIM'
                     WHEN cnt.cnt_code = 'USA' THEN 'OVS-USA'
                     END AS headline"),
-                    'd.po_no','d.po_id',
-                    DB::raw("CONCAT(d.po_no,' ',(CASE WHEN cnt.cnt_code = 'ITALY' THEN 'OVS-IT'
+                    DB::raw("REPLACE(d.po_no,'.','') as po_no"),'d.po_id',
+                    DB::raw("CONCAT(REPLACE(d.po_no,'.',''),' ',(CASE WHEN cnt.cnt_code = 'ITALY' THEN 'OVS-IT'
                     WHEN cnt.cnt_code = 'WARM' THEN 'OVS-W'
                     WHEN cnt.cnt_code = 'COLD' THEN 'OVS-C'
                     WHEN (cnt.cnt_code = 'ZALANDO' OR cnt.cnt_code = 'E-COMM ZALANDO,') THEN 'OVS-EZ'

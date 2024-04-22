@@ -82,7 +82,6 @@ class BillTrackingService
             $iouData = [];
             $total_aj_amount = 0;
 
-
             if($billReceive->payment_method == 1)
             {
                 $bill_rcv_credit_acc_id  = $default_coa['cash_in_hand_account'];
@@ -96,13 +95,17 @@ class BillTrackingService
                 $bill_rcv_credit_acc_id  = $default_coa['emp_adv_coa'];
                 if($billReceive->iou_adjust == 2 && $billReceive->iou_id)
                 {
-                    $iou_list = IOUAdjustment::with('debit_coa','employee')->where('id',$billReceive->iou_id)->get();
+                    $iou_list = IOUAdjustment::with('debit_coa','employee')
+                    ->where('id',$billReceive->iou_id)
+                    ->whereNotNull('paid_by')->get();
                  }elseif ($billReceive->iou_adjust == 1) {
                     $iou_list = IOUAdjustment::with('debit_coa','employee')
-                    ->where([['created_by',$billReceive->created_by],['is_service',1],['aj_status','<>',2]])
+                    ->where([['created_by',$billReceive->created_by],['aj_status','<>',2]])
+                    ->whereNotNull('paid_by')
                     ->orderBy('id','asc')
                     ->get();
                 }
+                // dd($iou_list);
                 if(!$iou_list->isEmpty())
                 {
                     $billAmount = $bill_amount + ($billReceive->receivable_amount ? $billReceive->receivable_amount : 0);
@@ -110,36 +113,42 @@ class BillTrackingService
                         if($billAmount > 0)
                         {
                             $iou_data = IOUAdjustment::find($iou->id);
-                            $iou_po = IOUPO::where('iou_id',$iou->id)->get();
-                            $aj_log = collect(json_decode($iou_data->aj_log))->filter()->values()->all();
+                            // $iou_po = IOUPO::where('iou_id',$iou->id)->get();
+                            // $aj_log = collect(json_decode($iou_data->aj_log))->filter()->values()->all();
                             $iou_total_aj_amount = 0;
-                            if(!$iou_po->isEmpty())
-                            {
-                                foreach  ($iou_po as $key => $value) {
+                            // if(!$iou_po->isEmpty())
+                            // {
+                            //     foreach  ($iou_po as $key => $value) {
 
-                                    $po = IOUPO::find($value->id);
-                                    if($po)
-                                    {
-                                        $aj_old_amount = $po->aj_amount;
-                                        $aj_amount = $po->amount == $billAmount ? $po->amount : ($po->amount > $billAmount ? $billAmount : $po->amount);
-                                        $billAmount -= $aj_amount;
-                                        $total_aj_amount += $aj_amount ?? 0;
-                                        $iou_total_aj_amount += $aj_amount ?? 0;
-                                        $po->aj_amount += $aj_amount ?? 0;
-                                        $po->aj_status = $po->aj_amount == $po->amount ? 2 : 1;
-                                        $po->save();
+                            //         $po = IOUPO::find($value->id);
+                            //         if($po)
+                            //         {
+                            //             $aj_old_amount = $po->aj_amount;
+                            //             $aj_amount = $po->amount == $billAmount ? $po->amount : ($po->amount > $billAmount ? $billAmount : $po->amount);
+                            //             $billAmount -= $aj_amount;
+                            //             $total_aj_amount += $aj_amount ?? 0;
+                            //             $iou_total_aj_amount += $aj_amount ?? 0;
+                            //             $po->aj_amount += $aj_amount ?? 0;
+                            //             $po->aj_status = $po->aj_amount == $po->amount ? 2 : 1;
+                            //             $po->save();
 
-                                        array_push($aj_log,(Object)["id"=>$po->id,"po_id"=>$po->po_id,"aj_old_amount"=>$aj_old_amount,"aj_amount"=>$po->aj_amount]);
-                                    }
-                                }
-                            }
-                            $iou_data->total_rcvd_amount += $iou_total_aj_amount;
+                            //             array_push($aj_log,(Object)["id"=>$po->id,"po_id"=>$po->po_id,"aj_old_amount"=>$aj_old_amount,"aj_amount"=>$po->aj_amount]);
+                            //         }
+                            //     }
+                            // }
+                            $iou_due_amount = $iou_data->total_amount - ($iou_data->total_rcvd_amount ?? 0);
+                            $adjusted_amount = $iou_due_amount == $billAmount ? $billAmount : ($iou_due_amount > $billAmount ? $billAmount : $iou_due_amount);
+                            $billAmount -= $adjusted_amount;
+                            $iou_data->total_rcvd_amount += $adjusted_amount;
+                            $iou_total_aj_amount += $adjusted_amount;
+                            $total_aj_amount += $adjusted_amount;
                             $iou_data->aj_status = $iou_data->total_rcvd_amount == $iou_data->total_amount ? 2 : 1;//1=Partial,2=Full
-                            $iou_data->aj_log = json_encode($aj_log);
-                            $iou_data->save();
+                            // $iou_data->total_rcvd_amount += $iou_total_aj_amount;
+                            // $iou_data->aj_status = $iou_data->total_rcvd_amount == $iou_data->total_amount ? 2 : 1;//1=Partial,2=Full
+                            // $iou_data->aj_log = json_encode($aj_log);
+                            $iou_data->update();
                             $iouData[] = $iou_data->iou_code;
                             DB::table('mbm_bt.bill_receive_iou')->insert(['bill_recieve_id'=>$billReceive->id,'iou_id'=>$iou_data->id,'amount'=>$iou_total_aj_amount,'created_by'=>auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')]);
-
                         }
 
                         $bill_rcv_credit_account = 'IOU No. '.rtrim(implode(', ',$iouData),', ').' Adjustment '.$employee_name.' ['.$employee_id.']'." for bill settlement :: [Invoice No. ".$billReceive->invoice_no."]";
@@ -148,6 +157,7 @@ class BillTrackingService
                 }
 
             }
+
             if ($billReceive->bill_receive_type == 13) {
 
                 $supplier = $this->supplier_info($billReceive);

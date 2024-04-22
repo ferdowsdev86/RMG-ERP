@@ -940,6 +940,8 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
                 'subject_type' => isset($optional_data->subject_type) ? $optional_data->subject_type : '',
                 'source_point' => isset($optional_data->source_point) ? $optional_data->source_point : '',
                 'subject_id' => isset($optional_data->subject_id) ? $optional_data->subject_id : '',
+                'show_json_data' => isset($optional_data->show_json_data) ? $optional_data->show_json_data : '',
+                'json_details' => isset($optional_data->details) ? $optional_data->details : '',
             ]);
             reviewStatus($entry, true);
 

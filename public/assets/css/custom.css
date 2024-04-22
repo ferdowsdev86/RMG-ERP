@@ -1858,7 +1858,21 @@ color:#2fa360 ;
     border-radius: 6px;
     text-wrap: nowrap;
  }
- .datatable-custom-grid .tooltip-container:hover .tooltip-text {
+ .datatable-custom-grid .tooltip-container:hover .tooltip-text, .datatable-custom-grid .tooltip-container:hover .tooltip-text-if {
     display: block; 
  }
+ .datatable-custom-grid span.tooltip-text-if {
+    left: 10%;
+    top: -15px;
+    display: none;
+    position: absolute;
+    transform: translateX(-50%);
+    z-index: 99999999999999999999;
+    font-family: sans-serif;
+    padding: 5px 8px;
+    background-color: black;
+    color: #fff;
+    border-radius: 6px;
+    text-wrap: nowrap;
+}
 

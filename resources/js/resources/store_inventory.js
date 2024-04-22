@@ -13,6 +13,7 @@ Vue.component("fabric-insp-create",require("../components/Store-Inventory/fabric
 Vue.component("final-inventory",require("../components/Store-Inventory/final_inventory/Index.vue").default);
 Vue.component("accessories-inventory",require("../components/Store-Inventory/accessories_inventory/Index.vue").default);
 Vue.component("fabric-inspection",require("../components/Store-Inventory/fabric_inspection/Index.vue").default);
+Vue.component("fabric-inspection-new",require("../components/Store-Inventory/fabric_inspection/IndexNew.vue").default);
 Vue.component("store-inventory-warehouse-inventory",require("../components/Store-Inventory/WarehouseInventory/Index.vue").default);
 
 //setup

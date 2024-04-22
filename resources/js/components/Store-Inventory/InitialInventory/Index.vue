@@ -3,7 +3,7 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                 <div class="col-12">
-                    <app-datatable :options="options" />
+                    <app-datatable :options="options" :dataUrl="dataUrl" />
                 </div>
                 <v-app>
                     <!-- start pi modal -->
@@ -1457,6 +1457,7 @@ export default {
             total_yds:0,
             total_mtr:0,
             errors: {},
+            dataUrl: "/store_inventory/initial_inventory/list",
             options: {
                 loader: false,
                 title: 'Custom Datatable',
@@ -1469,17 +1470,10 @@ export default {
                         orderable: false
                     },
                     {
-                        title: 'ILC No',
-                        type: 'text',
-                        key: 'lc_number',
-                        isVisible: true,
-                        orderable: true
-                    },
-                    {
                         title: 'Invoice No',
                         type: 'text',
                         key: 'inv_no',
-                        /*key: 'imp_code',*/
+                        isFilter: true,
                         isVisible: true,
                         orderable: true
                     },
@@ -1489,6 +1483,7 @@ export default {
                         key: 'gate_in_code',
                         isVisible: true,
                         orderable: false,
+                        isFilter: true,
                         rowValues: true,
                         componentName: 'gate-in-action'
                     },
@@ -1497,6 +1492,7 @@ export default {
                         type: 'text',
                         key: 'challan_no',
                         isVisible: true,
+                        isFilter: true,
                         orderable: false
                     },
                     {
@@ -1504,34 +1500,30 @@ export default {
                         type: 'text',
                         key: 'package',
                         isVisible: true,
+                        isFilter: true,
                         orderable: true
                     },
                     {
                         title: 'PKG Uom',
-                        type: 'text',
+                        type: 'custom-html',
                         key: 'pkg_uom',
                         isVisible: true,
-                        orderable: false
+                        orderable: false,
+                        render: row => this.data.uom[row.pkg_uom_id],
                     },
                     {
                         title: 'Value',
                         type: 'text',
-                        key: 'pkg_value',
+                        key: 'fab_value',
                         isVisible: true,
                         orderable: false
-                    },
-                    {
-                        title: 'Ship Mode',
-                        type: 'text',
-                        key: 'shipping_mode_name',
-                        isVisible: true,
-                        orderable: true
                     },
                     {
                         title: 'BL No',
                         type: 'text',
                         key: 'transp_doc_no1',
                         isVisible: true,
+                        isFilter: true,
                         orderable: true
                     },
                     {
@@ -1543,10 +1535,21 @@ export default {
                     },
                     {
                         title: 'Supplier',
-                        type: 'text',
-                        key: 'sup_name',
+                        type: 'custom-html',
+                        key: 'mr_supplier_id',
                         isVisible: true,
-                        orderable: true
+                        isFilter: true,
+                        orderable: true,
+                        render: row => this.data.supplier[row.mr_supplier_id]
+                    },
+                    {
+                        title: "Received Qty",
+                        type: "custom-html",
+                        key: "gate_in_id",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: false,
+                        render: row => row.mr_cat_id == 1 ? this.data.received_by_gate_in_id[row.gate_in_id] : this.data.acc_received_by_gate_in_id[row.gate_in_id]
                     },
                     {
                         title: 'Action',
@@ -1792,14 +1795,32 @@ export default {
             this.options.links = {};
             await axios.get(url ?? this.url + "/store_inventory/initial_inventory/list", { params: Object.assign(this.options.request, this.options.filter) })
                 .then(res => {
-                    this.options.responseData = Object.values(res.data.data)
-                    this.options.links = res.data.links
-                    this.options.meta = res.data.meta
+                    this.options.responseData = Object.values(res.data.data || {}) 
+                    this.options.links = res.data.links || {}
+                    this.options.meta = res.data.meta || {}
                     this.options.loader = false
                 })
                 .catch(err => {
                     console.log(err)
                 })
+        },
+        async getListDataReset(url) {
+            this.options.loader = true 
+            this.options.responseData = []; 
+            this.options.meta = {}; 
+            this.options.links = {}; 
+            this.options.request.export = null; 
+            await axios.get(url ?? this.url + "/store_inventory/initial_inventory/list", { params: Object.assign(this.options.request, this.options.filter) }) 
+                .then(res => {
+                    console.log("res", res);
+                    this.options.responseData = Object.values(res.data.data || {}) 
+                    this.options.links = res.data.links || {}
+                    this.options.meta = res.data.meta || {}
+                    this.options.loader = false
+                })
+                .catch(err => { 
+                    console.log(err) 
+                }) 
         },
         addMoreColor(){
             this.color_index = this.colors.length;

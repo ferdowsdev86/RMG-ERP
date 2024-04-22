@@ -56,6 +56,11 @@ class GoodsReceivedItem extends Model
         return $this->hasMany(GoodsReceivedItemStockIn::class, 'goods_received_item_id', 'id');
     }
 
+    public function itemStockIn()
+    {
+        return $this->hasOne(GoodsReceivedItemStockIn::class, 'goods_received_item_id', 'id');
+    }
+
     public function returnChangeFaq()
     {
         return $this->hasMany(ReturnChangeFaq::class, 'goods_received_item_id', 'id');

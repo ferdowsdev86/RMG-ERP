@@ -186,6 +186,46 @@
                                         0.00
                                     </td>
                                 </tr>
+
+                                    @php
+                                        $inventory_account_id = '';
+                                        if($req->type == 3){
+                                                $inventory_account_id= $item->material->inventory_account_id;
+                                        }else{
+                                                $inventory_account_id = $item->product->inventory_account_id;
+                                        }
+                                    @endphp
+
+                                    @if(empty($inventory_account_id))
+                                    <tr>
+                                        <td colspan="4" style="padding: 10px;">
+                                            <div class="form-group has-float-label has-required select-search-group">
+                                                <select name="po_items[{{$item->product->id}}][coa_type]" onchange="setCOA({{ $item->product_id }})" id="coa_type-{{ $item->product_id }}" class="form-control select2 coa_type" style="width:80%;">
+                                                    <option value="">Choose Type</option>
+                                                    <option value="1">Inventory</option>
+                                                    <option value="2">Asset</option>
+                                                </select>
+                                                <label for="coa_type-{{ $item->product_id }}">Type</label>
+                                            </div>
+                                        </td>
+                                        <td colspan="12" style="padding: 10px;">
+                                            <div class="form-group has-float-label has-required select-search-group accountHead-{{ $item->product_id }} d-none" style="width:60% !important;">
+                                                <select name="po_items[{{$item->product->id}}][account_id]" id="account_id-{{ $item->product_id }}" class="form-control select2 account_id" style="width:60% !important;">
+                                                    <option value="">Select Please</option>
+                                                    {!! $chartOfAccountsOptions !!}
+                                                </select>
+                                                <label for="account_id-{{ $item->product_id }}" id="accountLabel-{{ $item->product_id }}">Inventory Account</label>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    @else
+                                    <tr class="d-none">
+                                        <td colspan="16">
+                                            <input type="hidden" id="coa_type-{{ $item->id }}" name="po_items[{{$item->product->id}}][coa_type]" value="1" class="coa_type" />
+                                            <input type="hidden" id="account_id-{{ $item->id }}" name="po_items[{{$item->product->id}}][account_id]" class="account_id" value="{{$inventory_account_id}}" />
+                                        </td>
+                                    </tr>
+                                    @endif
                                 @endforeach
                                 @endif
 
@@ -439,6 +479,21 @@
         $('.total-row').find('td:nth-child(5)').html(parseFloat(discounted).toFixed(2));
         $('.total-row').find('td:nth-child(8)').html(parseFloat(total).toFixed(2));
         $('#grossPrice').val(parseFloat(total).toFixed(2));
+    }
+
+    function setCOA(product_id)
+    {
+        if($(`#coa_type-${product_id} option:selected`).val() == 1)
+        {
+            $(`#accountLabel-${product_id}`).text('Inventory Account');
+            $(`.accountHead-${product_id}`).removeClass('d-none');
+        }else if($(`#coa_type-${product_id} option:selected`).val() == 2){
+            $(`#accountLabel-${product_id}`).text('Asset Account');
+            $(`.accountHead-${product_id}`).removeClass('d-none');
+        }else{
+            $(`.accountHead-${product_id}`).addClass('d-none');
+        }
+
     }
 </script>
 @endsection

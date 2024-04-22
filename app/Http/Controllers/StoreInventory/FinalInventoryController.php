@@ -747,7 +747,7 @@ class FinalInventoryController extends Controller
             "bin_id" => "required",
             "unit_id" => "required",
         ]);
-
+        // dd($input);
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
                 $data["message"] = $message;
@@ -841,6 +841,8 @@ class FinalInventoryController extends Controller
                         $p['groupKey'] = $row['order_id'].'-'.$row['item_id'].'-'.$row['clr_id'].'-'.$row['art_id'];
                         $p['pi_consumption'] = $pi_consumption;
                         $p['garment_qty'] = $row['garments_qty'];
+                        $p['order_qty'] = $row['item_order_qty'];
+                        $p['bom_id'] = $row['bom_id'];
                         $p['unit_id'] = $request->unit_id;
                         $stInvData[] = $p;
                     }
@@ -850,12 +852,14 @@ class FinalInventoryController extends Controller
                     $clrWiseStock = collect($stInvData)->groupBy('groupKey', true);
                     $ordId = collect($selectItem)->pluck('order_id')->first();
                     $itemId = collect($selectItem)->pluck('item_id')->first();
-                    $stData = StStocks::where('order_id', $ordId)
-                        ->select('id', 'qty', 'receive_qty', DB::raw("CONCAT(CONCAT(CONCAT(order_id, '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as item_clr"))
+                    $stQuery = StStocks::where('order_id', $ordId)
+                        ->select('id', 'qty', 'receive_qty', 'garment_qty', 'order_qty', 'bom_id', DB::raw("CONCAT(CONCAT(CONCAT(order_id, '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as item_clr"))
                         ->where('item_id', $itemId)
-                        ->get()
-                        ->groupBy('item_clr', true);
-                    // dd($clrWiseStock, $stData);
+                        ->get();
+                    $stBomId = $stQuery->groupBy('bom_id', true);
+                    // dd('hi', $stBomId);
+                    $stItemClr = $stQuery->groupBy('item_clr', true);
+                    // dd($clrWiseStock, $stItemClr);
                     foreach ($clrWiseStock as $key => $value) {
                         $p = $value->first();
                         $st = [];
@@ -864,6 +868,8 @@ class FinalInventoryController extends Controller
                         $st['clr_id'] = $p['clr_id'];
                         $st['art_id'] = $p['art_id']??null;
                         $st['garment_qty'] = $p['garment_qty'];
+                        $st['order_qty'] = $p['order_qty'];
+                        $st['bom_id'] = $p['bom_id'];
                         $st['pi_consumption'] = $p['pi_consumption'];
                         $st['uom_id'] = $p['uom_id'];
                         $st['bin_id'] = $p['bin_id'];
@@ -872,15 +878,22 @@ class FinalInventoryController extends Controller
                         $st['created_by'] = auth()->user()->id;
                         $st['qty'] = $value->sum('qty')??0;
                         $st['receive_qty'] = $value->sum('qty')??0;
-                        if(isset($stData[$key])){
-                            $preStock = $stData[$key]->first();
+                        if(isset($stBomId[$st['bom_id']]) || isset($stItemClr[$key])){
+                            if(isset($stBomId[$st['bom_id']])){
+                                $preStock = $stBomId[$st['bom_id']]->first();
+                            }else{
+                                $preStock = $stItemClr[$key]->first();
+                            }
                             $stockUpdate[] =
                             [
                                 'data' => 
                                 [
+                                    'garment_qty' => $st['garment_qty'] > $preStock->garment_qty?$st['garment_qty']:$preStock->garment_qty,
+                                    'order_qty' => $preStock->order_qty == 0 ? $st['order_qty']:$preStock->order_qty,
                                     'qty' => $preStock->qty+$st['qty'],
                                     'receive_qty' => $preStock->receive_qty+$st['qty'],
                                     'bin_id' => $st['bin_id'],
+                                    'bom_id' => $st['bom_id'],
                                     'unit_id' => $st['unit_id'],
                                     'updated_by' => auth()->user()->id
                                 ],

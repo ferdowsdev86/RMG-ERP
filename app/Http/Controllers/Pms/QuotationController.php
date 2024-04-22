@@ -133,7 +133,7 @@ class QuotationController extends Controller
                 })
                 ->addColumn('actions', function($values){
                     $actions = '';
-                    if(in_array($values->is_approved,["pending"])){
+                    if(in_array($values->is_approved,["pending","halt"])){
                         $actions .= "<a href='".url('pms/quotation/edit/'.$values->id)."' class='btn btn-xs btn-primary mr-2' title='Edit'><i class='las la-edit'></i></a>";
                     }
                     $actions .='<a href="javascript:void(0)" onclick="openModal('.$values->id.')"  class="btn btn-xs btn-info mr-2" title="View"><i class="las la-eye"></i></a>';

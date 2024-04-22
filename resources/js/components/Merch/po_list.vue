@@ -21,7 +21,7 @@ export default {
     components: {
         DataTable
     },
-    props: ['attributes', 'buyer_list', 'countries', 'colors', 'orderPoQty', 'poFiles', 'super_admin', 'view_po_action', 'order_wise_po_list', 'edit_po', 'view_po', 'po_costing', 'po_details_costing', 'po_syn'],
+    props: ['attributes', 'buyer_list', 'countries','ports', 'colors', 'orderPoQty', 'poFiles', 'super_admin', 'view_po_action', 'order_wise_po_list', 'edit_po', 'view_po', 'po_costing', 'po_details_costing', 'po_syn'],
     data() {
         return {
             dialogDelete: false,
@@ -111,6 +111,55 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     render: row => this.countries[row.po_delivery_country]
+                },
+                {
+                    title: "Delay Code",
+                    type: "text",
+                    key: "priority_flag",
+                    isVisible: false,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    render: row => row.priority_flag == '1' ? 'D8' : 'Blank'
+                },
+                {
+                    title: "Port/Plant",
+                    type: "text",
+                    key: "others",
+                    isVisible: false,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    render: row => row.others || this.ports[row.port_id]
+                },
+                {
+                    title: "Rf Id",
+                    type: "text",
+                    key: "rfid",
+                    isVisible: false,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    render: row => row.rfid_requirement == '1' ? 'Yes' : 'No'
+                },
+                {
+                    title: "Hanger Status",
+                    type: "text",
+                    key: "hanger_status",
+                    isVisible: false,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    render: row => row.hanger_status == '1' ? 'Yes' : 'No'
+                },
+                {
+                    title: "Vendor Code",
+                    type: "text",
+                    key: "vendor_code",
+                    isVisible: false,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center'
                 },
                 {
                     title: "Qty",
@@ -241,9 +290,41 @@ export default {
                             label: "PO Sync",
                             icon: "fa-refresh",
                             action: this.poSyncAction,
-                            disabled: row => this.super_admin == true ? false : this.po_syn
+                            disabled: row => (this.super_admin == true || this.po_syn == true) ? false : true
                         },
-                    ] : [],
+                    ] : [
+                        {
+                            label: "View PO",
+                            icon: "fa-eye",
+                            url: row => `merch/po-profile/${row.po_id}`,
+                            disabled: row => false
+                        },
+                        {
+                            label: "PO File",
+                            icon: "fa-file-text-o",
+                            target: "_blank",
+                            url: row => {
+                                const poFiles = this.poFiles;
+                                const poId = row.po_id;
+
+                                if (poFiles && poFiles[poId] && poFiles[poId]['file']) {
+                                    return poFiles[poId]['file'];
+                                } else {
+                                    return '';
+                                }
+                            },
+                            disabled: row => {
+                                const poFiles = this.poFiles;
+                                const poId = row.po_id;
+
+                                if (poFiles && poFiles[poId] && poFiles[poId]['file'] && poFiles[poId]['file'].length > 0) {
+                                    return false;
+                                } else {
+                                    return true;
+                                }
+                            }
+                        },
+                    ],
                 },
             ],
             exports: {
@@ -263,7 +344,6 @@ export default {
         if (unitColumn) {
             unitColumn.options = Object.keys(this.attributes).map(key => ({ value: key, label: this.attributes[key] }));
         }
-        // console.log("buyer_list", buyer_list);
     },
     computed: { },
     methods: {

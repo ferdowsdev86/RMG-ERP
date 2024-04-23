@@ -577,7 +577,7 @@
 
 @section('page-script')
 <script src="{{ asset('assets/js/simple-print.min.js') }}"></script>
-
+<script src="{{ asset('assets/js/moment.min.js')}}"></script>
 <script src="{{asset('assets/js/jquery-ui.js')}}"></script>
 <script>
 var table;
@@ -1059,8 +1059,8 @@ function getPoGrnList(po_id)
                Object.values(data.grn_list).forEach(function(grn){
                 table_data += `<tr>
                         <td class="text-center">${grn.reference_no}</td>
-                        <td class="text-center">${grn.grn_reference_no}</td>
-                        <td class="text-center">${grn.received_date}</td>
+                        <td class="text-center">${parseInt(grn.grn_status) === 1 ? grn.grn_reference_no : null}</td>
+                        <td class="text-center">${parseInt(grn.grn_status) === 1 ? moment(grn.grn_date).format('DD-MMM-YYYY h:mm:ss A') : null}</td>
                         <td class="text-center">${grn.challan}</td>
                         <td class="text-center">
                             <a href="/${grn.challan_file}" target="_blank" disabled="${grn.challan_file ? false : true}" class="btn ${grn.challan_file ? 'btn-success' : 'btn-secondary'} btn-xs"><i class="las la-file-invoice"></i></a>
@@ -1158,8 +1158,8 @@ function changeBillStatus()
         },
         success: function (data) {
             $.notify(data.message,data.status);
+            table.ajax.reload(null, false);
             if (data.status == 'success') {
-                table.ajax.reload(null, false);
                 $('#billApprovalForm')[0].reset();
                 $('#approvalModal').modal('hide');
             }

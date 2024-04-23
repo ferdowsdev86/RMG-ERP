@@ -4,6 +4,7 @@ namespace App\Http\Controllers\StoreInventory\Reports;
 
 use App\User;
 use Excel, PDF;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use App\Models\Merch\Supplier;
 use Illuminate\Support\Facades\DB;
@@ -82,12 +83,11 @@ class ReportBuilderController extends Controller
         $result['type'] = 'success';
         $input = $request->all();
         try {
-            // dd($input);
             if ($input['report_type'] == 'four_point_inspection') {
                 $bills = $this->four_point_inspection_report($input);
                 $result['data']     = $bills['report'];
                 $result['summary']  = $bills['summary'];
-                $result['date']     = $bills['date'];
+                $result['date']     = Carbon::parse($bills['date'])->format('Y-m-d');
                 $result['results']  = $bills['results'];
                 $result['first_inspection_date']  = $bills['first_inspection_date'];
                 $result['styles']  = $bills['styles'];
@@ -644,17 +644,21 @@ class ReportBuilderController extends Controller
         $inspection_master = $inspection_master->first();
         
         $fabric_inspection = DB::table('mbm_store_inventory.st_inspection_fabric as f')
-                                ->leftJoin('mr_material_color as c','f.reference_clr_id','c.clr_id')
+                                ->leftJoin('mr_material_color as c','f.clr_group_id','c.clr_id')
                                 ->leftJoin('users as u','f.inspected_by','u.id')
                                 ->leftJoin('mr_style as st','f.stl_id','st.stl_id')
                                 ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'gid.id', 'f.gi_child_id')
                                 ->leftJoin('cm_pi_details as cpd', 'cpd.id', 'gid.cm_pi_details_id')
                                 ->leftJoin('mr_article as art', 'art.id', 'cpd.art_id')
-                                ->select('st.stl_no', 'art.composition', 'art.construction', 'f.id','f.roll_no', 'f.sup_roll_no', 'f.inv_width','f.remarks','f.fabric_width as act_width','f.lot_no','f.inv_yds','f.act_yds', 'c.clr_id', 'c.clr_name', 'c.clr_code', 'c.clr_addt_name', 'u.name','st.stl_no','f.fabric_width_first','f.fabric_width_middle','f.fabric_width_last',
+                                // ->leftJoin('users', 'users.id', 'f.inspected_by')
+                                ->select('st.stl_no', 'art.composition', 'art.construction', 'f.id','f.roll_no', 'f.sup_roll_no', 'f.inv_width','f.remarks',
+                                // 'f.fabric_width as act_width',
+                                'f.act_width',
+                                'f.lot_no','f.inv_yds','f.act_yds', 'c.clr_id', 'c.clr_name', 'c.clr_code', 'c.clr_addt_name', 'u.name as inspected_by','st.stl_no','f.fabric_width_first','f.fabric_width_middle','f.fabric_width_last',
                                 DB::raw("CASE WHEN f.inspection_status = '2' THEN 'Complete'
                                 WHEN f.inspection_status = '1' THEN 'Processing' ELSE '' END AS inspection_status_text"),'f.inspection_status',
                                 'f.total_point','f.avg_point',
-                                'f.inspection_id','f.inspection_date','f.fabric_length','f.total_first_pt','f.total_second_pt','f.total_third_pt','f.total_fourth_pt', 'st_inspection_result_id')
+                                'f.inspection_id','f.inspection_date','f.fabric_length','f.total_first_pt','f.total_second_pt','f.total_third_pt','f.total_fourth_pt', 'st_inspection_result_id', 'f.comment_four_point')
                                 ->where('f.inspection_id', $inspection_master->id)
                                 // ->where('f.inspection_status', 1)
                                 // ->where([['f.inspection_id',$inspection_master->id],['f.inspection_status',1]])
@@ -662,7 +666,7 @@ class ReportBuilderController extends Controller
                                     $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
                                 })
                                 ->when(isset($input['clr_id']), function ($q) use ($input) {
-                                    $q->where('f.reference_clr_id', $input['clr_id']);
+                                    $q->where('f.clr_group_id', $input['clr_id']);
                                 });
         if (isset($input['clr_id'])) {
             $colorWiseRollCount = $fabric_inspection->get()->count();
@@ -671,7 +675,11 @@ class ReportBuilderController extends Controller
 
         $fabric_inspection = $fabric_inspection->where('f.inspection_status', 1)->orderBy('inspection_date', 'ASC')->get();
 
-        
+        // if (is_null($fabric_inspection)) 
+        if ($fabric_inspection->count() == 0) {
+            throw new UserDisplayableException("This color not yet inspected!");
+        }
+
         $firstInspectionDate = $fabric_inspection->first()->inspection_date;
         $styles = implode(', ', array_unique($fabric_inspection->filter(function($item) { return !is_null($item); })->pluck('stl_no')->toArray()));
         $composition = implode(', ', array_unique($fabric_inspection->pluck('composition')->filter(function($item) { return !is_null($item); })->toArray()));
@@ -1094,6 +1102,8 @@ class ReportBuilderController extends Controller
             }
 
             $fabric_inspection = $fabric_inspection_query->get();
+
+            // dd($fabric_inspection);
 
             $total_inspected_yds = $total_inspected_rolls = $total_point = $total_defect_points = $total_avg_width =  0;
             

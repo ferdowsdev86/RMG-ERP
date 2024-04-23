@@ -370,10 +370,11 @@ class GRNStockInController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'challan_file' => 'mimes:jpeg,jpg,png,gif,pdf|nullable',
+            'challan_file' => 'mimes:jpeg,jpg,png,gif,pdf|required',
         ]);
+   
         DB::beginTransaction();
-        $grn = GoodsReceivedNote::find($request->goods_received_note_id);
+        $grn = GoodsReceivedNote::with('relPurchaseOrder.relQuotation')->find($request->goods_received_note_id);
         $is_material = $request->is_material;
         try {
             $purchase_order_id = [];
@@ -433,93 +434,101 @@ class GRNStockInController extends Controller
                 }
             }
 
-            $goodsReceivedNote = GoodsReceivedNote::where('id', $request->goods_received_note_id)->first();
+            // $goodsReceivedNote = GoodsReceivedNote::where('id', $request->goods_received_note_id)->first();
             if ($request->hasFile('challan_file')) {
-                if (!empty($goodsReceivedNote->challan_file)) {
-                    unlink(public_path($goodsReceivedNote->challan_file));
+                if (!empty($grn->challan_file)) {
+                    unlink(public_path($grn->challan_file));
                 }
-
-                $goodsReceivedNote->challan_file = $this->fileUpload($request->file('challan_file'), 'upload/grn/challan-file');
-                $goodsReceivedNote->save();
+                $grn->grn_status = 1;
+                $grn->grn_by = auth()->user()->id;
+                $grn->grn_date = date('Y-m-d H:i:s');
+                $grn->challan_file = $this->fileUpload($request->file('challan_file'), 'upload/grn/challan-file');
+                $grn->save();
             }
 
             // dd($stockIns,$grn,$request->all());
             $entry = $this->runLedgerQueries($stockIns, $grn);
-
-            if(isset($purchase_order_id[0]) && $entry['success']){
-                foreach($purchase_order_id as $key => $po_id){
-                    $purchaseOrder = PurchaseOrder::with('relQuotation')->findOrFail($po_id);
-                    // $purchaseOrder->is_send = 'yes';
-                    // $purchaseOrder->save();
-                    \App\Models\PmsModels\Purchase\PurchaseOrderEntry::updateOrCreate([
-                        'supplier_id' =>  $purchaseOrder->relQuotation->supplier_id,
-                        'purchase_order_id' => $po_id,
-                        'type' => 'grn',
-                        'entry_id' => $entry['entry']->id,
-                    ],[
-                        'updated_at' => date('Y-m-d H:i:s')
-                    ]);
-                }
-            }
-
-            if(isset($stockIns[0]) && $is_material != 1){
-                $project = isset($grn->relPurchaseOrder->purchaseOrderRequisitions[0]->requisition->projectTask->id);
-                foreach($stockIns as $key => $stock_in_id){
-                    $stockIn = GoodsReceivedItemStockIn::where('id', $stock_in_id)->where('is_grn_complete', 'yes')->first();
-                    $capitalize = true;
-                    if($project){
-                        if($stockIn->relGoodsReceivedItems->relProduct->category->is_cwip == 1){
-                            $capitalize = false;
-                        }
-                    }else{
-                        if($stockIn->relGoodsReceivedItems->relProduct->category->is_fixed_asset == 0){
-                            $capitalize = false;
-                        }
-                    }
-
-                    // return [
-                    //     'project' => $project,
-                    //     'is_cwip' => ($stockIn->relGoodsReceivedItems->relProduct->category->is_cwip == 1),
-                    //     'is_fixed_asset' => ($stockIn->relGoodsReceivedItems->relProduct->category->is_fixed_asset == 1),
-                    //     'capitalize' => $capitalize,
-                    // ];
-
-                    if($capitalize && $stockIn->received_qty > 0){
-                        $batch = FixedAssetBatch::create([
-                            'goods_received_items_stock_in_id' => $stockIn->id,
-                            'batch' => uniqueCodeWithoutPrefix(8, 'pms.fixed_asset_batches', 'batch'),
-
-                            'depreciation_method_id' => $stockIn->relGoodsReceivedItems->relProduct->depreciation_method_id,
-                            'base_rate' => $stockIn->relGoodsReceivedItems->relProduct->base_rate,
-                            'rate_multiplier' => $stockIn->relGoodsReceivedItems->relProduct->rate_multiplier,
-                            'depreciation_rate' => $stockIn->relGoodsReceivedItems->relProduct->depreciation_rate,
-                            'is_yearly' => $stockIn->relGoodsReceivedItems->relProduct->is_yearly,
-                            'years' => $stockIn->relGoodsReceivedItems->relProduct->years,
-                            'is_onetime' => $stockIn->relGoodsReceivedItems->relProduct->is_onetime,
-                            'depreciation_start_date' => date('Y-m-d', strtotime($stockIn->updated_at)),
+        
+            if($entry['success'] == true)
+            {
+                if(isset($purchase_order_id[0]) && $entry['success']){
+                    foreach($purchase_order_id as $key => $po_id){
+                        $purchaseOrder = PurchaseOrder::with('relQuotation')->findOrFail($po_id);
+                        // $purchaseOrder->is_send = 'yes';
+                        // $purchaseOrder->save();
+                        \App\Models\PmsModels\Purchase\PurchaseOrderEntry::updateOrCreate([
+                            'supplier_id' =>  $purchaseOrder->relQuotation->supplier_id,
+                            'purchase_order_id' => $po_id,
+                            'type' => 'grn',
+                            'entry_id' => $entry['entry']->id,
+                        ],[
+                            'updated_at' => date('Y-m-d H:i:s')
                         ]);
-                        if($batch){
-                            for($i=1;$i<=$stockIn->received_qty;$i++){
-                                FixedAssetBatchItem::create([
-                                    'fixed_asset_batch_id' => $batch->id,
-                                    'asset_code' => $batch->batch.'-'.$i,
-                                ]);
+                    }
+                }
+
+                if(isset($stockIns[0]) && $is_material != 1){
+                    $project = isset($grn->relPurchaseOrder->purchaseOrderRequisitions[0]->requisition->projectTask->id);
+                    foreach($stockIns as $key => $stock_in_id){
+                        $stockIn = GoodsReceivedItemStockIn::where('id', $stock_in_id)->where('is_grn_complete', 'yes')->first();
+                        $capitalize = true;
+                        if($project){
+                            if($stockIn->relGoodsReceivedItems->relProduct->category->is_cwip == 1){
+                                $capitalize = false;
+                            }
+                        }else{
+                            if($stockIn->relGoodsReceivedItems->relProduct->category->is_fixed_asset == 0){
+                                $capitalize = false;
+                            }
+                        }
+
+                        // return [
+                        //     'project' => $project,
+                        //     'is_cwip' => ($stockIn->relGoodsReceivedItems->relProduct->category->is_cwip == 1),
+                        //     'is_fixed_asset' => ($stockIn->relGoodsReceivedItems->relProduct->category->is_fixed_asset == 1),
+                        //     'capitalize' => $capitalize,
+                        // ];
+
+                        if($capitalize && $stockIn->received_qty > 0){
+                            $batch = FixedAssetBatch::create([
+                                'goods_received_items_stock_in_id' => $stockIn->id,
+                                'batch' => uniqueCodeWithoutPrefix(8, 'pms.fixed_asset_batches', 'batch'),
+
+                                'depreciation_method_id' => $stockIn->relGoodsReceivedItems->relProduct->depreciation_method_id,
+                                'base_rate' => $stockIn->relGoodsReceivedItems->relProduct->base_rate,
+                                'rate_multiplier' => $stockIn->relGoodsReceivedItems->relProduct->rate_multiplier,
+                                'depreciation_rate' => $stockIn->relGoodsReceivedItems->relProduct->depreciation_rate,
+                                'is_yearly' => $stockIn->relGoodsReceivedItems->relProduct->is_yearly,
+                                'years' => $stockIn->relGoodsReceivedItems->relProduct->years,
+                                'is_onetime' => $stockIn->relGoodsReceivedItems->relProduct->is_onetime,
+                                'depreciation_start_date' => date('Y-m-d', strtotime($stockIn->updated_at)),
+                            ]);
+                            if($batch){
+                                for($i=1;$i<=$stockIn->received_qty;$i++){
+                                    FixedAssetBatchItem::create([
+                                        'fixed_asset_batch_id' => $batch->id,
+                                        'asset_code' => $batch->batch.'-'.$i,
+                                    ]);
+                                }
                             }
                         }
                     }
                 }
+
+                //saveSupplierLedger($goodsReceivedNote->relPurchaseOrder->relQuotation->supplier_id, date('Y-m-d'), 0, $credit, '', '', 'Supplier Liability Against GRN');
+
+                //Notification
+                $message = '<span class="notification-links" data-src="' . route('pms.purchase.order-list.show', $grn->purchase_order_id) . '?view" data-title="Purchase Order Details">Reference No:' . $grn->relPurchaseOrder->reference_no . '. Waiting for the Billing.</span>';
+
+                CreateOrUpdateNotification('', getManagerInfo('Purchase-Department'), $message, 'unread', 'send-to-billing', '');
+            
+                DB::commit();
+            }else{
+                DB::rollback();
+                return $this->backWithError('Failed to create journal!');
             }
 
-            //saveSupplierLedger($goodsReceivedNote->relPurchaseOrder->relQuotation->supplier_id, date('Y-m-d'), 0, $credit, '', '', 'Supplier Liability Against GRN');
-
-            //Notification
-            $message = '<span class="notification-links" data-src="' . route('pms.purchase.order-list.show', $goodsReceivedNote->purchase_order_id) . '?view" data-title="Purchase Order Details">Reference No:' . $goodsReceivedNote->relPurchaseOrder->reference_no . '. Waiting for the Billing.</span>';
-
-            CreateOrUpdateNotification('', getManagerInfo('Purchase-Department'), $message, 'unread', 'send-to-billing', '');
-
-            DB::commit();
-
-            return redirect('pms/supplier/rating/' . $goodsReceivedNote->relPurchaseOrder->relQuotation->supplier_id . '/' . $goodsReceivedNote->id . '?table=goods_received_notes&field=' . $goodsReceivedNote->id . '&type=grn')->with(['message' => 'GRN Successful', 'alert-type' => 'success']);
+            return redirect('pms/supplier/rating/' . $grn->relPurchaseOrder->relQuotation->supplier_id . '/' . $grn->id . '?table=goods_received_notes&field=' . $grn->id . '&type=grn')->with(['message' => 'GRN Successful', 'alert-type' => 'success']);
         } catch (\Throwable $th) {
             DB::rollback();
             return $this->backWithError($th->getMessage());
@@ -592,8 +601,9 @@ class GRNStockInController extends Controller
 
             }
         }
-        $json_data = [
-            'subject_type' => $grn->id,
+        $json_data = (object)[
+            'subject_id' => $grn->id,
+            'subject_type' => 'pms_grn',
             'source_point' => 'pms_grn',
         ];
 

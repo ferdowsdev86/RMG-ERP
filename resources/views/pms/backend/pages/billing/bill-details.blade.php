@@ -30,7 +30,6 @@
                     <td style="padding: 0px 5px;text-align: right;"><b>Requisition No.:</b></td>
                     <td style="padding: 0px 5px;text-align: right;">{!! rtrim(implode(', ',collect($bill->purchase_order->purchaseOrderRequisitions)->map(function($q){
                         return '<a href="javascript:void(0)" data-src="'.route('pms.requisition.list.view.show',$q->requisition->id).'" class="btn btn-link requisition m-1 rounded showRequistion">'. $q->requisition->reference_no .'</a>';
-
                     })->all()),', ') !!}</td>
                 </tr>
             </tbody>

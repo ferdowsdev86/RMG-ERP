@@ -92,7 +92,7 @@ class InitialInventoryController extends Controller
                 });
             })
             ->when($request->filled('filter'), function ($q) use ($request) {
-                $filter = json_decode($request->filter, true);                
+                $filter = json_decode($request->filter, true);
                 if ($filter) {
                     foreach ($filter as $name => $value) {
                         $value = trim($value);
@@ -117,7 +117,7 @@ class InitialInventoryController extends Controller
                             }
                         }
                     }
-                }                
+                }
             })
             ->orderBy('gi.id', 'DESC');
             $filename = 'Initial-Inventory-List.xlsx';
@@ -141,7 +141,7 @@ class InitialInventoryController extends Controller
                         'BL Date' => $row->transp_doc_date,
                         'Supplier' => $supplier[$row->mr_supplier_id] ?? "",
                         'Received Qty' => $received_by_gate_in_id[$row->gate_in_id] ?? "",
-                    ];                
+                    ];
                 });
                 $explodedPath = explode('/', $exportedFilePath);
                 $fileName = $explodedPath[count($explodedPath) - 1];
@@ -741,27 +741,29 @@ class InitialInventoryController extends Controller
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 ->where('icd.import_id', $gate_in_data->import_master_id)
                 ->select('icd.*','o.order_code',DB::raw("DATE_FORMAT(o.order_delivery_date,'%d-%b-%Y') as order_delivery_date"),
-                 'o.mr_style_stl_id as stl_id','s.stl_no', 'i.item_name', 'cm_pi.pi_no', 'cm_pi.pi_date','cpd.pi_unit_price')
+                 'o.mr_style_stl_id as stl_id','s.stl_no', 'i.item_name', 'cm_pi.pi_no', 'cm_pi.pi_date','cpd.pi_unit_price','cpd.art_id as article_id')
                 ->get();
 
             $order_list = collect($consignment_pi_info)->map(function($q){
                 return collect($q)->only(['stl_no','stl_id','order_id','order_code'])->merge(['order_style' => $q->order_code.' | '.$q->stl_no])->all();
             })->unique()->all();
 
-            $import_pi_article = DB::table("mbmcomm.import_child_pi as a")
-                ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', 'b.id')
-                ->leftJoin('mr_article as c', 'b.art_id', 'c.id')
-                ->select('a.*', 'b.art_id', 'c.art_name')
-                ->whereIn('a.import_child_item_details_id', $consignment_pi_info->pluck('id'))->get();
+            // $import_pi_article = DB::table("mbmcomm.import_child_pi as a")
+            //     ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', 'b.id')
+            //     ->leftJoin('mr_article as c', 'b.art_id', 'c.id')
+            //     ->select('a.*', 'b.art_id', 'c.art_name')
+            //     ->whereIn('a.import_child_item_details_id', $consignment_pi_info->pluck('id'))->get();
+
+            $import_pi_article = DB::table('mr_article')->whereIn('id',collect($consignment_pi_info)->pluck('article_id')->unique()->filter()->all())->pluck('art_name','id')->toArray();
 
             $pi_data = collect($consignment_pi_info)->map(function ($q) use ($gate_in_data, $gate_in_details, $color_by_id, $import_pi_article, $gate_in_details_fabric_summary) {
-                $import_pi_article_info = $import_pi_article->where('import_child_item_details_id', $q->id)
-                    ->where('clr_id', $q->clr_id)
-                    ->where('cm_pi_master_id', $q->cm_pi_master_id)
-                    ->where('mr_cat_item_id', $q->mr_cat_item_id);
+                // $import_pi_article_info = $import_pi_article->where('import_child_item_details_id', $q->id)
+                //     ->where('clr_id', $q->clr_id)
+                //     ->where('cm_pi_master_id', $q->cm_pi_master_id)
+                //     ->where('mr_cat_item_id', $q->mr_cat_item_id);
 
                 // dd($q->clr_id,$q->cm_pi_master_id,$q->mr_cat_item_id, $import_pi_article_info);
-                $q->article_id = $import_pi_article_info->where('art_name', '!=', null)->pluck('art_id')->unique()->join(', ') ?? null;
+                // $q->article_id = isset($import_pi_article['']) $import_pi_article_info;
 
                 $receive_data = collect($gate_in_details)->where('import_master_id', $gate_in_data->import_master_id)
                     ->where('import_child_details_id', $q->id);
@@ -786,14 +788,17 @@ class InitialInventoryController extends Controller
                     $q->act_qty = count($receive_data) > 0 ? $receive_data->first()->act_qty : 0;
                     $q->receive_qty = $receive_qty_roll;
                     $q->cutable_witdh = count($receive_data) > 0 ? $receive_data->first()->cutable_witdh : '';
-                    $q->unit_price = count($import_pi_article_info) > 0 ? collect($import_pi_article_info)->first()->pi_unit_price : 0;
+                    // $q->unit_price = count($import_pi_article_info) > 0 ? collect($import_pi_article_info)->first()->pi_unit_price : 0;
                 } else {
                     $q->receive_qty = count($receive_data) > 0 ? $receive_data->first()->receive_qty : 0;
                     $q->act_qty = 0;
-                    $q->unit_price = $q->pi_unit_price;
+                    // $q->unit_price = $q->pi_unit_price;
                 }
-                $q->article_name = $import_pi_article_info->pluck('art_name')->unique()->join(', ') ?? null;
+                $q->unit_price = $q->pi_unit_price;
+                $q->article_name =  isset($import_pi_article[$q->article_id]) ? $import_pi_article[$q->article_id] : null;
                 $q->clr_name = (isset($q->clr_id) && $q->clr_id != "0") ? ($color_by_id[$q->clr_id]->clr_name . ' ' . $color_by_id[$q->clr_id]->clr_addt_name) : null;
+                $q->color_name = (isset($q->clr_id) && $q->clr_id != "0") ? $color_by_id[$q->clr_id]->clr_name : null;
+                $q->additional_color_name = (isset($q->clr_id) && $q->clr_id != "0") ? $color_by_id[$q->clr_id]->clr_addt_name : null;
                 $q->pi_uom_id = $gate_in_data->fab_uom_id ?? $gate_in_data->acc_uom_id;
                 $q->pkg_uom_id = $gate_in_data->pkg_uom_id;
                 $q->pi_uom = $gate_in_data->fabric_uom ?? $gate_in_data->acc_uom;
@@ -849,6 +854,8 @@ class InitialInventoryController extends Controller
                             'ud_status' => null,
                             'item_name' => $pi->item_name,
                             'clr_name' => $pi->clr_name,
+                            'color_name' => $pi->color_name,
+                            'additional_color_name' => $pi->additional_color_name,
                             'pi_no' => $pi->pi_no,
                             'stl_id' => $pi->stl_id,
                             'stl_no' => $pi->stl_no,
@@ -1136,25 +1143,25 @@ class InitialInventoryController extends Controller
 
                 $pi_data = collect($pi_data);
             }
-            // dd($pi_data);
+
             $gate_in_data->pi_data = $pi_data;
-            $art_segregate_pi_data = [];
-            $article_by_id = article_by_id();
-            foreach ($pi_data as $dt) {
-                foreach (explode(',', $dt->article_id) as $art) {
-                    $clone = (object) [];
-                    $clone = clone $dt;
-                    $clone->article_id = (int)$art;
-                    $clone->article_name = $article_by_id[(int)$art]->art_name ?? null;
-                    $art_segregate_pi_data[] = $clone;
-                }
-            }
+            // $art_segregate_pi_data = [];
+            // $article_by_id = article_by_id();
+            // foreach ($pi_data as $dt) {
+            //     // foreach (explode(',', $dt->article_id) as $art) {
+            //         $clone = (object) [];
+            //         $clone = clone $dt;
+            //         $clone->article_id = (int)$art;
+            //         $clone->article_name = $article_by_id[(int)$art]->art_name ?? null;
+            //         $art_segregate_pi_data[] = $clone;
+            //     // }
+            // }
 
             $counter = 0;
-            $item_color_article_data = collect($art_segregate_pi_data)->groupBy('group_key')->map(function($q,$key) use (&$counter){
+            $pattern = '/[,\';"_\-.]/';
+            $item_color_article_data = collect($pi_data)->groupBy('group_key')->map(function($q,$key) use (&$counter,$pattern){
                 $counter++;
                 $piData = collect($q)->first();
-
                 return (object)[
                     'mr_cat_item_id' => $piData->mr_cat_item_id,
                     'item_name' => $piData->item_name,
@@ -1163,6 +1170,8 @@ class InitialInventoryController extends Controller
                     'stl_id' => $piData->stl_id,
                     'clr_id' => $piData->clr_id,
                     'clr_name' => trim($piData->clr_name),
+                    'color_name' => preg_replace($pattern, '', trim($piData->color_name)),
+                    'additional_color_name' => preg_replace($pattern, '', trim($piData->additional_color_name)),
                     'reference_clr_name' => isset($piData->reference_clr_name) ? trim($piData->reference_clr_name) : "",
                     'article_id' => $piData->article_id,
                     'article_name' => $piData->article_name,
@@ -2548,6 +2557,8 @@ class InitialInventoryController extends Controller
             $q->pi_value = ($q->pi_revision_value != null && $q->pi_revision_value != "0") ? $q->pi_revision_value : $q->pi_value;
             $q->clr_name = isset($getColor[$q->clr_id]->clr_name) ? $getColor[$q->clr_id]->clr_name : '';
             $q->clr_name .=  isset($getColor[$q->clr_id]->clr_addt_name) ? ' ' . $getColor[$q->clr_id]->clr_addt_name : '';
+            $q->color_name = isset($getColor[$q->clr_id]->clr_name) ? $getColor[$q->clr_id]->clr_name : '';
+            $q->additional_color_name =  isset($getColor[$q->clr_id]->clr_addt_name) ? $getColor[$q->clr_id]->clr_addt_name : '';
             return $q;
         });
 
@@ -2567,6 +2578,8 @@ class InitialInventoryController extends Controller
             $q->pi_value = ($q->pi_revision_value != null && $q->pi_revision_value != "0") ? $q->pi_revision_value : $q->pi_value;
             $q->clr_name = isset($getColor[$q->clr_id]->clr_name) ? $getColor[$q->clr_id]->clr_name : '';
             $q->clr_name .=  isset($getColor[$q->clr_id]->clr_addt_name) ? ' ' . $getColor[$q->clr_id]->clr_addt_name : '';
+            $q->color_name = isset($getColor[$q->clr_id]->clr_name) ? $getColor[$q->clr_id]->clr_name : '';
+            $q->additional_color_name =  isset($getColor[$q->clr_id]->clr_addt_name) ? $getColor[$q->clr_id]->clr_addt_name : '';
             $q->country_name = $getCountry[$q->country_id]->cnt_name ?? null;
             return $q;
         });
@@ -2600,6 +2613,8 @@ class InitialInventoryController extends Controller
             $q->pi_value = ($q->pi_revision_value != null && $q->pi_revision_value != "0") ? $q->pi_revision_value : $q->pi_value;
             $q->clr_name = isset($getColor[$q->clr_id]->clr_name) ? $getColor[$q->clr_id]->clr_name : '';
             $q->clr_name .=  isset($getColor[$q->clr_id]->clr_addt_name) ? ' ' . $getColor[$q->clr_id]->clr_addt_name : '';
+            $q->color_name = isset($getColor[$q->clr_id]->clr_name) ? $getColor[$q->clr_id]->clr_name : '';
+            $q->additional_color_name =  isset($getColor[$q->clr_id]->clr_addt_name) ? $getColor[$q->clr_id]->clr_addt_name : '';
             $q->country_name = $getCountry[$q->country_id]->cnt_name ?? null;
             return $q;
         });
@@ -2624,6 +2639,8 @@ class InitialInventoryController extends Controller
         collect($zipper_details)->map(function ($q) use ($getColor) {
             $q->clr_name = isset($getColor[$q->clr_id]->clr_name) ? $getColor[$q->clr_id]->clr_name : '';
             $q->clr_name .=  isset($getColor[$q->clr_id]->clr_addt_name) ? ' ' . $getColor[$q->clr_id]->clr_addt_name : '';
+            $q->color_name = isset($getColor[$q->clr_id]->clr_name) ? $getColor[$q->clr_id]->clr_name : '';
+            $q->additional_color_name =  isset($getColor[$q->clr_id]->clr_addt_name) ? $getColor[$q->clr_id]->clr_addt_name : '';
             return $q;
         });
         if (!$zipper_details->isEmpty()) {
@@ -2647,6 +2664,8 @@ class InitialInventoryController extends Controller
                         $sd = (object)[];
                         $sd->clr_id = collect($q)->first()->clr_id;
                         $sd->clr_name = collect($q)->first()->clr_name;
+                        $sd->color_name = collect($q)->first()->color_name;
+                        $sd->additional_color_name = collect($q)->first()->additional_color_name;
                         $sd->pc_nine = collect($q)->first()->pc_nine;
                         $sd->garment_qty = collect($q)->first()->garment_qty;
                         $sd->shades = collect($q)->map(function ($sd) {
@@ -2675,6 +2694,8 @@ class InitialInventoryController extends Controller
                         $sd = (object)[];
                         $sd->clr_id = '';
                         $sd->clr_name = '';
+                        $sd->color_name = '';
+                        $sd->additional_color_name = '';
                         $sd->pc_nine = '';
                         $sd->garment_qty = collect($q)->first()->garment_qty;
                         $sd->shades = collect($q)->map(function ($sd) {
@@ -2702,6 +2723,8 @@ class InitialInventoryController extends Controller
                             $new_item->check = false;
                             $new_item->clr_id = $dtl3->clr_id ?? null;
                             $new_item->clr_name = $dtl3->clr_name ?? null;
+                            $new_item->color_name = $dtl3->color_name ?? null;
+                            $new_item->additional_color_name = $dtl3->additional_color_name ?? null;
                             $new_item->tape_id = null;
                             $new_item->tape_color = null;
                             $new_item->size_length = $dtl3->length ?? null;
@@ -2745,6 +2768,8 @@ class InitialInventoryController extends Controller
                     $color = (object)[];
                     $color->clr_id = collect($z)->first()->clr_id;
                     $color->clr_name = collect($z)->first()->clr_name;
+                    $color->color_name = collect($z)->first()->color_name;
+                    $color->additional_color_name = collect($z)->first()->additional_color_name;
                     $color->pc_nine = collect($z)->first()->pc_nine;
                     $color->tape = collect($z)->groupBy('tape_id')->map(function ($t) {
                         $tape = (object)[];
@@ -2779,6 +2804,8 @@ class InitialInventoryController extends Controller
                             $new_item->check = false;
                             $new_item->clr_id = $dtl3->clr_id ?? null;
                             $new_item->clr_name = $dtl3->clr_name ?? null;
+                            $new_item->color_name = $dtl3->color_name ?? null;
+                            $new_item->additional_color_name = $dtl3->additional_color_name ?? null;
                             $new_item->tape_id = $dtl3->tape_id ?? null;
                             $new_item->tape_color = $dtl3->tape_color ?? null;
                             $new_item->size_length = $dtl3->size_length ?? null;
@@ -2850,6 +2877,8 @@ class InitialInventoryController extends Controller
                             $item->check = false;
                             $item->clr_id = $detail->first()->clr_id ?? null;
                             $item->clr_name = $detail->first()->clr_name ?? null;
+                            $item->color_name = $detail->first()->color_name ?? null;
+                            $item->additional_color_name = $detail->first()->additional_color_name ?? null;
                             $item->tape_id = null;
                             $item->tape_color = null;
                             $item->size_length = null;
@@ -2891,6 +2920,8 @@ class InitialInventoryController extends Controller
                                 $item->po_id = $dtl->po_id ?? null;
                                 $item->clr_id = $dtl->clr_id ?? null;
                                 $item->clr_name = $dtl->clr_name ?? null;
+                                $item->color_name = $dtl->color_name ?? null;
+                                $item->additional_color_name = $dtl->additional_color_name ?? null;
                                 $item->tape_id = null;
                                 $item->tape_color = null;
                                 $item->size_length = null;
@@ -2941,6 +2972,8 @@ class InitialInventoryController extends Controller
                                 $item->po_id = $dtl->po_id ?? null;
                                 $item->clr_id = $dtl->clr_id ?? null;
                                 $item->clr_name = $dtl->clr_name ?? null;
+                                $item->color_name = $dtl->color_name ?? null;
+                                $item->additional_color_name = $dtl->additional_color_name ?? null;
                                 $item->tape_id = null;
                                 $item->tape_color = null;
                                 $item->size_length = null;
@@ -4496,7 +4529,7 @@ class InitialInventoryController extends Controller
                     $data['message'] = 'This is not foreign challan!';
                 }
             }
-            dd('ok');
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

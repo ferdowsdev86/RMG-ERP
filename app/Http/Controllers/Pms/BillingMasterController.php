@@ -28,8 +28,7 @@ class BillingMasterController extends BaseController
     public function index()
     {
         if(auth()->user()->canany(['Bill List']))
-        {
-            // dd(PurchaseOrder::where('reference_no','IJO-24-AQL-001073')->where([['bill_status','<>',1],['is_send','yes']])->get());
+        {        
             $data['title'] = 'Bill List';
             $data['units'] = Unit::select('hr_unit_id','hr_unit_name')->where('hr_unit_id','<>',5)->get();
             $data['users'] = User::join('hr_as_basic_info','users.associate_id','hr_as_basic_info.associate_id')
@@ -414,7 +413,7 @@ class BillingMasterController extends BaseController
     {
         $data['status'] = 'error';
         $bill = $this->model->with('bill_grn')->findOrFail($id);
-        if(collect($bill->bill_grn)->count() == collect($bill->bill_grn)->pluck('grn_reference_no')->count())
+        if(collect($bill->bill_grn)->count() == collect($bill->bill_grn)->where('grn_status',1)->count())
         {
             $history = [];
             $history[] = (Object)[
@@ -434,7 +433,7 @@ class BillingMasterController extends BaseController
                 $data['message'] = 'Failed to send';
             }
         }else{
-            $gate_ins = implode(', ',collect($bill->bill_grn)->whereNull('grn_reference_no')->pluck('reference_no')->all());
+            $gate_ins = implode(', ',collect($bill->bill_grn)->where('grn_status','<>',1)->pluck('reference_no')->all());
             $data['message'] = 'Please complete this '.$gate_ins.' gate in grn stage to send audit';
         }
 
@@ -446,118 +445,123 @@ class BillingMasterController extends BaseController
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-
             $journal_flag = false;
-            $bill = $this->model->with(['purchase_order.relQuotation','supplier'])->findOrFail($request->id);
-            $history = json_decode($bill->history);
-            $dateTime = date('d-M-Y h:i:s A');
-            if(auth()->user()->canany(['Bill Approval Audit Head']))
+            $bill = $this->model->with(['purchase_order.relQuotation','supplier','bill_grn'])->findOrFail($request->id);
+            if(collect($bill->bill_grn)->count() == collect($bill->bill_grn)->where('grn_status',1)->count())
             {
-                if($bill->status == 1 && $request->status == 2)
+                $history = json_decode($bill->history);
+                $dateTime = date('d-M-Y h:i:s A');
+                if(auth()->user()->canany(['Bill Approval Audit Head']))
                 {
-                    $journal_flag = true;
+                    if($bill->status == 1 && $request->status == 2)
+                    {
+                        $journal_flag = true;
+                        $bill->audited_by = auth()->user()->id;
+                        $message = 'Bill audited and approved';
+                    }elseif ($bill->status == 4 && $request->status == 2) {
+                        $journal_flag = true;
+                        $message = 'Bill audited and approved by audit head';
+                    }else{
+                        $message = 'Bill audited and rejected';
+                    }
+                    $bill->audit_hod_id = auth()->user()->id;
+                }else{
+                    if($bill->status == 1 && $request->status == 2)
+                    {
+                        $journal_flag = true;
+                        $message = 'Bill audited and approved';
+                    }elseif ($bill->status == 1 && $request->status == 4) {
+                        $message = 'Bill audited and sent to audit head for approval';
+                    }else{
+                        $message = 'Bill audited and rejected';
+                    }
                     $bill->audited_by = auth()->user()->id;
-                    $message = 'Bill audited and approved';
-                }elseif ($bill->status == 4 && $request->status == 2) {
-                    $journal_flag = true;
-                    $message = 'Bill audited and approved by audit head';
-                }else{
-                    $message = 'Bill audited and rejected';
                 }
-                $bill->audit_hod_id = auth()->user()->id;
-            }else{
-                if($bill->status == 1 && $request->status == 2)
-                {
-                    $journal_flag = true;
-                    $message = 'Bill audited and approved';
-                }elseif ($bill->status == 1 && $request->status == 4) {
-                    $message = 'Bill audited and sent to audit head for approval';
-                }else{
-                    $message = 'Bill audited and rejected';
-                }
-                $bill->audited_by = auth()->user()->id;
-            }
-            $history[] = (Object)[
-                'status' => $request->status,
-                'name' => auth()->user()->name.' ('.auth()->user()->associate_id.')',
-                'remarks' => $request->remarks,
-                'message' => $message,
-                'date' => $dateTime
-            ];
-            $bill->status = $request->status;
-            $bill->history = json_encode($history);
-            if($bill->update())
-            {
-                $data['status'] = 'success';
-                $data['message'] = $message;
-            }
-            $po = $bill->purchase_order;
-            $exchange_rate = $po->relQuotation->exchange_rate_id;
-            if($journal_flag && empty($po->iou_id) && strpos($po->reference_no, 'IJO') == false)
-            {
-                $supplier_payment = SupplierPayment::create(
-                    [
-                        'supplier_id' => $bill->supplier_id,
-                        'purchase_order_id' => $bill->po_id,
-                        'bill_type' => 'po',
-                        'bill_number' => $bill->bill_no,
-                        'transection_date' => date('Y-m-d H:i:s'),
-                        'transection_type' => 'purchase',
-                        'exchange_rate_id' => $exchange_rate,
-                        'bill_amount' => $bill->bill_amount,
-                        'status' => 'audited'
-                    ]
-                );
-
-                $json_data = (object)[
-                    'source_point' => 'SUPPLIER BILL',
-                    'show_json_data' => 1,
-                    'details' => [
-                        ['key'=> 'BILL NO.','value'=> $bill->bill_no],
-                        ['key'=> 'PO REFERENCE NO','value'=> $po->reference_no],
-                        ['key'=> 'SUPPLIER','value'=> $bill->supplier->name],
-                        ['key'=> 'AMOUNT','value'=> 'BDT '.number_format($bill->bill_amount,2,'.',',')],
-                        ['key'=> 'DATE','value'=> date('d-M-y',strtotime($bill->bill_date))],
-                    ],
-                    'subject_id' => $bill->id,
-                    'subject_type' => 'po-bill',
+                $history[] = (Object)[
+                    'status' => $request->status,
+                    'name' => auth()->user()->name.' ('.auth()->user()->associate_id.')',
+                    'remarks' => $request->remarks,
+                    'message' => $message,
+                    'date' => $dateTime
                 ];
-
-                $array = array([
-                    'cost_centre_id' => $po->cost_centre_id,
-                    'chart_of_account_id' => accountDefaultSettings()['grir_account'],
-                    'debit' => $bill->bill_amount,
-                    'credit' => 0,
-                    'narration' => 'Bill Approval :: GR/IR Debit',
-                    'type' => 'po-bill',
-                    'source' => $bill->id
-                ], [
-                    'cost_centre_id' => $po->cost_centre_id,
-                    'chart_of_account_id' => (isset($bill->supplier->payable_account_id) && $bill->supplier->payable_account_id > 0 ? $bill->supplier->payable_account_id : accountDefaultSettings()['supplier_payable_account']),
-                    'debit' => 0,
-                    'credit' => $bill->bill_amount,
-                    'narration' => 'Bill Approval :: Supplier Payable Credit',
-                    'type' => 'po-bill',
-                    'source' => $bill->id
-                ]);
-
-                $entry = saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($bill->bill_date)), 1, '', 'Bill Approval', $array, $exchange_rate, 0, 0, 0, getCostCentreCompany($po->cost_centre_id),$json_data);
-                if ($entry['success']) {
-                    PurchaseOrderEntry::create([
-                        'supplier_id' => $bill->supplier_id,
-                        'purchase_order_id' => $po->id,
-                        'type' => 'bill-approval',
-                        'entry_id' => $entry['entry']->id,
-                    ]);
-                    saveSupplierLedger($bill->supplier_id, date('Y-m-d',strtotime($bill->bill_date)), 0, $bill->bill_amount, '', '', 'Bill Approval :: Supplier Payable Credit', 0, 0, $exchange_rate,$entry['entry']->id);
-                }else{
-                    DB::rollBack();
-                    $data['status'] = 'error';
-                    $data['message'] = 'Failed to create journal';
-                    return response()->json($data);
+                $bill->status = $request->status;
+                $bill->history = json_encode($history);
+                if($bill->update())
+                {
+                    $data['status'] = 'success';
+                    $data['message'] = $message;
                 }
+                $po = $bill->purchase_order;
+                $exchange_rate = $po->relQuotation->exchange_rate_id;
+                if($journal_flag && empty($po->iou_id) && strpos($po->reference_no, 'IJO') == false)
+                {
+                    $supplier_payment = SupplierPayment::create(
+                        [
+                            'supplier_id' => $bill->supplier_id,
+                            'purchase_order_id' => $bill->po_id,
+                            'bill_type' => 'po',
+                            'bill_number' => $bill->bill_no,
+                            'transection_date' => date('Y-m-d H:i:s'),
+                            'transection_type' => 'purchase',
+                            'exchange_rate_id' => $exchange_rate,
+                            'bill_amount' => $bill->bill_amount,
+                            'status' => 'audited'
+                        ]
+                    );
+
+                    $json_data = (object)[
+                        'source_point' => 'SUPPLIER BILL',
+                        'show_json_data' => 1,
+                        'details' => [
+                            ['key'=> 'BILL NO.','value'=> $bill->bill_no],
+                            ['key'=> 'PO REFERENCE NO','value'=> $po->reference_no],
+                            ['key'=> 'SUPPLIER','value'=> $bill->supplier->name],
+                            ['key'=> 'AMOUNT','value'=> 'BDT '.number_format($bill->bill_amount,2,'.',',')],
+                            ['key'=> 'DATE','value'=> date('d-M-y',strtotime($bill->bill_date))],
+                        ],
+                        'subject_id' => $bill->id,
+                        'subject_type' => 'po-bill',
+                    ];
+
+                    $array = array([
+                        'cost_centre_id' => $po->cost_centre_id,
+                        'chart_of_account_id' => accountDefaultSettings()['grir_account'],
+                        'debit' => $bill->bill_amount,
+                        'credit' => 0,
+                        'narration' => 'Bill Approval :: GR/IR Debit',
+                        'type' => 'po-bill',
+                        'source' => $bill->id
+                    ], [
+                        'cost_centre_id' => $po->cost_centre_id,
+                        'chart_of_account_id' => (isset($bill->supplier->payable_account_id) && $bill->supplier->payable_account_id > 0 ? $bill->supplier->payable_account_id : accountDefaultSettings()['supplier_payable_account']),
+                        'debit' => 0,
+                        'credit' => $bill->bill_amount,
+                        'narration' => 'Bill Approval :: Supplier Payable Credit',
+                        'type' => 'po-bill',
+                        'source' => $bill->id
+                    ]);
+
+                    $entry = saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($bill->bill_date)), 1, '', 'Bill Approval', $array, $exchange_rate, 0, 0, 0, getCostCentreCompany($po->cost_centre_id),$json_data);
+                    if ($entry['success']) {
+                        PurchaseOrderEntry::create([
+                            'supplier_id' => $bill->supplier_id,
+                            'purchase_order_id' => $po->id,
+                            'type' => 'bill-approval',
+                            'entry_id' => $entry['entry']->id,
+                        ]);
+                        saveSupplierLedger($bill->supplier_id, date('Y-m-d',strtotime($bill->bill_date)), 0, $bill->bill_amount, '', '', 'Bill Approval :: Supplier Payable Credit', 0, 0, $exchange_rate,$entry['entry']->id);
+                    }else{
+                        DB::rollBack();
+                        $data['status'] = 'error';
+                        $data['message'] = 'Failed to create journal';
+                        return response()->json($data);
+                    }
+                }
+                DB::commit();
+            }else{
+                $data['message'] = 'Bill related challan\'s grn not done!';
             }
-            DB::commit();
+            
         } catch (\Throwable $th) {
             DB::rollBack();
             $data['message'] = $th->getMessage();

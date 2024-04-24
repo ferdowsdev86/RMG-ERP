@@ -28,7 +28,7 @@
             <div class="panel p-20">
                 <form  method="post" action="{{ route('pms.grn.grn-process.store') }}" enctype="multipart/form-data">
                 @csrf
-                <input type="hidden" name="received_date" value="{{ date('Y-m-d') }}">
+                    {{-- <input type="hidden" name="received_date" value="{{ date('Y-m-d') }}"> --}}
                     <div class="panel-body">
                         <div class="row">
                             <div class="col-md-2 col-sm-12">

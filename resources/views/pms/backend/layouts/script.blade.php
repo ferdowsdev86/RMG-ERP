@@ -8,7 +8,7 @@
 <!-- sweet alert -->
 <script src="{{asset('notification_assets/js/sweetalert.min.js')}}"></script>
 <script src="{{asset('plugins/summernote/summernote.min.js')}}"></script>
-<script src="https://cdn.ckeditor.com/4.18.0/standard/ckeditor.js"></script>
+{{-- <script src="https://cdn.ckeditor.com/4.18.0/standard/ckeditor.js"></script> --}}
 <!-- BOOTSTRAP select -->
 
 {{-- <script src="//cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js"></script> --}}
@@ -282,10 +282,10 @@
         });
     }
 
-    $(document).ready(function() {
-      //$('.summernote').summernote();
-      CKEDITOR.replaceAll( 'summernote' );
-    });
+    // $(document).ready(function() {
+    //   //$('.summernote').summernote();
+    //   CKEDITOR.replaceAll( 'summernote' );
+    // });
 </script>
 
 

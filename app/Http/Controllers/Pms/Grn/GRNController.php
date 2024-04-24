@@ -492,7 +492,7 @@ class GRNController extends Controller
                     'discount'=>$discount,
                     'vat'=> $vat,
                     'gross_price'=>$gross_price,
-                    'received_date'=>date('Y-m-d',strtotime($request->received_date)),
+                    'received_date'=>date('Y-m-d H:i:s'),
                     'delivery_by'=>$request->delivery_by,
                     'receive_by'=>auth()->user()->id,
                     'note '=>$request->note,

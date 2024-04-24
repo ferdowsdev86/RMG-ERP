@@ -105,23 +105,31 @@ class IJOController extends BaseController
             if($purchaseOrder)
             {
                 foreach ($request->po_items as $key => $value) {
-                    $po_item = PurchaseOrderItem::find($value['id']);
-                    if($po_item)
+                    if(!empty($value['coa_type']) && !empty( $value['account_id']))
                     {
-                        $po_item->update([
-                            'unit_price' => $value['unit_price'],
-                            'qty' => $value['qty'],
-                            'sub_total_price' => $value['sub_total_price'],
-                            'discount_percentage' => $value['item_discount_percent'],
-                            'discount' => $value['item_discount_amount'],
-                            'vat_percentage' => $value['product_vat'],
-                            'vat' => $value['sub_total_vat_price'],
-                            'coa_type' => $value['coa_type'],
-                            'inventory_account_id' => $value['coa_type'] == 1 ? $value['account_id'] : 0,
-                            'cwip_asset_account_id' => $value['coa_type'] == 2 ? $value['account_id'] : 0,
-                            'total_price' => $value['sub_total_price'] + ($value['sub_total_vat_price'] ?? 0)
-                        ]);
+                        $po_item = PurchaseOrderItem::find($value['id']);
+                        if($po_item)
+                        {
+                            $po_item->update([
+                                'unit_price' => $value['unit_price'],
+                                'qty' => $value['qty'],
+                                'sub_total_price' => $value['sub_total_price'],
+                                'discount_percentage' => $value['item_discount_percent'],
+                                'discount' => $value['item_discount_amount'],
+                                'vat_percentage' => $value['product_vat'],
+                                'vat' => $value['sub_total_vat_price'],
+                                'coa_type' => $value['coa_type'],
+                                'inventory_account_id' => $value['coa_type'] == 1 ? $value['account_id'] : 0,
+                                'cwip_asset_account_id' => $value['coa_type'] == 2 ? $value['account_id'] : 0,
+                                'total_price' => $value['sub_total_price'] + ($value['sub_total_vat_price'] ?? 0)
+                            ]);
+                        }
+                    }else{
+                        DB::rollback();
+                        $data['message'] = 'Please kindly set ledger account head!';
+                        break;
                     }
+
                 }
                 $data['status'] = 'success';
                 $data['message'] = 'Data Has Been Saved';

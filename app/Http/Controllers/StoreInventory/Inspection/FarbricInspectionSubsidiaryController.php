@@ -64,7 +64,7 @@ class FarbricInspectionSubsidiaryController extends Controller
                         ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
                             $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
                         })
-                        ->select('f.id','f.roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
+                        ->select('f.id','f.roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds', 'f.fabric_length','c.clr_name','u.name',
                         DB::raw("CASE WHEN f.inspection_status = '1' THEN 'Done' ELSE '' END AS inspection_status_label"),
                         // DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
                         // DB::raw("CASE WHEN f.result = '1' THEN 'bg-success'  WHEN f.result = '0' THEN 'bg-danger' ELSE '' END AS result_bg"),
@@ -83,7 +83,7 @@ class FarbricInspectionSubsidiaryController extends Controller
             // dd($query->get());
             $query = $query->paginate($limit);
             return FabricRollResource::collection($query);
-        }catch (\Throwable $th) {
+        } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();     
             return response()->json($data);
         }

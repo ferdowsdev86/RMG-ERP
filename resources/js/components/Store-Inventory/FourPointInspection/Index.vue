@@ -564,7 +564,7 @@
                                                     </tr>
                                                     <tr>
                                                         <td colspan="2"><b>Actual</b></td>
-                                                        <td colspan="2" class="text-right">{{ viewData.act_yds }} y</td>
+                                                        <td colspan="2" class="text-right">{{ viewData.act_yds != 0 ? viewData.act_yds : viewData.fabric_length }} y</td>
                                                         <td colspan="2" class="text-right">{{ viewData.act_width }}<i v-if="viewData.act_width">"</i> width</td>
                                                     </tr>
                                                     <tr>

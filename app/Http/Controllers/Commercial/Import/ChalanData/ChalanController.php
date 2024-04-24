@@ -2119,6 +2119,7 @@ class ChalanController extends Controller
         $con_imp_pi_data_rev_item_bom_clr = $con_imp_pi_data_rev->groupBy(['mr_cat_item_id', 'mr_order_bom_costing_booking_id', 'clr_id']);
         $pi = $pi->toArray();
         $new_pi = [];
+
         foreach ($pi as $item) {
             if ($item->item_name == 'Thread' && $item->depends_on != '0') {
                 $new_item = new \StdClass();
@@ -2370,7 +2371,7 @@ class ChalanController extends Controller
                             $xy = clone $item;
                             $new_pi[] = $xy;
                         }
-                    } elseif ($item->depends_on == '2') {
+                    } elseif ($item->depends_on == '2' || $item->depends_on == '6') {
                         $details = $details_size->where('cm_pi_details_id', $item->cm_pi_details_id)->groupBy('size_id');
                         foreach ($details as $detail) {
                             $item->clr_id = $detail->first()->clr_id ?? null;

@@ -1171,7 +1171,11 @@ export default {
                             self.loader = false;
                             self.dataCount = self.dataLimit;
                             // console.log(self.results);
-                            self.editedRemarks = response.data.data.fabric_inspection[0][0].remarks ?? response.data.data.fabric_inspection[0][0].comment;
+                            if (self.attributes.input.report_type == 'four_point_inspection') {
+                                console.log(self.attributes.input.report_type)
+                                self.editedRemarks = response.data.data.fabric_inspection[0][0].remarks ?? response.data.data.fabric_inspection[0][0].comment;
+                            }
+                            
                             // this.editedRemarks = self.getData && self.getData.data && self.getData.data.fabric_inspection && self.getData.data.fabric_inspection.length > 0 && self.getData.data.fabric_inspection[0].length > 0 && self.getData.data.fabric_inspection[0][0] && self.getData.data.fabric_inspection[0][0].comment ? self.getData.data.fabric_inspection[0][0].comment : ""
 
                             if (self.staticReports.includes(self.getData.input.report_type)) {

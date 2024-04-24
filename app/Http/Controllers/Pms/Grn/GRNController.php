@@ -415,7 +415,7 @@ class GRNController extends Controller
     public function store(Request $request)
     {
         $this->validate($request, [
-            'received_date' => 'required|date',
+            // 'received_date' => 'required|date',
             // 'reference_no'  => "required|unique:pms.goods_received_notes|max:100",
             'challan'  => "required|max:100",
             'delivery_by'  => "nullable|max:200",

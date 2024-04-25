@@ -41,6 +41,12 @@ class LineWiseEfficiencyController extends Controller
 
     private function line_target_data($fields)
     {
+        $unitMap = [
+            1 => 'mbm',
+            2 => 'ceil',
+            3 => 'aql'
+        ];
+        $unit = $unitMap[$fields->unit_id] ?? 'mbm';
         // DB::enableQueryLog();
         $query = DB::table('pt_sewing_daily_line_targets as a')
                     ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
@@ -58,8 +64,8 @@ class LineWiseEfficiencyController extends Controller
                         'e.stl_no',
                         'e.mr_buyer_b_id',
                         'f.prd_type_name',
-                        'e.stl_smv',
-                        'e.production_smv',
+                        DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_stl_smv, '$.$unit')) as stl_smv"),
+                        DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_production_smv, '$.$unit')) as production_smv"),
                         'g.cm',
                         'h.order_code',
                         'd.order_id',

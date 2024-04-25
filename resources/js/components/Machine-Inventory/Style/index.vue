@@ -188,11 +188,17 @@
                                                         </th>
                                                         <th class="text-center table-title"
                                                             v-else-if="column.isVisible && index == 8">
-                                                            <input type="text" name="filter" id="filter_category"
-                                                                v-model="options.filter.stl_smv" class="pull-left form-control p-1"
-                                                                autocomplete="off" :placeholder="column.title"
-                                                                style="background: white;" />
-
+                                                                <v-select
+                                                                    v-model="options.filter.hr_unit_short_name"
+                                                                    class="pull-left form-control p-0"
+                                                                    id="hr_unit_short_name"
+                                                                    name="filter"
+                                                                    :options="units"
+                                                                    label="hr_unit_short_name"
+                                                                    :reduce="(unit) => unit.hr_unit_id"
+                                                                    placeholder="Unit..."
+                                                                    style="width:105px;height: 41px;border: none;"
+                                                                ></v-select>
                                                             <template v-if="column.orderable">
                                                                 <span class="pull-right text-dark cursor-pointer"
                                                                     v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
@@ -212,6 +218,30 @@
                                                         </th>
                                                         <th class="text-center table-title"
                                                             v-else-if="column.isVisible && index == 9">
+                                                            <input type="text" name="filter" id="filter_category"
+                                                                v-model="options.filter.stl_smv" class="pull-left form-control p-1"
+                                                                autocomplete="off" :placeholder="column.title"
+                                                                style="background: white;width:50px;" />
+
+                                                            <template v-if="column.orderable">
+                                                                <span class="pull-right text-dark cursor-pointer"
+                                                                    v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8595;
+                                                                </span>
+                                                                <span class="pull-right text-dark cursor-pointer"
+                                                                    v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593;
+                                                                </span>
+                                                                <span class="pull-right text-dark cursor-pointer" v-else
+                                                                    @click.prevent="orderable(column)">
+                                                                    &#8593; &#8595;
+                                                                </span>
+                                                            </template>
+                                                        </th>
+                                                        <th class="text-center table-title"
+                                                            v-else-if="column.isVisible && index == 10">
                                                             <input type="text" name="filter" id="filter_category"
                                                                 v-model="options.filter.production_smv"
                                                                 class="pull-left form-control p-1" autocomplete="off"
@@ -235,7 +265,7 @@
                                                             </template>
                                                         </th>
                                                         <th class="text-center table-title"
-                                                            v-else-if="column.isVisible && index == 10">
+                                                            v-else-if="column.isVisible && index == 11">
                                                             <input type="text" name="filter" id="filter_category"
                                                                 v-model="options.filter.agent_fob" class="pull-left form-control p-1"
                                                                 autocomplete="off" :placeholder="column.title"
@@ -259,7 +289,7 @@
                                                             </template>
                                                         </th>
                                                         <th class="text-center table-title"
-                                                            v-else-if="column.isVisible && index == 11">
+                                                            v-else-if="column.isVisible && index == 12">
                                                             <input type="text" name="filter" id="filter_category"
                                                                 v-model="options.filter.created_by" class="pull-left form-control p-1"
                                                                 autocomplete="off" :placeholder="column.title"
@@ -302,7 +332,6 @@
                                                                 </span>
                                                             </template>
                                                         </th>
-
                                                     </template>
 
                                                 </tr>
@@ -321,9 +350,14 @@
                                                             {{ row[column.key] }}
                                                         </template>
                                                         <template v-else-if="column.type === 'link'">
-                                                            <a @click="get_operation_wise_smv(row)"
-                                                                style=" color: #6900ff;">{{
-                                                                    row[column.key] }}</a>
+                                                            <a @click="get_operation_wise_smv(row)" style="color: #6900ff;">
+                                                                <template v-if="column.key === 'stl_smv'">
+                                                                    {{ calculateSmv(row['unit_wise_stl_smv'], row['stl_smv']) }}
+                                                                </template>
+                                                                <template v-if="column.key === 'production_smv'">
+                                                                    {{ calculateProductionSmv(row['unit_wise_production_smv'], row['production_smv']) }}
+                                                                </template>
+                                                            </a>
                                                         </template>
                                                         <template v-else-if="column.type === 'image'">
                                                             <img :src="row[column.key]"
@@ -461,33 +495,116 @@
                                     </div>
                                 </div>
                                 <div v-else>
-                                    <table class="table table-bordered table-sm">
-                                        <tr v-for="( opr, opr_i ) in Object.values(operation)" :key="opr_i">
-                                            <th scope="col" class="w-50">
-                                                {{ opr.opr_name }}
-                                            </th>
-                                            <th scope="col" class="w-50">
-                                                <input type="number" v-model="opr.opr_smv" @input="calculate_total_smv"
-                                                    class="form-control" id="opr" :placeholder="opr.opr_name + ' SMV'"
-                                                    :readonly="selectedStyleOrderExist && stl_smv != 0 ? true : false" />
-                                            </th>
-
-                                        </tr>
-                                    </table>
-                                    <div class="row" style="justify-content: space-around;">
-                                        <div class="col-6">
-                                            <div class="form-group has-float-label">
-                                                <input type="number" v-model="total_smv" class="form-control text-center" id="total_smv" data-name="Costing SMV" readonly />
-                                                <label for="total_smv">Total SMV</label>
+                                    <div class="row">
+                                        <div class="col-md-12" v-if="permission.includes('1')">
+                                            <div class="card">
+                                                <div class="card-header">
+                                                    <strong>MBM GARMENTS LTD.</strong>
+                                                </div>
+                                                <div class="card-body">
+                                                    <table class="table table-bordered table-sm">
+                                                        <tr v-for="( opr, opr_i ) in Object.values(operation)" :key="opr_i">
+                                                            <th scope="col" class="w-50">
+                                                                {{ opr.opr_name }}
+                                                            </th>
+                                                            <th scope="col" class="w-50">
+                                                                <input type="number" v-model="opr.unit_wise_operation_smv && opr.unit_wise_operation_smv['mbm']" @input="calculate_total_smv($event, opr.opr_name, 0)"
+                                                                    class="form-control" id="opr" :placeholder="opr.opr_name + ' SMV'"
+                                                                    :readonly="selectedStyleOrderExist && stl_smv != 0 ? true : false" />
+                                                            </th>
+                                                        </tr>
+                                                    </table>
+                                                    <div class="row" style="justify-content: space-around;">
+                                                        <div class="col-md-6">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="number" v-model="summary.unit_wise_stl_smv && summary.unit_wise_stl_smv['mbm']" class="form-control text-center"
+                                                                    id="total_smv" readonly />
+                                                                <label for="total_smv">Total SMV</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="number" min="0" v-model="summary.unit_wise_production_smv && summary.unit_wise_production_smv['mbm']"
+                                                                    class="form-control text-center" id="production_smv" />
+                                                                <label for="production_smv">Production SMV</label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
-                                    <div class="row" style="justify-content: space-around;">
-                                        <div class="col-6">
-                                            <div class="form-group has-float-label">
-                                                <input type="number" v-model="production_smv"
-                                                    class="form-control text-center" id="production_smv" data-name="Production SMV | Sewing SMV" />
-                                                <label for="production_smv">Production SMV</label>
+                                        <div class="col-md-12" v-if="permission.includes('2')">
+                                            <div class="card">
+                                                <div class="card-header">
+                                                    <strong>CUTTING EDGE INDUSTRIES LTD.</strong>
+                                                </div>
+                                                <div class="card-body">
+                                                    <table class="table table-bordered table-sm">
+                                                        <tr v-for="( opr, opr_i ) in Object.values(operation)" :key="opr_i">
+                                                            <th scope="col" class="w-50">
+                                                                {{ opr.opr_name }}
+                                                            </th>
+                                                            <th scope="col" class="w-50">
+                                                                <input type="number" v-model="opr.unit_wise_operation_smv && opr.unit_wise_operation_smv['ceil']" @input="calculate_total_smv($event, opr.opr_name, 1)"
+                                                                    class="form-control" id="opr" :placeholder="opr.opr_name + ' SMV'"
+                                                                    :readonly="selectedStyleOrderExist && stl_smv != 0 ? true : false" />
+                                                            </th>
+                                                        </tr>
+                                                    </table>
+                                                    <div class="row" style="justify-content: space-around;">
+                                                        <div class="col-md-6">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="number" v-model="summary.unit_wise_stl_smv && summary.unit_wise_stl_smv['ceil']" class="form-control text-center"
+                                                                    id="total_smv" readonly />
+                                                                <label for="total_smv">Total SMV</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="number" min="0" v-model="summary.unit_wise_production_smv && summary.unit_wise_production_smv['ceil']"
+                                                                    class="form-control text-center" id="production_smv" />
+                                                                <label for="production_smv">Production SMV</label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12" v-if="permission.includes('3')">
+                                            <div class="card">
+                                                <div class="card-header">
+                                                    <strong>ABSOLUTE QUALITYWEAR LTD.</strong>
+                                                </div>
+                                                <div class="card-body">
+                                                    <table class="table table-bordered table-sm">
+                                                        <tr v-for="( opr, opr_i ) in Object.values(operation)" :key="opr_i">
+                                                            <th scope="col" class="w-50">
+                                                                {{ opr.opr_name }}
+                                                            </th>
+                                                            <th scope="col" class="w-50">
+                                                                <input type="number" v-model="opr.unit_wise_operation_smv && opr.unit_wise_operation_smv['aql']" @input="calculate_total_smv($event, opr.opr_name, 2)"
+                                                                    class="form-control" id="opr" :placeholder="opr.opr_name + ' SMV'"
+                                                                    :readonly="selectedStyleOrderExist && stl_smv != 0 ? true : false" />
+                                                            </th>
+                                                        </tr>
+                                                    </table>
+                                                    <div class="row" style="justify-content: space-around;">
+                                                        <div class="col-md-6">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="number" v-model="summary.unit_wise_stl_smv && summary.unit_wise_stl_smv['aql']" class="form-control text-center"
+                                                                    id="total_smv" readonly />
+                                                                <label for="total_smv">Total SMV</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="number" min="0" v-model="summary.unit_wise_production_smv && summary.unit_wise_production_smv['aql']"
+                                                                    class="form-control text-center" id="production_smv" />
+                                                                <label for="production_smv">Production SMV</label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -507,7 +624,6 @@
                                             <button v-if="hasBulletinFile" class="btn btn-sm btn-danger" @click="deleteBulletinFile">Delete Bulletin File</button>
                                         </div>
                                     </div>
-                                    
                                     <div v-if="selectedStyleOrderExist"
                                         style="padding: 4px;background-color: #ffffcc; border-left: 6px solid #ffeb3b;">
                                         <p><strong>Note:</strong> Already Order Placed!.Only Production Smv Update</p>
@@ -541,22 +657,35 @@ export default {
         return {
             dialog: false,
             dialog_title: null,
-            operation: null,
+            units: [],
+            permittedUnit: [],
+            operation: {},
+            style_permission: null,
+            permitted_unit: null,
+            summary: {
+                unit_wise_production_smv: {},
+                unit_wise_stl_smv: {}
+            },
+            opr: {
+                unit_wise_operation_smv: {},
+                unit_wise_stl_smv: {}
+            },
+            isCritical: false,
+            hasBulletinFile: false,
             selected_style_id: null,
             selectedIndex: null,
             selectedStyleOrderExist: null,
             total_smv: null,
+            total_smv_1: null,
+            total_smv_2: null,
             stl_smv: null,
             production_smv: null,
-            isCritical: false,
+            production_smv_1: null,
+            production_smv_2: null,
             loader: true,
             search: null,
-            bulletin_file: '',
             headers: [
             ],
-
-
-
             top: "0px",
             left: "0px",
             defaultOrder: "",
@@ -631,6 +760,14 @@ export default {
                         isVisible: true,
                         orderable: true,
                         textAlign: 'center'
+                    },
+                    {
+                        title: "Unit",
+                        type: "text",
+                        key: "hr_unit_short_name",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center',
                     },
                     {
                         title: "SMV",
@@ -712,20 +849,17 @@ export default {
                     br_name: "",
                     stl_product_name: "",
                     stl_smv: "",
+                    hr_unit_short_name: "",
                     production_smv: "",
                     agent_fob: "",
                     created_by: "",
                 },
 
             },
-            isCritical: false,
-            hasBulletinFile: false,
-            bulletin_file: null,
-            styleId: null,
         };
     },
 
-    props: ["data"],
+    props: ["data","attributes","permission"],
 
     mounted() {
         this.getListData();
@@ -758,6 +892,9 @@ export default {
         "options.filter.stl_smv": function () {
             this.getListData();
         },
+        "options.filter.hr_unit_short_name": function () {
+            this.getListData();
+        },
         "options.filter.production_smv": function () {
             this.getListData();
         },
@@ -770,6 +907,7 @@ export default {
     },
     created() {
         this.tableData = this.data;
+        this.units = this.attributes;
     },
     computed: {
         filteredData() {
@@ -800,9 +938,40 @@ export default {
         },
     },
     methods: {
+        calculateSmv(unitWiseSmv=[], value) {
+            if(unitWiseSmv){
+                const parsedArray = JSON.parse(unitWiseSmv);
+                if(parsedArray['mbm'] > 0 && this.permission.includes("1")){
+                   return parsedArray['mbm'];
+                } else if(parsedArray['ceil'] > 0 && this.permission.includes("2")) {
+                    return parsedArray['ceil'];
+                } else if(parsedArray['aql'] > 0 && this.permission.includes("3")) {
+                    return parsedArray['aql'];
+                } else {
+                    return 0;
+                }             
+            } else {
+                return 0;
+            }
+        },
         handleBulletinFileUpload(event) {
-            console.log("I am here.")
             this.bulletin_file = event.target.files[0];
+        },
+        calculateProductionSmv(unitWiseProductionSmv, value) {
+            if(unitWiseProductionSmv){
+                const parsedArray = JSON.parse(unitWiseProductionSmv);
+                if(parsedArray['mbm'] > 0 && this.permission.includes("1")){
+                   return parsedArray['mbm'];
+                } else if(parsedArray['ceil'] > 0 && this.permission.includes("2")) {
+                    return parsedArray['ceil'];
+                } else if(parsedArray['aql'] > 0 && this.permission.includes("3")) {
+                    return parsedArray['aql'];
+                } else {
+                    return 0;
+                }             
+            } else {
+                return 0;
+            }  
         },
         //Start::DataTable
         async getListData(url) {
@@ -904,7 +1073,7 @@ export default {
             // } else {
             this.dialog = true;
             this.dialog_title = item.stl_no;
-            this.operation = null;
+            this.operation = {};
             this.loader = true;
             this.selected_style_id = item.stl_id;
             this.selectedIndex = this.tableData.indexOf(item);
@@ -923,6 +1092,7 @@ export default {
                 )
                 .then((response) => {
                     if (response.data.type === "success") {
+                        this.summary = response.data.summary;
                         this.styleId = response.data.stl_id;
                         this.operation = response.data.value;
                         this.isCritical = response.data.is_critical;
@@ -935,62 +1105,86 @@ export default {
 
 
         },
-        calculate_total_smv() {
-            let total_smv = 0;
-            Object.values(this.operation).forEach((val) => {
-                total_smv += val.opr_smv ? parseFloat(val.opr_smv) : 0;
-            });
-            this.total_smv = total_smv;
-        },
-        downloadBulletinFile() {
-            let url = `${window.location.origin}/download-bulletin-file/${this.bulletin_file}`;
-            window.open(url, '_blank');
-        },
-        deleteBulletinFile() {
-            let self = this
-            axios.delete(`${window.location.origin}/delete-bulletin-file/${this.styleId}`)
-                .then(function (response) {
-                    if (response.status == 204) {
-                        self.hasBulletinFile = false;
-                        // console.log(self.hasBulletinFile)
-                    }
-                    $.notify("Bulletin File Has Been Deleted", "success");
-                })
-                .catch(function (error) {
-                    if (error && error.response && error.response.data && error.response.data.message) {
-                        $.notify(error.response.data.message, "error")
+        calculate_total_smv(event, operationName, index) {
+            if (this.operation && this.operation[operationName]) {
+                let total_smv = 0;
+                if (Array.isArray(this.operation[operationName].unit_wise_operation_smv)) {
+                    this.operation[operationName].unit_wise_operation_smv = {};
+                }
+                Object.values(this.operation).forEach((val) => {
+                    if (val.unit_wise_operation_smv) {
+                        total_smv += parseFloat(val.unit_wise_operation_smv[['mbm', 'ceil', 'aql'][index]]) || 0;
                     }
                 });
+                this.summary.unit_wise_stl_smv = {};
+                const smvTypes = ['mbm', 'ceil', 'aql'];
+                this.summary.unit_wise_stl_smv[smvTypes[index]] = total_smv;
+                this.operation[operationName].opr_smv = event.target.value;
+            }
         },
+
         store_operation_cost() {
             if (this.operation != null) {
                 let self = this;
-                let formData = new FormData();
-                formData.append('bulletin_file', this.bulletin_file);
-                // let operation = Object.keys(this.operation).map((key) => [key, operation[key]]);
-                formData.append('operation', JSON.stringify(this.operation));
-                formData.append('production_smv', this.production_smv);
-                formData.append('is_critical', this.isCritical);
+
+                let unitWiseTotalSmv = {
+                    'mbm': this.summary.unit_wise_stl_smv && this.summary.unit_wise_stl_smv['mbm'] || 0,
+                    'ceil': this.summary.unit_wise_stl_smv && this.summary.unit_wise_stl_smv['ceil'] || 0,
+                    'aql': this.summary.unit_wise_stl_smv && this.summary.unit_wise_stl_smv['aql'] || 0
+                };
+
+                let unitWiseProductionSmv = {
+                    'mbm': this.summary.unit_wise_production_smv && this.summary.unit_wise_production_smv['mbm'] || 0,
+                    'ceil': this.summary.unit_wise_production_smv && this.summary.unit_wise_production_smv['ceil'] || 0,
+                    'aql': this.summary.unit_wise_production_smv && this.summary.unit_wise_production_smv['aql'] || 0
+                };
+
+                let temp_production_smv = 0;
+                let temp_total_style_smv = 0;
+                if(this.summary.unit_wise_production_smv['mbm'] > 0){
+                    temp_production_smv = this.summary.unit_wise_production_smv['mbm'];
+                    temp_total_style_smv = this.summary.unit_wise_stl_smv['mbm'];
+                }else if(this.summary.unit_wise_production_smv['ceil'] > 0){
+                    temp_production_smv = this.summary.unit_wise_production_smv['ceil'];
+                    temp_total_style_smv = this.summary.unit_wise_stl_smv['ceil'];
+                }else if(this.summary.unit_wise_production_smv['aql'] > 0){
+                    temp_production_smv = this.summary.unit_wise_production_smv['aql'];
+                    temp_total_style_smv = this.summary.unit_wise_stl_smv['aql'];
+                }else{
+                    temp_production_smv = 0;
+                    temp_total_style_smv = 0;
+                }
+
+                if(unitWiseTotalSmv['mbm'] > 0){
+                    temp_total_style_smv = unitWiseTotalSmv['mbm'];
+                }else if(unitWiseTotalSmv['ceil'] > 0){ 
+                    temp_total_style_smv = unitWiseTotalSmv['ceil'];
+                }else if(unitWiseTotalSmv['aql'] > 0){
+                    temp_total_style_smv = unitWiseTotalSmv['aql'];
+                }else{
+                    temp_total_style_smv = 0;
+                }
+
+                let payload = {
+                    style_id: this.selected_style_id,
+                    operation: this.operation,
+                    total_style_smv: parseInt(temp_total_style_smv),
+                    production_smv: parseInt(temp_production_smv),
+                    unit_wise_production_smv: unitWiseProductionSmv,
+                    unit_wise_stl_smv : unitWiseTotalSmv
+                }
                 axios
                     .post(
                         "/industrial_engineering/style/store_operation_cost/" +
                         this.selected_style_id,
-                        formData,
-                        {
-                            headers: {
-                                'Content-Type': 'multipart/form-data'
-                            }
-                        }
+                        payload
                     )
                     .then(function (response) {
                         $.notify(response.data.message, response.data.type);
                         if (response.data.type === "success") {
-                            // self.tableData[self.selectedIndex].stl_smv = response.data.stl_smv;
-                            // self.tableData[self.selectedIndex].production_smv = response.data.production_smv;
                             self.dialog = false;
                             self.getListData();
                         }
-                        this.bulletin_file = ''
                     });
             }
 
@@ -1177,5 +1371,12 @@ table.c-table thead th {
 table.c-table thead th span {
     position: absolute;
     right: 0;
+}
+.card-body {
+    border-top: 2px solid white;
+    background-color: rgb(244 254 255);
+}
+.animationLoading {
+    margin: 0px auto !important;
 }
 </style>

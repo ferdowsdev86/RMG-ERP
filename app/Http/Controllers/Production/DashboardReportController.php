@@ -594,6 +594,12 @@ class DashboardReportController extends Controller
     }
     private function line_target_data($unit_id, $production_date) 
     {   
+        $unitMap = [
+            1 => 'mbm',
+            2 => 'ceil',
+            3 => 'aql'
+        ];
+        $unit = $unitMap[$unit_id] ?? 'mbm';
         $startOfTheMonth = Carbon::parse($production_date)->startOfMonth()->format('Y-m-d');
         $month = date('m',strtotime($startOfTheMonth));
         $year = date('Y',strtotime($startOfTheMonth));
@@ -608,8 +614,10 @@ class DashboardReportController extends Controller
         ->leftJoin('mr_order_entry as h', 'd.order_id', 'h.order_id')
         ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
         ->select('a.mo', 'a.helper', 'a.iron_man', 'a.man_hrs', 'a.hour', 'g.cm', 'b.hr_floor_name', 'a.total_man_hrs', 
-        'c.hr_line_name', 'e.stl_no', 'f.prd_type_name', 'e.mr_buyer_b_id', 'e.stl_smv', 'e.production_smv', 'h.order_code', 
-        'd.order_id', 'd.status as d_p_status', 'd.prod_qty as d_p_prod_qty', 'd.po_id', 'd.prod_date as d_prod_date', 'i.po_no', 
+        'c.hr_line_name', 'e.stl_no', 'f.prd_type_name', 'e.mr_buyer_b_id',
+        DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_stl_smv, '$.$unit')) as stl_smv"),
+        DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_production_smv, '$.$unit')) as production_smv"),
+        'h.order_code', 'd.order_id', 'd.status as d_p_status', 'd.prod_qty as d_p_prod_qty', 'd.po_id', 'd.prod_date as d_prod_date', 'i.po_no', 
         'd.clr_id', 'd.mr_operation_type_id', 'd.stl_id', 'a.hr_line_id', 'a.hr_unit_id', 'a.number_worker', 'a.plan_target', 
         'a.production_date', DB::raw("CONCAT_WS('-',a.hr_line_id, d.hr_unit_id) as group_key"))
         ->where('d.mr_operation_type_id', Line::OPR_SEWING)

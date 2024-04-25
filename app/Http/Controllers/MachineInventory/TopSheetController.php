@@ -228,6 +228,7 @@ class TopSheetController extends Controller
             unset($_man_hrs);
             $d['present_mp'] = $present_mp;
             $d['day_working_hour'] = isset($d['present_mp']) && $d['present_mp'] > 0 ? (($man_hrs / $d['present_mp']) / 60) : 0;
+            // dd($d['day_working_hour']);
             $hour_data = explode(".", $d['day_working_hour']) ?? 0;
             $d['day_working_hour'] = $hour_data[0] . '.' . (int)ceil(($d['day_working_hour'] - $hour_data[0]) * 60);
             $d['plan_target'] = $plan_target;
@@ -304,7 +305,7 @@ class TopSheetController extends Controller
             });
             $d['monthly_day_man_hrs'] = $mtdTotalManHrsInFloor;
             $d['monthly_day_achieve_sah'] = $mtdTotalSahInFloor;
-            $d['monthly_achieve_efficiency'] = ($d['monthly_day_achieve_sah'] / $d['monthly_day_man_hrs']) * 100;
+            $d['monthly_achieve_efficiency'] = $d['monthly_day_man_hrs'] ? ($d['monthly_day_achieve_sah'] / $d['monthly_day_man_hrs']) * 100 : 0;
 
             $monthly_line_item = $monthly_data->groupBy('id');
             $monthly_present_mp = 0;

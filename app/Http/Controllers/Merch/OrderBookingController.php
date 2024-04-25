@@ -5968,6 +5968,8 @@ class OrderBookingController extends Controller
                 $p = (object)[];
                 $p->clr_name = $clr_name;
                 $p->order_code = $q->order->order_code;
+                $p->pcd = $q->order->pcd;
+                $p->odd = $q->order->order_delivery_date;
                 $p->uom_name = $q->uom_id !=null && $q->uom_id != '0'?$uoms[$q->uom_id]->measurement_name:'';
                 $shade_name = $q->shade_id !=null?', #shade-'.$shades[$q->shade_id]->shade_name:'';
                 $tex_name = $q->tex_id !=null?', #tex-'.$texs[$q->tex_id]->tex_name:'';

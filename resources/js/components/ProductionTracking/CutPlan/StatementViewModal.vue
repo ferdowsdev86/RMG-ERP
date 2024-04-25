@@ -124,9 +124,9 @@
                                     <template v-if="Object.values(item.po_sizes).length > 0">
                                         <tr v-if="ord_po_expand" v-for="(pitem,i) in Object.values(item.po_sizes)" :key="i">
                                             <td class="text-center">{{ i+1 }}</td>
-                                            <td class="text-center">{{ pitem.po_no }}</td>
+                                            <td class="text-center">{{ pitem.ref_po_no != null?pitem.ref_po_no:pitem.po_no }}</td>
                                             <td v-for="(size,j) in pitem.sizes" :key="i+'_'+j" class="text-center" :style="parseInt(size.size_qty) === 0 ? 'background:#ffbaba;' : ''">{{ size.size_qty }}</td>
-                                            <td colspan="2" class="text-center">{{ pitem.total_qty }}</td>
+                                            <td colspan="2" class="text-center">{{ pitem.ref_po_qty > 0?pitem.ref_po_qty:pitem.total_qty }}</td>
                                             <th>&nbsp;</th>
                                             <td class="text-center">{{ pitem.delivery_dt }}</td>
                                             <td class="text-center">{{ pitem.country }}</td>
@@ -140,7 +140,7 @@
                                         <template v-if="po_expand">
                                             <tr v-for="(pitem,i) in Object.values(item.po_sizes)" :key="i+'_extra'">
                                                 <td class="text-center" style="background:#ffd68b;">{{ i+1 }}</td>
-                                                <td style="background:#ffd68b;">{{ pitem.po_no }}</td>
+                                                <td style="background:#ffd68b;">{{ pitem.ref_po_no != null?pitem.ref_po_no:pitem.po_no }}</td>
                                                 <td v-for="(size,j) in pitem.sizes" :key="i+'_'+j" class="text-center" style="background:#ffebc7;">
                                                 {{size.size_extra_qty}}
                                                 </td>

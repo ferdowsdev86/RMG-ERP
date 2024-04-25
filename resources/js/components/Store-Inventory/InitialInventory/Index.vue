@@ -2301,7 +2301,7 @@ export default {
                                         }
                                     });
                                     clr.total_inv_qty = parseFloat(total_inv_qty).toFixed(2);
-                                    if(clr.colors.lentgh === 0)
+                                    if(clr.colors.length === 0)
                                     {
                                         clr.colors.push({
                                                 act_qty: "",
@@ -2327,7 +2327,7 @@ export default {
                                     clr.colors = [];
                                     let total_inv_qty = 0;
                                     this.fields.item_color_article_data.forEach((item) => {
-        
+
                                         clr.colors.push({
                                             act_qty: "",
                                             article_id: item.article_id ?? '',
@@ -2346,10 +2346,10 @@ export default {
                                             itcp: item.itcp
                                         });
                                         total_inv_qty += item.qty ? parseFloat(item.qty) : 0;
-                                        
+
                                     });
                                     clr.total_inv_qty = parseFloat(total_inv_qty).toFixed(2);
-                                    if(clr.colors.lentgh === 0)
+                                    if(clr.colors.length === 0)
                                     {
                                         clr.colors.push({
                                                 act_qty: "",

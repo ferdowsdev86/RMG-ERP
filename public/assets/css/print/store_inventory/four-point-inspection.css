@@ -61,6 +61,10 @@
     .basic-info td, .basic-info td b, .basic-info td span, .roll-table td, .roll-table td span, span {
         font-size: 5pt !important;
     }
+
+    .page-break-here {
+        page-break-before: always;
+    }
 }
 
 @page{

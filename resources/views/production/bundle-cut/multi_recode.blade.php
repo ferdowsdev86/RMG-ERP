@@ -29,12 +29,19 @@
                     @foreach($record as $grp)
                         @foreach($grp as $row)
                             <tr>
-                                <td style="border: 1px solid #ccc;"><p style="margin: 5px;">{{ $row->bundle_no }} &nbsp; &nbsp;  &nbsp; &nbsp; ({{ $row->po_no }})</p></td>
+                                <td style="border: 1px solid #ccc;">
+                                    <p style="margin: 5px;">
+                                        @php
+                                            $poNo = ($row->ref_po_no != null && $row->ref_po_no != '')?$row->ref_po_no:$row->po_no;
+                                        @endphp
+                                        {{ $row->bundle_no }} &nbsp; &nbsp;  &nbsp; &nbsp; ({{ $poNo }})
+                                    </p>
+                                </td>
                                 <td style="border: 1px solid #ccc;"><p style="margin: 5px;">{{ $row->size }} ({{ $row->size_group }})</p></td>
                                 <td style="border: 1px solid #ccc;"><p style="margin: 5px;">{{ $row->start_ply }}</p></td>
                                 <td style="border: 1px solid #ccc;"><p style="margin: 5px;">{{ $row->end_ply }}</p></td>
                                 <td style="border: 1px solid #ccc;"><p style="margin: 5px;">{{ $row->qty }}</p></td>
-                                <td style="border: 1px solid #ccc;"><p style="margin: 5px;">{{ $row->shade }}</p></td>
+                                <td style="border: 1px solid #ccc;"><p style="margin: 5px;">{{ $row->shade }} {{ $row->shade_remarks }}</p></td>
                             </tr>
                         @endforeach
                         <tr>

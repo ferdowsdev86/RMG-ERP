@@ -294,13 +294,13 @@ class BundleCutController extends Controller
         ->select('sp.barcode','s.shade','s.shade_remarks','sz.size_no as size','csz.size_group','csz.bundle_no', 'csz.start_ply',
         DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as group_code"),'sp.bcss_id',
         'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks',
-        'bcm.po_remarks','bcm.body',"sp.part","mpt.prd_type_name as product","cl.clr_addt_name",
-        DB::raw("SUBSTRING(mpo.po_no, LENGTH(mpo.po_no) - 2) as po_no"),DB::raw("SUBSTRING(c.cnt_name, 1, 3) as cnt_name"), 'c.cnt_name as country', 'c.cnt_id')
+        'bcm.po_remarks','bcm.body',"sp.part","mpt.prd_type_name as product","cl.clr_addt_name", DB::raw('CASE WHEN mpo.ref_po_no IS NOT NULL THEN SUBSTRING(mpo.ref_po_no, LENGTH(mpo.ref_po_no) - 2) ELSE SUBSTRING(mpo.po_no, LENGTH(mpo.po_no) - 2) END AS po_no'), DB::raw("SUBSTRING(mpo.ref_po_no, LENGTH(mpo.ref_po_no) - 2) as ref_po_no"),DB::raw("SUBSTRING(c.cnt_name, 1, 3) as cnt_name"), 'c.cnt_name as country', 'c.cnt_id')
         ->where('sp.bcm_id',$id)
         // ->orderBy('sp.bcss_id','asc')
         ->orderBy('sp.id','asc')
         ->get()->unique('barcode');
-        // dd($slip_records);
+        // dd($slip_records); 
+        // DB::raw("SUBSTRING(mpo.po_no, LENGTH(mpo.po_no) - 2) as po_no")
         $countries = collect($slip_records)->pluck('country', 'cnt_id');
         $countries = collect($countries)->map(function($q, $k){
             $c = (object)[];
@@ -355,7 +355,7 @@ class BundleCutController extends Controller
         DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as group_code"),'sp.bcss_id',
         'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks',
         'bcm.po_remarks','bcm.body',"sp.part","mpt.prd_type_name as product","cl.clr_addt_name",
-        DB::raw("SUBSTRING(mpo.po_no, LENGTH(mpo.po_no) - 2) as po_no"),DB::raw("SUBSTRING(c.cnt_name, 1, 3) as cnt_name"), 'c.cnt_name as country', 'c.cnt_id')
+        DB::raw("SUBSTRING(mpo.po_no, LENGTH(mpo.po_no) - 2) as po_no"), DB::raw("SUBSTRING(mpo.ref_po_no, LENGTH(mpo.ref_po_no) - 2) as ref_po_no"),DB::raw("SUBSTRING(c.cnt_name, 1, 3) as cnt_name"), 'c.cnt_name as country', 'c.cnt_id')
         ->where('sp.bcm_id',$request->bundle_id)
         ->whereIn('mpo.po_delivery_country',$request->cnt_ids)
         // ->orderBy('sp.bcss_id','asc')
@@ -404,7 +404,7 @@ class BundleCutController extends Controller
             'csz.po_id', 'm.body', 'm.start_no',
              'm.bundle_start_no', 'm.stl_remarks', 'm.po_remarks', 'csz.bundle_no',
               'csz.size_group', 'csz.start_ply', 'csz.end_ply', 's.qty', 's.shade', 's.shade_remarks',
-               'sz.size_no as size', 'm.num_of_item','mpo.po_no', 'csgd.line_id', 'mpo.po_delivery_country')
+               'sz.size_no as size', 'm.num_of_item','mpo.po_no', 'mpo.ref_po_no', 'csgd.line_id', 'mpo.po_delivery_country')
             ->join('mbm_production.bundle_cut_master AS m', 'm.id', 'csz.bcm_id')
             ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
             ->join('mbm_production.bundle_cut_size AS sz', 'sz.id', 'csz.bc_size_id')
@@ -470,7 +470,7 @@ class BundleCutController extends Controller
                 'csz.po_id', 'm.body', 'm.start_no',
                  'm.bundle_start_no', 'm.stl_remarks', 'm.po_remarks', 'csz.bundle_no',
                   'csz.size_group', 'csz.start_ply', 'csz.end_ply', 's.qty', 's.shade', 's.shade_remarks',
-                   'sz.size_no as size', 'm.num_of_item','mpo.po_no', 'csgd.line_id')
+                   'sz.size_no as size', 'm.num_of_item','mpo.po_no', 'mpo.ref_po_no', 'csgd.line_id')
                 ->join('mbm_production.bundle_cut_master AS m', 'm.id', 'csz.bcm_id')
                 ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
                 ->join('mbm_production.bundle_cut_size AS sz', 'sz.id', 'csz.bc_size_id')

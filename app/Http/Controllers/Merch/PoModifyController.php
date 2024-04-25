@@ -1,0 +1,508 @@
+<?php
+
+namespace App\Http\Controllers\Merch;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\Merch\PurchaseOrder;
+use App\Models\Merch\OrderEntry;
+use App\Models\Merch\PoSizeQty;
+use App\Services\Merch\PoService;
+use App\Models\Merch\OrderBomOtherCosting;
+use App\Models\Merch\OrderBomCostingBooking;
+use App\Models\Merch\PoBOM;
+use App\Models\Merch\OrderOperationNCost;
+use App\Models\Merch\MrPoOperationNCost;
+use App\Models\Merch\MrPoBomOtherCosting;
+use App\Notifications\Merch\NotifyWithEmail;
+use App\User;
+use DB, Validator;
+
+class PoModifyController extends Controller
+{
+    protected $poService;
+
+    public function __construct(PoService $poService)
+    {
+        ini_set("zlib.output_compression", 1);
+        $this->poService = $poService;
+    }
+
+    public function edit($id)
+    {
+        try {
+            $po = PurchaseOrder::with('files')->findOrFail($id);
+            $data['getPorts'] = DB::table("cm_port")
+                ->select("port_name", "id")
+                ->where("cnt_id", $po->po_delivery_country)
+                ->get();
+            $data['getCountry'] = collect(country_by_id())->map(function($q){
+                return collect($q)->only(['cnt_id', 'cnt_name']);
+            })->values();
+            $data['clr_list'] = collect(material_color_by_id())->map(function($q){
+                return collect($q)->only(['clr_id', 'clr_name']);
+            })->values();
+            
+            $order = OrderEntry::orderInfoWithStyle($po->mr_order_entry_order_id);
+            
+            if ($order == null || $order->style == null) {
+                toastr()->error("Order Not Found!");
+                return back();
+            }
+            $data['order'] = $order;
+            $data['po'] = $po;
+            $poSizeQty = PoSizeQty::getPoSizeQtyPoIdWise($id, ['id', 'mr_product_size_id', 'qty']);
+            
+            $data['getSize'] = collect(size_by_id())->map(function($q){
+                return collect($q)->only(['id', 'mr_product_pallete_name']);
+            })->values();
+            
+            $data['poSizeQty'] = $poSizeQty;
+            $data['totalPoQty'] = collect($poSizeQty)->sum("qty");
+            // file upload flag
+            $data['upload_flag'] = 0;
+            $existBuyer = [68, 47, 44, 49, 51, 159];
+            if(in_array($order->mr_buyer_b_id, $existBuyer)){
+                $data['upload_flag'] = 1;
+            }
+            $po_plan = 0;
+            if($po->ref_po_no != ''){
+                $po_plan = 2;
+            }
+            $poCutting = DB::table('mbm_production.cut_plan_po_size as cpps')
+                ->select('cpps.po_id', 'cpps.cpm_id', 'cpms.st_marker_no')
+                ->leftJoin('mbm_production.cut_plan_marker_statement as cpms', 'cpps.cpm_id', 'cpms.cpm_id')
+                ->where('cpps.po_id', $id)
+                ->exists();
+            if($poCutting){
+                $po_plan = 1;
+            }else{
+                $poProduction = DB::table('daily_productions')
+                ->where('po_id', $id)
+                ->exists();
+                if($poProduction){
+                    $po_plan = 3;
+                }
+            }
+            $data['po_plan'] = $po_plan;
+
+            return view("merch.po.modify", compact('data'));
+        } catch (\Exception $e) {
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
+        }
+    }
+
+    public function manualUpdate(Request $request)
+    {
+        $data['type'] = 'error';
+        // dd($request->all());
+        DB::beginTransaction();
+        try {
+            $modifyPO = json_decode($request->modify_po);
+            $modifyPO->po_no = trim($modifyPO->po_no);
+
+            $getPo = PurchaseOrder::findOrFail($modifyPO->po_id);
+            
+            if ($getPo->sent_commercial == 1) {
+                $data['message'] = 'PO ('.$getPo->po_no.') Already sent to commercial, if you change anything please PO back to the commercial side!';
+                return $data;
+            }
+
+            // Validate PO data
+            $checkValidator = $this->poValidation($modifyPO);
+            if ($checkValidator['type'] == 'error') {
+                return $checkValidator;
+            }
+
+            // Check if attached file is missing
+            if (($getPo->po_no != $modifyPO->po_no) || ($getPo->po_qty != $modifyPO->po_qty) || ($getPo->selling_fob != $modifyPO->selling_fob)) {
+                if ($request->modify_po_file == null || $request->modify_po_file == 'undefined') {
+                    $data['message'] = 'PO ('.$modifyPO->po_no.') Attached file missing!';
+                    return $data;
+                }
+            }
+            $splitInfo = [];
+            // Check split PO
+            if ($request->po_plan > 0 && $getPo->po_qty != $modifyPO->po_qty) {
+                $remainingPo = json_decode($request->remaining_po);
+                $remainingPo->po_no = trim($remainingPo->po_no);
+                $checkValidator = $this->poValidation($remainingPo);
+                if ($checkValidator['type'] == 'error') {
+                    return $checkValidator;
+                }
+
+                // Validate total PO qty
+                if ($this->isTotalQtyMismatch($getPo, $modifyPO, $remainingPo)) {
+                    $data['message'] = 'PO ('.$getPo->po_no.') - Split PO Qty and Previous PO Qty mismatch!';
+                    return $data;
+                }
+
+                // Check if remaining PO file is missing
+                if ($request->remaining_po_file == null || $request->remaining_po_file == 'undefined') {
+                    $data['message'] = 'PO ('.$remainingPo->po_no.') Attached file missing!';
+                    return $data;
+                }
+                $splitInfo['po_no'] = $remainingPo->po_no;
+            }
+
+            // update po
+            $modifyPO->po_no = trim($modifyPO->po_no);
+            $updatePoInfo = collect($modifyPO)->only(['po_no', 'ref_po_no', 'po_qty', 'ref_po_qty', 'po_ex_fty', 'po_delivery_country', 'remarks', 'port_id', 'clr_id', 'country_address', 'others', 'season_code', 'selling_fob', 'vendor_code', 'ship_mode', 'inco_term', 'rfid_requirement', 'po_type'])
+                ->merge([
+                    'order_id' => $modifyPO->mr_order_entry_order_id,
+                    'po_plan' => $request->po_plan,
+                    'size_group' => json_decode($request->size_group),
+                ])
+                ->all();
+            // dd($getPo, $updatePoInfo);
+            $splitPo = $this->updateSplitPo($getPo, $updatePoInfo, 'modify_po_file', $request, $splitInfo);
+            if($splitPo['type'] == 'error'){
+                DB::rollback();
+                return $splitPo;
+            }
+            
+            // insert new PO
+            if(isset($splitInfo['po_no'])){
+                $remainingPo = collect($remainingPo)->merge([
+                    'order_id' => $modifyPO->mr_order_entry_order_id,
+                    'size_group' => json_decode($request->remaining_size_group),
+                ])
+                ->all();
+                $newPo = $this->splitNewPo($remainingPo, 'remaining_po_file', $request, $getPo);
+                if($newPo['type'] == 'error'){
+                    DB::rollback();
+                    return $newPo;
+                }
+            }
+            // oracle update
+            if(config('app.env') != 'local'){
+                $this->poService->poOrcStoreUpdate($getPo->po_id);
+                $this->poService->poOrcStore($updatePoInfo['po_no']);
+                if($getPo->po_no != $updatePoInfo['po_no'] || $getPo->po_ex_fty != $updatePoInfo['po_ex_fty']){
+                    $this->poService->poOrcStore($getPo->po_no, $getPo->order->order_code);
+                }
+
+                if(isset($splitInfo['po_no'])){
+                    $this->poService->poOrcStoreUpdate($newPo['po_id']);
+                    $this->poService->poOrcStore($remainingPo['po_no']);
+                }
+
+            }
+            // get mail
+            if(count($splitPo['mail']) > 0){
+                $users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com', 'cutting@mbmdhaka.com'])->get();
+                    
+                foreach ($users as $user) {
+                    $user->notify(
+                        (new NotifyWithEmail($splitPo['mail']))->delay(
+                            now()->addSeconds(2)
+                        )
+                    );
+                }
+            }
+            
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully PO Update';
+            $data['url'] = url("merch/po-order?order_id=$modifyPO->mr_order_entry_order_id");
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+        }
+        return $data;
+    }
+
+    public function isTotalQtyMismatch($getPo, $modifyPO, $remainingPo)
+    {
+        $totalQty = $modifyPO->po_qty + $remainingPo->po_qty;
+        return $totalQty != $getPo->po_qty;
+    }
+
+    public function poValidation($po)
+    {
+        $data['type'] = 'error';
+        try {
+            if(!is_array($po)){
+                $po = (array)$po;
+            }
+            $validator = Validator::make($po, [
+                'po_no' => 'required',
+                'po_qty' => 'required|numeric|gt:0',
+                'po_ex_fty' => 'required',
+                'po_delivery_country' => 'required',
+                'clr_id' => 'required',
+                'selling_fob' => 'required',
+                'po_type' => 'required',
+                'season_code' => 'required',
+                'ship_mode' => 'required',
+                'inco_term' => 'required',
+                'vendor_code' => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                foreach ($validator->errors()->all() as $message) {
+                    $data['message'] = $message;
+                }
+            }else{
+                $data['type'] = 'success';
+            }
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return $data;
+    }
+
+    public function updateSplitPo($getPo, $input, $fileName, $request, $splitInfo=null)
+    {
+        $data['type'] = 'error';
+        try {
+            // PO create
+            $checkPo = PurchaseOrder::getPoInfoConditionWise($input);
+            
+            if ($checkPo != null) {
+                if ($checkPo->po_id != $getPo->po_id) {
+                    $data["message"] = "PO Already Exists";
+                    return $data;
+                }
+            }
+            
+            $mail = [];
+            $logActivity = 0;
+            if($getPo->po_no != $input['po_no'] || $getPo->po_qty != $input['po_qty'] || $getPo->po_ex_fty != $input['po_ex_fty']){
+                $logActivity = 1;
+                // check mail eligible or not
+                if(isset($input['po_plan']) && $input['po_plan'] != 0){
+                    $logActivity = 2;
+                    $orderInfo = DB::table('mr_order_entry as o')->select('order_code', 'mr_buyer_b_id', 'b_name')->leftJoin('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')->where('order_id', $input['order_id'])->first();
+                    $mail["btn_link"] = url('/');
+                    if(isset($splitInfo) && isset($splitInfo['po_no'])){
+                        $mail["subject"] = "PO(".$getPo->po_no.") split and Information update";
+                    }else{
+                        $mail["subject"] = "PO(".$getPo->po_no.") Information update";
+                    }
+                    $mail['body'] = 'This is to inform you that <b>PO('.$getPo->po_no.')</b>, PO No/PO qty/PO Ex-factory changed by '.auth()->user()->name.'('.auth()->user()->associate_id.')<br></br>PO NO - '.$getPo->po_no.' - '.$input['po_no'].'<br> PO Qty - '.$getPo->po_qty.' - '.$input['po_qty'].'<br> PO Ex-factory - '.$getPo->po_ex_fty.' - '.$input['po_ex_fty'].'<br> Order No - '.$orderInfo->order_code.'<br> Buyer - '.$orderInfo->b_name;
+                    if(isset($splitInfo) && isset($splitInfo['po_no'])){
+                        $mail['body'] .= '<br><br> Split to New PO - '.$splitInfo['po_no'];
+                    }
+                    /*$users = User::whereIn('email',['ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com', 'cutting@mbmdhaka.com'])->get();
+                    
+                    foreach ($users as $user) {
+                        $user->notify(
+                            (new NotifyWithEmail($mail))->delay(
+                                now()->addSeconds(2)
+                            )
+                        );
+                    }*/
+                }
+            }
+            
+            if($logActivity == 2){
+                if($getPo->po_no != $input['po_no'] && $getPo->ref_po_no == null){
+                    $input['ref_po_no'] = $getPo->po_no;
+                    $input['ref_po_id'] = $getPo->po_id;
+                }
+                if($getPo->po_qty != $input['po_qty'] && $getPo->ref_po_qty == null){
+                    $input['ref_po_qty'] = $getPo->po_qty;
+                }
+            }
+            $getPo->update($input);
+            
+            // change file
+            if($request->hasFile($fileName)){
+                if ($request->file($fileName)) {
+                    $poName = str_replace('/','', $getPo->po_no);
+                    $fname = uniqid().'-'.$poName . '-size-color-breakdown.' . pathinfo($request->file($fileName)->getClientOriginalName(), PATHINFO_EXTENSION);
+                    $filePath = $this->poService->fileSore($request->file($fileName), $fname);
+                    if(DB::table("mr_po_file")->where('po_id', $getPo->po_id)->exists()){
+                        DB::table("mr_po_file")->where('po_id', $getPo->po_id)
+                        ->update([
+                            "file" => $filePath,
+                            "updated_by" => auth()->user()->id,
+                        ]);
+                    }else{
+                        DB::table("mr_po_file")
+                        ->insert([
+                            "po_id" => $getPo->po_id,
+                            "file" => $filePath,
+                            "created_by" => auth()->user()->id,
+                        ]);
+                    }
+                }
+            }
+
+            // mr_po_size_qty update, delete & check
+            if (isset($input["size_group"])) {
+                foreach ($input["size_group"] as $key => $value) {
+                    if ($logActivity == 2 || $value->qty != "" && $value->qty > 0 || $value->qty == '00') {
+                        
+                        PoSizeQty::updateOrCreate(
+                            [
+                                "po_id" => $getPo->po_id,
+                                "mr_product_size_id" => $value->mr_product_size_id,
+                            ],
+                            [
+                                "qty" => $value->qty,
+                            ]
+                        );
+                    } else {
+                        DB::table("mr_po_size_qty")
+                            ->where("po_id", $getPo->po_id)
+                            ->where("mr_product_size_id", $value->mr_product_size_id)
+                            ->delete();
+                    }
+                }
+            }
+            
+            /*if(config('app.env') != 'local'){
+                $this->poService->poOrcStoreUpdate($getPo->po_id);
+                $this->poService->poOrcStore($input['po_no']);
+                if($getPo->po_no != $input['po_no'] || $getPo->po_ex_fty != $input['po_ex_fty']){
+                    $this->poService->poOrcStore($getPo->po_no, $getPo->order->order_code);
+                }
+            }*/
+            $data["type"] = "success";
+            $data["message"] = "PO Successfully Update.";
+            $data["mail"] = $mail;
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return $data;
+    }
+
+    public function splitNewPo($input, $fileName, $request, $splitPo=null)
+    {
+        $data['type'] = 'error';
+        try {
+            $getOrd = DB::table('mr_order_entry')
+            ->select('order_id', 'mr_buyer_b_id', 'order_qty')
+            ->where('order_id', $input['order_id'])
+            ->first();
+            // PO create
+            if((int)$getOrd->mr_buyer_b_id == 49 || (int)$getOrd->mr_buyer_b_id == 68 ){
+                $getPo = PurchaseOrder::getPOCheckOrderUniqueWiseExists($input);
+            }else{
+                $getPo = PurchaseOrder::getPOCheckUniqueWiseExists($input);
+            }
+            
+            if ($getPo == true) {
+                $data["message"] = "PO Already Exists";
+                return $data;
+            }
+            // check order qty < po qty
+            
+            $getOrdPo = DB::table('mr_purchase_order')
+            ->where('mr_order_entry_order_id', $input['order_id'])
+            ->sum('po_qty')??0;
+            $poSum = (int)$getOrdPo + (int)$input['po_qty'];
+
+            if((int)$poSum > (int)$getOrd->order_qty){
+                $result['message'] = "Total PO Qty Can't be exists Order Qty! Order Qty - $getOrd->order_qty, Total PO Qty - $poSum";
+                return $result;
+            }
+            // Order BOM other costing
+            $orderOtherCosting = OrderBomOtherCosting::getOrderIdWiseOrderOtherCosting(
+                $input["order_id"]
+            );
+            // dd($request->all());
+            // PO create
+            $input["country_fob"] = $orderOtherCosting->agent_fob;
+            $input["selling_fob"] = $input["selling_fob"];
+            $input["mr_order_entry_order_id"] = $input["order_id"];
+            $input['entry_status'] = 0;
+            $input["created_by"] = auth()->user()->id;
+            if(isset($splitPo) && isset($splitPo->po_no)){
+                $input["ref_po_no"] = $splitPo->ref_po_no != null && $splitPo->ref_po_no != ''?$splitPo->ref_po_no:$splitPo->po_no;
+                $input["ref_po_id"] = $splitPo->ref_po_id != null && $splitPo->ref_po_id != ''?$splitPo->ref_po_id:$splitPo->po_id;
+            }
+            
+            $poId = PurchaseOrder::create($input)->po_id;
+
+            // purchase order file
+            if ($request->file($fileName)) {
+                $poName = str_replace('/','', $input['po_no']);
+                $fname = $poName . '-size-color-breakdown.' . pathinfo($request->file($fileName)->getClientOriginalName(), PATHINFO_EXTENSION);
+                $filePath = $this->poService->fileSore($request->file($fileName), $fname);
+                DB::table("mr_po_file")->insert([
+                    "po_id" => $poId,
+                    "file" => $filePath,
+                    "name" => "size color breakdown",
+                ]);
+            }
+            // mr_po_size_qty create & check
+            foreach ($input["size_group"] as $key => $value) {
+                if ($value->qty > 0) {
+                    DB::table("mr_po_size_qty")->insert([
+                        "po_id" => $poId,
+                        "mr_product_size_id" => $value->mr_product_size_id,
+                        "qty" => $value->qty,
+                    ]);
+                }
+            }
+            // Order BOM & Costing info
+            $getOrderBOMCosting = OrderBomCostingBooking::getOrderWiseItem(
+                $input["order_id"],
+                "all"
+            )->toArray();
+
+            // PO BOM create
+            $poBOMCosting = collect($getOrderBOMCosting)->map(function (
+                $q
+            ) use ($poId) {
+                $data = collect($q)->toArray();
+                $data["ord_bom_id"] = $data["id"];
+                $data["gmt_qty"] = $data["garments_qty"];
+                $data["po_id"] = $poId;
+                $data["created_by"] = auth()->user()->id;
+                unset($data["id"], $data["stl_bom_id"]);
+                return $data;
+            });
+            PoBOM::insert($poBOMCosting->toArray());
+
+            // Order Special operation
+            $getOrderSP = OrderOperationNCost::getOrderIdWiseOperation(
+                $input["order_id"],
+                2
+            )->toArray();
+            // PO Special operation create
+            $poSP = collect($getOrderSP)->map(function ($q) use (
+                $input,
+                $poId
+            ) {
+                $data = collect($q)->toArray();
+                $data["po_id"] = $poId;
+                $data["clr_id"] = $input["clr_id"];
+                $data["created_by"] = auth()->user()->id;
+                unset($data["order_op_id"]);
+                return $data;
+            });
+            MrPoOperationNCost::insert($poSP->toArray());
+
+            // PO BOM other costing
+            $poOtherCosting = collect($orderOtherCosting)->toArray();
+            $poOtherCosting["po_id"] = $poId;
+            $poOtherCosting["clr_id"] = $input["clr_id"];
+            unset($poOtherCosting["id"]);
+
+            MrPoBomOtherCosting::insert($poOtherCosting);
+            // total PO qty
+            $data["poqty"] = PurchaseOrder::getPoOrderSumQtyOrderIdWise(
+                $input["order_id"]
+            );
+
+            // oracle insert
+            /*if(config('app.env') != 'local'){
+                $this->poService->poOrcStoreUpdate($poId);
+                $this->poService->poOrcStore($input['po_no']);
+            }*/
+
+            $data['type'] = 'success';
+            $data['message'] = "PO Successfully Save.";
+            $data['po_id'] = $poId;
+        } catch (\Exception $e) {
+            $data["message"] = $e->getMessage();
+        }
+        return $data;
+    }
+}

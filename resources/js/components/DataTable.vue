@@ -80,7 +80,7 @@
                                                 ref="inputRef"
                                             />
                                             <input
-                                                v-else-if="column.type === 'custom-link'"
+                                                v-else-if="column.type === 'custom-link' || column.type === 'custom-html'"
                                                 type="text"
                                                 :placeholder="column.title" 
                                                 :style="{ width: column.width || '100%' }"

@@ -73,7 +73,7 @@
             </td>
             <td style="text-align: center; border: solid;">{{ $item['total_man_hrs'] }}</td>
             <td style="text-align: center; border: solid;">
-                {{ number_format((float)($item['production_smv']*$item['plan_target'] / 60), 2, '.', '') }}
+                {{ number_format((float)($item['stl_smv']*$item['plan_target'] / 60), 2, '.', '') }}
             </td>
             <td style="text-align: center; border: solid;">
                 {{ number_format((float)$item['actual_sah'], 2, '.', '') }}
@@ -99,7 +99,7 @@
             <td style="text-align: center; border: solid;">{{ $item['total_man_hrs'] }}</td>
             <td style="text-align: center; border: solid;">
                 {{
-                number_format((float)($item['production_smv']*$item['plan_target'] / 60), 2, '.', '')
+                number_format((float)($item['stl_smv']*$item['plan_target'] / 60), 2, '.', '')
                 }}
             </td>
             <td style="text-align: center; border: solid;">
@@ -127,7 +127,7 @@
         foreach ($line_data as $key => $value) {
             $plan_man_hours +=(isset($value['number_worker']) && $value['number_worker']!=0 ?$value['number_worker']:0) *
             (isset($value['hour']) && $value['hour']!=0 ?$value['hour']:0);
-            $plan_sah += (float)($value['production_smv']*$value['plan_target'] / 60);
+            $plan_sah += (float)($value['stl_smv']*$value['plan_target'] / 60);
             $actual_sah += (float)$value['actual_sah'];
         }
         $floorPlanEfficiency = $totalLineOnFloor > 0 ? $totalPlanTargetEfficiency / $totalLineOnFloor : 0;
@@ -176,7 +176,7 @@
                 foreach ($l_data as $key => $value) {
                     $plan_man_hours +=(isset($value['number_worker']) && $value['number_worker']!=0 ?$value['number_worker']:0) *
                     (isset($value['hour']) && $value['hour']!=0 ?$value['hour']:0);
-                    $plan_sah += (float)($value['production_smv']*$value['plan_target'] / 60);
+                    $plan_sah += (float)($value['stl_smv']*$value['plan_target'] / 60);
                     // $actual_sah += (float)$item['actual_sah'];
                 }
             }

@@ -52,6 +52,13 @@ class DayEfficiencyController extends Controller
         // $capacity_reservation = DB::table('mr_capacity_reservation')->where([['hr_unit_id',$fields->unit_id],['res_month',$month],['res_year',$year]])->first();
         // $unit_cm = $capacity_reservation && isset($capacity_reservation->cpm) ? $capacity_reservation->cpm : 0;
 
+        $unitMap = [
+            1 => 'mbm',
+            2 => 'ceil',
+            3 => 'aql'
+        ];
+        $unit = $unitMap[$fields->unit_id] ?? 'mbm';
+
         $oprId = 2;
         // DB::enableQueryLog();
         $query = DB::table('pt_sewing_daily_line_targets as a')
@@ -70,8 +77,8 @@ class DayEfficiencyController extends Controller
                 'e.stl_no',
                 'e.mr_buyer_b_id',
                 'f.prd_type_name',
-                'e.stl_smv',
-                'e.production_smv',
+                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_stl_smv, '$.$unit')) as stl_smv"),
+                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_production_smv, '$.$unit')) as production_smv"),
                 'g.cm',
                 'h.order_code',
                 'd.order_id',
@@ -95,7 +102,9 @@ class DayEfficiencyController extends Controller
             ->where('a.production_date', $fields->production_date)
             // ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
             ->orderBy('c.serial', 'ASC')
+            // ->where('e.stl_id', 1890)
             ->get();
+            // dd($query);
         // dd(DB::getQueryLog());
         $lineWiseGrp = $query->groupBy('hr_line_name');
         

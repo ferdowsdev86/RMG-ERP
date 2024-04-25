@@ -68,7 +68,10 @@
                                     <template v-for="(_row, _r) in row">
                                         <tr :class="_row.printed">
                                             <td>{{ _row.bundle_no }}</td>
-                                            <td>{{ _row.size }} ({{ _row.size_group }}) ({{ _row.po_no }})</td>
+                                            <td>
+                                                {{ _row.size }} ({{ _row.size_group }}) 
+                                                ({{ _row.ref_po_no != null?_row.ref_po_no:_row.po_no }})
+                                            </td>
                                             <td>{{ _row.start_ply }}</td>
                                             <td>{{ _row.end_ply }}</td>
                                             <td>{{ _row.qty }}</td>

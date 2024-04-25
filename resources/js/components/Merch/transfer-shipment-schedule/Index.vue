@@ -687,9 +687,9 @@ export default {
 
     methods: {
         getSmv(item){
-            if(item.hr_unit_id && (parseInt(item.hr_unit_id) > 0) && item.unit_wise_total_smv) {
-                let unit_wise_total_smv = JSON.parse(item.unit_wise_total_smv);
-                return unit_wise_total_smv[item.hr_unit_id];
+            if(item.hr_unit_id && (parseInt(item.hr_unit_id) > 0) && item.unit_wise_stl_smv) {
+                let unit_wise_stl_smv = JSON.parse(item.unit_wise_stl_smv);
+                return unit_wise_stl_smv[item.hr_unit_id];
             }
             return item.smv;
         },

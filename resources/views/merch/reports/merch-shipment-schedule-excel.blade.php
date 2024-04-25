@@ -89,7 +89,7 @@
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->po_ex_fty }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->tod }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->cm }}</td>
-                            <td style="border: 1px solid #ccc !important; text-align: center;">{{ optional(json_decode($item->unit_wise_total_smv))->{$item->hr_unit_id} ?? $item->smv }}</td>                      
+                            <td style="border: 1px solid #ccc !important; text-align: center;">{{ optional(json_decode($item->unit_wise_stl_smv))->{$item->hr_unit_id} ?? $item->smv }}</td>                      
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->order_month}}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->order_year}}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->dc_code_plant }}</td>

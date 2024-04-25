@@ -93,9 +93,10 @@ class StyleController extends Controller
         //     );
         // }
         $data = [];
-
+        $unitList = DB::table('hr_unit')->get();
+        $permittedUnit = auth()->user()->unit_permissions();
         // return view('industrial_engineering/style/index', compact('data'));
-        return view('machine_inventory/style/index', compact('data'));
+        return view('machine_inventory/style/index', compact('data','unitList','permittedUnit'));
     }
 
     public function list(Request $request)
@@ -110,6 +111,7 @@ class StyleController extends Controller
         $query = DB::table("mr_style as a")
             ->leftJoin('users as u', 'a.created_by', 'u.id')
             ->leftJoin('mr_stl_bom_other_costing as boc', 'a.stl_id', 'boc.mr_style_stl_id')
+            ->leftJoin('hr_unit as un', 'a.unit_id', 'un.hr_unit_id')
             ->whereIn('a.mr_buyer_b_id', $buyer_permission)
             ->whereNotNull('a.prd_type_id')
             ->where('a.prd_type_id', '!=', 0)
@@ -129,9 +131,12 @@ class StyleController extends Controller
                 "a.bom_status",
                 "a.costing_status",
                 "a.local_agent",
+                DB::raw("COALESCE(a.unit_wise_stl_smv, '[]') AS unit_wise_stl_smv"),
+                DB::raw("COALESCE(a.unit_wise_production_smv, '[]') AS unit_wise_production_smv"),
                 "a.production_smv",
                 "u.name as created_by",
                 'boc.agent_fob',
+                'un.hr_unit_short_name',
             );
 
         if (!auth()->user()->hasAnyRole(["Super Admin", "Developer"])) {
@@ -187,6 +192,9 @@ class StyleController extends Controller
         }
         if ($request->filled('stl_no')) {
             $query->Where('a.stl_no', 'like', "%{$request->stl_no}%");
+        }
+        if ($request->filled('hr_unit_short_name')) {
+            $query->Where('a.unit_id', $request->hr_unit_short_name);
         }
         if ($request->filled('season_or_year')) {
             $filter_season_or_year = $request->season_or_year;
@@ -409,12 +417,17 @@ class StyleController extends Controller
     {
         DB::beginTransaction();
         try {
-            $operation_and_cost = DB::table('mr_style_operation_n_cost as a')->leftJoin('mr_operation as b', 'a.mr_operation_opr_id', 'b.opr_id')->select('a.*', 'b.opr_name')->where('a.mr_style_stl_id', $request->style_id)->get();
+            $operation_and_cost = DB::table('mr_style_operation_n_cost as a')
+            ->leftJoin('mr_operation as b', 'a.mr_operation_opr_id', 'b.opr_id')
+            ->select('a.*', 'b.opr_name')->where('a.mr_style_stl_id', $request->style_id)->get();
+            // return response()->JSON($operation_and_cost);
             $style_operation_smv = DB::table('mr_style_operation_smv')->where('mr_style_stl_id', $request->style_id)->get();
 
             $opr = [];
             $operation = collect($operation_and_cost)->map(function ($q) use ($style_operation_smv) {
                 $q->opr_smv = $style_operation_smv->where('mr_operation_opr_id', $q->mr_operation_opr_id)->first()->operation_smv ?? null;
+                $unit_wise_operation_smv = $style_operation_smv->where('mr_operation_opr_id', $q->mr_operation_opr_id)->first()->unit_wise_operation_smv ?? [];
+                $q->unit_wise_operation_smv = $unit_wise_operation_smv ? json_decode($unit_wise_operation_smv) : [];
                 return $q;
             })->groupBy('opr_type');
 
@@ -472,6 +485,10 @@ class StyleController extends Controller
             DB::commit();
             $data['stl_id'] = $style->stl_id;
             $data['value'] = $opr;
+            $data['summary'] = [
+                'unit_wise_production_smv' => $style->unit_wise_production_smv ? json_decode($style->unit_wise_production_smv) : [],
+                'unit_wise_stl_smv' => $style->unit_wise_stl_smv ? json_decode($style->unit_wise_stl_smv) : [],
+            ];
             $data['bulletin_file'] = $style->bulletin_file;
             $data['has_bulletin_file'] = !is_null($style->bulletin_file) ? true : false;
             $data['is_critical'] = (int)$style->is_critical ? true : false;
@@ -488,15 +505,19 @@ class StyleController extends Controller
     }
 
     public function store_operation_cost($style_id, Request $request)
-    {
+    {   
+        // return response()->JSON($request->all());
         DB::beginTransaction();
         // dd($request->all());
         $total_smv = 0;
         try {
-
             $operations = [];
             if ($request->has('operation')) {
-                $operations = json_decode($request->operation);
+                if (is_array($request->operation)) {
+                    $operations = $request->operation;
+                } else {
+                    $operations = json_decode($request->operation, true);
+                }
             }
             $operations = collect($operations)->map(function($opr) {
                 return collect($opr)->toArray();
@@ -507,14 +528,14 @@ class StyleController extends Controller
                     ['mr_style_stl_id' => $style_id ?? null, 'mr_operation_opr_id' => $opr['mr_operation_opr_id'] ?? null],
                     [
                         'operation_smv' => $opr['opr_smv'] ?? 0,
+                        'unit_wise_operation_smv' => json_encode($opr['unit_wise_operation_smv'])
                     ]
                 );
             }
-
             // dd($request->has('bulletin_file'));
 
             
-            $stl = Style::findOrFail($style_id);
+            $stl = Style::findOrFail($request->style_id);
 
             $filePath = NULL;
             $file = $request->file('bulletin_file');
@@ -528,27 +549,32 @@ class StyleController extends Controller
             }
 
             $stl->update([
-                'stl_smv' => $total_smv, 
-                'production_smv' => $request->production_smv ?? null, 
+                'stl_smv' => $request->total_style_smv,
+                'production_smv' => $request->production_smv ?? null,
+                'unit_wise_stl_smv' => $this->prepareUnitWiseSMV($request->unit_wise_stl_smv),
+                'unit_wise_production_smv' => $this->prepareUnitWiseSMV($request->unit_wise_production_smv),
                 'is_critical' => $request->is_critical,
                 'bulletin_file' => $filePath,
             ]);
+            // dd($stl);
             $notifyData["btn_link"] = url("merch/style/style_profile/" . $style_id);
 
             $notifyData["subject"] = "Style SMV Update. $stl->stl_no";
             $notifyData['body'] = 'This is to inform you that Style No. <b>"' . $stl->stl_no . '"</b> SMV has been Updated by <b>' . auth()->user()->name . '</b>.';
             if (isset($stl->created_by)) {
                 $user = User::where("id", $stl->created_by)->first();
-                $user->notify(
-                    (new NotifyWithEmail($notifyData))->delay(
-                        now()->addSeconds(2)
-                    )
-                );
+                if($user){
+                    $user->notify(
+                        (new NotifyWithEmail($notifyData))->delay(
+                            now()->addSeconds(2)
+                        )
+                    );
+                }
             }
 
             DB::commit();
 
-            $data['stl_id'] = $stl->id;
+            $data['stl_id'] = $request->style_id;
             $data['stl_smv'] = $total_smv;
             $data['production_smv'] = $request->production_smv ?? null;
             $data['message'] = 'Successfully SMV update';
@@ -558,10 +584,22 @@ class StyleController extends Controller
             DB::rollback();
 
             $data['value'] = [];
-            $data['message'] = 'Try Again';
+            $data['message'] = $e;
             $data['type'] = 'error';
             return $data;
         }
+    }
+
+    private function prepareUnitWiseSMV($data)
+    {
+        if ($data) {
+            $unitWiseSMV = array_map('strval', $data);
+            $unitWiseSMV = array_filter($unitWiseSMV, function ($value) {
+                return $value !== null;
+            }); 
+            return $unitWiseSMV ? json_encode($unitWiseSMV) : null;
+        }
+        return null;
     }
 
     /**

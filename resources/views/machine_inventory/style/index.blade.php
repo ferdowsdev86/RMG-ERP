@@ -13,7 +13,7 @@
             </ul><!-- /.breadcrumb -->
         </div>
         @include('inc/message')
-        <sk-style-list :data="{{ json_encode($data) }}" />
+        <sk-style-list :data="{{ json_encode($data) }}" :attributes="{{ json_encode($unitList) }}" :permission="{{ json_encode($permittedUnit) }}" />
     </div>
 </div>
 <!--main-content-->

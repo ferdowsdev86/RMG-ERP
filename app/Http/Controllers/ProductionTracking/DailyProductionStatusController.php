@@ -360,7 +360,13 @@ class DailyProductionStatusController extends Controller
      * @return \Illuminate\Http\Response | \Symfony\Component\HttpFoundation\BinaryFileResponse
      */
     public function getDailyProductionDataNew(Request $request)
-    {
+    {   
+        $unitMap = [
+            1 => 'mbm',
+            2 => 'ceil',
+            3 => 'aql'
+        ];
+        $unit = $unitMap[$request->unit_id] ?? 'mbm';
         $data['type'] = 'error';
         try {
             $productionDate = Carbon::parse($request->production_date);
@@ -438,7 +444,11 @@ class DailyProductionStatusController extends Controller
 
             $targetId = collect($getTarget)->pluck('id');
             $prodQuery = DB::table('daily_productions as p')
-                ->select('p.*','s.stl_smv', 's.production_smv', 's.stl_id', 's.stl_no', 'o.order_code', 'po.po_no','buyer.b_id', 'buyer.b_shortname','t.production_date','t.hr_line_id')
+                ->select('p.*',
+                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_stl_smv, '$.$unit')) as stl_smv"),
+                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_production_smv, '$.$unit')) AS production_smv"),
+                's.stl_id', 
+                's.stl_no', 'o.order_code', 'po.po_no','buyer.b_id', 'buyer.b_shortname','t.production_date','t.hr_line_id')
                 ->leftJoin('mr_style as s', 'p.stl_id', 's.stl_id')
                 ->leftJoin('mr_order_entry as o', 'p.order_id', 'o.order_id')
                 ->leftJoin('mr_purchase_order as po', 'p.po_id', 'po.po_id')
@@ -523,7 +533,11 @@ class DailyProductionStatusController extends Controller
                 if (count($linesHavingMissingProduction) > 0) {
                     $lastFifteenthDate = $productionDate->subDays(15)->format('Y-m-d');
                     $prevProductionOfMissingLineOnGivenDate = DB::table('daily_productions as p')
-                                                                ->select('p.*','s.stl_smv', 's.production_smv', 's.stl_id', 's.stl_no', 'o.order_code', 'po.po_no','buyer.b_id', 'buyer.b_shortname','t.production_date','t.hr_line_id')
+                                                                ->select('p.*',
+                                                                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_stl_smv, '$.$unit')) as stl_smv"),
+                                                                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_production_smv, '$.$unit')) AS production_smv"), 
+                                                                's.stl_id', 
+                                                                's.stl_no', 'o.order_code', 'po.po_no','buyer.b_id', 'buyer.b_shortname','t.production_date','t.hr_line_id')
                                                                 ->leftJoin('mr_style as s', 'p.stl_id', 's.stl_id')
                                                                 ->leftJoin('mr_order_entry as o', 'p.order_id', 'o.order_id')
                                                                 ->leftJoin('mr_purchase_order as po', 'p.po_id', 'po.po_id')

@@ -456,7 +456,7 @@
         <!-- bom modal -->
         <div class="modal fade apps-modal" id="bomModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
             <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content" style="height:auto;width: 75%;left: 12%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 300px;">
+                <div class="modal-content" style="height:auto;width: 80%;left: 8%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 300px;">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                     <div class="content-area p-4">
                         <h4 class="font-weight-bold text-center">Stock On Item : {{ select_item }}, Article : {{ select_article }}</h4>
@@ -470,6 +470,8 @@
                                     <tr class="text-center active">
                                         <th width="15" class="vertical-align">SL</th>
                                         <th width="80" class="vertical-align">Order No</th>
+                                        <th width="100" class="vertical-align">PCD</th>
+                                        <th width="100" class="vertical-align">ODD</th>
                                         <th width="250" class="vertical-align">Item Description</th>
                                         <th width="80" class="vertical-align">Consumption </th>
                                         <th width="80" class="vertical-align">Stock</th>
@@ -482,18 +484,20 @@
                                     <tr v-for="(item, k) in getStock.data" :key="k" class="text-center active">
                                         <td>{{ k+1 }}</td>
                                         <td> {{ item.order_code }}</td>
+                                        <td> {{ item.pcd }}</td>
+                                        <td> {{ item.odd }}</td>
                                         <td> {{ item.description }}</td>
                                         <td> {{ item.consumption }}</td>
                                         <td> {{ item.qty }}</td>
                                         <td> {{ item.leftover_qty }}</td>
                                     </tr>
                                     <tr v-if="getStock.data.length > 0">
-                                        <td colspan="4" class="text-center"><h4>Total:</h4></td>
+                                        <td colspan="6" class="text-center"><h4>Total:</h4></td>
                                         <td class="text-center"><h4>{{ getStock.total_qty }}</h4></td>
                                         <td class="text-center"><h4>{{ getStock.total_leftover }}</h4></td>
                                     </tr>
                                     <tr v-else>
-                                        <td colspan="6" class="text-center"><h4>No stock found!</h4></td>
+                                        <td colspan="8" class="text-center"><h4>No stock found!</h4></td>
                                     </tr>
                                 </tbody>
                             </table>

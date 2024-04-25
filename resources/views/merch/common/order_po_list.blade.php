@@ -21,7 +21,7 @@
                 <th>Selling Fob</th>
                 <th>Ex-factory Date</th>
                 <th>Files</th>
-                <th>
+                <th style="width: 125px;">
                     <!-- <p class="text-center">Action</p> -->
                     <a href="{{ url('merch/po-all-delete/').'/'.$order->order_id }}" class="btn btn-sm btn-outline-danger" data-toggle="tooltip" data-placement="top" title="Delete All PO"onclick="event.preventDefault();
                    if(confirm('Are you really want to delete All PO?')){
@@ -42,7 +42,13 @@
                 @foreach($polist as $po)
                     <tr>
                         <td>{{ ++$i }}</td>
-                        <td>{{ $po->po_no }}</td>
+                        <td>
+                            @if($po->ref_po_no != null)
+                            <a data-toggle="tooltip" data-placement="top" title="Reference PO: {{$po->ref_po_no}}" class="text-yellow">{{ $po->po_no }}</a>
+                            @else
+                            {{ $po->po_no }}
+                            @endif
+                        </td>
                         <td>
                             @if(in_array($order->mr_buyer_b_id, [49, 47]) && (isset($po->files) && count($po->files) > 0))
                             {{ $po->remarks != null?$po->remarks:($getColor[$po->clr_id]??'') }}
@@ -131,11 +137,44 @@
                         </td>
                         <td>
                             @if(auth()->user()->canany(['Manage Po']))
+                                @if($po->sent_commercial == 1)
+                                    <a data-toggle="tooltip" data-placement="top" title="PO sent to commercial" data-original-title="PO sent to commercial"><i class="las la-check-circle text-green f-25"></i></a>
+                                @else
+                                    <a href="{{url('merch/po-modify/').'/'.$po->id}}" class="btn btn-sm btn-primary text-white" data-toggle="tooltip" data-placement="top" title="PO Modify"><i class="fa fa-refresh"></i></a>
+                                    @if(isset($po->po_plan) && $po->po_plan > 1 || $po->lock_status == 1 || $po->ref_po_no != '')
+                                        @php
+                                            if(isset($po->po_plan) && $po->po_plan > 1){
+                                                $messagePo = $po->error_message;
+                                            }elseif($po->ref_po_no != ''){
+                                                $messagePo = 'PO Split From '.$po->ref_po_no;
+                                            }else{
+                                                $messagePo = 'PO Booking Completed';
+                                            }
+                                        @endphp
+                                        <a class="btn btn-sm btn-outline-default pl-0 pr-0" data-toggle="tooltip" data-placement="top" title="{{ $messagePo }}" data-original-title="{{ $messagePo }}"><i class="las la-check-circle text-green f-25"></i></a>
+                                    @else
+                                        @if(auth()->user()->canany(['PO Delete']))
+                                        <a class="btn btn-sm btn-danger" data-toggle="tooltip" data-placement="top" title="Delete PO"onclick="event.preventDefault();
+                                           if(confirm('Are you really want to delete?')){
+                                           document.getElementById('form-delete-{{$po->id}}')
+                                           .submit()
+                                           }"><i class="fa fa-trash" ></i></a>
+                                        <form style="display:none" id="{{'form-delete-'.$po->id}}" method="post" action="{{route('po.destroy',$po->id)}}">
+                                            @csrf
+                                            @method('delete')
+                                        </form>
+                                        @endif
+                                    
+                                    @endif
+                                @endif
+                            @endif
+                            <!-- @if(auth()->user()->canany(['Manage Po']))
                                 @if($po->sent_commercial != 1)
                                     <a href="{{url('merch/po/').'/'.$po->id.'/edit'}}" class="btn btn-sm btn-success text-white" data-toggle="tooltip" data-placement="top" title="Edit PO"><i class="fa fa-pencil"></i></a>
                                 @endif
                                 @if(isset($po->po_plan) && $po->po_plan > 1)
                                 <a data-toggle="tooltip" data-placement="top" title="{{ $po->error_message }}" data-original-title="{{ $po->error_message }}"><i class="las la-check-circle text-green f-25"></i></a>
+                                <a href="{{ url('merch/po-split/').'/'.$po->id }}" class="btn btn-sm btn-primary text-white" data-toggle="tooltip" data-placement="top" title="PO Split"><i class="fa fa-refresh"></i></a>
                                 @elseif($po->sent_commercial != 1 && $po->lock_status != 1)
                                     @if(auth()->user()->canany(['PO Delete']))
                                     <a class="btn btn-sm btn-danger" data-toggle="tooltip" data-placement="top" title="Delete PO"onclick="event.preventDefault();
@@ -153,7 +192,7 @@
                                 @else
                                 <a data-toggle="tooltip" data-placement="top" title="PO sent to commercial" data-original-title="PO sent to commercial"><i class="las la-check-circle text-green f-25"></i></a>
                                 @endif
-                            @endif
+                            @endif -->
                         </td>
                     </tr>
                 @endforeach
@@ -287,4 +326,6 @@
         </div>
     </div>
 </div>
+
+
 

@@ -444,7 +444,7 @@ export default {
             let total = Object.values(data).reduce((total, value) => parseFloat(total) + parseFloat(!isNaN(value.monthly_day_working_hour) && value.monthly_day_working_hour != null && value.monthly_day_working_hour != "" ? value.monthly_day_working_hour : 0), 0);
 
             if (isNumFormat) {
-                return this.numberFormat(total, 2, '.', ',');
+                return this.numberFormat(total / Object.values(data).length, 2, '.', ',');
             }
 
             return total;

@@ -58,7 +58,7 @@
                         <td>{{ $row->start_ply }}</td>
                         <td>{{ $row->end_ply }}</td>
                         <td>{{ $row->qty }}</td>
-                        <td>{{ $row->shade }}</td>
+                        <td>{{ $row->shade }} {{ $row->shade_remarks }}</td>
                     </tr>
                 @endforeach
                 <tr>

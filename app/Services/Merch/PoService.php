@@ -581,7 +581,17 @@ class PoService
                     $exFacFlag = 1;
                 }
             }
-            if (count($plannedDates[0]) > 3) {
+            
+            if (count($plannedDates[0]) > 2) {
+                if($exFacFlag == 1 && count($plannedDates[0]) == 3){
+                    $exFactoryDate = $plannedDates[0][0] ?? '';
+                }else{
+                    $exFactoryDate = $plannedDates[0][1] ?? '';
+                }
+            } else {
+                $exFactoryDate = $plannedDates[0][0] ?? '';
+            }
+            /*if (count($plannedDates[0]) > 3) {
                 $exFactoryDate = $plannedDates[0][0] ?? '';
             }elseif (count($plannedDates[0]) > 2) {
                 if($exFacFlag == 1 && count($plannedDates[0]) == 3){
@@ -591,7 +601,7 @@ class PoService
                 }
             } else {
                 $exFactoryDate = $plannedDates[0][0] ?? '';
-            }
+            }*/
 
             if ($exFactoryDate == '') {
                 $dataFormat['message'] = 'Ex-Factory Date Not Found!';

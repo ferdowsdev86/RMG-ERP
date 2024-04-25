@@ -88,11 +88,11 @@
             @foreach ($data['po_sizes'] as $key =>  $po)
             <tr>
                 <td style="text-align: center;border:1px solid black;">{{ $i++ }}</td>
-                <td>{{ $po->po_no }}</td>
+                <td>{{ $po->ref_po_no != null?$po->ref_po_no:$po->po_no }}</td>
                 @foreach ($po->sizes as $size)
                 <td style="text-align: center;border:1px solid black;">{{ $size->size_qty > 0 ? $size->size_qty : '' }}</td>
                 @endforeach
-                <td style="text-align: center;border:1px solid black;">{{ $po->total_qty }}</td>
+                <td style="text-align: center;border:1px solid black;">{{ $po->ref_po_qty > 0?$po->ref_po_qty:$po->total_qty }}</td>
                 <td style="text-align: center;border:1px solid black;">{{ $po->delivery_dt }}</td>
                 <td style="text-align: center;border:1px solid black;">{{ $po->country }}</td>
             </tr>

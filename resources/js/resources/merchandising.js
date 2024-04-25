@@ -65,3 +65,6 @@ Vue.component('merch-dashboard', require('./../components/Merch/dashboard/Index.
 
 // Support BOM
 Vue.component('support_bom', require('./../components/Merch/support/Bom.vue').default);
+
+// po modify
+Vue.component('po-modify', require('./../components/Merch/po/Modify.vue').default);

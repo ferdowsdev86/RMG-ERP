@@ -35,7 +35,7 @@ class ReportBuilderController extends Controller
         $data['date'] = date('Y-m-d');
         $data['salaryMin'] = 0;
         $data['salaryMax'] = Benefits::getSalaryRangeMax();
-        $data['unitList']  = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        $data['unitList']  = collect(unit_by_id())->whereIn('hr_unit_id', auth()->user()->unit_permissions())->pluck('hr_unit_short_name', 'hr_unit_id');
         $data['locationList']  = collect(location_by_id())->whereIn('hr_location_id', auth()->user()->location_permissions())->pluck('hr_location_short_name', 'hr_location_id');
         $data['areaList']  = collect(area_by_id())->pluck('hr_area_name', 'hr_area_id');
         $data['empType']  = collect(emp_type_by_id())->pluck('hr_emp_type_name', 'emp_type_id');

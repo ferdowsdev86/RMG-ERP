@@ -85,12 +85,13 @@ export default {
                 },
                 {
                     title: "PO No",
-                    type: "text",
+                    type: "custom-html",
                     key: "po_no",
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
-                    textAlign: 'center'
+                    textAlign: 'center',
+                    render: this.renderPo
                 },
                 {
                     title: "Color",
@@ -236,7 +237,7 @@ export default {
                         {
                             label: "Edit PO",
                             icon: "fa-pencil",
-                            url: row => `merch/po/${row.po_id}/edit`,
+                            url: row => `merch/po-modify/${row.po_id}`,
                             disabled: row => {
                                 if(row.sent_commercial == 1) {
                                     return true;
@@ -399,6 +400,16 @@ export default {
                     <i class="las la-exclamation-triangle text-yellow f-25"></i>
                     <span class="tooltip-text">PO Not Sent to Commercial for<br /> shipment</span>
                 </a>`;
+            }
+        },
+        renderPo(row) {
+            if(row.ref_po_no != null) {
+                return `<a class="tooltip-container text-yellow">
+                    ${ row.po_no }
+                    <span class="tooltip-text">Reference PO: ${row.ref_po_no}</span>
+                    </a>`;
+            }else{
+                return row.po_no;
             }
         }
     }

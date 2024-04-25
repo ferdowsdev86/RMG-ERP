@@ -121,8 +121,8 @@
                                             <td>{{ numberFormat(line_data.man_hrs, 2, '.', ',') }}</td>
                                             <td>
                                                 {{
-                                                    parseFloat(((line_data.production_smv == null || isNaN(line_data.production_smv) ? 0 :
-                                                        parseFloat(line_data.production_smv)) *
+                                                    parseFloat(((line_data.stl_smv == null || isNaN(line_data.stl_smv) ? 0 :
+                                                        parseFloat(line_data.stl_smv)) *
                                                         (line_data.plan_target == null || isNaN(line_data.plan_target) ? 0 :
                                                             parseFloat(line_data.plan_target))) / 60).toFixed(2)
                                                 }}

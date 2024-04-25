@@ -294,6 +294,33 @@
 </div>
 <!-- End :: PO Modal -->
 
+
+<!-- Requisition Details Modal Start -->
+<div class="modal" id="requisitionModal">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+
+            <!-- Modal Header -->
+            <div class="modal-header requisition-header" style="cursor: move;">
+                <h4 class="modal-title">Requisition Details</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+
+            <!-- Modal body -->
+            <div class="modal-body" id="tableData">
+
+            </div>
+
+            <!-- Modal footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+<!-- Requisition Details Modal End -->
+
 <!-- Start :: Audit Approval Remarks modal -->
 <div id="approvalModal" class="modal" aria-modal="true" role="dialog">
     <div class="modal-dialog">
@@ -550,7 +577,7 @@
 
 @section('page-script')
 <script src="{{ asset('assets/js/simple-print.min.js') }}"></script>
-
+<script src="{{ asset('assets/js/moment.min.js')}}"></script>
 <script src="{{asset('assets/js/jquery-ui.js')}}"></script>
 <script>
 var table;
@@ -559,6 +586,22 @@ $(document).ready(function(){
     $('body').addClass('sidebar-main');
     $("#POdetailsModel").draggable({
       handle: ".po-header" // Set the header as the handle for dragging
+    });
+    $("#requisitionModal").draggable({
+      handle: ".requisition-header" // Set the header as the handle for dragging
+    });
+    $(document).on('click','.showRequistion', function (e) {
+        $.ajax({
+            url: e.target.getAttribute('data-src'),
+            type: 'get',
+            dataType: 'json',
+            data: '',
+            success: function (response) {
+                    $('#requisitionModal').find('#tableData').html(response);
+                    $('#requisitionModal').find('.modal-title').html(`Requisition Details`);
+                    $('#requisitionModal').modal('show');
+            }
+        });
     });
     table = $('#dataTable').DataTable({
         "processing": true, //Feature control the processing indicator
@@ -1016,8 +1059,8 @@ function getPoGrnList(po_id)
                Object.values(data.grn_list).forEach(function(grn){
                 table_data += `<tr>
                         <td class="text-center">${grn.reference_no}</td>
-                        <td class="text-center">${grn.grn_reference_no}</td>
-                        <td class="text-center">${grn.received_date}</td>
+                        <td class="text-center">${parseInt(grn.grn_status) === 1 ? grn.grn_reference_no : null}</td>
+                        <td class="text-center">${parseInt(grn.grn_status) === 1 ? moment(grn.grn_date).format('DD-MMM-YYYY h:mm:ss A') : null}</td>
                         <td class="text-center">${grn.challan}</td>
                         <td class="text-center">
                             <a href="/${grn.challan_file}" target="_blank" disabled="${grn.challan_file ? false : true}" class="btn ${grn.challan_file ? 'btn-success' : 'btn-secondary'} btn-xs"><i class="las la-file-invoice"></i></a>
@@ -1115,8 +1158,8 @@ function changeBillStatus()
         },
         success: function (data) {
             $.notify(data.message,data.status);
+            table.ajax.reload(null, false);
             if (data.status == 'success') {
-                table.ajax.reload(null, false);
                 $('#billApprovalForm')[0].reset();
                 $('#approvalModal').modal('hide');
             }

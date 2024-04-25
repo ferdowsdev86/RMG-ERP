@@ -258,7 +258,7 @@ class FourPointInspectionController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            // dd($request->all());
+            DB::table("mbm_store_inventory.st_inspection_fabric")->whereIn('id', $request->inspectionIds)->update(['comment_four_point' => $request->remarks]);
 
             $results = DB::table("mbm_store_inventory.st_inspection_fabric")->whereIn('id', $request->inspectionIds)->select('st_inspection_result_id')->get()->pluck("st_inspection_result_id")->toArray();
 

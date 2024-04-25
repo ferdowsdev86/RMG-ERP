@@ -1795,7 +1795,7 @@ export default {
             this.options.links = {};
             await axios.get(url ?? this.url + "/store_inventory/initial_inventory/list", { params: Object.assign(this.options.request, this.options.filter) })
                 .then(res => {
-                    this.options.responseData = Object.values(res.data.data || {}) 
+                    this.options.responseData = Object.values(res.data.data || {})
                     this.options.links = res.data.links || {}
                     this.options.meta = res.data.meta || {}
                     this.options.loader = false
@@ -1805,22 +1805,22 @@ export default {
                 })
         },
         async getListDataReset(url) {
-            this.options.loader = true 
-            this.options.responseData = []; 
-            this.options.meta = {}; 
-            this.options.links = {}; 
-            this.options.request.export = null; 
-            await axios.get(url ?? this.url + "/store_inventory/initial_inventory/list", { params: Object.assign(this.options.request, this.options.filter) }) 
+            this.options.loader = true
+            this.options.responseData = [];
+            this.options.meta = {};
+            this.options.links = {};
+            this.options.request.export = null;
+            await axios.get(url ?? this.url + "/store_inventory/initial_inventory/list", { params: Object.assign(this.options.request, this.options.filter) })
                 .then(res => {
                     console.log("res", res);
-                    this.options.responseData = Object.values(res.data.data || {}) 
+                    this.options.responseData = Object.values(res.data.data || {})
                     this.options.links = res.data.links || {}
                     this.options.meta = res.data.meta || {}
                     this.options.loader = false
                 })
-                .catch(err => { 
-                    console.log(err) 
-                }) 
+                .catch(err => {
+                    console.log(err)
+                })
         },
         addMoreColor(){
             this.color_index = this.colors.length;
@@ -2264,6 +2264,114 @@ export default {
                         this.color_index = 0;
                         this.package_color = parseInt(this.fields.gi_type) === 2 ? true : false;
                         this.calculateTotalYds();
+                        if(this.colors.length > 0)
+                        {
+                            if(this.colors.length > 1)
+                            {
+                                let itcp = [];
+                                this.colors.forEach((clr) => {
+                                    clr.colors = [];
+                                    let total_inv_qty = 0;
+                                    this.fields.item_color_article_data.forEach((item) => {
+                                        if(item.color_name.toLowerCase() === clr.clr_name.toLowerCase() || item.additional_color_name.toLowerCase()  === clr.clr_name.toLowerCase())
+                                        {
+                                            if(!itcp.includes(item.itcp))
+                                            {
+                                                clr.colors.push({
+                                                    act_qty: "",
+                                                    article_id: item.article_id ?? '',
+                                                    article_name: item.article_name ?? '',
+                                                    clr_id: item.clr_id,
+                                                    clr_name: item.clr_name,
+                                                    cutable_witdh: item.width,
+                                                    item_name: item.item_name,
+                                                    mr_cat_item_id: item.mr_cat_item_id,
+                                                    mr_cat_item_mcat_id: item.mr_cat_item_mcat_id,
+                                                    pi_uom: item.pi_uom,
+                                                    pi_uom_id: item.pi_uom_id,
+                                                    qty: item.qty,
+                                                    price: item.pi_price,
+                                                    receive_qty: item.receive_qty,
+                                                    itcp: item.itcp
+                                                });
+                                                itcp.push(item.itcp);
+                                                total_inv_qty += item.qty ? parseFloat(item.qty) : 0;
+                                            }
+
+                                        }
+                                    });
+                                    clr.total_inv_qty = parseFloat(total_inv_qty).toFixed(2);
+                                    if(clr.colors.lentgh === 0)
+                                    {
+                                        clr.colors.push({
+                                                act_qty: "",
+                                                article_id: "",
+                                                article_name: "",
+                                                clr_id: "",
+                                                clr_name: "",
+                                                cutable_witdh: "",
+                                                item_name: "",
+                                                mr_cat_item_id: "",
+                                                mr_cat_item_mcat_id: "",
+                                                pi_uom: "",
+                                                pi_uom_id: "",
+                                                qty: "",
+                                                price: "",
+                                                receive_qty: "",
+                                                itcp: ""
+                                            });
+                                    }
+                                });
+                            }else{
+                                this.colors.forEach((clr) => {
+                                    clr.colors = [];
+                                    let total_inv_qty = 0;
+                                    this.fields.item_color_article_data.forEach((item) => {
+        
+                                        clr.colors.push({
+                                            act_qty: "",
+                                            article_id: item.article_id ?? '',
+                                            article_name: item.article_name ?? '',
+                                            clr_id: item.clr_id,
+                                            clr_name: item.clr_name,
+                                            cutable_witdh: item.width,
+                                            item_name: item.item_name,
+                                            mr_cat_item_id: item.mr_cat_item_id,
+                                            mr_cat_item_mcat_id: item.mr_cat_item_mcat_id,
+                                            pi_uom: item.pi_uom,
+                                            pi_uom_id: item.pi_uom_id,
+                                            qty: item.qty,
+                                            price: item.pi_price,
+                                            receive_qty: item.receive_qty,
+                                            itcp: item.itcp
+                                        });
+                                        total_inv_qty += item.qty ? parseFloat(item.qty) : 0;
+                                        
+                                    });
+                                    clr.total_inv_qty = parseFloat(total_inv_qty).toFixed(2);
+                                    if(clr.colors.lentgh === 0)
+                                    {
+                                        clr.colors.push({
+                                                act_qty: "",
+                                                article_id: "",
+                                                article_name: "",
+                                                clr_id: "",
+                                                clr_name: "",
+                                                cutable_witdh: "",
+                                                item_name: "",
+                                                mr_cat_item_id: "",
+                                                mr_cat_item_mcat_id: "",
+                                                pi_uom: "",
+                                                pi_uom_id: "",
+                                                qty: "",
+                                                price: "",
+                                                receive_qty: "",
+                                                itcp: ""
+                                            });
+                                    }
+                                });
+                            }
+                        }
                     }else{
                         this.colors = [{clr_id:'',clr_name:'',width:'',total_roll:0,rolls:[]}];
                     }

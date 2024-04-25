@@ -34,7 +34,7 @@ class FabricRollResource extends JsonResource
             'act_yds' => $this->act_yds,
             'clr_name' => $clr,
             'name' => $this->name,
-            'fabric_length' => $this->fabric_length,
+            'fabric_length' => isset($this->fabric_length) ? $this->fabric_length : '',
             'inspection_status_label' => $this->inspection_status_label,
             'inspection_status' => $this->inspection_status,
             'result_label' => $this->result,

@@ -854,11 +854,15 @@ class RequisitionController extends Controller
             return $query->where('author_id',Auth::user()->id);
         })
         ->when(auth()->user()->hasRole('Department-Head'), function($query){
-            return $query->whereIn('author_id', includeUsers());
+            $includeUsers = User::with('employee')->whereHas('employee',function($q){
+                $q->whereIn('reporting_to',['06D027013E','09C027010E']);
+            })->pluck('id')->toArray();
+            array_push($includeUsers,auth()->user()->id);
+            return $query->whereIn('author_id', $includeUsers);
         })
-        ->when(auth()->user()->hasRole('SBU Head'), function($query){
-            return $query->whereIn('author_id', includeUsers());
-        })
+        // ->when(auth()->user()->hasRole('SBU Head'), function($query){
+        //     return $query->whereIn('author_id', includeUsers());
+        // })
         ->where('id',$id)
         ->first();
 

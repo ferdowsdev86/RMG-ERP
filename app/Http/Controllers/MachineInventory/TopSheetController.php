@@ -74,6 +74,12 @@ class TopSheetController extends Controller
 
     private function line_target_data($fields)
     {
+        $unitMap = [
+            1 => 'mbm',
+            2 => 'ceil',
+            3 => 'aql'
+        ];
+        $unit = $unitMap[$fields->unit_id] ?? 'mbm';
         $startOfTheMonth = Carbon::parse($fields->production_date)->startOfMonth()->format('Y-m-d');
 
         $query = DB::table('pt_sewing_daily_line_targets as a')
@@ -92,8 +98,8 @@ class TopSheetController extends Controller
                         'e.stl_no',
                         'e.mr_buyer_b_id',
                         'f.prd_type_name',
-                        'e.stl_smv',
-                        'e.production_smv',
+                        DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_stl_smv, '$.$unit')) as stl_smv"),
+                        DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_production_smv, '$.$unit')) as production_smv"),
                         'g.cm',
                         'h.order_code',
                         'd.order_id',
@@ -131,8 +137,8 @@ class TopSheetController extends Controller
                                 'e.stl_no',
                                 'e.mr_buyer_b_id',
                                 'f.prd_type_name',
-                                'e.stl_smv',
-                                'e.production_smv',
+                                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_stl_smv, '$.$unit')) as stl_smv"),
+                                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_production_smv, '$.$unit')) as production_smv"),
                                 'g.cm',
                                 'h.order_code',
                                 'd.order_id',
@@ -236,11 +242,12 @@ class TopSheetController extends Controller
 
 
             $style_wise_item = $q->groupBy('stl_id');
-            $production_smv = 0;
+            $stl_smv = 0;
             foreach ($style_wise_item as $s_item) {
-                $production_smv += $s_item[0]->production_smv;
+                $stl_smv += $s_item[0]->stl_smv;
             }
-            $d['plan_day_sah'] = ($production_smv / $style_wise_item->count()) * $plan_target / 60;
+            $d['plan_day_sah'] = ($stl_smv / $style_wise_item->count()) * $plan_target / 60;
+            $d['plan_day_sah_count'] = $style_wise_item->count();
             $d['plan_day_sah'] = number_format((float) ($d['plan_day_sah']), 2, '.', '');
             // $d['day_achieve_sah'] = ($production_smv / $style_wise_item->count()) * $d['output_qty'] / 60;
             // $d['day_achieve_sah'] = number_format((float) ($d['day_achieve_sah']), 2, '.', '');
@@ -323,15 +330,15 @@ class TopSheetController extends Controller
 
 
             $monthly_style_wise_item = $monthly_data->groupBy('stl_id');
-            $monthly_production_smv = 0;
+            $monthly_stl_smv = 0;
             $monthly_cm = 0;
             $monthly_cpm = 0;
             foreach ($monthly_style_wise_item as $m_s_item) {
-                $monthly_production_smv += $m_s_item[0]->production_smv;
+                $monthly_stl_smv += $m_s_item[0]->stl_smv;
                 $monthly_cm += $m_s_item[0]->cm;
                 $monthly_cpm += isset($m_s_item[0]->stl_smv) && $m_s_item[0]->stl_smv != 0 ? $m_s_item[0]->cm / $m_s_item[0]->stl_smv : 0;
             }
-            $d['monthly_plan_day_sah'] = ($monthly_production_smv / $monthly_style_wise_item->count()) * $monthly_plan_target / 60;
+            $d['monthly_plan_day_sah'] = ($monthly_stl_smv / $monthly_style_wise_item->count()) * $monthly_plan_target / 60;
             $d['monthly_plan_day_sah'] = number_format((float) ($d['monthly_plan_day_sah']), 2, '.', '');
             // $d['monthly_day_achieve_sah'] = ($monthly_production_smv / $monthly_style_wise_item->count()) * $d['monthly_output_qty'] / 60;
             // $d['monthly_day_achieve_sah'] = number_format((float) ($d['monthly_day_achieve_sah']), 2, '.', '');

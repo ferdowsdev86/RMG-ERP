@@ -209,8 +209,8 @@
                                             <th style="width: 190px; display: inline-block;" class="t_body">{{ item.color_name }}</th>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible">{{ item.buyer }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Product Category')).isVisible">{{ item.prd_type_name }}</td>
-                                            <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Costing SMV')).isVisible" data-name="Costing SMV | Style SMV">{{ item.stl_smv }}</td>
-                                            <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible" data-name="Production SMV | Sewing SMV | Caculation">{{ item.production_smv }}</td>
+                                            <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Costing SMV')).isVisible" data-name="Costing SMV | Style SMV">{{ item.stl_smv || 'IE INCOMPLETE' }}</td>
+                                            <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible" data-name="Production SMV | Sewing SMV | Caculation">{{ item.production_smv || 'IE INCOMPLETE' }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible">{{ numberFormat(item.number_worker, 0, '.', ',') }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible">{{ numberFormat(item.plan_target, 0, '.', ',') }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan WH')).isVisible">{{ item.hour }}</td>
@@ -323,8 +323,8 @@
                                             <th class="t_body" style="width: 190px; display: inline-block;">{{ item.color_name }}</th>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible">{{ item.buyer }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Product Category')).isVisible">{{ item.prd_type_name }}</td>
-                                            <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Costing SMV')).isVisible" data-name="Costing SMV | Style SMV">{{ item.stl_smv }}</td>
-                                            <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible" data-name="Production SMV | Sewing SMV | Calculation">{{ item.production_smv }}</td>
+                                            <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Costing SMV')).isVisible" data-name="Costing SMV | Style SMV">{{ item.stl_smv || 'IE INCOMPLETE' }}</td>
+                                            <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible" data-name="Production SMV | Sewing SMV | Calculation">{{ item.prod_smv || 'IE INCOMPLETE' }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible">{{ numberFormat(item.number_worker, 0, '.', ',') }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible">{{ numberFormat(item.plan_target, 0, '.', ',') }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan WH')).isVisible">{{ item.hour }}</td>

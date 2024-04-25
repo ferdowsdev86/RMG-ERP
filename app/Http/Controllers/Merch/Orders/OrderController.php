@@ -1745,4 +1745,24 @@ class OrderController extends Controller
         $log_message .= file_get_contents("assets/log.txt");
         file_put_contents("assets/log.txt", $log_message);
     }
+
+    public function unitWiseStyle(Request $request){
+        $style = DB::table('mr_style')->where('stl_id', $request->stl_id)->first();
+        if ($style) {
+            $unit_wise_stl_smv = $style->unit_wise_stl_smv ? json_decode($style->unit_wise_stl_smv, true) : [];
+            if($request->unit_id == 1){
+                $styleSmv = isset($unit_wise_stl_smv['mbm']) ? $unit_wise_stl_smv['mbm'] : 0;
+            } elseif($request->unit_id == 3 || $request->unit_id == 16){
+                $styleSmv = isset($unit_wise_stl_smv['aql']) ? $unit_wise_stl_smv['aql'] : 0;
+            } elseif($request->unit_id == 2 || $request->unit_id == 8){
+                $styleSmv = isset($unit_wise_stl_smv['ceil']) ? $unit_wise_stl_smv['ceil'] : 0;
+            } else {
+                $styleSmv = 0;
+            }
+        } else {
+            $styleSmv = 0;
+        }
+        return response()->json($styleSmv);
+    }
+    
 }

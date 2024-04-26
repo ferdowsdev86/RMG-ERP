@@ -100,7 +100,7 @@
                                                 <tr>
                                                     <th class="text-center table-title"
                                                         v-for="(column, index) in options.columns"
-                                                        :key="index">
+                                                        :key="index" v-if="column.isVisible">
                                                         {{ column.title }}
 
                                                         <template v-if="column.orderable">
@@ -130,28 +130,29 @@
                                                     :key="row_index">
                                                     <td class="text-center"
                                                         v-for="(column, column_index) in options.columns"
-                                                        :key="column_index">
+                                                        :key="column_index" v-if="column.isVisible">
 
                                                         <template v-if="column.type === 'sl'">
                                                             {{ (parseInt(options.meta.from) + (parseInt(row_index)+1)) }}
                                                         </template>
                                                         <template v-else-if="column.key === 'bill_type'">
-                                                            {{ row.bill.bill_type+ (row.tr_bill_type !== null ? ' ('+row.tr_bill_type?.name+')' : '') }}
+                                                            {{ row.bill.bill_type+ (row.tr_bill_type !== null ? ' ('+row.tr_bill_type?.name+')' : '')+(([2,3]).includes(parseInt(row.tt_rtgs)) ? (parseInt(row.tt_rtgs) === 2 ? ' (TT Payment)' : ' (RTGS Payment)') : '') }}
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
                                                             <template v-if="column.key === 'bill_no'">
                                                                 <template v-if="parseInt(row.bill_receive_type) === 22">
-                                                                    {{ row.subject !== null ? row.subject?.import_master?.transp_doc_no1 : ''}}
+                                                                    {{ row.subject !== null ? row.subject?.import_master?.transp_doc_no1 : ''}} 1
                                                                 </template>
                                                                 <template v-else-if="parseInt(row.bill_receive_type) === 23">
-                                                                    {{ row.subject !== null ? row.subject?.export_master?.bl_no : ''}}
+                                                                    {{ row.subject !== null ? row.subject?.export_master?.bl_no : ''}} 2
                                                                 </template>
                                                                 <template v-else>
-                                                                    <template v-if="row.invoice.length > 0">
-                                                                        {{ row.invoice.map(item => item.invoice).join(', ') }}
+
+                                                                    <template v-if="row.com_invoice.length > 0">
+                                                                        {{ row.com_invoice.map(item => item.invoice_no).join(', ') }} 4
                                                                     </template>
-                                                                    <template v-else-if="row.com_invoice.length > 0">
-                                                                        {{ row.com_invoice.map(item => item.commercial_invoice).join(', ') }}
+                                                                    <template v-else-if="row.invoice.length > 0">
+                                                                        {{ row.invoice.map(item => item.invoice).join(', ') }} 3
                                                                     </template>
                                                                     <template v-else>
                                                                         {{ row.code }}
@@ -178,7 +179,7 @@
                                                                 {{ row.currency_data.currency_symbol+' '+new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.amount) }}
                                                             </template>
                                                             <template v-else-if="column.key === 'created_by'">
-                                                                {{ row.submitted_by.name }}
+                                                                {{ row.author_id ? row.author.name : row.submitted_by.name }}
                                                             </template>
                                                             <template v-else>
                                                                 {{ row[column.key] }}
@@ -304,6 +305,14 @@
                                     <label :for="'transport_bill_type'">Bill Name</label>
                                 </div>
                             </div>
+                            <div class="col-2 pb-0" v-if="fields.bill_receive_type && parseInt(billTypeList.find(item => parseInt(item.id) === parseInt(fields.bill_receive_type)).tt_rtgs) === 1">
+                                <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                    <v-select v-model="fields.tt_rtgs" id="tt_rtgs" :options="ttRtgsList"
+                                                label="key" :reduce="(tr) => tr.value"
+                                                placeholder="Select Please..."></v-select>
+                                    <label :for="'tt_rtgs'">TT/RTGS</label>
+                                </div>
+                            </div>
                             <div class="col-2 pb-0" v-if="parseInt(fields.bill_receive_type) === 1">
                                 <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                     <v-select v-model="fields.department_id" :options="attributes.departments" id="hr_department_id"
@@ -398,6 +407,17 @@
                             </template>
 
                             <template v-if="fields.bill_receive_type && parseInt(fields.bill_receive_type) !== 1">
+                                <div class="col-md-3 pb-0 " v-if="parseInt(billTypeList.find(item => parseInt(item.id) === parseInt(fields.bill_receive_type)).section_type) !== 3">
+                                    <div class="form-group has-float-label">
+                                        <v-select v-model="fields.is_draft" :options="drafts" label="key"
+                                            :reduce="(dr) =>dr.value" id="is_draft" placeholder="Search ...">
+                                            <template slot="no-options">
+                                                Type to search ...
+                                            </template>
+                                        </v-select>
+                                        <label for="is_draft">Draft Bill</label>
+                                    </div>
+                                </div>
                                 <div class="col-md-3 pb-0 " v-if="parseInt(billTypeList.find(item => parseInt(item.id) === parseInt(fields.bill_receive_type)).section_type) !== 3">
                                     <div class="form-group has-float-label">
                                         <v-select v-model="source_id" :filterable="false" @input="setSelected" :options="commercial_invoice_list" label="invoice_no"
@@ -987,7 +1007,7 @@
                                     <tbody>
                                         <tr>
                                             <td><b>Bill Type</b></td>
-                                            <td>{{ viewData.bill.bill_type+ (viewData.tr_bill_type !== null ? ' ('+viewData.tr_bill_type?.name+')' : '') }}</td>
+                                            <td>{{ viewData.bill.bill_type+ (viewData.tr_bill_type !== null ? ' ('+viewData.tr_bill_type?.name+')' : '')+(([2,3]).includes(parseInt(viewData.tt_rtgs)) ? (parseInt(viewData.tt_rtgs) === 2 ? ' (TT Payment)' : ' (RTGS Payment)') : '') }}</td>
                                             <td><b>Supplier Invoice No</b></td>
                                             <td>{{ viewData.invoice_no }}</td>
                                             <td><b>Supplier Invoice Date</b></td>
@@ -1170,9 +1190,14 @@ export default {
                 {key: 1, value: "Yes"},
                 {key: 0, value: "No"},
             ],
-            currencyList: [
-                {key: 0, value: "USD"},
-                {key: 1, value: "TK"},
+            ttRtgsList: [
+                {value: 1, key: "Select Please"},
+                {value: 2, key: "TT"},
+                {value: 3, key: "RTGS"},
+            ],
+            drafts: [
+                {value: 1, key: "Yes"},
+                {value: 2, key: "No"},
             ],
             iou_list:[],
             fields: {
@@ -1200,7 +1225,9 @@ export default {
                 department_id:'',
                 iou_id:'',
                 iou_adjust:1,
-                exchange_rate:''
+                exchange_rate:'',
+                tt_rtgs:1,
+                is_draft:2,
             },
             fieldsEdit: {
                 id: "",
@@ -1316,7 +1343,7 @@ export default {
                         title: 'Generated By',
                         type: 'text',
                         key: 'created_by',
-                        isVisible: true,
+                        isVisible:  this.attributes.super_admin,
                         orderable: false
                     },
                     {
@@ -1571,6 +1598,7 @@ export default {
 
         addBillReceive() {
             this.custom_supplier = false;
+            this.btnLoader = false;
             this.fields = {
                 id: "",
                 bill_receive_type: "",
@@ -1591,6 +1619,8 @@ export default {
                 unit_id: "",
                 currency: 2,
                 truck: "",
+                tt_rtgs:1,
+                is_draft:2,
                 invoice_information: [{invoice: "", invoice_date: "",description:"",amount:""}],
                 insurance_list:[],
             };
@@ -1703,10 +1733,12 @@ export default {
             this.fields.iou_id = parseInt(data.iou_id);
             this.fields.iou_adjust = parseInt(data.iou_adjust);
             this.fields.bill_receive_file = data.bill_receive_file;
+            this.fields.tt_rtgs = parseInt(data.tt_rtgs);
+            this.fields.is_draft = parseInt(data.is_draft);
             this.fields.index = k;
 
             this.custom_supplier = this.fields.supplier_name ? true : false;
-
+            this.btnLoader = false;
             if(parseInt(data.bill_receive_type) == 22){
                 this.CNFChargeImport = true;
             }else if(parseInt(data.bill_receive_type) == 23){

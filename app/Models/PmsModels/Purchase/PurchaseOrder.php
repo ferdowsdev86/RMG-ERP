@@ -82,6 +82,11 @@ class PurchaseOrder extends Model
         return $this->hasMany(GoodsReceivedItemStockIn::class,'purchase_order_id', 'id');
     }
 
+    public function purchaseOrderRequisitions()
+    {
+        return $this->hasMany(PurchaseOrderRequisition::class,'purchase_order_id', 'id');
+    }
+
     public function relSupplierPayments()
     {
         return $this->hasMany(SupplierPayment::class,'purchase_order_id', 'id');
@@ -92,10 +97,7 @@ class PurchaseOrder extends Model
         return $this->belongsTo(\App\Models\Hr\Unit::class, 'hr_unit_id', 'hr_unit_id');
     }
 
-    public function purchaseOrderRequisitions()
-    {
-        return $this->hasMany(PurchaseOrderRequisition::class,'purchase_order_id', 'id');
-    }
+
 
     public function purchaseOrderEntries()
     {

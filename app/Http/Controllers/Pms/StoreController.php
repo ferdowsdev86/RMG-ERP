@@ -35,16 +35,19 @@ use App\Models\PmsModels\InventoryModels\InventorySummary;
 
 class StoreController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+    public function __construct()
+    {
+        ini_set('zlib.output_compression', 1);
+        ini_set('max_execution_time', 1500);
+    }
+
     public function headerColumns($value='')
     {
         $row= array(
             ['SL', 'SL'],
             ['reference_no', 'reference_no', 'text-center'],
+            ['reference_requistion_no', 'reference_requistion_no', 'text-center'],
+            ['unit', 'unit', 'text-center'],
             ['requisition_date', 'requisition_date', 'text-center'],
             ['department', 'department', 'text-center'],
             ['product_category', 'product_category', 'text-center'],
@@ -64,11 +67,29 @@ class StoreController extends Controller
             $title = (!empty($deliveryStatus) ? 'Complete' : 'Pending').' Delivery list for Requisition';
             $deliveryStatus=$deliveryStatus??'partial-delivered';
 
-            $requisitions=Requisition::with('relUsersList','requisitionItems','relRequisitionDelivery','relRequisitionDelivery.relDeliveryItems')
+
+            // dd(Requisition::where([['status',1],['has_child','<>',1]])
+            // ->when($deliveryStatus == 'partial-delivered',function($q){
+            //     $q->whereIn('delivery_status',['partial-delivered','rfp']);
+            // })
+            // ->with('purchaseOrders.purchaseOrder.relGoodsReceivedItemStockIn')
+            // ->whereHas('purchaseOrders.purchaseOrder.relGoodsReceivedItemStockIn')
+            // ->whereNotNull('parent_id')
+            // ->get()[0]);
+
+            $requisitions=Requisition::with(['relUsersList','unit','requisitionItems','relRequisitionDelivery','reference_requisition',
+            'relRequisitionDelivery.relDeliveryItems','purchaseOrders.purchaseOrder.relGoodsReceivedItemStockIn'])
             ->when(isset(auth()->user()->employee->as_unit_id), function($query){
                 return $query->where('hr_unit_id',auth()->user()->employee->as_unit_id);
             })
-            ->where(['status'=>1,'delivery_status'=>$deliveryStatus])
+            ->where([['status',1],['has_child','<>',1]])
+            ->when($deliveryStatus == 'delivered',function($q){
+                $q->where('delivery_status','delivered');
+            })
+            ->when($deliveryStatus == 'partial-delivered',function($q){
+                $q->whereIn('delivery_status',['partial-delivered','rfp'])->whereHas('purchaseOrders.purchaseOrder.relGoodsReceivedItemStockIn');
+            })
+            // ->where(['status'=>1,'delivery_status'=>$deliveryStatus])
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('reference_no', 'desc');
             });
@@ -81,7 +102,25 @@ class StoreController extends Controller
                 return Datatables::of($requisitions)
                 ->addIndexColumn()
                 ->editColumn('reference_no', function($values){
-                    return  '<a href="javascript:void(0)" onclick="openModal('.$values->id.')"  class="btn btn-link">'.$values->reference_no.'</a>';
+                    return  '<a href="javascript:void(0)" onclick="openModal('.$values->id.')" class="text-primary">'.$values->reference_no.'</a>';
+                })
+                ->editColumn('reference_requistion_no', function($requisition){
+                    return $requisition->parent_id ? '<a href="javascript:void(0)" onclick="openModal('.$requisition->parent_id.')" class="text-primary">'.$requisition->reference_requisition->reference_no.'</a>' : null;
+                })
+                ->filterColumn('reference_requistion_no', function ($query, $keyword) {
+                    $query->whereHas('reference_requisition', function($q) use ($keyword){
+                        $q->where('reference_no', 'LIKE', '%'.$keyword.'%');
+                    });
+                })
+                ->editColumn('unit', function($values){
+                    return $values->unit->hr_unit_short_name;
+                })
+                ->filterColumn('unit', function ($query, $keyword) {
+                    $query->whereHas('unit', function($q) use ($keyword){
+                        $q->where(function($u) use ($keyword){
+                            $u->where('hr_unit_short_name', 'LIKE', '%'.$keyword.'%')->orWhere('hr_unit_name', 'LIKE', '%'.$keyword.'%');
+                        });
+                    });
                 })
                 ->editColumn('requisition_date', function($values){
                     return date('Y-m-d', strtotime($values->requisition_date));
@@ -169,17 +208,17 @@ class StoreController extends Controller
                             }
                         }
 
-                        if($options['send-to-rfp']){
-                            if($values->request_status==NULL && $values->is_po_generate=='no'){
-                                $actions .='<li id="hideFromList'.$values->id.'"><a class="sendToPurchaseDepartment" onclick="sendToPurchaseDepartment($(this))" data-src="'.route('pms.store-manage.change.action.to.rfp').'" data-id="'.$values->id.'"  title="Send To Procurement ">Send To Procurement</a></li>';
-                            }
-                        }
+                        // if($options['send-to-rfp']){
+                        //     if($values->request_status==NULL && $values->is_po_generate=='no'){
+                        //         $actions .='<li id="hideFromList'.$values->id.'"><a class="sendToPurchaseDepartment" onclick="sendToPurchaseDepartment($(this))" data-src="'.route('pms.store-manage.change.action.to.rfp').'" data-id="'.$values->id.'"  title="Send To Procurement ">Send To Procurement</a></li>';
+                        //     }
+                        // }
 
                         $actions.='</ul></div>';
                     }
                     return $actions;
                 })
-                ->rawColumns(['reference_no','delivery','actions'])
+                ->rawColumns(['reference_no','delivery','actions','reference_requistion_no','unit'])
                 ->make(true);
             }
 
@@ -256,12 +295,12 @@ class StoreController extends Controller
                 return $query->whereIn('as_unit_id', $userUnits)
                              ->whereIn('as_department_id', $userDepartments);
             })
-            ->when(strtotime($from)>0, function($query) use($from){
-                return $query->whereDate('requisition_date', '>=', $from);
-            })
-            ->when(strtotime($to)>0, function($query) use($to){
-                return $query->whereDate('requisition_date', '<=', $to);
-            })
+            // ->when(strtotime($from)>0, function($query) use($from){
+            //     return $query->whereDate('requisition_date', '>=', $from);
+            // })
+            // ->when(strtotime($to)>0, function($query) use($to){
+            //     return $query->whereDate('requisition_date', '<=', $to);
+            // })
             ->when($department_id>0, function($query) use($department_id){
                 return $query->whereHas('relUsersList.employee', function($query) use($department_id){
                     return $query->where('as_department_id', $department_id);
@@ -1086,7 +1125,25 @@ class StoreController extends Controller
             })
             ->first();
 
-            $requisitionDelivery = $this->storeRequisitionDelivery($request);
+            // $requisitionDelivery = $this->storeRequisitionDelivery($request);
+            $refNo = $request->reference_no;
+            if(RequisitionDelivery::where('reference_no',$request->reference_no)->exists())
+            {
+                $parts = explode('-', $refNo);
+                $lastPart = (int)end($parts);
+                $lastPart++;
+                $incrementedLastPart = sprintf("%0".strlen(end($parts))."d", $lastPart);
+                $parts[count($parts) - 1] = $incrementedLastPart;
+                $refNo = implode('-', $parts);
+            }
+            $requisitionDelivery = RequisitionDelivery::create([
+                'requisition_id'=>$request->requisition_id,
+                'reference_no'=>$refNo,
+                'delivery_date'=>date('Y-m-d',strtotime($request->delivery_date)),
+                'note'=>$request->note,
+                'delivery_by'=>Auth::user()->id,
+                'created_by'=>Auth::user()->id,
+            ]);
 
             $itemTotalDeliveryQty = 0;
             $totalDeliveryQty = 0;
@@ -1117,14 +1174,21 @@ class StoreController extends Controller
                     ]);
 
                     //Check requisition qty and delivery qty(current delivery qty + previous delivery qty)
-
-                    if($itemTotalDeliveryQty > ($requisitionItem->qc_qty)){
-                        return $this->backWithWarning('Delivery qty is greater then requisition qty. Please Adjust It for product '.$product->name);
+                    if ($requisition->status == 3 && $requisition->is_send_to_rfp == 'no' && $requisition->delivery_status == 'processing')
+                    {
+                        if($itemTotalDeliveryQty > ($requisitionItem->qty)){
+                            return $this->backWithWarning('Delivery qty is greater then requisition qty. Please Adjust It for product '.$product->name);
+                        }
+                    }else{
+                        if($itemTotalDeliveryQty > ($requisitionItem->qc_qty)){
+                            return $this->backWithWarning('Delivery qty is greater then requisition qty. Please Adjust It for product '.$product->name);
+                        }
                     }
+
 
                     // Update item wise total delivery Qty (current delivery qty + previous delivery qty)
 
-                    $requisitionItem->update(['delivery_qty' => $itemTotalDeliveryQty]);
+                    $requisitionItem->update(['delivery_qty' => $itemTotalDeliveryQty,'is_send']);
 
                     $goodsReceivedStock = \App\Models\PmsModels\Grn\GoodsReceivedItemStockIn::whereHas('relPurchaseOrder.purchaseOrderRequisitions', function($query) use($requisitionItem){
                         return $query->where('requisition_id', $requisitionItem->requisition_id);
@@ -1154,19 +1218,28 @@ class StoreController extends Controller
 
                         if($requisition->type == 3)
                         {
-                            $cat_id = $requisitionItem->material->mcat_id;
-                            $cat_type = 'App\Models\Inventory\MrMatarialCatagory';
+                            // $cat_id = $requisitionItem->material->mcat_id;
+                            $product_type = 'App\Models\Inventory\MrCatItem';
                         }else{
-                            $cat_id = $requisitionItem->product->category_id;
-                            $cat_type = 'App\Models\PmsModels\Category';
+                            // $cat_id = $requisitionItem->product->category_id;
+                            $product_type = 'App\Models\PmsModels\Product';
                         }
-                        $unit_price = $goodsReceivedStock->total_amount/$goodsReceivedStock->received_qty;
-                        $amount = number_format($unit_price * $deliveryQty,2,'.','');
+                        if($goodsReceivedStock)
+                        {
+                            $unit_price = $goodsReceivedStock->total_amount/$goodsReceivedStock->received_qty;
+                            $amount = number_format($unit_price * $deliveryQty,2,'.','');
+                        }else{
+                            $InventorySummary = InventorySummary::where([
+                                'product_id'=>$product->id
+                            ])->first();
+                            $amount = $InventorySummary ? number_format($InventorySummary->unit_price * $deliveryQty,2,'.','') : 0;
+                        }
+
+
                         if($cwip_coa_id == 0)
                         {
 
-
-                            $cogs_coa = CcAgCoa::where([['cc_id',$sub_cost_center_id ? $sub_cost_center_id : $cost_centre_id],['product_id',$productId],['cat_type',$cat_type]])->first();
+                            $cogs_coa = CcAgCoa::where([['cc_id',$sub_cost_center_id ? $sub_cost_center_id : $cost_centre_id],['product_id',$productId],['product_type',$product_type]])->first();
                             $inventory_coa_id = collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->count() > 0 ? collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->first()->inventory_account_id : '';
 
                             if($cogs_coa)
@@ -1191,33 +1264,43 @@ class StoreController extends Controller
                                     'type' => 'product-delivery',
                                     'source' => $requisitionDeliveryItem->id
                                 ]);
+                            }else{
+                                DB::rollback();
+                                return $this->backWithError("Product $product->name COGS ledger head not found!");
                             }
                         }else{
                             $asset_coa_id = ChartOfAccount::where('cwip_coa_id',$cwip_coa_id)->value('id');
-                            array_push($ledgerItems, [
-                                'sub_cost_center_id' =>  $sub_cost_center_id,
-                                'cost_centre_id' => $cost_centre_id,
-                                'chart_of_account_id' => $asset_coa_id,
-                                'debit' => $amount,
-                                'credit' => 0,
-                                'narration' => '',
-                                'type' => 'product-delivery',
-                                'source' => $requisitionDeliveryItem->id
-                            ]);
-                            array_push($ledgerItems, [
-                                'sub_cost_center_id' =>  $sub_cost_center_id,
-                                'cost_centre_id' => $cost_centre_id,
-                                'chart_of_account_id' => $cwip_coa_id,
-                                'debit' => 0,
-                                'credit' => $amount,
-                                'narration' => "",
-                                'type' => 'product-delivery',
-                                'source' => $requisitionDeliveryItem->id
-                            ]);
+                            if($asset_coa_id)
+                            {
+                                array_push($ledgerItems, [
+                                    'sub_cost_center_id' =>  $sub_cost_center_id,
+                                    'cost_centre_id' => $cost_centre_id,
+                                    'chart_of_account_id' => $asset_coa_id,
+                                    'debit' => $amount,
+                                    'credit' => 0,
+                                    'narration' => '',
+                                    'type' => 'product-delivery',
+                                    'source' => $requisitionDeliveryItem->id
+                                ]);
+                                array_push($ledgerItems, [
+                                    'sub_cost_center_id' =>  $sub_cost_center_id,
+                                    'cost_centre_id' => $cost_centre_id,
+                                    'chart_of_account_id' => $cwip_coa_id,
+                                    'debit' => 0,
+                                    'credit' => $amount,
+                                    'narration' => "",
+                                    'type' => 'product-delivery',
+                                    'source' => $requisitionDeliveryItem->id
+                                ]);
+                            }else{
+                                DB::rollback();
+                                return $this->backWithError("Product $product->name COGS ledger head not found!");
+                            }
+
                         }
                     }
 
-                    $result = $this->updateInventoryAndLog($request, $product, $deliveryQty, $request->warehouse_id[$productId], $requisitionDelivery->reference_no);
+                    $result = $this->updateInventoryAndLog($request, $product, $deliveryQty, $request->warehouse_id[$productId], $requisitionDelivery->reference_no,$requisition);
 
                     // check delivery qty and warehouse wise product qty
                     if ($result === false){
@@ -1312,19 +1395,26 @@ class StoreController extends Controller
             }
             */
 
-            if(isset($ledgerItems[0])){
-                $optional_data = [
+            if(!$project && count($ledgerItems) > 0){
+                $optional_data = (Object)[
                     'subject_id' => $requisitionDelivery->id,
                     'subject_type' => 'App\Models\PmsModels\RequisitionDelivery',
                     'source_point' => 'Requisition Delivery'
                 ];
                 $entry = saveLedgerEntries(5, date('Y-m-d H:i:s', strtotime($request->delivery_date.' '.date('H:i:s'))), 1, '', 'Product Delivery', $ledgerItems,
                 $purchaseOrder->relQuotation->exchange_rate_id, 0, 0, 0, getCostCentreCompany($purchaseOrder->cost_centre_id),$optional_data);
+                if($entry['success'] == false)
+                {
+                    DB::rollback();
+                    return $this->backWithError('Failed to create journal');
+                }
                 savePOEntry($entry, $purchaseOrder->relQuotation->supplier_id, $purchaseOrder->id, 'product-delivery');
+            }elseif (!$project && count($ledgerItems) == 0) {
+                DB::rollback();
+                return $this->backWithError('Product ledger head not found!');
             }
 
             DB::commit();
-
             return $this->backWithSuccess('Requisition Delivery Successfully');
 
         }catch (Throwable $th){
@@ -1339,16 +1429,26 @@ class StoreController extends Controller
     * @return \Illuminate\Http\Response
     */
 
-    public function storeRequisitionDelivery($request){
-        return RequisitionDelivery::create([
-            'requisition_id'=>$request->requisition_id,
-            'reference_no'=>$request->reference_no,
-            'delivery_date'=>date('Y-m-d',strtotime($request->delivery_date)),
-            'note'=>$request->note,
-            'delivery_by'=>Auth::user()->id,
-            'created_by'=>Auth::user()->id,
-        ]);
-    }
+    // public function storeRequisitionDelivery($request){
+    //     $refNo = $request->reference_no;
+    //     if(Requisition::where('reference_no',$request->reference_no)->exists())
+    //     {
+    //         $parts = explode('-', $refNo);
+    //         $lastPart = (int)end($parts);
+    //         $lastPart++;
+    //         $incrementedLastPart = sprintf("%0".strlen(end($parts))."d", $lastPart);
+    //         $parts[count($parts) - 1] = $incrementedLastPart;
+    //         $refNo = implode('-', $parts);
+    //     }
+    //     return RequisitionDelivery::create([
+    //         'requisition_id'=>$request->requisition_id,
+    //         'reference_no'=>$refNo,
+    //         'delivery_date'=>date('Y-m-d',strtotime($request->delivery_date)),
+    //         'note'=>$request->note,
+    //         'delivery_by'=>Auth::user()->id,
+    //         'created_by'=>Auth::user()->id,
+    //     ]);
+    // }
 
     /**
     * Update inventory & log.
@@ -1356,7 +1456,7 @@ class StoreController extends Controller
     * @return \Illuminate\Http\Response
     */
 
-    public function updateInventoryAndLog($request,$product,$deliveryQty,$warehouseId,$reference_no=''){
+    public function updateInventoryAndLog($request,$product,$deliveryQty,$warehouseId,$reference_no='',$requisition){
 
         //Update Inventory Summary
         $InventorySummary = InventorySummary::where([

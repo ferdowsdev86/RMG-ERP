@@ -1,11 +1,16 @@
 <template>
     <div>
-        <a v-if="([0,2,4,6,8].includes(parseInt(item.status)))"
+        <a v-if="([0,2,4,6,8,12,15,18,20,23].includes(parseInt(item.status))) && (parseInt($parent.attributes.user_id) === parseInt(item.author_id))"
            class="btn btn-xs btn-primary text-white"
            @click="$parent.confirmBillReceive(item, index)">
             <i class="fa fa-paper-plane-o bigger-120"></i>
         </a>
-        <a v-if="([0,2,4,6,8].includes(parseInt(item.status)))"
+        <a v-else-if="([0,2,4,6,8,12,15,18,20,23].includes(parseInt(item.status))) && (parseInt(item.is_draft) === 1) && !item.author_id"
+           class="btn btn-xs btn-primary text-white"
+           @click="$parent.confirmBillReceive(item, index)">
+            <i class="fa fa-paper-plane-o bigger-120"></i>
+        </a>
+        <a v-if="([0,2,4,6,8,12,15,18,20,23].includes(parseInt(item.status))) && (parseInt($parent.attributes.user_id) === parseInt(item.created_by))"
            class="btn btn-xs btn-info text-white"
            @click="$parent.editbillReceive(item, index)">
             <i class="ace-icon fa fa-pencil bigger-120"></i>

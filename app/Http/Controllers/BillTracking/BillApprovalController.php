@@ -50,8 +50,9 @@ class BillApprovalController extends Controller
     {
         $query = MrCommonApproval::with(['subject','creator'])
         ->where('status',0)
-        ->whereIn('approval_name',['cf_bill','bill_approval'])
-        ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver','Cost and Freight Bill Reviewer'])
+        ->whereIn('approval_name',['cf_bill','bill_approval','tt_rtgs_bill'])
+        ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver',
+        'Cost and Freight Bill Reviewer','TT RTGS Level One','TT RTGS Level Two','TT RTGS Level Three','TT RTGS Level Four'])
         ->where('notified_id','LIKE',"%".auth()->user()->id."%")
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
@@ -90,7 +91,7 @@ class BillApprovalController extends Controller
         })
         ->when(isset($request->user_id) && !empty($request->user_id),function($q) use ($request){
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
-                $u->where('created_by',$request->user_id);
+                $u->where('author_id',$request->user_id);
             });
         })
         ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
@@ -140,33 +141,61 @@ class BillApprovalController extends Controller
                     }
 
                 }else{
-                    $getProcess = BillReceive::getBillProcess();
-                    $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
-                    if($request->status == 5)
+                    if($billReceive->tt_rtgs == 1)
                     {
-                        if(in_array($billReceive->bill_receive_type,[10]))
+                        $getProcess = BillReceive::getBillProcess();
+                        $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
+                        if($request->status == 5)
                         {
-                            if(auth()->user()->canany(['Bill Approval Approver']) && auth()->user()->employee->as_department_id != 53)
+                            if(in_array($billReceive->bill_receive_type,[10]))
                             {
-                                $approval_status = 1;
-                                $bill_status =  5;
-                                $comment = $request->comment ? $request->comment : 'Approved';
+                                if(auth()->user()->canany(['Bill Approval Approver']) && auth()->user()->employee->as_department_id != 53)
+                                {
+                                    $approval_status = 1;
+                                    $bill_status =  5;
+                                    $comment = $request->comment ? $request->comment : 'Approved';
+                                }else{
+                                    $approval_status = 1;
+                                    $bill_status = 1;
+                                    $comment = $request->comment ? $request->comment : 'Approved By Merchandiser';
+                                }
                             }else{
                                 $approval_status = 1;
-                                $bill_status = 1;
-                                $comment = $request->comment ? $request->comment : 'Approved By Merchandiser';
+                                $bill_status = 5;
+                                $comment = $request->comment ? $request->comment : 'Approved';
                             }
-
                         }else{
-                            $approval_status = 1;
-                            $bill_status = 5;
-                            $comment = $request->comment ? $request->comment : 'Approved';
+                            $approval_status = 2;
+                            $bill_status = in_array($billReceive->bill_receive_type,[10,15]) ? 4 : $request->status;
+                            $comment = $request->comment ? $request->comment : (in_array($billReceive->bill_receive_type,[10,15]) ? 'Rejected By Merchandiser' : 'Rejected');
                         }
-
                     }else{
-                        $approval_status = 2;
-                        $bill_status = in_array($billReceive->bill_receive_type,[10,15]) ? 4 : $request->status;
-                        $comment = $request->comment ? $request->comment : (in_array($billReceive->bill_receive_type,[10,15]) ? 'Rejected By Merchandiser' : 'Rejected');
+                        $getProcess = BillReceive::getTtRtgsProcess();
+                        $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
+                        if(auth()->user()->canany(['TT RTGS Level One']) && $billReceive->status == 1)
+                        {
+                            $approval_status = $request->status == 5 ? 1 : 2;
+                            $bill_status = $request->status == 5 ? 17 : 2;
+                            $comment = $request->status == 5 ? ($request->comment ? $request->comment : 'Approved') : 'Rejected';
+                        }
+                        if(auth()->user()->canany(['TT RTGS Level Two']) && $billReceive->status == 17)
+                        {
+                            $approval_status = $request->status == 5 ? 1 : 2;
+                            $bill_status = $request->status == 5 ? 19 : 18;
+                            $comment = $request->status == 5 ? ($request->comment ? $request->comment : 'Approved') : 'Rejected';
+                        }
+                        if(auth()->user()->canany(['TT RTGS Level Three']) && $billReceive->status == 19)
+                        {
+                            $approval_status = $request->status == 5 ? 1 : 2;
+                            $bill_status = $request->status == 5 ? 21 : 20;
+                            $comment = $request->status == 5 ? ($request->comment ? $request->comment : 'Approved') : 'Rejected';
+                        }
+                        if(auth()->user()->canany(['TT RTGS Level Four']) && $billReceive->status == 21)
+                        {
+                            $approval_status = $request->status == 5 ? 1 : 2;
+                            $bill_status = $request->status == 5 ? 22 : 23;
+                            $comment = $request->status == 5 ? ($request->comment ? $request->comment : 'Approved') : 'Rejected';
+                        }
                     }
                 }
 
@@ -183,16 +212,23 @@ class BillApprovalController extends Controller
                 if(in_array($request->status,[1,5]))//1=Sent to HOD,5=Sent to Audit
                 {
                     if($approval->status == 1){
+
                         $finalFlag = 0;
                         if($billReceive->bill_receive_type == 1 && $billReceive->transport_bill_type == 1)
                         {
                             $billReceive->status =  7;
-                            if(!isset($approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+3])){
+                            if($approval['process_details']['stage'] == 1)
+                            {
+                                $finalFlag = 1;
+                            }else if(!isset($approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+3])){
                                 $finalFlag = 1;
                             }
                         }else{
                             $billReceive->status =  $bill_status;
-                            if(!isset($approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1])){
+                            if($approval['process_details']['stage'] == 1)
+                            {
+                                $finalFlag = 1;
+                            }else if(!isset($approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1])){
                                 $finalFlag = 1;
                             }
                         }
@@ -200,7 +236,7 @@ class BillApprovalController extends Controller
 
                         $flag = 1;
                         if($finalFlag == 0){
-                            // $approve_data_exist = false;
+                            $approve_data_exist = false;
                             $notification_data = [];
                             if($billReceive->bill_receive_type == 1 && $billReceive->transport_bill_type == 1)
                             {
@@ -208,11 +244,7 @@ class BillApprovalController extends Controller
                                 $nextProcess = $approvalProcess[$nextPermission];
                                 $users =  User::permission($nextProcess['permission'])->get();
                                 $notification_data['url'] = url('/bill-finance');
-                                $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for approval. Bill Invoice No. $billReceive->invoice_noe";
-                                // $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
-                                // ->whereIn('permission',[$nextPermission])
-                                // ->whereIn('status',[0,1])
-                                // ->where('subject_id',$billReceive->id)->exists();
+                                $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for approval. Bill Invoice No. $billReceive->invoice_no";
 
                             }else{
                                 if($billReceive->status == 1)
@@ -226,10 +258,6 @@ class BillApprovalController extends Controller
                                         })->get();
                                         $notification_data['url'] = url('/bill-tracking-approval');
                                         $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill submitted for approval. Bill Invoice No. $billReceive->invoice_no";
-                                        // $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
-                                        // ->whereIn('permission',[$nextPermission])
-                                        // ->whereIn('status',[0])
-                                        // ->where('subject_id',$billReceive->id)->exists();
                                     }else{
                                         $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
                                         $nextProcess = $approvalProcess[$nextPermission];
@@ -238,10 +266,6 @@ class BillApprovalController extends Controller
                                         })->get();
                                         $notification_data['url'] = url('/bill-tracking-approval');
                                         $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill submitted for approval. Bill Invoice No. $billReceive->invoice_no";
-                                        // $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
-                                        // ->whereIn('permission',[$nextPermission])
-                                        // ->whereIn('status',[0,1])
-                                        // ->where('subject_id',$billReceive->id)->exists();
                                     }
 
                                 }elseif ($billReceive->status == 5) {
@@ -249,11 +273,26 @@ class BillApprovalController extends Controller
                                     $nextProcess = $approvalProcess[$nextPermission];
                                     $users =  User::permission($nextProcess['permission'])->get();
                                     $notification_data['url'] = url('/bill-audit');
-                                    $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for approval. Bill Invoice No. $billReceive->invoice_noe";
-                                    // $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
-                                    // ->whereIn('permission',[$nextPermission])
-                                    // ->whereIn('status',[0,1])
-                                    // ->where('subject_id',$billReceive->id)->exists();
+                                    $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for approval. Bill Invoice No. $billReceive->invoice_no";
+                                }elseif (in_array($billReceive->status,[17,19,21,22])) {
+                                    if(!empty($approval['process_details']['max_amount']))
+                                    {
+                                        if($billReceive->amount >= $approval['process_details']['max_amount'] && $billReceive->currency == 1)//1=USD
+                                        {
+                                            $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
+                                            $nextProcess = $approvalProcess[$nextPermission];
+                                        }else{
+                                            $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+2];
+                                            $nextProcess = $approvalProcess[$nextPermission];
+                                        }
+                                    }else{
+                                        $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
+                                        $nextProcess = $approvalProcess[$nextPermission];
+                                    }
+                                    $users =  User::permission($nextProcess['permission'])->get();
+                                    $notification_data['url'] = url('/bill-tracking-approval');
+                                    $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for approval. Bill Invoice No. $billReceive->invoice_no";
+
                                 }
                             }
                             if(count($users) == 0){
@@ -263,9 +302,12 @@ class BillApprovalController extends Controller
                                 $data['message'] = 'No approval person found!';
                                 return response()->json($data);
                             }
+                            $approve_data_exist = !MrCommonApproval::where('approval_name',$approval->approval_name)
+                            ->where('permission',$nextProcess['permission'])
+                            ->where('status',0)
+                            ->where('subject_id',$billReceive->id)->exists();
 
-                            // if($nextProcess != null && $approve_data_exist)
-                            if($nextProcess != null)
+                            if($nextProcess != null && $approve_data_exist)
                             {
                                 $approval = array(
                                     'process_id' => $nextProcess['id'],
@@ -331,7 +373,7 @@ class BillApprovalController extends Controller
                     ]);
                 }
 
-                if(in_array($billReceive->status,[1,5,7]))
+                if(in_array($billReceive->status,[1,5,7,17,19,21,22]))
                 {
                     $data['type'] = 'success';
                     $data['message'] = "Approved";

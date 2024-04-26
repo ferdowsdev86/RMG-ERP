@@ -45,6 +45,7 @@ class InventoryActionControl extends Model
             $summary=$model;
             $summary->qty = $this->qty+$model->qty;
             $summary->total_price = $this->totalPrice+$model->total_price;
+            $summary->unit_price = ($summary->total_price/$summary->qty);
         }else{
             $summary = new InventorySummary();
             $summary->qty = $this->qty;

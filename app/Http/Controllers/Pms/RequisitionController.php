@@ -91,7 +91,9 @@ class RequisitionController extends Controller
             ->whereIn('id', $categoryIds)
             ->get();
 
-            $requisitions = Requisition::with(['items','items.product.category.category','purchaseOrders.purchaseOrder'])
+            $requisitions = Requisition::with(['items','items.product.category.category',
+            'items.product.relInventorySummary',
+            'purchaseOrders.purchaseOrder'])
             ->when(!auth()->user()->hasRole('Super Admin'),function($q){
                 $q->where('author_id', auth()->user()->id);
             })
@@ -224,6 +226,19 @@ class RequisitionController extends Controller
                     if(in_array($requisition->status,[3,4])){
                         $actions.='<li><a href="'. route('pms.requisition.requisition.edit',$requisition->id) .'?redirect=requisition&editor=author" title="Click Here To Edit" class="requisition-edit"><i class="la la-edit"></i>Edit</a>
                         </li>';
+                        if($requisition->status == 3)
+                        {
+                            $stock_qty = 0;
+                            foreach($requisition->items as $item)
+                            {
+                                $stock_qty += isset($item->product->relInventorySummary->qty)?$item->product->relInventorySummary->qty:0;
+                            }
+                            if($stock_qty > 0)
+                            {
+                                $actions.='<li><a href="'.route('pms.store-manage.store-requisition.delivery',$requisition->id).'" title="Click Here To Delivery" class="requisition-edit"><i class="las la-people-carry"></i>Confirm Delivery</a></li>';
+                            }
+                        }
+
                         $actions.='<li><a href="javascript:void(0)"  onclick="sendRequisition($(this))" class="sendRequisition" data-id="'.$requisition->id.'"
                           data-status="1" data-type="1" data-reqtype="'.$requisition->type.'" title="'.(in_array($requisition->type,[1,2,3]) ? 'Generate IOU and Send For Approval' : 'Click Here To Send').'">
                           '.(in_array($requisition->type,[1,2,3]) ? '<i class="las la-file"></i>Generate IOU' : '<i class="la la-paper-plane"></i>Send').'</a>

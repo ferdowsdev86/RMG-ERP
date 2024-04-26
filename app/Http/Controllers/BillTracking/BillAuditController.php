@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Cache;
 use App\Models\Merch\MrCommonApproval;
 use App\Models\PmsModels\HrDepartment;
 use App\Models\BillTracking\BillReceive;
+use App\Models\PmsModels\Accounts\Entry;
 use App\Models\BillTracking\GRIRPassModel;
 use App\Models\BillTracking\accountJournal;
 use App\Models\BillTracking\Setup\BillType;
@@ -103,7 +104,7 @@ class BillAuditController extends Controller
         })
         ->when(isset($request->user_id) && !empty($request->user_id),function($q) use ($request){
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
-                $u->where('created_by',$request->user_id);
+                $u->where('author_id',$request->user_id);
             });
         })
         ->when(isset($request->causer_id) && !empty($request->causer_id),function($q) use ($request){
@@ -207,10 +208,10 @@ class BillAuditController extends Controller
                             }
                         }
 
-                        // $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
-                        //         ->whereIn('permission',[$nextPermission])
-                        //         ->whereIn('status',[0,1])
-                        //         ->where('subject_id',$billReceive->id)->exists();
+                        $approve_data_exist = !MrCommonApproval::where('approval_name',$approval->approval_name)
+                        ->where('permission',$nextProcess['permission'])
+                        ->where('status',0)
+                        ->where('subject_id',$billReceive->id)->exists();
                         $billReceive->update();
                         $users =  User::permission($nextProcess['permission'])->get();
 
@@ -222,8 +223,7 @@ class BillAuditController extends Controller
                             return response()->json($data);
                         }
 
-                        // if($nextProcess != null && $approve_data_exist)
-                        if($nextProcess != null)
+                        if($nextProcess != null && $approve_data_exist)
                         {
                             $approval = array(
                                 'process_id' => $nextProcess['id'],
@@ -290,6 +290,7 @@ class BillAuditController extends Controller
                             }
                             Cache::forget('typewise_approval_count');
                         }
+
                     }
                 }else{
                     $billReceive->status = 6;
@@ -312,6 +313,13 @@ class BillAuditController extends Controller
                     $data['message'] = "Approved";
                 }else{
                     $data['message'] = "Rejected";
+                    $remove_journal = $this->billTrackingService->remove_previous_journal($billReceive);
+                    if($remove_journal['status'] == 'error')
+                    {
+                        DB::rollback();
+                        $data['message'] = $remove_journal['message'];
+                        return response()->json($data);
+                    }
                 }
             }else{
                 $causer = User::find($approval->causer_id);

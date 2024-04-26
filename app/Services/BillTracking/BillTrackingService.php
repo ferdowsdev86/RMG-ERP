@@ -19,6 +19,8 @@ use App\Models\Commercial\Setup\ExportForwarder;
 use App\Models\Commercial\Setup\ShippingCompany;
 use App\Models\PmsModels\Accounts\ChequeBookPage;
 use App\Models\PmsModels\Accounts\ChequeRegister;
+use App\Models\PmsModels\Accounts\EntryItem;
+use App\Models\PmsModels\SupplierLedgers;
 
 class BillTrackingService
 {
@@ -930,5 +932,33 @@ class BillTrackingService
             'credit_account_id'=>$credit_account_id,
             'supplier_type'=>$stype,
         ];
+    }
+
+    public function remove_previous_journal($billReceive)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $entries = Entry::with('items')->where('subject_id',$billReceive->id)->whereIn('subject_type', ['Bill Payable','Bill Provision'])->get();
+            if(!$entries->isEmpty())
+            {
+                EntryItem::whereIn('entry_id',collect($entries)->pluck('id')->unique()->filter()->all())->delete();
+                SupplierLedgers::whereIn('entry_id',collect($entries)->pluck('id')->unique()->filter()->all())->delete();
+                $deleted = Entry::whereIn('id',collect($entries)->pluck('id')->unique()->filter()->all())->delete();
+                if($deleted)
+                {
+                    $data['status'] = 'success';
+                    $data['message'] = 'Removed';
+                }
+            }else{
+                $data['status'] = 'success';
+                $data['message'] = 'No journal found';
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return $data;
     }
 }

@@ -31,8 +31,9 @@ class BillReceive extends Model
 
     protected static $cf_bill_process = ['module'=>'Bill-Tracking', 'name'=>'Cost and Freight Bill'];
     protected static $bill_process = ['module'=>'Bill-Tracking', 'name'=>'Bill Approval'];
+    protected static $tt_rtgs_process = ['module'=>'Bill-Tracking', 'name'=>'TT RTGS'];
 
-    protected $with = ['bill','tr_bill_type','unit','supplier', 'bill_receive_file', 'invoice', 'com_invoice','insurance_list','costcenter','department','currencyData','submitted_by'];
+    protected $with = ['bill','tr_bill_type','unit','supplier', 'bill_receive_file', 'invoice', 'com_invoice','insurance_list','costcenter','department','currencyData','submitted_by','author'];
 
     public function subject()
     {
@@ -114,6 +115,10 @@ class BillReceive extends Model
     {
         return $this->belongsTo(User::class,'created_by','id');
     }
+    public function author()
+    {
+        return $this->belongsTo(User::class,'author_id','id');
+    }
     public function entries()
     {
         return $this->hasMany(Entry::class,'subject_id','id')->whereIn('subject_type',['Bill Provision','Bill Payable','Bill Settlement']);
@@ -139,6 +144,17 @@ class BillReceive extends Model
     public function bill_process()
     {
         return $this->hasMany(MrCommonApproval::class, 'subject_id', 'id')->where('approval_name','bill_approval');
+    }
+
+    public static function getTtRtgsProcess()
+    {
+        $module = self::$tt_rtgs_process;
+        return ApprovalProcess::getApprovalProcessByNameModule($module);
+    }
+
+    public function tt_rtgs_process()
+    {
+        return $this->hasMany(MrCommonApproval::class, 'subject_id', 'id')->where('approval_name','tt_rtgs_bill');
     }
 
 }

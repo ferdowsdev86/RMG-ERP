@@ -79,6 +79,9 @@
                                                             <template v-else-if="column.key === 'grir_status'">
                                                                 {{ row.grir_status ?  grir_status.find(item => parseInt(item.value) === parseInt(row.grir_status))?.key : '' }}
                                                             </template>
+                                                            <template v-else-if="column.key === 'tt_rtgs'">
+                                                                {{ row.tt_rtgs ?  tt_rtgs_status.find(item => parseInt(item.value) === parseInt(row.tt_rtgs))?.key : '' }}
+                                                            </template>
                                                             <template v-else>
                                                                 {{ row[column.key] }}
                                                             </template>
@@ -236,6 +239,15 @@
                                             <label for="grir_status">GR/IR</label>
                                         </div>
                                     </div>
+                                    <div class="col-12">
+                                        <div class="form-group has-float-label" style="">
+                                            <v-select v-model="fields.tt_rtgs" :options="tt_rtgs_status"
+                                                label="key"
+                                                :reduce="(st) => st.value"
+                                                placeholder="Select Plaese..."></v-select>
+                                            <label for="tt_rtgs_status">TT/RTGS</label>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -272,7 +284,8 @@ export default {
                 cost_center: "",
                 supplier_type:'',
                 section_type:'',
-                grir_status:2
+                grir_status:2,
+                tt_rtgs:'0'
             },
             supplier_type:[
                 {value:1,key:'Merchandise Supplier'},
@@ -291,6 +304,10 @@ export default {
             grir_status:[
                 {value:1,key:'Yes'},
                 {value:2,key:'No'}
+            ],
+            tt_rtgs_status:[
+                {value:'0',key:'No'},
+                {value:'1',key:'Yes'}
             ],
             delayTimeout:null,
             top: "0px",
@@ -365,6 +382,14 @@ export default {
                         title: "GR/IR",
                         type: "text",
                         key: "grir_status",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "TT/RTGS",
+                        type: "text",
+                        key: "tt_rtgs",
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'
@@ -550,6 +575,7 @@ export default {
                 supplier_type: data.supplier_type ? parseInt(data.supplier_type) : '',
                 section_type: data.section_type ? parseInt(data.section_type) : '',
                 grir_status: data.grir_status ? parseInt(data.grir_status) : '',
+                tt_rtgs: data.tt_rtgs ?? '0',
             };
             this.modalType = "Update";
             this.modalTitle = `Edit Bill Type`;

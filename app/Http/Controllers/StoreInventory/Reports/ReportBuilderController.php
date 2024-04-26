@@ -655,7 +655,10 @@ class ReportBuilderController extends Controller
                                 // 'f.fabric_width as act_width',
                                 DB::raw("CASE WHEN f.act_width = '' THEN f.inv_width ELSE f.act_width END as act_width"),
                                 // 'f.act_width',
-                                'f.lot_no','f.inv_yds','f.act_yds', 'c.clr_id', 'c.clr_name', 'c.clr_code', 'c.clr_addt_name', 'u.name as inspected_by','st.stl_no','f.fabric_width_first','f.fabric_width_middle','f.fabric_width_last',
+                                'f.lot_no','f.inv_yds',
+                                DB::raw("CASE WHEN f.act_yds = '' THEN f.fabric_length ELSE f.act_yds END as act_yds"),
+                                // 'f.act_yds', 
+                                'c.clr_id', 'c.clr_name', 'c.clr_code', 'c.clr_addt_name', 'u.name as inspected_by','st.stl_no','f.fabric_width_first','f.fabric_width_middle','f.fabric_width_last',
                                 DB::raw("CASE WHEN f.inspection_status = '2' THEN 'Complete'
                                 WHEN f.inspection_status = '1' THEN 'Processing' ELSE '' END AS inspection_status_text"),'f.inspection_status',
                                 'f.total_point','f.avg_point',

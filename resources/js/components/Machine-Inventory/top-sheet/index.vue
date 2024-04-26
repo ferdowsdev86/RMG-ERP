@@ -274,7 +274,7 @@
                                     <tr>
                                         <th scope="row">{{ item.hr_floor_name }}</th>
                                         <td>{{ item.present_mp }}</td>
-                                        <td>{{ item.day_working_hour }}</td>
+                                        <td>{{ numberFormat(parseFloat(item.day_man_hrs) / parseFloat(item.present_mp), 2, '.', ',')  }}</td>
                                         <td>{{ item.monthly_day_working_hour }}</td>
                                         <td>{{ numberFormat(item.plan_target, 0, '.', ',') }}</td>
                                         <td>{{ numberFormat(item.output_qty, 0, '.', ',') }}</td>
@@ -430,13 +430,21 @@ export default {
             return Object.values(data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.present_mp) && value.present_mp != null && value.present_mp != "" ? value.present_mp : 0), 0);
         },
         totalDay(data) {
-            return Object.values(data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.day_working_hour) && value.day_working_hour != null && value.day_working_hour != "" ? value.day_working_hour : 0), 0);
+            // value.day_man_hrs / value.present_mp
+            let _data = Object.values(data);
+
+            let total = 0;
+            _data.map(d => {
+                total += parseFloat(d.day_man_hrs) / parseFloat(d.present_mp);
+            });
+            return this.numberFormat(total / _data.length, 2, '.', ',');
+            // return Object.values(data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.day_working_hour) && value.day_working_hour != null && value.day_working_hour != "" ? value.day_working_hour : 0), 0);
         },
         totalMtd(data, isNumFormat = true) {
             let total = Object.values(data).reduce((total, value) => parseFloat(total) + parseFloat(!isNaN(value.monthly_day_working_hour) && value.monthly_day_working_hour != null && value.monthly_day_working_hour != "" ? value.monthly_day_working_hour : 0), 0);
 
             if (isNumFormat) {
-                return this.numberFormat(total, 2, '.', ',');
+                return this.numberFormat(total / Object.values(data).length, 2, '.', ',');
             }
 
             return total;

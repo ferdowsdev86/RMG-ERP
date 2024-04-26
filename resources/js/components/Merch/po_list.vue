@@ -232,7 +232,7 @@ export default {
                             label: "Order wise PO List",
                             icon: "fa-list",
                             url: row => `merch/po-order?order_id=${row.order_id}`,
-                            disabled: row => this.super_admin == true ? false : this.order_wise_po_list
+                            disabled: row => this.super_admin || this.order_wise_po_list ? false : true
                         },
                         {
                             label: "Edit PO",
@@ -254,7 +254,7 @@ export default {
                             label: "PO Costing",
                             icon: "fa-dollar",
                             url: row => `merch/purchase-order-costing/${row.po_id}`,
-                            disabled: row => this.super_admin == true ? false : this.po_costing
+                            disabled: row => this.super_admin || this.po_costing ? false : true
                         },
                         {
                             label: "View PO",
@@ -291,7 +291,7 @@ export default {
                             label: "PO Sync",
                             icon: "fa-refresh",
                             action: this.poSyncAction,
-                            disabled: row => (this.super_admin == true || this.po_syn == true) ? false : true
+                            disabled: row => this.super_admin || this.po_syn ? false : true
                         },
                     ] : [
                         {

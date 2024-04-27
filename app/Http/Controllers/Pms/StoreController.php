@@ -87,7 +87,8 @@ class StoreController extends Controller
                 $q->where('delivery_status','delivered');
             })
             ->when($deliveryStatus == 'partial-delivered',function($q){
-                $q->whereIn('delivery_status',['partial-delivered','rfp'])->whereHas('purchaseOrders.purchaseOrder.relGoodsReceivedItemStockIn');
+                $q->whereIn('delivery_status',['partial-delivered','rfp'])
+                ->whereHas('purchaseOrders.purchaseOrder.relGoodsReceivedItemStockIn');
             })
             // ->where(['status'=>1,'delivery_status'=>$deliveryStatus])
             ->when(!datatableOrdering(), function($query){
@@ -1271,7 +1272,8 @@ class StoreController extends Controller
                                     'chart_of_account_id' => $inventory_coa_id,
                                     'debit' => 0,
                                     'credit' => $amount,
-                                    'narration' => "Delivery :: ".(collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->count() > 0 ? collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->first()->inventory_coa->name : '')." Credit",
+                                    'narration' => "Delivery :: Product Credit",
+                                    // 'narration' => "Delivery :: ".(collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->count() > 0 ? collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->first()->inventory_coa->name : '')." Credit",
                                     'type' => 'product-delivery',
                                     'source' => $requisitionDeliveryItem->id
                                 ]);
@@ -1332,7 +1334,7 @@ class StoreController extends Controller
                         $requisitionModel->update(['delivery_status'=>'partial-delivered']);
                     }
 
-                    //Notification
+                //Notification
 
                     if(!empty($requisitionItem))
                     {
@@ -1412,14 +1414,29 @@ class StoreController extends Controller
                     'subject_type' => 'App\Models\PmsModels\RequisitionDelivery',
                     'source_point' => 'Requisition Delivery'
                 ];
+
+                $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
+                if($purchaseOrder)
+                {
+                    $purchaseOrder->relQuotation->exchange_rate_id;
+                    $cost_centre_id = $purchaseOrder->cost_centre_id;
+                }else{
+                    $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
+                    $cost_centre_id = collect($ledgerItems)->first()['cost_centre_id'];
+                }
+
                 $entry = saveLedgerEntries(5, date('Y-m-d H:i:s', strtotime($request->delivery_date.' '.date('H:i:s'))), 1, '', 'Product Delivery', $ledgerItems,
-                $purchaseOrder->relQuotation->exchange_rate_id, 0, 0, 0, getCostCentreCompany($purchaseOrder->cost_centre_id),$optional_data);
+                $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_centre_id),$optional_data);
                 if($entry['success'] == false)
                 {
                     DB::rollback();
                     return $this->backWithError('Failed to create journal');
                 }
-                savePOEntry($entry, $purchaseOrder->relQuotation->supplier_id, $purchaseOrder->id, 'product-delivery');
+                if($purchaseOrder)
+                {
+                    savePOEntry($entry, $purchaseOrder->relQuotation->supplier_id, $purchaseOrder->id, 'product-delivery');
+                }
+
             }elseif (!$project && count($ledgerItems) == 0) {
                 DB::rollback();
                 return $this->backWithError('Product ledger head not found!');

@@ -1197,9 +1197,14 @@ class StoreController extends Controller
                         return $query->where('product_id', $requisitionItem->product_id);
                     })
                     ->first();
+                    if($purchaseOrder)
+                    {
+                        $cwip_coa_id = collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->count() > 0 ?
+                        collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->first()->cwip_asset_account_id : 0;
+                    }else{
+                        $cwip_coa_id = 0;
+                    }
 
-                    $cwip_coa_id = collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->count() > 0 ?
-                    collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->first()->cwip_asset_account_id : 0;
 
                     $requisitionDeliveryItem = RequisitionDeliveryItem::create([
                         'requisition_delivery_id' => $requisitionDelivery->id,
@@ -1240,7 +1245,13 @@ class StoreController extends Controller
                         {
 
                             $cogs_coa = CcAgCoa::where([['cc_id',$sub_cost_center_id ? $sub_cost_center_id : $cost_centre_id],['product_id',$productId],['product_type',$product_type]])->first();
-                            $inventory_coa_id = collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->count() > 0 ? collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->first()->inventory_account_id : '';
+                            if($purchaseOrder)
+                            {
+                                $inventory_coa_id = collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->count() > 0 ? collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->first()->inventory_account_id : '';
+
+                            }else{
+                                $inventory_coa_id = $product->inventory_account_id;
+                            }
 
                             if($cogs_coa)
                             {

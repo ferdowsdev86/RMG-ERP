@@ -279,7 +279,8 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 
     // PO Modify
     Route::get('po-modify/{po_id}', 'PoModifyController@edit');
-    Route::post('po-modify-manual', 'PoModifyController@manualUpdate');
+    Route::post('po-modify-manual', 'PoModifyController@modifyManualUpdate');
+    Route::post('po-modify-auto', 'PoModifyController@modifyAutoUpdate');
 });
 
 /*

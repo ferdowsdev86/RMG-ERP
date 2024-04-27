@@ -207,10 +207,14 @@ class BillFinanceController extends Controller
                             $nextProcess = null;
                         }
                         $billReceive->update();
-                        $approve_data_exist = !MrCommonApproval::where('approval_name',$approval->approval_name)
-                        ->where('permission',$nextProcess['permission'])
-                        ->where('status',0)
-                        ->where('subject_id',$billReceive->id)->exists();
+                        if($nextProcess != null)
+                        {
+                            $approve_data_exist = !MrCommonApproval::where('approval_name',$approval->approval_name)
+                            ->where('permission',$nextProcess['permission'])
+                            ->where('status',0)
+                            ->where('subject_id',$billReceive->id)->exists();
+                        }
+
                         if($nextProcess != null && $approve_data_exist)
                         {
                             $users =  User::permission($nextProcess['permission'])->get();
@@ -324,6 +328,7 @@ class BillFinanceController extends Controller
                 $causer = User::find($approval->causer_id);
                 $data['message'] = 'Bill already '.($approval->status == 1 ? 'approved by' : 'rejected by').' '.$causer->name.'. Please click refresh button.';
             }
+            dd('ok');
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

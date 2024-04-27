@@ -653,8 +653,12 @@ class ReportBuilderController extends Controller
                                 // ->leftJoin('users', 'users.id', 'f.inspected_by')
                                 ->select('st.stl_no', 'art.composition', 'art.construction', 'f.id','f.roll_no', 'f.sup_roll_no', 'f.inv_width','f.remarks',
                                 // 'f.fabric_width as act_width',
-                                'f.act_width',
-                                'f.lot_no','f.inv_yds','f.act_yds', 'c.clr_id', 'c.clr_name', 'c.clr_code', 'c.clr_addt_name', 'u.name as inspected_by','st.stl_no','f.fabric_width_first','f.fabric_width_middle','f.fabric_width_last',
+                                DB::raw("CASE WHEN f.act_width = '' THEN f.inv_width ELSE f.act_width END as act_width"),
+                                // 'f.act_width',
+                                'f.lot_no','f.inv_yds',
+                                DB::raw("CASE WHEN f.act_yds = '' THEN f.fabric_length ELSE f.act_yds END as act_yds"),
+                                // 'f.act_yds', 
+                                'c.clr_id', 'c.clr_name', 'c.clr_code', 'c.clr_addt_name', 'u.name as inspected_by','st.stl_no','f.fabric_width_first','f.fabric_width_middle','f.fabric_width_last',
                                 DB::raw("CASE WHEN f.inspection_status = '2' THEN 'Complete'
                                 WHEN f.inspection_status = '1' THEN 'Processing' ELSE '' END AS inspection_status_text"),'f.inspection_status',
                                 'f.total_point','f.avg_point',
@@ -866,7 +870,15 @@ class ReportBuilderController extends Controller
             $total_inspected_yds = collect($fabric_inspection)->sum('inv_yds');
             $total_inspected_rolls = collect($fabric_inspection)->count();
 
-            $total_avg_width = number_format((collect($fabric_inspection)->sum('act_width')/$total_inspected_rolls),2,'.','');
+            $total_avg_width = number_format((collect($fabric_inspection)
+                                // ->map(function($x) {
+                                //     if ($x->act_width == '') {
+                                //         $x->act_width = 0;
+                                //     }
+                                //     return $x;
+                                // })
+                                ->sum('act_width') / $total_inspected_rolls), 2, '.', '');
+
             if(($total_inspected_yds * $total_avg_width) > 0 && ($total_defect_points * 3600) > 0){
                 $total_point = number_format(($total_defect_points * 3600) / ($total_inspected_yds * $total_avg_width),2,'.','');
             }else{

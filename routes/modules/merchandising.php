@@ -158,6 +158,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::post('orders/sizeGroupAdd', 'OrderController@sizeGroupAdd');
     Route::get('monthReservatiionCheck', 'OrderController@monthReservatiionCheck');
     Route::post('/orders-list-data', 'OrderController@list');
+    Route::get('unit-wise-style', 'Orders\OrderController@unitWiseStyle'); 
     Route::get('/orders-activity', 'OrderController@activityIndex');
     Route::get('/orders-activity-list', 'OrderController@activityList');
     Route::get('orders/approval-history/{order_id}/{type}', 'OrderController@approvalHistory');

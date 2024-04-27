@@ -87,13 +87,13 @@ class BillReceiveController extends Controller
     {
         $data['billType'] = [];
         if (auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer')) {
-            $data['billType'] = BillType::select('id', 'bill_type', 'supplier_type','coa_id','section_type')->get();
+            $data['billType'] = BillType::select('id', 'bill_type', 'supplier_type','coa_id','section_type','tt_rtgs')->get();
         } else {
             $data['billType'] = BillType::with('many_departments')->where(function($q){
                 $q->whereHas('many_departments', function ($query){
                     $query->where('department_id', auth()->user()->employee->as_department_id);
                 });
-            })->select('id', 'bill_type', 'supplier_type','coa_id','section_type')->get();
+            })->select('id', 'bill_type', 'supplier_type','coa_id','section_type','tt_rtgs')->get();
         }
         $merchant_supplier = Supplier::select("sup_id as id","sup_name as name",DB::raw("'1' as st"))->addSelect(DB::raw("'App\\\\Models\\\\Merch\\\\Supplier' as subject_type"))->where('status',1)->get()->toArray();
         $transport_suppliers = TrSupplier::where('status',1)->selectRaw("id,name,'App\\\\Models\\\\Transport\\\\TrSupplier' as subject_type,'2' as st")->get()->toArray();
@@ -138,9 +138,17 @@ class BillReceiveController extends Controller
         $query = BillReceive::with(['subject','truck_no']);
         $userId = auth()->user()->id;
         if (!auth()->user()->hasRole('Super Admin')) {
-            $query->where(function($q) use ($userId){
-                $q->where('created_by', $userId);
-            });
+            if(auth()->user()->canany(['Bill Draft']))
+            {
+                $query->where(function($q) use ($userId){
+                    $q->where('author_id', $userId)->orWhere('is_draft', 1);
+                });
+            }else{
+                $query->where(function($q) use ($userId){
+                    $q->where('author_id', $userId)->orWhere('created_by', $userId);
+                });
+            }
+
         }
         $query->when(isset($request->invoice_no) && !empty($request->invoice_no),function($q) use ($request){
             $q->where('invoice_no','LIKE',"%".$request->invoice_no."%");
@@ -292,12 +300,43 @@ class BillReceiveController extends Controller
             }
             return response()->json($data);
         }
-
-        if(BillReceive::where([['bill_receive_type',$input->bill_receive_type],['invoice_no',$input->invoice_no]])->exists())
+        if($input->bill_receive_type == 1)
         {
-            $data["message"][] = 'This invoice no already submiited!';
-            return response()->json($data);
+            if($input->supplier_id)
+            {
+                if(BillReceive::where([['bill_receive_type',$input->bill_receive_type],
+                ['invoice_no',$input->invoice_no],['transport_bill_type',$input->transport_bill_type],['supplier_id',$input->supplier_id]])->exists())
+                {
+                    $data["message"][] = 'This invoice no already submiited!';
+                    return response()->json($data);
+                }
+            }else{
+                if(BillReceive::where([['bill_receive_type',$input->bill_receive_type],
+                ['invoice_no',$input->invoice_no],['transport_bill_type',$input->transport_bill_type]])->exists())
+                {
+                    $data["message"][] = 'This invoice no already submiited!';
+                    return response()->json($data);
+                }
+            }
+        }else{
+            if($input->supplier_id)
+            {
+                if(BillReceive::where([['bill_receive_type',$input->bill_receive_type],
+                ['invoice_no',$input->invoice_no],['supplier_id',$input->supplier_id]])->exists())
+                {
+                    $data["message"][] = 'This invoice no already submiited!';
+                    return response()->json($data);
+                }
+            }else{
+                if(BillReceive::where([['bill_receive_type',$input->bill_receive_type],['invoice_no',$input->invoice_no]])->exists())
+                {
+                    $data["message"][] = 'This invoice no already submiited!';
+                    return response()->json($data);
+                }
+            }
         }
+
+
         $billType = BillType::find($input->bill_receive_type);
 
         if($billType->section_type != 3)
@@ -313,7 +352,6 @@ class BillReceiveController extends Controller
         try {
 
             $departmentId = $input->department_id ? $input->department_id : auth()->user()->employee->as_department_id;
-
             $supplierType = '';
             if($vehicle_model_type)
             {
@@ -337,9 +375,13 @@ class BillReceiveController extends Controller
                 'supplier_name' => $input->supplier_name,
                 'iou_adjust' => $input->iou_adjust,
                 'iou_id' => $input->iou_id,
+                'iou_adjustment' => $input->iou_adjust == 2 ? 1 : 0,
                 'supplier_type' => $supplierType,
                 'bill_of_date' => $input->bill_of_date ? $input->bill_of_date : date('Y-m-d'),
                 'created_by' => auth()->user()->id,
+                'author_id' => $input->is_draft == 2 ? auth()->user()->id : null,
+                'tt_rtgs' => $input->tt_rtgs,
+                'is_draft' => $input->is_draft ? $input->is_draft : 2
             ];
 
             if($input->bill_receive_type == 13)//Insurance Charge Import
@@ -375,22 +417,22 @@ class BillReceiveController extends Controller
             }
 
             //Bill Commercial Invoices
-            if (count($input->commercial_invoice) != 0) {
-                foreach ($input->commercial_invoice as $q) {
-                    if(DB::table('mbm_bt.bt_commercial_invoice as ci')
+            if (count($input->commercial_invoice) > 0) {
+                $com_invoices =  DB::table('mbm_bt.bt_commercial_invoice as ci')
                     ->join('mbm_bt.bill_receive as b','ci.bill_recieve_id','b.id')
                     ->where([
                         'b.bill_receive_type' => $input->bill_receive_type,
-                        'ci.source_id'=>$q->source_id,
-                        'ci.source_type'=>$q->source_type,
-                    ])->count() > 0)
-                    {
-                        break;
-                        DB::rollBack();
-                        $data["message"][] = $billType->section_type == 2 ? "This invoice $q->invoice_no is already submitted" : "This bl no $q->invoice_no is already submitted";
-                        return response()->json($data);
-                    }else{
-                        BtCommercialInvoice::create([
+                        'ci.source_type'=>collect($input->commercial_invoice)->first()->source_type,
+                    ])->whereIn('ci.source_id',collect($input->commercial_invoice)->pluck('source_id')->all())->get();
+                if(count($com_invoices) > 0)
+                {
+                    DB::rollBack();
+                    $invoices = implode(', ',collect($input->commercial_invoice)->whereIn('source_id',collect($com_invoices)->pluck('source_id'))->pluck('invoice_no')->all());
+                    $data["message"][] = "This $invoices has already been submitted";
+                    return response()->json($data);
+                }else{
+                    BtCommercialInvoice::insert(collect($input->commercial_invoice)->unique('source_id')->map(function($q) use ($result){
+                        return [
                             'bill_recieve_id'=>$result->id,
                             'source_id'=>$q->source_id,
                             'source_type'=>$q->source_type,
@@ -400,8 +442,8 @@ class BillReceiveController extends Controller
                             'unit_id'=>$q->unit_id,
                             'created_by'=>auth()->user()->id,
                             'created_at'=>date('Y-m-d H:i:d')
-                        ]);
-                    }
+                        ];
+                    })->all());
                 }
             }
 
@@ -481,6 +523,7 @@ class BillReceiveController extends Controller
         try {
             $billReceive = BillReceive::with('bill','tr_bill_type')->findOrFail($id);
             $bill_name = $billReceive->bill->bill_type.(isset($billReceive->tr_bill_type->name) ? ' ('.$billReceive->tr_bill_type->name.')' : '');
+
             if($billReceive->bill->approval_process_id == 11)
             {
                 $billReceive->status = 10;//Sent to Reviewer
@@ -490,22 +533,33 @@ class BillReceiveController extends Controller
                 $description = 'Cost and Freight Bill';
                 $getProcess = BillReceive::getCFBillProcess();
             }else {
-                if(in_array($billReceive->bill_receive_type,[10]))
+                if($billReceive->tt_rtgs == 1)
                 {
-                    $billReceive->status = 3;//3=Sent to merchandiser
-                    $receive_status = 3;//3=Sent to merchandiser
-                    $comment = "Sent For Merchandiser Approval";
+                    if(in_array($billReceive->bill_receive_type,[10]))
+                    {
+                        $billReceive->status = 3;//3=Sent to merchandiser
+                        $receive_status = 3;//3=Sent to merchandiser
+                        $comment = "Sent For Merchandiser Approval";
+                    }else{
+                        $billReceive->status = 1;//3=Sent HOD Approval
+                        $receive_status = 1;//3=Sent HOD Approval
+                        $comment = "Sent For Supervisor Approval";
+                    }
+                    $billReceive->merchandiser_id = in_array($billReceive->bill_receive_type,[10]) ? $request->merchandiser_id : '';
+                    $approval_name = 'bill_approval';
+                    $description = 'Bill';
+                    $getProcess = BillReceive::getBillProcess();
                 }else{
                     $billReceive->status = 1;//3=Sent HOD Approval
                     $receive_status = 1;//3=Sent HOD Approval
                     $comment = "Sent For Supervisor Approval";
-                }
-                $billReceive->merchandiser_id = in_array($billReceive->bill_receive_type,[10]) ? $request->merchandiser_id : '';
-                $approval_name = 'bill_approval';
-                $description = 'Bill';
-                $getProcess = BillReceive::getBillProcess();
-            }
+                    $approval_name = 'tt_rtgs_bill';
+                    $description = 'TT RTGS Bill';
+                    $getProcess = BillReceive::getTtRtgsProcess();
 
+                }
+
+            }
 
             $flag = 1;
             if($getProcess != null && count($getProcess->active_process) > 0){
@@ -514,7 +568,7 @@ class BillReceiveController extends Controller
                 if(in_array($billReceive->bill_receive_type,[10]))
                 {
                     $users = User::where('id',$request->merchandiser_id)->get();
-                }elseif (auth()->user()->canany(['Bill Approval Approver','Own Bill Approver'])) {
+                }elseif (auth()->user()->canany(['Bill Approval Approver','Own Bill Approver','TT RTGS Level One'])) {
                     if(auth()->user()->canany(['Own Bill Approver']))
                     {
                         $users = User::where('id',auth()->user()->id)->get();
@@ -549,32 +603,36 @@ class BillReceiveController extends Controller
                     'created_by' => auth()->user()->id,
                     'created_at' => date('Y-m-d H:i:s')
                 ];
+                if(auth()->user()->canany(['Bill Draft']) && empty($billReceive->author_id) && $billReceive->bill->section_type != 3)
+                {
+                    $billReceive->author_id = auth()->user()->id;
+                }
                 $billReceive->save();
-                // $approve_data_exist = false;
+                $approve_data_exist = false;
                 // if(in_array($billReceive->status,[1,3]))
                 // {
                 //     if(in_array($billReceive->bill_receive_type,[10]))
                 //     {
-                //         $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
-                //         ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver'])
-                //         ->whereIn('status',[0,1])
+                //         $approve_data_exist = !MrCommonApproval::where('approval_name',$approval_name)
+                //         ->where('permission',$firstStage->permission)
+                //         ->where('status',0)
                 //         ->where('subject_id',$id)->exists();
                 //     }else{
-                //         $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
-                //         ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver','Own Bill Approver'])
-                //         ->whereIn('status',[0])
+                //         $approve_data_exist = !MrCommonApproval::where('approval_name',$approval_name)
+                //         ->where('permission',$firstStage->permission)
+                //         ->where('status',0)
                 //         ->where('subject_id',$id)->exists();
                 //     }
 
                 // }elseif ($billReceive->status == 10) {
-                //     $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
-                //     ->whereIn('permission',['Cost and Freight Bill Reviewer','Bill Approval Reviewer'])
-                //     ->whereIn('status',[0,1])
-                //     ->where('subject_id',$id)->exists();
+                    $approve_data_exist = !MrCommonApproval::where('approval_name',$approval_name)
+                    ->where('permission',$firstStage->permission)
+                    ->where('status',0)
+                    ->where('subject_id',$id)->exists();
                 // }
 
-                // if($approve_data_exist)
-                // {
+                if($approve_data_exist)
+                {
                     $notified_users = [];
                     if(!$users->isEmpty())
                     {
@@ -598,7 +656,7 @@ class BillReceiveController extends Controller
                         'created_at' => date('Y-m-d H:i:s'),
                         'notified_id' => $approval['notified_id']
                     ]);
-                // }
+                }
 
                 Cache::forget('typewise_approval_count');
             }
@@ -611,6 +669,7 @@ class BillReceiveController extends Controller
             }else{
                 $data['message'] = 'Failed to send!';
             }
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();
@@ -712,11 +771,46 @@ class BillReceiveController extends Controller
             }
             return response()->json($data);
         }
-        if(BillReceive::where([['id','<>',$id],['bill_receive_type',$input->bill_receive_type],['invoice_no',$input->invoice_no]])->exists())
+        if($input->bill_receive_type == 1)
         {
-            $data["message"][] = 'This invoice no already submiited!';
-            return response()->json($data);
+            if($input->supplier_id)
+            {
+                if(BillReceive::where([['id','<>',$id],['bill_receive_type',$input->bill_receive_type],
+                ['invoice_no',$input->invoice_no],['transport_bill_type',$input->transport_bill_type],['supplier_id',$input->supplier_id]])->exists())
+                {
+                    $data["message"][] = 'This invoice no already submiited!';
+                    return response()->json($data);
+                }
+            }else{
+                if(BillReceive::where([['id','<>',$id],['bill_receive_type',$input->bill_receive_type],
+                ['invoice_no',$input->invoice_no],['transport_bill_type',$input->transport_bill_type]])->exists())
+                {
+                    $data["message"][] = 'This invoice no already submiited!';
+                    return response()->json($data);
+                }
+            }
+        }else{
+            if($input->supplier_id)
+            {
+                if(BillReceive::where([['id','<>',$id],['bill_receive_type',$input->bill_receive_type],
+                ['invoice_no',$input->invoice_no],['supplier_id',$input->supplier_id]])->exists())
+                {
+                    $data["message"][] = 'This invoice no already submiited!';
+                    return response()->json($data);
+                }
+            }else{
+                if(BillReceive::where([['id','<>',$id],['bill_receive_type',$input->bill_receive_type],['invoice_no',$input->invoice_no]])->exists())
+                {
+                    $data["message"][] = 'This invoice no already submiited!';
+                    return response()->json($data);
+                }
+            }
         }
+        // if(BillReceive::where([['id','<>',$id],['bill_receive_type',$input->bill_receive_type],['invoice_no',$input->invoice_no]])->exists())
+        // {
+        //     $data["message"][] = 'This invoice no already submiited!';
+        //     return response()->json($data);
+        // }
         $billType = BillType::find($input->bill_receive_type);
 
         if($billType->section_type != 3)
@@ -746,7 +840,11 @@ class BillReceiveController extends Controller
                 'supplier_name' => $input->supplier_name ? $input->supplier_name : '',
                 'supplier_id' => $input->supplier_id ? $input->supplier_id : '',
                 'supplier_type' => $supplierType,
-                'transport_bill_type' => $input->bill_receive_type == 1 ? $input->transport_bill_type : ''
+                'transport_bill_type' => $input->bill_receive_type == 1 ? $input->transport_bill_type : '',
+                'tt_rtgs' => $input->tt_rtgs,
+                'is_draft' => $input->is_draft ? $input->is_draft : 2,
+                'author_id' => $input->is_draft == 2 ? auth()->user()->id : null,
+                'iou_adjustment' => $input->iou_adjust == 2 ? 1 : 0
             ]);
             $billReceive = BillReceive::findOrFail($id);
             if($input->bill_receive_type == 13)//Insurance Charge Import
@@ -786,22 +884,21 @@ class BillReceiveController extends Controller
 
             if (count($input->commercial_invoice) != 0) {
                 DB::table('mbm_bt.bt_commercial_invoice')->where('bill_recieve_id', $id)->delete();
-                foreach ($input->commercial_invoice as $q) {
-                    if(DB::table('mbm_bt.bt_commercial_invoice as ci')
+                $com_invoices =  DB::table('mbm_bt.bt_commercial_invoice as ci')
                     ->join('mbm_bt.bill_receive as b','ci.bill_recieve_id','b.id')
                     ->where([
-                        ['ci.bill_recieve_id','<>',$id],
-                        ['b.bill_receive_type' , $billReceive->bill_receive_type],
-                        ['ci.source_id',$q->source_id],
-                        ['ci.source_type',$q->source_type],
-                    ])->count() > 0)
-                    {
-                        break;
-                        DB::rollBack();
-                        $data["message"][] = $billType->section_type == 2 ? "This invoice $q->invoice_no is already submitted" : "This bl no $q->invoice_no is already submitted";
-                        return $data;
-                    }else{
-                        BtCommercialInvoice::create([
+                        'b.bill_receive_type' => $input->bill_receive_type,
+                        'ci.source_type'=>collect($input->commercial_invoice)->first()->source_type,
+                    ])->whereIn('ci.source_id',collect($input->commercial_invoice)->pluck('source_id')->all())->get();
+                if(count($com_invoices) > 0)
+                {
+                    DB::rollBack();
+                    $invoices = implode(', ',collect($input->commercial_invoice)->whereIn('source_id',collect($com_invoices)->pluck('source_id'))->pluck('invoice_no')->all());
+                    $data["message"][] = "This $invoices has already been submitted";
+                    return response()->json($data);
+                }else{
+                    BtCommercialInvoice::insert(collect($input->commercial_invoice)->unique('source_id')->map(function($q) use ($id){
+                        return [
                             'bill_recieve_id'=>$id,
                             'source_id'=>$q->source_id,
                             'source_type'=>$q->source_type,
@@ -811,8 +908,8 @@ class BillReceiveController extends Controller
                             'unit_id'=>$q->unit_id,
                             'created_by'=>auth()->user()->id,
                             'created_at'=>date('Y-m-d H:i:d')
-                        ]);
-                    }
+                        ];
+                    })->all());
                 }
             }
 
@@ -1394,7 +1491,7 @@ class BillReceiveController extends Controller
     public function bill_history(int $id)
     {
         $bill_history = MrCommonApproval::with(['creator','approver'])->where('subject_id',$id)->where(function($q){
-            $q->where('approval_name','bill_approval')->orWhere('approval_name','cf_bill');
+            $q->whereIn('approval_name',['bill_approval','cf_bill','tt_rtgs_bill']);
         })->orderBy('id','asc')->get();
         $history = [];
         if(!$bill_history->isEmpty())
@@ -1405,6 +1502,10 @@ class BillReceiveController extends Controller
             $satge = [
                 'Bill Approval Approver' => 'Sent To HOD Approve',
                 'Cost and Freight Bill Approver' => 'Sent To HOD Approve',
+                'TT RTGS Level One' => 'Sent To HOD Approve',
+                'TT RTGS Level Two' => 'Sent To Re Approver',
+                'TT RTGS Level Three' => 'Sent To Management Approver',
+                'TT RTGS Level Four' => 'Sent To Final Approver',
                 'Cost and Freight Bill Reviewer' => 'Sent To Reviewer',
                 'Bill Approval Audit' => 'Sent To Audit',
                 'Cost and Freight Bill Audit' => 'Sent To Audit',

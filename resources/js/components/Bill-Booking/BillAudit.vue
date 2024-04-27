@@ -176,7 +176,7 @@
                                                         </template>
                                                         <template v-else-if="column.key === 'sent_by'">
                                                             <span
-                                                                v-html="`${row.subject.submitted_by.name}<br>(${row.subject.submitted_by.associate_id})<br>${ dateFormat(row.created_at) }`"></span>
+                                                                v-html="`${row.subject.author.name}<br>(${row.subject.author.associate_id})<br>${ dateFormat(row.subject.bill_of_date) }`"></span>
                                                         </template>
                                                         <!-- <template v-else-if="column.key === 'sent_date'">
                                                             {{ dateFormat(row.created_at) }}

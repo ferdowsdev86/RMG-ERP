@@ -1339,7 +1339,7 @@ class RequestProposalController extends Controller
                 return $query->whereIn('id',$requisitionIds);
             })
             ->where('is_send','no')
-            ->where('delivery_qty','<>','qty')
+            // ->where('delivery_qty','<>','qty')
             ->where('po_generate','no')
             ->where('requisition_id',$req_id)
             ->get();

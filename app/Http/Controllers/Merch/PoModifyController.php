@@ -94,7 +94,7 @@ class PoModifyController extends Controller
         }
     }
 
-    public function manualUpdate(Request $request)
+    public function modifyManualUpdate(Request $request)
     {
         $data['type'] = 'error';
         // dd($request->all());
@@ -508,5 +508,10 @@ class PoModifyController extends Controller
             $data["message"] = $e->getMessage();
         }
         return $data;
+    }
+
+    public function modifyAutoUpdate(Request $request)
+    {
+        dd($request->all());
     }
 }

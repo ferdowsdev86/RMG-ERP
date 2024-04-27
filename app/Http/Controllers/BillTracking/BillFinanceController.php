@@ -328,7 +328,7 @@ class BillFinanceController extends Controller
                 $causer = User::find($approval->causer_id);
                 $data['message'] = 'Bill already '.($approval->status == 1 ? 'approved by' : 'rejected by').' '.$causer->name.'. Please click refresh button.';
             }
-            dd('ok');
+     
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

@@ -250,8 +250,6 @@
 												
 											</div>
 										</div>
-										<div id="empty" class="alert alert-danger d-none text-red text-center pb-2 h5" role="alert">
-										</div>
 										<div class="row justify-content-center">
 											<div class="col-sm-4 sales_contract d-none">
 		                                        <div class="form-group has-float-label has-required select-search-group">
@@ -566,42 +564,13 @@
 	});
 
 	$(document).on('change', '#unit', function(){
-		$('#saveBtn').hide();
-		let unit_id = $("#unit").val();
-		let unit_name = $("#unit option:selected").text();
-		let stl_id=$("#mr_style_stl_id").val();
-		if(unit_id > 0){
-			$.ajax({
-				url: '{{ url("merch/unit-wise-style") }}',
-				type: 'GET',
-				dataType: 'json',
-				data: {
-					unit_id: unit_id,
-					stl_id: stl_id
-				},
-			})
-			.done(function(response) {
-				$('#empty').html('');
-				if(response > 0) {
-					$('#empty').addClass('d-none');
-					$('#stl-smv').val(response);
-					$('#saveBtn').show();
-				}else{
-					$('#stl-smv').val(0);
-					$('#empty').append('IE Department of ' + unit_name.split(' ')[0] + ' does not upload the style SMV at all!');
-					$('#empty').removeClass('d-none');
-					$('#saveBtn').hide();
-				}
-				console.log(response);
-			})
-			.fail(function(response) {
-				console.log(response);
-			});
-		} else {
-			console.log("unit empty");
+		let unit = $("#unit").val();
+		if(unit !== ''){
 			$(".loader-fields").attr('readonly',false);
 			$('#delivery-date').change();
 		}
+		/**/
+		// checkResearvation();
 	});
 	$(document).on('change', '#month', function(){
 		// console.log('hi');

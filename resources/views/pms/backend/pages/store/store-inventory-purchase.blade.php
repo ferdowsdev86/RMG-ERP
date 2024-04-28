@@ -154,7 +154,9 @@
                                         {{($item->delivery_qty>0)?number_format($item->qty-$item->delivery_qty,0): $item->qty}}
                                     </td>
                                     <td>
-                                        <input type="number" name="qty[{{$item->product->id}}]" required class="form-control text-right" readonly  min="0" id="qty{{$item->product->id}}" onKeyPress="if(this.value.length==4) return false;" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})" step='any' value="{{($item->delivery_qty>0)?number_format($item->qty-$item->delivery_qty,0): $item->qty}}" >
+                                        <input type="number" name="qty[{{$item->product->id}}]" required class="form-control text-right bg-white"  min="0" max="{{($item->delivery_qty>0)?number_format($item->qty-$item->delivery_qty,0): $item->qty}}"
+                                        id="qty{{$item->product->id}}" onKeyPress="if(this.value.length==4) return false;" onkeyup="calculateSubtotal({{$item->product->id}})"
+                                         onchange="calculateSubtotal({{$item->product->id}})" step='any' value="{{($item->delivery_qty>0)?number_format($item->qty-$item->delivery_qty,0): $item->qty}}" >
 
                                         <input type="hidden" name="request_qty[{{$item->product->id}}]" min="1" max="99999999" value="{{($item->delivery_qty>0)?number_format($item->qty-$item->delivery_qty,0): $item->qty}}" class="form-control rounded">
                                     </td>

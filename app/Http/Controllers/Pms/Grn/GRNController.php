@@ -25,13 +25,16 @@ class GRNController extends Controller
     {
         $array = array(
             ['SL', 'SL'],
+            ['unit', 'unit', 'text-center'],
             ['PO_reference', 'PO_reference', 'text-center'],
             ['PO_date', 'PO_date', 'text-center'],
             ['challan', 'challan', 'text-center'],
             ['gate_in_reference', 'gate_in_reference', 'text-center'],
             ['gate_in_date', 'gate_in_date', 'text-center'],
-            ['gate_in_qty', 'gate_in_qty', 'text-right'],
+            ['challan_qty', 'challan_qty', 'text-right'],
+            ['received_qty', 'received_qty', 'text-right'],
             ['received_status', 'received_status','text-center'],
+            ['received_by', 'received_by','text-center'],
         );
 
         if(auth()->user()->hasPermissionTo('quality-ensure')){
@@ -56,8 +59,8 @@ class GRNController extends Controller
     try {
         if ($request->ajax()) {
             $gateIns = GoodsReceivedNote::with([
-                'relPurchaseOrder.relPurchaseOrderItems',
-                'relGoodsReceivedItems'
+                'relPurchaseOrder.relPurchaseOrderItems','relPurchaseOrder.unit',
+                'relGoodsReceivedItems','relUsersList'
             ])
             ->whereHas('relPurchaseOrder.purchaseOrderRequisitions.requisition.requisitionItems', function($query) {
                 $query->where('is_service', 0);
@@ -97,6 +100,17 @@ class GRNController extends Controller
                     })
                     ->orWhere('reference_no', 'LIKE', '%'.$keyword.'%');
                 })
+                ->addColumn('unit', function($grn) {
+                    return $grn->relPurchaseOrder->unit->hr_unit_short_name;
+                })
+                ->filterColumn('unit', function ($query, $keyword) {
+                    $query->whereHas('relPurchaseOrder.unit', function ($query) use($keyword) {
+                        $query->where(function($u){
+                            $u->where('hr_unit_short_name', 'LIKE', '%'.$keyword.'%')->orWhere('hr_unit_name', 'LIKE', '%'.$keyword.'%');
+                        });
+                    });
+
+                })
                 ->orderColumn('PO_reference', function ($query, $order) {
                     return pleaseSortMe($query, $order, PurchaseOrder::select('purchase_orders.reference_no')
                         ->whereColumn('purchase_orders.id', 'goods_received_notes.purchase_order_id')
@@ -119,7 +133,7 @@ class GRNController extends Controller
                 ->addColumn('gate_in_reference', function($grn) {
                     return '<div style="width: 100%">
                                 <div style="width: 90%;float: left;clear:right">
-                                    <a href="javascript:void(0)" class="btn btn-link btn-xs" onclick="showGateInPODetails($(this))" data-src="'.route('pms.grn.grn-process.show',$grn->id).'" data-title="Gate In Details">'.$grn->reference_no.'</a>
+                                    <a href="javascript:void(0)" class="text-primary" style="text-decoration:none;" onclick="showGateInPODetails($(this))" data-src="'.route('pms.grn.grn-process.show',$grn->id).'" data-title="Gate In Details">'.$grn->reference_no.'</a>
                                 </div>
                                 <div style="width: 10%;float: left;clear:right">
                                     <a class="btn btn-primary btn-xs" href="'. url('pms/grn/gate-in-slip/'.$grn->purchase_order_id.'?grn='.$grn->id) .'" target="_blank" style="margin-top: 7.5px"><i class="la la-print"></i></a>
@@ -141,17 +155,28 @@ class GRNController extends Controller
                 ->orderColumn('gate_in_date', function ($query, $order) {
                     return $query->orderBy('received_date', $order);
                 })
-                ->addColumn('gate_in_qty', function($grn) {
+                ->addColumn('challan_qty', function($grn) {
+                    return $grn->relGoodsReceivedItems->sum('challan_qty');
+                })
+                ->addColumn('received_qty', function($grn) {
                     return $grn->relGoodsReceivedItems->sum('qty');
                 })
                 ->editColumn('received_status', function($grn) {
                     if($grn->received_status == 'partial'){
-                        return '<a class="btn btn-warning btn-xs">Partial Received</a>';
+                        return '<a class="btn btn-warning btn-xs">Partial</a>';
                     } elseif($grn->received_status == 'full'){
-                        return '<a class="btn btn-success btn-xs">Full Received</a>';
+                        return '<a class="btn btn-success btn-xs">Full</a>';
                     } else {
                         return '<a class="btn btn-dark btn-xs">'.ucwords($grn->received_status).'</a>';
                     }
+                })
+                ->addColumn('received_by', function($grn) {
+                    return $grn->relUsersList->name;
+                })
+                ->filterColumn('received_by', function ($query, $keyword) {
+                    $query->whereHas('relUsersList', function ($query) use($keyword) {
+                        $query->where('name', 'LIKE', '%'.$keyword.'%');
+                    });
                 })
                 ->addColumn('quality_ensure', function($grn) {
                     if($grn->relGoodsReceivedItems()->whereIn('quality_ensure',['pending'])->count() > 0) {
@@ -431,9 +456,6 @@ class GRNController extends Controller
                 'replace_qty.*' => 'required',
             ]);
         }
-        // dd($request->all());
-
-
         $purchaseOrder=PurchaseOrder::findOrFail($request->purchase_order_id);
         DB::beginTransaction();
         try{
@@ -455,16 +477,22 @@ class GRNController extends Controller
             if(isset($request->product_id[0])){
                 foreach ($request->product_id as $key=>$productId){
                     if ($request->qty[$productId]!=0) {
-                        $sub_total = number_format($request->unit_price[$productId] * $request->qty[$productId],4,'.','');
+                        // $sub_total = number_format($request->unit_price[$productId] * $request->qty[$productId],4,'.','');
+                        // $discount_percentage = $request->discount_percentage[$productId];
+                        // $discount = $sub_total * ($discount_percentage > 0 ? $discount_percentage/100 : 0);
+                        // $vat_percentage = $request->vat_percentage[$productId];
+                        // $vat = ($sub_total - $discount) * ($vat_percentage > 0 ? $vat_percentage/100 : 0);
+                        $sub_total = 0;
                         $discount_percentage = $request->discount_percentage[$productId];
-                        $discount = $sub_total * ($discount_percentage > 0 ? $discount_percentage/100 : 0);
+                        $discount = 0;
                         $vat_percentage = $request->vat_percentage[$productId];
-                        $vat = ($sub_total - $discount) * ($vat_percentage > 0 ? $vat_percentage/100 : 0);
+                        $vat = 0;
                         $goodsReceiveItems[] = [
                             'goods_received_note_id' => '',
                             'product_id' => $productId,
                             'unit_amount' => $request->unit_price[$productId],
-                            'qty' => $request->qty[$productId],
+                            'challan_qty' => $request->qty[$productId],
+                            'qty' => 0,
                             'sub_total' => $sub_total,
                             'discount_percentage' => $discount_percentage,
                             'discount' => $discount,
@@ -558,7 +586,9 @@ class GRNController extends Controller
 
 
             DB::commit();
-            return $this->redirectBackWithSuccess('Successfully Gate In By Gate Manager.','pms.grn.po.list');
+            return  redirect()->to('pms/grn/grn-process')->with("Successfully Gate In. Gate In No $goodsReceivedNote->reference_no");
+
+            // $this->redirectBackWithSuccess('Successfully Gate In By Gate Manager.','pms.grn.grn.process');
 
         }catch (Exception $e){
             DB::rollback();
@@ -605,6 +635,7 @@ class GRNController extends Controller
             $modal = GoodsReceivedNote::with([
                 'relPurchaseOrder.relQuotation.relSuppliers.SupplierRatings',
                 'relPurchaseOrder.relQuotation.exchangeRate.currency',
+                'relPurchaseOrder.unit','relUsersList',
                 'relGoodsReceivedItems.relProduct.productUnit',
                 'relGoodsReceivedItems.relProduct.category.category',
                 'relGoodsReceivedItems.relProduct.attributes.attributeOption.attribute',

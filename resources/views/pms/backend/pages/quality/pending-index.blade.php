@@ -29,7 +29,7 @@
         </div>
 
         <div class="page-content">
-            <div>
+            <form method="POST" id="quality_form">
                 <div class="row">
                     @php
                     $TS = number_format($grn->relPurchaseOrder->relQuotation->relSuppliers->SupplierRatings->sum('total_score'),2);
@@ -38,13 +38,13 @@
                     $totalScore = isset($TS)?$TS:0;
                     $totalCount = isset($TC)?$TC:0;
                     @endphp
+
                     <div class="col-md-12">
                         <div class="panel panel-info">
 
                             <div class="col-lg-12 invoiceBody">
                                 <div class="invoice-details mt25 row">
-
-                                    <div class="well col-6">
+                                    <div class="well col-4">
                                         <ul class="list-unstyled mb0">
                                             <li>
                                                 <div class="ratings">
@@ -58,104 +58,137 @@
                                             <li><strong>{{__('Address')}}:</strong> {{isset($grn->relPurchaseOrder->relQuotation->relSuppliers->address)?$grn->relPurchaseOrder->relQuotation->relSuppliers->address:''}}</li>
                                         </ul>
                                     </div>
-                                    <div class="col-6">
+                                    <div class="col-4">
                                         <ul class="list-unstyled mb0 pull-right">
                                             <li><strong>{{__('Date')}} :</strong> {{date('d-m-Y',strtotime($grn->received_date))}}</li>
-                                            <li><strong>{{__('GRN Reference No.')}}:</strong> {{$grn->reference_no}}</li>
+                                            <li><strong>{{__('Gate In No.')}}:</strong> {{$grn->reference_no}}</li>
                                             <li><strong>{{__('Challan No.')}}:</strong> {{$grn->challan}}</li>
-                                            <li><strong>{{__('Receive Qty.')}}:</strong> {{$grn->rel_goods_received_items->sum('qty')}}</li>
-                                            <li><strong>{{__('Receive Status.')}}:</strong> <span class="capitalize"> {{$grn->received_status}}</span></li>
+                                            <li><strong>{{__('Challan Qty.')}}:</strong> {{$grn->rel_goods_received_items->sum('challan_qty')}}</li>
+                                        </ul>
+                                    </div>
+                                    <div class="col-4">
+                                        <ul class="list-unstyled mb0 pull-right">
+                                            <li><strong>{{__('Received Qty.')}}:</strong> {{$grn->rel_goods_received_items->sum('qty')}}</li>
+                                            <li><strong>{{__('Received Status')}}:</strong> <span class="capitalize"> {{$grn->received_status}}</span></li>
+                                            <li><strong>{{__('Received By')}}:</strong> <span class="capitalize"> {{$grn->relUsersList->name}}</span></li>
+                                            <li><strong>{{__('Received Unit')}}:</strong> <span class="capitalize"> {{$grn->relPurchaseOrder->unit->hr_unit_name}}</span></li>
                                         </ul>
                                     </div>
 
                                 </div>
                             </div>
                             <div class="panel-body">
+                                <div class="col-md-12 py-3 text-right">
+                                    <button type="button" class="btn btn-outline-success btn-sm status-btn d-none mr-3" onclick="changeStatus(1)">Approve <span class="badge badge-success selected_ids"></span></button>
+                                    {{-- <button type="button"  class="btn btn-outline-danger btn-sm status-btn d-none mr-3" onclick="changeStatus(2)">Return <span class="badge badge-danger selected_ids"></span></button>
+                                    <button type="button"  class="btn btn-outline-warning btn-sm status-btn d-none" onclick="changeStatus(3)">Replace <span class="badge badge-warning selected_ids"></span></button> --}}
+                                    <input type="hidden" name="status" id="status">
+
+                                </div>
                                 <div class="table-responsive">
 
-                                    <table class="table table-striped table-bordered table-head" cellspacing="0" width="100%" id="dataTable">
+                                    <table class="table table-bordered table-sm" cellspacing="0" width="100%" id="dataTable">
                                         <thead>
                                             <tr class="text-center">
                                                 <th>SL</th>
-                                                <th>Category</th>
                                                 <th>Product</th>
+                                                <th>Category</th>
                                                 <th>UOM</th>
-                                                <th>Unit Price ({{ $grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code }})</th>
-                                                <th>Qty</th>
-                                                <th>Price ({{ $grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code }})</th>
-                                                <th class="text-center">Option</th>
+                                                {{-- <th>Unit Price ({{ $grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code }})</th> --}}
+                                                <th>Challan Qty</th>
+                                                <th style="width:100px;">Received Qty</th>
+                                                {{-- <th>Price ({{ $grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code }})</th> --}}
+                                                {{-- <th class="text-center">Option</th> --}}
+                                                <th class="text-center">
+                                                    <div class="custom-control custom-checkbox">
+                                                        <input type="checkbox" class="custom-control-input" id="select_all" onchange="selectAll()">
+                                                        <label class="custom-control-label" for="select_all"></label>
+                                                    </div>
+                                                </th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <?php $sumOfLeftQty=0; $sumOfUnitPrice=0; ?>
                                             @foreach($grn->rel_goods_received_items as $key=>$item)
-                                            <?php
-                                            $sumOfLeftQty +=($item->qty-$item->received_qty);
-                                            $sumOfUnitPrice +=$item->sub_total;
-                                            $is_material = 0;
-                                            if($requisition->type == 3)
-                                            {
-                                                $category_id = isset($item->relMaterial->mcat_id)?$item->relMaterial->mcat_id:'';
-                                                $category_name = isset($item->relMaterial->category)?$item->relMaterial->category->mcat_name:'';
-                                                $product_name = isset($item->relMaterial)?$item->relMaterial->item_name:'';
-                                                $unit_name =  isset($item->relMaterial->item_uom->uom)?$item->relMaterial->item_uom->uom->measurement_name:'';
-                                                $is_material = 1;
-                                            }else{
-                                                $category_id = $item->relProduct->category_id;
-                                                $category_name = isset($item->relProduct->category->name)?$item->relProduct->category->name:'';
-                                                $product_name = (isset($item->relProduct->name)?$item->relProduct->name:'').getProductAttributesFaster($item->relProduct);
-                                                $unit_name = isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:'';
-                                            }
-                                        ?>
+                                                <?php
+                                                $sumOfLeftQty +=($item->qty-$item->received_qty);
+                                                $sumOfUnitPrice +=$item->sub_total;
+                                                $is_material = 0;
+                                                if($requisition->type == 3)
+                                                {
+                                                    $category_id = isset($item->relMaterial->mcat_id)?$item->relMaterial->mcat_id:'';
+                                                    $category_name = isset($item->relMaterial->category)?$item->relMaterial->category->mcat_name:'';
+                                                    $product_name = isset($item->relMaterial)?$item->relMaterial->item_name:'';
+                                                    $unit_name =  isset($item->relMaterial->item_uom->uom)?$item->relMaterial->item_uom->uom->measurement_name:'';
+                                                    $is_material = 1;
+                                                }else{
+                                                    $category_id = $item->relProduct->category_id;
+                                                    $category_name = isset($item->relProduct->category->name)?$item->relProduct->category->name:'';
+                                                    $product_name = (isset($item->relProduct->name)?$item->relProduct->name:'').getProductAttributesFaster($item->relProduct);
+                                                    $unit_name = isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:'';
+                                                }
+                                            ?>
 
-                                        <tr id="removeApprovedRow{{$item->id}}">
-                                            <td>{{$key+1}}</td>
-                                            <td>{{$category_name}}</td>
-                                            <td>{{$product_name}}</td>
-                                            <td>{{$unit_name}}</td>
-                                            <td class="text-right">{{number_format($item->unit_amount,2)}}</td>
-                                            <td class="text-center">{{number_format($item->qty,0)}}</td>
-                                            <td class="text-right">{{number_format($item->sub_total,2)}}</td>
-                                            <td class="text-center">
-                                                <div class="btn-group">
-                                                    <button class="btn dropdown-toggle" data-toggle="dropdown">
-                                                        <span id="statusName{{$item->id}}" title="Click Here To Quality Ensure">
-                                                            {{ucwords($item->quality_ensure)}}
-                                                        </span>
-                                                    </button>
-                                                    <ul class="dropdown-menu">
-                                                        <li>
-                                                            @if($item->quality_ensure=='pending')
-                                                            @can('quality-ensure-approved')
+                                            <tr id="removeApprovedRow{{$item->id}}">
+                                                <td class="text-center">{{$key+1}}</td>
+                                                <td class="text-left">{{$product_name}}</td>
+                                                <td class="text-center">{{$category_name}}</td>
+                                                <td class="text-center">{{$unit_name}}</td>
+                                                {{-- <td class="text-right">{{number_format($item->unit_amount,2)}}</td> --}}
+                                                <td class="text-center">{{number_format($item->challan_qty,0)}}</td>
+                                                <td class="text-center p-0">
+                                                    <input type="number" class="text-center product_qty" style="width:100%;border:0;" onfocus="this.classList.add('bg-primary')"
+                                                    onblur="this.classList.remove('bg-primary')" data-kid="{{$key+1}}"  name="products[{{$key+1}}][qty]" id="products_{{$key+1}}_qty" min="0" max="{{number_format($item->challan_qty,0)}}" value="{{number_format($item->qty,0)}}">
+                                                    <input type="hidden" name="products[{{$key+1}}][is_material]" id="products_{{$key+1}}_is_material" value="{{$is_material}}">
+                                                </td>
+                                                {{-- <td class="text-right">{{number_format($item->sub_total,2)}}</td> --}}
+                                                {{-- <td class="text-center">
+                                                    <div class="btn-group">
+                                                        <button class="btn dropdown-toggle" data-toggle="dropdown">
+                                                            <span id="statusName{{$item->id}}" title="Click Here To Quality Ensure">
+                                                                {{ucwords($item->quality_ensure)}}
+                                                            </span>
+                                                        </button>
+                                                        <ul class="dropdown-menu">
                                                             <li>
-                                                                <a href="javascript:void(0)" title="Click Here To Approved" class="qualityEnsureStatusChange" data-id="{{$item->id}}" data-category-id="{{ $category_id }}" data-status="approved" data-material="{{$is_material}}">{{ __('Approved')}}
-                                                                </a>
+                                                                @if($item->quality_ensure=='pending')
+                                                                @can('quality-ensure-approved')
+                                                                <li>
+                                                                    <a href="javascript:void(0)" title="Click Here To Approved" class="qualityEnsureStatusChange" data-id="{{$item->id}}" data-category-id="{{ $category_id }}" data-status="approved" data-material="{{$is_material}}">{{ __('Approved')}}
+                                                                    </a>
+                                                                </li>
+                                                                @endcan
+                                                                @endif
+
+                                                                @can('quality-ensure-return')
+                                                                <li>
+                                                                    <a href="javascript:void(0)" title="Click Here To Return" class="qualityEnsureStatusChange" data-id="{{$item->id}}" data-category-id="{{ $category_id }}" data-qty="{{$item->qty}}" data-material="{{$is_material}}" data-title="Return Qty" data-status="return">{{ __('Return')}}
+                                                                    </a>
+                                                                </li>
+                                                                @endcan
+
+                                                                @can('quality-ensure-return-change')
+                                                                <li>
+                                                                    <a href="javascript:void(0)" title="Click Here To Replace" class="qualityEnsureStatusChange" data-id="{{$item->id}}" data-category-id="{{ $category_id }}" data-qty="{{$item->qty}}" data-material="{{$is_material}}" data-title="Replace Qty" data-status="return-change">{{ __('Replace')}}
+                                                                    </a>
+                                                                </li>
+                                                                @endcan
+
                                                             </li>
-                                                            @endcan
-                                                            @endif
+                                                        </ul>
 
-                                                            @can('quality-ensure-return')
-                                                            <li>
-                                                                <a href="javascript:void(0)" title="Click Here To Return" class="qualityEnsureStatusChange" data-id="{{$item->id}}" data-category-id="{{ $category_id }}" data-qty="{{$item->qty}}" data-material="{{$is_material}}" data-title="Return Qty" data-status="return">{{ __('Return')}}
-                                                                </a>
-                                                            </li>
-                                                            @endcan
-
-                                                            @can('quality-ensure-return-change')
-                                                            <li>
-                                                                <a href="javascript:void(0)" title="Click Here To Replace" class="qualityEnsureStatusChange" data-id="{{$item->id}}" data-category-id="{{ $category_id }}" data-qty="{{$item->qty}}" data-material="{{$is_material}}" data-title="Replace Qty" data-status="return-change">{{ __('Replace')}}
-                                                                </a>
-                                                            </li>
-                                                            @endcan
-
-                                                        </li>
-                                                    </ul>
-
+                                                    </div>
+                                                </td> --}}
+                                                <td class="text-center">
+                                                    <div class="custom-control custom-checkbox">
+                                                    <input type="checkbox" value="{{$item->id}}" name="products[{{$key+1}}][id]" id="products_{{$key+1}}_id"
+                                                    class="custom-control-input select_data" onchange="select_single_item()">
+                                                    <label class="custom-control-label" for="products_{{$key+1}}_id"></label>
                                                 </div>
-                                            </td>
-                                        </tr>
+                                                </td>
+                                            </tr>
 
-                                        @endforeach
+                                            @endforeach
                                         {{-- <tr>
                                             <td colspan="4" class="text-right">Total</td>
                                             <td colspan="">{{isset($grn->rel_goods_received_items)?number_format($grn->rel_goods_received_items->sum('unit_amount'),0):0}}</td>
@@ -170,11 +203,11 @@
                                 <label for="remarks"><strong>Notes</strong>:</label>
                                 <span>{!! $grn->note?$grn->note:'' !!}</span>
                             </div>
-                        </div>
 
+                        </div>
                     </div>
                 </div>
-            </div>
+            </form>
         </div>
     </div>
 </div>
@@ -232,7 +265,7 @@
             </div>
             <!-- Modal footer -->
             <div class="modal-footer">
-                <button type="submit" class="btn btn-primary">Submit</button>
+                <button type="submit" id="save-btn" disabled class="btn btn-primary">Submit</button>
             </div>
         </form>
     </div>
@@ -344,7 +377,144 @@
     }else{
         element.parent().next().find('input').val(dataQty-receivedQty);
     }
+
+
 }
+function changeStatus(status)
+{
+    $('#status').val(status);
+    let text = '';
+    let flag = false;
+    if(status == 1)
+    {
+        text = 'approve';
+    }else if(status == 2)
+    {
+        text = 'return';
+    }else{
+        text = 'replace';
+    }
+
+    $('.product_qty').each(function(){
+        const id = $(this).data('kid');
+        let counter = 0;
+        if($(`#products_${id}_id`).is(':checked') && $(this).val() == 0)
+        {
+            counter++;
+        }
+        if(counter > 0)
+        {
+            flag = true;
+        }
+    });
+    if(!flag)
+    {
+        let form = document.getElementById('quality_form');
+        let formData = new FormData(form);
+        swal({
+            title: "{{__('Are you sure?')}}",
+            text: `Would you like to ensure the quality of this product & ${text} It?`,
+            icon: "warning",
+            dangerMode: true,
+            buttons: {
+                cancel: true,
+                confirm: {
+                    text: 'Yes, Proceed',
+                    value: true,
+                    visible: true,
+                    closeModal: false
+                },
+            },
+        }).then((value) => {
+            if(value){
+                // Show loading icon
+                swal({
+                    title: "Loading",
+                    text: "Please wait...",
+                    icon: "info",
+                    button: false,
+                    closeOnClickOutside: false,
+                    closeOnEsc: false,
+                    timerProgressBar: true,
+                    timer: 3000 // Adjust the timer as needed
+                });
+
+                // Send AJAX request
+                $.ajax({
+                    url: "{{ url('pms/quality-ensure/ensure-status-save') }}",
+                    type: "POST",
+                    data: formData,
+                    dataType: "JSON",
+                    contentType: false,
+                    processData: false,
+                    cache: false,
+                })
+                .done(function(response) {
+                    // Hide loading icon
+                    // console.log(response.status);
+                    // notify(response.message,response.status);
+                    swal({
+                        text: response.message,
+                        icon: response.status
+                    });
+                    if(response.status == 'success'){
+                        $('.status-btn').addClass('d-none');
+                        $('.select_data').each(function(){
+                            if($(this).is(':checked'))
+                            {
+                                $(this).closest('tr').remove();
+                            }
+                        });
+                        $('#select_all').prop('checked',false);
+                        // swal.close();
+                        // $('#statusName'+id).html(response.new_text);
+                        // $('#removeApprovedRow'+id).hide();
+                    }
+                })
+                .fail(function(response){
+                    // Hide loading icon
+                    // swal.close();
+                    notify('Something went wrong!','error');
+                });
+
+                return false;
+            }
+        });
+    }else{
+        notify('Please enter selected item receive qty','error');
+    }
+
+
+}
+function selectAll() {
+    if($('#select_all').is(":checked")){
+        $('.select_data').prop('checked',true);
+        if($('.select_data:checked').length >= 1)
+        {
+            $('.status-btn').removeClass('d-none');
+        }
+    }else{
+        $('.select_data').prop('checked',false);
+        $('.status-btn').addClass('d-none');
+    }
+    $('.selected_ids').text($('.select_data:checked').length);
+}
+
+function select_single_item()
+{
+    let total = $('.select_data').length; //count total checkbox
+    let total_checked =  $('.select_data:checked').length;//count total checked checkbox
+    (total == total_checked) ? $('#select_all').prop('checked',true) : $('#select_all').prop('checked',false);
+    if(total_checked > 0)
+    {
+        $('.status-btn').removeClass('d-none');
+
+    }else{
+        $('.status-btn').addClass('d-none');
+    }
+    $('.selected_ids').text(total_checked);
+}
+
 </script>
 @endsection
 @else

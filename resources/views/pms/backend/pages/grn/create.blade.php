@@ -1,6 +1,18 @@
 @extends('pms.backend.layouts.master-layout')
 @section('title', config('app.name', 'laravel'). ' | '.$title)
 @section('page-css')
+<style>
+    .generatebtn {
+    position: absolute;
+    top: 5px;
+    right: 10px;
+    padding: 7px 5px;
+    width: 25px;
+    height: 25px;
+    font-size: 15px;
+    color: #089bab;
+}
+</style>
 @endsection
 @section('main-content')
 @php
@@ -52,8 +64,9 @@
                             </div>
                             <div class="col-md-4 col-sm-12">
                                 <p class="mb-1 font-weight-bold"><label for="challan">{{ __('Challan No.') }}:</label></p>
-                                <div class="input-group input-group-md mb-3 d-">
-                                    {{ Form::text('challan', '', ['class'=>'form-control', 'placeholder'=>'Enter Challan Number here','id'=>'challan','required'=>'required']) }}
+                                <div class="input-group input-group-md mb-3 d-" style="position: relative;">
+                                    <input type="text" name="challan" id="challan" class="form-control">
+                                    <i class="fa fa-refresh generatebtn" onclick="generateChallanNo()"></i>
                                 </div>
                             </div>
 
@@ -77,7 +90,7 @@
                                         <th>Unit Price</th>
                                         <th>Po Qty</th>
                                         <th>Prv.Rcv Qty</th>
-                                        <th>Receiving Qty</th>
+                                        <th>Challan Qty</th>
                                         <th>Left Qty</th>
                                     </tr>
                                 </thead>
@@ -155,7 +168,7 @@
                                             {{$receiveQty}}
                                         </td>
                                         <td class="text-center">
-                                            <input type="text" name="qty[{{$product_id}}]" onchange="this.value = this.value === '' ? '0' : this.value" onkeyup="leftQty({{$product_id}})"  class="form-control bg-white rcvQty" min="0" max="{{$leftQty}}" id="receive_qty_{{$product_id}}" data-id="{{$product_id}}" value="{{$leftQty}}" placeholder="0">
+                                            <input type="text" name="qty[{{$product_id}}]" onchange="this.value = this.value === '' ? '0' : this.value" onkeyup="leftQty({{$product_id}})"  class="form-control bg-white rcvQty text-center" min="0" max="{{$leftQty}}" id="receive_qty_{{$product_id}}" data-id="{{$product_id}}" value="{{$leftQty}}" placeholder="0">
                                         </td>
 
                                         <td class="text-center" id="left_qty_{{$product_id}}">0</td>
@@ -431,6 +444,16 @@
         left_qty = qty - (prev_received_qty + received_qty);
         $(`#left_qty_${product_id}`).text(left_qty);
     }
+    function generateChallanNo()
+    {
+        const prefix = "CH";
+        const date = new Date(); // Get the current date
+        const year = date.getFullYear().toString().slice(-2); // Get last two digits of the year
+        const month = (date.getMonth() + 1).toString().padStart(2, '0'); // Get the month (0-based index, hence +1)
 
+        const randomNumber = Math.floor(Math.random() * 9000) + 1000; // Generates a random number between 100000 and 999999
+        const challan_no = prefix + year + month + randomNumber.toString();
+        $('#challan').val(challan_no);
+    }
 </script>
 @endsection

@@ -23,7 +23,7 @@
                 </li>
                 <li class="active">{{__($title)}}</li>
                 <li class="top-nav-btn">
-                   
+
                 </li>
             </ul><!-- /.breadcrumb -->
         </div>
@@ -104,6 +104,9 @@
 @section('page-script')
 @include('yajra.js')
 <script type="text/javascript">
+ $(document).ready(function(){
+        $('body').addClass('sidebar-main');
+    });
     function showGateInPODetails(element) {
         var modalTitle= element.attr('data-title');
         $.ajax({

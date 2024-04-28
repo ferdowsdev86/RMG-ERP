@@ -472,6 +472,7 @@ class StyleController extends Controller
                         'unit_price' => null,
                         'opr_name' => "Sewing",
                         'opr_smv' => "0",
+                        'opr_smv' => "0",
                     ];
                 }
                 $opr['Sewing']->opr_smv = $opr['Sewing']->opr_smv + ($style->stl_smv - $total_opr_smv);
@@ -548,14 +549,21 @@ class StyleController extends Controller
                 // dd($fileName, $filePath);
             }
 
-            $stl->update([
-                'stl_smv' => $request->total_style_smv,
+            $updateData = [
                 'production_smv' => $request->production_smv ?? null,
                 'unit_wise_stl_smv' => $this->prepareUnitWiseSMV($request->unit_wise_stl_smv),
                 'unit_wise_production_smv' => $this->prepareUnitWiseSMV($request->unit_wise_production_smv),
                 'is_critical' => $request->is_critical,
                 'bulletin_file' => $filePath,
-            ]);
+            ];
+            
+            if ((int)$stl->stl_smv == 0) {
+                $updateData['stl_smv'] = $request->total_style_smv;
+            }
+            
+            $stl->update($updateData);            
+
+            
             // dd($stl);
             $notifyData["btn_link"] = url("merch/style/style_profile/" . $style_id);
 

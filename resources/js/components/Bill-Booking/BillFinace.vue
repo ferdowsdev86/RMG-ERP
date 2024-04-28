@@ -1113,11 +1113,11 @@ import Journal from "./Journal.vue";
                 {
                     if(this.fieldsConfirm.payment_method === 3)
                     {
-                        if(this.iou_list.length === 0)
-                        {
-                            flag = true;
-                            $.notify('No IOU Data Found','error');
-                        }
+                        // if(this.iou_list.length === 0)
+                        // {
+                        //     flag = true;
+                        //     $.notify('No IOU Data Found','error');
+                        // }
                         if(parseInt(this.fieldsConfirm.iou_adjust) === 2 && !this.fieldsConfirm.iou_id)
                         {
                             flag = true;

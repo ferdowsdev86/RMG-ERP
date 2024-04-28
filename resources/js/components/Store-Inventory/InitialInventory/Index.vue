@@ -2264,7 +2264,7 @@ export default {
                         this.color_index = 0;
                         this.package_color = parseInt(this.fields.gi_type) === 2 ? true : false;
                         this.calculateTotalYds();
-                        if(this.colors.length > 0)
+                        if(this.colors.length > 0 && parseInt(type) === 1)
                         {
                             if(this.colors.length > 1)
                             {

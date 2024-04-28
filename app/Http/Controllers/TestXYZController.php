@@ -76,8 +76,24 @@ class TestXYZController extends Controller
         // return $this->buyerAttProcessWithSalary();
         // return $this->ptSewingUpdate();
 
-        return $this->jobcardupdate();
+
+        // return $this->ifterBillProcess();
+
+        // return $this->_convert_acc_code();
+
+        // return $this->jobcardupdate();
+
         return "";
+    }
+
+    private function _convert_acc_code()
+    {
+        $inv = DB::table("mbm_store_inventory.st_inventory")->select('id', 'acc_code')->where('acc_code', '<>', '')->get();
+        $inv->map(function($i) {
+            // dd($i->id, $i->acc_code);
+            DB::table("mbm_store_inventory.st_inventory")->where('id', $i->id)->update(['acc_code2' => $i->acc_code]);
+        });
+        // dd($inv);
     }
     
     // private function _incomplete2Complete2()

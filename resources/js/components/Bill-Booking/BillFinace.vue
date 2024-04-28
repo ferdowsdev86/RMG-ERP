@@ -494,6 +494,8 @@
                                                 <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ viewData.supplier?.ship_company_name }}</span>
                                                 <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ viewData.supplier?.name }}</span>
                                                 <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ viewData.supplier?.company_name }}</span>
+                                                <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-CnfAgent'">{{ viewData.supplier?.agent_name }}</span>
+                                                <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Suppliers'">{{ viewData.supplier?.name }}</span>
                                                 <span v-else>{{ viewData.supplier_name }}</span>
                                             </td>
                                             <td><b>Amount</b></td>
@@ -1107,23 +1109,27 @@ import Journal from "./Journal.vue";
                 //     flag = true;
                 //     $.notify('Payment Method is required','error');
                 // }
-                if(this.fieldsConfirm.payment_method === 3)
+                if(this.attributes.finance_user)
                 {
-                    if(this.iou_list.length === 0)
+                    if(this.fieldsConfirm.payment_method === 3)
+                    {
+                        if(this.iou_list.length === 0)
+                        {
+                            flag = true;
+                            $.notify('No IOU Data Found','error');
+                        }
+                        if(parseInt(this.fieldsConfirm.iou_adjust) === 2 && !this.fieldsConfirm.iou_id)
+                        {
+                            flag = true;
+                            $.notify('Please select IOU','error');
+                        }
+                    }else if(this.fieldsConfirm.payment_method === 2 && !this.fieldsConfirm.bank_id)
                     {
                         flag = true;
-                        $.notify('No IOU Data Found','error');
+                        $.notify('Please select bank','error');
                     }
-                    if(parseInt(this.fieldsConfirm.iou_adjust) === 2 && !this.fieldsConfirm.iou_id)
-                    {
-                        flag = true;
-                        $.notify('Please select IOU','error');
-                    }
-                }else if(this.fieldsConfirm.payment_method === 2 && !this.fieldsConfirm.bank_id)
-                {
-                    flag = true;
-                    $.notify('Please select bank','error');
                 }
+
                 if(!flag)
                 {
                     if(this.btnDisable)

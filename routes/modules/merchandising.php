@@ -158,6 +158,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::post('orders/sizeGroupAdd', 'OrderController@sizeGroupAdd');
     Route::get('monthReservatiionCheck', 'OrderController@monthReservatiionCheck');
     Route::post('/orders-list-data', 'OrderController@list');
+    Route::get('unit-wise-style', 'Orders\OrderController@unitWiseStyle'); 
     Route::get('/orders-activity', 'OrderController@activityIndex');
     Route::get('/orders-activity-list', 'OrderController@activityList');
     Route::get('orders/approval-history/{order_id}/{type}', 'OrderController@approvalHistory');
@@ -276,6 +277,11 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::get('po-costing/{id}', 'PO\CostingController@show');
     Route::get('po-excel-view/{id}', 'PO\CostingController@single_view');
     Route::post('po-costing-ajax-store', 'PO\CostingController@ajaxStore');
+
+    // PO Modify
+    Route::get('po-modify/{po_id}', 'PoModifyController@edit');
+    Route::post('po-modify-manual', 'PoModifyController@modifyManualUpdate');
+    Route::post('po-modify-auto', 'PoModifyController@modifyAutoUpdate');
 });
 
 /*

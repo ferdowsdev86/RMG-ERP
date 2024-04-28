@@ -85,12 +85,13 @@ export default {
                 },
                 {
                     title: "PO No",
-                    type: "text",
+                    type: "custom-html",
                     key: "po_no",
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
-                    textAlign: 'center'
+                    textAlign: 'center',
+                    render: this.renderPo
                 },
                 {
                     title: "Color",
@@ -231,12 +232,12 @@ export default {
                             label: "Order wise PO List",
                             icon: "fa-list",
                             url: row => `merch/po-order?order_id=${row.order_id}`,
-                            disabled: row => this.super_admin == true ? false : this.order_wise_po_list
+                            disabled: row => this.super_admin || this.order_wise_po_list ? false : true
                         },
                         {
                             label: "Edit PO",
                             icon: "fa-pencil",
-                            url: row => `merch/po/${row.po_id}/edit`,
+                            url: row => `merch/po-modify/${row.po_id}`,
                             disabled: row => {
                                 if(row.sent_commercial == 1) {
                                     return true;
@@ -253,7 +254,7 @@ export default {
                             label: "PO Costing",
                             icon: "fa-dollar",
                             url: row => `merch/purchase-order-costing/${row.po_id}`,
-                            disabled: row => this.super_admin == true ? false : this.po_costing
+                            disabled: row => this.super_admin || this.po_costing ? false : true
                         },
                         {
                             label: "View PO",
@@ -290,7 +291,7 @@ export default {
                             label: "PO Sync",
                             icon: "fa-refresh",
                             action: this.poSyncAction,
-                            disabled: row => (this.super_admin == true || this.po_syn == true) ? false : true
+                            disabled: row => this.super_admin || this.po_syn ? false : true
                         },
                     ] : [
                         {
@@ -399,6 +400,16 @@ export default {
                     <i class="las la-exclamation-triangle text-yellow f-25"></i>
                     <span class="tooltip-text">PO Not Sent to Commercial for<br /> shipment</span>
                 </a>`;
+            }
+        },
+        renderPo(row) {
+            if(row.ref_po_no != null) {
+                return `<a class="tooltip-container text-yellow">
+                    ${ row.po_no }
+                    <span class="tooltip-text">Reference PO: ${row.ref_po_no}</span>
+                    </a>`;
+            }else{
+                return row.po_no;
             }
         }
     }

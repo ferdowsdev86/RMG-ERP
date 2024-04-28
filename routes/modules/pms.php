@@ -303,6 +303,10 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
         ]);
     });
 
+    // inventory stock
+    Route::get('inventory-stock', 'InventoryStockController@stock');
+    Route::get('inventory-stock-data', 'InventoryStockController@stockData');
+
     Route::prefix('/product-management')->as('product-management.')->group(function (){
 
     Route::resource('/brand', 'BrandController');//->middleware('permission:brand-list|brand-create|brand-edit|brand-delete');

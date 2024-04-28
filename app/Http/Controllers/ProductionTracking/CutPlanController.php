@@ -285,7 +285,7 @@ class CutPlanController extends Controller
         $po_sizes = DB::table('mbm_production.cut_plan_po_size as cps')
         ->join('mr_purchase_order as po','cps.po_id','po.po_id')
         ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
-        ->select('cps.*',DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"),
+        ->select('cps.*', DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"), DB::raw('CASE WHEN po.ref_po_no != "" THEN CASE WHEN po.po_type = "ppk" THEN CONCAT(po.ref_po_no, " (PPK)") ELSE po.ref_po_no END ELSE po.ref_po_no END AS ref_po_no'),'po.ref_po_qty',
         'po.po_qty as total_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name as country')
         ->where('cps.cpm_id',$id)
         ->orderBy('cps.id','asc')
@@ -296,6 +296,8 @@ class CutPlanController extends Controller
             $po = (Object)[];
             $po->po_id = $po_data->po_id;
             $po->po_no = $po_data->po_no;
+            $po->ref_po_no = $po_data->ref_po_no;
+            $po->ref_po_qty = $po_data->ref_po_qty;
             $po->total_qty = $po_data->total_qty;
             $po->delivery_dt = $po_data->delivery_dt;
             $po->country = $po_data->country;
@@ -503,7 +505,7 @@ class CutPlanController extends Controller
             ->whereIn('po.mr_order_entry_order_id',$order_id)
             ->whereIn('po.clr_id',$clr_id)
             ->select('po.po_id',
-            DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"),
+            DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"), DB::raw('CASE WHEN po.ref_po_no != "" THEN CASE WHEN po.po_type = "ppk" THEN CONCAT(po.ref_po_no, " (PPK)") ELSE po.ref_po_no END ELSE po.ref_po_no END AS ref_po_no'),'po.ref_po_qty',
             'po.po_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name','po.po_type')
             ->orderByRaw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) ASC")
             ->get();
@@ -625,6 +627,8 @@ class CutPlanController extends Controller
                 $po_size[$value->po_id] = (Object)[
                     'po_id'=> $value->po_id,
                     'po_no'=> $value->po_no,
+                    'ref_po_no'=> $value->ref_po_no,
+                    'ref_po_qty'=> $value->ref_po_qty,
                     'delivery_dt'=> date('d-M-y',strtotime($value->delivery_dt)),
                     'country'=> $value->cnt_name,
                     'total_qty'=> (int) $value->po_qty,
@@ -716,7 +720,7 @@ class CutPlanController extends Controller
         $data['po_sizes'] = collect($po_size)->values()->all();
         $data['size_category'] = $sizeCategory;
         $data['size_colspan'] = $sizeColspan;
-
+        // dd($data);
         return response()->json($data);
     }
 
@@ -1025,7 +1029,7 @@ class CutPlanController extends Controller
         $po_sizes = DB::table('mbm_production.cut_plan_po_size as cps')
             ->join('mr_purchase_order as po','cps.po_id','po.po_id')
             ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
-            ->select('cps.*',DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"),
+            ->select('cps.*',DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"), DB::raw('CASE WHEN po.ref_po_no != "" THEN CASE WHEN po.po_type = "ppk" THEN CONCAT(po.ref_po_no, " (PPK)") ELSE po.ref_po_no END ELSE po.ref_po_no END AS ref_po_no'),'po.ref_po_qty',
             'po.po_qty as total_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name as country')
             ->where('cps.cpm_id',$id)
             ->orderBy('cps.id','asc')
@@ -1037,6 +1041,8 @@ class CutPlanController extends Controller
             $p->id = $po_data->id;
             $p->po_id = $po_data->po_id;
             $p->po_no = $po_data->po_no;
+            $p->ref_po_no = $po_data->ref_po_no;
+            $p->ref_po_qty = $po_data->ref_po_qty;
             $p->total_qty = $po_data->total_qty;
             $p->delivery_dt = $po_data->delivery_dt;
             $p->country = $po_data->country;
@@ -1536,7 +1542,7 @@ class CutPlanController extends Controller
             $po_sizes = DB::table('mbm_production.cut_plan_po_size as cps')
                 ->join('mr_purchase_order as po','cps.po_id','po.po_id')
                 ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
-                ->select('cps.*',DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"),
+                ->select('cps.*',DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"), DB::raw('CASE WHEN po.ref_po_no != "" THEN CASE WHEN po.po_type = "ppk" THEN CONCAT(po.ref_po_no, " (PPK)") ELSE po.ref_po_no END ELSE po.ref_po_no END AS ref_po_no'),'po.ref_po_qty',
                 'po.po_qty as total_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name as country')
                 ->where('cps.cpm_id',$id)
                 ->orderBy('cps.id','asc')
@@ -1548,6 +1554,8 @@ class CutPlanController extends Controller
                 $p->id = $po_data->id;
                 $p->po_id = $po_data->po_id;
                 $p->po_no = $po_data->po_no;
+                $p->ref_po_no = $po_data->ref_po_no;
+                $p->ref_po_qty = $po_data->ref_po_qty;
                 $p->total_qty = $po_data->total_qty;
                 $p->delivery_dt = $po_data->delivery_dt != null && $po_data->delivery_dt != ''?date('y-m-d', strtotime($po_data->delivery_dt)):'';
                 $p->country = $po_data->country;

@@ -102,9 +102,9 @@
                                             <th>PO. Qty</th>
                                             <th>QC. Qty</th>
                                             <th>Prv. Dlv. Qty</th>
-                                            <th>Dlv. Qty</th>
+                                            <th style="width:100px !important;">Dlv. Qty</th>
                                             <th>Left. Qty</th>
-                                            <th>WareHouse</th>
+                                            <th style="width:150px !important;">WareHouse</th>
                                             <th style="width: 300px !important;">Cost Centre</th>
                                             <th style="width: 300px !important;">Sub Cost Centre</th>
                                         </tr>
@@ -119,7 +119,15 @@
                                         @foreach($requisitionItems as $key=>$item)
                                         @if(isset($item->product->id))
                                         @if($item->qty!=$item->delivery_qty)
+                                        @php
+                                        if ($requisition->status == 3 && $requisition->is_send_to_rfp == 'no' && $requisition->delivery_status == 'processing')
+                                        {
+                                            $qty = $item->qty;
+                                        }else{
+                                            $qty = $item->qc_qty;
+                                        }
 
+                                        @endphp
                                         <tr id="SelectedRow{{$item->product->id}}">
                                             <td>{{$key+1}}</td>
                                             <td>{{isset($item->product->category->name)?$item->product->category->name:''}}
@@ -135,16 +143,16 @@
                                                 <input type="number" name="delivery_qty[{{$item->product->id}}]"
                                                     id="delivery_qty_{{$item->product->id}}"
                                                     class="form-control deliveryQty" min="0"
-                                                    max="{{$item->qc_qty<$item->item_stock_sum ? $item->qc_qty-$item->delivery_qty : $item->item_stock_sum}}"
+                                                    max="{{$qty<$item->item_stock_sum ? $qty-$item->delivery_qty : $item->item_stock_sum}}"
                                                     data-id="{{$item->product->id}}"
-                                                    value="{{$item->qc_qty<$item->item_stock_sum ? $item->qc_qty-$item->delivery_qty : $item->item_stock_sum}}"
+                                                    value="{{$qty<$item->item_stock_sum ? $qty-$item->delivery_qty : $item->item_stock_sum}}"
                                                     data-id="{{$item->product->id}}">
                                             </td>
                                             <td>
-                                                <input type="hidden" value="{{$item->qc_qty-$item->delivery_qty}}"
+                                                <input type="hidden" value="{{$qty-$item->delivery_qty}}"
                                                     id="leftQty_{{$item->product->id}}">
                                                 <span
-                                                    id="leftQtyAfterSubTract_{{$item->product->id}}">{{$item->qc_qty-$item->delivery_qty}}</span>
+                                                    id="leftQtyAfterSubTract_{{$item->product->id}}">{{$qty-$item->delivery_qty}}</span>
                                             </td>
                                             <td>
                                                 <select class="form-control not-select2 warehouse"

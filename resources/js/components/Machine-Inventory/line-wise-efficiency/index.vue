@@ -97,14 +97,16 @@
                                             </td>
                                             <td>{{ item.total_man_hrs }}</td>
                                             <td>
+                                                <!-- smv: {{ item.stl_smv }} | target: {{ item.plan_target }} -->
                                                 {{
-                                                    parseFloat(((item.production_smv == null || isNaN(item.production_smv) ? 0 :
-                                                        parseFloat(item.production_smv)) *
+                                                    parseFloat(((item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
+                                                        parseFloat(item.stl_smv)) *
                                                         (item.plan_target == null || isNaN(item.plan_target) ? 0 :
                                                             parseFloat(item.plan_target))) / 60).toFixed(2)
                                                 }}
                                             </td>
                                             <td>
+                                                <!-- smv: {{ item.production_smv }} | target: {{ item.plan_target }} -->
                                                 {{ numberFormat(item.actual_sah, 2, '.', ',') }} 
                                                 <!-- {{
                                                     parseFloat(((item.output_qty == null || isNaN(item.output_qty) ?
@@ -134,8 +136,8 @@
                                             <td>{{ item.total_man_hrs }}</td>
                                             <td>
                                                 {{
-                                                    parseFloat(((item.production_smv == null || isNaN(item.production_smv) ? 0 :
-                                                        parseFloat(item.production_smv)) *
+                                                    parseFloat(((item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
+                                                        parseFloat(item.stl_smv)) *
                                                         (item.plan_target == null || isNaN(item.plan_target) ? 0 :
                                                             parseFloat(item.plan_target))) / 60).toFixed(2)
                                                 }}
@@ -300,8 +302,8 @@ export default {
         calculate_plan_sah(line_data) {
             let plan_sah = 0;
             Object.values(line_data).forEach((item) => {
-                plan_sah += parseFloat(((item.production_smv == null || isNaN(item.production_smv) ? 0 :
-                    parseFloat(item.production_smv)) *
+                plan_sah += parseFloat(((item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
+                    parseFloat(item.stl_smv)) *
                     (item.plan_target == null || isNaN(item.plan_target) ? 0 :
                         parseFloat(item.plan_target))) / 60);
             });
@@ -312,8 +314,8 @@ export default {
             Object.values(data).forEach((line_data) => {
                 Object.values(line_data).forEach((item) => {
 
-                    plan_sah += parseFloat(((item.production_smv == null || isNaN(item.production_smv) ? 0 :
-                        parseFloat(item.production_smv)) *
+                    plan_sah += parseFloat(((item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
+                        parseFloat(item.stl_smv)) *
                         (item.plan_target == null || isNaN(item.plan_target) ? 0 :
                             parseFloat(item.plan_target))) / 60);
                 });

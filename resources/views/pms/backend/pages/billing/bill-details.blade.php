@@ -52,8 +52,8 @@
                         <tr>
                             <td style="text-align: center;">{{$key+1}}</td>
                             <td style="text-align: center;">{{$grn->reference_no}}</td>
-                            <td style="text-align: center;">{{$grn->grn_reference_no}}</td>
-                            <td style="text-align: center;">{{date('d-M-Y',strtotime($grn->received_date))}}</td>
+                            <td style="text-align: center;">{{$grn->grn_status == 1 ? $grn->grn_reference_no : ''}}</td>
+                            <td style="text-align: center;">{{$grn->grn_status == 1 ? date('d-M-Y h:i:s A',strtotime($grn->grn_date)) : ''}}</td>
                             <td style="text-align: center;">{{$grn->challan}}</td>
                             <td style="text-align: center;"><a href="{{asset($grn->challan_file)}}" target="_blank" class="btn {{$grn->challan_file ? 'btn-success' : 'btn-secondary' }} btn-sm"><i class="las la-file-invoice"></i></a></td>
                             <td style="text-align: right;">{{number_format($grn->gross_price,2,'.',',')}}</td>

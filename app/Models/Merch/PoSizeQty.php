@@ -11,11 +11,14 @@ class PoSizeQty extends Model
 	protected $primaryKey = 'id';
     protected $guarded = [];
 
-    public static function getPoSizeQtyPoIdWise($poId)
+    public static function getPoSizeQtyPoIdWise($poId, $select=null)
     {
-    	return DB::table('mr_po_size_qty')
-    	->where('po_id', $poId)
-    	->get();
+    	$query = DB::table('mr_po_size_qty')
+    	->where('po_id', $poId);
+        if($select != null){
+            $query->select($select);
+        }
+    	return $query->get();
     }
 
     public static function deletePoSizeQtyByPoId($poId)

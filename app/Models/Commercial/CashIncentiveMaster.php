@@ -75,7 +75,13 @@ class CashIncentiveMaster extends Model
             ->select('oc.invoice_no','oc.invoice_source','om.incentive_type','f.file_no')
             ->where('f.file_no',$file_no)
             ->when($incentive_type,function($q) use ($incentive_type){
-                $q->where('om.incentive_type',$incentive_type);
+                if(in_array($incentive_type,[0.5,1]))
+                {
+                    $q->whereIn('om.incentive_type',[0.5,1]);
+                }else{
+                    $q->whereIn('om.incentive_type',[3,4]);
+                }
+
             })
             ->orderBy('oc.id','asc')
             ->get();

@@ -98,7 +98,7 @@ class BillFinanceController extends Controller
         })
         ->when(isset($request->user_id) && !empty($request->user_id),function($q) use ($request){
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
-                $u->where('created_by',$request->user_id);
+                $u->where('author_id',$request->user_id);
             });
         })
         ->when(isset($request->min_amount) && !empty($request->min_amount) && isset($request->max_amount) && !empty($request->max_amount),function($q) use ($request){
@@ -166,7 +166,7 @@ class BillFinanceController extends Controller
 
                     if($finalFlag == 0)
                     {
-                        // $approve_data_exist = false;
+                        $approve_data_exist = false;
                         $notification_data = [];
                         if(auth()->user()->canany(['Cost and Freight Bill Finance Reviewer','Bill Approval Finance Reviewer']))
                         {
@@ -186,10 +186,6 @@ class BillFinanceController extends Controller
                                 $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for approval. Bill Invoice No. $billReceive->invoice_no";
                                 $comment = 'Fiance Reviewed And Sent For Approval';
                             }
-                            // $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
-                            //     ->whereIn('permission',[$nextPermission])
-                            //     ->whereIn('status',[0,1])
-                            //     ->where('subject_id',$billReceive->id)->exists();
                         }elseif(auth()->user()->canany(['Cost and Freight Bill Finance','Bill Approval Finance']))
                         {
                             $nextPermission = end($approvalProcessKeys);
@@ -198,10 +194,6 @@ class BillFinanceController extends Controller
                             $notification_data['url'] = url('/bill-finance');
                             $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for settlement. Bill Invoice No. $billReceive->invoice_no";
                             $comment = 'Fiance Approved And Sent For Settlement';
-                            // $approve_data_exist = !MrCommonApproval::whereIn('approval_name',['cf_bill','bill_approval'])
-                            //     ->whereIn('permission',[$nextPermission])
-                            //     ->whereIn('status',[0,1])
-                            //     ->where('subject_id',$billReceive->id)->exists();
                         }elseif (auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement'])){
                             $billReceive->status = 16;
                             $billReceive->bank_id = $request->bank_id;
@@ -215,9 +207,15 @@ class BillFinanceController extends Controller
                             $nextProcess = null;
                         }
                         $billReceive->update();
-
-                        // if($nextProcess != null && $approve_data_exist)
                         if($nextProcess != null)
+                        {
+                            $approve_data_exist = !MrCommonApproval::where('approval_name',$approval->approval_name)
+                            ->where('permission',$nextProcess['permission'])
+                            ->where('status',0)
+                            ->where('subject_id',$billReceive->id)->exists();
+                        }
+
+                        if($nextProcess != null && $approve_data_exist)
                         {
                             $users =  User::permission($nextProcess['permission'])->get();
                             $approval = array(
@@ -314,6 +312,14 @@ class BillFinanceController extends Controller
                             $data['message'] = $journal['message'];
                             return response()->json($data);
                         }
+                    }elseif (in_array($billReceive->status,[8,15])) {
+                        $remove_journal = $this->billTrackingService->remove_previous_journal($billReceive);
+                        if($remove_journal['status'] == 'error')
+                        {
+                            DB::rollback();
+                            $data['message'] = $remove_journal['message'];
+                            return response()->json($data);
+                        }
                     }
                 }else{
                     $data['message'] = 'Failed to update!';
@@ -322,6 +328,7 @@ class BillFinanceController extends Controller
                 $causer = User::find($approval->causer_id);
                 $data['message'] = 'Bill already '.($approval->status == 1 ? 'approved by' : 'rejected by').' '.$causer->name.'. Please click refresh button.';
             }
+     
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

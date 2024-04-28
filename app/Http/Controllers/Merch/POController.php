@@ -100,7 +100,7 @@ class POController extends Controller
     public function newData(Request $request)
     {  
         $query = DB::table("mr_purchase_order as po")
-            ->select( "po.po_no", "po.po_qty", "po.remarks", "po.po_ex_fty", "po.po_delivery_country", "po.priority_flag","po.others",
+            ->select("po.po_no", 'po.ref_po_no', "po.po_qty", "po.remarks", "po.po_ex_fty", "po.po_delivery_country", "po.priority_flag","po.others",
             "po.country_fob", "po.clr_id", "po.po_id", "po.sent_commercial", "po.po_status", "po.port_id","po.rfid_requirement",
             "po.selling_fob","o.order_code","o.unit_id", "o.mr_buyer_b_id", "o.order_qty", "po.hanger_status", "po.vendor_code",
             DB::raw("CONCAT(s.stl_no,'-', ms.se_name) AS stl_no"), "ms.se_name", "po.mr_order_entry_order_id as order_id")
@@ -620,6 +620,7 @@ class POController extends Controller
                 [
                     "po_id as id",
                     "po_no",
+                    "ref_po_no",
                     "po_qty",
                     "po_ex_fty",
                     "clr_id",
@@ -877,6 +878,7 @@ class POController extends Controller
                 [
                     "po_id as id",
                     "po_no",
+                    "ref_po_no",
                     "po_qty",
                     "po_ex_fty",
                     "clr_id",
@@ -1606,6 +1608,7 @@ class POController extends Controller
                 $logActivity = 1;
                 // check mail eligible or not
                 if(isset($input['po_plan']) && $input['po_plan'] != 0){
+                    $logActivity = 2;
                     $orderInfo = DB::table('mr_order_entry as o')->select('order_code', 'mr_buyer_b_id', 'b_name')->leftJoin('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')->where('order_id', $request->order_id)->first();
                     $mail["btn_link"] = url('/');
                     $mail["subject"] = "PO(".$getPo->po_no.") Information update";
@@ -1624,6 +1627,15 @@ class POController extends Controller
             
             $poNo = $getPo->po_no;
             $poExFac = $getPo->po_ex_fty;
+            if($logActivity == 2){
+                if($getPo->po_no != $input['po_no'] && $getPo->ref_po_no == null){
+                    $input['ref_po_no'] = $getPo->ref_po_no != null?$getPo->ref_po_no:$getPo->po_no;
+                    $input['ref_po_id'] = $getPo->ref_po_id != null?$getPo->ref_po_id:$getPo->po_id;
+                }
+                if($getPo->po_qty != $input['po_qty'] && $getPo->ref_po_qty == null){
+                    $input['ref_po_qty'] = $getPo->po_qty;
+                }
+            }
             $getPo->update($input);
             // change file
             if($request->hasFile('attached_file')){
@@ -1650,7 +1662,7 @@ class POController extends Controller
             // mr_po_size_qty update, delete & check
             if (isset($input["size_group"])) {
                 foreach ($input["size_group"] as $key => $value) {
-                    if ($value != "" && $value > 0 || $value == '00') {
+                    if ($logActivity == 2 || $value != "" && $value > 0 || $value == '00') {
                         
                         PoSizeQty::updateOrCreate(
                             [

@@ -134,6 +134,7 @@ class Requisition extends Model
     {
         return $this->belongsTo(User::class, 'pmd_user_id', 'id');
     }
+
      // TODO :: boot
     // boot() function used to insert logged user_id at 'created_by' & 'updated_by'
     public static function boot(){

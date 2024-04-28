@@ -177,13 +177,12 @@
 		            	<div class="row mb-3">
 		            		<div class="col pr-0">
 		                		<div class="form-group has-float-label has-required mb-0">
-		                			
-                                	@if(isset($po->po_plan) && $po->po_plan > 1 && !auth()->user()->can('PO Special Edit'))
+                                	<!-- @if(isset($po->po_plan) && $po->po_plan > 1 && !auth()->user()->can('PO Special Edit'))
                                 	<input type="text" name="po_no" id="po_no" class="form-control " autocomplete="off" onClick="this.select()" value="{{ $po->po_no }}" placeholder="Enter PO Number" readonly>
                                 	@else
                                 	<input type="text" name="po_no" id="po_no" class="form-control " autocomplete="off" onClick="this.select()" value="{{ $po->po_no }}" placeholder="Enter PO Number" required>
-                                	@endif
-                                	<!-- <input type="text" name="po_no" id="po_no" class="form-control " autocomplete="off" onClick="this.select()" value="{{ $po->po_no }}" placeholder="Enter PO Number" required> -->
+                                	@endif -->
+                                	<input type="text" name="po_no" id="po_no" class="form-control " autocomplete="off" value="{{ $po->po_no }}" placeholder="Enter PO Number" required>
                                     <label for="po_no"> PO Number </label>
                                 </div>
 		                	</div>
@@ -422,8 +421,6 @@
 		        </form>
 
         	</div>
-			
-            @include('merch.common.order_po_list')
         </div>
     	@include('merch.common.right-modal')
     </div><!-- /.page-content -->

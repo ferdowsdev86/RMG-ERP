@@ -107,13 +107,13 @@
                                                     </template>
                                                     <template v-else-if="column.type === 'text'">
                                                         <template v-if="column.key === 'unit'">
-                                                            {{ row.subject.unit.hr_unit_name }}
+                                                            {{ row.subject.unit.hr_unit_short_name }}
                                                         </template>
                                                         <template v-else-if="column.key === 'department'">
                                                             {{ row.subject.department.hr_department_name }}
                                                         </template>
                                                         <template v-else-if="column.key === 'bill_type'">
-                                                            {{ row.subject.bill.bill_type+ (row.subject.tr_bill_type !== null ? ' ('+row.subject.tr_bill_type?.name+')' : '') }}
+                                                            {{ row.subject.bill.bill_type+ (row.subject.tr_bill_type !== null ? ' ('+row.subject.tr_bill_type?.name+')' : '')+(([2,3]).includes(parseInt(row.subject.tt_rtgs)) ? (parseInt(row.subject.tt_rtgs) === 2 ? ' (TT Payment)' : ' (RTGS Payment)') : '') }}
                                                         </template>
                                                         <template v-else-if="column.key === 'invoice_no'">
                                                             {{ row.subject.invoice_no }}
@@ -122,10 +122,23 @@
                                                             {{ row.subject.currency_data.currency_symbol+' '+new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.subject.amount) }}
                                                         </template>
                                                         <template v-else-if="column.key === 'sent_by'">
-                                                            <span v-html="`${row.subject.submitted_by.name}<br>(${row.subject.submitted_by.associate_id})`"></span>
+                                                            <span v-html="`${row.subject.author.name}<br>(${row.subject.author.associate_id})`"></span>
                                                         </template>
                                                         <template v-else-if="column.key === 'sent_date'">
                                                             {{ dateFormat(row.subject.bill_of_date) }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'supplier'">
+                                                            <template v-if="row.subject.supplier_id">
+                                                                <span v-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ row.subject.supplier?.sup_name }}</span>
+                                                                <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ row.subject.supplier?.name  }}</span>
+                                                                <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrVehicle'">{{ row.subject.supplier?.vehicle_no  }}</span>
+                                                                <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ row.subject.supplier?.ship_company_name }}</span>
+                                                                <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ row.subject.supplier?.name }}</span>
+                                                                <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ row.subject.supplier?.company_name }}</span>
+                                                                <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-CnfAgent'">{{ row.subject.supplier?.agent_name }}</span>
+                                                                <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Suppliers'">{{ row.subject.supplier?.name }}</span>
+                                                                <span v-else>{{ row.subject.supplier_name }}</span>
+                                                            </template>
                                                         </template>
                                                         <template v-else>
                                                             {{ row[column.key] }}
@@ -363,7 +376,7 @@
                                     <tbody>
                                         <tr>
                                             <td><b>Bill Type</b></td>
-                                            <td>{{ viewData.bill.bill_type+ (viewData.tr_bill_type !== null ? ' ('+viewData.tr_bill_type?.name+')' : '') }}</td>
+                                            <td>{{ viewData.bill.bill_type+ (viewData.tr_bill_type !== null ? ' ('+viewData.tr_bill_type?.name+')' : '')+(([2,3]).includes(parseInt(viewData.tt_rtgs)) ? (parseInt(viewData.tt_rtgs) === 2 ? ' (TT Payment)' : ' (RTGS Payment)') : '') }}</td>
                                             <td><b>Supplier Invoice No</b></td>
                                             <td>{{ viewData.invoice_no }}</td>
                                             <td><b>Supplier Invoice Date</b></td>
@@ -562,6 +575,13 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                             isVisible: true,
                             orderable: true,
                             textAlign:'center'
+                        },
+                        {
+                            title: 'Supplier',
+                            type: 'text',
+                            key: 'supplier',
+                            isVisible: true,
+                            orderable: true
                         },
                         {
                             title: "Amount",

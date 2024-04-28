@@ -76,9 +76,13 @@ class TestXYZController extends Controller
         // return $this->buyerAttProcessWithSalary();
         // return $this->ptSewingUpdate();
 
+
         // return $this->ifterBillProcess();
 
         // return $this->_convert_acc_code();
+
+        // return $this->jobcardupdate();
+
         return "";
     }
 
@@ -2455,14 +2459,14 @@ class TestXYZController extends Controller
         $data = DB::table($tb)
             ->select('id', 'in_time', 'out_time', 'ot_hour')
             // ->where('in_date', 'like', '2023-06-%')
-            ->whereIn('in_date', ['2024-03-29'])
+            ->whereIn('in_date', ['2024-04-19'])
             // ->whereDate('in_date', '>=', '2024-03-12')
             // ->where('remarks', '!=', 'DSI')
             ->whereNotNull('in_time')
             ->whereNotNull('out_time')
             // ->where('remarks', 'BM')
             // ->whereIn('hr_shift_code', ['U1M'])
-            // ->where('ot_hour', '>', 8)
+            ->where('ot_hour', '>', 0)
             // ->whereNoTNull('o_time')
             // ->take(2000)
             ->get();

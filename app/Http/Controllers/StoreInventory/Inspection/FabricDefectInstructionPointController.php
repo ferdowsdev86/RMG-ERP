@@ -110,31 +110,57 @@ class FabricDefectInstructionPointController extends Controller
 
         $data['type'] = 'error';
         try {
+            $clrId = request()->clr_id;
             $inspection_fabrics = DB::table('mbm_store_inventory.st_inspection_fabric as f')
                                     ->leftJoin('mbm_store_inventory.st_inspection_master as m','f.inspection_id','m.id')
                                     ->leftJoin('mbm_store_inventory.gate_in AS g', 'm.gi_id', 'g.id')
+                                    ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'gid.gate_in_id', 'g.id')
+                                    ->leftJoin('mr_article as art', 'art.id', 'gid.art_id')
                                     ->leftJoin('mbm_store_inventory.fabric_defect_instruction_point as fdip', 'f.inspection_id', 'fdip.inspection_id')
-                                    ->leftJoin('mr_style AS s', 'g.mr_style_stl_id', 's.stl_id')
+                                    ->leftJoin('mr_style AS s', 'f.stl_id', 's.stl_id')
                                     ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
                                     ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
                                     ->leftJoin('uom AS um', 'm.uom', 'um.id')
                                     ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
                                     ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
                                     ->leftJoin('users as u','f.inspected_by','u.id')
-                                    ->select('f.id','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
+                                    ->select('f.id', 'art.composition', 'f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name', 'c.clr_id', 'u.name',
                                     DB::raw("CASE WHEN f.inspection_status = '2' THEN 'Complete'
                                     WHEN f.inspection_status = '1' THEN 'Processing' ELSE '' END AS inspection_status_text"),'f.inspection_status',
                                     'f.total_point','f.avg_point','g.challan_no','g.stl_description','g.construction','m.width','m.weight','h.hr_unit_name',
                                     'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
                                     'm.qty','um.measurement_short_name as uom','g.total_receive_qty','f.comment',
-                                    'f.inspection_id','f.inspection_date','fdip.relaxation_time','fdip.selvedge_wavy','fdip.shade_color','fdip.print_check_bowing','fdip.running_shading','fdip.selvedge_center_shading','fdip.selvedge_wavy_remarks','fdip.shade_color_remarks','fdip.print_check_bowing_remarks','fdip.running_shading_remarks','fdip.selvedge_center_shading_remarks','fdip.id as fdip_id','fdip.defect_instruction_point_date as defect_instruction_point_date')
+                                    'f.inspection_id','f.inspection_date',
+                                    // 'fdip.relaxation_time', // challan wise relaxation time
+                                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(fdip.relaxations, '$.$clrId')) as relaxation_time"), // search relaxation time value in the json column
+                                    // 'fdip.selvedge_wavy', // challan wise
+                                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(fdip.selvedge_wavys, '$.color.$clrId')) as selvedge_wavy"), // color wise
+                                    // 'fdip.shade_color',// challan wise
+                                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(fdip.shade_colors, '$.color.$clrId')) as shade_color"), // color wise
+                                    // 'fdip.print_check_bowing', // challan wise
+                                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(fdip.print_check_bowings, '$.color.$clrId')) as print_check_bowing"), // color wise
+                                    // 'fdip.running_shading', // challan wise
+                                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(fdip.running_shadings, '$.color.$clrId')) as running_shading"), // color wise
+                                    // 'fdip.selvedge_center_shading', // challan wise
+                                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(fdip.selvedge_center_shadings, '$.color.$clrId')) as selvedge_center_shading"), // color wise
+                                    // 'fdip.selvedge_wavy_remarks', // challan wise
+                                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(fdip.selvedge_wavys, '$.remarks.$clrId')) as selvedge_wavy_remarks"), // color wise
+                                    // 'fdip.shade_color_remarks', // challan wise
+                                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(fdip.selvedge_center_shadings, '$.remarks.$clrId')) as shade_color_remarks"), // color wise
+                                    // 'fdip.print_check_bowing_remarks',// challan wise
+                                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(fdip.print_check_bowings, '$.remarks.$clrId')) as print_check_bowing_remarks"), // color wise
+                                    // 'fdip.running_shading_remarks',// challan wise
+                                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(fdip.running_shadings, '$.remarks.$clrId')) as running_shading_remarks"), // color wise
+                                    // 'fdip.selvedge_center_shading_remarks', // challan wise
+                                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(fdip.selvedge_center_shadings, '$.remarks.$clrId')) as selvedge_center_shading_remarks"), // color wise
+                                    'fdip.id as fdip_id','fdip.defect_instruction_point_date as defect_instruction_point_date')
                                     ->where('g.challan_no', $challanNo)
                                     ->when(strlen(request()->clr_id) > 0, function ($q) {
                                         $q->where('f.clr_id', request()->clr_id);
                                     })
                                     ->where('f.inspection_status', 1)
                                     ->first();
-
+                                    
             if($inspection_fabrics) {
                 $inspection_fabrics->inspection_date = $inspection_fabrics->inspection_date ?? date('Y-m-d');
 
@@ -179,33 +205,42 @@ class FabricDefectInstructionPointController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
+            $inspectionFabric = InspectionFabricDefectInstructionPoint::updateOrCreate(['id' => $request->fdip_id],[
+                                'relaxation_time' => $request->relaxation_time,
+                                'inspection_id' => $request->inspection_id,
+                                'ins_fab_id' => $request->id,
+                                'running_shading' => $request->running_shading,
+                                'selvedge_wavy' => $request->selvedge_wavy,
+                                'shade_color' => $request->shade_color,
+                                'print_check_bowing' => $request->print_check_bowing,
+                                'selvedge_center_shading' => $request->selvedge_center_shading,
+                                'selvedge_wavy_remarks' => $request->selvedge_wavy_remarks,
+                                'shade_color_remarks' => $request->shade_color_remarks,
+                                'print_check_bowing_remarks' => $request->print_check_bowing_remarks,
+                                'running_shading_remarks' => $request->running_shading_remarks,
+                                'selvedge_center_shading_remarks' => $request->selvedge_center_shading_remarks,
+                                'defect_instruction_point_date' => $request->defect_instruction_point_date,
+                                "relaxations->$request->clr_id" => $request->relaxation_time,
+                                "selvedge_center_shadings->color->$request->clr_id" => $request->selvedge_center_shading,
+                                "selvedge_center_shadings->remarks->$request->clr_id" => $request->selvedge_center_shading_remarks,
+                                "running_shadings->color->$request->clr_id" => $request->running_shading,
+                                "running_shadings->remarks->$request->clr_id" => $request->running_shading_remarks,
+                                "print_check_bowings->color->$request->clr_id" => $request->print_check_bowing,
+                                "print_check_bowings->remarks->$request->clr_id" => $request->print_check_bowing_remarks,
+                                "shade_colors->color->$request->clr_id" => $request->shade_color,
+                                "shade_colors->remarks->$request->clr_id" => $request->shade_color_remarks,
+                                "selvedge_wavys->color->$request->clr_id" => $request->selvedge_wavy,
+                                "selvedge_wavys->remarks->$request->clr_id" => $request->selvedge_wavy_remarks,
+                            ]);
          
-           $inspectionFabric = InspectionFabricDefectInstructionPoint::updateOrCreate(['id' => $request->fdip_id],[
-            'relaxation_time' => $request->relaxation_time,
-            'inspection_id' => $request->inspection_id,
-            'ins_fab_id' => $request->id,
-            'running_shading' => $request->running_shading,
-            'selvedge_wavy' => $request->selvedge_wavy,
-            'shade_color' => $request->shade_color,
-            'print_check_bowing' => $request->print_check_bowing,
-            'selvedge_center_shading' => $request->selvedge_center_shading,
-            'selvedge_wavy_remarks' => $request->selvedge_wavy_remarks,
-            'shade_color_remarks' => $request->shade_color_remarks,
-            'print_check_bowing_remarks' => $request->print_check_bowing_remarks,
-            'running_shading_remarks' => $request->running_shading_remarks,
-            'selvedge_center_shading_remarks' => $request->selvedge_center_shading_remarks,
-            'defect_instruction_point_date' => $request->defect_instruction_point_date,
-           ]);
-         
-           foreach($request->defect_points as $val)
-           {
-           $inspectionFabricDefect = InspectionFabricDefect::findOrFail($val['fabric_defect_id']);
-           $inspectionFabricDefect->solution = $val['solution'];
-           $inspectionFabricDefect->save();
+            foreach($request->defect_points as $val) {
+                $inspectionFabricDefect = InspectionFabricDefect::findOrFail($val['fabric_defect_id']);
+                $inspectionFabricDefect->solution = $val['solution'];
+                $inspectionFabricDefect->save();
+            }
 
-           }
-           $data['type'] = 'success';
-           $data['message'] = 'Insert Successfully';
+            $data['type'] = 'success';
+            $data['message'] = 'Insert Successfully';
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();

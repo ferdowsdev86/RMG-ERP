@@ -14,19 +14,7 @@ class GoodsReceivedItem extends Model
     use SoftDeletes;
 	protected $table = 'pms.goods_received_items';
 	protected $primaryKey = 'id';
-    protected $fillable = [
-        'goods_received_note_id',
-        'product_id',
-        'unit_amount',
-        'qty',
-        'sub_total',
-        'discount',
-        'vat',
-        'total_amount',
-        'quality_ensure',
-        'received_qty',
-        'is_material'
-    ];
+    protected $guarded = [];
     protected $dates = [
         'created_at', 'updated_at'
     ];

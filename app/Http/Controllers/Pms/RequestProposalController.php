@@ -1583,61 +1583,64 @@ class RequestProposalController extends Controller
             $purchaseItemsInput = [];
             $collectProductId = [];
             foreach ($request->product_id as $i=>$product_id){
-                $quotationItemsInput[]=[
-                    'quotation_id'=>$quotation->id,
-                    'product_id'=>$product_id,
-                    'unit_price'=>$request->estimate_unit_price[$product_id],
-                    'qty'=>$request->qty[$product_id],
-                    'sub_total_price'=>$request->estimate_sub_total_price[$product_id],
-                    'discount'=>isset($request->item_discount_percent[$product_id]) ? $request->item_discount_percent[$product_id] : 0,
-                    'discount_amount'=>isset($request->item_discount_amount[$product_id]) ? $request->item_discount_amount[$product_id] : 0,
-                    'vat_percentage'=>isset($request->product_vat[$product_id]) ? $request->product_vat[$product_id] : 0,
-                    'vat'=>isset($request->sub_total_vat_price[$product_id]) ? $request->sub_total_vat_price[$product_id] : 0,
-                    'total_price'=>($request->estimate_sub_total_price[$product_id]-$request->item_discount_amount[$product_id])+$request->sub_total_vat_price[$product_id],
-                    'created_at'=>date('Y-m-d h:i'),
-                ];
-                if(!empty($request->po_items[$product_id]['coa_type']) && !empty($request->po_items[$product_id]['account_id']))
+                if($request->qty[$product_id] > 0)
                 {
-                    $purchaseItemsInput[] = [
-                        'po_id' => $po_data->id,
-                        'product_id' => $product_id,
-                        'estimate_unit_price' => $request->estimate_unit_price[$product_id],
-                        'unit_price' => $request->estimate_unit_price[$product_id],
-                        'estimate_qty' => $request->qty[$product_id],
-                        'qty' => $request->qty[$product_id],
-                        'estimate_sub_total_price' => $request->estimate_sub_total_price[$product_id],
-                        'sub_total_price' => $request->estimate_sub_total_price[$product_id],
-                        'discount_percentage' =>isset($request->item_discount_percent[$product_id]) ? $request->item_discount_percent[$product_id] : 0,
-                        'discount' => isset($request->item_discount_amount[$product_id]) ? $request->item_discount_amount[$product_id] : 0,
-                        'vat_percentage' => isset($request->product_vat[$product_id]) ? $request->product_vat[$product_id] : 0,
-                        'vat' =>isset($request->sub_total_vat_price[$product_id]) ? $request->sub_total_vat_price[$product_id] : 0,
-                        'estimate_total_price' => ($request->estimate_sub_total_price[$product_id]-$request->item_discount_amount[$product_id])+$request->sub_total_vat_price[$product_id],
-                        'total_price' => ($request->estimate_sub_total_price[$product_id]-$request->item_discount_amount[$product_id])+$request->sub_total_vat_price[$product_id],
+                    $quotationItemsInput[]=[
+                        'quotation_id'=>$quotation->id,
+                        'product_id'=>$product_id,
+                        'unit_price'=>$request->estimate_unit_price[$product_id],
+                        'qty'=>$request->qty[$product_id],
+                        'sub_total_price'=>$request->estimate_sub_total_price[$product_id],
+                        'discount'=>isset($request->item_discount_percent[$product_id]) ? $request->item_discount_percent[$product_id] : 0,
+                        'discount_amount'=>isset($request->item_discount_amount[$product_id]) ? $request->item_discount_amount[$product_id] : 0,
+                        'vat_percentage'=>isset($request->product_vat[$product_id]) ? $request->product_vat[$product_id] : 0,
+                        'vat'=>isset($request->sub_total_vat_price[$product_id]) ? $request->sub_total_vat_price[$product_id] : 0,
+                        'total_price'=>($request->estimate_sub_total_price[$product_id]-$request->item_discount_amount[$product_id])+$request->sub_total_vat_price[$product_id],
                         'created_at'=>date('Y-m-d h:i'),
-                        'coa_type' => isset($request->po_items[$product_id]['coa_type']) ? $request->po_items[$product_id]['coa_type'] : null,
-                        'inventory_account_id' => isset($request->po_items[$product_id]['coa_type']) && $request->po_items[$product_id]['coa_type'] == 1 ? $request->po_items[$product_id]['account_id'] : 0,
-                        'cwip_asset_account_id' => isset($request->po_items[$product_id]['coa_type']) && $request->po_items[$product_id]['coa_type'] == 2 ? $request->po_items[$product_id]['account_id'] : 0,
                     ];
-                }else{
-                    return $this->backWithError('Please kindly set ledger account head!');
-                }
-                $collectProductId[] = $product_id;
-                $requestProposalDetailsInput[]=[
-                    'request_proposal_id'=>$requestProposal->id,
-                    'product_id'=>$product_id,
-                    'request_qty'=>$request->request_qty[$product_id],
-                    'qty'=>$request->qty[$product_id],
-                    'created_by'=>auth()->user()->id,
-                    'created_at'=>date('Y-m-d h:i'),
-                ];
+                    if(!empty($request->po_items[$product_id]['coa_type']) && !empty($request->po_items[$product_id]['account_id']))
+                    {
+                        $purchaseItemsInput[] = [
+                            'po_id' => $po_data->id,
+                            'product_id' => $product_id,
+                            'estimate_unit_price' => $request->estimate_unit_price[$product_id],
+                            'unit_price' => $request->estimate_unit_price[$product_id],
+                            'estimate_qty' => $request->qty[$product_id],
+                            'qty' => $request->qty[$product_id],
+                            'estimate_sub_total_price' => $request->estimate_sub_total_price[$product_id],
+                            'sub_total_price' => $request->estimate_sub_total_price[$product_id],
+                            'discount_percentage' =>isset($request->item_discount_percent[$product_id]) ? $request->item_discount_percent[$product_id] : 0,
+                            'discount' => isset($request->item_discount_amount[$product_id]) ? $request->item_discount_amount[$product_id] : 0,
+                            'vat_percentage' => isset($request->product_vat[$product_id]) ? $request->product_vat[$product_id] : 0,
+                            'vat' =>isset($request->sub_total_vat_price[$product_id]) ? $request->sub_total_vat_price[$product_id] : 0,
+                            'estimate_total_price' => ($request->estimate_sub_total_price[$product_id]-$request->item_discount_amount[$product_id])+$request->sub_total_vat_price[$product_id],
+                            'total_price' => ($request->estimate_sub_total_price[$product_id]-$request->item_discount_amount[$product_id])+$request->sub_total_vat_price[$product_id],
+                            'created_at'=>date('Y-m-d h:i'),
+                            'coa_type' => isset($request->po_items[$product_id]['coa_type']) ? $request->po_items[$product_id]['coa_type'] : null,
+                            'inventory_account_id' => isset($request->po_items[$product_id]['coa_type']) && $request->po_items[$product_id]['coa_type'] == 1 ? $request->po_items[$product_id]['account_id'] : 0,
+                            'cwip_asset_account_id' => isset($request->po_items[$product_id]['coa_type']) && $request->po_items[$product_id]['coa_type'] == 2 ? $request->po_items[$product_id]['account_id'] : 0,
+                        ];
+                    }else{
+                        return $this->backWithError('Please kindly set ledger account head!');
+                    }
+                    $collectProductId[] = $product_id;
+                    $requestProposalDetailsInput[]=[
+                        'request_proposal_id'=>$requestProposal->id,
+                        'product_id'=>$product_id,
+                        'request_qty'=>$request->request_qty[$product_id],
+                        'qty'=>$request->qty[$product_id],
+                        'created_by'=>auth()->user()->id,
+                        'created_at'=>date('Y-m-d h:i'),
+                    ];
 
-                RequisitionItem::where([
-                    'requisition_id' => $request->requisition_id,
-                    'product_id' => $product_id
-                ])
-                ->update([
-                    'purchase_qty' => $request->qty[$product_id]
-                ]);
+                    RequisitionItem::where([
+                        'requisition_id' => $request->requisition_id,
+                        'product_id' => $product_id
+                    ])
+                    ->update([
+                        'purchase_qty' => $request->qty[$product_id]
+                    ]);
+                }
             }
 
             //For update column (Is_Send) on requisition items table

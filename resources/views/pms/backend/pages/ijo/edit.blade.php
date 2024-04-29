@@ -154,7 +154,7 @@
                                                 <td class="text-right" id="sub_total_vat_price{{$item->product_id}}_show" style="padding-right: 2.25rem !important;">
                                                     {{ $vatCalculation }}
                                                 </td>
-                                                <td class="text-right summation-gross-amount" id="item_gross_total_{{$item->product_id}}">
+                                                <td class="text-right">
                                                     {{ $item->estimate_total_price }}
                                                 </td>
                                                 <td class="text-right summation-gross-amount" id="item_gross_total_{{$item->product_id}}">

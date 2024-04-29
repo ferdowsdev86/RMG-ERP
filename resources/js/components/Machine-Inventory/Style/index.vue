@@ -509,15 +509,14 @@
                                                             </th>
                                                             <th scope="col" class="w-50">
                                                                 <input type="number" v-model="opr.unit_wise_operation_smv && opr.unit_wise_operation_smv['mbm']" @input="calculate_total_smv($event, opr.opr_name, 0)"
-                                                                    class="form-control" id="opr" :placeholder="opr.opr_name + ' SMV'"
-                                                                    :readonly="selectedStyleOrderExist && stl_smv != 0 ? true : false" />
+                                                                    class="form-control" id="opr" :placeholder="opr.opr_name + ' SMV'" />
                                                             </th>
                                                         </tr>
                                                     </table>
                                                     <div class="row" style="justify-content: space-around;">
                                                         <div class="col-md-6">
                                                             <div class="form-group has-float-label">
-                                                                <input type="number" v-model="summary.unit_wise_stl_smv && summary.unit_wise_stl_smv['mbm']" class="form-control text-center"
+                                                                <input type="number" v-model="summary.unit_wise_stl_smv['mbm']" class="form-control text-center"
                                                                     id="total_smv" readonly />
                                                                 <label for="total_smv">Total SMV</label>
                                                             </div>
@@ -546,15 +545,14 @@
                                                             </th>
                                                             <th scope="col" class="w-50">
                                                                 <input type="number" v-model="opr.unit_wise_operation_smv && opr.unit_wise_operation_smv['ceil']" @input="calculate_total_smv($event, opr.opr_name, 1)"
-                                                                    class="form-control" id="opr" :placeholder="opr.opr_name + ' SMV'"
-                                                                    :readonly="selectedStyleOrderExist && stl_smv != 0 ? true : false" />
+                                                                    class="form-control" id="opr" :placeholder="opr.opr_name + ' SMV'" />
                                                             </th>
                                                         </tr>
                                                     </table>
                                                     <div class="row" style="justify-content: space-around;">
                                                         <div class="col-md-6">
                                                             <div class="form-group has-float-label">
-                                                                <input type="number" v-model="summary.unit_wise_stl_smv && summary.unit_wise_stl_smv['ceil']" class="form-control text-center"
+                                                                <input type="number" v-model="summary.unit_wise_stl_smv['ceil']" class="form-control text-center"
                                                                     id="total_smv" readonly />
                                                                 <label for="total_smv">Total SMV</label>
                                                             </div>
@@ -583,15 +581,14 @@
                                                             </th>
                                                             <th scope="col" class="w-50">
                                                                 <input type="number" v-model="opr.unit_wise_operation_smv && opr.unit_wise_operation_smv['aql']" @input="calculate_total_smv($event, opr.opr_name, 2)"
-                                                                    class="form-control" id="opr" :placeholder="opr.opr_name + ' SMV'"
-                                                                    :readonly="selectedStyleOrderExist && stl_smv != 0 ? true : false" />
+                                                                    class="form-control" id="opr" :placeholder="opr.opr_name + ' SMV'" />
                                                             </th>
                                                         </tr>
                                                     </table>
                                                     <div class="row" style="justify-content: space-around;">
                                                         <div class="col-md-6">
                                                             <div class="form-group has-float-label">
-                                                                <input type="number" v-model="summary.unit_wise_stl_smv && summary.unit_wise_stl_smv['aql']" class="form-control text-center"
+                                                                <input type="number" v-model="summary.unit_wise_stl_smv['aql']" class="form-control text-center"
                                                                     id="total_smv" readonly />
                                                                 <label for="total_smv">Total SMV</label>
                                                             </div>
@@ -1116,7 +1113,7 @@ export default {
                         total_smv += parseFloat(val.unit_wise_operation_smv[['mbm', 'ceil', 'aql'][index]]) || 0;
                     }
                 });
-                this.summary.unit_wise_stl_smv = {};
+                // this.summary.unit_wise_stl_smv = {};
                 const smvTypes = ['mbm', 'ceil', 'aql'];
                 this.summary.unit_wise_stl_smv[smvTypes[index]] = total_smv;
                 this.operation[operationName].opr_smv = event.target.value;
@@ -1141,34 +1138,44 @@ export default {
 
                 let temp_production_smv = 0;
                 let temp_total_style_smv = 0;
+                let temp_total_style_smv_unit = null;
                 if(this.summary.unit_wise_production_smv['mbm'] > 0){
                     temp_production_smv = this.summary.unit_wise_production_smv['mbm'];
                     temp_total_style_smv = this.summary.unit_wise_stl_smv['mbm'];
+                    temp_total_style_smv_unit = 1;
                 }else if(this.summary.unit_wise_production_smv['ceil'] > 0){
                     temp_production_smv = this.summary.unit_wise_production_smv['ceil'];
                     temp_total_style_smv = this.summary.unit_wise_stl_smv['ceil'];
+                    temp_total_style_smv_unit = 2;
                 }else if(this.summary.unit_wise_production_smv['aql'] > 0){
                     temp_production_smv = this.summary.unit_wise_production_smv['aql'];
                     temp_total_style_smv = this.summary.unit_wise_stl_smv['aql'];
+                    temp_total_style_smv_unit = 3;
                 }else{
                     temp_production_smv = 0;
                     temp_total_style_smv = 0;
+                    temp_total_style_smv_unit = null;
                 }
 
                 if(unitWiseTotalSmv['mbm'] > 0){
                     temp_total_style_smv = unitWiseTotalSmv['mbm'];
+                    temp_total_style_smv_unit = 1;
                 }else if(unitWiseTotalSmv['ceil'] > 0){ 
                     temp_total_style_smv = unitWiseTotalSmv['ceil'];
+                    temp_total_style_smv_unit = 2;
                 }else if(unitWiseTotalSmv['aql'] > 0){
                     temp_total_style_smv = unitWiseTotalSmv['aql'];
+                    temp_total_style_smv_unit = 3;
                 }else{
                     temp_total_style_smv = 0;
+                    temp_total_style_smv_unit = null;
                 }
 
                 let payload = {
                     style_id: this.selected_style_id,
                     operation: this.operation,
                     total_style_smv: parseInt(temp_total_style_smv),
+                    total_style_smv_unit: parseInt(temp_total_style_smv_unit),
                     production_smv: parseInt(temp_production_smv),
                     unit_wise_production_smv: unitWiseProductionSmv,
                     unit_wise_stl_smv : unitWiseTotalSmv

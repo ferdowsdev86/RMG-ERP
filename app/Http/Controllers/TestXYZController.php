@@ -9,6 +9,7 @@ use App\Models\Hr\Line;
 use App\Models\Employee;
 use App\Models\Hr\Leave;
 use Carbon\CarbonPeriod;
+use App\Models\Merch\Style;
 use Illuminate\Http\Request;
 use App\Models\Hr\HrLateCount;
 use App\Helpers\EmployeeHelper;
@@ -18,6 +19,7 @@ use App\Models\Hr\HolidayRoaster;
 use Illuminate\Support\Facades\DB;
 use App\Jobs\ProcessEmployeeAbsent;
 use App\Jobs\ProcessUnitWiseSalary;
+use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use Rap2hpoutre\FastExcel\FastExcel;
 use App\Jobs\ProcessAttendanceIntime;
@@ -83,7 +85,196 @@ class TestXYZController extends Controller
 
         // return $this->jobcardupdate();
 
+        // return $this->_convertPlanSMV2NewStyle();
+
+        // return $this->_convertPlanSMV2NewStyle2();
+
         return "";
+    }
+
+    private function _convertPlanSMV2NewStyle()
+    {
+        $start = 5001;
+        $end = 6000;
+        // Quering those unit having IE Unit 
+        $styles = DB::table('mr_style as s')
+                    ->select('s.stl_id', 's.stl_no', 's.stl_smv', 's.production_smv', 's.unit_id', 's.unit_wise_production_smv', 's.unit_wise_stl_smv', 's.ie_unit_id', 's.ie_status')
+                    // ->where('s.ie_unit_id', '!=', "")
+                    ->where('s.stl_smv', '>', 0) // where style smv is greater than 0
+                    ->whereBetween('stl_id', [$start, $end])
+                    ->get()->groupBy('ie_unit_id');
+            // dd($styles);
+        $styles->map(function ($style) {
+            $style->map(function ($stl) {
+                $ieUnit = null;
+                if ($stl->ie_unit_id == "1") {
+                    $ieUnit = 'mbm';
+                }
+                if ($stl->ie_unit_id == "2") {
+                    $ieUnit = 'ceil';
+                }
+                if ($stl->ie_unit_id == "3") {
+                    $ieUnit = 'aql';
+                }
+
+                // if ($stl->unit_wise_stl_smv == null) {
+                //     DB::table('mr_style_tmp')
+                //         ->where('stl_id', $stl->stl_id)
+                //         ->update(["unit_wise_stl_smv->$ieUnit" => $stl->stl_smv]);
+                // }
+
+                // DB::enableQueryLog();
+                $x = Style::where('stl_id', $stl->stl_id)
+                    // ->where('ie_unit_id', $stl->ie_unit_id)
+                    // ->where(function ($q) use ($ieUnit) {
+                    //     $q->where("unit_wise_stl_smv->$ieUnit", "")
+                    //         ->orWhere("unit_wise_stl_smv->$ieUnit", "0")
+                    //         ->orWhere("unit_wise_stl_smv->$ieUnit", 0)
+                    //         ->orWhere("unit_wise_stl_smv->$ieUnit", null);
+                    // })
+                    ->first();
+                if($x != null){
+                    // {"ceil":"2"}
+                    $stlSmv = (array)json_decode($x->unit_wise_stl_smv);
+                    // dd($stlSmv);
+                    if(count($stlSmv) == 0) {
+                        $unitsmv = (['mbm'=>$stl->stl_smv, 'ceil'=>$stl->stl_smv, 'aql'=>$stl->stl_smv]);
+                    } else {
+                        $unitSmv = [];
+                        $unitDiff = ['mbm', 'ceil', 'aql'];
+                        $stlUnit = array_keys($stlSmv);
+                        $unitCheck = array_diff($unitDiff, $stlUnit);
+                        foreach($stlSmv as $unit => $value){
+                            $us = [$unit=> (float)$value == 0?$stl->stl_smv:$value ];
+                            // if((float)$value == 0){
+                            //     $us = [$unit=>$stl->stl_smv];
+                            // }else{
+                            //     $us = [$unit=>$value];
+                            // }
+                            $unitSmv = $unitSmv + $us;
+                            // if(count($unitSmv) > 0){
+                            //     $unitSmv = array_merge($unitSmv, $us);
+                            // }else{
+                            //     $unitSmv = $us;
+                            // }
+                        }
+                        foreach($unitCheck as $u){
+                            $unitSmv = $unitSmv + [$u=>$stl->stl_smv];
+                            // if(count($unitSmv) > 0){
+                            //     $unitSmv = array_merge($unitSmv, [$u=>$stl->stl_smv]);
+                            // }else{
+                            //     $unitSmv = [$u=>$stl->stl_smv];
+                            // }
+                        }
+                        ksort($unitSmv);
+                        $unitsmv = array_reverse($unitSmv);
+                        
+                    }
+                    // dd(json_encode($unitsmv));
+                    // dd($stlSmv);
+                    $s = $x->update([
+                        "unit_wise_stl_smv" => $unitsmv,
+                    ]);
+
+                    Log::info("Updated: $stl->stl_id Style SMV Updated for $ieUnit as $stl->stl_smv | Status: $s");
+                }
+                    
+                
+                // dd('END');
+                // Log::info(print_r(DB::getQueryLog(), true));
+                // dump(DB::getQueryLog());
+                // dd($x);
+
+                // if ($stl->unit_wise_stl_smv != null) {
+                    // dd($stl);
+                    // dump($stl->stl_id);
+                    
+                    // dump(["unit_wise_stl_smv->$ieUnit" => $stl->stl_smv]);
+                    // DB::table('mr_style_tmp as s')
+                    //     ->where('stl_id', $stl->stl_id)
+                    //     ->where('ie_unit_id', $stl->ie_unit_id)
+                        // ->where(function($q)use($ieUnit){
+                        //     $q->where("unit_wise_stl_smv->$ieUnit")
+                        //     ->orWhere("unit_wise_stl_smv->$ieUnit", "0");
+                        // })
+                    //     // ->where("unit_wise_stl_smv->$ieUnit", )
+                    //     // ->orWhere("unit_wise_stl_smv->$ieUnit", "0")
+                    //     ->update([
+                    //         "unit_wise_stl_smv->$ieUnit" => $stl->stl_smv,
+                    //     ]);
+                // }
+
+                // if ($stl->unit_wise_production_smv == null) {
+                //     DB::table('mr_style_tmp')
+                //         ->where('stl_id', $stl->stl_id)
+                //         ->update(["unit_wise_production_smv->$ieUnit" => $stl->production_smv]);
+                // }
+            });
+        });
+
+        dd($styles);
+    }
+
+
+    private function _convertPlanSMV2NewStyle2()
+    {
+        $start = 2001;
+        $end = 5035;
+        // Quering those unit having IE Unit 
+        $styles = DB::table('mr_style_tmp as s')
+                    ->select('s.stl_id', 's.stl_no', 's.stl_smv', 's.production_smv', 's.unit_id', 's.unit_wise_production_smv', 's.unit_wise_stl_smv', 's.ie_unit_id', 's.ie_status')
+                    // ->where('s.ie_unit_id', '!=', "")
+                    ->where('s.production_smv', '>', 0) // where style smv is greater than 0
+                    ->whereBetween('stl_id', [$start, $end])
+                    ->get()->groupBy('ie_unit_id');
+            // dd($styles);
+        $styles->map(function ($style) {
+            $style->map(function ($stl) {
+                $ieUnit = null;
+                if ($stl->ie_unit_id == "1") {
+                    $ieUnit = 'mbm';
+                }
+                if ($stl->ie_unit_id == "2") {
+                    $ieUnit = 'ceil';
+                }
+                if ($stl->ie_unit_id == "3") {
+                    $ieUnit = 'aql';
+                }
+
+                $x = Style::where('stl_id', $stl->stl_id)
+                    ->first();
+                if($x != null){
+                    $stlSmv = (array)json_decode($x->unit_wise_production_smv);
+                    
+                    if(count($stlSmv) == 0) {
+                        $unitsmv = (['mbm'=>$stl->stl_smv, 'ceil'=>$stl->stl_smv, 'aql'=>$stl->stl_smv]);
+                    } else {
+                        $unitSmv = [];
+                        $unitDiff = ['mbm', 'ceil', 'aql'];
+                        $stlUnit = array_keys($stlSmv);
+                        $unitCheck = array_diff($unitDiff, $stlUnit);
+                        foreach($stlSmv as $unit => $value){
+                            $us = [$unit=> (float)$value == 0?$stl->stl_smv:$value ];
+                            $unitSmv = $unitSmv + $us;
+                        }
+                        foreach($unitCheck as $u){
+                            $unitSmv = $unitSmv + [$u=>$stl->stl_smv];
+                        }
+                        ksort($unitSmv);
+                        $unitsmv = array_reverse($unitSmv);
+                        
+                    }
+                    
+                    $s = $x->update([
+                        "unit_wise_production_smv" => $unitsmv,
+                    ]);
+
+                    Log::info("Updated: $stl->stl_id Production SMV Updated for $ieUnit as $stl->stl_smv | Status: $s");
+                }
+            });
+        });
+
+        dd($styles);
     }
 
     private function _convert_acc_code()

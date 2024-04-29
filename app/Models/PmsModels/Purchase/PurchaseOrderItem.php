@@ -12,23 +12,7 @@ class PurchaseOrderItem extends Model
 {
     use SoftDeletes;
     protected $table='pms.purchase_order_items';
-    protected $fillable = [
-        'po_id',
-        'product_id',
-        'estimate_unit_price',
-        'unit_price',
-        'qty',
-        'estimate_sub_total_price',
-        'sub_total_price',
-        'discount',
-        'vat',
-        'estimate_total_price',
-        'total_price',
-        'coa_type',
-        'inventory_account_id',
-        'cwip_asset_account_id',
-        'replaced_product_id'
-    ];
+    protected $guarded = [];
 
     public function relPurchaseOrder()
     {

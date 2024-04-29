@@ -1031,7 +1031,11 @@ class OrderPoBookingController extends Controller
         }
 
         if ($request->export == "mesaurementExcel") {
-            // dd($getDetails);
+            $itemName = collect($bookingDetails)->pluck('item_name')->unique()->implode(' ')??'';
+            $order_ref_no = collect($bookingDetails)->pluck('order_code')->unique()->implode('_')??'';
+            $garment_exfactory_date = collect($bookingDetails)->pluck('order_delivery_date')->unique()->implode('_')??'';
+            $garmentQty = collect($bookingDetails)->unique('order_code')->pluck('mr_booking_garment_qty')->implode('_')??'';
+            // dd($garmentQty, $bookingDetails);
             $excel_data["bookingMaster"] = $bookingMaster;
             $excel_data["booking_category"] = $booking_category;
             $excel_data["styleWash"] = $styleWash;
@@ -1054,7 +1058,9 @@ class OrderPoBookingController extends Controller
             $excel_data["article"] = $article;
             $excel_data["reportType"] = $reportType;
             $excel_data["greige_order_qty"] = $greige_order_qty;
-            $filename = "order-po-booking-Report.xlsx";
+            
+            $filename = $itemName." booking_".$garment_exfactory_date.'_' . $order_ref_no . "_" . $garmentQty . ".xlsx";
+            // $filename = "order-po-booking-Report.xlsx";
             return Excel::download(
                 new OrderPOBookingReportExcel($excel_data),
                 $filename
@@ -1062,6 +1068,7 @@ class OrderPoBookingController extends Controller
         }
 
         if ($request->export == "thread") {
+            
             $excel_data["bookingMaster"] = $bookingMaster;
             $excel_data["bookingMasterInformation"] = $bookingMasterInformation;
             $excel_data["styleWash"] = $styleWash;
@@ -1107,6 +1114,7 @@ class OrderPoBookingController extends Controller
         }
 
         if ($request->export == "other") {
+            $itemName = collect($bookingDetails)->pluck('item_name')->unique()->implode(' ')??'';
             $excel_data["bookingMaster"] = $bookingMaster;
             $excel_data["bookingMasterInformation"] = $bookingMasterInformation;
             $excel_data["styleWash"] = $styleWash;
@@ -1137,7 +1145,7 @@ class OrderPoBookingController extends Controller
             $excel_data["garment_exfactory_date"] = $garment_exfactory_date;
             $excel_data["total_booking_qty_master"] = $total_booking_qty_master;
             $excel_data["greige_order_qty"] = $greige_order_qty;
-            $filename = "booking_" . $order_ref_no . "_" . $greige_order_qty . ".xlsx";
+            $filename = $itemName." booking_".$garment_exfactory_date.'_' . $order_ref_no . "_" . $greige_order_qty . ".xlsx";
 
             $filename = str_replace('/', '-', $filename);
             return Excel::download(

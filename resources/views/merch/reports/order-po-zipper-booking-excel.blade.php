@@ -19,40 +19,47 @@
                 <span style="margin:0;text-align:center; font-size: 8px;"> Email: support@mbmdhaka.com.com ; Tel :
                     {{ $bookingMaster[0]->hr_unit_telephone??'' }}</span>
             </td>
-            <td colspan="4"></td>
+            <td colspan="5"></td>
         </tr>
         <tr>
-            <td colspan="14"></td>
+            <td colspan="15"></td>
         </tr>
         <tr>
             <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="3"><b>To:</b></td>
             <td style="font-weight: bold; font-size:11px;border:1px solid black;"
-                colspan="3">{{ $bookingMaster[0]->sup_name??'' }}</td>
+                colspan="4">{{ $bookingMaster[0]->sup_name??'' }}</td>
             <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"><b>Booking Date:</b></td>
             <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4">{{ date('d-M-y') }}</td>
         </tr>
         <tr>
             <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="3"><b>Attn:</b></td>
             <td style="font-weight: bold; font-size:11px;border:1px solid black;"
-                colspan="3">{{ $bookingMaster[0]->scp_details??'' }}</td>
+                colspan="4">{{ $bookingMaster[0]->scp_details??'' }}</td>
+            @if ($buyer_id == 68)
+            <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"><b>MBM Required 
+                {{ $bookingDetails[0]->item_name??'' }}
+                 Delivery Date:</b></td>
+            <td style="font-weight: bold; font-size:11px;border:1px solid black;"
+                colspan="4">{{ date('d-M-y',strtotime('-49 days', strtotime($bookingMaster[0]->delivery_date??''))) }}</td>
+            @else
             <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"><b>Ex-Mil Date:</b></td>
             <td style="font-weight: bold; font-size:11px;border:1px solid black;"
                 colspan="4">{{ date('d-M-y',strtotime($bookingMaster[0]->delivery_date??'')) }}</td>
-
+            @endif
 
         </tr>
         <tr>
             <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="3"><b>From:</b></td>
-            <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="3">{{ ucfirst($userName) }}</td>
+            <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4">{{ ucfirst($userName) }}</td>
             <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"><b>Ref No:</b></td>
             <td style="font-weight: bold; font-size:11px;border:1px solid black;"
-                colspan="4">{{ $bookingMaster[0]->mr_booking_id ?? '' }}</td>
+                colspan="4">' {{ $bookingMaster[0]->mr_booking_id ?? '' }}</td>
 
         </tr>
         <tr>
             <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="3"><b>Subject:</b></td>
             <td style="font-weight: bold; font-size:11px;border:1px solid black;"
-                colspan="3">{{ $item_name.' booking information'}}</td>
+                colspan="4">{{ $item_name.' booking information'}}</td>
             <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"><b>Buyer:</b></td>
             <td style="font-weight: bold; font-size:11px;border:1px solid black;"
                 colspan="4">{{ $bookingMaster[0]->b_name??'' }}</td>
@@ -61,14 +68,25 @@
         @if ($buyer_id == 47)
             <tr>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="3"><b>Product No:</b></td>
-                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="3">{{ $product_no }}</td>
+                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4">{{ $product_no }}</td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"><b>Wash:</b></td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4">{{ $styleWash }}</td>
+            </tr>
+        @elseif ($buyer_id == 68)
+            <tr>
+                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="3"><b>Wash:</b></td>
+                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4">{{ $styleWash }}</td>
+                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"><b>Order Delivery Date:</b></td>
+                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4">
+                    @if(isset($bookingDetails[0]))
+                    {{ date('d-M-y',strtotime($bookingDetails[0]->order_delivery_date??'')) }}
+                    @endif
+                </td>
             </tr>
         @else
             <tr>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="5"><b>Wash:</b></td>
-                <td colspan="9" style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $styleWash }}</td>
+                <td colspan="10" style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $styleWash }}</td>
             </tr>
         @endif
     </tbody>
@@ -85,7 +103,7 @@
                     colspan="2">{{ $booking->order_code??'' }}</td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="2"><b>Style:</b></td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;"
-                    colspan="2">{{ $booking->stl_no??'' }}</td>
+                    colspan="3">{{ $booking->stl_no??'' }}</td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="2"><b>Season:</b></td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;"
                     colspan="2">{{ isset($booking->mr_season_se_id) ? $getSeason[$booking->mr_season_se_id]->se_name : '' }}{{ '-'.$booking->stl_year??''}}</td>

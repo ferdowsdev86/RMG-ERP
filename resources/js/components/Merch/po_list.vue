@@ -21,7 +21,7 @@ export default {
     components: {
         DataTable
     },
-    props: ['attributes', 'buyer_list', 'countries','ports', 'colors', 'orderPoQty', 'poFiles', 'super_admin', 'view_po_action', 'order_wise_po_list', 'edit_po', 'view_po', 'po_costing', 'po_details_costing', 'po_syn'],
+    props: ['attributes', 'buyer_list', 'buyer_permission', 'countries','ports', 'colors', 'orderPoQty', 'poFiles', 'super_admin', 'view_po_action', 'order_wise_po_list', 'edit_po', 'view_po', 'po_costing', 'po_details_costing', 'po_syn'],
     data() {
         return {
             dialogDelete: false,
@@ -117,7 +117,7 @@ export default {
                     title: "Delay Code",
                     type: "text",
                     key: "priority_flag",
-                    isVisible: false,
+                    isVisible: this.buyer_permission.includes('68')?true:false,
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',

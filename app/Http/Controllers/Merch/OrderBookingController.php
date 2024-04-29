@@ -1691,7 +1691,7 @@ class OrderBookingController extends Controller
                     return $r;
                 });
                 return $q;
-            })->values();
+            });
             $poSizes = DB::table('mr_po_size_qty')
                 ->select('id', 'po_id', 'mr_product_size_id', 'qty')
                 ->whereIn('po_id', $getPoIds)
@@ -1899,6 +1899,10 @@ class OrderBookingController extends Controller
                         // dd($bd);
                         if ($bookCategory == 'Assort' && $bd->depends_on != '0' && $bd->depends_on != '') {
                             $getPo = $purchaseOrder[$bd->order_id] ?? [];
+                            if(count($getPo) > 0){
+                                $getPo = array_values($getPo->toArray());
+                            }
+                            
                             if($bd->zipper_type == '2' && count($getPo) > 1){
                                 $getPo[0]->po_qty = collect($getPo)->sum('po_qty');
                                 $getPo = [$getPo[0]];

@@ -50,7 +50,16 @@
             max-width: 1000px !important;
         }
     }
-
+    .generatebtn {
+        position: absolute;
+        top: 5px;
+        right: 10px;
+        padding: 7px 5px;
+        width: 25px;
+        height: 25px;
+        font-size: 15px;
+        color: #089bab;
+    }
 </style>
 @endsection
 
@@ -119,17 +128,10 @@
                     <i class="fa fa-angle-left"  data-dismiss="modal" style="border:1px solid #bababa;padding:5px 10px;border-radius:5px;cursor:pointer;font-weight:bold;" onclick="$('#right_modal_item').addClass('d-none');$('#right_modal_item').removeClass('show');"></i>
                     Bill Details
                 </h4>
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <button type="button" class="btn btn-danger" onclick="$('#right_modal_item').addClass('d-none');$('#right_modal_item').removeClass('show');" data-dismiss="modal"><i class="fa fa-times-circle"></i> Close</button>
             </div>
             <div class="modal-body pt-0">
 
-            </div>
-            <div class="modal-footer" style="position: fixed;
-            bottom: 0;
-            width: 100%;
-            background: white;
-            z-index: 99999;">
-                <button type="button" class="btn btn-danger" onclick="$('#right_modal_item').addClass('d-none');$('#right_modal_item').removeClass('show');" data-dismiss="modal"><i class="fa fa-times-circle"></i> Close</button>
             </div>
         </div>
     </div>
@@ -169,9 +171,10 @@
                             </div>
                         </div>
                         <div class="col-md-2">
-                            <div class="form-group has-float-label">
+                            <div class="form-group has-float-label" style="position: relative;">
                                 <label for="bill_no"><strong>Bill No <span class="text-danger">*</span></strong></label>
                                 <input type="text" name="bill_no" id="bill_no" class="form-control">
+                                <i class="fa fa-refresh generatebtn" onclick="generateBillNo()"></i>
                             </div>
                         </div>
                         <div class="col-md-2">
@@ -197,6 +200,8 @@
                                         <th class="text-center">{{__('Challan No')}}</th>
                                         <th class="text-center">{{__('Challan File')}}</th>
                                         <th class="text-center">{{__('Amount (BDT)')}}</th>
+                                        <th class="text-center">{{__('Vat (BDT)')}}</th>
+                                        <th class="text-center">{{__('Subtotal (BDT)')}}</th>
                                         <th class="text-center">
                                             <div class="custom-control custom-checkbox">
                                                 <input type="checkbox" class="custom-control-input" id="select_all" onchange="selectAllGrn()">
@@ -209,14 +214,18 @@
 
                                 </tbody>
                                 <tfoot>
-                                    <td colspan="5" class="text-right"><b>Total Bill Amount</b></td>
-                                    <td><input type="text" name="bill_amount" id="bill_amount" placeholder="0.00" class="form-control text-right"></td>
-                                    <td></td>
+                                    <tr>
+                                        <td colspan="5" class="text-right"><b>Total</b></td>
+                                        <td><input type="text" name="sub_total_amount" id="sub_total_amount" readonly placeholder="0.00" class="form-control text-right"></td>
+                                        <td><input type="text" name="vat_amount" id="vat_amount" readonly placeholder="0.00" class="form-control text-right"></td>
+                                        <td><input type="text" name="bill_amount" id="bill_amount" placeholder="0.00" class="form-control text-right"></td>
+                                        <td></td>
+                                    </tr>
                                 </tfoot>
                             </table>
                         </div>
 
-                        <div class="col-md-4">
+                        <div class="col-md-6">
                             <div class="form-group has-required">
                                 <div class="form-line">
                                     <label>Invoice File <i class="fa fa-info-circle" title="Supported format ::jpeg,jpg,png,gif,pdf & file size max :: 5MB"></i>
@@ -233,7 +242,7 @@
                             </div>
                         </div>
 
-                        <div class="col-md-4">
+                        <div class="col-md-6">
                             <div class="form-group">
                                 <div class="form-line">
                                     <label>Vat Challan <i class="fa fa-info-circle" title="Supported format ::jpeg,jpg,png,gif,pdf & file size max :: 5MB"></i>
@@ -250,7 +259,7 @@
                             </div>
                         </div>
 
-                        <div class="col-md-4">
+                        <div class="col-md-12">
                             <div class="form-group">
                                 <div class="form-line">
                                     <label>Remarks</label>
@@ -293,7 +302,6 @@
     </div>
 </div>
 <!-- End :: PO Modal -->
-
 
 <!-- Requisition Details Modal Start -->
 <div class="modal" id="requisitionModal">
@@ -908,6 +916,8 @@ function UploadPOAttachment(element){
                         <td class="text-center">
                             <a href="/${grn.challan_file}" target="_blank" class="btn ${grn.challan_file ? 'btn-success' : 'btn-secondary'} btn-xs"><i class="las la-file-invoice"></i></a>
                         </td>
+                        <td class="text-right sub_total_amount">${grn.total_price}</td>
+                        <td class="text-right vat_amount">${grn.vat}</td>
                         <td class="text-right bill_amount">${grn.gross_price}</td>
                         <td class="text-center">
                             <div class="custom-control custom-checkbox">
@@ -1065,6 +1075,8 @@ function getPoGrnList(po_id)
                         <td class="text-center">
                             <a href="/${grn.challan_file}" target="_blank" disabled="${grn.challan_file ? false : true}" class="btn ${grn.challan_file ? 'btn-success' : 'btn-secondary'} btn-xs"><i class="las la-file-invoice"></i></a>
                         </td>
+                        <td class="text-right sub_total_amount">${grn.total_price}</td>
+                        <td class="text-right vat_amount">${grn.vat}</td>
                         <td class="text-right bill_amount">${grn.gross_price}</td>
                         <td class="text-center">
                             <div class="custom-control custom-checkbox">
@@ -1110,7 +1122,33 @@ function select_single_item()
 }
 
 function sum_bill_amount(){
+
+    let sub_total_amount = 0;
+    let vat_amount = 0;
     let total_bill_amount = 0;
+    $('.sub_total_amount').each(function() {
+        if($(this).closest('tr').find('.select_data').is(":checked"))
+        {
+            if ($(this).text() == '') {
+                sub_total_amount += 0;
+            } else {
+                sub_total_amount += parseFloat($(this).text());
+            }
+        }
+    });
+    $('#sub_total_amount').val(parseFloat(sub_total_amount).toFixed(2));
+    $('.vat_amount').each(function() {
+        if($(this).closest('tr').find('.select_data').is(":checked"))
+        {
+            if ($(this).text() == '') {
+                vat_amount += 0;
+            } else {
+                vat_amount += parseFloat($(this).text());
+            }
+        }
+    });
+    $('#vat_amount').val(parseFloat(vat_amount).toFixed(2));
+
     $('.bill_amount').each(function() {
         if($(this).closest('tr').find('.select_data').is(":checked"))
         {
@@ -1210,6 +1248,17 @@ function bill_history(element)
         $.notify('Something went wrong!','error');
     });
 }
+
+function generateBillNo()
+    {
+        const prefix = "PMS";
+        const date = new Date(); // Get the current date
+        const year = date.getFullYear().toString().slice(-2); // Get last two digits of the year
+        const month = (date.getMonth() + 1).toString().padStart(2, '0'); // Get the month (0-based index, hence +1)
+        const randomNumber = Math.floor(Math.random() * 9000) + 1000; // Generates a random number between 100000 and 999999
+        const bill_no = prefix + year + month + randomNumber.toString();
+        $('#bill_no').val(bill_no);
+    }
 </script>
 @endsection
 

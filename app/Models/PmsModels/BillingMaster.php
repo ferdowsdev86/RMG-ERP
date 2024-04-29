@@ -13,21 +13,7 @@ class BillingMaster extends BaseModel
 {
 	protected $table = 'pms.billing_master';
 	protected $primaryKey = 'id';
-    protected $fillable = [
-        'po_id',
-        'bill_no',
-        'bill_date',
-        'bill_amount',
-        'paid_amount',
-        'invoice_file',
-        'vat_file',
-        'status',
-        'payment_status',
-        'history',
-        'audited_by',
-        'created_by',
-        'updated_by','remarks','supplier_id','audit_hod_id'
-    ];
+    protected $guarded = [];
 
     protected $dates = [
         'created_at', 'updated_at'

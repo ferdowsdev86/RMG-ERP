@@ -65,6 +65,8 @@ class BillIOUAdjustment extends BaseModel
     protected $_bill_max_amount;
     protected $_supplier_id;
     protected $_unit_id;
+    protected $_finance_status;
+    protected $_adjustment_status;
 
 
     //methods to set custom search property value
@@ -129,6 +131,14 @@ class BillIOUAdjustment extends BaseModel
     {
         $this->_unit_id = $unit_id;
     }
+    public function setFinanceStatus($finance_status)
+    {
+        $this->_finance_status = $finance_status;
+    }
+    public function setAdjustmentStatus($adjustment_status)
+    {
+        $this->_adjustment_status = $adjustment_status;
+    }
 
     private function get_datatable_query()
     {
@@ -171,6 +181,18 @@ class BillIOUAdjustment extends BaseModel
         }
         if (!empty($this->_payment_status)) {
             $query->where('payment_status', $this->_payment_status);
+        }
+        if (!empty($this->_finance_status)) {
+            $query->where('finance_status', $this->_finance_status == 2 ? 1 : 0);
+        }
+        if (!empty($this->_adjustment_status)) {
+            if($this->_adjustment_status == 2)
+            {
+                $query->whereNotNull('settled_by');
+            }else{
+                $query->whereNull('settled_by');
+            }
+
         }
         if (!empty($this->_created_by)) {
             $query->where('created_by', $this->_created_by);

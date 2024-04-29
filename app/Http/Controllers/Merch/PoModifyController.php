@@ -132,7 +132,7 @@ class PoModifyController extends Controller
             if(isset($request->remaining_po)){
                 $remainingPo = json_decode($request->remaining_po);
             }
-            if (($request->po_plan > 0 || isset($remainingPo->po_no)) && $getPo->po_qty != $modifyPO->po_qty) {
+            if (($request->po_plan > 0 || isset($remainingPo->po_no)) && $getPo->po_qty > $modifyPO->po_qty) {
                 // $remainingPo = json_decode($request->remaining_po);
                 $remainingPo->po_no = trim($remainingPo->po_no);
                 $checkValidator = $this->poValidation($remainingPo);

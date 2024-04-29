@@ -45,6 +45,7 @@
                         :po_details_costing="{{ json_encode($po_details_costing) }}"
                         :po_syn="{{ json_encode($po_syn) }}"
                         :buyer_list="{{ json_encode($buyerList) }}"
+                        :buyer_permission="{{ json_encode($buyerPermission) }}"
                         :countries="{{ json_encode($countries) }}"
                         :colors="{{ json_encode($colors) }}"
                     />

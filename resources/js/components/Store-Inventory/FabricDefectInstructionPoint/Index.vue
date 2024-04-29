@@ -189,7 +189,7 @@
                                                                 <td><b>Color</b></td>
                                                                 <td>{{ fabricInputs.clr_name }}</td>
                                                                 <td><b>Fabric Content</b></td>
-                                                                <td>{{ fabricInputs.stl_description }}</td>
+                                                                <td>{{ fabricInputs.composition }}</td>
                                                             </tr>
                                                         </tbody>
                                                     </table>
@@ -412,7 +412,7 @@
                                                         <td><b>Color</b></td>
                                                         <td>{{ viewData.clr_name }}</td>
                                                         <td><b>Fabric Content</b></td>
-                                                        <td>{{ viewData.stl_description }}</td>
+                                                        <td>{{ viewData.composition }}</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -738,6 +738,11 @@
                         if (res.data.type == "success") {
                             console.log(res.data.inspection_fabrics);
                             this.fabricInputs = res.data.inspection_fabrics;
+                            this.fabricInputs.selvedge_center_shading_remarks = this.fabricInputs.selvedge_center_shading_remarks == "null" ? '' : this.fabricInputs.selvedge_center_shading_remarks;
+                            this.fabricInputs.running_shading_remarks = this.fabricInputs.running_shading_remarks == "null" ? '' : this.fabricInputs.running_shading_remarks;
+                            this.fabricInputs.print_check_bowing_remarks = this.fabricInputs.print_check_bowing_remarks == "null" ? '' : this.fabricInputs.print_check_bowing_remarks;
+                            this.fabricInputs.shade_color_remarks = this.fabricInputs.shade_color_remarks == "null" ? '' : this.fabricInputs.shade_color_remarks;
+                            this.fabricInputs.selvedge_wavy_remarks = this.fabricInputs.selvedge_wavy_remarks == "null" ? '' : this.fabricInputs.selvedge_wavy_remarks;
                             console.log(this.fabricInputs);
                             this.fabricEditModal = true;
                             this.formLoading = false;

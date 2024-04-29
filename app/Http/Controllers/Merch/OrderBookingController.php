@@ -1691,7 +1691,7 @@ class OrderBookingController extends Controller
                     return $r;
                 });
                 return $q;
-            });
+            })->values();
             $poSizes = DB::table('mr_po_size_qty')
                 ->select('id', 'po_id', 'mr_product_size_id', 'qty')
                 ->whereIn('po_id', $getPoIds)

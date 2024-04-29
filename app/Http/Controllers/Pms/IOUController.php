@@ -149,7 +149,19 @@ class IOUController extends BaseController
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-
+            $user_due = employee_due(auth()->user()->id);
+            $iou_limit = auth()->user()->iou_limit ?? 0;
+            if(($request->total_amount+$user_due) > $iou_limit)
+            {
+                $text = "Total IOU Limit is $iou_limit.";
+                if($user_due > 0)
+                {
+                    $text .= " Your Previous due $user_due.";
+                }
+                $text .= "Your can create ".($iou_limit - $user_due)." amount IOU Now.";
+                $data['message'] = $text ;
+                return response()->json($data);
+            }
             if(empty($request->update_id))
             {
                 $iou_code = $this->generateIOUNO();
@@ -238,6 +250,19 @@ class IOUController extends BaseController
         try {
             $status = $request->status;
             $iou = IOU::find($id);
+            $user_due = employee_due($iou->created_by);
+            $iou_limit = User::find($iou->created_by)->iou_limit ?? 0;
+            if(($iou->total_amount+$user_due) > $iou_limit)
+            {
+                $text = "Total IOU Limit is $iou_limit.";
+                if($user_due > 0)
+                {
+                    $text .= " Your Previous due $user_due.";
+                }
+                $text .= "Your can create ".($iou_limit - $user_due)." amount IOU Now.";
+                $data['message'] = $text ;
+                return response()->json($data);
+            }
             $iou->iou_approval_status = $status;
             $iou->iou_approved_by = auth()->user()->id;
             if($iou->iou_approval_status == 1)

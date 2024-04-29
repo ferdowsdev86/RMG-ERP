@@ -139,9 +139,9 @@ class StyleController extends Controller
                 'un.hr_unit_short_name',
             );
 
-        if (!auth()->user()->hasAnyRole(["Super Admin", "Developer"])) {
-            $query->where('a.ie_unit_id', auth()->user()->employee->as_unit_id);
-        }
+        // if (!auth()->user()->hasAnyRole(["Super Admin", "Developer"])) {
+        //     $query->where('a.ie_unit_id', auth()->user()->employee->as_unit_id);
+        // }
 
         if ($request->filled('search')) {
             $searchTerm = $request->search;
@@ -509,7 +509,15 @@ class StyleController extends Controller
     {   
         // return response()->JSON($request->all());
         DB::beginTransaction();
+        $stl = Style::findOrFail($request->style_id);
         // dd($request->all());
+        $unitMap = [
+            1 => 'mbm',
+            2 => 'ceil',
+            3 => 'aql',
+        ];
+        $unit = $unitMap[$stl->ie_unit_id];        
+        $unitB = $unitMap[$request->total_style_smv_unit];        
         $total_smv = 0;
         try {
             $operations = [];
@@ -525,18 +533,24 @@ class StyleController extends Controller
             })->toArray();
             foreach ($operations as $opr) {
                 $total_smv += $opr['opr_smv'] ?? 0;
+                // dump($opr['opr_smv']);
+                // if ($stl->ie_unit_id == $request->total_style_smv_unit){
+                //     $operation_smv = $opr['unit_wise_operation_smv'][$unitB];
+                // } else if ($request->unit_wise_stl_smv[$unit] && $request->unit_wise_stl_smv[$unit] > 0){
+                //     $operation_smv = $opr['unit_wise_operation_smv'][$unit];
+                // } else {
+                //     $operation_smv = $opr['unit_wise_operation_smv'][$unitB];
+                // }
+                $operation_smv = $opr['unit_wise_operation_smv'][$unitB];
                 DB::table('mr_style_operation_smv')->updateOrInsert(
                     ['mr_style_stl_id' => $style_id ?? null, 'mr_operation_opr_id' => $opr['mr_operation_opr_id'] ?? null],
                     [
-                        'operation_smv' => $opr['opr_smv'] ?? 0,
+                        'operation_smv' => $operation_smv,
                         'unit_wise_operation_smv' => json_encode($opr['unit_wise_operation_smv'])
                     ]
                 );
             }
             // dd($request->has('bulletin_file'));
-
-            
-            $stl = Style::findOrFail($request->style_id);
 
             $filePath = NULL;
             $file = $request->file('bulletin_file');
@@ -559,7 +573,11 @@ class StyleController extends Controller
             
             if ((int)$stl->stl_smv == 0) {
                 $updateData['stl_smv'] = $request->total_style_smv;
-            }
+            } else if ($stl->ie_unit_id == $request->total_style_smv_unit){
+                $updateData['stl_smv'] = $request->total_style_smv;
+            } else if ($request->unit_wise_stl_smv[$unit] && $request->unit_wise_stl_smv[$unit] > 0){
+                $updateData['stl_smv'] = $request->unit_wise_stl_smv[$unit];
+            }   
             
             $stl->update($updateData);            
 

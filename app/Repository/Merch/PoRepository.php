@@ -402,6 +402,40 @@ class PoRepository implements PoInterface
         }
     }
 
+    public function sizeQtyDetails($params)
+    {
+        $sizeQty = [];
+        foreach ($params as $key => $value) {
+            $sizeId = $getSize[$key] ?? '';
+            // $value = (float) str_replace(',', '', $value);
+            $value = (float) str_replace( array('-', '_', ',', '.'), '', $value);
+            if ($value > 0) {
+                if ($sizeId == '') {
+                    // insert create
+                    $sizeId = $this->insertProductSize(0, $key);
+                    $getSize = collect(size_by_id())->pluck('id', 'mr_product_pallete_name');
+                }
+                $sizeInfo = [
+                    'po_id' => $poId,
+                    'mr_product_size_id' => $sizeId,
+                    'qty' => $value,
+                ];
+                if(isset($poSize[$sizeId])){
+                    $sizeUpdateId[] = $poSize[$sizeId]->id;
+                    $sizeUpdateData[] =
+                    [
+                        'data' => $sizeInfo,
+                        'keyval' => $poSize[$sizeId]->id
+                    ];
+                }else{
+                    $sizeInsertData[] = $sizeInfo;
+                }
+                $totalPoQty += $value;
+            }
+        }
+        return $sizeQty;
+    }
+
     public function poAutoSummaryUpdate($po, $params)
     {
         // dd($params, $po);

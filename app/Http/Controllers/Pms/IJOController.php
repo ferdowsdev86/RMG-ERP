@@ -91,7 +91,6 @@ class IJOController extends BaseController
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            // dd($request->all());
             $purchaseOrder = PurchaseOrder::find($request->update_id);
             $purchaseOrder->update([
                 'total_price' => $request->sum_of_subtotal,

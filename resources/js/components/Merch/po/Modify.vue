@@ -1,6 +1,6 @@
 <template>
-	<div>
-		<div class="page-content">
+    <div>
+        <div class="page-content">
             <div class="iq-accordion career-style mat-style  ">
                 <div class="iq-card iq-accordion-block" v-if="attributes.upload_flag == 1">
                    <div class="active-mat clearfix">
@@ -14,34 +14,29 @@
                         <hr>
                         <div class="row">
                             <div class="offset-sm-3 col-sm-6">
-                                
-                                <form class="" id="pdfProcess" method="post" enctype="multipart/form-data"> 
-                                
                                 <div class="process w-100 mt-3" id="process-file">
-                                    <div class="alert alert-danger alert-dismissible" role="alert" id="alert-section" style="display:none;"><button type="button" class="close text-black" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button> <p id="alert-message"></p></div>
-                                    
                                     <div class="multi-process-section inline-block">
-                                        <div class="upload-first-section " id="first-section">
-                                            <div class="form-group has-required file-zone">
-                                                <label for="file"> Split PO File Upload </label> 
-                                                <input type="file" name="size_color_file" id="file" class="">
+                                        <div class="upload-first-section">
+                                            <div class="form-group has-required file-zone mb-2">
+                                                <label for="file"> PO File Upload </label> 
+                                                <input type="file" id="file" class=""  v-on:change="autoSplitFiles">
                                             </div>
-                                            <button type="button" class=" btn btn-outline-success btn-sm next-process" data-type="next"> &nbsp; Next <i class="las la-angle-double-right"></i> </button>
                                         </div>
-                                        <div class="upload-sec-section " style="display: none;" id="sec-section">
+                                        <div class="form-group custom-control custom-checkbox custom-control-inline move-checkbox d-block p-2 pt-0">
+                                            <input type="checkbox" class="custom-control-input" id="auto-pi-create" v-model="check_split">
+                                            <label class="custom-control-label control-labelbox text-red" for="auto-pi-create" style="padding-left:22px;">Split PO</label>
+                                        </div>
+                                        <div class="upload-sec-section" v-if="check_split" id="sec-section">
                                             <div class="form-group has-required file-zone">
-                                                <label for="file"> New PO File Upload </label> 
-                                                <input type="file" name="purchase_order_file" id="country_file" class="">
-                                                <input type="hidden" name="multi_file" value="1">
+                                                <label for="new-po-upload"> New PO File Upload </label> 
+                                                <input type="file" id="new-po-upload" class="" v-on:change="autoNewFiles">
                                             </div>
-                                            <button type="button" class=" btn btn-outline-success btn-sm prev-process" data-type="prev"><i class="las la-angle-double-left"></i> Previous &nbsp; </button>
-                                            &nbsp;
-                                            <button type="submit" class=" btn btn-outline-primary btn-sm "><i class="las la-recycle"></i> Process </button>
                                         </div>
-                                    </div> 
-                                    
+                                        <div class="form-group mt-2">
+                                            <button type="submit" class=" btn btn-outline-primary btn-sm " @click="autoUploadSave"><i class="las la-recycle"></i> Submit </button>
+                                        </div>
+                                    </div>
                                 </div>
-                            </form>
                             </div>
                         </div>
                    </div>
@@ -61,10 +56,10 @@
                    <div class="accordion-details">
                         <hr>
                         <div class="panel panel-info border-panel border-warning m-3">
-                        	<div class="panel-heading">
-			                    <h5>PO - {{ attributes.po.po_no }} ,  Qty {{ attributes.po.po_qty }}</h5>
-			                </div>
-	                        <div class="panel-body">
+                            <div class="panel-heading">
+                                <h5>PO - {{ attributes.po.po_no }} ,  Qty {{ attributes.po.po_qty }}</h5>
+                            </div>
+                            <div class="panel-body">
                                 <div class="row">
                                     <div class="col pr-0">
                                         <div class="form-group has-float-label has-required mb-0">
@@ -121,8 +116,8 @@
                                             <label for="quantity">Po Quantity </label>
                                         </div> -->
                                         <div class="info-box1 has-float-text">
-                                        	<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Respective Size" @click="onClickSizeQty(attributes.poSizeQty,'old')" class="number fwb">{{ po.po_qty }}</a> 
-                                        	<p><b>PO Quantity</b></p>
+                                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Respective Size" @click="onClickSizeQty(attributes.poSizeQty,'old')" class="number fwb">{{ po.po_qty }}</a> 
+                                            <p><b>PO Quantity</b></p>
                                         </div>
                                     </div>
                                 </div>
@@ -191,25 +186,31 @@
                                         </div>
                                     </div>
                                     
-                                    <div class="col-sm-3 pr-0">
+                                    <div class="col-sm-2 pr-0">
                                         <div class="form-group file-zone">
                                             <label for="attached-file">Po Attached File</label> 
                                             <input type="file" @change="manualSplitFiles" id="attached-file" class="">
                                         </div>
                                     </div>
+                                    <div class="col-sm-1">
+                                        <a v-for="file in po.files" :href="url+'/'+file.file" target="_blank"data-toggle="tooltip" data-placement="top" title="" :data-original-title="file.name+' File'"  class="btn btn-outline-primary btn-sm capitalize">
+                                            <i class="fa fa-file"></i>
+                                        </a>
+                                    </div>
                                     <div class="col-sm-2">
-                                    	<a v-for="file in po.files" :href="url+'/'+file.file" target="_blank"data-toggle="tooltip" data-placement="top" title="" :data-original-title="file.name+' File'"  class="btn btn-outline-primary btn-sm capitalize">
-                                    		<i class="fa fa-file"></i>
-                                    	</a>
+                                        <div class="form-group has-float-label mb-0">
+                                            <input type="text" v-model="po.buyer_contract" id="buyer_contract" class="form-control" placeholder="Enter Enter Buyer Contact">
+                                            <label for="buyer_contract"> Buyer Contact </label>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-	                    </div>
-	                    <div class="panel panel-info border-panel border-primary m-3" v-if="(attributes.po_plan > 0 || attributes.po.ref_po_no != '') && parseInt(attributes.po.po_qty) > parseInt(po.po_qty)">
-                        	<div class="panel-heading">
-			                    <h5>Remaining PO</h5>
-			                </div>
-	                        <div class="panel-body">
+                        </div>
+                        <div class="panel panel-info border-panel border-primary m-3" v-if="(attributes.po_plan > 0 || attributes.po.ref_po_no != '') && parseInt(attributes.po.po_qty) > parseInt(po.po_qty)">
+                            <div class="panel-heading">
+                                <h5>Remaining PO</h5>
+                            </div>
+                            <div class="panel-body">
                                 <div class="row">
                                     <div class="col pr-0">
                                         <div class="form-group has-float-label has-required mb-0">
@@ -266,8 +267,8 @@
                                             <label for="new_quantity">Po Quantity </label>
                                         </div> -->
                                         <div class="info-box1 has-float-text">
-                                        	<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Respective Size" @click="onClickSizeQty(new_po_size_qty,'new')" class="number fwb">{{ new_po.po_qty }}</a> 
-                                        	<p><b>PO Quantity</b></p>
+                                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Respective Size" @click="onClickSizeQty(new_po_size_qty,'new')" class="number fwb">{{ new_po.po_qty }}</a> 
+                                            <p><b>PO Quantity</b></p>
                                         </div>
                                     </div>
                                 </div>
@@ -338,16 +339,19 @@
                                     
                                     <div class="col-sm-3 pr-0">
                                         <div class="form-group file-zone">
-                                            <label for="attached-file">Po Attached File</label> 
+                                            <label for="attached-file1">Po Attached File</label> 
                                             <input type="file" v-on:change="manualNewFiles" id="attached-file1" class="">
                                         </div>
                                     </div>
                                     <div class="col-sm-2">
-                                        <!-- <button type="button" class="btn btn-outline-primary btn-lg text-center pull-right poBtn mr-3" ><i class="fa fa-save"></i> Save</button> -->
+                                        <div class="form-group has-float-label mb-0">
+                                            <input type="text" v-model="new_po.buyer_contract" id="new_buyer_contract" class="form-control" placeholder="Enter Buyer Contact">
+                                            <label for="new_buyer_contract"> Buyer Contact </label>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-	                    </div>
+                        </div>
                         <div class="panel">
                             <div class="row">
                                 <div class="col pull-right">
@@ -360,68 +364,68 @@
             </div>
             <!-- po size breakdown -->
             <div class="modal fade apps-modal apps-data-modal" id="sizeQtyModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
-	            <div class="modal-dialog modal-dialog-centered" role="document">
-	                <div class="modal-content" style="height:auto;left:5%;width: 50%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
-	                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
-	                    <div class="content-area p-4">
-	                        <h4 class="font-weight-bold text-center"> PO Size Qty</h4>
-	                        <hr>
-	                        <div class="item_section row">
-			                    <div class='col quick-bom-table table-custom-scrollbar' id="po-list-section">
-	                                <table class="table table-bordered table-hover table-fixed modal-table" id="itemList">
-	                                	<tbody>
-											<tr v-for="(size,k) in size_qty">
-												<th style="" class="modal-th">
-													<v-select v-model="size.mr_product_size_id" :options="attributes.getSize" label="mr_product_pallete_name" :reduce="(size) =>size.id" :id="'sizes'+k" placeholder="Search size ..." :disabled="size.id==null?false:true"></v-select>
-												</th>
-												<td style="padding: 3px;" :class="size.qty?'highlight':''">
-													<input type="text" v-model="size.qty" step="any" min="0" class="form-control size-qty action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" @input="sumQty">
-												</td>
-											</tr>
-	                                	</tbody>
-	                                </table>
-	                            </div>
-			                </div> 
-			                <hr>
-			                <div class="row">
-			                	<div class="col">
-			                		<a class="add-new-item btn btn-sm btn-outline-success" @click="addMoreSize"><i class="las la-folder-plus"></i>  New Size</a>
-			                	</div>
-			                	<div class="col">
-			                		<div class="info-box1 has-float-text">
-                                		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Qty"  class="number">{{ sum_qty }}</a>
-                                		<p>Total Qty</p>
-									</div>
-			                	</div>
-			                    <div class="col pl-0">
-			                        <div class="submit-invoice invoice-save-btn pull-right">
-			                            <button type="button" class="btn btn-outline-success" @click="okModal"> <i class="fa fa-check"></i> OK &nbsp; </button> 
-			                        </div>
-			                    </div>
-			                </div>
-	                    </div>
-	                </div>
-	            </div>
-	        </div>
+                <div class="modal-dialog modal-dialog-centered" role="document">
+                    <div class="modal-content" style="height:auto;left:5%;width: 50%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                        <div class="content-area p-4">
+                            <h4 class="font-weight-bold text-center"> PO Size Qty</h4>
+                            <hr>
+                            <div class="item_section row">
+                                <div class='col quick-bom-table table-custom-scrollbar' id="po-list-section">
+                                    <table class="table table-bordered table-hover table-fixed modal-table" id="itemList">
+                                        <tbody>
+                                            <tr v-for="(size,k) in size_qty">
+                                                <th style="" class="modal-th">
+                                                    <v-select v-model="size.mr_product_size_id" :options="attributes.getSize" label="mr_product_pallete_name" :reduce="(size) =>size.id" :id="'sizes'+k" placeholder="Search size ..." :disabled="size.id==null?false:true"></v-select>
+                                                </th>
+                                                <td style="padding: 3px;" :class="size.qty?'highlight':''">
+                                                    <input type="text" v-model="size.qty" step="any" min="0" class="form-control size-qty action-input" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()" @input="sumQty">
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div> 
+                            <hr>
+                            <div class="row">
+                                <div class="col">
+                                    <a class="add-new-item btn btn-sm btn-outline-success" @click="addMoreSize"><i class="las la-folder-plus"></i>  New Size</a>
+                                </div>
+                                <div class="col">
+                                    <div class="info-box1 has-float-text">
+                                        <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Qty"  class="number">{{ sum_qty }}</a>
+                                        <p>Total Qty</p>
+                                    </div>
+                                </div>
+                                <div class="col pl-0">
+                                    <div class="submit-invoice invoice-save-btn pull-right">
+                                        <button type="button" class="btn btn-outline-success" @click="okModal"> <i class="fa fa-check"></i> OK &nbsp; </button> 
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div><!-- /.page-content -->
-	</div>
+    </div>
 </template>
 
 <script>
-	export default {
-		name:'PoSplit',
-		data() {
+    export default {
+        name:'PoSplit',
+        data() {
             return {
                 url: window.location.origin,
                 po_category:['regular', 'ppk'],
                 po_ex:['Yes', 'No'],
                 po_hanger:[
-                	{name:'Yes', id:'1'},
-                	{name:'No', id:'0'},
+                    {name:'Yes', id:'1'},
+                    {name:'No', id:'0'},
                 ],
                 po:{},
                 new_po:{
-                	po_qty:0,
+                    po_qty:0,
                     po_type:"regular"
                 },
                 new_po_size_qty:[],
@@ -429,7 +433,11 @@
                 sum_qty:0,
                 category_modal:'',
                 manual_po_file:'',
-                manual_new_po_file:''
+                manual_new_po_file:'',
+                auto_po_file:'',
+                auto_new_po_file:'',
+                check_split:false
+
             }
         },
         props:['attributes'],
@@ -438,10 +446,16 @@
         },
         methods:{
             manualNewFiles(e){
-            	this.manual_new_po_file = e.target.files[0];
+                this.manual_new_po_file = e.target.files[0];
             },
             manualSplitFiles(e){
-            	this.manual_po_file = e.target.files[0];
+                this.manual_po_file = e.target.files[0];
+            },
+            autoNewFiles(e){
+                this.auto_new_po_file = e.target.files[0];
+            },
+            autoSplitFiles(e){
+                this.auto_po_file = e.target.files[0];
             },
             onClickSizeQty(poSize,type){
                 this.category_modal = type;
@@ -458,19 +472,19 @@
                     this.size_qty = poSize;
                     this.sumQty();
                 }
-            	$('#sizeQtyModal').modal('show');
+                $('#sizeQtyModal').modal('show');
             },
             addMoreSize(){
-            	this.size_qty.push({id:null, mr_product_size_id: null, qty:0});
+                this.size_qty.push({id:null, mr_product_size_id: null, qty:0});
             },
             sumQty(){
-            	let total = 0;
-	            $.each(this.size_qty, function(index, val){
-	                if(val.qty > 0){
-	                    total += parseFloat(val.qty);
-	                }
-	            });
-	            this.sum_qty = total;
+                let total = 0;
+                $.each(this.size_qty, function(index, val){
+                    if(val.qty > 0){
+                        total += parseFloat(val.qty);
+                    }
+                });
+                this.sum_qty = total;
             },
             okModal(){
                 if(this.category_modal == 'new'){
@@ -510,7 +524,7 @@
                     $('.app-loader').show();
                     axios.post(this.url+'/merch/po-modify-manual', fields, config)
                     .then(response => {
-                        console.log(response.data);
+                        // console.log(response.data);
                         $('.app-loader').hide();
                         $.notify(response.data.message, response.data.type);
                         if(response.data.type === 'success'){
@@ -523,12 +537,51 @@
                         console.log(error)
                     }) 
                 }       
+            },
+            autoUploadSave(){
+                let flag = 0;
+                if(this.auto_po_file == ''){
+                    flag = 1;
+                    $.notify('Split PO file mismatch');
+                }
+                let fields = new FormData();
+                fields.append("modify_po_file", this.auto_po_file);
+                fields.append("modify_po", JSON.stringify(this.po));
+                fields.append("size_group", JSON.stringify(this.attributes.poSizeQty));
+                fields.append("po_plan", this.attributes.po_plan);
+                fields.append("check_split", this.check_split);
+                const config = {headers: {"Content-Type": "multipart/form-data"}};
+                if(this.check_split){
+                    if(this.auto_new_po_file == ''){
+                        flag = 1;
+                        $.notify('Split New PO file mismatch');
+                    }
+                    fields.append("modify_new_po_file", this.auto_new_po_file);
+                }
+                
+                if(flag == 0){
+                    $('.app-loader').show();
+                    axios.post(this.url+'/merch/po-modify-auto', fields, config)
+                    .then(response => {
+                        console.log(response.data);
+                        /*$('.app-loader').hide();
+                        $.notify(response.data.message, response.data.type);
+                        if(response.data.type === 'success'){
+                            window.location.href = response.data.url;
+                        }*/
+                    })
+                    .catch(error => {
+                        $('.app-loader').hide();
+                        $.notify("Something wrong, please try again!", 'error');
+                        console.log(error)
+                    }) 
+                }
             }
         },
         mounted(){
-        	//
+            //
         }
-	}
+    }
 </script>
 
 <style scoped>
@@ -556,6 +609,6 @@
     top: -5px;
 }
 table.modal-table th input, .modal-th div div div input {
-	height: 20px !important;
+    height: 20px !important;
 }
 </style>

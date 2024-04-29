@@ -2,7 +2,7 @@
 
 <div class="row">
 
-<?php 
+<?php
     $TS = systemDoubleValue($grn->relPurchaseOrder->relQuotation->relSuppliers->SupplierRatings->sum('total_score'),2);
     $TC = $grn->relPurchaseOrder->relQuotation->relSuppliers->SupplierRatings->count();
 
@@ -16,7 +16,7 @@
         <div class="col-lg-12 invoiceBody">
             <div class="invoice-details mt25 row">
 
-                <div class="well col-6">
+                <div class="well col-4">
                     <ul class="list-unstyled mb0">
                         <li>
                             <div class="ratings">
@@ -31,14 +31,20 @@
 
                     </ul>
                 </div>
-                <div class="col-6">
+                <div class="col-4">
                     <ul class="list-unstyled mb0 pull-right">
                         <li><strong>{{__('Date')}} :</strong> {{date('d-m-Y',strtotime($grn->received_date))}}</li>
-                        <li><strong>{{__('Gate-In Ref: No')}}:</strong> {{$grn->reference_no}}</li>
-                        <li><strong>{{__('GRN Ref: No')}}:</strong> {{$grn->grn_reference_no}}</li>
+                        <li><strong>{{__('Gate In No')}}:</strong> {{$grn->reference_no}}</li>
                         <li><strong>{{__('Challan No.')}}:</strong> {{$grn->challan}}</li>
-                        <li><strong>{{__('Receive Qty.')}}:</strong> {{$grn->relGoodsReceivedItems->sum('qty')}}</li>
-                        <li><strong>{{__('Receive Status.')}}:</strong> <span class="capitalize"> {{$grn->received_status}}</span></li>
+                        <li><strong>{{__('Challan Qty.')}}:</strong> {{$grn->relGoodsReceivedItems->sum('challan_qty')}}</li>
+                    </ul>
+                </div>
+                <div class="col-4">
+                    <ul class="list-unstyled mb0 pull-right">
+                        <li><strong>{{__('Received Qty.')}}:</strong> <span class="capitalize"> {{$grn->received_status}}</span></li>
+                        <li><strong>{{__('Received Status')}}:</strong> <span class="capitalize"> {{$grn->received_status}}</span></li>
+                        <li><strong>{{__('Received By')}}:</strong> <span class="capitalize"> {{$grn->relUsersList->name}}</span></li>
+                        <li><strong>{{__('Received Unit')}}:</strong> <span class="capitalize"> {{$grn->relPurchaseOrder->unit->hr_unit_name}}</span></li>
                     </ul>
                 </div>
 
@@ -53,13 +59,23 @@
                         <th>Category</th>
                         <th>Product</th>
                         <th>UOM</th>
+                        @if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer'))
+                        <th>Unit Price ({{ isset($grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code)?$grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code:'' }})</th>
+                        <th>Challan Qty</th>
+                        <th>Received Qty</th>
+                        <th>Subtotal ({{ isset($grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code)?$grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code:'' }})</th>
+                        @else
+
                         @if(!auth()->user()->hasRole('Gate Permission'))
                         <th>Unit Price ({{ isset($grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code)?$grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code:'' }})</th>
+                        <th>Challan Qty</th>
+                        <th>Received Qty</th>
+                        <th>Subtotal ({{ isset($grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code)?$grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code:'' }})</th>
+                        @else
+                        <th>Challan Qty</th>
                         @endif
-                        <th>Qty</th>
-                        @if(!auth()->user()->hasRole('Gate Permission'))
-                        <th>Price ({{ isset($grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code)?$grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code:'' }})</th>
                         @endif
+
                     </tr>
                 </thead>
                 <tbody>
@@ -69,36 +85,64 @@
                         <td>{{isset($item->relProduct->category->name)?$item->relProduct->category->name:''}}</td>
                         <td>{{isset($item->relProduct->name)?$item->relProduct->name:''}} {{ getProductAttributesFaster($item->relProduct) }}</td>
                         <td>{{isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:''}}</td>
+                        @if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer'))
+                        <td class="text-right"> {{systemMoneyFormat($item->unit_amount)}}</td>
+                        <td class="text-center">{{systemDoubleValue($item->challan_qty,2)}}</td>
+                        <td class="text-center">{{systemDoubleValue($item->qty,2)}}</td>
+                        <td class="text-right">{{systemMoneyFormat($item->sub_total)}}</td>
+                        @else
                         @if(!auth()->user()->hasRole('Gate Permission'))
                         <td class="text-right"> {{systemMoneyFormat($item->unit_amount)}}</td>
-                        @endif
+                        <td class="text-center">{{systemDoubleValue($item->challan_qty,2)}}</td>
                         <td class="text-center">{{systemDoubleValue($item->qty,2)}}</td>
-                        @if(!auth()->user()->hasRole('Gate Permission'))
                         <td class="text-right">{{systemMoneyFormat($item->sub_total)}}</td>
+                        @else
+                        <td class="text-center">{{systemDoubleValue($item->challan_qty,2)}}</td>
                         @endif
+                        @endif
+
                     </tr>
                     @endforeach
 
                     <tr>
-                        <td colspan="4" class="text-right">Total</td>
-                        @if(!auth()->user()->hasRole('Gate Permission'))
-                        <td class="text-right">{{systemMoneyFormat($grn->relGoodsReceivedItems->sum('unit_amount'))}}</td>
-                        @endif
+                        @if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer'))
+                        <td colspan="5" class="text-right">Total</td>
+                        <td class="text-right">{{systemDoubleValue($grn->relGoodsReceivedItems->sum('challan_qty'),2)}}</td>
                         <td class="text-center">{{systemDoubleValue($grn->relGoodsReceivedItems->sum('qty'),2)}}</td>
-                        @if(!auth()->user()->hasRole('Gate Permission'))
                         <td class="text-right">{{systemMoneyFormat($grn->relGoodsReceivedItems->sum('sub_total'))}}</td>
+                        @else
+                        @if(!auth()->user()->hasRole('Gate Permission'))
+                        <td colspan="5" class="text-right">Total</td>
+                        <td class="text-center">{{systemDoubleValue($grn->relGoodsReceivedItems->sum('challan_qty'),2)}}</td>
+                        <td class="text-center">{{systemDoubleValue($grn->relGoodsReceivedItems->sum('qty'),2)}}</td>
+                        <td class="text-right">{{systemMoneyFormat($grn->relGoodsReceivedItems->sum('sub_total'))}}</td>
+                        @else
+                        <td class="text-center">{{systemDoubleValue($grn->relGoodsReceivedItems->sum('challan_qty'),2)}}</td>
+                        @endif
                         @endif
                     </tr>
-                    @if(!auth()->user()->hasRole('Gate Permission'))
+                    @if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer'))
                     <tr>
-                        <td colspan="6" class="text-right">(+) Vat</td>
+                        <td colspan="7" class="text-right">(+) Vat</td>
                         <td class="text-right">{{systemMoneyFormat($grn->vat)}}</td>
                     </tr>
                     <tr>
-                        <td colspan="6" class="text-right"><strong>Total Amount</strong></td>
+                        <td colspan="7" class="text-right"><strong>Total Amount</strong></td>
+                        <td class="text-right"><strong>{{systemMoneyFormat($grn->gross_price)}}</strong></td>
+                    </tr>
+                    @else
+                    @if(!auth()->user()->hasRole('Gate Permission'))
+                    <tr>
+                        <td colspan="7" class="text-right">(+) Vat</td>
+                        <td class="text-right">{{systemMoneyFormat($grn->vat)}}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="7" class="text-right"><strong>Total Amount</strong></td>
                         <td class="text-right"><strong>{{systemMoneyFormat($grn->gross_price)}}</strong></td>
                     </tr>
                     @endif
+                    @endif
+
                 </tbody>
             </table>
 

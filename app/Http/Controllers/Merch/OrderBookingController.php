@@ -1899,6 +1899,10 @@ class OrderBookingController extends Controller
                         // dd($bd);
                         if ($bookCategory == 'Assort' && $bd->depends_on != '0' && $bd->depends_on != '') {
                             $getPo = $purchaseOrder[$bd->order_id] ?? [];
+                            if(count($getPo) > 0){
+                                $getPo = array_values($getPo->toArray());
+                            }
+                            
                             if($bd->zipper_type == '2' && count($getPo) > 1){
                                 $getPo[0]->po_qty = collect($getPo)->sum('po_qty');
                                 $getPo = [$getPo[0]];

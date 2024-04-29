@@ -434,7 +434,7 @@ class PurchaseController extends Controller
             $purchaseOrderList= PurchaseOrder::with([
                 'relQuotation.relSuppliers',
                 'relGoodReceiveNote',
-                'relQuotation.exchangeRate.currency'
+                'relQuotation.exchangeRate.currency','project'
             ])
             ->whereHas('relQuotation', function($query){
                 return $query->whereNotIn('type',['direct-purchase']);
@@ -461,6 +461,15 @@ class PurchaseController extends Controller
                 })
                 ->editColumn('reference_no', function($values){
                     return  '<a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" class="btn btn-link" data-src="'.route('pms.purchase.order-list.show',$values->id).'">'.$values->reference_no.'</a>';
+                })
+                ->addColumn('project', function($values){
+                    return optional($values->project)->name;
+                })
+                ->filterColumn('project', function ($query, $keyword) {
+                    $query->whereHas('project',function($q,$keyword){
+                        $q->where('name', 'LIKE', '%'.$keyword.'%');
+                    });
+
                 })
                 ->addColumn('supplier', function($values){
                     return  isset($values->relQuotation->relSuppliers) ? (isset($values->relQuotation->relSuppliers->name) ? $values->relQuotation->relSuppliers->name.' ('.$values->relQuotation->relSuppliers->code.')' : '') : '';

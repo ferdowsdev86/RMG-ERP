@@ -63,11 +63,12 @@ class POController extends Controller
         $po_syn = auth()->user()->can("PO Data Syn");
         $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
         $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+        $buyerPermission = auth()->user()->buyer_permissions();
         $countries = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
         $colors = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
         $ports = collect(port_by_id())->pluck('port_name', 'id');
         // return $ports;
-        return view('merch.po.new-list', compact('orderPoQty', 'poFiles', 'ports', 'countries', 'colors', 'super_admin', 'view_po_action', 'order_wise_po_list', 'edit_po', 'view_po', 'po_costing', 'po_details_costing', 'po_syn', 'unitList', 'buyerList'));
+        return view('merch.po.new-list', compact('orderPoQty', 'poFiles', 'ports', 'countries', 'colors', 'super_admin', 'view_po_action', 'order_wise_po_list', 'edit_po', 'view_po', 'po_costing', 'po_details_costing', 'po_syn', 'unitList', 'buyerList', 'buyerPermission'));
         return view("merch.po.list");
     }
 

@@ -244,7 +244,7 @@ class PoService
      * @return Levi's
      */
 
-    public function levisSizeBreakDownFormat($pages, $request, $category, $resquestFile=null)
+    public function levisSizeBreakDownFormat($pages, $request, $category, $resquestFile=null, $resquestType=null)
     {
         // Summery for master table
         $summery = $this->levisSummery($pages);
@@ -352,8 +352,17 @@ class PoService
         $dataFormat['input'] = $input;
         // dd($dataFormat);
         // order wise bom & costing info
-        $otherInfo = $this->getOrderWiseBomNConstingInfo($input['order_id']);
-        return $this->po->poAutoInsert($dataFormat, $otherInfo);
+        if($resquestType != null){
+            return [
+                'type' => 'success',
+                'value' => $sizeBreakdown['value'],
+                'summary' => $dataFormat['summery'],
+            ];
+        }else{
+            $otherInfo = $this->getOrderWiseBomNConstingInfo($input['order_id']);
+            return $this->po->poAutoInsert($dataFormat, $otherInfo);
+        }
+        
     }
 
     public function levisSummery($pages)
@@ -2959,6 +2968,7 @@ class PoService
         }
         $directory = '/' . $directory;
         $dir = $directory . $filename;
+        // dd($directory, $filename);
         if(file_exists(public_path($dir))){
             // unlink($dir);
             unlink(public_path($dir));

@@ -17,7 +17,7 @@
                 background-image-resize: 6;
             }
 
-            
+
             html, body, p  {
                 font-size:  10px !important;
                 color: #000000;
@@ -66,10 +66,10 @@
                 border-right: 0;
             }
             .mt-0 {
-                margin-top: 0; 
+                margin-top: 0;
             }
             .mb-0 {
-                margin-bottom: 0; 
+                margin-bottom: 0;
             }
             .image-space {
                 white-space: wrap !important;
@@ -86,7 +86,7 @@
                 page-break-inside: avoid;
                 break-inside: avoid;
             }
-            .break-inside-auto { 
+            .break-inside-auto {
                 page-break-inside: auto;
                 break-inside: auto;
             }
@@ -102,19 +102,19 @@
             }
             .text-right{
                 text-align:  right;
-            }           
-        </style>    
+            }
+        </style>
     </head>
-    
+
     <body>
         <htmlpageheader name="page-header">
-            
+
         </htmlpageheader>
 
         <htmlpagefooter name="page-footer">
-            
+
         </htmlpagefooter>
-        
+
         <div class="container">
             <div class="row">
                 {{-- @for($i=1;$i<=6;$i++) --}}
@@ -184,14 +184,14 @@
                                                 <td>{{isset($item->relProduct->name) ?$item->relProduct->name  : ''}} {{ getProductAttributes($item->product_id) }}</td>
                                                 <td >{{isset($item->relProduct->productUnit->unit_name) ? $item->relProduct->productUnit->unit_name : ''}}</td>
 
-                                                <td class="text-center">{{number_format($item->qty,0)}}</td>
+                                                <td class="text-center">{{number_format($item->challan_qty,0)}}</td>
                                             </tr>
                                             @endforeach
                                             @endif
 
                                             <tr>
                                                 <td colspan="2" class="text-right"><strong>Total:</strong></td>
-                                                <td class="text-center"><strong>{{ number_format($grn->relGoodsReceivedItems->sum('qty'), 0) }}</strong></td>
+                                                <td class="text-center"><strong>{{ number_format($grn->relGoodsReceivedItems->sum('challan_qty'), 0) }}</strong></td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -212,4 +212,4 @@
             </div>
         </div>
     </body>
-</html>                                                                                                                                                                                                                             
+</html>

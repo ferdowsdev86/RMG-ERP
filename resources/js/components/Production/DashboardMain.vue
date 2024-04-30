@@ -578,7 +578,7 @@
                                                     <td>{{ item.color_name }}</td>
                                                     <td>{{ item.plan_target_efficiency > 0 ? item.plan_target_efficiency +
                                                         '%' : 0 }}</td>
-                                                    <td>{{ item.production_smv || 'IE INCOMPLETE' }}</td>
+                                                    <td>{{ parseInt(item.production_smv) > 0 ? item.production_smv : 'IE INCOMPLETE' }}</td>
                                                     <td>{{ item.out_d_p_prod_qty }}</td>
                                                     <td>{{ item.total_man_hrs }}</td>
                                                     <td>{{ numberFormat(parseFloat(item.production_smv) > 0 && parseFloat(item.out_d_p_prod_qty) > 0 ? (parseFloat(item.production_smv) * parseFloat(item.out_d_p_prod_qty)) / 60 : 0.0, 2, '.', ',') }}</td>

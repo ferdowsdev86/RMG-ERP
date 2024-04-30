@@ -64,6 +64,9 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
     Route::post('/supplier/{log_id}/update-supplier-log', 'SupplierController@updateSupplierLog');
     Route::post('/supplier/{log_id}/delete-supplier-log', 'SupplierController@deleteSupplierLog');
 
+    //Reports
+    Route::get('reports/builder', 'Report\ReportBuilderController@index');
+    Route::get('reports/builder/data', 'Report\ReportBuilderController@report_data');
 
     Route::prefix('/requisition')->as('requisition.')->group(function (){
 
@@ -890,7 +893,6 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
         ->name('po.advance.approved');
 
     });
-
 
     // approval range setup
     Route::resource('/range-setup','ApprovalRangeSetupController')

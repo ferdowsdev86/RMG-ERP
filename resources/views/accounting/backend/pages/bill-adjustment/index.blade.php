@@ -58,7 +58,8 @@
             max-width: 1000px !important;
         }
     }
-
+    .billTable .form-control{height: 28px;border: 0;border-radius: 0;}
+    .billTable td{padding: 0px;}
 </style>
 @endsection
 
@@ -130,17 +131,10 @@
                     <i class="fa fa-angle-left"  data-dismiss="modal" style="border:1px solid #bababa;padding:5px 10px;border-radius:5px;cursor:pointer;font-weight:bold;" onclick="$('#right_modal_item').addClass('d-none');$('#right_modal_item').removeClass('show');"></i>
                     Bill Details
                 </h4>
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <button type="button" class="btn btn-danger" onclick="$('#right_modal_item').addClass('d-none');$('#right_modal_item').removeClass('show');" data-dismiss="modal"><i class="fa fa-times-circle"></i> Close</button>
             </div>
             <div class="modal-body pt-0">
 
-            </div>
-            <div class="modal-footer" style="position: fixed;
-            bottom: 0;
-            width: 100%;
-            background: white;
-            z-index: 99999;">
-                <button type="button" class="btn btn-danger" onclick="$('#right_modal_item').addClass('d-none');$('#right_modal_item').removeClass('show');" data-dismiss="modal"><i class="fa fa-times-circle"></i> Close</button>
             </div>
         </div>
     </div>
@@ -152,7 +146,7 @@
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title">Bill Attachment Form</h4>
+                <h4 class="modal-title">Bill Settlement Form</h4>
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
 
@@ -187,14 +181,18 @@
                             </div>
                         </div>
                         <div class="col-md-12">
-                            <table class="table table-bordered table-sm">
+                            <table class="table table-bordered table-sm billTable">
                                 <thead class="bg-primary">
                                     <tr>
                                         <th class="text-center">SL</th>
                                         <th class="text-center">Bill No.</th>
                                         <th class="text-center">Reference No.</th>
                                         <th class="text-center">IOU No.</th>
-                                        <th class="text-center">Bill Amount (BDT)</th>
+                                        <th class="text-center" style="width: 150px !important;">Amount (BDT)</th>
+                                        <th class="text-center" style="width: 100px !important;">Vat (BDT)</th>
+                                        <th class="text-center" style="width: 100px !important;">Tax (%)</th>
+                                        <th class="text-center" style="width: 140px !important;">Tax (BDT)</th>
+                                        <th class="text-center" style="width: 150px !important;">Sub Total (BDT)</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -202,48 +200,69 @@
                                 </tbody>
                                 <tfoot>
                                     <tr>
-                                        <td colspan="3"></td>
-                                        <td class="text-right font-weight-bold">Total Bill Amount</td>
+                                        <td colspan="7"></td>
+                                        <td class="text-right font-weight-bold pr-2">Total</td>
+                                        <td class="text-right">
+                                            <input type="text" style="width: 150px !important;" readonly class="form-control text-right bg-white font-weight-bold" name="sub_total_amount" id="sub_total_amount" />
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="7"></td>
+                                        <td class="text-right font-weight-bold pr-2">(+) Vat</td>
                                         <td class="text-right font-weight-bold">
-                                            <input type="text" readonly class="form-control text-right" name="total_bill_amount" id="total_bill_amount" />
+                                            <input type="text" style="width: 150px !important;" readonly class="form-control text-right bg-white font-weight-bold" name="total_vat_amount" id="total_vat_amount" />
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="7"></td>
+                                        <td class="text-right font-weight-bold pr-2">(+) Tax</td>
+                                        <td class="text-right font-weight-bold">
+                                            <input type="text" style="width: 150px !important;" readonly class="form-control text-right bg-white font-weight-bold" name="total_tax_amount" id="total_tax_amount" />
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="7"></td>
+                                        <td class="text-right font-weight-bold pr-2">Grand Total</td>
+                                        <td class="text-right font-weight-bold">
+                                            <input type="text" style="width: 150px !important;" readonly class="form-control text-right bg-white font-weight-bold" name="total_bill_amount" id="total_bill_amount" />
                                         </td>
                                     </tr>
                                     <tr class="total_iou_amount">
-                                        <td colspan="3"></td>
-                                        <td class="text-right font-weight-bold">Total IOU Amount</td>
+                                        <td colspan="7"></td>
+                                        <td class="text-right font-weight-bold pr-2">IOU Amount</td>
                                         <td class="text-right font-weight-bold">
-                                            <input type="text" readonly class="form-control text-right" name="total_iou_amount" id="total_iou_amount" />
-                                            <input type="hidden" class="form-control text-right" name="total_user_iou_amount" id="total_user_iou_amount" />
+                                            <input type="text" readonly class="form-control text-right bg-white font-weight-bold" name="total_iou_amount" id="total_iou_amount" />
+                                            <input type="hidden" style="width: 150px !important;" class="form-control text-right  bg-white" name="total_user_iou_amount" id="total_user_iou_amount" />
                                         </td>
                                     </tr>
                                     <tr class="total_receivable_amount d-none">
-                                        <td colspan="3"></td>
-                                        <td class="text-right font-weight-bold">Receivable Amount</td>
+                                        <td colspan="7"></td>
+                                        <td class="text-right font-weight-bold pr-2">Received Amount</td>
                                         <td class="text-right font-weight-bold">
-                                            <input type="text" class="form-control text-right" name="total_receivable_amount" onkeyup="dueAmount()" id="total_receivable_amount" />
+                                            <input type="text" style="width: 150px !important;" class="form-control text-right bg-white font-weight-bold" name="total_receivable_amount" onkeyup="dueAmount()" id="total_receivable_amount" />
                                         </td>
                                     </tr>
                                     <tr class="total_due_amount">
-                                        <td colspan="3">
-                                            <div class="form-group receive_cash d-none mb-0" style="display: flex;align-items: center;">
-                                                <input type="checkbox" name="receive_cash" id="receive_cash" onchange="receiveCash()"> <b>Received Cash</b>
+                                        <td colspan="7">
+                                            <div class="form-group receive_cash d-none mb-0 pl-2" style="display: flex;align-items: center;">
+                                                <input type="checkbox" name="receive_cash" id="receive_cash" onchange="receiveCash()"> <b class="ml-2">Received Cash</b>
                                             </div>
                                         </td>
-                                        <td class="text-right font-weight-bold">Due Amount</td>
+                                        <td class="text-right font-weight-bold pr-2">Due Amount</td>
                                         <td class="text-right font-weight-bold">
-                                            <input type="text" class="form-control text-right" name="total_due_amount" id="total_due_amount" readonly />
+                                            <input type="text" style="width: 150px !important;" class="form-control text-right bg-white font-weight-bold" name="total_due_amount" id="total_due_amount" readonly />
                                         </td>
                                     </tr>
 
                                     <tr class="total_payable_amount d-none">
-                                        <td colspan="3"></td>
-                                        <td class="text-right font-weight-bold">Payable Amount</td>
+                                        <td colspan="7"></td>
+                                        <td class="text-right font-weight-bold pr-2">Payable Amount</td>
                                         <td class="text-right font-weight-bold">
-                                            <input type="text" class="form-control text-right" name="total_payable_amount" id="total_payable_amount" />
+                                            <input type="text" style="width: 150px !important;" class="form-control text-right bg-white font-weight-bold" name="total_payable_amount" id="total_payable_amount" />
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td colspan="5">
+                                        <td colspan="9">
                                             <div class="form-group has-float-label mt-3">
                                                 <textarea class="form-control" id="remarks" name="remarks" rows="2"></textarea>
                                                 <label>Remarks</label>
@@ -399,6 +418,31 @@
                              </div>
                         </div>
 
+                        <div class="col-md-12">
+                            <div class="form-group has-float-label">
+                                <div class="input-group input-group-md mb-3 d- attribute-active">
+                                    <select name="finance_status" class="form-control rounded select2" id="finance_status">
+                                        <option value="">Select Please</option>
+                                        <option value="1">Pending</option>
+                                        <option value="2">Approved</option>
+                                    </select>
+                                </div>
+                                <label for="finance_status">Approve Status</label>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group has-float-label">
+                                <div class="input-group input-group-md mb-3 d- attribute-active">
+                                    <select name="adjustment_status" class="form-control rounded select2" id="adjustment_status">
+                                        <option value="">Select Please</option>
+                                        <option value="1">Not Adjusted</option>
+                                        <option value="2">Adjusted</option>
+                                    </select>
+                                </div>
+                                <label for="adjustment_status">Adjustment Status</label>
+                            </div>
+                        </div>
+
                     </div>
 
                 </div>
@@ -468,6 +512,8 @@ $(document).ready(function(){
                 data.bill_amount = $("#form-filter #bill_amount").val();
                 data.bill_min_amount = $("#form-filter #bill_min_amount").val();
                 data.bill_max_amount = $("#form-filter #bill_max_amount").val();
+                data.finance_status = $("#form-filter #finance_status").val();
+                data.adjustment_status = $("#form-filter #adjustment_status").val();
                 data._token       = "{{csrf_token()}}";
             }
         },
@@ -625,7 +671,7 @@ $(document).ready(function(){
                         $('#billModal #type_2').prop('checked',false);
                         $('#billModal #receive_cash').prop('checked',false);
                         $('#billModal table tbody').empty();
-                        $('#total_bill_amount,#total_iou_amount,#total_user_iou_amount,#total_receivable_amount,#total_payable_amount').val('0.00');
+                        $('#sub_total_amount,#total_vat_amount,#total_tax_amount,#total_bill_amount,#total_iou_amount,#total_user_iou_amount,#total_receivable_amount,#total_payable_amount').val('0.00');
                         $('#billModal .iou_section #iou_id').val('').trigger('change');
                         if (response.status=='success') {
                             $('#billModal').modal({
@@ -646,26 +692,51 @@ $(document).ready(function(){
                             if(response.bills.length > 0)
                             {
                                 let table_data = '';
-                                let [total_bill_amount, total_iou_amount, total_receivable_amount, total_payable_amount] = [0, 0, 0, 0];
+                                let [sub_total_amount,total_vat_amount,total_tax_amount,total_bill_amount, total_iou_amount, total_receivable_amount, total_payable_amount] = [0,0,0, 0, 0, 0, 0];
 
                                 Object.values(response.bills).forEach((item,key) => {
-                                    total_bill_amount += parseFloat(item.bill_amount);
+                                    sub_total_amount += item.sub_total_amount ? parseFloat(item.sub_total_amount) : 0;
+                                    total_vat_amount += item.vat_amount ? parseFloat(item.vat_amount) : 0;
+                                    total_tax_amount += item.tax_amount ? parseFloat(item.tax_amount) : 0;
+                                    total_bill_amount += item.bill_amount ? parseFloat(item.bill_amount) : 0;
                                     table_data += `<tr>
                                         <td class="text-center">${key+1}</td>
                                         <td class="text-center">
                                             ${item.bill_no}
-                                            <input type="hidden" name="bills[]" value="${item.id}" />
+                                            <input type="hidden" name="bills[${key}][id]" value="${item.id}" />
                                         </td>
                                         <td class="text-center">${item.ijo.reference_no}</td>
                                         <td class="text-center">${item.ijo.iou_id !== null ? item.ijo.iou.iou_code : ''}</td>
-                                        <td class="text-right">${item.bill_amount}</td>
+                                        <td class="text-right">
+                                            <input type="text" readonly value="${item.sub_total_amount ? item.sub_total_amount : 0}" data-key="${key}" class="form-control w-100 bg-white sub_total_amount text-right"
+                                             name="bills[${key}][sub_total_amount]" id="bills_${key}_sub_total_amount"  />
+                                        </td>
+                                        <td class="text-right">
+                                            <input type="text" readonly value="${item.vat_amount ? item.vat_amount : 0}" data-key="${key}" class="form-control w-100 bg-white vat_amount text-right"
+                                             name="bills[${key}][vat_amount]" id="bills_${key}_vat_amount"  />
+                                        </td>
+                                        <td class="text-right">
+                                            <input type="text" class="form-control w-100 bg-primary text-white tax_pct text-right" data-key="${key}" value="${item.tax_pct  ?item.tax_pct : 0}"
+                                             name="bills[${key}][tax_pct]" id="bills_${key}_tax_pct"  />
+                                        </td>
+                                        <td class="text-right">
+                                            <input type="text" class="form-control w-100 bg-primary text-white tax_amount text-right" data-key="${key}" value="${item.tax_amount ? item.tax_amount : 0}"
+                                             name="bills[${key}][tax_amount]" id="bills_${key}_tax_amount"  />
+                                        </td>
+                                        <td class="text-right">
+                                            <input type="text" class="form-control w-100 bg-white bill_amount text-right" data-key="${key}" readonly value="${item.bill_amount}"
+                                             name="bills[${key}][bill_amount]" id="bills_${key}_bill_amount"  />
+                                        </td>
                                     </tr>`;
                                 });
                                 $('#billModal table tbody').html(table_data);
                                 total_iou_amount = parseFloat(response.ledger.amount);
+                                $('#sub_total_amount').val(parseFloat(sub_total_amount - total_tax_amount).toFixed(2));
+                                $('#total_vat_amount').val(total_vat_amount);
+                                $('#total_tax_amount').val(total_tax_amount);
                                 $('#total_bill_amount').val(total_bill_amount);
-                                $('#total_iou_amount').val(total_iou_amount);
-                                $('#total_user_iou_amount').val(total_iou_amount);
+                                $('#total_iou_amount').val(parseFloat(total_iou_amount).toFixed(2));
+                                $('#total_user_iou_amount').val(parseFloat(total_iou_amount).toFixed(2));
                                 $('#total_due_amount').val('0.00');
                                 if(parseFloat(total_iou_amount) > 0 &&  parseFloat(total_bill_amount) > 0)
                                 {
@@ -887,8 +958,18 @@ function store_data(){
                 if (data.status == 'success') {
                     $('#select_all').prop('checked',false);
                     $('.bill-btn').addClass('d-none');
+                    $('.approve-btn').addClass('d-none');
+                    $('.reject-btn').addClass('d-none');
                     table.ajax.reload(null, false);
                     $('#billModal').modal('hide');
+                    $.dialog({
+                        title: "Voucher #"+data.entry.code,
+                        content: "url:{{ url('accounting/entries') }}/"+data.entry.id+"?short-details",
+                        animation: 'scale',
+                        columnClass: 'col-md-12',
+                        closeAnimation: 'scale',
+                        backgroundDismiss: true
+                    });
                 }
             },
             error: function (xhr, ajaxOption, thrownError) {
@@ -1168,10 +1249,11 @@ function setBillAmount()
         total_iou_amount = $('#total_user_iou_amount').val();
     }
     $('.total_iou_amount').removeClass('d-none');
-    $('#total_iou_amount').val(total_iou_amount);
+    $('#total_iou_amount').val(parseFloat(total_iou_amount).toFixed(2));
     $('#total_due_amount').val('0.00')
     $('.total_receivable_amount,.total_payable_amount').addClass('d-none');
-    const total_bill_amount = $('#total_bill_amount').val();
+    // const total_bill_amount = $('#total_bill_amount').val();
+    const total_bill_amount = parseFloat($('#sub_total_amount').val());
     billCalculation(total_iou_amount,total_bill_amount);
 }
 
@@ -1190,10 +1272,11 @@ function setAutoIOUAdjustment()
     $('.total_iou_amount,.total_due_amount').removeClass('d-none');
     let total_iou_amount = 0;
     total_iou_amount = $('#total_user_iou_amount').val();
-    $('#total_iou_amount').val(total_iou_amount);
+    $('#total_iou_amount').val(parseFloat(total_iou_amount).toFixed(2));
     $('#total_due_amount').val('0.00')
     $('.total_receivable_amount,.total_payable_amount').addClass('d-none');
-    const total_bill_amount = $('#total_bill_amount').val();
+    // const total_bill_amount = $('#total_bill_amount').val();
+    const total_bill_amount = parseFloat($('#sub_total_amount').val());
     billCalculation(total_iou_amount,total_bill_amount);
 }
 function setManualIOUAdjustment()
@@ -1204,7 +1287,8 @@ function setManualIOUAdjustment()
     $('#total_iou_amount').val('0.00');
     $('#total_due_amount').val('0.00')
     $('.total_receivable_amount,.total_payable_amount').addClass('d-none');
-    const total_bill_amount = $('#total_bill_amount').val();
+    // const total_bill_amount = $('#total_bill_amount').val();
+    const total_bill_amount = parseFloat($('#sub_total_amount').val());
     billCalculation(total_iou_amount,total_bill_amount);
 }
 
@@ -1234,6 +1318,65 @@ function billCalculation(total_iou_amount,total_bill_amount)
         }
     }
 }
+
+$(document).on('input','.tax_pct',function(){
+    const key = $(this).data('key');
+    const tax_pct = $(this).val();
+    const sub_total = $(`#bills_${key}_sub_total_amount`).val();
+    const tax_amount = parseFloat(tax_pct) > 0 ? Math.ceil(parseFloat(sub_total * (tax_pct/100)).toFixed(2)) : 0;
+    $(`#bills_${key}_tax_amount`).val(tax_amount);
+    calculateTotalBill();
+});
+$(document).on('input','.tax_amount',function(){
+    calculateTotalBill();
+});
+
+function calculateTotalBill()
+{
+    let [sub_total_amount,total_vat_amount,total_tax_amount,total_bill_amount, total_iou_amount] = [0,0,0, 0, 0];
+
+
+    $('.vat_amount').each(function() {
+        if ($(this).val() == '') {
+            total_vat_amount += 0;
+        } else {
+            total_vat_amount += parseFloat($(this).val());
+        }
+    });
+    $('#total_vat_amount').val(total_vat_amount);
+
+    $('.tax_amount').each(function() {
+        if ($(this).val() == '') {
+            total_tax_amount += 0;
+        } else {
+            total_tax_amount += parseFloat($(this).val());
+        }
+    });
+    $('#total_tax_amount').val(total_tax_amount);
+
+    $('.sub_total_amount').each(function() {
+        if ($(this).val() == '') {
+            sub_total_amount += 0;
+        } else {
+            sub_total_amount += parseFloat($(this).val());
+        }
+    });
+    $('#sub_total_amount').val(parseFloat(sub_total_amount - total_tax_amount).toFixed(2));
+
+    // $('.bill_amount').each(function() {
+    //     if ($(this).val() == '') {
+    //         total_bill_amount += 0;
+    //     } else {
+    //         total_bill_amount += parseFloat($(this).val());
+    //     }
+    // });
+    total_bill_amount = (parseFloat($('#sub_total_amount').val()) + parseFloat(total_vat_amount) + parseFloat(total_tax_amount)).toFixed(2);
+    $('#total_bill_amount').val(total_bill_amount);
+    total_iou_amount = $('#total_iou_amount').val();
+    billCalculation(total_iou_amount,parseFloat($('#sub_total_amount').val()));
+}
+
+
 // function bill_history(element)
 // {
 //     let id = element.attr('data-id');

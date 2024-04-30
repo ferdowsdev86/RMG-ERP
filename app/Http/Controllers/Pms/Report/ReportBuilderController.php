@@ -77,7 +77,6 @@ class ReportBuilderController extends Controller
                     ->pluck('name', 'id')
                     ->toArray();
         $data['inputs'] = $input;
-        $data['stype'] = isset($input['summary_type']) ? $input['summary_type'] : 'na';
         return $data;
     }
 }

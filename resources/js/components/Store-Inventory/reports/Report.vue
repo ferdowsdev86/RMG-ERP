@@ -155,7 +155,7 @@
                                                 </template>
                                                 
                                                 <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-left: 10px; padding-top: 0; padding-bottom: 0;">Sample Roll</b></td>
-                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_inspected_rolls }} Rolls {{ resultData.total_inspected_yds }} Yds</td>
+                                                <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_inspected_rolls }} Rolls {{ sampleLength }} Yds</td>
                                             </tr>
                                             <tr>
                                                 <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">Fabric Content</b></td>
@@ -967,6 +967,17 @@ export default {
     props: ["attributes", "fields", "availcolumn"],
 
     computed: {
+        sampleLength() {
+            let totalSampleYds = 0;
+            this.resultData.fabric_inspection.map(row => {
+                row.map(col => {
+                    totalSampleYds += parseFloat(col.act_yds)
+                })
+            });
+
+            return totalSampleYds;
+        },
+
         columnSequence() {
             $(".app-loader").hide();
             return _.orderBy(this.fields.columns, "sl", "asc");

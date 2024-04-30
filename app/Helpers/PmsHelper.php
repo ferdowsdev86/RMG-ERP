@@ -1,27 +1,30 @@
 <?php
 
-use App\Models\PmsModels\InventoryModels\InventoryLogs;
-use App\Models\PmsModels\Requisition;
-use App\Models\PmsModels\Category;
-use App\Models\PmsModels\SupplierLog;
-use App\Models\PmsModels\SupplierRatings;
-use App\Models\PmsModels\Purchase\PurchaseOrder;
-use App\Models\PmsModels\Attribute;
-use App\Models\PmsModels\AttributeOption;
-use App\Models\PmsModels\ProductAttribute;
-use App\Models\PmsModels\Product;
-use App\Models\PmsModels\Notification;
-use App\Models\PmsModels\Accounts\CostCentre;
-use App\Models\MyProject\Program;
-use App\Models\PmsModels\Menu\SubMenu;
-use App\Models\PmsModels\Accounts\Menu\AccountsSubMenu;
-use App\Models\MyProject\Menu\ProjectSubMenu;
-use App\Models\PmsModels\Menu\Menu;
-use \App\Models\MyProject\Dependency;
 use App\User;
-use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
+use App\Models\MyProject\Program;
+use App\Models\PmsModels\Product;
+use App\Models\PmsModels\Category;
 use Illuminate\Support\Facades\DB;
+use App\Models\PmsModels\Attribute;
+use App\Models\PmsModels\Menu\Menu;
+use Illuminate\Support\Facades\Auth;
+use \App\Models\MyProject\Dependency;
+use App\Models\PmsModels\Requisition;
+use App\Models\PmsModels\SupplierLog;
+use Illuminate\Support\Facades\Cache;
+use App\Models\PmsModels\Menu\SubMenu;
+use App\Models\PmsModels\Notification;
 use Illuminate\Support\Facades\Request;
+use App\Models\PmsModels\AttributeOption;
+use App\Models\PmsModels\SupplierRatings;
+use App\Models\PmsModels\ProductAttribute;
+use App\Models\MyProject\Menu\ProjectSubMenu;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
+use App\Models\PmsModels\Accounts\CostCentre;
+use App\Models\PmsModels\Purchase\PurchaseOrder;
+use App\Models\PmsModels\Accounts\Menu\AccountsSubMenu;
+use App\Models\PmsModels\InventoryModels\InventoryLogs;
 
 include 'DashboardHelper.php';
 
@@ -1787,3 +1790,11 @@ function employee_due($id)
                                         ->first();
     return $previous_data ? $previous_data->balance : 0;
 }
+
+function ledgerHeads()
+{
+    return  Cache::remember('chart_of_accounts', Carbon::now()->addHour(12), function () {
+        return ChartOfAccount::select('id','account_group_id','code','name')->orderBy('code','asc')->get()->toArray();
+    });
+}
+

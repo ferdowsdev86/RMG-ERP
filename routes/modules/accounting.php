@@ -69,7 +69,8 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::resource('profit-loss','Myaccounting\ProfitLossController');//->middleware('permission:profit-loss|profit-loss-print|profit-loss-pdf|profit-loss-excel');
 
-    Route::resource('trial-balance','Myaccounting\TrialBalanceController');//->middleware('permission:trial-balance|trial-balance-print|trial-balance-pdf|trial-balance-excel');
+    Route::get('trial-balance','Myaccounting\TrialBalanceController@index')->middleware('permission:trial-balance');
+    Route::post('trial-balance-data','Myaccounting\TrialBalanceController@report_data')->middleware('permission:trial-balance');
 
     //Only closing balance
     Route::get('trial-balance-with-balance','Myaccounting\TrialBalanceController@onlyWithClosingBalance');//->middleware('permission:trial-balance-with-balance|trial-balance-print|trial-balance-pdf|trial-balance-excel');

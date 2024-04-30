@@ -139,7 +139,7 @@ class IOUMonitoringController extends Controller
          WHEN status = '5' OR status = '13' THEN '2'
          WHEN status = '7' OR status = '9' OR status = '14' THEN '3' END) stage,'bill_tracking' as source")
         ->where([['iou_adjustment',1],['status','<>',16]])
-        ->whereNotNull('iou_id')
+        ->where('iou_id','>',0)
         ->when(count($employee_ids) > 0,function($q) use ($employee_ids){
             $q->whereIn('created_by',$employee_ids);
         })

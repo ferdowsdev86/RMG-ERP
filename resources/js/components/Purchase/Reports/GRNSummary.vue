@@ -11,10 +11,10 @@
                     </div>
                     <div class="col-sm-2">
                         <label class="mr-2">
-                            <input type="checkbox" v-model="gateIn" @change="updateType"> Gate In
+                            <input type="checkbox" v-model="grn"> GRN Complete
                         </label>
                         <label class="mr-2">
-                            <input type="checkbox" v-model="grn" @change="updateType"> GRN
+                            <input type="checkbox" v-model="gateIn"> GRN Incomplete
                         </label>
                     </div>
                     <div class="col-sm-6" style="width: 50%; float: left">
@@ -43,12 +43,12 @@
                                 <th scope="col" class="table-customization-flat">SL.</th>
                                 <th scope="col" class="table-customization-flat">Item</th>
                                 <th scope="col" class="table-customization-flat">PO/IJO</th>
-                                <th scope="col" class="table-customization-flat" v-show="resultData.stype == 'gate_in' || resultData.stype == 'na'">Gate In No</th>
-                                <th scope="col" class="table-customization-flat" v-show="resultData.stype == 'gate_in' || resultData.stype == 'na'">Gate In Date</th>
-                                <th scope="col" class="table-customization-flat" v-show="resultData.stype == 'gate_in' || resultData.stype == 'na'">Gate In Qty</th>
-                                <th scope="col" class="table-customization-flat" v-show="resultData.stype == 'grn' || resultData.stype == 'na'">GRN No</th>
-                                <th scope="col" class="table-customization-flat" v-show="resultData.stype == 'grn' || resultData.stype == 'na'">GRN Date</th>
-                                <th scope="col" class="table-customization-flat" v-show="resultData.stype == 'grn' || resultData.stype == 'na'">GRN Qty</th>
+                                <th scope="col" class="table-customization-flat">Gate In No</th>
+                                <th scope="col" class="table-customization-flat">Gate In Date</th>
+                                <th scope="col" class="table-customization-flat">Gate In Qty</th>
+                                <th scope="col" class="table-customization-flat">GRN No</th>
+                                <th scope="col" class="table-customization-flat">GRN Date</th>
+                                <th scope="col" class="table-customization-flat">GRN Qty</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -56,12 +56,12 @@
                                 <td>{{ i + 1 }}</td>
                                 <td>{{ resultData.products_by_id[item.product_id] }}</td>
                                 <td>{{ item.po_no }}</td>
-                                <td v-show="resultData.stype == 'gate_in' || resultData.stype == 'na'">{{ item.gatein_no }}</td>
-                                <td v-show="resultData.stype == 'gate_in' || resultData.stype == 'na'">{{ moment(item.gatein_date).format('DD/MM/YYYY, h:mm a') }}</td>
-                                <td v-show="resultData.stype == 'gate_in' || resultData.stype == 'na'">{{ item.challan_qty }}</td>
-                                <td v-show="resultData.stype == 'grn' || resultData.stype == 'na'">{{ item.grn_status == 1 ? item.grn_no : '' }}</td>
-                                <td v-show="resultData.stype == 'grn' || resultData.stype == 'na'">{{ item.grn_status == 1 ? moment(item.grn_date).format('DD/MM/YYYY, h:mm a') : '' }}</td>
-                                <td v-show="resultData.stype == 'grn' || resultData.stype == 'na'">{{ item.grn_status == 1 ? item.qty : 0 }}</td>
+                                <td>{{ item.gatein_no }}</td>
+                                <td>{{ moment(item.gatein_date).format('DD/MM/YYYY, h:mm a') }}</td>
+                                <td>{{ item.challan_qty }}</td>
+                                <td>{{ item.grn_status == 1 ? item.grn_no : '' }}</td>
+                                <td>{{ item.grn_status == 1 ? moment(item.grn_date).format('DD/MM/YYYY, h:mm a') : '' }}</td>
+                                <td>{{ item.grn_status == 1 ? item.qty : 0 }}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -91,15 +91,12 @@ export default {
             let report_data = this.resultData.result;
             if(report_data.length > 0)
             {
-                console.log('1');
                 if(this.grn === true && this.gateIn === false)
                 {
-                    console.log('2');
                     report_data = report_data.filter(item =>  parseInt(item.grn_status) === 1);
                 }
                 if(this.grn === false && this.gateIn === true)
                 {
-                    console.log('2');
                     report_data = report_data.filter(item =>  parseInt(item.grn_status) !== 1);
                 }
             }
@@ -107,9 +104,6 @@ export default {
         }
     },
     methods: {
-        updateType() {
-            console.log('updateType', this.gateIn, this.grn);
-        },
         excelDownload() {
             var contentClone = $("#printArea").clone();
             var excelContent = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:x='urn:schemas-microsoft-com:office:excel' xmlns='http://www.w3.org/TR/REC-html40'>";
@@ -126,55 +120,6 @@ export default {
             a.click();
             setTimeout(function () { window.URL.revokeObjectURL(url); }, 0);
             document.body.removeChild(a);
-        },
-        printFunction() {
-            let printWindow = window.open("", "PRINT", "height=600,width=800");
-
-            var base_url = window.location.origin;
-            var css = "";
-            var bootstrap = base_url + "/assets/css/bootstrap-5-2-0.css";
-
-            var myStylesLocation =
-                base_url + "/assets/css/print/merch/reports.css";
-
-            $.ajax({
-                url: bootstrap,
-                type: "POST",
-                async: false,
-            }).done(function (data) {
-                css += data;
-            });
-
-            $.ajax({
-                url: myStylesLocation,
-                type: "POST",
-                async: false,
-            }).done(function (data) {
-                css += data;
-            });
-
-            printWindow.document.write(
-                "<html><head><title>" + document.title + "</title>"
-            );
-            printWindow.document.write(
-                '<style type="text/css">' + css + "</style>"
-            );
-
-            printWindow.document.write("</head><body >");
-            //   printWindow.document.write("<h1 style='text-align:center;'>" + document.title + "</h1>");
-            // printWindow.document.write("<style>.row{border: 1px solid #dee2e6!important;}</style>");
-            printWindow.document.write(
-                document.getElementById("printArea").innerHTML
-            );
-            printWindow.document.write("</body></html>");
-
-            printWindow.document.close(); // IE >= 10
-            printWindow.focus(); //  IE >= 10*/
-
-            printWindow.print();
-            printWindow.close();
-
-            return true;
         },
     },
 };

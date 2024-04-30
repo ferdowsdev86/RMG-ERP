@@ -516,8 +516,8 @@ class StyleController extends Controller
             2 => 'ceil',
             3 => 'aql',
         ];
-        $unit = $unitMap[$stl->ie_unit_id];        
-        $unitB = $unitMap[$request->total_style_smv_unit];        
+        $unit = $unitMap[$stl->ie_unit_id] ?? '';     
+        $unitB = $unitMap[$request->total_style_smv_unit] ?? '';        
         $total_smv = 0;
         try {
             $operations = [];
@@ -541,7 +541,7 @@ class StyleController extends Controller
                 // } else {
                 //     $operation_smv = $opr['unit_wise_operation_smv'][$unitB];
                 // }
-                $operation_smv = $opr['unit_wise_operation_smv'][$unitB];
+                $operation_smv = $opr['unit_wise_operation_smv'][$unitB] ?? 0;
                 DB::table('mr_style_operation_smv')->updateOrInsert(
                     ['mr_style_stl_id' => $style_id ?? null, 'mr_operation_opr_id' => $opr['mr_operation_opr_id'] ?? null],
                     [

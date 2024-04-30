@@ -46,7 +46,9 @@
         page-break-inside: avoid;
         page-break-after: auto;
     }
-
+    .unit_name{font-size: 16pt;}
+    .report_name{font-size: 12pt;}
+    .date_range,.date_time{font-size: 10pt;}
 }
 
 .report-header{display:block;}

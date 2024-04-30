@@ -78,6 +78,33 @@ class ReportBuilderController extends Controller
 
     }
 
+    public function getArtByClrChallan(Request $request)
+    {
+        try {
+            if (!$request->has('gate_in_id')) {
+                throw new UserDisplayableException('Challan no required!');
+            }elseif (!$request->has('clr_id')) {
+                throw new UserDisplayableException('Color no required!');
+            }
+            DB::enableQueryLog();
+            $arts = DB::table("mbm_store_inventory.gate_in_details as gid")
+                ->select('art.art_name as label', 'art.id as value')
+                ->leftJoin('mbm_store_inventory.st_inspection_fabric as sif', 'sif.gi_child_id', 'gid.id')
+                ->leftJoin('cm_pi_details as cpd', 'cpd.id', 'gid.cm_pi_details_id')
+                ->leftJoin('mr_article as art', 'art.id', 'cpd.art_id')
+                ->where('gid.gate_in_id', $request->gate_in_id)
+                ->where('sif.reference_clr_id', $request->clr_id)
+                ->distinct()
+                ->get();
+            // dd(DB::getQueryLog());
+
+            return response()->json($arts);
+        } catch (UserDisplayableException $ex) {
+            return response()->json(['message' => $ex->getMessage()], 400);
+        }
+
+    }
+
     public function report_data(Request $request)
     {
         $result['type'] = 'success';
@@ -651,7 +678,7 @@ class ReportBuilderController extends Controller
                                 ->leftJoin('cm_pi_details as cpd', 'cpd.id', 'gid.cm_pi_details_id')
                                 ->leftJoin('mr_article as art', 'art.id', 'cpd.art_id')
                                 // ->leftJoin('users', 'users.id', 'f.inspected_by')
-                                ->select('st.stl_no', 'art.composition', 'art.construction', 'f.id','f.roll_no', 'f.sup_roll_no', 'f.inv_width','f.remarks',
+                                ->select('st.stl_no', 'art.art_name', 'art.composition', 'art.construction', 'f.id','f.roll_no', 'f.sup_roll_no', 'f.inv_width','f.remarks',
                                 // 'f.fabric_width as act_width',
                                 DB::raw("CASE WHEN f.act_width = '' THEN f.inv_width ELSE f.act_width END as act_width"),
                                 // 'f.act_width',
@@ -671,6 +698,9 @@ class ReportBuilderController extends Controller
                                 })
                                 ->when(isset($input['clr_id']), function ($q) use ($input) {
                                     $q->where('f.clr_group_id', $input['clr_id']);
+                                })
+                                ->when(isset($input['art_id']) && $input['art_id'] != '', function ($q) use ($input) {
+                                    $q->where('cpd.art_id', $input['art_id']);
                                 });
         if (isset($input['clr_id'])) {
             $colorWiseRollCount = $fabric_inspection->get()->count();
@@ -678,7 +708,7 @@ class ReportBuilderController extends Controller
         }
 
         $fabric_inspection = $fabric_inspection->where('f.inspection_status', 1)->orderBy('inspection_date', 'ASC')->get();
-
+        // dd($fabric_inspection);
         // if (is_null($fabric_inspection)) 
         if ($fabric_inspection->count() == 0) {
             throw new UserDisplayableException("This color not yet inspected!");

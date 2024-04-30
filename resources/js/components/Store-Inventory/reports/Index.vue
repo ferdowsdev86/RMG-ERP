@@ -146,6 +146,7 @@
                                     :options="clrs"
                                     :filterable="false"
                                     label="label"
+                                    @input="getArticle()"
                                     :reduce="(clr) => clr.value"
                                     id="clr_no"
                                     placeholder="Type To Search Color">
@@ -153,6 +154,19 @@
                                         >Type to Search Color</template>
                                 </v-select>
                                 <label for="clr_no">Color no.</label>
+                            </div>
+                            <div v-if="fields.report_type === 'four_point_inspection'" class="form-group has-float-label select-search-group capitalize">
+                                <v-select v-model="fields.art_id"
+                                    :options="articles"
+                                    :filterable="false"
+                                    label="label"
+                                    :reduce="(art) => art.value"
+                                    id="art_no"
+                                    placeholder="Type To Search Article">
+                                    <template slot="no-options"
+                                        >Type to Search Article</template>
+                                </v-select>
+                                <label for="art_no">Article no.</label>
                             </div>
 
                             <div v-if="fields.report_type === 'order_status'" class="form-group has-float-label select-search-group capitalize has-required">
@@ -369,6 +383,7 @@ export default {
             order_list: [],
             orders:[],
             clrs: [],
+            articles: [],
             po_list: [],
             dialog:false,
             fields: {
@@ -380,6 +395,7 @@ export default {
                 from_date: "",
                 order_id: "",
                 clr_id: "",
+                art_id: "",
                 po_id: "",
                 to_date: "",
                 // comment:"",
@@ -477,6 +493,27 @@ export default {
                 })
                 .then((response) => {
                     this.clrs = response.data;
+                })
+                .catch((error) => {
+                    if (error && error.response && error.response.data && error.response.data.message) {
+                        $.notify(error.response.data.message, 'error');
+                    }
+                    console.log(error);
+                    this.errors = true;
+                })
+        },
+        getArticle() {
+            this.articles = [];
+            this.fields.art_id = ''
+            axios.get(`/store_inventory/reports/get-article-by-color-challan`, {
+                    params: {
+                        "gate_in_id": this.fields.challans,
+                        'clr_id': this.fields.clr_id
+                    }
+                })
+                .then((response) => {
+                    console.log(response.data);
+                    this.articles = response.data;
                 })
                 .catch((error) => {
                     if (error && error.response && error.response.data && error.response.data.message) {

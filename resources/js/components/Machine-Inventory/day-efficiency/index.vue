@@ -254,7 +254,7 @@
                                                         parseFloat(item.total_man_power))
                                                 }}
                                             </td>
-                                            <td class="t_body" @click="worker_calculation(item)" style="color: #0db5c8; cursor: pointer;" v-if="(availableColumn.find(({ name }) => name === 'Day Working Hour')).isVisible">
+                                            <td class="t_body" :data-day-working-hour-centicimal="item.day_working_hour_centicimal" @click="worker_calculation(item)" style="color: #0db5c8; cursor: pointer;" v-if="(availableColumn.find(({ name }) => name === 'Day Working Hour')).isVisible">
                                                 <b>
                                                     {{ item.day_working_hour }}
                                                 </b>
@@ -437,7 +437,7 @@
                                 <td v-text="totalIM(input_field.data)"></td>
                                 <td v-text="totalManPower(input_field.data)"></td>
                                 <td v-text="totalPlanVsPresentManPower(input_field.data)"></td>
-                                <td v-text="totalDayWorkingHrs(input_field.data)"></td>
+                                <td title="hh:mm" v-text="totalDayWorkingHrs(input_field.data)"></td>
                                 <td v-if="(availableColumn.find(({ name }) => name === 'Input Qty (Pcs)')).isVisible" v-text="totalInputQty(input_field.data)"></td>
                                 <td v-if="(availableColumn.find(({ name }) => name === 'Total Output Qty (Pcs)')).isVisible" v-text="totalOutputQty(input_field.data)"></td>
                                 <td v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible" v-text="totalWip(input_field.data)"></td>
@@ -1131,8 +1131,8 @@ export default {
             data.map(_data => {
                 _data.map(d => {
                     d.map(a => {
-                        if (a.day_working_hour != undefined) {
-                            dayWorkingHours[a.hr_line_id] = parseFloat(a.day_working_hour);
+                        if (a.day_working_hour_centicimal != undefined) {
+                            dayWorkingHours[a.hr_line_id] = parseFloat(a.day_working_hour_centicimal);
                             // count++;
                         }
                     });
@@ -1145,11 +1145,16 @@ export default {
                 return accumulator + currentValue
             }, 0);
 
+            let x = (res / count);
+            let y = String(x).split('.')
+            let z = parseInt(y[0]) + '.' + parseInt(Math.ceil((parseFloat(x) - parseInt(y[0])) * 60))
+            console.log(z)
+
             if (isNumberFormat) {
-                return this.numberFormat(res / count, 2, '.', ',')
+                return this.numberFormat(z, 2, '.', ',')
             }
 
-            return res / count;
+            return z;
         },
 
         unitEfficiency(data, isNumberFormat = true) {

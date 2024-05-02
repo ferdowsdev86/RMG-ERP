@@ -274,7 +274,8 @@
                                     <tr>
                                         <th scope="row">{{ item.hr_floor_name }}</th>
                                         <td>{{ item.present_mp }}</td>
-                                        <td>{{ numberFormat(parseFloat(item.day_man_hrs) / parseFloat(item.present_mp), 2, '.', ',')  }}</td>
+                                        <!-- <td>{{ numberFormat(parseFloat(item.day_man_hrs) / parseFloat(item.present_mp), 2, '.', ',')  }}</td> -->
+                                        <td title="hh:mm">{{ numberFormat(parseFloat(item.day_man_hrs_in_sexagesimal), 2, '.', ',') }}</td>
                                         <td>{{ item.monthly_day_working_hour }}</td>
                                         <td>{{ numberFormat(item.plan_target, 0, '.', ',') }}</td>
                                         <td>{{ numberFormat(item.output_qty, 0, '.', ',') }}</td>
@@ -325,7 +326,7 @@
                                 <tr>
                                     <td style="font-weight: 700;">Total</td>
                                     <td style="font-weight: 700;" v-text="totalPresentManPower(input_field.data)"></td>
-                                    <td style="font-weight: 700;" v-text="totalDay(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="input_field.unit_day_man_hrs"></td>
                                     <td style="font-weight: 700;" v-text="totalMtd(input_field.data)"></td>
                                     <td style="font-weight: 700;" v-text="totalPlanTarget(input_field.data)"></td>
                                     <td style="font-weight: 700;" v-text="totalOutputQty(input_field.data)"></td>
@@ -385,6 +386,7 @@ export default {
                 total_earn_mtd:0,
                 total_cost_mtd:0,
                 total_day_avg_eff:0,
+                unit_day_man_hrs: 0,
             },
             width:100,
             height:100,
@@ -430,6 +432,15 @@ export default {
             return Object.values(data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.present_mp) && value.present_mp != null && value.present_mp != "" ? value.present_mp : 0), 0);
         },
         totalDay(data) {
+            // // value.day_man_hrs / value.present_mp
+            // let _data = Object.values(data);
+
+            // let total = 0;
+            // _data.map(d => {
+            //     total += parseFloat(d.day_man_hrs) / parseFloat(d.present_mp);
+            // });
+            // return this.numberFormat(total / _data.length, 2, '.', ',');
+            // // return Object.values(data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.day_working_hour) && value.day_working_hour != null && value.day_working_hour != "" ? value.day_working_hour : 0), 0);
             // value.day_man_hrs / value.present_mp
             let _data = Object.values(data);
 
@@ -656,6 +667,7 @@ export default {
                         self.input_field.total_cost_mtd = response.data.total_cost_mtd;
                         self.input_field.total_day_avg_eff = response.data.total_day_avg_eff;
                         self.input_field.total_sah_for_efficienct = response.data.total_sah_for_efficienct;
+                        self.input_field.unit_day_man_hrs = response.data.unit_day_man_hrs;
                         // self.loading = false;
                         // if(response.data.bar_chart.length > 0)
                         // {

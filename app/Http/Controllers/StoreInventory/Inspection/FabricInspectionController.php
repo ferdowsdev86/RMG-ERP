@@ -136,7 +136,8 @@ class FabricInspectionController extends Controller
             $q->where(function ($o) use ($request) {
                 $o->where('g.challan_no', 'like', "%{$request->search}%")
                 ->orWhere('im.inv_no', 'like', "%{$request->search}%")
-                ->orWhere('f.after_clr_group_name', 'like', "%{$request->search}%");
+                ->orWhere('f.after_clr_group_name', 'like', "%{$request->search}%")
+                ->orWhere('g.package', $request->search);
             });
         })
         ->when($request->filled('filter'), function ($q) use ($request) {
@@ -172,6 +173,9 @@ class FabricInspectionController extends Controller
                                 break;
                             case 'inv_no':
                                 $q->where('im.inv_no', '=', $value);
+                                break;
+                            case 'package':
+                                $q->where('g.package', '=', $value);
                                 break;
                             default:
                                 $q->where($name, 'like', "%{$value}%");

@@ -49,6 +49,7 @@
 
 
     function totalDayWorkingHrs($data, $isNumberFormat = true) {
+
         $dayWorkingHours = [];
         $count = 0;
 
@@ -56,14 +57,17 @@
         collect($data)->map(function ($lineScope) use (&$dayWorkingHours, &$count) {
             collect($lineScope)->map(function ($orderScope) use (&$dayWorkingHours, &$count) {
                 collect($orderScope)->map(function ($poScope) use (&$dayWorkingHours, &$count) {
-                    if (isset($poScope['day_working_hour'])) {
-                        $dayWorkingHours[$poScope['hr_line_id']] = (float)$poScope['day_working_hour'];
+                    if (isset($poScope['day_working_hour_centicimal'])) {
+                        $dayWorkingHours[$poScope['hr_line_id']] = (float)$poScope['day_working_hour_centicimal'];
                     }
                 });
             });
         });
 
         $_totalDayWorkingHrs = array_sum($dayWorkingHours) / count($dayWorkingHours);
+
+        $hour_data = explode(".", $_totalDayWorkingHrs) ?? 0;
+        $_totalDayWorkingHrs = $hour_data[0] . '.' . (int)ceil(($_totalDayWorkingHrs - $hour_data[0]) * 60);
         
         if ($isNumberFormat) {
             return number_format($_totalDayWorkingHrs, 2, '.', ',');

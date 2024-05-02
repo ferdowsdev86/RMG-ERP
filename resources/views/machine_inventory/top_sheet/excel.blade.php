@@ -93,7 +93,8 @@
         <tr>
             <th style="text-align: center; border: solid;" scope="row">{{ $item['hr_floor_name'] }}</th>
             <td style="text-align: center; border: solid;">{{ $item['present_mp'] }}</td>
-            <td style="text-align: center; border: solid;">{{ $item['day_working_hour'] }}</td>
+            {{-- <td style="text-align: center; border: solid;">{{ $item['day_working_hour'] }}</td> --}}
+            <td style="text-align: center; border: solid;">{{ number_format($item['day_man_hrs_in_sexagesimal'], 2, '.', ',') }}</td>
             <td style="text-align: center; border: solid;">{{ number_format($item['monthly_day_working_hour'], 2, '.', ',') }}</td>
             <td style="text-align: center; border: solid;">{{ number_format($item['plan_target'], 0, '.', ',') }}</td>
             <td style="text-align: center; border: solid;">{{ number_format($item['output_qty'], 0, '.', ',') }}</td>
@@ -132,7 +133,8 @@
         <tr>
             <td style="text-align: center; border: solid; font-weight: 700">Total</td>
             <td style="text-align: center; border: solid; font-weight: 700">{{ $totalPresentMp }}</td>
-            <td style="text-align: center; border: solid; font-weight: 700">{{ $totalDay }}</td>
+            {{-- <td style="text-align: center; border: solid; font-weight: 700">{{ $totalDay }}</td> --}}
+            <td style="text-align: center; border: solid; font-weight: 700">{{ $export['unit_day_man_hrs'] }}</td>
             <td style="text-align: center; border: solid; font-weight: 700">{{ number_format($totalMtd, 2, '.', ',') }}</td>
             <td style="text-align: center; border: solid; font-weight: 700">{{ number_format($totalPlanTarget, 0, '.', ',') }}</td>
             <td style="text-align: center; border: solid; font-weight: 700">{{ number_format($totalOutputQty, 0, '.', ',') }}</td>

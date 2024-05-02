@@ -2209,7 +2209,7 @@ export default {
 
                                 // console.log(`Counter Increase : ${counter}`);
                                 // console.log(`${parseInt(counter)} <= ${parseInt(marker.max_cut_qty)}`);
-                                if(typeof item.size_category == 'undefined' || item.size_category === marker.size_category || item.size_category === null || marker.size_category === null){
+                                if(item.size_category === marker.size_category || item.size_category === null || marker.size_category === null){
                                     counter += parseInt(cut_no);
                                     if(parseInt(counter) <= parseInt(marker.max_cut_qty))
                                     {
@@ -2344,7 +2344,7 @@ export default {
                             if(parseInt(marker.total_plies) > 0)
                             {
                                 let cut_no  = marker.sizes[size_index].cut_qty;
-                                if(typeof item.size_category == 'undefined' || item.size_category === marker.size_category || item.size_category === null || marker.size_category === null){
+                                if(item.size_category === marker.size_category || item.size_category === null || marker.size_category === null){
                                     if(cut_no && parseInt(cut_no) > 0)
                                     {
                                         cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);

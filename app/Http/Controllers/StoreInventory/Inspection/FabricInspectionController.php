@@ -120,7 +120,7 @@ class FabricInspectionController extends Controller
             'g.mr_supplier_id',
             DB::raw("CONCAT(CONCAT(gid.gate_in_id,'_',CONCAT(f.after_clr_group_id,'_',CONCAT(REPLACE(f.after_clr_group_name,' ','_'),'_',f.after_clr_group_code))),'_',f.stl_id) as ref_code"),
             'gid.art_id',
-            DB::raw("SUM(f.inv_yds) as total_inv_yds"),
+            DB::raw("ROUND(SUM(f.inv_yds), 2) as total_inv_yds"),
             DB::raw("COUNT(f.id) as total_roll")
         )
         ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
@@ -132,6 +132,13 @@ class FabricInspectionController extends Controller
         ->whereIn('g.receiver_unit_id', auth()->user()->unit_permissions())
         ->groupBy('ref_code')
         ->orderBy('f.id', 'desc')
+        ->when($request->filled('search'), function ($q) use ($request) {
+            $q->where(function ($o) use ($request) {
+                $o->where('g.challan_no', 'like', "%{$request->search}%")
+                ->orWhere('im.inv_no', 'like', "%{$request->search}%")
+                ->orWhere('f.after_clr_group_name', 'like', "%{$request->search}%");
+            });
+        })
         ->when($request->filled('filter'), function ($q) use ($request) {
             $filter = json_decode($request->filter, true);                
             if ($filter) {

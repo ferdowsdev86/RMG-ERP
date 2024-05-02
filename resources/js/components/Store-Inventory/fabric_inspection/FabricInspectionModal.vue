@@ -141,6 +141,10 @@
                                                 :readonly="Object.keys(inspection_data).length == 0"
                                                 style="background: aliceblue;width: 100px; " />
                                         </th>
+
+                                        <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
+                                            Supplier Length (Mtr.)
+                                        </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary">
                                             Style | Order
                                         </th>
@@ -297,6 +301,9 @@
                                         </td>
                                         <td class="text-center">
                                             {{ row.inv_yds }}
+                                        </td>
+                                        <td class="text-center">
+                                            {{ row.inv_mtr }}
                                         </td>
                                         <td class="text-center">
                                             <v-select :id="`order-id_${index}`" :name="`order-id_${index}`"

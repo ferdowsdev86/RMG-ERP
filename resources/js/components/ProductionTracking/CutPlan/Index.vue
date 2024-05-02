@@ -2209,7 +2209,7 @@ export default {
 
                                 // console.log(`Counter Increase : ${counter}`);
                                 // console.log(`${parseInt(counter)} <= ${parseInt(marker.max_cut_qty)}`);
-                                if(item.size_category === marker.size_category || item.size_category === null || marker.size_category === null){
+                                if(typeof item.size_category == 'undefined' || item.size_category === marker.size_category || item.size_category === null || marker.size_category === null){
                                     counter += parseInt(cut_no);
                                     if(parseInt(counter) <= parseInt(marker.max_cut_qty))
                                     {
@@ -2335,7 +2335,7 @@ export default {
             {
                 return new Promise(resolve => {
                     this.markerSize = JSON.parse(JSON.stringify(this.fields.sizes.map(size => ({
-                                            size_index:size.size_index,size_no:size.size_no,size_qty:size.size_plan_cut_qty
+                                            size_index:size.size_index,size_no:size.size_no, size_category:size.size_category,size_qty:size.size_plan_cut_qty
                                         }))));
                     Object.values(this.markerSize).forEach(item => {
                         Object.values(this.fields.markers).forEach(marker => {
@@ -2344,7 +2344,7 @@ export default {
                             if(parseInt(marker.total_plies) > 0)
                             {
                                 let cut_no  = marker.sizes[size_index].cut_qty;
-                                if(item.size_category === marker.size_category || item.size_category === null || marker.size_category === null){
+                                if(typeof item.size_category == 'undefined' || item.size_category === marker.size_category || item.size_category === null || marker.size_category === null){
                                     if(cut_no && parseInt(cut_no) > 0)
                                     {
                                         cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);

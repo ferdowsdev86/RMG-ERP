@@ -136,7 +136,8 @@ class FabricInspectionController extends Controller
             $q->where(function ($o) use ($request) {
                 $o->where('g.challan_no', 'like', "%{$request->search}%")
                 ->orWhere('im.inv_no', 'like', "%{$request->search}%")
-                ->orWhere('f.after_clr_group_name', 'like', "%{$request->search}%");
+                ->orWhere('f.after_clr_group_name', 'like', "%{$request->search}%")
+                ->orWhere('g.package', $request->search);
             });
         })
         ->when($request->filled('filter'), function ($q) use ($request) {
@@ -172,6 +173,9 @@ class FabricInspectionController extends Controller
                                 break;
                             case 'inv_no':
                                 $q->where('im.inv_no', '=', $value);
+                                break;
+                            case 'package':
+                                $q->where('g.package', '=', $value);
                                 break;
                             default:
                                 $q->where($name, 'like', "%{$value}%");
@@ -770,7 +774,8 @@ class FabricInspectionController extends Controller
                                                 "f.inv_width",
                                                 "f.act_width",
                                                 "f.inv_yds",
-                                                "f.inv_mtr",
+                                                DB::raw("CASE WHEN `f`.`inv_mtr` != NULL THEN `f`.`inv_yds` ELSE cast(`f`.`inv_yds` * 0.9144 as decimal(10,2)) END as inv_mtr"),
+                                                // "f.inv_mtr",
                                                 "f.remarks",
                                                 "f.clr_id",
                                                 "f.po_id",

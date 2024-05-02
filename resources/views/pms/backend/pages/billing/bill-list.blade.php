@@ -893,6 +893,8 @@ function UploadPOAttachment(element){
         $('#billAttachmentForm #bill_no').val(data.bill_no);
         $('#billAttachmentForm #bill_date').val(data.bill_date);
         $('#billAttachmentForm #supplier_name').val(data.supplier.name);
+        $('#billAttachmentForm #sub_total_amount').val(data.sub_total_amount);
+        $('#billAttachmentForm #vat_amount').val(data.vat_amount);
         $('#billAttachmentForm #bill_amount').val(data.bill_amount);
         $('#billAttachmentForm .invoice-file').addClass('d-none');
         $('#billAttachmentForm .vat-file').addClass('d-none');

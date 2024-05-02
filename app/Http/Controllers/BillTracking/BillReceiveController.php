@@ -1187,6 +1187,7 @@ class BillReceiveController extends Controller
                     'file_path' => $request->hasFile("files") ? 1 : null,
                     'bill_of_date' => $input->bill_of_date ?? date('Y-m-d'),
                     'created_by' => auth()->user()->id,
+                    'author_id' => auth()->user()->id,
                     'subject_id' => $bill_master->id,
                     'subject_type' => 'App\Models\Commercial\CFImportBillMaster',
                     'exchange_rate' => $input->exchange_rate,
@@ -1345,6 +1346,7 @@ class BillReceiveController extends Controller
                     'cost_center' => $cost_center ? $cost_center->id : null,
                     'bill_of_date' => $input->bill_of_date,
                     'created_by' => auth()->user()->id,
+                    'author_id' => auth()->user()->id,
                     'subject_id' => $bill_master->id,
                     'subject_type' => 'App\Models\Commercial\CFExportBillMaster'
                 ];

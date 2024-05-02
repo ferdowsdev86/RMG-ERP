@@ -459,6 +459,7 @@ class TopSheetController extends Controller
         $data = $this->line_target_data($fields);
         $filename = 'Top_Sheet' . $data['unit_name'] . $production_date;
         $filename .= '.xlsx';
+        
         return Excel::download(new ExportTopSheet($data), $filename);
     }
 }

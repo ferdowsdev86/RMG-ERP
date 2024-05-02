@@ -177,7 +177,7 @@
                                                                             <td style="vertical-align: middle; text-align: center;">{{ poData.out_qty }}</td>
                                                                         
                                                                             <td style="vertical-align: middle; text-align: center; font-weight:bold;" :style="lineData.short_qty > 0?'color:red;':'color:#25874e;'" v-if="key7 == 0 && key6 == 0 && key5 == 0 && key4 == 0" :rowspan="lineData.newValue.row_count+1">{{ Math.abs(lineData.short_qty) }}</td>
-                                                                            <td style="vertical-align: middle; text-align: center;">{{ poData.stl_smv || 'IE INCOMPLETE' }}</td>
+                                                                            <td style="vertical-align: middle; text-align: center;">{{ parseInt(poData.stl_smv) > 0 ? poData.stl_smv : 'IE INCOMPLETE' }}</td>
                                                                             <td style="vertical-align: middle; text-align: center;">
                                                                                 <span v-if="poData.line_loading_plan!=null">{{ poData.line_loading_plan.plan_eff }}%</span>
                                                                             </td>

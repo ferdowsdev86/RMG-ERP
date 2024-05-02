@@ -68,6 +68,7 @@ class IOUMonitoringController extends Controller
         ->when(count($employee_ids) == 0 && count($employees) > 0,function($q) use ($employees){
             $q->whereIn('created_by',collect($employees)->pluck('id')->all());
         })
+        ->whereHas('iou')
         ->selectRaw('created_by,SUM(gross_price) as total_amount')
         ->groupBy('created_by')
         ->get()->keyBy('created_by');
@@ -138,6 +139,7 @@ class IOUMonitoringController extends Controller
          WHEN status = '5' OR status = '13' THEN '2'
          WHEN status = '7' OR status = '9' OR status = '14' THEN '3' END) stage,'bill_tracking' as source")
         ->where([['iou_adjustment',1],['status','<>',16]])
+        ->where('iou_id','>',0)
         ->when(count($employee_ids) > 0,function($q) use ($employee_ids){
             $q->whereIn('created_by',$employee_ids);
         })
@@ -214,7 +216,7 @@ class IOUMonitoringController extends Controller
     {
         if($request->type == 1)
         {
-            $ijo_list = PurchaseOrder::with(['unit','iou'])->whereDoesntHave('relGoodReceiveNote')
+            $ijo_list = PurchaseOrder::with(['unit','iou'])->whereHas('iou')->whereDoesntHave('relGoodReceiveNote')
             ->where([['is_send','yes'],['is_service','<>',1],['reference_no','LIKE',"IJO%"],['created_by',$request->id]])
             ->get();
         }else{

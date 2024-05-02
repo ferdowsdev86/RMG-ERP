@@ -1,0 +1,486 @@
+<template>
+    <div>
+        <div class="panel">
+            <div class="panel-body pb-0">
+                <div class="row">
+                    <!-- Left Side Start:: Search Input Fileds -->
+                    <div class="col-sm-8 report-top-section">
+                        <!-- Start :: Unit Select Box -->
+                        <div
+                            class="row">
+                            <div class="col-sm-3">
+                                <button
+                                    class="btn btn-sm w-100p btn-outline-primary"
+                                    :class="
+                                        fields.unit.length > 0
+                                            ? 'btn-outline-success'
+                                            : 'btn-outline-primary'
+                                    "
+                                    @click="openNav('unit', 'click')"
+                                    @mouseover="openNav('unit', 'mouseover')"
+                                    @mouseleave="openNav('unit', 'mouseleave')">
+                                    Unit
+                                </button>
+                            </div>
+                            <div class="col-sm-9 input-col">
+                                <div id="unitShow" class="sidepanel">
+                                    <div
+                                        class="row"
+                                        style="padding-left: 15px"
+                                        v-if="showAttributes.unit.show">
+                                        <div
+                                            class="col p-0 pr-1"
+                                            v-for="(
+                                                unit, key
+                                            ) in attributes.unitList"
+                                            :key="key">
+                                            <div
+                                                class="custom-control custom-checkbox custom-checkbox-color-check text-left">
+                                                <input
+                                                    type="checkbox"
+                                                    class="custom-control-input bg-primary unit"
+                                                    :id="'unit-' + key"
+                                                    v-model="fields.unit"
+                                                    :value="key"
+                                                />
+                                                <label
+                                                    class="custom-control-label"
+                                                    :for="'unit-' + key"
+                                                >
+                                                    <p>{{ unit }}</p>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- End :: Unit Select Box -->
+                    </div>
+
+                    <!-- Left Side End:: Search Input Fields -->
+                    <div class="col-sm-4">
+                        <div
+                            v-if="attributes.lastSegment === 'builder'"
+                            class="form-group has-float-label select-search-group capitalize"
+                        >
+                            <v-select
+                                v-model="fields.report_type"
+                                :options="getType"
+                                label="key"
+                                :reduce="(report_type) => report_type.value"
+                                placeholder="Choose report type..."
+                                @input="reportChange"
+                            >
+                            </v-select>
+                            <label for="report_type">Report Type </label>
+                        </div>
+                        <!-- <div
+                            class="form-group has-float-label select-search-group capitalize"
+                        >
+                            <v-select
+                                v-model="fields.summary_type"
+                                :options="getSummaryType"
+                                label="key"
+                                :reduce="(summary_type) => summary_type.value"
+                                placeholder="Choose summary type..."
+                            >
+                            </v-select>
+                            <label for="report_type">Summary Type </label>
+                        </div> -->
+                        <div>
+                            <div class="row" id="range-form">
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="date"
+                                            v-model="fields.from_date"
+                                            @change="setFromDate"
+                                            class="report_date form-control"
+                                            id="from_date"
+                                            placeholder="Y-m-d"
+                                            autocomplete="off"
+                                        />
+                                        <label for="from_date">From Date</label
+                                        >
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="date"
+                                            v-model="fields.to_date"
+                                            @change="setToDate"
+                                            class="report_date form-control"
+                                            id="to_date"
+                                            placeholder="Y-m-d"
+                                            autocomplete="off"
+                                        />
+                                        <label for="to_date">To Date</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col">
+                        <div class="form-group text-center pull-right">
+                            <button
+                                type="button"
+                                class="btn btn-success"
+                                @click="filter()"
+                            >
+                                <i class="fa fa-search"></i> Generate
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="report-section" id="report-section-container">
+            <router-view
+                :key="$route.path"
+                :attributes="attributes"
+                :fields="fields"
+                v-if="reportShow"
+            >
+            </router-view>
+        </div>
+    </div>
+</template>
+<script>
+import VueRouter from "vue-router";
+import Report from "./Report";
+const router = new VueRouter({
+    mode: "history",
+    routes: [
+        {
+            path: "?:report_type",
+            name: "filterReport",
+            component: Report,
+            props: true,
+        },
+    ],
+    linkActiveClass: "active",
+});
+const originalPush = VueRouter.prototype.push;
+VueRouter.prototype.push = function push(location) {
+    return originalPush.call(this, location).catch((err) => err);
+};
+export default {
+    name: "Report",
+    data() {
+        return {
+            base_url: window.location.origin,
+            errors: [],
+            reportShow: true,
+            monthSection: false,
+            yearSection: true,
+            buyerSection: false,
+            styleSection: false,
+            orderSection: false,
+            multipleOrderSection: false,
+            brandSection: false,
+            prodTypeSection: false,
+            productTypeSection: false,
+            garmentTypeSection: false,
+            exFactoryDateSection: false,
+            columnSection: true,
+            poSection: false,
+            showAttributes: {
+                unit: { show: false },
+            },
+            fields: {
+                report_type: "grn_summary",
+                unit: [],
+                year: "",
+                year_month: "",
+                from_date: "",
+                to_date: "",
+                columns: [
+                    { sl: 1, name: "buyer" },
+                    { sl: 2, name: "style" },
+                    { sl: 3, name: "brand" },
+                    { sl: 4, name: "product_type" },
+                    { sl: 5, name: "garment_type" },
+                    { sl: 6, name: "season" },
+                    { sl: 7, name: "smv" },
+                    { sl: 8, name: "year" },
+                    { sl: 9, name: "gender" },
+                ],
+            },
+            export_dates_checked:[],
+            export_search_dates:[
+                {key:'Invoice Date',value:'invoice_date'},
+                {key:'Ex Factory Date',value:'ex_factory_date'},
+                {key:'Vsl Sail',value:'vessel_sail'},
+                {key:'RDT',value:'rdt'}
+            ],
+            reportWiseColumn: [],
+            getType: [
+                { key: "GRN Summary", value: "grn_summary" },
+            ],
+            getSummaryType: [
+                { key: "Gate In", value: "gate_in" },
+                { key: "GRN", value: "grn" },
+            ],
+        };
+    },
+    props: ["attributes"],
+    router,
+    computed: {
+        columnSequence() {
+            return _.orderBy(this.fields.columns, "sl", "asc");
+        },
+    },
+    methods: {
+        setExportSearchDates(){
+            this.fields.export_search_dates = [];
+            Object.values(this.export_dates_checked).forEach((item) => {
+                let date = this.export_search_dates.filter((date) => {
+                        return (date.value === item);
+                    })[0];
+                let from_date_key = 'From '+date.key;
+                let to_date_key = 'To '+date.key;
+                this.fields.export_search_dates.push({search_key:date.value,from_key:from_date_key,to_key:to_date_key,from_value:'',to_value:''});
+            });
+        },
+        setExportFromDate(i) {
+            if (this.fields.export_search_dates[i].from_value) {
+                this.fields.export_search_dates[i].to_value = this.fields.export_search_dates[i].from_value;
+            }
+        },
+        setExportToDate(i) {
+            if (this.fields.export_search_dates[i].from_value && this.fields.export_search_dates[i].to_value) {
+                if (
+                    Date.parse(this.fields.export_search_dates[i].to_value) <
+                    Date.parse(this.fields.export_search_dates[i].from_value)
+                ) {
+                    $.notify(`${fields.export_search_dates[i].to_key} must be greater than or equal ${fields.export_search_dates[i].from_key}`,"error");
+                }
+            }
+        },
+        //On Click, Mouse Over and Mouse Leave Show Hide Search Input Fields
+        openNav(type, category) {
+            let flag = 0;
+            let set = 0;
+            if (category === "click") {
+                flag = 1;
+            }
+            if (this.showAttributes[type].flag === 1) {
+                set = 1;
+            }
+            if (flag === 1 || set === 0) {
+                if (flag === 1 && set === 0) {
+                    this.showAttributes[type].show = true;
+                } else {
+                    if (category === "mouseover") {
+                        this.showAttributes[type].show = true;
+                    } else if (category === "mouseleave") {
+                        this.showAttributes[type].show = false;
+                    } else {
+                        this.showAttributes[type].show = this.showAttributes[
+                            type
+                        ].show
+                            ? false
+                            : true;
+                    }
+                }
+
+                if (category === "click") {
+                    this.showAttributes[type].flag = this.showAttributes[type]
+                        .show
+                        ? 1
+                        : 0;
+                }
+            }
+        },
+        //Available Columns Name Replace Special Characters with Space
+        columnName(text) {
+            return text.name.replace(/(?:_)/g, " ");
+        },
+        getDependentData(type) {
+            if (type === "buyer") {
+                // this.brands = [];
+                this.styles = [];
+                this.orders = [];
+            }
+            if (type === "brand") {
+                this.styles = [];
+                this.orders = [];
+            }
+            if (type === "product_type") {
+                this.styles = [];
+                this.garment_types = [];
+            }
+            if (type === "garment_type") {
+                this.styles = [];
+            }
+            if (type === "style") {
+                this.orders = [];
+            }
+            axios
+                .post("/pms/reports/builder/get_dependent_data", {
+                    buyer: this.fields.buyer,
+                    brand: this.fields.brand,
+                    product_type: this.fields.product_type,
+                    garment_type: this.fields.garment_type,
+                    style: this.fields.style,
+                    type: type,
+                    report_type: this.fields.report_type,
+                })
+                .then((response) => {
+                    if (type === "buyer") {
+                        this.brands = response.data.brands;
+                        this.styles = response.data.styles;
+                        this.orders = response.data.orders;
+                    }
+                    if (type === "brand") {
+                        this.styles = response.data.styles;
+                        this.orders = response.data.orders;
+                    }
+                    if (type === "product_type") {
+                        this.garment_types = response.data.garment_types;
+                        this.styles = response.data.styles;
+                    }
+                    if (type === "garment_type") {
+                        this.styles = response.data.styles;
+                    }
+                    if (type === "style") {
+                        this.orders = response.data.orders;
+                    }
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                });
+        },
+        filter() {
+            let data = $.param(this.fields);
+            if (this.fields.report_type === "grn_summary") {
+                this.reportShow = true;
+                this.$router.push({
+                    name: "filterReport",
+                    params: { report_type: data },
+                });
+            }
+        },
+        reportChange() {
+            this.fields.unit = [];
+            this.fields.year = ""; 
+            this.fields.from_date = "";
+            this.fields.to_date = "";
+        },
+        setFromDate() {
+            if (this.fields.from_date) {
+                this.fields.to_date = this.fields.from_date;
+            }
+        },
+        setToDate() {
+            if (this.fields.from_date === "") {
+                $.notify("From date is required", "error");
+            } else if (this.fields.from_date && this.fields.to_date) {
+                if (
+                    Date.parse(this.fields.to_date) <
+                    Date.parse(this.fields.from_date)
+                ) {
+                    $.notify(
+                        "To date must be greater than or equal from date",
+                        "error"
+                    );
+                }
+            }
+        },
+        dateChange(from, to){
+            let self = this;
+            self.fields[to] = self.fields[from];
+        },
+        select_monitoring_type(){
+            this.monthSection = false;
+            this.multipleOrderSection = false;
+            if(this.fields.monitoring_type=='ORDER'){
+                this.monthSection = true;
+                this.multipleOrderSection = true;
+            }
+
+        }
+    },
+    mounted() {
+        if (
+            this.attributes.input.report_type !== undefined &&
+            this.attributes.input.report_type !== ""
+        ) {
+            this.fields.report_type = this.attributes.input.report_type;
+            this.reportChange();
+            if(this.fields.report_type === 'capacity_utilization'){
+                this.filter();
+            }
+            // console.log(this.fields);
+        } else {
+            this.fields.report_type = this.getType[0]["value"];
+            this.reportChange();
+        }
+    },
+};
+</script>
+<style scoped>
+
+.custom-control-label {
+    min-width: 45px;
+}
+.sidepanel {
+    width: auto;
+    position: absolute;
+    z-index: 1;
+    height: auto;
+    top: 0;
+    left: 0;
+    display: inline-block;
+}
+.form-control {
+    height: 28px;
+}
+.custom-control {
+    padding-top: 4px;
+}
+.report-top-section {
+    border-right: 1px solid #ccc;
+}
+.input-col {
+    z-index: 0;
+}
+.z-index-1 {
+    z-index: 1;
+}
+.z-index-2 {
+    z-index: 2;
+}
+.z-index-3 {
+    z-index: 3;
+}
+.column_section_content {
+    height: 355px;
+    overflow: auto;
+    width: auto;
+}
+.scolumn_section_content {
+    height: 278px;
+    overflow: auto;
+    width: auto;
+}
+.v-expansion-panel-header {
+    background: white;
+    border: 1px solid #ccc;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    padding: 10px;
+    margin-bottom: 20px;
+}
+.form-group.required label::after {
+    content: "*";
+    color: red;
+}
+</style>

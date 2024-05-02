@@ -28,7 +28,7 @@ class BillingMasterController extends BaseController
     public function index()
     {
         if(auth()->user()->canany(['Bill List']))
-        {        
+        {
             $data['title'] = 'Bill List';
             $data['units'] = Unit::select('hr_unit_id','hr_unit_name')->where('hr_unit_id','<>',5)->get();
             $data['users'] = User::join('hr_as_basic_info','users.associate_id','hr_as_basic_info.associate_id')
@@ -254,7 +254,7 @@ class BillingMasterController extends BaseController
             if ($request->hasFile('vat_challan_file')) {
                 $vat_challan_file = $this->fileUpload($request->file('vat_challan_file'), 'upload/purchase-order/vat-chalan');
             }
-            $collection = collect($request->all())->only(["po_id", "bill_no","bill_date","bill_amount","supplier_id", "remarks"])->merge([
+            $collection = collect($request->all())->only(["po_id", "bill_no","bill_date","sub_total_amount","vat_amount","bill_amount","supplier_id", "remarks"])->merge([
                 'created_by' => auth()->user()->id,
                 'invoice_file' => $invoice_file,
                 'vat_file' => $vat_challan_file
@@ -272,7 +272,7 @@ class BillingMasterController extends BaseController
                             GoodsReceivedNote::find($grn_id)->update(['bill_status'=>1]);
                         }
                     }
-                   
+
                     $total_grn_qty = DB::table('pms.goods_received_items as gri')
                     ->join('pms.goods_received_notes as grn','gri.goods_received_note_id','grn.id')
                     ->where('purchase_order_id',$request->po_id)
@@ -561,7 +561,7 @@ class BillingMasterController extends BaseController
             }else{
                 $data['message'] = 'Bill related challan\'s grn not done!';
             }
-            
+
         } catch (\Throwable $th) {
             DB::rollBack();
             $data['message'] = $th->getMessage();

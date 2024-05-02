@@ -1,0 +1,337 @@
+<template>
+    <div class="container-fluid p-0 report-section">
+        <div class="col-md-12 p-0">
+            <div class="panel panel-info">
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group has-float-label select-search-group has-required">
+                                <v-select
+                                    v-model="fields.unit_id"
+                                    :options="units"
+                                    label="hr_unit_name"
+                                    :reduce="(unit) => unit.hr_unit_id"
+                                    placeholder="Choose Unit..."
+                                ></v-select>
+                                <label for="unit"> Unit </label>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group has-float-label has-required">
+                                <input type="date" v-model="fields.from_date" :max="current_date" id="form_date" class="form-control">
+                                <label for="form_date">From Date </label>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group has-float-label has-required">
+                                <input type="date" v-model="fields.to_date" :max="current_date" id="to_date" @change="setToDate" class="form-control">
+                                <label for="to_date">To Date </label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <button type="button" class="btn btn-md btn-primary mr-3" @click="getTrialBalanceData" title="Search"><i class="fa fa-search"></i> Geenrate</button>
+                                <button type="button" class="btn btn-md btn-danger" @click="refreshTable" title="Reset"><i class="fa fa-undo"></i> Reset</button>
+                            </div>
+                        </div>
+                        <div class="col-md-12 p-0" id="report-section-container">
+                            <div class="row" v-if="loader">
+                                <div class="col">
+                                    <div class="panel">
+                                        <div class="panel-body pt-5">
+                                            <div class="pageload report-section-fixed">
+                                                <div class="animationLoading">
+                                                    <div id="container-loader">
+                                                        <div id="one"></div>
+                                                        <div id="two"></div>
+                                                        <div id="three"></div>
+                                                    </div>
+                                                    <div id="four"></div>
+                                                    <div id="five"></div>
+                                                    <div id="six"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div v-else class="row">
+                                <div class="col-md-12" v-if="reportData.flatMap(chunk => chunk).length > 0">
+                                    <div class="panel">
+                                        <div class="panel-body" id="report-section">
+                                            <div class="headline">
+                                                <table class="table table-borderless table-sm" style="width:100%;">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td style="width: 28%;text-align: left;">
+                                                                <button type="button" class="btn btn-md btn-warning mr-2 hidden-print" @click="printReport"><i class="fa fa-print"></i></button>
+                                                                <button type="button" class="btn btn-md btn-success mr-2 hidden-print" @click="excelDownload"><i class="fa fa-file-excel-o"></i></button>
+                                                                <!-- <button type="button" class="btn btn-md text-white hidden-print" style="background: darkred;"><i class="fa fa-file-pdf-o"></i></button> -->
+                                                            </td>
+                                                            <td style="text-align: center;padding: 0;width: 50%;">
+                                                                <h4 class="unit_name" style="font-weight:bold;margin: 0;">{{ report_data.unit_id ? units.find(item => item.hr_unit_id == report_data.unit_id).hr_unit_name : '' }}</h4>
+                                                            </td>
+                                                            <td style="width: 22%;"></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td></td>
+                                                            <td style="text-align: center;padding: 0;">
+                                                                <h5 class="report_name" style="font-weight:bold;margin: 0;">Trial Balance</h5>
+                                                            </td>
+                                                            <td></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="padding: 0;text-align: left;"><h6 class="date_time" style="font-weight:bold;margin: 0 0 5px 0;">Generated At: {{ report_data.genrated_at }}</h6></td>
+                                                            <td style="text-align: center;padding: 0;">
+                                                                <h6 class="date_range" style="font-weight:bold;margin: 0 0 5px 0;">Date: {{ report_data.start_date && report_data.end_date ? dateFormat(report_data.start_date)+' To '+dateFormat(report_data.end_date) : '' }}</h6>
+                                                            </td>
+                                                            <td></td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <div class="report-section-fixed pb-0">
+                                                <table class="table table-bordered table-hover table-sm" border="1" style="width:100%;">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="sticky-head bg-primary text-white" style="text-align: center;">Sl</th>
+                                                            <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Code</th>
+                                                            <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Ledger</th>
+                                                            <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Opening Balance</th>
+                                                            <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Debit</th>
+                                                            <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Credit</th>
+                                                            <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Closing Balance</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <template>
+                                                            <template v-for="(report,i) in reportData">
+                                                                <tr v-for="(data, j) in report" :key="i+'_'+j">
+                                                                    <td style="text-align: center;">{{(i * 100) + (j+1)}}</td>
+                                                                    <td style="text-align: center;white-space: nowrap;">{{ data.code }}</td>
+                                                                    <td style="text-align: left;white-space: nowrap;">{{ data.name }}</td>
+                                                                    <td style="text-align: right;white-space: nowrap;">{{ numberFormat(data.opening_balance) }}</td>
+                                                                    <td style="text-align: right;white-space: nowrap;">{{ numberFormat(data.debit) }}</td>
+                                                                    <td style="text-align: right;white-space: nowrap;">{{ numberFormat(data.credit) }}</td>
+                                                                    <td style="text-align: right;white-space: nowrap;">{{ numberFormat(data.closing_balance) }}</td>
+                                                                </tr>
+                                                            </template>
+                                                        </template>
+                                                    </tbody>
+                                                    <tfoot>
+                                                        <tr>
+                                                            <th class="sticky-head2 bg-primary text-white" colspan="3" style="text-align: right;font-weight: bold;">Total</th>
+                                                            <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">{{ numberFormat(totalOpeningBalance) }}</th>
+                                                            <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">{{ numberFormat(totalDebit) }}</th>
+                                                            <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">{{ numberFormat(totalCredit) }}</th>
+                                                            <th class="sticky-head2 bg-primary text-white" style="text-align: right;font-weight: bold;">{{ numberFormat(totalClosingBalance) }}</th>
+                                                        </tr>
+                                                    </tfoot>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+import moment from 'moment';
+export default {
+    name:'TrialBalance',
+    data() {
+        return {
+            loader:false,
+            report_data:{
+                accounts:[],
+                openingBalances: {},
+                transactions: [],
+                unit_id:'',
+                start_date:'',
+                end_date:'',
+                genrated_at:''
+            },
+            fields:{
+                unit_id:'',
+                from_date:'',
+                to_date:''
+            },
+        };
+    },
+    props: ['units','current_date'],
+    created() {
+        this.units.push({hr_unit_id:-1,hr_unit_name:'All Unit'});
+    },
+    computed:{
+        reportData()
+        {
+            return this.report_data.accounts.length > 0 ? _.chunk(this.report_data.accounts.map(account => {
+                const opening_balance   = Math.round(this.report_data.openingBalances[account.id]?.opening_balance || 0);
+                const debit             = Math.round(this.report_data.transactions[account.id]?.debit || 0);
+                const credit            = Math.round(this.report_data.transactions[account.id]?.credit || 0);
+                const closing_balance   = Math.round((parseFloat(opening_balance||0) + parseFloat(debit||0)) - parseFloat(credit||0));
+                return {
+                ...account,opening_balance,debit,credit,closing_balance
+                };
+            }),100) : [];
+        },
+        totalOpeningBalance() {
+            return this.reportData.flatMap(chunk => chunk).length > 0 ? this.reportData.flatMap(chunk => chunk).reduce((sum, account) => parseFloat(sum) + parseFloat(account.opening_balance||0), 0) : 0;
+        },
+        totalDebit() {
+            return this.reportData.flatMap(chunk => chunk).length > 0 ? this.reportData.flatMap(chunk => chunk).reduce((sum, account) => parseFloat(sum) + parseFloat(account.debit||0), 0) : 0;
+        },
+        totalCredit() {
+            return this.reportData.flatMap(chunk => chunk).length > 0 ? this.reportData.flatMap(chunk => chunk).reduce((sum, account) => parseFloat(sum) + parseFloat(account.credit||0), 0) : 0;
+        },
+        totalClosingBalance() {
+            return this.reportData.flatMap(chunk => chunk).length > 0 ? this.reportData.flatMap(chunk => chunk).reduce((sum, account) => parseFloat(sum) + parseFloat(account.closing_balance||0), 0) : 0;
+        }
+    },
+    methods: {
+        async getTrialBalanceData() {
+            let flag = false;
+            if(!this.fields.unit_id)
+            {
+                flag = true;
+                $.notify('Please select unit!','error');
+            }
+            if(!this.fields.from_date)
+            {
+                flag = true;
+                $.notify('Please select from date!','error');
+            }
+            if(!this.fields.to_date)
+            {
+                flag = true;
+                $.notify('Please select to date!','error');
+            }
+            if(!flag)
+            {
+                this.loader = true;
+                this.report_data = {
+                    accounts:[],
+                    openingBalances: {},
+                    transactions: [],
+                    unit_id:'',
+                    start_date:'',
+                    end_date:'',
+                    genrated_at:''
+                };
+                $("html, body").animate(
+                    {
+                        scrollTop: $("#report-section-container").offset().top,
+                    },
+                    2000
+                );
+                await axios
+                    .post('/accounting/trial-balance-data', this.fields)
+                    .then((res) => {
+
+                        this.report_data = {
+                            accounts: res.data.accounts,
+                            openingBalances: res.data.openingBalances,
+                            transactions: res.data.transactions,
+                            unit_id: res.data.unit_id,
+                            start_date: res.data.start_date,
+                            end_date: res.data.end_date,
+                            genrated_at:res.data.genrated_at
+                        };
+                        this.loader = false;
+                    })
+                    .catch((err) => {
+                        console.log(err);
+                    });
+            }
+
+        },
+
+        refreshTable() {
+            for (let keyIndex in this.fields) {
+                if (this.fields.hasOwnProperty(keyIndex)) {
+                    this.fields[keyIndex] = "";
+                }
+            }
+            this.report_data = {
+                accounts: [],
+                openingBalances: {},
+                transactions: [],
+                unit_id:'',
+                start_date:'',
+                end_date:'',
+                genrated_at:''
+            };
+        },
+        setToDate() {
+            if (this.fields.from_date && this.fields.to_date) {
+                if (
+                    Date.parse(this.fields.to_date) <
+                    Date.parse(this.fields.from_date)
+                ) {
+                    this.fields.to_date = '';
+                    $.notify(
+                        "To date must be greater than or equal from date",
+                        "error"
+                    );
+                }
+            }
+        },
+        dateFormat(date)
+        {
+            return moment(date).format('DD-MMM-YYYY');
+        },
+        numberFormat(value)
+        {
+            return new Intl.NumberFormat('en-IN').format(value);
+        },
+        printReport() {
+            var base_url = window.location.origin;
+            var print = new SimplePrint({
+                styles: [
+                    base_url + "/assets/css/print/commercial/dynamic-report.css",
+                ],
+            });
+
+            print.render(document.getElementById("report-section"));
+        },
+        excelDownload() {
+            var myBlob =  new Blob( [$("#report-section").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = (this.report_data.unit_id ? this.units.find(item => item.hr_unit_id == this.report_data.unit_id).hr_unit_name.replace(/\s+/g, '-') : '')+"-Trial-Balance-("+(this.dateFormat(this.report_data.start_date)+'-To-'+this.dateFormat(this.report_data.end_date))+").xls";
+            a.click();
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+        },
+    }
+}
+</script>
+
+<style scoped>
+.report-section-fixed {
+    height: calc(100vh - 185px);
+    padding-bottom: 10px;
+    overflow: auto;
+    top: 0;
+}
+.sticky-head{
+    position:sticky;
+    top:0;
+    background: #fff;
+}
+.sticky-head2{
+    position:sticky;
+    bottom:0;
+    background: #fff;
+}
+
+
+</style>

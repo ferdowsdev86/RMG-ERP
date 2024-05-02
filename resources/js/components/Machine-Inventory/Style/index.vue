@@ -1121,7 +1121,7 @@ export default {
         },
 
         store_operation_cost() {
-            if (this.operation != null) {
+            if (confirm("Are you sure to submit?") && this.operation != null) {
                 let self = this;
 
                 let unitWiseTotalSmv = {
@@ -1194,7 +1194,6 @@ export default {
                         }
                     });
             }
-
         }
     },
 };

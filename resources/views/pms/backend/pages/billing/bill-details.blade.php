@@ -29,7 +29,7 @@
                         data-src="{{route('pms.purchase.order-list.show',$bill->po_id)}}">{{$bill->purchase_order->reference_no}}</a></td>
                     <td style="padding: 0px 5px;text-align: right;"><b>Requisition No.:</b></td>
                     <td style="padding: 0px 5px;text-align: right;">{!! rtrim(implode(', ',collect($bill->purchase_order->purchaseOrderRequisitions)->map(function($q){
-                        return '<a href="javascript:void(0)" data-src="'.route('pms.requisition.list.view.show',$q->requisition->id).'" class="btn btn-link requisition m-1 rounded showRequistion">'. $q->requisition->reference_no .'</a>';
+                        return '<a href="javascript:void(0)" data-src="'.route('pms.requisition.list.view.show',$q->requisition->id).'" style="text-decoration:none;" class="font-weight-bold text-primary requisition m-1 rounded showRequistion">'. $q->requisition->reference_no .'</a>';
                     })->all()),', ') !!}</td>
                 </tr>
             </tbody>
@@ -44,6 +44,8 @@
                     <th style="text-align: center;">Challan No</th>
                     <th style="text-align: center;">Challan File</th>
                     <th style="text-align: center;">Amount (BDT)</th>
+                    <th style="text-align: center;">Vat (BDT)</th>
+                    <th style="text-align: center;">Subtotal (BDT)</th>
                 </tr>
             </thead>
             <tbody>
@@ -56,6 +58,8 @@
                             <td style="text-align: center;">{{$grn->grn_status == 1 ? date('d-M-Y h:i:s A',strtotime($grn->grn_date)) : ''}}</td>
                             <td style="text-align: center;">{{$grn->challan}}</td>
                             <td style="text-align: center;"><a href="{{asset($grn->challan_file)}}" target="_blank" class="btn {{$grn->challan_file ? 'btn-success' : 'btn-secondary' }} btn-sm"><i class="las la-file-invoice"></i></a></td>
+                            <td style="text-align: right;">{{number_format($grn->total_price,2,'.',',')}}</td>
+                            <td style="text-align: right;">{{number_format($grn->vat,2,'.',',')}}</td>
                             <td style="text-align: right;">{{number_format($grn->gross_price,2,'.',',')}}</td>
                         </tr>
                     @endforeach
@@ -63,7 +67,9 @@
             </tbody>
             <tfoot>
                 <tr>
-                    <td style="text-align: right;" colspan="6"><b>Total Bill Amount</b></td>
+                    <td style="text-align: right;" colspan="6"><b>Total </b></td>
+                    <td style="text-align: right;"><b>{{number_format($bill->sub_total_amount,2,'.',',')}}</b></td>
+                    <td style="text-align: right;"><b>{{number_format($bill->vat_amount,2,'.',',')}}</b></td>
                     <td style="text-align: right;"><b>{{number_format($bill->bill_amount,2,'.',',')}}</b></td>
                 </tr>
             </tfoot>

@@ -100,7 +100,7 @@
                                     <template v-if="employeeData.length > 0">
                                         <tr v-for="(employee,i) in employeeData" :key="i">
                                             <td style="text-align:center;">{{i+1}}</td>
-                                            <td style="text-align:center;">{{employee.name}}</td>
+                                            <td style="text-align:center;">{{employee.name}}<br>({{ employee.associate_id }})</td>
                                             <td style="text-align:center;">{{employee.hr_department_name}}</td>
                                             <td style="text-align:center;">{{employee.hr_designation_name}}</td>
                                             <td style="text-align:right;">

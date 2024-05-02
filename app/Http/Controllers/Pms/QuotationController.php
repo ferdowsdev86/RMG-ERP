@@ -2771,7 +2771,7 @@ class QuotationController extends Controller
 
         DB::beginTransaction();
         try{
-
+            // dd($request->all(),$modal);
             $po_data = new PurchaseOrder();
             $po_data->quotation_id = $modal->id;
             $po_data->hr_unit_id = $request->hr_unit_id;
@@ -2789,141 +2789,147 @@ class QuotationController extends Controller
             if($po_data)
             {
                 $modal->update(['is_po_generate' => 'yes']);
-            }
-            $items = QuotationsItems::where('quotation_id', $modal->id)->whereIn('product_id',$collectProductId)->where('is_approved', 'approved')->get();
-            foreach($items as $key => $values){
+                $items = QuotationsItems::where('quotation_id', $modal->id)->whereIn('product_id',$collectProductId)->where('is_approved', 'approved')->get();
+                foreach($items as $key => $values){
 
-                $discounted = ($values->discount > 0 ? ($values->unit_price*($values->discount/100)) : 0);
-                $unit_price = ($values->unit_price-$discounted);
+                    $discounted = ($values->discount > 0 ? ($values->unit_price*($values->discount/100)) : 0);
+                    $unit_price = ($values->unit_price-$discounted);
 
-                $poQty = $filterPoQty[$values->product_id];
-                $subTotal = $unit_price*$poQty;
-                $poSubTotal += $subTotal;
+                    $poQty = $filterPoQty[$values->product_id];
+                    $subTotal = $unit_price*$poQty;
+                    $poSubTotal += $subTotal;
 
-                $vatAmount = ($values->vat_percentage > 0 && $subTotal > 0 ? ($subTotal*($values->vat_percentage/100)) : 0);
-                $poVat += $vatAmount;
+                    $vatAmount = ($values->vat_percentage > 0 && $subTotal > 0 ? ($subTotal*($values->vat_percentage/100)) : 0);
+                    $poVat += $vatAmount;
 
-                $grossTotal = ($subTotal+$vatAmount);
-                $poGrossTotal += $grossTotal;
+                    $grossTotal = ($subTotal+$vatAmount);
+                    $poGrossTotal += $grossTotal;
 
-                $po_items = new PurchaseOrderItem();
-                $po_items->po_id = $po_data->id;
-                $po_items->product_id = $values->product_id;
-                $po_items->unit_price = $unit_price;
-                $po_items->qty = $poQty;
-                $po_items->sub_total_price = $subTotal;
-                $po_items->discount_percentage = 0;
-                $po_items->discount = 0;
-                $po_items->vat_percentage = $values->vat_percentage;
-                $po_items->vat = $vatAmount;
-                $po_items->total_price = $grossTotal;
-                $po_items->coa_type = isset($request->coa_type[$values->product_id]) ? $request->coa_type[$values->product_id] : 1;
-                $po_items->inventory_account_id = $po_items->coa_type ==  1 ? $request->account_id[$values->product_id] : '';
-                $po_items->cwip_asset_account_id = $po_items->coa_type ==  2 ? $request->account_id[$values->product_id] : '';
-                $po_items->save();
+                    $po_items = new PurchaseOrderItem();
+                    $po_items->po_id = $po_data->id;
+                    $po_items->product_id = $values->product_id;
+                    $po_items->unit_price = $unit_price;
+                    $po_items->qty = $poQty;
+                    $po_items->sub_total_price = $subTotal;
+                    $po_items->discount_percentage = 0;
+                    $po_items->discount = 0;
+                    $po_items->vat_percentage = $values->vat_percentage;
+                    $po_items->vat = $vatAmount;
+                    $po_items->total_price = $grossTotal;
+                    $po_items->coa_type = isset($request->coa_type[$values->product_id]) ? $request->coa_type[$values->product_id] : 1;
+                    $po_items->inventory_account_id = $po_items->coa_type ==  1 ? $request->account_id[$values->product_id] : '';
+                    $po_items->cwip_asset_account_id = $po_items->coa_type ==  2 ? $request->account_id[$values->product_id] : '';
+                    $po_items->save();
 
-                //update latest product price
-                latestProductPriceUpdate($values->product_id, $unit_price);
-            }
-
-            //Update Purcahse Order
-            PurchaseOrder::where('id', $po_data->id)->update([
-                'total_price' => PurchaseOrderItem::where('po_id', $po_data->id)->sum('sub_total_price'),
-                'discount' => 0,
-                'vat' => PurchaseOrderItem::where('po_id', $po_data->id)->sum('vat'),
-                'gross_price' => PurchaseOrderItem::where('po_id', $po_data->id)->sum('total_price'),
-            ]);
-
-            if(isset($modal->relSupplierPaymentTerm->type) == 'paid'){
-                //Add Supplier Pyaments
-                $duration_date = $modal->relSupplierPaymentTerm->day_duration;
-                $pay_date = date('Y-m-d h:i:s', strtotime('+'.$duration_date.' day', strtotime($po_data->po_date)));
-                //Payment date based on advance & due
-                $pay_amount =  ($modal->relSupplierPaymentTerm->payment_percent > 0 && $poGrossTotal > 0 ? ($modal->relSupplierPaymentTerm->payment_percent * $poGrossTotal)/100 : 0);
-                if($pay_amount > 0){
-                    $supplier_payment = new SupplierPayment();
-                    $supplier_payment->supplier_id = $modal->supplier_id;
-                    $supplier_payment->purchase_order_id = $po_data->id;
-                    $supplier_payment->transection_date = date('Y-m-d h:i:s');
-                    $supplier_payment->transection_type = 'purchase';
-                    $supplier_payment->exchange_rate_id = $modal->exchange_rate_id;
-                    $supplier_payment->bill_number = $po_data->reference_no;
-                    $supplier_payment->pay_amount = $pay_amount;
-                    $supplier_payment->pay_date = $pay_date;
-                    $supplier_payment->bill_type = 'po-advance';
-                    $supplier_payment->save();
-
-                    //Notification send to accounts
-                    $message = '<span class="notification-links"  data-title="Purchase Order Details">Reference No:'.$po_data->reference_no.'. A PO has been submitted with an advance amount of TK '.$supplier_payment->pay_amount.'</span>';
-                    CreateOrUpdateNotification('',getManagerInfo('Accounts'),$message,'unread','send-to-accounts','');
+                    //update latest product price
+                    // latestProductPriceUpdate($values->product_id, $unit_price);
                 }
-            }
 
-            //Update requisition
-            RequisitionItem::whereIn('requisition_id', $request->requisition_id)
-            ->whereIn('product_id', $collectProductId)
-            ->where('is_send','yes')
-            ->where('po_generate','no')
-            ->update(['po_generate'=>'yes']);
+                //Update Purcahse Order
+                PurchaseOrder::where('id', $po_data->id)->update([
+                    'total_price' => PurchaseOrderItem::where('po_id', $po_data->id)->sum('sub_total_price'),
+                    'discount' => 0,
+                    'vat' => PurchaseOrderItem::where('po_id', $po_data->id)->sum('vat'),
+                    'gross_price' => PurchaseOrderItem::where('po_id', $po_data->id)->sum('total_price'),
+                ]);
 
-            if(isset($request->requisition_id[0])){
-                foreach($request->requisition_id as $key => $requisition_id){
-                    PurchaseOrderRequisition::updateOrCreate([
-                        'purchase_order_id' => $po_data->id,
-                        'requisition_id' => $requisition_id,
-                    ],[
-                        'hr_department_id' => isset($request->hr_department_id) ? $request->hr_department_id : 0,
-                    ]);
-                    //Requisition tracking with requisiton id
-                    RequisitionTracking::storeRequisitionTracking($requisition_id,'PO-Issue');
+                if(isset($modal->relSupplierPaymentTerm->type) == 'paid'){
+                    //Add Supplier Pyaments
+                    $duration_date = $modal->relSupplierPaymentTerm->day_duration;
+                    $pay_date = date('Y-m-d h:i:s', strtotime('+'.$duration_date.' day', strtotime($po_data->po_date)));
+                    //Payment date based on advance & due
+                    $pay_amount =  ($modal->relSupplierPaymentTerm->payment_percent > 0 && $poGrossTotal > 0 ? ($modal->relSupplierPaymentTerm->payment_percent * $poGrossTotal)/100 : 0);
+                    if($pay_amount > 0){
+                        $supplier_payment = new SupplierPayment();
+                        $supplier_payment->supplier_id = $modal->supplier_id;
+                        $supplier_payment->purchase_order_id = $po_data->id;
+                        $supplier_payment->transection_date = date('Y-m-d h:i:s');
+                        $supplier_payment->transection_type = 'purchase';
+                        $supplier_payment->exchange_rate_id = $modal->exchange_rate_id;
+                        $supplier_payment->bill_number = $po_data->reference_no;
+                        $supplier_payment->sub_total_amount = $pay_amount;
+                        $supplier_payment->vat_amount = 0;
+                        $supplier_payment->tax_amount = 0;
+                        $supplier_payment->total_amount = $pay_amount;
+                        $supplier_payment->pay_amount = $pay_amount;
+                        $supplier_payment->pay_date = $pay_date;
+                        $supplier_payment->bill_type = 'po-advance';
+                        $supplier_payment->save();
 
-                    //Notification generate
-                    $requisitionUser=Requisition::where('id',$requisition_id)->first();
-                    $message = '<span class="notification-links"  data-title="Purchase Order Details">PO Reference No #'.$po_data->reference_no.'. A PO has been Issued against your requisition #'.$requisitionUser->reference_no.'</span>';
-                    CreateOrUpdateNotification('',$requisitionUser->author_id,$message,'unread','requisition','');
+                        //Notification send to accounts
+                        $message = '<span class="notification-links"  data-title="Purchase Order Details">Reference No:'.$po_data->reference_no.'. A PO has been submitted with an advance amount of TK '.$supplier_payment->pay_amount.'</span>';
+                        CreateOrUpdateNotification('',getManagerInfo('Accounts'),$message,'unread','send-to-accounts','');
+                    }
                 }
-            }
 
-            $array = [];
+                //Update requisition
+                RequisitionItem::whereIn('requisition_id', $request->requisition_id)
+                ->whereIn('product_id', $collectProductId)
+                ->where('is_send','yes')
+                ->where('po_generate','no')
+                ->update(['po_generate'=>'yes']);
 
-            //PO Generate Equally distribute
-            if(isset($request->product_id[0])){
-                foreach($request->product_id as $key => $product_id){
-                    $requisition_qty = (isset($request->requisition_qty[$product_id]) ? $request->requisition_qty[$product_id] : 0);
-                    $po_qty = (isset($request->po_qty[$product_id]) ? $request->po_qty[$product_id] : 0);
-                    $percentage = ($requisition_qty > 0 && $po_qty > 0 ? (($po_qty/$requisition_qty)*100) : 0);
+                if(isset($request->requisition_id[0])){
+                    foreach($request->requisition_id as $key => $requisition_id){
+                        PurchaseOrderRequisition::updateOrCreate([
+                            'purchase_order_id' => $po_data->id,
+                            'requisition_id' => $requisition_id,
+                        ],[
+                            'hr_department_id' => isset($request->hr_department_id) ? $request->hr_department_id : 0,
+                        ]);
+                        //Requisition tracking with requisiton id
+                        RequisitionTracking::storeRequisitionTracking($requisition_id,'PO-Issue');
 
-                    if(isset($request->requisition_id[0])){
-                        foreach($request->requisition_id as $key => $requisition_id){
-                            $requisitionItems = RequisitionItem::where('requisition_id', $requisition_id)->where('product_id', $product_id)->get();
-                            if(isset($requisitionItems[0])){
-                                foreach($requisitionItems as $key => $requisitionItem){
-                                    if($po_qty>0){
-                                        $this_po_qty = round(($percentage > 0 ? ($requisitionItem->qty*($percentage/100)) : 0));
-                                        $this_po_qty = ($this_po_qty > $po_qty ? $po_qty : $this_po_qty);
+                        //Notification generate
+                        $requisitionUser=Requisition::where('id',$requisition_id)->first();
+                        $message = '<span class="notification-links"  data-title="Purchase Order Details">PO Reference No #'.$po_data->reference_no.'. A PO has been Issued against your requisition #'.$requisitionUser->reference_no.'</span>';
+                        CreateOrUpdateNotification('',$requisitionUser->author_id,$message,'unread','requisition','');
+                    }
+                }
 
-                                        $requisitionItem->purchase_qty = $this_po_qty;
-                                        $requisitionItem->save();
+                $array = [];
 
-                                        $po_qty = ($po_qty - $this_po_qty);
+                //PO Generate Equally distribute
+                if(isset($request->product_id[0])){
+                    foreach($request->product_id as $key => $product_id){
+                        $requisition_qty = (isset($request->requisition_qty[$product_id]) ? $request->requisition_qty[$product_id] : 0);
+                        $po_qty = (isset($request->po_qty[$product_id]) ? $request->po_qty[$product_id] : 0);
+                        $percentage = ($requisition_qty > 0 && $po_qty > 0 ? (($po_qty/$requisition_qty)*100) : 0);
+
+                        if(isset($request->requisition_id[0])){
+                            foreach($request->requisition_id as $key => $requisition_id){
+                                $requisitionItems = RequisitionItem::where('requisition_id', $requisition_id)->where('product_id', $product_id)->get();
+                                if(isset($requisitionItems[0])){
+                                    foreach($requisitionItems as $key => $requisitionItem){
+                                        if($po_qty>0){
+                                            $this_po_qty = round(($percentage > 0 ? ($requisitionItem->qty*($percentage/100)) : 0));
+                                            $this_po_qty = ($this_po_qty > $po_qty ? $po_qty : $this_po_qty);
+
+                                            $requisitionItem->purchase_qty = $this_po_qty;
+                                            $requisitionItem->save();
+
+                                            $po_qty = ($po_qty - $this_po_qty);
+                                        }
                                     }
                                 }
                             }
-                        }
 
-                        if($po_qty>0){
-                            $requisitionItem = RequisitionItem::where('requisition_id', $requisition_id)->where('product_id', $product_id)->first();
-                            $requisitionItem->purchase_qty = ($requisitionItem->purchase_qty+round($po_qty));
-                            $requisitionItem->save();
+                            if($po_qty>0){
+                                $requisitionItem = RequisitionItem::where('requisition_id', $requisition_id)->where('product_id', $product_id)->first();
+                                $requisitionItem->purchase_qty = ($requisitionItem->purchase_qty+round($po_qty));
+                                $requisitionItem->save();
 
+                            }
                         }
                     }
                 }
+
+                DB::commit();
+                return $this->redirectBackWithSuccess('Purchase Order has been generated successfully!','pms.purchase.order-index');
+            }else{
+                DB::rollback();
+                return $this->backWithError('Failed to generate PO');
             }
-
-            DB::commit();
-
-            return $this->redirectBackWithSuccess('Purchase Order has been generated successfully!','pms.purchase.order-index');
 
         }catch (\Throwable $th){
             DB::rollback();

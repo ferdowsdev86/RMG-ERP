@@ -19,6 +19,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::post('store_receive_pi_goods', 'ReportBuilderController@store_receive_pi_goods');
 
         Route::get('get-color-by-challan', 'ReportBuilderController@getColorByChallan');
+        Route::get('get-article-by-color-challan', 'ReportBuilderController@getArtByClrChallan');
 
         Route::patch('four-point-inspection/mark-as-binable', 'ReportBuilderController@markAsBinable');
     });

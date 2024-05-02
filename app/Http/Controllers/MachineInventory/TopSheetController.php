@@ -164,16 +164,44 @@ class TopSheetController extends Controller
 
         $line_target_data = $query->groupBy('hr_floor_name');
 
+        // dd($line_target_data);
+
         $totalSahForEfficiency = 0;
-        $line_target_data = collect($line_target_data)->map(function ($q) use ($monthly_line_target_data, &$totalSahForEfficiency) {
+        $dayWorkingHours = [];
+        $line_target_data = collect($line_target_data)->map(function ($q) use ($monthly_line_target_data, &$totalSahForEfficiency, &$dayWorkingHours) {
             // FLOOR SCOPE
             $totalManHrsInFloor = 0;
             $totalSahInFloor = 0;
             $totalSahInFloorForEff = 0;
-            $q->groupBy('hr_line_name')->map(function($lineItem) use (&$totalManHrsInFloor, &$totalSahInFloor, &$totalSahForEfficiency, &$totalSahInFloorForEff) {
+
+
+
+            $lineGrp = $q->groupBy('hr_line_name');
+            // dd($lineGrp);
+            $q->groupBy('hr_line_name')->map(function($lineItem) use (&$totalManHrsInFloor, &$totalSahInFloor, &$totalSahForEfficiency, &$totalSahInFloorForEff, &$dayWorkingHours) {
                 // LINE SCOPE
                 if ($lineItem->first()->hr_line_id != '406') {
+
+                    $man_hrs = isset($lineItem[0]->man_hrs) ? unserialize($lineItem[0]->man_hrs) : null;
+                    $total_man_power = $lineItem[0]->mo + $lineItem[0]->helper + $lineItem[0]->iron_man;
+                    $calcResMin = collect($lineItem[0]->man_hrs)->sum('calcResMin') ?? 0;
+
+                    if($calcResMin == 0 && $lineItem[0]->total_man_hrs > 0){
+                        $day_working_hour = isset($total_man_power) && $total_man_power > 0 ? ($lineItem[0]->total_man_hrs / $total_man_power) : 0;
+                    } else {
+                        $day_working_hour = isset($total_man_power) && $total_man_power > 0 ? ((collect($man_hrs)->sum('calcResMin') / $total_man_power) / 60) : 0;
+                    }
+
+
+                    // DECIMAL to SEXAGESIMAL
+                    // $hour_data = explode(".", $day_working_hour) ?? 0;
+                    // $day_working_hour = $hour_data[0] . '.' . (int)ceil(($day_working_hour - (int)$hour_data[0]) * 60);
+
+                    $dayWorkingHours[$lineItem[0]->hr_floor_id][$lineItem[0]->hr_line_name] = $day_working_hour; // centicimal value
+                    // dd($lineItem[0]->hr_line_name, $day_working_hour);
+
                     $totalManHrs = $lineItem->first()->total_man_hrs;
+                    // $totalManHrs = $day_working_hour;
                     $totalManHrsInFloor += $totalManHrs;
 
                     $sahInLine = 0;
@@ -195,7 +223,22 @@ class TopSheetController extends Controller
                     $totalSahInFloor += $sahInLine;
                 }
             });
+            // $totalHrs = collect($dayWorkingHours['hr_floor_id'])->avg();
+
+            // DECIMAL to SEXAGESIMAL
+            // $hour_data = explode(".", $totalHrs) ?? 0;
+            // $totalHrs = $hour_data[0] . '.' . (int)ceil(($totalHrs - (int)$hour_data[0]) * 60);
+            // dump($totalHrs);
             $d = collect($q[0]);
+            // dd($d->toArray()['hr_floor_id']);
+            $totalHrs = collect($dayWorkingHours[$d->toArray()['hr_floor_id']])->avg(); // centicimal average
+
+            // DECIMAL to SEXAGESIMAL
+            $hour_data = explode(".", $totalHrs) ?? 0;
+            $totalHrs = $hour_data[0] . '.' . (int)ceil(($totalHrs - (int)$hour_data[0]) * 60); // sexagesimal value
+            // dump($totalHrs);
+            // dd($d);
+            $d['day_man_hrs_in_sexagesimal'] = $totalHrs;
             $d['day_man_hrs'] = $totalManHrsInFloor;
             $d['day_achieve_sah'] = $totalSahInFloor;
             $d['day_achieve_efficiency'] = $d['day_man_hrs'] > 0 ? ($d['day_achieve_sah'] / $d['day_man_hrs']) * 100 : 0;
@@ -354,7 +397,15 @@ class TopSheetController extends Controller
             return $d;
         })->values();
 
+        $unitHourAverage = collect($dayWorkingHours)->flatMap(function ($x) {
+            return $x;
+        })->avg(); // centicimal avarage
 
+        $hour_data = explode(".", $unitHourAverage) ?? 0;
+        $unitHourAverage = $hour_data[0] . '.' . (int)ceil(($unitHourAverage - (int)$hour_data[0]) * 60); // sexagesimal value
+        // dump($unitHourAverage); // sexagesimal value
+
+        $data['unit_day_man_hrs'] = $unitHourAverage;
         $data['total_sah_for_efficienct'] = $totalSahForEfficiency;
         $data['value'] = $line_target_data;
         $data['unit_name'] = isset($fields->unit_id) ? unit_by_id()[$fields->unit_id]['hr_unit_short_name'] : null;

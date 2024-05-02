@@ -322,6 +322,9 @@
                                                                         <td colspan="2" class="text-right fp-2" width="9.0768%"> y</td>
                                                                         <td colspan="2" class="text-right fp-2" width="9.0768%"> width</td>
                                                                     </tr>
+                                                                    <tr>
+                                                                        <td colspan="4">&nbsp;</td>
+                                                                    </tr>
                                                                     <tr :key="`${i}_${r}_six`">
                                                                         <td class="text-center font-weight-bold fp-1" width="4.538%">0-3"</td>
                                                                         <td class="text-center font-weight-bold fp-1" width="4.538%">3-6"</td>

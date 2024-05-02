@@ -207,10 +207,13 @@ class DayEfficiencyController extends Controller
 
         $line_target_data = $query->groupBy(['group_key', 'order_id', 'po_id']);
 
-        $line_target_data = collect($line_target_data)->map(function ($q) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips, $avg_production_smv) {
+        $expData = [];
+
+
+        $line_target_data = collect($line_target_data)->map(function ($q) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips, $avg_production_smv, &$expData) {
             $style_wise_item = $q->groupBy('stl_id');
-            $q = collect($q)->map(function ($a) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips, $style_wise_item, $avg_production_smv) {
-                $a = collect($a)->map(function ($r) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips, $style_wise_item, $avg_production_smv) {
+            $q = collect($q)->map(function ($a) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips, $style_wise_item, $avg_production_smv, &$expData) {
+                $a = collect($a)->map(function ($r) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips, $style_wise_item, $avg_production_smv, &$expData) {
                     $d = collect($r[0])->except(['d_p_status', 'd_p_prod_qty']);
                     $d['wip'] = $wips[$d['hr_line_id']][$d['po_id']];
                     // if ($d['po_id'] == 21976) dd($d['wip']);
@@ -221,13 +224,19 @@ class DayEfficiencyController extends Controller
                     $d['man_hrs'] = isset($r[0]->man_hrs) ? unserialize($r[0]->man_hrs) : null;
                     $d['total_man_power'] = $r[0]->mo + $r[0]->helper + $r[0]->iron_man;
                     $calcResMin = collect($d['man_hrs'])->sum('calcResMin')??0;
+                    
                     if($calcResMin == 0 && $d['total_man_hrs'] > 0){
                         $d['day_working_hour'] = isset($d['total_man_power']) && $d['total_man_power'] > 0 ? ($d['total_man_hrs'] / $d['total_man_power']) : 0;
-                    }else{
+                    } else {
                         $d['day_working_hour'] = isset($d['total_man_power']) && $d['total_man_power'] > 0 ? ((collect($d['man_hrs'])->sum('calcResMin') / $d['total_man_power']) / 60) : 0;
                     }
+                    $d['day_working_hour_centicimal'] = $d['day_working_hour'];
+                    $expData[$r[0]->hr_floor_id][$r[0]->hr_line_name] = $d['day_working_hour'];
+
+                    // DECIMAL to SEXAGESIMAL
                     $hour_data = explode(".", $d['day_working_hour']) ?? 0;
                     $d['day_working_hour'] = $hour_data[0] . '.' . (int)ceil(($d['day_working_hour'] - $hour_data[0]) * 60);
+
                     $d['sewing_start_date'] = isset($r->where('mr_operation_type_id', 2)->where('d_p_status', 'Out')->sortBy('d_prod_date')->first()->d_prod_date) ? $r->where('mr_operation_type_id', 2)->where('d_p_status', 'Out')->sortBy('d_prod_date')->first()->d_prod_date : null;
                     // $d['sewing_end_date'] = isset($r->where('mr_operation_type_id', 2)->where('d_p_status', 'Out')->sortBy('d_prod_date')->first()->d_prod_date) ? $r->where('mr_operation_type_id', 2)->where('d_p_status', 'Out')->sortByDesc('d_prod_date')->first()->d_prod_date : null;
                     // $diff = $d['sewing_end_date'] != null && $d['sewing_start_date'] != null ? strtotime($d['sewing_end_date']) - strtotime($d['sewing_start_date']) : null;
@@ -288,6 +297,8 @@ class DayEfficiencyController extends Controller
             })->values();
             return $q;
         })->values();
+
+        // dd($expData);
 
         $line_target_data = $line_target_data->map(function ($a) {
             return $a->map(function ($b) {

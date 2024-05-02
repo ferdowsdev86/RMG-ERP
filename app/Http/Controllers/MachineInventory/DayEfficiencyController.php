@@ -396,6 +396,7 @@ class DayEfficiencyController extends Controller
         $data = $this->line_target_data($fields);
         $filename = 'Day_efficiency' . $data['unit_name'] . $production_date;
         $filename .= '.xlsx';
+        
         return Excel::download(new ExportDayEfficiency($data), $filename);
     }
 }

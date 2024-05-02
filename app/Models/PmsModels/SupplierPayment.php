@@ -13,20 +13,20 @@ class SupplierPayment extends Model
 	protected $table = 'pms.supplier_payments';
 	protected $primaryKey = 'id';
     protected $guarded = [];
-    protected $fillable = ['supplier_id',
-        'purchase_order_id',
-        'goods_received_note_id',
-        'transection_date',
-        'transection_type',
-        'exchange_rate_id',
-        'bill_number',
-        'bill_amount',
-        'pay_amount',
-        'pay_date',
-        'bill_type',
-        'is_cleared',
-        'status'
-    ];
+    // protected $fillable = ['supplier_id',
+    //     'purchase_order_id',
+    //     'goods_received_note_id',
+    //     'transection_date',
+    //     'transection_type',
+    //     'exchange_rate_id',
+    //     'bill_number',
+    //     'bill_amount',
+    //     'pay_amount',
+    //     'pay_date',
+    //     'bill_type',
+    //     'is_cleared',
+    //     'status'
+    // ];
 
     protected $dates = [
         'created_at', 'updated_at'

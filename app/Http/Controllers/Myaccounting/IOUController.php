@@ -220,7 +220,9 @@ class IOUController extends BaseController
                     $data['status'] = 'success';
                     $data['message'] = 'Data has been saved';
                 }else{
+                    DB::rollback();
                     $data['message'] = 'Failed to create journal';
+                    return response()->json($data);
                 }
             }else{
                 $data['message'] = 'Failed to save';

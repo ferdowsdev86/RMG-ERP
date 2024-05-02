@@ -125,7 +125,7 @@
         <br>
         <br>
         <div class="col-md-4 offset-md-8 text-center">
-            <p style="font-weight:bold;width:200px;">{{$requisition->approvedBy->name}}</p>
+            <p style="font-weight:bold;width:200px;">{{$requisition->approvedBy->name ?? ''}}</p>
             <p style="border-top: 1px dashed black;width:200px;">Approved By</p>
          </div>
     </div>

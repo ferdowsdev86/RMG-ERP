@@ -2694,7 +2694,7 @@ export default {
                             result[sizeIndex] = currentOrderQtySum + parseInt(size.size_qty,10);
                             return result;
                         }, {});
-                    this.callSummedMarker();
+                    // this.callSummedMarker();
                     this.loading = false;
                 })
                 .catch(err => console.log(err));

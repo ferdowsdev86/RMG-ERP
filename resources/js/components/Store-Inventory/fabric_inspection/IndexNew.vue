@@ -101,7 +101,7 @@ export default {
                     type: "text",
                     key: "package",
                     isVisible: true,
-                    isFilter: false,
+                    isFilter: true,
                     orderable: true,
                     textAlign: 'center'
                 },

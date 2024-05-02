@@ -125,7 +125,7 @@ class BillingMasterController extends BaseController
                 data-src="'.route('pms.purchase.order-list.show',$value->po_id).'">'.optional($value->purchase_order)->reference_no.'</a>';
                 $row[] = (isset($value->purchase_order->relQuotation->relSuppliers->name) ? $value->purchase_order->relQuotation->relSuppliers->name . ' (' . $value->purchase_order->relQuotation->relSuppliers->code . ')' : '');
                 $row[] = $value->purchase_order->gross_price;
-                $row[] = poAdvance($value->purchase_order_id)['advance'];
+                $row[] = poAdvance($value->po_id)['advance'];
                 $row[] = $value->bill_amount;
                 $row[] = $value->creator->name.'<br>('.$value->creator->associate_id.')';
 
@@ -312,6 +312,8 @@ class BillingMasterController extends BaseController
                 'received_date' => $q->grn->received_date,
                 'challan' => $q->grn->challan,
                 'challan_file' => $q->grn->challan_file,
+                'total_price' => $q->grn->total_price,
+                'vat' => $q->grn->vat,
                 'gross_price' => $q->grn->gross_price,
                 'is_checked'  => '1'
             ];
@@ -361,7 +363,7 @@ class BillingMasterController extends BaseController
                     }
                 }
             }
-            $collection = collect($request->all())->only(["bill_no","bill_date","bill_amount"])->merge([
+            $collection = collect($request->all())->only(["bill_no","bill_date","bill_amount","sub_total_amount","vat_amount","remarks"])->merge([
                 'updated_by'   => auth()->user()->id,
                 'invoice_file' => $invoice_file,
                 'vat_file'     => $vat_challan_file
@@ -504,7 +506,12 @@ class BillingMasterController extends BaseController
                             'transection_date' => date('Y-m-d H:i:s'),
                             'transection_type' => 'purchase',
                             'exchange_rate_id' => $exchange_rate,
+                            'sub_total_amount' => $bill->sub_total_amount,
+                            'vat_amount' => $bill->vat_amount,
+                            'tax_amount' => $bill->tax_amount,
+                            'total_amount' => $bill->bill_amount,
                             'bill_amount' => $bill->bill_amount,
+                            'bm_id' => $bill->id,
                             'status' => 'audited'
                         ]
                     );
@@ -516,7 +523,9 @@ class BillingMasterController extends BaseController
                             ['key'=> 'BILL NO.','value'=> $bill->bill_no],
                             ['key'=> 'PO REFERENCE NO','value'=> $po->reference_no],
                             ['key'=> 'SUPPLIER','value'=> $bill->supplier->name],
-                            ['key'=> 'AMOUNT','value'=> 'BDT '.number_format($bill->bill_amount,2,'.',',')],
+                            ['key'=> 'AMOUNT','value'=> 'BDT '.number_format($bill->sub_total_amount,2,'.',',')],
+                            ['key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($bill->vat_amount,2,'.',',')],
+                            ['key'=> 'BILL AMOUNT','value'=> 'BDT '.number_format($bill->bill_amount,2,'.',',')],
                             ['key'=> 'DATE','value'=> date('d-M-y',strtotime($bill->bill_date))],
                         ],
                         'subject_id' => $bill->id,

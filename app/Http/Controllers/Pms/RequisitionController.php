@@ -634,7 +634,7 @@ class RequisitionController extends Controller
         DB::beginTransaction();
         try {
             // dd($request->all());
-            $units = unit_by_id();
+            $units = Unit::where('hr_unit_id','<>',5)->get()->keyBy('hr_unit_id')->toArray();
             $prefix = collect(explode('-',$request->prefix))->filter()->all();
             $rprefix = $prefix[0].'-'.$prefix[1].'-'.($units[$request->hr_unit_id]['hr_unit_short_name']).'-';
             if(!isset($request->project_task_id) && empty($request->project_task_id))

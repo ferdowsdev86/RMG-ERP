@@ -74,23 +74,26 @@
                                                 <input type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAll($event)'>
                                             </th>
                                             <th class="vertical-align" width="120">
-                                                <!-- <input type="text" class="form-control" v-model="searchSupRoll" id="search-sup-roll" placeholder="Sup Roll"> -->
-                                                Sup Roll
+                                                <v-select v-model="search.sup_roll_no" :options="supplierRolls" :reduce="item=>item" id="supplier_rolls" placeholder="Supplier Roll"></v-select>
+                                                <!-- Sup Roll                                             -->
                                             </th>
                                             <th class="vertical-align" width="120">
-                                                <!-- <input type="text" class="form-control" v-model="searchFactoryRoll" id="search-fac-roll" placeholder="Factory Roll"> -->
-                                                Factory Roll
+                                                <v-select v-model="search.factory_roll" :options="factoryRolls" :reduce="item=>item" id="factory_rolls" placeholder="Factory Roll"></v-select>
+                                                <!-- Factory Roll -->
                                             </th>
                                             <th class="vertical-align" width="140">
-                                                <v-select v-model="search.color" :options="colors" :reduce="item=>item" id="'colors'" placeholder="Color"></v-select>
+                                                <v-select v-model="search.color" :options="colors" :reduce="item=>item" id="colors" placeholder="Color"></v-select>
                                             </th>
                                             <th class="vertical-align" width="80">Inv Yds</th>
                                             <th class="vertical-align" width="80">Act Width</th>
                                             <th class="vertical-align" width="120">
-                                                <v-select v-model="search.style" :options="styles" :reduce="item=>item" id="'styles'" placeholder="Style""></v-select>
+                                                <v-select v-model="search.style" :options="styles" :reduce="item=>item" id="styles" placeholder="Style"></v-select>
                                             </th>
                                             <th class="vertical-align" width="120">
-                                                <v-select v-model="search.order" :options="orders" :reduce="item=>item" id="'orders'" placeholder="Order"></v-select>
+                                                <v-select v-model="search.order" :options="orders" :reduce="item=>item" id="orders" placeholder="Order"></v-select>
+                                            </th>
+                                            <th class="vertical-align" width="80">
+                                                <v-select v-model="search.article" :options="articles" :reduce="item=>item" id="articles" placeholder="articles"></v-select>
                                             </th>
                                             <th class="vertical-align" width="80">SG</th>
                                             <th class="vertical-align" width="80">Shade</th>
@@ -126,6 +129,7 @@
                                                     <td>{{ value.act_yds }}</td>
                                                     <td>{{ value.stl_no }}</td>
                                                     <td>{{ value.order_code }}</td>
+                                                    <td>{{ value.art_name }}</td>
                                                     <td>{{ value.shrinkage_group }}</td>
                                                     <td>{{ value.shade }}</td>
                                                     <td>{{ value.bin_name }}</td>
@@ -259,10 +263,16 @@
                 colors: [],
                 styles: [],
                 orders: [],
+                articles: [],
+                factoryRolls: [],
+                supplierRolls: [],
                 search: {
                     color: null,
                     style: null,
                     order: null,
+                    article: null,
+                    factory_roll: null,
+                    sup_roll_no: null,
                 },
             };
         },
@@ -300,6 +310,24 @@
                 if (this.search.order != null) {
                     resultArray = resultArray.filter((item) => {
                         return item.order_code.includes(this.search.order)
+                    });
+                }
+
+                if (this.search.article != null) {
+                    resultArray = resultArray.filter((item) => {
+                        return item.art_name.includes(this.search.article)
+                    });
+                }
+
+                if (this.search.factory_roll != null) {
+                    resultArray = resultArray.filter((item) => {
+                        return item.roll_no.includes(this.search.factory_roll)
+                    });
+                }
+
+                if (this.search.sup_roll_no != null) {
+                    resultArray = resultArray.filter((item) => {
+                        return item.sup_roll_no.includes(this.search.sup_roll_no)
                     });
                 }
 
@@ -399,19 +427,28 @@
                 .then((response) => {
                     let data = response.data.value;
                     
+                    let factoryRolls = [];
+                    let supplierRolls = [];
                     let colors = [];
                     let styles = [];
                     let orders = [];
+                    let articles = [];
 
                     data.map(item => {
                         colors[item.clr_id] = item.clr_name
                         styles[item.stl_id] = item.stl_no
                         orders[item.order_id] = item.order_code
+                        articles[item.art_id] = item.art_name
+                        factoryRolls[item.roll_no] = item.roll_no
+                        supplierRolls[item.sup_roll_no] = item.sup_roll_no
                     });
 
                     this.colors = Object.values(colors);
                     this.styles = Object.values(styles);
                     this.orders = Object.values(orders);
+                    this.articles = Object.values(articles);
+                    this.factoryRolls = Object.values(factoryRolls);
+                    this.supplierRolls = Object.values(supplierRolls);
                     
                     this.inv_data = response.data.value;
                     this.itemLoading = false;

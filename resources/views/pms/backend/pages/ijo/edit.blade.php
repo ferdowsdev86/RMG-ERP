@@ -117,7 +117,6 @@
                                                 <td>
                                                     <input type="text" name="po_items[{{$key}}][unit_price]" required class="form-control bg-white text-right" style="width:100px;" onKeyPress="if(this.value.length==8) return false;"  min="0.0" step='any'  id="unitPrice{{$item->product_id}}" placeholder="0.00" onkeyup="calculateSubtotal({{$item->product_id}})" onchange="calculateSubtotal({{$item->product_id}})" value="{{systemDoubleValue($item->unit_price, 2)}}" >
                                                 </td>
-
                                                 <td class="text-center">
                                                     {{$item->qty}}
                                                 </td>
@@ -125,7 +124,7 @@
                                                     {{$item->estimate_qty}}
                                                 </td>
                                                 <td>
-                                                    <input type="number" name="po_items[{{$key}}][qty]" required class="form-control text-center bg-white" style="width:100px;"  min="0" id="qty{{$item->product_id}}" onKeyPress="if(this.value.length==4) return false;" onkeyup="calculateSubtotal({{$item->product_id}})" onchange="calculateSubtotal({{$item->product_id}})" step='any' value="{{ $item->qty}}" >
+                                                    <input type="number" name="po_items[{{$key}}][qty]" required class="form-control text-center bg-white" style="width:100px;"  min="0" id="qty{{$item->product_id}}" onkeyup="calculateSubtotal({{$item->product_id}})" onchange="calculateSubtotal({{$item->product_id}})" value="{{ $item->qty}}" >
 
                                                     <input type="hidden" name="po_items[{{$key}}][request_qty]" min="1" max="99999999" value="{{ $item->qty}}" class="form-control rounded">
                                                 </td>

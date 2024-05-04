@@ -174,7 +174,7 @@
                                                             </tr>
                                                             <tr>
                                                                 <td style="width: 10%;"><b>ORDER FILE NO </b></td>
-                                                                <td style="width: 40%;"><input type="text" class="form-control" /></td>
+                                                                <td style="width: 40%;"><input type="text" class="form-control" v-model="fabricInputs.file_no" /></td>
 
                                                                 <td style="width: 25%;"><b>DATE</b></td>
                                                                 <td style="width: 25%;"><input type="date" class="form-control" v-model="fabricInputs.weight_record_date" /></td>
@@ -278,7 +278,7 @@
                                                     </tr>
                                                     <tr>
                                                         <td style="width: 15%;"><b>ORDER FILE NO </b></td>
-                                                        <td style="width: 35%;"></td>
+                                                        <td style="width: 35%;">{{ viewData.file_no }}</td>
 
                                                         <td style="width: 25%;"><b>DATE</b></td>
                                                         <td style="width: 25%;">{{ viewData.weight_record_date}}</td>

@@ -78,12 +78,9 @@ class TestXYZController extends Controller
         // return $this->buyerAttProcessWithSalary();
         // return $this->ptSewingUpdate();
 
-
-        // return $this->ifterBillProcess();
-
         // return $this->_convert_acc_code();
 
-        return $this->billUpdate();
+        // return $this->ifterBillProcess();
 
         // return $this->_convertPlanSMV2NewStyle();
 
@@ -1231,7 +1228,7 @@ class TestXYZController extends Controller
     }
     public function ifterBillProcess()
     {
-        $aunit = 1;
+        $aunit = 10;
         $date = '2024-04-';
         $start = '01';
         $end = '10';
@@ -1248,6 +1245,8 @@ class TestXYZController extends Controller
             $uniti = [8];
         }elseif($aunit == 9){
             $uniti = [9];
+        }elseif($aunit == 10){
+            $uniti = [10];
         }
         
         $tb = get_att_table($aunit);
@@ -1769,13 +1768,13 @@ class TestXYZController extends Controller
         ->leftJoin('hr_as_basic_info AS b', function($q){
             $q->on('b.as_id', 't.as_id');
         })
-        ->whereIn('t.bill_type', [2])
-        ->whereIn('b.as_unit_id', [2])
+        ->whereIn('t.bill_type', [4])
+        ->whereIn('b.as_unit_id', [1])
         //->where('b.as_subsection_id', 108)
         // ->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
         ->where('t.bill_date', '>=', '2024-04-01')
-        ->where('t.bill_date', '<=', '2024-04-30')
+        ->where('t.bill_date', '<=', '2024-04-09')
         //->where('t.created_at', '>', '2021-06-02 15:00:00')
         //->whereIn('b.as_subsection_id', [185,108])
         //->whereIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])

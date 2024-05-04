@@ -2023,7 +2023,7 @@ export default {
                                     shade:'',
                                     remarks:'',
                                     sizes: JSON.parse(JSON.stringify(this.fields.sizes.map(size => ({
-                                        size_index:size.size_index,size_no:size.size_no,cut_qty:''
+                                        size_index:size.size_index, size_category:size.size_category,size_no:size.size_no,cut_qty:''
                                     })))),
                                     statements:[]
                                 },
@@ -2047,7 +2047,7 @@ export default {
                                     cut_date:'',
                                     remarks:'',
                                     sizes: JSON.parse(JSON.stringify(this.fields.sizes.map(size => ({
-                                        size_index:size.size_index,size_no:size.size_no,cut_qty:''
+                                        size_index:size.size_index, size_category:size.size_category,size_no:size.size_no,cut_qty:''
                                     })))),
                                     statements:[]
                                 }
@@ -2381,7 +2381,7 @@ export default {
                                         }
                                     }else{
 
-                                        cut_no =  parseInt(Math.floor(parseInt(item.size_qty)/parseInt(marker.total_plies)));
+                                        /*cut_no =  parseInt(Math.floor(parseInt(item.size_qty)/parseInt(marker.total_plies)));
                                         cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);
                                         // console.log(`without cut: ${cut_no} and cut qty: ${cut_qty}`);
                                         if(parseInt(cut_no) > 0)
@@ -2396,7 +2396,7 @@ export default {
                                                 ...marker.sizes[size_index],
                                                 cut_qty: ''
                                             });
-                                        }
+                                        }*/
                                     }
                                 }
                             }else{
@@ -2723,82 +2723,82 @@ export default {
                 
             }
         }
-        // calculateMarkerCustomInputCutQty(marker,marker_size)
-        // {
-        //     this.markerSize = [];
-        //     if(Object.values(this.fields.sizes).length > 0)
-        //     {
-        //         return new Promise(resolve => {
-        //             // this.markerSize = JSON.parse(JSON.stringify(this.fields.sizes.map(size => ({
-        //             //                         size_id:size.size_id,size_no:size.size_no,size_qty:size.size_plan_cut_qty
-        //             //                     }))));
-        //             // let size_index = Object.values(this.markerSize).findIndex(size => parseInt(size.size_id) === parseInt(marker_size.size_id));
+        /*calculateMarkerCustomInputCutQty(marker,marker_size)
+        {
+            this.markerSize = [];
+            if(Object.values(this.fields.sizes).length > 0)
+            {
+                return new Promise(resolve => {
+                    // this.markerSize = JSON.parse(JSON.stringify(this.fields.sizes.map(size => ({
+                    //                         size_id:size.size_id,size_no:size.size_no,size_qty:size.size_plan_cut_qty
+                    //                     }))));
+                    // let size_index = Object.values(this.markerSize).findIndex(size => parseInt(size.size_id) === parseInt(marker_size.size_id));
 
-        //             // if(parseInt(marker.total_plies) > 0)
-        //             // {
-        //             //     const cut_no  = marker_size.cut_qty;
-        //             //     if(parseInt(cut_no) > 0)
-        //             //     {
-        //             //         const cut_qty =  parseInt(parseInt(cut_no) * parseInt(marker.total_plies));
-        //             //         if(parseInt(cut_qty) > 0)
-        //             //         {
-        //             //             this.markerSize[size_index].size_qty = parseInt(this.markerSize[size_index].size_qty) - parseInt(cut_qty);
-        //             //         }
-        //             //     }
-        //             // }
+                    // if(parseInt(marker.total_plies) > 0)
+                    // {
+                    //     const cut_no  = marker_size.cut_qty;
+                    //     if(parseInt(cut_no) > 0)
+                    //     {
+                    //         const cut_qty =  parseInt(parseInt(cut_no) * parseInt(marker.total_plies));
+                    //         if(parseInt(cut_qty) > 0)
+                    //         {
+                    //             this.markerSize[size_index].size_qty = parseInt(this.markerSize[size_index].size_qty) - parseInt(cut_qty);
+                    //         }
+                    //     }
+                    // }
 
-        //             this.markerSize = JSON.parse(JSON.stringify(this.fields.sizes.map(size => ({
-        //                                     size_id:size.size_id,size_no:size.size_no,size_qty:size.size_plan_cut_qty
-        //                                 }))));
-        //             Object.values(this.markerSize).forEach(item => {
-        //                 Object.values(this.fields.markers).forEach(marker => {
-        //                     if(parseInt(marker.total_plies) > 0)
-        //                     {
-        //                         let size_index = Object.values(marker.sizes).findIndex(size => parseInt(size.size_id) === parseInt(item.size_id));
-        //                         const cut_no  = marker.sizes[size_index].cut_qty;
-        //                         if(parseInt(cut_no) > 0)
-        //                         {
-        //                             const cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);
-        //                             if(parseInt(cut_qty) > 0)
-        //                             {
+                    this.markerSize = JSON.parse(JSON.stringify(this.fields.sizes.map(size => ({
+                                            size_id:size.size_id,size_no:size.size_no,size_qty:size.size_plan_cut_qty
+                                        }))));
+                    Object.values(this.markerSize).forEach(item => {
+                        Object.values(this.fields.markers).forEach(marker => {
+                            if(parseInt(marker.total_plies) > 0)
+                            {
+                                let size_index = Object.values(marker.sizes).findIndex(size => parseInt(size.size_id) === parseInt(item.size_id));
+                                const cut_no  = marker.sizes[size_index].cut_qty;
+                                if(parseInt(cut_no) > 0)
+                                {
+                                    const cut_qty = parseInt(cut_no) * parseInt(marker.total_plies);
+                                    if(parseInt(cut_qty) > 0)
+                                    {
 
-        //                                 if(size_index !== -1)
-        //                                 {
-        //                                     this.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
-        //                                 }
-        //                             }
-        //                         }
+                                        if(size_index !== -1)
+                                        {
+                                            this.$set(item, 'size_qty', parseInt(item.size_qty) - parseInt(cut_qty));
+                                        }
+                                    }
+                                }
 
-        //                     }
+                            }
 
-        //                 });
-        //             });
+                        });
+                    });
 
-        //             Object.values(this.fields.sizes).forEach(item => {
-        //                 item.size_balance_qty = 0;
-        //                 let size_index = Object.values(this.markerSize).findIndex(size => parseInt(size.size_id) === parseInt(item.size_id));
-        //                 const size_qty = this.markerSize[size_index].size_qty;
-        //                 item.size_balance_qty = size_qty ? parseInt(size_qty) : 0;
-        //                 item.size_actual_cut_qty = parseInt(item.size_plan_cut_qty) - parseInt(size_qty);
-        //                 item.size_cut_prctg = parseInt(Math.round((parseInt(item.size_actual_cut_qty)/parseInt(item.size_order_qty)) * 100));
-        //             });
-        //             this.fields.total_marker_balance_qty  = parseInt(Object.values(this.fields.sizes).reduce((total, item) => parseInt(total) + parseInt(item.size_balance_qty || 0), 0));
-        //             this.fields.total_marker_actual_qty   = parseInt(Object.values(this.fields.sizes).reduce((total, item) => parseInt(total) + parseInt(item.size_actual_cut_qty || 0), 0));
+                    Object.values(this.fields.sizes).forEach(item => {
+                        item.size_balance_qty = 0;
+                        let size_index = Object.values(this.markerSize).findIndex(size => parseInt(size.size_id) === parseInt(item.size_id));
+                        const size_qty = this.markerSize[size_index].size_qty;
+                        item.size_balance_qty = size_qty ? parseInt(size_qty) : 0;
+                        item.size_actual_cut_qty = parseInt(item.size_plan_cut_qty) - parseInt(size_qty);
+                        item.size_cut_prctg = parseInt(Math.round((parseInt(item.size_actual_cut_qty)/parseInt(item.size_order_qty)) * 100));
+                    });
+                    this.fields.total_marker_balance_qty  = parseInt(Object.values(this.fields.sizes).reduce((total, item) => parseInt(total) + parseInt(item.size_balance_qty || 0), 0));
+                    this.fields.total_marker_actual_qty   = parseInt(Object.values(this.fields.sizes).reduce((total, item) => parseInt(total) + parseInt(item.size_actual_cut_qty || 0), 0));
 
-        //             resolve(); // Resolve the promise once the calculation is done
-        //         });
-        //     }
-        // },
-        // callCustomInputSummedMarker(marker,marker_size)
-        // {
-        //     clearTimeout(this.delayTimeout);
-        //         this.delayTimeout = setTimeout(() => {
-        //         this.calculateMarkerCustomInputCutQty(marker,marker_size).then(() => {
-        //             // Now call setSizesData after the calculations are done
-        //             this.summedMarker();
-        //         });
-        //     }, 800);
-        // },
+                    resolve(); // Resolve the promise once the calculation is done
+                });
+            }
+        },
+        callCustomInputSummedMarker(marker,marker_size)
+        {
+            clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                this.calculateMarkerCustomInputCutQty(marker,marker_size).then(() => {
+                    // Now call setSizesData after the calculations are done
+                    this.summedMarker();
+                });
+            }, 800);
+        },*/
 
     }
 }

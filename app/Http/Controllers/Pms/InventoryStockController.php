@@ -80,17 +80,28 @@ class InventoryStockController extends Controller
 
     public function stockData(Request $request)
     {
-        $getData = DB::table('pms.inventory_details as id')
-            ->select('id.hr_unit_id', 'id.category_id', 'id.product_id', 'id.warehouse_id', 'id.qty', 'p.name', DB::raw('CONCAT_WS("-", warehouse_id, product_id) as product_key'))
+        /*$getData = DB::table('pms.inventory_details as id')
+            ->select('id.hr_unit_id', 'id.category_id', 'id.product_id', 'id.warehouse_id', 'p.name', DB::raw('CONCAT_WS("-", warehouse_id, product_id) as product_key'), DB::raw('SUM(id.qty) as qty'))
             ->leftJoin('pms.products as p', 'id.product_id', 'p.id')
             ->whereIn('id.hr_unit_id', auth()->user()->unit_permissions())
-            ->get();
+            ->groupBy(DB::raw('CONCAT_WS("-", warehouse_id, product_id)'))
+            ->get();*/
+        $unitPermissions = auth()->user()->unit_permissions();
+        $getData = InventoryDetails::with('relProduct', 'relProduct.attributes.attributeOption.attribute')
+            ->whereIn('hr_unit_id', $unitPermissions)
+            /*->whereHas('relProduct', function ($query) {
+                $query->where('id', 717);
+            })*/
+            ->groupBy('warehouse_id', 'product_id')
+            ->select(['hr_unit_id', 'category_id', 'product_id', 'warehouse_id', DB::raw('CONCAT_WS("-", warehouse_id, product_id) as product_key'), DB::raw('SUM(qty) as qty')
+            ])
+            ->get(['hr_unit_id','category_id','product_id','warehouse_id','product_key','qty']);
         
         $categories = DB::table('pms.categories')->pluck('name', 'id');
         $warehouse = DB::table('pms.warehouses')->pluck('name', 'id');
         $getUnit = unit_by_id();
-        // dd($categories);
-        $getData = collect($getData)->groupBy('product_key', true)
+        // dd($getData);
+        /*$getData = collect($getData)->groupBy('product_key', true)
             ->map(function($q, $key)use($categories, $getUnit, $warehouse){
                 $p = (object)[];
                 $p = $q->first();
@@ -102,11 +113,36 @@ class InventoryStockController extends Controller
                     $p->qty = 0;
                 }
                 return $p;
-            });
-        $getData = collect($getData)->where('qty', '>', 0);
+            });*/
+        // $getData = collect($getData)->where('qty', '>', 0);
         return DataTables::of($getData)
             ->addIndexColumn()
-            ->rawColumns(['hr_unit_name', 'category_name', 'warehouse_name', 'item_name', 'stock_qty'])
+            ->addColumn('category_name', function($p)use($categories){
+                return $categories[$p->category_id]??'';
+            })
+            ->addColumn('warehouse_name', function($p)use($warehouse){
+                return $warehouse[$p->warehouse_id]??'';
+            })
+            ->addColumn('hr_unit_name', function($p)use($getUnit){
+                return $getUnit[$p->hr_unit_id]['hr_unit_short_name']??'';
+            })
+            ->addColumn('name', function($product){
+                return isset($product->relProduct->name)?$product->relProduct->name:'';
+            })
+            ->addColumn('attributes', function($product){
+                $options = [];
+                // dd($product->attributes);
+                if(isset($product->attributes[0])){
+                    foreach($product->attributes as $key => $attribute){
+                        dd($attribute);
+                        if(isset($attribute->attributeOption->attribute->code)){
+                            array_push($options, (isset($attribute->attributeOption->attribute->code)?$attribute->attributeOption->attribute->code:'').':'.(isset($attribute->attributeOption->name)?$attribute->attributeOption->name:''));
+                        }
+                    }
+                }
+                return isset($options[0]) ? '('.implode(', ', $options).')' : '';
+            })
+            ->rawColumns(['hr_unit_name', 'attributes', 'category_name', 'warehouse_name', 'item_name', 'stock_qty'])
             ->make(true);
     }
 }

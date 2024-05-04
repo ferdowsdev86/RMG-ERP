@@ -189,7 +189,7 @@
                                                                 <td><b>Color</b></td>
                                                                 <td>{{ fabricInputs.clr_name }}</td>
                                                                 <td><b>Prepared By</b></td>
-                                                                <td><input type="text" class="form-control" v-model="fabricInputs.prepared_by" /></td>
+                                                                <td><input type="text" class="form-control" v-model="fabricInputs.prepared_by" placeholder="Prepared By" /></td>
                                                             </tr>
                                                         </tbody>
                                                     </table>
@@ -331,7 +331,7 @@
                                                         <td style="width: 40%;">{{ viewData.b_shortname }}</td>
 
                                                         <td style="width: 25%;"><b>Date</b></td>
-                                                        <td style="width: 25%;">{{ viewData.inspection_report_date }}</td>
+                                                        <td style="width: 25%;">{{ viewData.inspection_report_date == null || viewData.inspection_report_date == 'null' ? 'n/a' : viewData.inspection_report_date }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td><b>Style No.</b></td>
@@ -343,7 +343,7 @@
                                                         <td><b>Color</b></td>
                                                         <td>{{ viewData.clr_name }}</td>
                                                         <td><b>Prepared By</b></td>
-                                                        <td>{{ viewData.prepared_by }}</td>
+                                                        <td>{{ viewData.prepared_by == null || viewData.prepared_by == 'null' ? 'n/a' : viewData.prepared_by }}</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -364,65 +364,65 @@
                                                         <th class="text-center bg-primary text-white font-weight-bold">Fail</th>
                                                     </tr>
                                                     <tr>
-                                                        <td class="text-center" id="tableTD">Selvedge to selvedge & Center Shading</td>
-                                                        <td class="text-center" id="tableTD">{{ viewData.selvedge_center_shading_roll_check}}</td>
-                                                        <td class="text-center" id="tableTD">{{ viewData.selvedge_center_shading_defective_roll}}</td>
-                                                        <td class="text-center" id="tableTD">{{viewData.selvedge_center_shading_defect_percent != null? viewData.selvedge_center_shading_defect_percent.toFixed(2): 0}}%</td>
-                                                        <td class="text-center" id="tableTD">
-                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 45px;" id="checkStyle">
+                                                        <td class="text-center">Selvedge to selvedge & Center Shading</td>
+                                                        <td class="text-center">{{ viewData.selvedge_center_shading_roll_check}}</td>
+                                                        <td class="text-center">{{ viewData.selvedge_center_shading_defective_roll}}</td>
+                                                        <td class="text-center">{{ !isNaN(viewData.selvedge_center_shading_defect_percent) ? viewData.selvedge_center_shading_defect_percent.toFixed(2): 0 }}%</td>
+                                                        <td class="text-center">
+                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 45px;">
                                                                 <img v-if="parseFloat(viewData.selvedge_center_shading_defect_percent) <= 5" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width: 20px;" />
                                                             </div>
                                                         </td>
                                                         <td class="text-center">
-                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 45px;" id="checkStyle">
+                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 45px;">
                                                                 <img v-if="parseFloat(viewData.selvedge_center_shading_defect_percent) > 5" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width: 20px;" />
                                                             </div>
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <td class="text-center" id="tableTD">Running Shading</td>
-                                                        <td class="text-center" id="tableTD">{{viewData.running_shading_roll_check}}</td>
-                                                        <td class="text-center" id="tableTD">{{viewData.running_shading_defective_roll}}</td>
-                                                        <td class="text-center" id="tableTD">{{viewData.running_shading_defect_percent!= null?viewData.running_shading_defect_percent.toFixed(2): 0}}%</td>
-                                                        <td class="text-center" id="tableTD">
-                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 45px;" id="checkStyle">
+                                                        <td class="text-center">Running Shading</td>
+                                                        <td class="text-center">{{ viewData.running_shading_roll_check }}</td>
+                                                        <td class="text-center">{{ viewData.running_shading_defective_roll }}</td>
+                                                        <td class="text-center">{{ !isNaN(viewData.running_shading_defect_percent) ? viewData.running_shading_defect_percent.toFixed(2): 0 }}%</td>
+                                                        <td class="text-center">
+                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 45px;">
                                                                 <img v-if="parseFloat(viewData.running_shading_defect_percent) <= 5" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width: 20px;" />
                                                             </div>
                                                         </td>
                                                         <td class="text-center">
-                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 45px;" id="checkStyle">
+                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 45px;">
                                                                 <img v-if="parseFloat(viewData.running_shading_defect_percent) > 5" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width: 20px;" />
                                                             </div>
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <td class="text-center" id="tableTD">Print/Check Bowing</td>
-                                                        <td class="text-center" id="tableTD">{{ viewData.print_check_bowing_roll_check }}</td>
-                                                        <td class="text-center" id="tableTD">{{ viewData.print_check_bowing_roll_check }}</td>
-                                                        <td class="text-center" id="tableTD">{{ viewData.print_check_bowing_defect_percent!= null?viewData.print_check_bowing_defect_percent.toFixed(2): 0}} %</td>
-                                                        <td class="text-center" id="tableTD">
-                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 45px;" id="checkStyle">
+                                                        <td class="text-center">Print/Check Bowing</td>
+                                                        <td class="text-center">{{ viewData.print_check_bowing_roll_check }}</td>
+                                                        <td class="text-center">{{ viewData.print_check_bowing_defective_roll }}</td>
+                                                        <td class="text-center">{{ !isNaN(viewData.print_check_bowing_defect_percent) ? viewData.print_check_bowing_defect_percent.toFixed(2): 0 }}%</td>
+                                                        <td class="text-center">
+                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 45px;">
                                                                 <img v-if="parseFloat(viewData.print_check_bowing_defect_percent) <= 5" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width: 20px;" />
                                                             </div>
                                                         </td>
                                                         <td class="text-center">
-                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 45px;" id="checkStyle">
+                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 45px;">
                                                                 <img v-if="parseFloat(viewData.print_check_bowing_defect_percent) > 5" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width: 20px;" />
                                                             </div>
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <td class="text-center" id="tableTD">Selvedge Wavy</td>
-                                                        <td class="text-center" id="tableTD">{{viewData.selvedge_wavy_roll_check }}</td>
-                                                        <td class="text-center" id="tableTD">{{viewData.selvedge_wavy_defective_roll}}</td>
-                                                        <td class="text-center" id="tableTD">{{viewData.selvedge_wavy_defect_percent!= null?viewData.selvedge_wavy_defect_percent.toFixed(2): 0}}%</td>
-                                                        <td class="text-center" id="tableTD">
-                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 45px;" id="checkStyle">
+                                                        <td class="text-center">Selvedge Wavy</td>
+                                                        <td class="text-center">{{ viewData.selvedge_wavy_roll_check }}</td>
+                                                        <td class="text-center">{{ viewData.selvedge_wavy_defective_roll }}</td>
+                                                        <td class="text-center">{{ !isNaN(viewData.selvedge_wavy_defect_percent) ? viewData.selvedge_wavy_defect_percent.toFixed(2): 0 }}%</td>
+                                                        <td class="text-center">
+                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 45px;">
                                                                 <img v-if="parseFloat(viewData.selvedge_wavy_defect_percent) <= 5" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width: 20px;" />
                                                             </div>
                                                         </td>
                                                         <td class="text-center">
-                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 45px;" id="checkStyle">
+                                                            <div style="width: 20px; height: 20px; border: 1px solid #000; margin-left: 45px;">
                                                                 <img v-if="parseFloat(viewData.selvedge_wavy_defect_percent)  > 5" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width: 20px;" />
                                                             </div>
                                                         </td>
@@ -531,6 +531,7 @@
                 lots: [],
                 rolls: [],
                 viewData: {},
+                color_count: 0,
             };
         },
         created() {
@@ -607,7 +608,20 @@
                     .get(`/store_inventory/inspection/fabric-inspection-subsidiary-by-challan?challan_no=${encodeURIComponent(fabric.challan_no)}&clr_id=${fabric.clr_id??''}`)
                     .then((res) => {
                         if (res.data.type == "success") {
+                            self.color_count = res.data.color_count;
                             self.fabricInputs = res.data.inspection_fabrics;
+                            if (parseInt(self.fabricInputs.selvedge_center_shading_roll_check || 0) <= 0) {
+                                self.fabricInputs.selvedge_center_shading_roll_check = self.color_count;
+                            }
+                            if (parseInt(self.fabricInputs.running_shading_roll_check || 0) <= 0) {
+                                self.fabricInputs.running_shading_roll_check = self.color_count;
+                            }
+                            if (parseInt(self.fabricInputs.print_check_bowing_roll_check || 0) <= 0) {
+                                self.fabricInputs.print_check_bowing_roll_check = self.color_count;
+                            }
+                            if (parseInt(self.fabricInputs.selvedge_wavy_roll_check || 0) <= 0) {
+                                self.fabricInputs.selvedge_wavy_roll_check = self.color_count;
+                            }
                             console.log(self.fabricInputs);
                             self.calculation();
                             self.fabricEditModal = true;
@@ -656,34 +670,61 @@
             calculation() {
                 if (this.fabricInputs.selvedge_wavy_defective_roll) {
                     this.fabricInputs.selvedge_wavy_defect_percent = (parseFloat(this.fabricInputs.selvedge_wavy_defective_roll) / parseFloat(this.fabricInputs.selvedge_wavy_roll_check)) * 100;
+                    if (isNaN(this.fabricInputs.selvedge_wavy_defect_percent)) {
+                        this.fabricInputs.selvedge_wavy_defect_percent = 0;
+                    }
                 } else {
-                    this.fabricInputs.selvedge_wavy_defect_percent = null;
+                    this.fabricInputs.selvedge_wavy_defect_percent = 0;
                 }
+
                 if (this.fabricInputs.print_check_bowing_defective_roll) {
                     this.fabricInputs.print_check_bowing_defect_percent = (parseFloat(this.fabricInputs.print_check_bowing_defective_roll) / parseFloat(this.fabricInputs.print_check_bowing_roll_check)) * 100;
+                    if (isNaN(this.fabricInputs.print_check_bowing_defect_percent)) {
+                        this.fabricInputs.print_check_bowing_defect_percent = 0;
+                    }
                 } else {
-                    this.fabricInputs.print_check_bowing_defect_percent = null;
+                    this.fabricInputs.print_check_bowing_defect_percent = 0;
                 }
+
                 if (this.fabricInputs.running_shading_defective_roll) {
                     this.fabricInputs.running_shading_defect_percent = (parseFloat(this.fabricInputs.running_shading_defective_roll) / parseFloat(this.fabricInputs.running_shading_roll_check)) * 100;
+                    if (isNaN(this.fabricInputs.running_shading_defect_percent)) {
+                        this.fabricInputs.running_shading_defect_percent = 0;
+                    }
                 } else {
-                    this.fabricInputs.running_shading_defect_percent = null;
+                    this.fabricInputs.running_shading_defect_percent = 0;
                 }
+
                 if (this.fabricInputs.selvedge_center_shading_defective_roll) {
                     this.fabricInputs.selvedge_center_shading_defect_percent = (parseFloat(this.fabricInputs.selvedge_center_shading_defective_roll) / parseFloat(this.fabricInputs.selvedge_center_shading_roll_check)) * 100;
+                    if (isNaN(this.fabricInputs.selvedge_center_shading_defect_percent)) {
+                        this.fabricInputs.selvedge_center_shading_defect_percent = 0;
+                    }
                 } else {
-                    this.fabricInputs.selvedge_center_shading_defect_percent = null;
+                    this.fabricInputs.selvedge_center_shading_defect_percent = 0;
                 }
             },
 
             calculationView() {
                 this.viewData.selvedge_wavy_defect_percent = (parseFloat(this.viewData.selvedge_wavy_defective_roll) / parseFloat(this.viewData.selvedge_wavy_roll_check)) * 100;
+                if (isNaN(this.fabricInputs.selvedge_wavy_defect_percent)) {
+                    this.fabricInputs.selvedge_wavy_defect_percent = 0;
+                }
 
                 this.viewData.print_check_bowing_defect_percent = (parseFloat(this.viewData.print_check_bowing_defective_roll) / parseFloat(this.viewData.print_check_bowing_roll_check)) * 100;
+                if (isNaN(this.fabricInputs.print_check_bowing_defect_percent)) {
+                    this.fabricInputs.print_check_bowing_defect_percent = 0;
+                }
 
                 this.viewData.running_shading_defect_percent = (parseFloat(this.viewData.running_shading_defective_roll) / parseFloat(this.viewData.running_shading_roll_check)) * 100;
+                if (isNaN(this.fabricInputs.running_shading_defect_percent)) {
+                    this.fabricInputs.running_shading_defect_percent = 0;
+                }
 
                 this.viewData.selvedge_center_shading_defect_percent = (parseFloat(this.viewData.selvedge_center_shading_defective_roll) / parseFloat(this.viewData.selvedge_center_shading_roll_check)) * 100;
+                if (isNaN(this.fabricInputs.selvedge_center_shading_defect_percent)) {
+                    this.fabricInputs.selvedge_center_shading_defect_percent = 0;
+                }
             },
 
             onSearchInvoice(search, loading) {

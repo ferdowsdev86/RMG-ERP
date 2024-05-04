@@ -3,6 +3,10 @@
 
 @push('css')
   <style>
+    .dataTables_wrapper .dt-buttons {
+        padding-left: 28% !important;
+        text-align: center;
+    }
     a[href]:after { content: none !important; }
     thead {display: table-header-group;}
     th{
@@ -11,13 +15,16 @@
     }
     
     #example th:nth-child(1) input{
-      width: 50px !important;
+      width: 70px !important;
     }
     #example th:nth-child(2) input{
-      width: 46px !important;
+      width: 70px !important;
     }
     #example th:nth-child(4) input{
       width: 70px !important;
+    }
+    #example th:nth-child(5) input{
+      width: 100px !important;
     }
      
 </style>
@@ -51,12 +58,12 @@
                             <thead>
                                 <tr class="success">
                                     <th width="2%">SL.</th>
-                                    <th width="8%" >Unit</th>
-                                    <th width="8%">Warehouse</th>
-                                    <th width="10%">Category</th>
-                                    <th width="8%">Item</th>
-                                    <th width="20%">Attributes</th>
-                                    <th width="12%">Stock Qty</th>
+                                    <th width="5%" >Unit</th>
+                                    <th width="5%">Warehouse</th>
+                                    <th width="8%">Category</th>
+                                    <th width="18%">Item</th>
+                                    <th width="50%">Attributes</th>
+                                    <th width="12%">Quantity</th>
                                 </tr>
                             </thead>
 

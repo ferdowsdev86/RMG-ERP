@@ -29,7 +29,7 @@ class AttSalTransferController extends Controller
 
     public function index()
     {
-        return $this->dataModify();
+        // return $this->dataModify();
     }
 
     public function salaryTransfer()
@@ -40,8 +40,8 @@ class AttSalTransferController extends Controller
         // $endDate = date('Y-m-t', strtotime($startDate));
         $getSalary = HrMonthlySalary::select($select)
             ->where('year', 2024)
-            ->where('month', '03')
-            ->whereIn('unit_id', [2])
+            ->where('month', '04')
+            ->whereIn('unit_id', [8])
             // ->where('ot_status', 0)
             ->get()
             ->toArray();
@@ -56,15 +56,15 @@ class AttSalTransferController extends Controller
 
     public function attTransfer()
     {
-        $table_columns = Schema::getColumnListing('hr_attendance_ceil');
+        $table_columns = Schema::getColumnListing('hr_attendance_cew');
         // $tableName = 'hr_attendance_cew';
         $exclude_columns = ['id'];
         $select = array_diff($table_columns, (array) $exclude_columns);
-        $startDate = date('Y-m-d', strtotime('2024-03-27'));
-        $endDate = date('Y-m-d', strtotime('2024-03-31'));
-        // $endDate = date('Y-m-t', strtotime($startDate));
+        $startDate = date('Y-m-d', strtotime('2024-04-01'));
+        // $endDate = date('Y-m-d', strtotime('2024-04-30'));
+        $endDate = date('Y-m-t', strtotime($startDate));
 
-        $getAttendance = AttCEIL::select($select)
+        $getAttendance = AttCEW::select($select)
             ->whereBetween('in_date', [$startDate, $endDate])
             ->get()
             ->toArray();
@@ -79,14 +79,14 @@ class AttSalTransferController extends Controller
     public function dataModify()
     {
         $shift_out_limit = 5;
-        $startDate = date('Y-m-d', strtotime('2024-03-01'));
-        $endDate = date('Y-m-d', strtotime('2024-03-31'));
+        $startDate = date('Y-m-d', strtotime('2024-04-01'));
+        $endDate = date('Y-m-d', strtotime('2024-04-30'));
         // $endDate = date('Y-m-t', strtotime($startDate));
         $tableName = 'hr_attendance_cew';
         $getAttendance = DB::table($tableName)
             ->select('id', 'as_id', 'in_date', 'in_time', 'out_time', 'hr_shift_code', 'ot_hour', 'remarks', 'night_flag', 'shift_end', 'break_minute')
             ->whereBetween('in_date', [$startDate, $endDate])
-            // ->whereNotIn('as_id', [9742,15128,12065,28204,28205,28206,3120,28728,3130,28731,20545,22339,23135,17249,25963,17516,20095,4499,4504,4516,4518,4520,10152,4521,23209,4523,4536,4539,4541,4548,20932,14796,14797,14801,14803,16595,4569,23265,25841])
+            // ->whereNotIn('as_id', [4539, 4569, 4536, 4516, 4523, 4518, 3130, 4520, 4521, 4548, 3120, 4499, 4504, 4541, 10152, 9742, 12065, 14796, 14797, 14801, 14803, 15128, 16595, 17249, 17516, 20095, 20545, 20932, 22339, 23135, 23265, 25841, 28204, 28205, 28206, 28731])
             // ->whereNull('o_time')
             // ->where('ot_hour', '>', 5)
             // ->where('ot_hour', 0)

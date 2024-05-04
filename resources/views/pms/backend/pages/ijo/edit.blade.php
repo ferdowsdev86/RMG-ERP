@@ -125,7 +125,7 @@
                                                     {{$item->estimate_qty}}
                                                 </td>
                                                 <td>
-                                                    <input type="number" name="po_items[{{$key}}][qty]" required class="form-control text-center bg-white" style="width:100px;"  min="0" id="qty{{$item->product_id}}" onKeyPress="if(this.value.length==4) return false;" onkeyup="calculateSubtotal({{$item->product_id}})" onchange="calculateSubtotal({{$item->product_id}})" step='any' value="{{ $item->qty}}" >
+                                                    <input type="number" name="po_items[{{$key}}][qty]" required class="form-control text-center bg-white" style="width:100px;"  min="0" id="qty{{$item->product_id}}" onkeyup="calculateSubtotal({{$item->product_id}})" onchange="calculateSubtotal({{$item->product_id}})" value="{{ $item->qty}}" >
 
                                                     <input type="hidden" name="po_items[{{$key}}][request_qty]" min="1" max="99999999" value="{{ $item->qty}}" class="form-control rounded">
                                                 </td>

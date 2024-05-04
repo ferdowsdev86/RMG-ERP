@@ -117,7 +117,6 @@
                                                 <td>
                                                     <input type="text" name="po_items[{{$key}}][unit_price]" required class="form-control bg-white text-right" style="width:100px;" onKeyPress="if(this.value.length==8) return false;"  min="0.0" step='any'  id="unitPrice{{$item->product_id}}" placeholder="0.00" onkeyup="calculateSubtotal({{$item->product_id}})" onchange="calculateSubtotal({{$item->product_id}})" value="{{systemDoubleValue($item->unit_price, 2)}}" >
                                                 </td>
-
                                                 <td class="text-center">
                                                     {{$item->qty}}
                                                 </td>

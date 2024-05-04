@@ -116,14 +116,14 @@ class FarbricWeightRecordController extends Controller
             $inspection_fabrics = DB::table('mbm_store_inventory.st_inspection_fabric as f')
                                     ->leftJoin('mbm_store_inventory.st_inspection_master as m','f.inspection_id','m.id')
                                     ->leftJoin('mbm_store_inventory.gate_in AS g', 'm.gi_id', 'g.id')
-                                    ->leftJoin('mr_style AS s', 'g.mr_style_stl_id', 's.stl_id')
+                                    ->leftJoin('mr_style AS s', 'f.stl_id', 's.stl_id')
                                     ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
                                     ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
                                     ->leftJoin('uom AS um', 'm.uom', 'um.id')
                                     ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
                                     ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
                                     ->leftJoin('users as u','f.inspected_by','u.id')
-                                    ->select('f.id','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
+                                    ->select('f.id','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds', 'c.clr_id', 'c.clr_name','u.name',
                                     DB::raw("CASE WHEN f.inspection_status = '2' THEN 'Complete'
                                     WHEN f.inspection_status = '1' THEN 'Processing' ELSE '' END AS inspection_status_text"),'f.inspection_status',
                                     'f.total_point','f.avg_point','g.challan_no','g.stl_description','g.construction','m.width','m.weight','h.hr_unit_name',
@@ -154,6 +154,7 @@ class FarbricWeightRecordController extends Controller
                                         'weight_remarks',
                                         'weight_record_date',
                                         'weight_record_prepared_by',
+                                        'file_no'
                                 )
                                 ->where('inspection_id', $inspection_fabrics->inspection_id)
                                 ->where('inspection_status', 1)
@@ -165,6 +166,7 @@ class FarbricWeightRecordController extends Controller
             if($inspection_fabrics) {
                 $inspection_fabrics->rollDatalist = $rollDatalist;
                 $data['inspection_fabrics'] = $inspection_fabrics;
+                $data['inspection_fabrics']->file_no = $rollDatalist[0]->file_no;
                 $data['type'] = 'success';
             } else {
                 $data['message'] = "No Data Found";
@@ -187,10 +189,26 @@ class FarbricWeightRecordController extends Controller
     {
         $data['type'] = 'error';
         DB::beginTransaction();
-       
+        // dd($request->all());
         try {
+            // if (!$request->has('clr_id')) {
+            //     throw new UserDisplayableException("Color is not defined!");
+            // }
+
+            // $clrId = $request->clr_id;
+
             foreach($request->rollDatalist as $val) {
+                // InspectionFabric::updateOrCreate(['id' => $val['id']], [
+                //     "declaration_weight" => $val['declaration_weight'],
+                //     "physical_weight" => $val['physical_weight'],
+                //     "weight" => $val['weight'],
+                //     "weight_remarks" => $val['weight_remarks'],
+                //     "fab_weight" => $request->fab_weight,
+                //     "weight_record_date" => $request->weight_record_date,
+                //     "weight_record_prepared_by" => $request->weight_record_prepared_by
+                // ]);
                 $inspectionFabric = InspectionFabric::findOrFail($val['id']);
+                $inspectionFabric->file_no = $request->file_no;
                 $inspectionFabric->declaration_weight = $val['declaration_weight'];
                 $inspectionFabric->physical_weight = $val['physical_weight'];
                 $inspectionFabric->weight = $val['weight'];
@@ -202,9 +220,11 @@ class FarbricWeightRecordController extends Controller
             }
             $data['type'] = 'success';
             $data['message'] = 'Insert Successfully';
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();
+            
             $data['message'] = $th->getMessage();
         }
 

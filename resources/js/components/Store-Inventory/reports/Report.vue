@@ -406,12 +406,21 @@
                                                                         <span v-html="printResult"></span>
                                                                     </template>
                                                                 </li> -->
-                                                                <li v-if="parseInt(resultData.inspection_result) === 1" >
-                                                                    <span style="width:50px;height:20px;display:flex;justify-content:center;align-items:center;border:2px solid green;color:green; font-size: 7pt;">Pass</span>
-                                                                </li>
-                                                                <li v-if="parseInt(resultData.inspection_result) === 2" style="display: flex;align-items: center; font-size: 7pt;">
-                                                                    <span style="width:50px;height:20px;display:flex;justify-content:center;align-items:center;border:2px solid red;color:red; font-size: 7pt;">Fail</span>
-                                                                </li>
+                                                                <template v-if="results.length == 1">
+                                                                    <li v-if="results[0].is_passed == 1">
+                                                                        <span style="width:50px;height:20px;display:flex;justify-content:center;align-items:center;border:2px solid green;color:green; font-size: 7pt;">Pass</span>
+                                                                    </li>
+                                                                    <li v-if="results[0].is_passed == 0">
+                                                                        <span style="width:50px;height:20px;display:flex;justify-content:center;align-items:center;border:2px solid red;color:red; font-size: 7pt;">Fail</span>
+                                                                    </li>
+                                                                    <!-- <li v-if="parseInt(resultData.inspection_result) === 1" >
+                                                                        <span style="width:50px;height:20px;display:flex;justify-content:center;align-items:center;border:2px solid green;color:green; font-size: 7pt;">Pass</span>
+                                                                    </li>
+                                                                    <li v-if="parseInt(resultData.inspection_result) === 2" style="display: flex;align-items: center; font-size: 7pt;">
+                                                                        <span style="width:50px;height:20px;display:flex;justify-content:center;align-items:center;border:2px solid red;color:red; font-size: 7pt;">Fail</span>
+                                                                    </li> -->
+                                                                </template>
+                                                                
                                                             </ul>
                                                         </div>
                                                     </td>

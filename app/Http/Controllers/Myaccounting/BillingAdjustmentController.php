@@ -364,30 +364,42 @@ class BillingAdjustmentController extends BaseController
                 }else{
                     $iou_list = IOU::where([['employee_id',$created_by],['aj_status','<>',2]])->whereNotNull('paid_by')->orderBy('id','asc')->get();
                 }
+
                 if(!$iou_list->isEmpty())
                 {
                     $adjusted_ious = [];
-                    foreach ($iou_list as $key => $iou) {
-                        if($billAmount > 0)
-                        {
-                            $billAmount = $billAmount + (isset($request->total_receivable_amount) ? $receivableAmount : 0);
-                            $iou_data = IOU::find($iou->id);
-                            $iou_due_amount = $iou->total_amount - ($iou_data->total_rcvd_amount ?? 0);
-                            $adjusted_amount = $iou_due_amount == $billAmount ? $billAmount : ($iou_due_amount > $billAmount ? $billAmount : $iou_due_amount);
-                            $billAmount -= $adjusted_amount;
-                            $total_adjusted_amount += $adjusted_amount;
-                            $iou_data->total_rcvd_amount += $adjusted_amount;
-                            $iou_data->aj_status = $iou_data->total_rcvd_amount == $iou_data->total_amount ? 2 : 1;//1=Partial,2=Full
-                            $iou_data->save();
-                            $adjusted_ious[] = [
-                                'iou_id' => $iou_data->id,
-                                'iou_code' => $iou_data->iou_code,
-                                'amount' => $adjusted_amount
-                            ];
-                        }else{
-                            break;
-                        }
+                    $billAmount = $billAmount + (isset($request->total_receivable_amount) ? $receivableAmount : 0);
+                    $iouAmount = collect($iou_list)->map(function($i){
+                        return $i->total_amount - ($i->total_rcvd_amount ?? 0);
+                    })->sum();
 
+                    if($iouAmount >= $billAmount)
+                    {
+                        foreach ($iou_list as $key => $iou) {
+                            if($billAmount > 0)
+                            {
+                                $iou_data = IOU::find($iou->id);
+                                $iou_due_amount = $iou->total_amount - ($iou_data->total_rcvd_amount ?? 0);
+                                $adjusted_amount = $iou_due_amount == $billAmount ? $billAmount : ($iou_due_amount > $billAmount ? $billAmount : $iou_due_amount);
+                                $billAmount -= $adjusted_amount;
+                                $total_adjusted_amount += $adjusted_amount;
+                                $iou_data->total_rcvd_amount += $adjusted_amount;
+                                $iou_data->aj_status = $iou_data->total_rcvd_amount == $iou_data->total_amount ? 2 : 1;//1=Partial,2=Full
+                                $iou_data->save();
+                                $adjusted_ious[] = [
+                                    'iou_id' => $iou_data->id,
+                                    'iou_code' => $iou_data->iou_code,
+                                    'amount' => $adjusted_amount
+                                ];
+                            }else{
+                                break;
+                            }
+
+                        }
+                    }else{
+                        DB::rollback();
+                        $data['message'] = "IOU amount $iouAmount not enough to adjust bill!";
+                        return response()->json($data);
                     }
 
                     if($total_adjusted_amount <= 0)
@@ -631,7 +643,7 @@ class BillingAdjustmentController extends BaseController
 
                     }
                 }else{
-                    $data['message'] = 'IOU Data Not Found!';
+                    $data['message'] = 'No IOU Found for adjustment!';
                 }
             }
             DB::commit();

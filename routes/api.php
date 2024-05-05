@@ -48,8 +48,10 @@ Route::middleware(['auth:api'])->group(function () {
     Route::get('approvals/{user_agent}/{approval_name}', 'Merch\ApprovalSectionController@index');
     Route::get('order_costing_approval/{approval_id}', 'Api\ApprovalController@orderCosting');
     Route::get('pi_tt_payment_approval/{approval_id}', 'Api\ApprovalController@pittPayment');
+    Route::get('tt_rtgs_bill_approval/{approval_id}', 'Api\ApprovalController@ttrtgsBill');
     Route::get('leave_approval/{approval_id}', 'Api\ApprovalController@leave');
     Route::post('update_approval_status', 'Api\ApprovalController@updateStatus');
+    Route::patch('update_approval_status/{id}', 'BillTracking\BillApprovalController@billRecieve');
     Route::get('internal-job-order', 'Api\PMSController@internalJobOrder');
     Route::get('internal-job-order/{id}', 'Api\PMSController@IJOEdit');
     Route::post('internal-job-order-update', 'Api\PMSController@IJOUpdate');

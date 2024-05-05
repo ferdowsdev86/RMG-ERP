@@ -370,7 +370,7 @@
                                                         <td class="text-right"><b>{{ fieldsConfirm.currency.currency_name }} {{ new Intl.NumberFormat('en-IN').format(parseFloat(fieldsConfirm.amount) > parseFloat(fieldsConfirm.total_iou_amount) ? parseFloat(fieldsConfirm.total_iou_amount) : parseFloat(fieldsConfirm.amount)) }}</b></td>
                                                     </tr> -->
                                                     <tr v-if="parseFloat(fieldsConfirm.payable_amount) >= 0">
-                                                        <td class="text-right"><b>Payable Amount</b></td>
+                                                        <td class="text-right"><b>Paid Amount</b></td>
                                                         <td class="text-right">
                                                            <div style="display: flex;align-items: center;">
                                                                 <b class="mr-3">{{ fieldsConfirm.currency.currency_name }}</b>
@@ -379,7 +379,7 @@
                                                         </td>
                                                     </tr>
                                                     <tr v-if="parseFloat(fieldsConfirm.receivable_amount) >= 0">
-                                                        <td class="text-right"><b>Receivable Amount</b></td>
+                                                        <td class="text-right"><b>Received Amount</b></td>
                                                         <td class="text-right">
                                                             <div style="display: flex;align-items: center;">
                                                                 <b class="mr-3">{{ fieldsConfirm.currency.currency_name }}</b>

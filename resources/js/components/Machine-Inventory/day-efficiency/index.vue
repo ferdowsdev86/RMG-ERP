@@ -1148,7 +1148,7 @@ export default {
             let x = (res / count);
             let y = String(x).split('.')
             let z = parseInt(y[0]) + '.' + parseInt(Math.ceil((parseFloat(x) - parseInt(y[0])) * 60))
-            console.log(z)
+            // console.log(z)
 
             if (isNumberFormat) {
                 return this.numberFormat(z, 2, '.', ',')
@@ -1160,6 +1160,7 @@ export default {
         unitEfficiency(data, isNumberFormat = true) {
             let totalDaySah = this.totalDaySah(data, false, true);
             let totalDayManHour = this.totalDayManHour(data, false);
+            // console.log("sah: " + totalDaySah, "man hr: " + totalDayManHour)
             let unitEfficiency = totalDaySah / totalDayManHour * 100;
 
             if (isNumberFormat) {
@@ -1252,16 +1253,16 @@ export default {
                             if (c.out_d_p_prod_qty != null && parseInt(c.out_d_p_prod_qty) > 0) {
                                 if (!forEfficiency) {
                                     daySah.push({
-                                        'out_d_p_prod_qty': c.out_d_p_prod_qty,
-                                        'stl_smv': c.stl_smv,
-                                        'sah': (parseFloat(c.out_d_p_prod_qty) * parseFloat(c.production_smv)) / 60
+                                        'out_d_p_prod_qty': parseFloat(c.out_d_p_prod_qty),
+                                        'stl_smv': parseFloat(c.production_smv),
+                                        'sah': (parseFloat(c.out_d_p_prod_qty) * parseFloat(c.production_smv) || 0) / 60
                                     });
                                 } else {
                                     if (c.total_man_hrs > 0) {
                                         daySah.push({
-                                            'out_d_p_prod_qty': c.out_d_p_prod_qty,
-                                            'stl_smv': c.stl_smv,
-                                            'sah': (parseFloat(c.out_d_p_prod_qty) * parseFloat(c.production_smv)) / 60
+                                            'out_d_p_prod_qty': parseFloat(c.out_d_p_prod_qty),
+                                            'stl_smv': parseFloat(c.production_smv),
+                                            'sah': (parseFloat(c.out_d_p_prod_qty) * parseFloat(c.production_smv) || 0) / 60
                                         });
                                     }
                                 }
@@ -1270,12 +1271,6 @@ export default {
                     });
                 });
             });
-
-            // daySah.map(day => {
-            //     day.sah = (parseFloat(day.out_d_p_prod_qty) * parseFloat(day.stl_smv)) / 60;
-
-            //     return day;
-            // })
 
             let total = daySah.reduce((accumulator, currentValue) => { return accumulator + parseFloat(currentValue.sah); }, 0)
 

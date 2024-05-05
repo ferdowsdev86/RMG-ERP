@@ -80,7 +80,7 @@ class TestXYZController extends Controller
 
         // return $this->_convert_acc_code();
 
-        // return $this->ifterBillProcess();
+        return $this->ifterBillProcess();
 
         // return $this->_convertPlanSMV2NewStyle();
 
@@ -1228,7 +1228,7 @@ class TestXYZController extends Controller
     }
     public function ifterBillProcess()
     {
-        $aunit = 10;
+        $aunit = 3;
         $date = '2024-04-';
         $start = '01';
         $end = '10';
@@ -1261,7 +1261,7 @@ class TestXYZController extends Controller
             $getatt = DB::table($tbm)
             ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id')
             ->where('m.in_date', $day)
-            // ->whereIn('m.as_id', [1716,2979,12861])
+            ->whereIn('m.as_id', [2967,2964,2966,9106,2968,3754,3763,9084,3764,761,3758,3757,1714,756,1716,2979,9107,9094,12861,16885,18266,22961,31606,31694,31589,33006,740,2974,2990])
             ->get()
             ->keyBy('asdate')
             ->toArray();
@@ -7333,7 +7333,7 @@ class TestXYZController extends Controller
 
     public function stStockUpdate($value='')
     {
-        $unitid = 1;
+        $unitid = 2;
         if($unitid == 1){
             $binId = 1;
         }elseif($unitid == 2){
@@ -7341,7 +7341,18 @@ class TestXYZController extends Controller
         }else{
             $binId = 11;
         }
-        $data = [];
+        $data = array(
+            0 => array('ORDER NO' => '24H2LEV248', 'clr_id' => '1306', 'ARTICL ID' => '2502', 'item_id' => '23', 'uom_id' => '6', 'qty' => '0', 'leftOver' => '12162'),
+            1 => array('ORDER NO' => '24H2LEV248', 'clr_id' => '4201', 'ARTICL ID' => '2502', 'item_id' => '23', 'uom_id' => '6', 'qty' => '0', 'leftOver' => '3391'),
+            2 => array('ORDER NO' => '24H2LEV248', 'clr_id' => '4202', 'ARTICL ID' => '2502', 'item_id' => '23', 'uom_id' => '6', 'qty' => '0', 'leftOver' => '5226'),
+            3 => array('ORDER NO' => '24H2LEV248', 'clr_id' => '4668', 'ARTICL ID' => '2502', 'item_id' => '23', 'uom_id' => '6', 'qty' => '0', 'leftOver' => '5479'),
+            4 => array('ORDER NO' => '24H2LEV248', 'clr_id' => '3358', 'ARTICL ID' => '2502', 'item_id' => '23', 'uom_id' => '6', 'qty' => '0', 'leftOver' => '2169'),
+            5 => array('ORDER NO' => '24H2LEV248', 'clr_id' => '2895', 'ARTICL ID' => '2502', 'item_id' => '23', 'uom_id' => '6', 'qty' => '0', 'leftOver' => '353'),
+            6 => array('ORDER NO' => '24H2LEV248', 'clr_id' => '4669', 'ARTICL ID' => '2502', 'item_id' => '23', 'uom_id' => '6', 'qty' => '0', 'leftOver' => '1332'),
+            7 => array('ORDER NO' => '24H2LEV248', 'clr_id' => '68', 'ARTICL ID' => '2502', 'item_id' => '23', 'uom_id' => '6', 'qty' => '0', 'leftOver' => '8862'),
+            8 => array('ORDER NO' => '24H2LEV248', 'clr_id' => '437', 'ARTICL ID' => '2502', 'item_id' => '23', 'uom_id' => '6', 'qty' => '0', 'leftOver' => '1387'),
+            9 => array('ORDER NO' => '22SSOVS111', 'clr_id' => '2914', 'ARTICL ID' => '2248', 'item_id' => '23', 'uom_id' => '6', 'qty' => '0', 'leftOver' => '9092'),
+        );
         $ordIds = array_values(array_unique(array_column($data, 'ORDER NO')));
         $getOrder = DB::table('mr_order_entry')
             ->select('order_id', 'order_code', 'order_qty')
@@ -7372,16 +7383,16 @@ class TestXYZController extends Controller
                 $art = $value['ARTICL ID'] != null && $value['ARTICL ID']?$value['ARTICL ID']:0;
                 $key = $unitid.'-'.$orderInfo->order_id.'-'.$value['item_id'].'-'.$clr.'-'.$art;
                 if($value['uom_id'] == 3){
-                    $qty = number_format((float)$value['STOCK QTY']*1.09361, 2, '.', '');
+                    $qty = number_format((float)$value['leftOver']*1.09361, 2, '.', '');
                     $value['uom_id'] = 6;
                 }else{
-                    $qty = number_format((float)$value['STOCK QTY'], 2, '.', '');
+                    $qty = number_format((float)$value['leftOver'], 2, '.', '');
                 }
                 if(isset($getStock[$key])){
                     // update
                     $update[] = [
                         'data' => [
-                            'qty' => $getStock[$key]->qty+$qty,
+                            'leftover_qty' => $getStock[$key]->leftover_qty+$qty,
                             'updated_by' => 41
                         ],
                         'keyval' => $getStock[$key]->id
@@ -7391,8 +7402,9 @@ class TestXYZController extends Controller
                     $p = [
                         'order_id' => $orderInfo->order_id,
                         'item_id' => $value['item_id'],
-                        'qty' => $qty,
-                        'receive_qty' => $qty,
+                        'leftover_qty' => $qty,
+                        'qty' => 0,
+                        'receive_qty' => 0,
                         'clr_id' => $value['clr_id'],
                         'garment_qty' => $orderInfo->order_qty,
                         'pi_consumption' => $value['CONSUMTION']??0,
@@ -7411,7 +7423,7 @@ class TestXYZController extends Controller
                 $orderNotMatch[] = $value;
             }
         }
-        // dd($orderNotMatch, collect($insert)->sum('qty'), $update);
+        // dd($orderNotMatch, collect($insert)->sum('leftover_qty'), $update);
         $tb = 'mbm_store_inventory.st_stocks';
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(100);

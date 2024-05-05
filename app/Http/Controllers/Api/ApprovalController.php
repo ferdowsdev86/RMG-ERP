@@ -179,6 +179,19 @@ class ApprovalController extends Controller
 
         return response()->json($data);
     }
+    
+    public function ttrtgsBill($approval_id){
+        $data = MrCommonApproval::with(['subject', 'creator'])
+            ->where('approval_name', 'tt_rtgs_bill')
+            ->whereIn('permission', ['TT RTGS Level One', 'TT RTGS Level Two', 'TT RTGS Level Three', 'TT RTGS Level Four'])
+            ->where('id', $approval_id)
+            ->first();
+        if($data){
+            return response()->json($data);
+        } else {
+            return response()->json(['message' => 'Not Found'], 404);
+        }
+    }
 
     public function leave($approval_id)
     {

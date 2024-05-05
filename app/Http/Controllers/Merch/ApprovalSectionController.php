@@ -105,6 +105,14 @@ class ApprovalSectionController extends Controller
                     $result->approval_name = "employee_leave";
                 }
                 return response()->json($queryData);
+            }elseif($approval_name == 'tt_rtgs_bill'){
+                $queryData  = MrCommonApproval::with(['subject','creator'])
+                    ->where('status',0)
+                    ->where('approval_name','tt_rtgs_bill')
+                    ->whereIn('permission',['TT RTGS Level One','TT RTGS Level Two','TT RTGS Level Three','TT RTGS Level Four'])
+                    ->where('notified_id','LIKE',"%".auth()->user()->id."%")
+                    ->get();
+                return response()->json($queryData);
             }else{
                 return response()->json('Not Found');
             }

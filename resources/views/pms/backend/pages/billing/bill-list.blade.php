@@ -218,7 +218,7 @@
                                         <td colspan="5" class="text-right"><b>Total</b></td>
                                         <td><input type="text" name="sub_total_amount" id="sub_total_amount" readonly placeholder="0.00" class="form-control text-right"></td>
                                         <td><input type="text" name="vat_amount" id="vat_amount" readonly placeholder="0.00" class="form-control text-right"></td>
-                                        <td><input type="text" name="bill_amount" id="bill_amount" placeholder="0.00" class="form-control text-right"></td>
+                                        <td><input type="text" name="bill_amount" id="bill_amount" readonly placeholder="0.00" class="form-control text-right"></td>
                                         <td></td>
                                     </tr>
                                 </tfoot>

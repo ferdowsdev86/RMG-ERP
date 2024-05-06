@@ -459,7 +459,7 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
         ]);
 
         //Reject all
-        Route::get('reject-all-quotation/{id}', [
+        Route::post('reject-all-quotation', [
             'as' => 'quotations.reject.all',
             'uses' => 'QuotationController@rejectAll'
         ]);

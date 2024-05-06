@@ -43,11 +43,13 @@
         <div class="page-content">
             <div class="">
                 <div class="panel panel-body">
-                   {!! Form::open(['route' => 'pms.quotation.quotations.cs.compare.approved',  'files'=> false, 'id'=>'', 'class' => 'cs-from']) !!}
+                   {!! Form::open(['route' => 'pms.quotation.quotations.cs.compare.approved',  'files'=> false, 'id'=>'cs_form', 'class' => 'cs-from']) !!}
                    <div class="row">
 
                     <div class="col-md-12">
                         <input type="hidden" name="project_id" value="{{$project_id}}">
+                        <input type="hidden" name="request_proposal_id" value="{{$requestProposalId}}">
+                        <input type="hidden" name="type" value="{{ request()->get('type') }}">
                         <div class="panel panel-info">
                             <div class="col-lg-12 invoiceBody">
                                 <div class="invoice-details mt25 row">
@@ -272,8 +274,7 @@
                         <button type="submit" class="btn btn-success cs-button"><i class="la la-check"></i>
                             {{ (auth()->user()->hasRole('PM') && $limit_count == 0 )? "Approve & Send For Management Approval" : 'Approve'}}
                         </button>
-                        <a type="button" class="btn btn-warning" onclick="rejectAllQuotation('{{route('pms.quotation.quotations.reject.all',$requestProposalId)}}?type={{ request()->get('type') }}')"><i class="la la-ban"></i>&nbsp;Reject All</a>
-                        <a type="button" class="btn btn-danger" href="{{route('pms.quotation.approval.list')}}"><i class="la la-times"></i>&nbsp;Close</a>
+                        <a type="button" class="btn btn-danger" id="rejectAllQuotation"><i class="fa fa-times"></i>&nbsp;Return Back</a>
                     </div>
                 </div>
             </div>
@@ -289,6 +290,9 @@
 
 @section('page-script')
 <script type="text/javascript">
+    $(document).ready(function(){
+        $('body').addClass('sidebar-main');
+    });
     function rejectAllQuotation(link){
         swal({
             title: "Are you sure ?",
@@ -312,6 +316,60 @@
     }
 
     $(document).ready(function() {
+        $('#rejectAllQuotation').on('click', function () {
+            let form = document.getElementById('cs_form');
+            let formData = new FormData(form);
+            swal({
+                title: "{{__('Are you sure?')}}",
+                text: 'Once you Return, All these quotation will be returned.',
+                icon: "warning",
+                dangerMode: true,
+                buttons: {
+                    cancel: true,
+                    confirm: {
+                        text: 'Return',
+                        value: true,
+                        visible: true,
+                        closeModal: true
+                    },
+                },
+            }).then((value) => {
+                if(value){
+                    $.ajax({
+                        /* url: "{{route('pms.quotation.quotations.reject.all',$requestProposalId)}}?type={{ request()->get('type') }}", */
+                        url: "{{route('pms.quotation.quotations.reject.all') }}",
+                        type: 'POST',
+                        data: formData,
+                        dataType: "JSON",
+                        contentType: false,
+                        processData: false,
+                        cache: false,
+                        beforeSend: function(){
+                            $('#rejectAllQuotation i').removeClass('fa-times');
+                            $('#rejectAllQuotation i').addClass('fa-spinner fa-spin');
+                        },
+                        complete: function(){
+                            $('#rejectAllQuotation i').removeClass('fa-spinner fa-spin');
+                            $('#rejectAllQuotation i').addClass('fa-times');
+                        },
+                    })
+                    .done(function(response) {
+                        $.notify(response.message,response.status);
+                        if(response.status == 'success'){
+                            window.location.href = "{{ route('pms.quotation.approval.list') }}";
+                        }
+                    })
+                    .fail(function(response){
+                        $.notify('Something went wrong!','error');
+                    });
+
+                    return false;
+                }
+            });
+
+
+        });
+
         $.each($('.quotation-radios'), function(index, val) {
             var radio = $(this);
             radio.click(function(event) {

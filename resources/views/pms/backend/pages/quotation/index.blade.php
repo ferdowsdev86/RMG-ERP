@@ -18,7 +18,7 @@
                 </li>
                 <li class="active">{{__($title)}}</li>
                 <li class="top-nav-btn">
-                    
+
                 </li>
             </ul>
         </div>
@@ -60,7 +60,9 @@
 @section('page-script')
 @include('yajra.js')
 <script>
-
+$(document).ready(function(){
+        $('body').addClass('sidebar-main');
+    });
 function openModal(quotation_id) {
     $('#tableData').load('{{URL::to("pms/quotation/quotation-items")}}/'+quotation_id);
     $('#requisitionDetailModal').find('.modal-title').html(`Quotation Details`);

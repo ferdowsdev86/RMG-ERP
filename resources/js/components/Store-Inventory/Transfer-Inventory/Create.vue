@@ -29,7 +29,7 @@
                                 @click="save(1)">
                                 <i class="fa fa-spinner fa-spin" v-if="btnLoader"></i><i class="fa fa-check-circle" v-else></i> Save
                             </button>
-                            <button type="button" id="splTrackDone" class="btn btn-success btn-sm text-white" :disabled="btnDisableTransfer"
+                            <button v-show="this.$parent.attributes.transferPermission" type="button" id="splTrackDone" class="btn btn-success btn-sm text-white" :disabled="btnDisableTransfer"
                                 @click="save(2)">
                                 <i class="fa fa-spinner fa-spin" v-if="btnLoaderTransfer"></i><i class="fa fa-check-circle" v-else></i> Transfer Existing Items
                             </button>

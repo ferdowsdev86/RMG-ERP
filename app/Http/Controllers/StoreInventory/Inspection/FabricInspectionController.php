@@ -33,6 +33,14 @@ class FabricInspectionController extends Controller
 
     public function index()
     {
+        $data['buyers'] = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+        $data['suppliers'] = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
+        $data['articles'] = collect(article_by_id())->pluck('art_name', 'id');
+        return view('store_inventory.inspection.fabric.index_new', compact('data'));
+    }
+
+    public function new()
+    {
         $tableData = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
             ->select(
                 'f.*',
@@ -89,14 +97,6 @@ class FabricInspectionController extends Controller
         $data['buyers'] = DB::table('mr_buyer')->select('b_name', 'b_id')->get();
         $data['suppliers'] = DB::table('mr_supplier')->select('sup_name', 'sup_id')->get();
         return view('store_inventory.inspection.fabric.index', compact('data'));
-    }
-    
-    public function new()
-    {
-        $data['buyers'] = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
-        $data['suppliers'] = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
-        $data['articles'] = collect(article_by_id())->pluck('art_name', 'id');
-        return view('store_inventory.inspection.fabric.index_new', compact('data'));
     }
 
     function dataTable(Request $request)

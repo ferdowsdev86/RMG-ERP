@@ -870,6 +870,8 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::group([ 'namespace' => 'Foc'], function () {
         Route::resource('/foc-tracking', 'FocTrackingController');
+        Route::get('/foc-tracking-data', 'FocTrackingController@dataIndex');
+        Route::get('/foc-tracking-data-list', 'FocTrackingController@dataList');
         Route::get('/foc-tracking-get-style', 'FocTrackingController@get_style');
         Route::get('/foc-tracking-get-article', 'FocTrackingController@get_article');
         Route::get('/foc-tracking-get-sales-contract', 'FocTrackingController@get_sales_contract');

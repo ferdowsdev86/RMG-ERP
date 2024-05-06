@@ -2023,7 +2023,7 @@ export default {
                                     shade:'',
                                     remarks:'',
                                     sizes: JSON.parse(JSON.stringify(this.fields.sizes.map(size => ({
-                                        size_index:size.size_index, size_category:size.size_category,size_no:size.size_no,cut_qty:''
+                                        size_index:size.size_index,size_no:size.size_no,cut_qty:''
                                     })))),
                                     statements:[]
                                 },
@@ -2047,7 +2047,7 @@ export default {
                                     cut_date:'',
                                     remarks:'',
                                     sizes: JSON.parse(JSON.stringify(this.fields.sizes.map(size => ({
-                                        size_index:size.size_index, size_category:size.size_category,size_no:size.size_no,cut_qty:''
+                                        size_index:size.size_index,size_no:size.size_no,cut_qty:''
                                     })))),
                                     statements:[]
                                 }

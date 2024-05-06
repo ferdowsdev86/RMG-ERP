@@ -25,9 +25,13 @@
                                 @click="$emit('hideModal')">
                                 <i class="fa fa-times-circle"></i> Close
                             </button>
-                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" :disabled="btnDisable"
-                                @click="save()">
+                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white mr-2" :disabled="btnDisable"
+                                @click="save(1)">
                                 <i class="fa fa-spinner fa-spin" v-if="btnLoader"></i><i class="fa fa-check-circle" v-else></i> Save
+                            </button>
+                            <button type="button" id="splTrackDone" class="btn btn-success btn-sm text-white" :disabled="btnDisableTransfer"
+                                @click="save(2)">
+                                <i class="fa fa-spinner fa-spin" v-if="btnLoaderTransfer"></i><i class="fa fa-check-circle" v-else></i> Transfer Existing Items
                             </button>
                             </div>
                     </div>
@@ -251,6 +255,8 @@ export default {
             loader: true,
             btnLoader: false,
             btnDisable: false,
+            btnLoaderTransfer: false,
+            btnDisableTransfer: false,
             checkAll: false,
             challans: [],
             roll_list:[],
@@ -374,7 +380,7 @@ export default {
             this.inputField.total_rolls = this.inputField.rolls.length;
             this.inputField.total_roll_qty = parseInt(this.inputField.total_rolls) > 0 ?  this.roll_list.filter(item => (this.inputField.rolls).includes(item.id)).reduce((total,item) => parseFloat(total) + parseFloat(item.inv_yds||0),0) : 0;
         },
-        save() {
+        save(save_or_transfer) {
             if(this.btnDisable)
             {
                 return;
@@ -389,13 +395,24 @@ export default {
                 $.notify("New challan date is required!", "error");
             } else {
                 let self = this;
-                self.btnLoader = true;
-                self.btnDisable = true;
+                if(save_or_transfer == 1){
+                    self.btnLoader = true;
+                    self.btnDisable = true;
+                }else{
+                    self.btnLoaderTransfer = true;
+                    self.btnDisableTransfer = true;
+                }
+                self.inputField.saveOrTransfer = save_or_transfer;
                 axios
                     .post("/store_inventory/transfer-inventory", self.inputField)
                     .then(function (response) {
-                        self.btnLoader = false;
-                        self.btnDisable = false;
+                        if(save_or_transfer == 1){
+                            self.btnLoader = false;
+                            self.btnDisable = false;
+                        }else{
+                            self.btnLoaderTransfer = false;
+                            self.btnDisableTransfer = false;
+                        }
                         $.notify(response.data.message, response.data.status);
                         if (response.data.status === "success") {
                             self.$parent.getListData();

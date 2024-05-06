@@ -104,7 +104,7 @@ class TransferInventoryService
     }
 
     public function store($request)
-    {
+    {   
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
@@ -195,7 +195,7 @@ class TransferInventoryService
                 $old_gate_in->update();
 
                 $challan_no = $this->check_challan_no(substr($request->challan_no, -9));
-                $collection = collect($request->all())->except(['rolls','to_unit_id'])->merge([
+                $collection = collect($request->all())->except(['rolls','to_unit_id','saveOrTransfer'])->merge([
                     'new_gi_id' => $new_gate_in->id,
                     'challan_no' => $challan_no,
                     'created_by' => auth()->user()->id,
@@ -329,7 +329,7 @@ class TransferInventoryService
                     }
                 }
                 //Update all transfered fabric rolls
-                $inspection_update = InspectionFabric::whereIn('id', $rollIds)->update([
+                $inspectionUpdateData = [
                     'clr_name' => DB::raw("CASE id " . implode(" ", array_map(function ($id) use ($clrNames) {
                         return "WHEN {$id} THEN '{$clrNames[$id]}' ";
                     }, $rollIds)) . "END"),
@@ -340,50 +340,58 @@ class TransferInventoryService
                         return "WHEN {$id} THEN '{$referenceClrCodes[$id]}' ";
                     }, $rollIds)) . "END"),
                     'inspection_id' => $new_inspection_master->id,
-                    'gi_child_id'   => null,
-                    'shrinkage_group'=> null,
-                    'shade'=> null,
-                    'act_width'=> null,
-                    'shrinkage_length'=> null,
-                    'shrinkage_width'=> null,
-                    'inspection_status'=> null,
-                    'inspected_by'=> null,
-                    'total_points'=> null,
-                    'avg_point_per_100sq'=> null,
-                    'remarks'=> null,
-                    'avg_point'=> null,
-                    'fabric_length'=> null,
-                    'inspection_date'=> null,
-                    'total_first_pt'=> null,
-                    'total_second_pt'=> null,
-                    'total_third_pt'=> null,
-                    'total_fourth_pt'=> null,
-                    'inv_point'=> null,
-                    'inv_weight'=> null,
-                    'inv_net_weight'=> null,
-                    'result'=> null,
-                    'comment'=> null,
-                    'fabric_width'=> null,
-                    'fabric_width_first'=> null,
-                    'fabric_width_middle'=> null,
-                    'fabric_width_last'=> null,
-                    'after_clr_id'=> null,
-                    'weight_record_prepared_by'=> null,
-                    'cutable_witdh'=> null,
-                    'inspection_entry_status'=> null,
-                    'barcode_status'=> null,
-                    'avg_shrinkage_length'=> null,
-                    'avg_shrinkage_width'=> null,
-                    'clr_group_id'=> null,
-                    'clr_group_name'=> null,
-                    'clr_group_code'=> null,
-                    'binable'=> null,
-                    'st_inspection_result_id'=> null,
-                    'after_clr_group_id'=> null,
-                    'after_clr_group_name'=> null,
-                    'after_clr_group_code'=> null,
                     'receiver_unit_id' => $request->to_unit_id
-                ]);
+                ];
+                
+                if ($request->saveOrTransfer == 1) {
+                    $inspectionUpdateData = array_merge($inspectionUpdateData, [
+                        'gi_child_id' => null,
+                        'shrinkage_group' => null,
+                        'shade' => null,
+                        'act_width' => null,
+                        'shrinkage_length' => null,
+                        'shrinkage_width' => null,
+                        'inspection_status' => null,
+                        'inspected_by' => null,
+                        'total_points' => null,
+                        'avg_point_per_100sq' => null,
+                        'remarks' => null,
+                        'avg_point' => null,
+                        'fabric_length' => null,
+                        'inspection_date' => null,
+                        'total_first_pt' => null,
+                        'total_second_pt' => null,
+                        'total_third_pt' => null,
+                        'total_fourth_pt' => null,
+                        'inv_point' => null,
+                        'inv_weight' => null,
+                        'inv_net_weight' => null,
+                        'result' => null,
+                        'comment' => null,
+                        'fabric_width' => null,
+                        'fabric_width_first' => null,
+                        'fabric_width_middle' => null,
+                        'fabric_width_last' => null,
+                        'after_clr_id' => null,
+                        'weight_record_prepared_by' => null,
+                        'cutable_witdh' => null,
+                        'inspection_entry_status' => null,
+                        'barcode_status' => null,
+                        'avg_shrinkage_length' => null,
+                        'avg_shrinkage_width' => null,
+                        'clr_group_id' => null,
+                        'clr_group_name' => null,
+                        'clr_group_code' => null,
+                        'binable' => null,
+                        'st_inspection_result_id' => null,
+                        'after_clr_group_id' => null,
+                        'after_clr_group_name' => null,
+                        'after_clr_group_code' => null,
+                    ]);
+                }
+                // dd($inspectionUpdateData);
+                $inspection_update = InspectionFabric::whereIn('id', $rollIds)->update($inspectionUpdateData);
+                
                 if($inspection_update)
                 {
                     $data['status'] = 'success';

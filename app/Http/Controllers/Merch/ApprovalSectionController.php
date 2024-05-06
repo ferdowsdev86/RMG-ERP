@@ -65,7 +65,7 @@ class ApprovalSectionController extends Controller
         } else if($user_agent == 'app' && $approval_name != null){
             if($approval_name == 'order_costing'){
                 $queryApi = DB::table('mr_common_approval as a')
-                ->select('a.id', 'a.notified_id', 'a.approval_name', 'a.subject_id', 'a.permission', 'o.order_code', 'order_qty', 'b.b_shortname', 's.stl_no')
+                ->select('a.notified_id', 'a.approval_name', 'a.subject_id as id', 'a.permission', 'o.order_code', 'order_qty', 'b.b_shortname', 's.stl_no')
                 ->join('mr_order_entry as o', 'o.order_id', 'a.subject_id')
                 ->join('mr_buyer as b', 'b.b_id', 'o.mr_buyer_b_id')
                 ->join('mr_style as s', 's.stl_id', 'o.mr_style_stl_id')
@@ -74,7 +74,7 @@ class ApprovalSectionController extends Controller
                 ->get();
             }elseif ($approval_name == 'pi_tt_payment'){
                 $queryApi = DB::table('mr_common_approval as mca')
-                ->select('mca.id', 'mca.notified_id', 'mca.approval_name', 'mca.permission','pi.pi_no', 'pi.tt_foc_type', 'pi.total_pi_qty', 'pi.total_pi_value', 'b.b_shortname')
+                ->select('mca.id', 'mca.subject_id', 'mca.notified_id', 'mca.approval_name', 'mca.permission','pi.pi_no', 'pi.tt_foc_type', 'pi.total_pi_qty', 'pi.total_pi_value', 'b.b_shortname')
                 ->leftJoin('cm_pi_master as pi','mca.subject_id','=','pi.id')
                 ->leftJoin("approval_process_details AS pd", "mca.process_id", "=", "pd.id")
                 ->leftJoin('mr_buyer as b', 'b.b_id', 'pi.mr_buyer_b_id')

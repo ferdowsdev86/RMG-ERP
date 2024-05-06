@@ -27,6 +27,14 @@ class ApprovalController extends Controller
             ->where('order_id', $approval_id)
             ->first();
 
+        $mca = DB::table('mr_common_approval')
+            ->select('id', 'permission')
+            ->where('subject_id', $approval_id)
+            ->first();
+        
+        $order_data->subject_id = $mca->id;
+        $order_data->permission = $mca->permission;    
+
         $orderQty = $order_data->order_qty ?? 0;
 
         try {
@@ -165,6 +173,14 @@ class ApprovalController extends Controller
             ->leftJoin('cm_file as f', 'c.file_no_id', 'f.id')
             ->where('cpm.id', $approval_id)
             ->first();
+        
+        $mca = DB::table('mr_common_approval')
+            ->select('id', 'permission')
+            ->where('subject_id', $approval_id)
+            ->first();
+        
+        $data['master']->subject_id = $mca->id;
+        $data['master']->permission = $mca->permission;
 
         $data['details'] = DB::table('cm_pi_details as p')
             ->select('item.item_name as item', 'p.pi_unit_price', 'p.pi_qty', 'p.pi_value')

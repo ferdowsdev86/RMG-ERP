@@ -43,7 +43,8 @@ Route::get('get-in-attendance', [TestXYZController::class, 'getAttendance']);
 // Api Route for Mobile App
 Route::post('login', 'Api\AuthController@login');
 Route::middleware(['auth:api'])->group(function () {
-    Route::get('users', 'Api\AuthController@index');
+Route::get('users', 'Api\AuthController@index');
+    Route::get('profile', 'Api\AuthController@profile');
     Route::get('approvals/{user_agent}', 'Merch\ApprovalSectionController@index');
     Route::get('approvals/{user_agent}/{approval_name}', 'Merch\ApprovalSectionController@index');
     Route::get('order_costing_approval/{approval_id}', 'Api\ApprovalController@orderCosting');

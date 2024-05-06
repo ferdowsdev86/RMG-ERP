@@ -996,6 +996,7 @@ class QuotationController extends Controller
         try {
             $quotations = Quotations::with([
                 // 'relQuotationItems',
+                'relRequestProposal.relQuotations',
                 'relRequestProposal.requestProposalRequisition.relRequisition.project',
                 'relSuppliers',
                 'exchangeRate.currency',
@@ -1006,15 +1007,21 @@ class QuotationController extends Controller
                 'is_po_generate' => 'no',
             ]);
             if (auth()->user()->hasRole('PM')) {
-                $quotations->where([['pm_user_id', auth()->user()->id],['pm_approved',0]])
-                ->whereDoesntHave('relRequestProposal.relQuotations', function($query){
-                    return $query->where('is_approved', 'approved');
+                $quotations->where([
+                    ['pm_user_id', auth()->user()->id],
+                    ['pm_approved', 0]
+                ])
+                ->whereDoesntHave('relRequestProposal.relQuotations', function($query) {
+                    return $query->where('pm_approved', 1);
                 })
                 ->whereNotIn('type', ['direct-purchase'])
                 ->when(!datatableOrdering(), function($query){
-                    return $query->orderby('id', 'desc');
+                    return $query->orderBy('id', 'desc');
                 })
                 ->groupBy('request_proposal_id');
+                // ->havingRaw('SUM(pm_approved) = 0');
+
+                // dd($quotations->get());
             }elseif(auth()->user()->hasRole('Top Management') || auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Department-Head'))
             {
                 $quotations->where([['is_approved', 'processing'],['pm_approved',1]])

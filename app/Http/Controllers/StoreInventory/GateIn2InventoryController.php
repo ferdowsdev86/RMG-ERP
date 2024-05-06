@@ -214,7 +214,7 @@ class GateIn2InventoryController extends Controller
                             'incomplete_stock_qty' => 0,
                             'leftover' => $a->leftover,
                             'order_month' => Carbon::create()->month($a->order_month)->Format('F'),
-                            'color' => isset($colors[$a->clr_id]) ? $colors[$a->clr_id]->clr_name : 'N/A',
+                            'color' => isset($colors[$a->clr_id]) ? $colors[$a->clr_id]->clr_name . (strlen($colors[$a->clr_id]->clr_addt_name) > 0 ? ' (' . $colors[$a->clr_id]->clr_addt_name . ')' : '') : 'N/A',
                             'item_name' => $a->item_name,
                             'item_id' => $a->item_id,
                             'art_name' => $a->art_name,

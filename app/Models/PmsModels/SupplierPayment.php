@@ -2,10 +2,11 @@
 
 namespace App\Models\PmsModels;
 
+use App\Models\PmsModels\BillingMaster;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\PmsModels\Purchase\PurchaseOrder;
-use App\Models\PmsModels\Grn\GoodsReceivedNote;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\PmsModels\Grn\GoodsReceivedNote;
+use App\Models\PmsModels\Purchase\PurchaseOrder;
 
 class SupplierPayment extends Model
 {
@@ -50,6 +51,11 @@ class SupplierPayment extends Model
     public function relGoodsReceivedNote()
     {
         return $this->belongsTo(GoodsReceivedNote::class, 'goods_received_note_id', 'id');
+    }
+
+    public function bill()
+    {
+        return $this->belongsTo(BillingMaster::class, 'bm_id', 'id');
     }
 
     public function purchaseOrderAttachment()

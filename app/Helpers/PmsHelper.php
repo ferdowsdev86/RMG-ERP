@@ -1364,16 +1364,16 @@ function paymentTypes($ap = false){
 			'title' => "Cash & Cheque Number",
 			'placeholder' => "No Cheque Available!",
 		],
-		'fund-transfer' => [
-			'name' => "Fund Transfer (RTGS)",
-			'title' => "RTGS Number",
-			'placeholder' => "Write RTGS Reference Number",
-		],
-		'others-gl' => [
-			'name' => "Others (Choose GL)",
-			'title' => "Narration",
-			'placeholder' => "Write a Narration",
-		],
+		// 'fund-transfer' => [
+		// 	'name' => "Fund Transfer (RTGS)",
+		// 	'title' => "RTGS Number",
+		// 	'placeholder' => "Write RTGS Reference Number",
+		// ],
+		// 'others-gl' => [
+		// 	'name' => "Others (Choose GL)",
+		// 	'title' => "Narration",
+		// 	'placeholder' => "Write a Narration",
+		// ],
 	];
 
 	if($ap){
@@ -1392,12 +1392,11 @@ function poAdvance($po_id){
 	$advance = \App\Models\PmsModels\SupplierPayment::where([
 		'bill_type' => 'po-advance',
 		'purchase_order_id' => $po_id
-	])->sum('pay_amount');
+	])->sum('total_amount');
 	$percentage = 0;
 	if($gross_price > 0 && $advance > 0){
 		$percentage = (($advance*100)/$gross_price);
 	}
-
 	return [
 		'gross_price' => $gross_price,
 		'percentage' => $percentage,

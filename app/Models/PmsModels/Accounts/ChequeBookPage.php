@@ -4,6 +4,7 @@ namespace App\Models\PmsModels\Accounts;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\PmsModels\Accounts\ChequeRegister;
 
 class ChequeBookPage extends Model
 {
@@ -24,6 +25,11 @@ class ChequeBookPage extends Model
     public function entries()
     {
         return $this->hasMany(ChequeBookPageEntry::class);
+    }
+
+    public function chequeRegister()
+    {
+        return $this->hasMany(ChequeRegister::class,'cheque_book_page_id','id');
     }
 
     public static function boot(){

@@ -29,7 +29,10 @@
                             <div v-if="pidata.item_name === 'Thread' || pidata.item_name === 'D-CORE'">
                                 <div class="panel panel-info border-panel">
                                     <div class="panel-body">
-                                        <ThreadComponentEdit :inputs="inputs" :pidata="pidata" :ship_modes="ship_modes"
+                                        <ThreadComponentEdit v-if="parseInt(pidata.library_type) == 1" :inputs="inputs" :pidata="pidata" :ship_modes="ship_modes" :shades="shades" :texes="texes" :thread_brands="thread_brands"
+                                                             :pi_categories="pi_categories" :units="attributes.units" />
+
+                                        <ThreadComponentManualEdit v-else :inputs="inputs" :pidata="pidata" :ship_modes="ship_modes" :shades="shades" :texes="texes" :thread_brands="thread_brands"
                                                              :pi_categories="pi_categories" :units="attributes.units" />
                                     </div>
                                 </div>
@@ -55,13 +58,14 @@
 <script>
     import moment from 'moment'
     import ThreadComponentEdit from './ThreadComponentEdit.vue';
+    import ThreadComponentManualEdit from './ThreadComponentManualEdit.vue';
     import BookingDetailsEdit from './BookingDetailsEdit.vue';
     import ZipperComponentEdit from './ZipperComponentEdit.vue';
 
     export default {
         name: "PIEdit",
         components: {
-            ThreadComponentEdit, BookingDetailsEdit,ZipperComponentEdit
+            ThreadComponentEdit,ThreadComponentManualEdit, BookingDetailsEdit,ZipperComponentEdit
         },
         props:['attributes'],
         data() {
@@ -84,6 +88,10 @@
                 attachments:"",
                 pidata:[],
                 ship_modes:[],
+                shades:[],
+                texes:[],
+                thread_brands:[],
+                tapes:[],
             }
         },
 
@@ -91,6 +99,10 @@
             $('.app-loader').hide();
             this.ship_modes = this.attributes.ship_mode;
             this.pidata = this.attributes.pi_data;
+            this.shades = this.attributes.shades;
+            this.texes = this.attributes.texes;
+            this.thread_brands = this.attributes.thread_brands;
+            this.tapes = this.attributes.tapes;
             this.editIndex = '';
             this.dataLoading = false;
         },

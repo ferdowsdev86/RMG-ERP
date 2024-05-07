@@ -41,11 +41,24 @@ class QuotationController extends Controller
         ini_set('zlib.output_compression', 1);
         ini_set('max_execution_time', 800);
     }
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+    public function quotationHeaderColumns($value='')
+    {
+        return array(
+            ['SL', 'SL'],
+            ['request_proposal', 'request_proposal', 'text-center','width:15%'],
+            ['quotation_date', 'quotation_date', 'text-center'],
+            ['reference_no', 'reference_no', 'text-center'],
+            ['supplier', 'supplier', 'text-left'],
+            ['currency', 'currency', 'text-center'],
+            ['total_price', 'total_price', 'text-right'],
+            ['discount', 'discount', 'text-right'],
+            ['vat', 'vat', 'text-right'],
+            ['gross_price', 'gross_price', 'text-right'],
+            ['status', 'status', 'text-center'],
+            // ['type', 'type', 'text-center'],
+            ['actions', 'actions', 'text-center']
+        );
+    }
     public function index()
     {
         $title='Quotations List';
@@ -126,7 +139,21 @@ class QuotationController extends Controller
                 //     return  number_format($values->gross_price,2);
                 // })
                 ->editColumn('status', function($values){
-                    return  ucfirst($values->status);
+                    $button = '';
+                    if($values->is_approved == 'halt')
+                    {
+                        if($values->tpm_user_id && $values->management_remarks && $values->pm_approved == 1)
+                        {
+                            $button = "<button class='btn btn-sm btn-danger'  data-toggle='tooltip' data-placement='top' title=''
+                            data-original-title='".$values->management_remarks."'>Returned By Management</button>";
+                        }elseif (empty($values->tpm_user_id) && $values->pm_approved == 2) {
+                            $button = "<button class='btn btn-sm btn-danger'  data-toggle='tooltip' data-placement='top' title=''
+                            data-original-title='".$values->remarks."'>Returned</button>";
+                        }
+                    }else{
+                        $button = ucfirst($values->is_approved);
+                    }
+                    return  $button;
                 })
                 ->editColumn('type', function($values){
                     return  ucfirst($values->type);
@@ -145,13 +172,13 @@ class QuotationController extends Controller
 
                  return $actions;
              })
-                ->rawColumns(['request_proposal','reference_no', 'actions'])
+                ->rawColumns(['request_proposal','reference_no', 'actions','status'])
                 ->make(true);
             }
 
             return view('pms.backend.pages.quotation.index', [
                 'title' =>$title,
-                'headerColumns' => $this->estimateHeaderColumns()
+                'headerColumns' => $this->quotationHeaderColumns()
             ]);
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());
@@ -390,8 +417,9 @@ class QuotationController extends Controller
             ['SL', 'SL'],
             ['request_proposal', 'request_proposal', 'text-center'],
             ['requisitions', 'requisitions', 'text-center'],
-            ['products', 'products', 'text-center'],
+            // ['products', 'products', 'text-center'],
             ['suppliers', 'suppliers', 'text-left'],
+            ['status', 'suppliers', 'text-center'],
             ['options', 'options', 'text-center'],
         );
     }
@@ -405,19 +433,18 @@ class QuotationController extends Controller
             ])
             ->where('status','active')
             ->whereDoesntHave('relSelfQuotationSupplierByProposalId', function($query){
-                return $query->whereIn('is_approved', ['approved', 'halt']);
+                return $query->whereIn('is_approved', ['approved']);
             })
             ->when(auth()->user()->hasRole('Purchase-Department'), function($query){
-                return $query->whereIn('is_approved', ['pending', 'pre-processing', 'processing',]);
+                return $query->whereIn('is_approved', ['pending', 'pre-processing', 'processing','halt']);
             })
             ->when(auth()->user()->hasRole('Purchase-Employee'), function($query){
-                return $query->whereIn('is_approved', ['pending', 'pre-processing', 'processing',]);
+                return $query->whereIn('is_approved', ['pending', 'pre-processing', 'processing','halt']);
             })
             ->groupBy('request_proposal_id')
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('id', 'desc');
             });
-
             if (request()->ajax()) {
                 return DataTables::of($quotations)
                 ->addIndexColumn()
@@ -461,53 +488,80 @@ class QuotationController extends Controller
                     );
                 })
 
-                ->addColumn('products', function($quotation){
-                    $products = '';
-                    $sl = 0;
-                    if($quotation->relRequestProposal->requestProposalDetails->count() > 0){
-                        foreach($quotation->relRequestProposal->requestProposalDetails as $key => $product){
-                            if(isset($product->product->id)){
-                                $sl++;
-                                $products .= ($sl > 1 ? ', ' : '').$product->product->name.' '.getProductAttributesFaster($product->product);
-                            }
-                        }
+                // ->addColumn('products', function($quotation){
+                //     $products = '';
+                //     $sl = 0;
+                //     if($quotation->relRequestProposal->requestProposalDetails->count() > 0){
+                //         foreach($quotation->relRequestProposal->requestProposalDetails as $key => $product){
+                //             if(isset($product->product->id)){
+                //                 $sl++;
+                //                 $products .= ($sl > 1 ? ', ' : '').$product->product->name.' '.getProductAttributesFaster($product->product);
+                //             }
+                //         }
+                //     }
+
+                //     return $products;
+                // })
+                // ->filterColumn('products', function ($query, $keyword) {
+                //     return $query->where(function($query) use($keyword){
+                //         return $query->where(function($query) use($keyword){
+                //             return  $query->whereHas('relRequestProposal.requestProposalDetails.product', function($query) use($keyword){
+                //                 return $query->where('name', 'LIKE', '%'.$keyword.'%');
+                //             });
+                //         })
+                //          ->orWhere(function($query) use($keyword){
+                //             return $query->whereHas('relRequestProposal.requestProposalDetails.product.attributes.attributeOption', function ($query) use($keyword) {
+                //                 $query->where('name', 'LIKE', '%'.$keyword.'%');
+                //             })
+                //             ->orWhereHas('relRequestProposal.requestProposalDetails.product.attributes.attributeOption.attribute', function ($query) use($keyword) {
+                //                 $query->where('name', 'LIKE', '%'.$keyword.'%');
+                //             });
+                //          });
+                //     });
+
+                // })
+                // ->orderColumn('products', function ($query, $order) {
+                //     return pleaseSortMe($query, $order, RequestProposal::select('products.name')
+                //         ->join('products', 'products.id', '=', 'request_proposal_details.product_id')
+                //         ->join('request_proposal_details', 'request_proposal_details.request_proposal_id', '=', 'request_proposals.id')
+                //         ->join('request_proposal_requisitions', 'request_proposal_requisitions.request_proposal_id', '=', 'request_proposals.id')
+                //         ->whereColumn('request_proposals.id', 'quotations.request_proposal_id')
+                //         ->take(1)
+                //     );
+                // })
+
+                ->addColumn('status', function($quotation){
+                    $status = '';
+                    $quotaions = collect($quotation->relSelfQuotationSupplierByProposalId)->where('is_approved','halt');
+                    if($quotaions->count() > 0)
+                    {
+                        $management_remarks = $quotaions->whereNotNull('management_remarks')->count() > 0 ? $quotaions->whereNotNull('management_remarks')->first()->management_remarks : '';
+                        $manager_remarks = $quotaions->whereNotNull('remarks')->count() > 0 ? $quotaions->whereNotNull('remarks')->first()->remarks : '';
+                        $status = "<button type='button' class='btn btn-xs btn-danger' data-toggle='tooltip' data-placement='top' title=''
+                        data-original-title='".($management_remarks ?? $manager_remarks)."'>".($quotaions->whereNotNull('tpm_user_id')->count() > 0 ? 'Returned By Management' : 'Returned')."</button>";
+                    }elseif(collect($quotation->relSelfQuotationSupplierByProposalId)->where('is_approved','processing')->count() > 0){
+                        $status = "<button type='button' class='btn btn-xs btn-primary'>Sent For Approval</button>";
+                    }elseif (collect($quotation->relSelfQuotationSupplierByProposalId)->where('is_approved','approved')->count() > 0) {
+                        $status = "<button type='button' class='btn btn-xs btn-success'>Approved</button>";
+                    }else{
+                        $status = "<button type='button' class='btn btn-xs btn-warning'>Draft</button>";
                     }
-
-                    return $products;
+                    return $status;
                 })
-                ->filterColumn('products', function ($query, $keyword) {
-                    return $query->where(function($query) use($keyword){
-                        return $query->where(function($query) use($keyword){
-                            return  $query->whereHas('relRequestProposal.requestProposalDetails.product', function($query) use($keyword){
-                                return $query->where('name', 'LIKE', '%'.$keyword.'%');
-                            });
-                        })
-                         ->orWhere(function($query) use($keyword){
-                            return $query->whereHas('relRequestProposal.requestProposalDetails.product.attributes.attributeOption', function ($query) use($keyword) {
-                                $query->where('name', 'LIKE', '%'.$keyword.'%');
-                            })
-                            ->orWhereHas('relRequestProposal.requestProposalDetails.product.attributes.attributeOption.attribute', function ($query) use($keyword) {
-                                $query->where('name', 'LIKE', '%'.$keyword.'%');
-                            });
-                         });
-                    });
-
-                })
-                ->orderColumn('products', function ($query, $order) {
-                    return pleaseSortMe($query, $order, RequestProposal::select('products.name')
-                        ->join('products', 'products.id', '=', 'request_proposal_details.product_id')
-                        ->join('request_proposal_details', 'request_proposal_details.request_proposal_id', '=', 'request_proposals.id')
-                        ->join('request_proposal_requisitions', 'request_proposal_requisitions.request_proposal_id', '=', 'request_proposals.id')
-                        ->whereColumn('request_proposals.id', 'quotations.request_proposal_id')
-                        ->take(1)
-                    );
-                })
-
                 ->addColumn('suppliers', function($quotation){
                     $suppliers = '';
                     foreach(collect($quotation->relSelfQuotationSupplierByProposalId) as $key => $supplier){
                         if(isset($supplier->relSuppliers->id)){
-                            $suppliers .= '<button class="btn btn-xs btn-primary">'.$supplier->relSuppliers->name.' ('.$supplier->relSuppliers->code.') ['.ucwords($supplier->is_approved).']</button>&nbsp;';
+                            $suppliers .= '<table class="table table-sm table-bordered">
+                            <tbody>
+                            <tr>
+                            <td><b>Quotation No: </b>'.$supplier->reference_no.'</td>
+                            </tr>
+                            <tr>
+                            <td><b>Supplier: </b>'.$supplier->relSuppliers->name.' ('.$supplier->relSuppliers->code.')</td>
+                            </tr>
+                            </tbody>
+                            </table>';
                         }
                     }
                     return $suppliers;
@@ -531,7 +585,7 @@ class QuotationController extends Controller
                 })
                 ->addColumn('options', function($quotation){
                     $options = '';
-                    if(collect($quotation->relSelfQuotationSupplierByProposalId)->whereIn('is_approved', (auth()->user()->hasRole('Purchase-Department') ? ['processing', 'approved', 'halt'] : ['processing', 'approved', 'halt']))->count() == 0){
+                    if(collect($quotation->relSelfQuotationSupplierByProposalId)->whereIn('is_approved', (auth()->user()->hasRole('Purchase-Department') ? ['processing', 'approved'] : ['processing', 'approved']))->count() == 0){
                         $options .= '<a href="'.route('pms.quotation.quotations.cs.compare.list', $quotation->request_proposal_id).'"  title="Compare Process Analysis"  class="btn btn-success btn-xs"><i class="las la-list"></i></a>';
                     }
 
@@ -539,7 +593,7 @@ class QuotationController extends Controller
 
                     return $options;
                 })
-                ->rawColumns(['request_proposal', 'requisitions', 'suppliers', 'options'])
+                ->rawColumns(['request_proposal', 'requisitions', 'suppliers', 'options','status'])
                 ->toJson();
             }
 
@@ -791,7 +845,7 @@ class QuotationController extends Controller
                 'relQuotationItems.relProduct.category.category',
                 'relQuotationItems.relProduct.attributes.attributeOption.attribute',
             ])
-            ->whereIn('is_approved', (auth()->user()->hasRole('Purchase-Department') ? ['pending', 'pre-processing'] : ['pending', 'pre-processing']))
+            ->whereIn('is_approved', (auth()->user()->hasRole('Purchase-Department') ? ['pending', 'pre-processing','halt'] : ['pending', 'pre-processing','halt']))
             ->where('request_proposal_id',$request_proposal_id)
             ->orderby('gross_price','asc')
             ->get();
@@ -854,7 +908,7 @@ class QuotationController extends Controller
                     'id' => $quotation_id,
                     'request_proposal_id' => $request->request_proposal_id
                 ])
-                ->whereIn('is_approved', (auth()->user()->hasRole('Purchase-Department') ? ['pending', 'pre-processing'] : ['pending', 'pre-processing']))
+                ->whereIn('is_approved', (auth()->user()->hasRole('Purchase-Department') ? ['pending', 'pre-processing','halt'] : ['pending', 'pre-processing','halt']))
                 ->first();
 
                 if(isset($modal)){
@@ -865,6 +919,8 @@ class QuotationController extends Controller
                     $modal->supplier_payment_terms_id=$request->supplier_payment_terms_id[$quotation_id];
                     $modal->pm_user_id = $project_manager_id;
                     $modal->pm_approved = $project_manager_id ? 0 : 1;
+                    $modal->remarks = '';
+                    $modal->management_remarks = '';
                     $modal->save();
                 }
             }
@@ -940,6 +996,7 @@ class QuotationController extends Controller
         try {
             $quotations = Quotations::with([
                 // 'relQuotationItems',
+                'relRequestProposal.relQuotations',
                 'relRequestProposal.requestProposalRequisition.relRequisition.project',
                 'relSuppliers',
                 'exchangeRate.currency',
@@ -950,15 +1007,21 @@ class QuotationController extends Controller
                 'is_po_generate' => 'no',
             ]);
             if (auth()->user()->hasRole('PM')) {
-                $quotations->where([['pm_user_id', auth()->user()->id],['pm_approved',0]])
-                ->whereDoesntHave('relRequestProposal.relQuotations', function($query){
-                    return $query->where('is_approved', 'approved');
+                $quotations->where([
+                    ['pm_user_id', auth()->user()->id],
+                    ['pm_approved', 0]
+                ])
+                ->whereDoesntHave('relRequestProposal.relQuotations', function($query) {
+                    return $query->where('pm_approved', 1);
                 })
                 ->whereNotIn('type', ['direct-purchase'])
                 ->when(!datatableOrdering(), function($query){
-                    return $query->orderby('id', 'desc');
+                    return $query->orderBy('id', 'desc');
                 })
                 ->groupBy('request_proposal_id');
+                // ->havingRaw('SUM(pm_approved) = 0');
+
+                // dd($quotations->get());
             }elseif(auth()->user()->hasRole('Top Management') || auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Department-Head'))
             {
                 $quotations->where([['is_approved', 'processing'],['pm_approved',1]])
@@ -1693,6 +1756,7 @@ class QuotationController extends Controller
                         }
                         if(auth()->user()->hasRole('Top Management'))
                         {
+                            $quotationItem->relQuotation->management_remarks = auth()->user()->id;
                             $quotationItem->relQuotation->management_remarks = isset($request->remarks[$quotationItem->quotation_id]) ? $request->remarks[$quotationItem->quotation_id] : '';
                             $quotationItem->relQuotation->tpm_approved_date = date('Y-m-d H:i:s');
                         }else{
@@ -1750,13 +1814,15 @@ class QuotationController extends Controller
      */
 
 
-    public function rejectAll($id)
+    public function rejectAll(Request $request)
     {
 
-        $type = (request()->has('type'))?request()->get('type'):'';
-
+        $type = $request->type;
+        $id   = $request->request_proposal_id;
+        $data['status'] ='error';
         DB::beginTransaction();
         try {
+
             if(auth()->user()->hasRole('PM'))
             {
                 $quotation = Quotations::where('request_proposal_id',$id)
@@ -1767,9 +1833,10 @@ class QuotationController extends Controller
                 })
                 ->when($type != 'direct-purchase', function($query){
                     return $query->whereNotIn('type',['direct-purchase']);
-                })
-                ->update([
-                    'pm_approved' => 2
+                })->update([
+                    'is_approved' => 'halt',
+                    'pm_approved' => 2,
+                    'remarks' => isset($request->remarks[$request->quotaion_radios]) ? $request->remarks[$request->quotaion_radios] : ''
                 ]);
             }else{
                 $quotation = Quotations::where('request_proposal_id',$id)
@@ -1780,28 +1847,37 @@ class QuotationController extends Controller
                 })
                 ->when($type != 'direct-purchase', function($query){
                     return $query->whereNotIn('type',['direct-purchase']);
-                })
-                ->update([
-                    'is_approved'=>'halt',
-                    'pm_approved' => 2
-                ]);
+                })->update([
+                        'is_approved' => 'halt',
+                        // 'pm_approved' => 2,
+                        'tpm_user_id' => auth()->user()->id,
+                        'tpm_approved_date' => date('Y-m-d H:i:s'),
+                        'management_remarks' => isset($request->remarks[$request->quotaion_radios]) ? $request->remarks[$request->quotaion_radios] : ''
+                    ]);
 
-                $proposal = RequestProposal::findOrFail($id);
-                $message = '<span class="notification-links" data-src="'.url('pms/quotation/cs-compare-view-notification/'.$id).'" data-title="Quotation CS">Reference No:'.$proposal->reference_no.'. Rejected All By Management.</span>';
-                CreateOrUpdateNotification('',getManagerInfo('Purchase-Department'),$message,'unread','sent-to-purchase','');
             }
-
+            if($quotation)
+            {
+                $data['status'] = 'success';
+                $data['message'] = 'Successfully Rejected!';
+                // $proposal = RequestProposal::findOrFail($id);
+                // $message = '<span class="notification-links" data-src="'.url('pms/quotation/cs-compare-view-notification/'.$id).'" data-title="Quotation CS">Reference No:'.$proposal->reference_no.'. Rejected All By Management.</span>';
+                // CreateOrUpdateNotification('',getManagerInfo('Purchase-Department'),$message,'unread','sent-to-purchase','');
+            }else{
+                $data['message'] = 'Failed to update Reject status!';
+            }
             DB::commit();
-            if ($type == 'direct-purchase') {
-              return $this->redirectBackWithSuccess('Successfully Rejected!!','pms.quotation.quotations.estimate.reject.list');
-            }
+        //     if ($type == 'direct-purchase') {
+        //       return $this->redirectBackWithSuccess('Successfully Rejected!!','pms.quotation.approval.list');
+        //     }
 
-         return $this->redirectBackWithSuccess('Successfully Rejected!!','pms.quotation.quotations.reject.list');
+        //  return $this->redirectBackWithSuccess('Successfully Rejected!!','pms.quotation.approval.list');
 
-     }catch (Throwable $th){
+     }catch (\Throwable $th){
         DB::rollback();
-        return $this->backWithError($th->getMessage());
+        $data['message'] = $th->getMessage();
     }
+    return response()->json($data);
 }
 
     /**

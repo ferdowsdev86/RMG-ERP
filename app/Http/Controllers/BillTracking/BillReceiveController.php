@@ -603,7 +603,7 @@ class BillReceiveController extends Controller
                     'created_by' => auth()->user()->id,
                     'created_at' => date('Y-m-d H:i:s')
                 ];
-                if(auth()->user()->canany(['Bill Draft']) && empty($billReceive->author_id) && $billReceive->bill->section_type != 3)
+                if(auth()->user()->canany(['Bill Draft']) && empty($billReceive->author_id))
                 {
                     $billReceive->author_id = auth()->user()->id;
                 }
@@ -844,7 +844,8 @@ class BillReceiveController extends Controller
                 'tt_rtgs' => $input->tt_rtgs,
                 'is_draft' => $input->is_draft ? $input->is_draft : 2,
                 'author_id' => $input->is_draft == 2 ? auth()->user()->id : null,
-                'iou_adjustment' => $input->iou_adjust == 2 ? 1 : 0
+                'iou_adjustment' => $input->iou_adjust == 2 ? 1 : 0,
+                'status' => 0
             ]);
             $billReceive = BillReceive::findOrFail($id);
             if($input->bill_receive_type == 13)//Insurance Charge Import
@@ -1193,7 +1194,8 @@ class BillReceiveController extends Controller
                     'exchange_rate' => $input->exchange_rate,
                     'remarks' => $input->remarks,
                     'supplier_id' => $input->cnf_agent_id,
-                    'supplier_type'=> $input->cnf_agent_id ? 'App\Models\Commercial\Setup\CnfAgent' : ''
+                    'supplier_type'=> $input->cnf_agent_id ? 'App\Models\Commercial\Setup\CnfAgent' : '',
+                    'status' => 0
                 ];
 
                 if(empty($input->id))
@@ -1348,7 +1350,8 @@ class BillReceiveController extends Controller
                     'created_by' => auth()->user()->id,
                     'author_id' => auth()->user()->id,
                     'subject_id' => $bill_master->id,
-                    'subject_type' => 'App\Models\Commercial\CFExportBillMaster'
+                    'subject_type' => 'App\Models\Commercial\CFExportBillMaster',
+                    'status' => 0
                 ];
                 if(empty($input->id))
                 {

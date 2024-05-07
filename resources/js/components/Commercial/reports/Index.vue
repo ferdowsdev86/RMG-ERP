@@ -1942,8 +1942,8 @@ export default {
                         this.fields.columns = this.availableColumn.filter(column => ![6,13,17,18,19,21,22,24,26,27,28,29,34,35,36,37,38,39,40,41,42,43,44,45].includes(column.sl));
                         this.fields.focColumns = this.focColumn.filter(column => ![6,13,17,18,19,21,22,24,26,27,28,29,34,35,36,37,38,39,40,41,42,43,44].includes(column.sl));
                     }else if (this.fields.monitoring_type === 'sea_ship_wise_report'){
-                        this.fields.columns = this.availableColumn.filter(column => ![6,14,17,25,27,34,35,36,37,38,39,40,41,42,43,44,45].includes(column.sl));
-                        this.fields.focColumns = this.focColumn.filter(column => ![6,14,17,25,27,34,35,36,37,38,39,40,41,42,43,44].includes(column.sl));
+                        this.fields.columns = this.availableColumn.filter(column => ![6,14,17,25,34,35,36,37,38,39,40,41,42,43,44,45].includes(column.sl));
+                        this.fields.focColumns = this.focColumn.filter(column => ![6,14,17,25,34,35,36,37,38,39,40,41,42,43,44].includes(column.sl));
                     }else if (this.fields.monitoring_type === 'land_road_wise_report'){
                         this.fields.columns = this.availableColumn.filter(column => ![6,13,14,17,18,19,21,22,24,26,34,35,36,37,38,39,40,41,42,43,44,45].includes(column.sl));
                         this.fields.focColumns = this.focColumn.filter(column => ![6,13,14,17,18,19,21,22,24,26,34,35,36,37,38,39,40,41,42,43,44].includes(column.sl));

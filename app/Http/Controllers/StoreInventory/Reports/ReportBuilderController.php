@@ -292,9 +292,10 @@ class ReportBuilderController extends Controller
                 'uom.measurement_short_name as pkg_uom',
                 'gid.receive_qty',
                 'gid.gate_in_id',
-                DB::raw('(SELECT ROUND(SUM(sif.inv_yds), 2) FROM mbm_store_inventory.st_inspection_fabric as sif LEFT JOIN mbm_store_inventory.st_inspection_master as sim ON sim.id = sif.inspection_id WHERE sim.gi_id = gi.id) as challan_qty'),
+                'gid.clr_id',
+                DB::raw('(SELECT ROUND(SUM(sif.inv_yds), 2) FROM mbm_store_inventory.st_inspection_fabric as sif LEFT JOIN mbm_store_inventory.st_inspection_master as sim ON sim.id = sif.inspection_id WHERE sim.gi_id = gi.id AND sif.clr_id = gid.clr_id AND sif.order_id = gid.order_id) as challan_qty'),
                 DB::raw('(SELECT COUNT(sif.id) FROM mbm_store_inventory.st_inspection_fabric as sif LEFT JOIN mbm_store_inventory.st_inspection_master as sim ON sim.id = sif.inspection_id WHERE sim.gi_id = gi.id) as roll_count'),
-                DB::raw('(SELECT SUM(sad.receive_qty) FROM mbm_store_inventory.st_accessories_details as sad WHERE sad.gate_in_id = gi.id) as acc_received'),
+                DB::raw('(SELECT SUM(sad.receive_qty) FROM mbm_store_inventory.st_accessories_details AS sad WHERE sad.gate_in_id = gi.id AND sad.clr_id = gid.clr_id) AS acc_received')
             )
             ->join('mbm_store_inventory.gate_in_details AS gid', 'gid.gate_in_id', '=', 'gi.id')
             ->leftJoin('mbmcomm.import_master AS im', 'im.id', '=', 'gi.import_master_id')
@@ -679,6 +680,7 @@ class ReportBuilderController extends Controller
                                 ->leftJoin('mr_article as art', 'art.id', 'cpd.art_id')
                                 // ->leftJoin('users', 'users.id', 'f.inspected_by')
                                 ->select('st.stl_no', 'art.art_name', 'art.composition', 'art.construction', 'f.id','f.roll_no', 'f.sup_roll_no', 'f.inv_width','f.remarks',
+                                DB::raw("( f.fabric_width_first + f.fabric_width_middle + fabric_width_last ) / 3 as fabric_width_avg"),
                                 // 'f.fabric_width as act_width',
                                 DB::raw("CASE WHEN f.act_width = '' THEN f.inv_width ELSE f.act_width END as act_width"),
                                 // 'f.act_width',
@@ -907,7 +909,7 @@ class ReportBuilderController extends Controller
                                 //     }
                                 //     return $x;
                                 // })
-                                ->sum('act_width') / $total_inspected_rolls), 2, '.', '');
+                                ->sum('fabric_width_avg') / $total_inspected_rolls), 2, '.', '');
 
             if(($total_inspected_yds * $total_avg_width) > 0 && ($total_defect_points * 3600) > 0){
                 $total_point = number_format(($total_defect_points * 3600) / ($total_inspected_yds * $total_avg_width),2,'.','');

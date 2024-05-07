@@ -91,7 +91,7 @@
                                                         <td>{{ item.roll_count }}</td>
                                                         <td>{{ item.package }}</td>
                                                         <td>{{ item.pkg_uom }}</td>
-                                                        <td>{{ item.challan_qty || 'Pending' }}</td>
+                                                        <td>{{ parseInt(item.challan_qty) > 0 ? item.challan_qty : 'Pending' }}</td>
                                                     </tr>
                                                 </template>
                                                 <template v-else>
@@ -116,7 +116,7 @@
                                                             <td>{{ item.roll_count }}</td>
                                                             <td>{{ item.package }}</td>
                                                             <td>{{ item.pkg_uom }}</td>
-                                                            <td>{{ item.challan_qty || 'Pending' }}</td>
+                                                            <td>{{ parseInt(item.challan_qty) > 0 ? item.challan_qty : 'Pending' }}</td>
                                                         </tr>
                                                     </template>
                                                 </template>
@@ -171,7 +171,7 @@
                                                         <td>{{ item.clr_name }}</td>
                                                         <td>{{ item.art_name }}</td>
                                                         <td>{{ item.pkg_uom }}</td>
-                                                        <td>{{ item.acc_received || 'Pending' }}</td>
+                                                        <td>{{ parseInt(item.receive_qty) > 0 ? item.receive_qty : 'Pending' }}</td>
                                                     </tr>
                                                 </template>
                                                 <template v-else>
@@ -191,7 +191,7 @@
                                                             <td>{{ item.clr_name }}</td>
                                                             <td>{{ item.art_name }}</td>
                                                             <td>{{ item.pkg_uom }}</td>
-                                                            <td>{{ item.acc_received || 'Pending' }}</td>
+                                                            <td>{{ parseInt(item.receive_qty) > 0 ? item.receive_qty : 'Pending' }}</td>
                                                         </tr>
                                                     </template>
                                                 </template>

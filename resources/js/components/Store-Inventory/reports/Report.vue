@@ -248,13 +248,22 @@
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_four`">
                                                                         <td style="font-weight:bold;font-size: 7pt;" width="9.23%" v-if="parseInt(r) === 0" class="fp-label">Invoice</td>
-                                                                        <td colspan="2" class="text-right fp-2" width="9.0768%">{{ roll.inv_yds }} y</td>
-                                                                        <td colspan="2" class="text-right fp-2" width="9.0768%">{{ roll.inv_width }}<i v-if="roll.inv_width">"</i> width</td>
+                                                                        <td colspan="2" class="text-right fp-2" width="9.0768%">{{ numberFormat(roll.inv_yds, 2, '.', ',') }} y</td>
+                                                                        <td colspan="2" class="text-right fp-2" width="9.0768%">{{ numberFormat(roll.inv_width, 2, '.', ',') }}<i v-if="roll.inv_width">"</i></td>
                                                                     </tr>
+
                                                                     <tr :key="`${i}_${r}_five`">
                                                                         <td style="font-weight:bold;font-size: 7pt;" width="9.23%" v-if="parseInt(r) === 0" class="fp-label">Actual</td>
-                                                                        <td colspan="2" class="text-right fp-2" width="9.0768%">{{ roll.act_yds }} y</td>
-                                                                        <td colspan="2" class="text-right fp-2" width="9.0768%">{{ roll.act_width }}<i v-if="roll.act_width">"</i> width</td>
+                                                                        <td colspan="2" class="text-right fp-2" width="9.0768%">{{ numberFormat(roll.act_yds, 2, '.', ',') }} y</td>
+                                                                        <td colspan="2" class="text-right fp-2" width="9.0768%">{{ numberFormat(roll.fabric_width_avg, 2, '.', ',') }}<i v-if="roll.fabric_width_avg">"</i> w</td>
+                                                                    </tr>
+
+                                                                    <tr :key="`${i}_${r}_six`">
+                                                                        <td v-if="parseInt(r) === 0" width="9.23%" style="font-weight:bold;font-size: 7pt;" class="fp-label">Cuttable Width</td>
+                                                                        <td class="text-center fp-1" width="4.538%"></td>
+                                                                        <td class="text-right fp-1" width="4.538%">{{ numberFormat(roll.fabric_width_first, 2, '.', ',') }} w</td>
+                                                                        <td class="text-right fp-1" width="4.538%">{{ numberFormat(roll.fabric_width_middle, 2, '.', ',') }} w</td>
+                                                                        <td class="text-right fp-1" width="4.538%">{{ numberFormat(roll.fabric_width_last, 2, '.', ',') }} w</td>
                                                                     </tr>
 
                                                                     <tr :key="`${i}_${r}_eleven`">
@@ -377,7 +386,7 @@
                                                                 <li><strong>Average Cut Width:</strong> {{ summary.avg_cut_width.toFixed(2) }}</li>
                                                             </ul>
                                                             <ul style="list-style:none;padding-top: 9px;margin-left: 10px; font-size: 7pt;" class="mb-0">
-                                                                <li style="display: flex;align-items: center; font-size: 7pt;"><strong>Shipment Point:</strong> {{ summary.shipment_point.toFixed(2) }} Per 100 sq. yds</li>
+                                                                <li style="display: flex;align-items: center; font-size: 7pt;"><strong>Shipment Point:</strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Per 100 sq. yds</li>
                                                             </ul>
                                                         </div>
                                                     </td>
@@ -391,7 +400,7 @@
                                                             
                                                             <ul style="list-style:none;margin-right:10px;" class="mb-0">
                                                                 <li style="border-bottom:1px solid black;text-align:center; font-size: 7pt;">Total Defect Point X 36 X 100 :</li>
-                                                                <li style="text-align:center; font-size: 7pt;">Sample Yds X Sample Width:</li>
+                                                                <li style="text-align:center; font-size: 7pt;">Sample Yds X Cuttable Width:</li>
                                                             </ul>
                                                             <ul style="list-style:none;" class="mb-0">
                                                                 <li style="border-bottom:1px solid black;text-align:center; font-size: 7pt;">{{ resultData.total_defect_points }} X 3600</li>

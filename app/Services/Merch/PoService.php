@@ -340,12 +340,14 @@ class PoService
             }
         }
         $input = $request->all();
-        if(isset($resquestFile) && $category == 'combine'){
-            $input['files']['size color breakdown'] = $resquestFile;
-        }else{
-            $resquestFile = $resquestFile != null?$resquestFile:$request->file("size_color_file");
-            $fname = $summery['value']['po_no'].'-'. uniqid() . '-size-color-breakdown.' . pathinfo($resquestFile->getClientOriginalName(), PATHINFO_EXTENSION);
-            $input['files']['size color breakdown'] = $this->fileSore($resquestFile, $fname);
+        if($resquestType == null){
+            if(isset($resquestFile) && $category == 'combine'){
+                $input['files']['size color breakdown'] = $resquestFile;
+            }else{
+                $resquestFile = $resquestFile != null?$resquestFile:$request->file("size_color_file");
+                $fname = $summery['value']['po_no'].'-'. uniqid() . '-size-color-breakdown.' . pathinfo($resquestFile->getClientOriginalName(), PATHINFO_EXTENSION);
+                $input['files']['size color breakdown'] = $this->fileSore($resquestFile, $fname);
+            }
         }
         $dataFormat['summery'] = $summery['value'];
         $dataFormat['value'] = $sizeBreakdown['value'];

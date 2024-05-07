@@ -557,6 +557,7 @@ class BillTrackingService
                     if($journal['success'] == true)
                     {
                         $data['status'] = true;
+                        $data['entry'] = $journal['entry'];
                     }else{
                         $data['message'] = 'Failed!';
                     }
@@ -909,7 +910,7 @@ class BillTrackingService
             }
         }else{
             $supplier_name = $billReceive->supplier_name;
-            $credit_account_id = $billType->coa_id;
+            $credit_account_id = $billReceive->coa_id ? $billReceive->coa_id : $billType->coa_id;
         }
         return [
             'supplier_category'=>$supplier_type,

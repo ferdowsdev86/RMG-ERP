@@ -564,11 +564,11 @@
                     axios.post(this.url+'/merch/po-modify-auto', fields, config)
                     .then(response => {
                         console.log(response.data);
-                        /*$('.app-loader').hide();
+                        $('.app-loader').hide();
                         $.notify(response.data.message, response.data.type);
                         if(response.data.type === 'success'){
                             window.location.href = response.data.url;
-                        }*/
+                        }
                     })
                     .catch(error => {
                         $('.app-loader').hide();

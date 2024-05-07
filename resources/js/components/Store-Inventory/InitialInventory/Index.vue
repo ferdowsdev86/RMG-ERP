@@ -1855,20 +1855,23 @@ export default {
                         clr.itcp === color.colors[index].itcp
                     );
             })[0];
-
-            color.colors[index].article_id = color_data.article_id ? color_data.article_id : '';
-            color.colors[index].article_name = color_data.article_name ? color_data.article_name : '';
-            color.colors[index].clr_id = color_data.clr_id;
-            color.colors[index].clr_name = color_data.clr_name;
-            color.colors[index].cutable_width = color.width;
-            color.colors[index].item_name = color_data.item_name;
-            color.colors[index].mr_cat_item_id = color_data.mr_cat_item_id;
-            color.colors[index].mr_cat_item_mcat_id = color_data.mr_cat_item_mcat_id;
-            color.colors[index].pi_uom = color_data.pi_uom;
-            color.colors[index].pi_uom_id = color_data.pi_uom_id;
-            color.colors[index].qty = color_data.qty;
-            color.colors[index].price = color_data.pi_price;
-            color.colors[index].receive_qty = color_data.receive_qty;
+            if(color_data)
+            {
+                color.colors[index].article_id = color_data.article_id ? color_data.article_id : '';
+                color.colors[index].article_name = color_data.article_name ? color_data.article_name : '';
+                color.colors[index].clr_id = color_data.clr_id;
+                color.colors[index].clr_name = color_data.clr_name;
+                color.colors[index].cutable_width = color.width;
+                color.colors[index].item_name = color_data.item_name;
+                color.colors[index].mr_cat_item_id = color_data.mr_cat_item_id;
+                color.colors[index].mr_cat_item_mcat_id = color_data.mr_cat_item_mcat_id;
+                color.colors[index].pi_uom = color_data.pi_uom;
+                color.colors[index].pi_uom_id = color_data.pi_uom_id;
+                color.colors[index].qty = color_data.qty;
+                color.colors[index].price = color_data.pi_price;
+                color.colors[index].receive_qty = color_data.receive_qty;
+            }
+            
 
             let total_inv_qty = 0;
             if(color.colors.length > 0)
@@ -2273,7 +2276,7 @@ export default {
                                     clr.colors = [];
                                     let total_inv_qty = 0;
                                     this.fields.item_color_article_data.forEach((item) => {
-                                        if(item.color_name.toLowerCase() === clr.clr_name.toLowerCase() || item.additional_color_name.toLowerCase()  === clr.clr_name.toLowerCase())
+                                        if((item.color_name.toLowerCase() == clr.clr_name.toLowerCase()) || (item.additional_color_name?.toLowerCase()  == clr.clr_name.toLowerCase()))
                                         {
                                             if(!itcp.includes(item.itcp))
                                             {

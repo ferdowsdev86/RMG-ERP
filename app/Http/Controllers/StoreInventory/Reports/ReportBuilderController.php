@@ -293,7 +293,7 @@ class ReportBuilderController extends Controller
                 'gid.receive_qty',
                 'gid.gate_in_id',
                 'gid.clr_id',
-                DB::raw('(SELECT ROUND(SUM(sif.inv_yds), 2) FROM mbm_store_inventory.st_inspection_fabric as sif LEFT JOIN mbm_store_inventory.st_inspection_master as sim ON sim.id = sif.inspection_id WHERE sim.gi_id = gi.id AND sif.clr_id = gid.clr_id) as challan_qty'),
+                DB::raw('(SELECT ROUND(SUM(sif.inv_yds), 2) FROM mbm_store_inventory.st_inspection_fabric as sif LEFT JOIN mbm_store_inventory.st_inspection_master as sim ON sim.id = sif.inspection_id WHERE sim.gi_id = gi.id AND sif.clr_id = gid.clr_id AND sif.order_id = gid.order_id) as challan_qty'),
                 DB::raw('(SELECT COUNT(sif.id) FROM mbm_store_inventory.st_inspection_fabric as sif LEFT JOIN mbm_store_inventory.st_inspection_master as sim ON sim.id = sif.inspection_id WHERE sim.gi_id = gi.id) as roll_count'),
                 DB::raw('(SELECT SUM(sad.receive_qty) FROM mbm_store_inventory.st_accessories_details AS sad WHERE sad.gate_in_id = gi.id AND sad.clr_id = gid.clr_id) AS acc_received')
             )

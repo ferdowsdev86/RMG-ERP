@@ -116,8 +116,9 @@ class GateIn2InventoryController extends Controller
                 $data = $data->get();
 
                 $s = DB::table("mbm_store_inventory.st_stocks as s")
-                        ->select("s.order_id", "s.clr_id", "s.qty", "s.leftover_qty as leftover", "s.uom_id", "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", "o.order_qty", "o.pcd", "a.art_name", "a.composition", "a.construction", "i.item_name", "i.id as item_id", DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, a.id, i.id) as grp_key"))
+                        ->select("stl.stl_no", "s.order_id", "s.clr_id", "s.qty", "s.leftover_qty as leftover", "s.uom_id", "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", "o.order_qty", "o.pcd", "a.art_name", "a.composition", "a.construction", "i.item_name", "i.id as item_id", DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, a.id, i.id) as grp_key"))
                         ->leftJoin('mr_order_entry as o', 'o.order_id', "s.order_id")
+                        ->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id')
                         ->leftJoin('mr_cat_item as i', 'i.id', 's.item_id')
                         ->leftJoin('mr_article as a', 'a.id', 's.art_id')
                         ->where("s.item_type", 1)
@@ -207,6 +208,7 @@ class GateIn2InventoryController extends Controller
                             'pcd' => $a->pcd,
                             'ex_factory_date' => $a->ex_factory_date,
                             'order_qty' => $a->order_qty,
+                            'stl_no' => $a->stl_no,
                             'pi_no' => '-',
                             'gate_code' => '-',
                             'stock' => 'Yes',

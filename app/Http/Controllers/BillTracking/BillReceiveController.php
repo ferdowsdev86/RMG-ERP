@@ -603,7 +603,7 @@ class BillReceiveController extends Controller
                     'created_by' => auth()->user()->id,
                     'created_at' => date('Y-m-d H:i:s')
                 ];
-                if(auth()->user()->canany(['Bill Draft']) && empty($billReceive->author_id) && $billReceive->bill->section_type != 3)
+                if(auth()->user()->canany(['Bill Draft']) && empty($billReceive->author_id))
                 {
                     $billReceive->author_id = auth()->user()->id;
                 }

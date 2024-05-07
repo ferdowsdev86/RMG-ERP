@@ -12,10 +12,13 @@
                         <div class="panel panel-info border-panel">
                             <div class="panel-heading">Order Booking For</div>
                             <div class="panel-body">
-                                <ThreadComponentEdit :singleBoms="singleBom" :shades="shades"
+                                <ThreadComponentEdit v-if="parseInt(attributes.booking_master.library_type) == 1" :singleBoms="singleBom" :shades="shades"
                                                      :booking_master="attributes.booking_master"
                                                      :thread_brands="thread_brands" :fields="fields"
                                                      @submitForm="submitFormData"/>
+                                <ThreadComponentManualEdit v-else :singleBoms="singleBom" :booking_master="attributes.booking_master"
+                                 :shades="shades" :texes="texes" :thread_brands="thread_brands"
+                                                 :fields="fields" @submitForm="submitFormData"/>
                             </div>
                         </div>
                     </div>
@@ -41,13 +44,14 @@
     import moment from 'moment'
     import bookingGreigeEdit from './BookingGreigeEdit.vue';
     import ThreadComponentEdit from './ThreadComponentEdit.vue';
+    import ThreadComponentManualEdit from './ThreadComponentManualEdit.vue';
     import bookingDetailsEdit from './BookingDetailsEdit.vue';
     import ZipperComponentEdit from './ZipperComponentEdit.vue';
 
     export default {
         name: "Booking-Create",
         components: {
-            bookingGreigeEdit,ThreadComponentEdit, bookingDetailsEdit,ZipperComponentEdit
+            bookingGreigeEdit,ThreadComponentEdit,ThreadComponentManualEdit, bookingDetailsEdit,ZipperComponentEdit
         },
         props:['attributes'],
         data() {
@@ -81,6 +85,7 @@
                 selectedItems:[],
                 errors: {},
                 shades:[],
+                texes:[],
                 thread_brands:[],
                 tapes:[],
                 editIndex:'',
@@ -115,6 +120,7 @@
                 if (this.attributes.summary.item[0].item_name === 'Thread' || this.attributes.summary.item[0].item_name === 'D-CORE') {
                     this.editIndex = this.attributes.summary.item_key;
                     this.shades = this.attributes.shades;
+                    this.texes = this.attributes.texes;
                     this.thread_brands = this.attributes.thread_brands;
                     this.singleBom = this.attributes.summary.item;
                 } else if (this.attributes.summary.item[0].item_name === 'Zipper' || this.attributes.summary.item[0].item_name === 'Hidden Zipper' || this.attributes.summary.item[0].item_name === 'Drawcord') {

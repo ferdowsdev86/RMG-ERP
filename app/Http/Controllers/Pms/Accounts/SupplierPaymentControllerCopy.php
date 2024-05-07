@@ -793,7 +793,6 @@ class SupplierPaymentControllerCopy extends Controller
             $systemCurrency = systemCurrency();
             $systemExchangeRates = getExchangeRates($systemCurrency->id, date('Y-m-d', strtotime($request->datetime)), date('H:i:s', strtotime($request->datetime)));
             $systemExchangeRate = isset($systemExchangeRates['rate']->id) ? $systemExchangeRates['rate']->id : false;
-
             $rate = getExchangeRates($request->payment_currency_id, date('Y-m-d', strtotime($request->hidden_datetime)), date('H:i:s', strtotime($request->hidden_datetime)));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
 

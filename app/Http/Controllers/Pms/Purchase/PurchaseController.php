@@ -292,13 +292,18 @@ class PurchaseController extends Controller
 
             $purchaseOrder=PurchaseOrder::findOrFail($id);
             $purchaseOrder->is_send = 'yes';
+            $purchaseOrder->send_to_gate_in = 2;
             $purchaseOrder->save();
 
             $data["email"] = $purchaseOrder->relQuotation->relSuppliers->email;
             $data["title"] = "Purchase Order Email";
             $data["reference_no"] = $purchaseOrder->reference_no;
             $data["purchaseOrder"] = $purchaseOrder;
-
+            PurchaseOrderItem::where('po_id',$id)->update([
+                'send_to_gate_in' => 1,
+                'sent_by' => auth()->user()->id,
+                'sent_time' => date('Y-m-d H:i:s'),
+            ]);
             // $pdf = PDF::loadView('pms.backend.mail.purchase-order-mail', $data)->setOptions(['defaultFont' => 'sans-serif']);
 
             // Mail::send('pms.backend.mail.po_mail_body', $data, function ($message) use ($data, $pdf) {

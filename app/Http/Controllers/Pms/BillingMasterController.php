@@ -34,12 +34,16 @@ class BillingMasterController extends BaseController
             $data['users'] = User::join('hr_as_basic_info','users.associate_id','hr_as_basic_info.associate_id')
             ->selectRaw("users.id,CONCAT(users.name,' | ',users.associate_id) as name,hr_as_basic_info.as_department_id")->get();
             $data['suppliers'] = Suppliers::select('id','name')->get();
-            $data['po_list'] = PurchaseOrder::whereHas('relGoodReceiveNote')->with('relQuotation.relSuppliers')->where([['bill_status','<>',1],['is_send','yes']])->get();
+            // $data['po_list'] = PurchaseOrder::whereHas('relGoodReceiveNote')->with('relQuotation.relSuppliers')->where([['bill_status','<>',1],['is_send','yes']])->get();
             return view('pms.backend.pages.billing.bill-list',$data);
         }else{
             return redirect()->back()->with('Unauthorized');
         }
+    }
 
+    public function bill_po_list()
+    {
+        return response()->json(PurchaseOrder::whereHas('relGoodReceiveNote')->with('relQuotation.relSuppliers')->where([['bill_status','<>',1],['is_send','yes']])->get());
     }
 
     public function dataTable(Request $request)

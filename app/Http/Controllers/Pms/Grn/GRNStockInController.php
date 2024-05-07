@@ -22,6 +22,7 @@ use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\PmsModels\Purchase\PurchaseOrderItem;
 use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
 use App\Models\PmsModels\InventoryModels\InventoryActionControl;
+use Carbon\Carbon;
 
 class GRNStockInController extends Controller
 {
@@ -102,13 +103,13 @@ class GRNStockInController extends Controller
                         return $query->orderBy('reference_no', $order);
                     })
                     ->addColumn('gate_in_date', function($grn){
-                        return date('Y-m-d', strtotime($grn->received_date));
+                        return date('d-M-Y h:i:s A', strtotime($grn->created_at));
                     })
                     ->filterColumn('gate_in_date', function ($query, $keyword) {
-                        $query->where('received_date', 'LIKE', '%'.$keyword.'%');
+                        $query->where('created_at', 'LIKE', '%'.$keyword.'%');
                     })
                     ->orderColumn('gate_in_date', function ($query, $order) {
-                        return $query->orderBy('received_date', $order);
+                        return $query->orderBy('created_at', $order);
                     })
                     ->addColumn('gate_in_qty', function($grn){
                         return $grn->relGoodsReceivedItems->sum('qty');
@@ -321,19 +322,29 @@ class GRNStockInController extends Controller
             ->orderby('goods_received_item_id', 'desc')
             ->get();
 
-            $warehouse_ids = Auth::user()->relUsersWarehouse->pluck('id')->all();
+            $fromDateTime = Carbon::parse($grn->created_at);
+            $toDateTime = Carbon::parse(Carbon::now());
+            $diff = $toDateTime->diffInHours($fromDateTime);
 
-            $purchaseOrder = PurchaseOrder::with(['purchaseOrderRequisitions' ])->find($grn->purchase_order_id);
+            if($diff <= 72)
+            {
+                $warehouse_ids = Auth::user()->relUsersWarehouse->pluck('id')->all();
 
-            $requisition = Requisition::with('requisitionItems')->find($purchaseOrder->purchaseOrderRequisitions[0]['requisition_id']);
+                $purchaseOrder = PurchaseOrder::with(['purchaseOrderRequisitions' ])->find($grn->purchase_order_id);
 
-            if (count($warehouse_ids) > 0) {
-                $warehouses = Warehouses::whereIn('id', $warehouse_ids)->select('name', 'id')->get();
-            } else {
-                $warehouses = Warehouses::select('name', 'id')->get();
+                $requisition = Requisition::with('requisitionItems')->find($purchaseOrder->purchaseOrderRequisitions[0]['requisition_id']);
+
+                if (count($warehouse_ids) > 0) {
+                    $warehouses = Warehouses::whereIn('id', $warehouse_ids)->select('name', 'id')->get();
+                } else {
+                    $warehouses = Warehouses::select('name', 'id')->get();
+                }
+
+                return view('pms.backend.pages.grn-stock-in.grn-stock-in-list', compact('grn_stock_in_lists', 'title', 'warehouses', 'id', 'grn','requisition'));
+            }else{
+                $message = 'The Goods Received Note (GRN) time has expired. GRNs must be completed within 72 hours. The gate-in time was on '.date('d-M-Y h:i:s A',strtotime($grn->created_at));
+                return $this->backWithError($message);
             }
-
-            return view('pms.backend.pages.grn-stock-in.grn-stock-in-list', compact('grn_stock_in_lists', 'title', 'warehouses', 'id', 'grn','requisition'));
         } catch (\Throwable $th) {
             return $this->backWithError($th->getMessage());
         }
@@ -372,7 +383,7 @@ class GRNStockInController extends Controller
         $request->validate([
             'challan_file' => 'mimes:jpeg,jpg,png,gif,pdf|required',
         ]);
-   
+
         DB::beginTransaction();
         $grn = GoodsReceivedNote::with('relPurchaseOrder.relQuotation')->find($request->goods_received_note_id);
         $is_material = $request->is_material;
@@ -448,7 +459,7 @@ class GRNStockInController extends Controller
 
             // dd($stockIns,$grn,$request->all());
             $entry = $this->runLedgerQueries($stockIns, $grn);
-        
+
             if($entry['success'] == true)
             {
                 if(isset($purchase_order_id[0]) && $entry['success']){
@@ -521,7 +532,7 @@ class GRNStockInController extends Controller
                 $message = '<span class="notification-links" data-src="' . route('pms.purchase.order-list.show', $grn->purchase_order_id) . '?view" data-title="Purchase Order Details">Reference No:' . $grn->relPurchaseOrder->reference_no . '. Waiting for the Billing.</span>';
 
                 CreateOrUpdateNotification('', getManagerInfo('Purchase-Department'), $message, 'unread', 'send-to-billing', '');
-            
+
                 DB::commit();
             }else{
                 DB::rollback();

@@ -276,7 +276,8 @@ class BankAcceptanceEntryController extends Controller
                 'currency_id' => $request->currency_id,
                 'dad_status'=>1,
                 'dad_erq'=> $request->dad_erq,
-                'updated_at' => date('Y-m-d H:i:s')
+                'updated_at' => date('Y-m-d H:i:s'),
+                'dad_time' => date('Y-m-d H:i:s')
             ]);
             $exchange_rate = $this->financeService->current_exchange_rate('USD');
             $bank_coa =  $this->financeService->bank_coa($cm_bank_acpt->bank_id,$file_info->hr_unit);

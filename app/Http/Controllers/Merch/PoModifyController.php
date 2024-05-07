@@ -333,6 +333,9 @@ class PoModifyController extends Controller
             // mr_po_size_qty update, delete & check
             if (isset($input["size_group"])) {
                 foreach ($input["size_group"] as $key => $value) {
+                    if(is_array($value)){
+                        $value = (object)$value;
+                    }
                     if ($logActivity == 2 || $value->qty != "" && $value->qty > 0 || $value->qty == '00') {
                         
                         PoSizeQty::updateOrCreate(

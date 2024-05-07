@@ -199,6 +199,7 @@ class BillFinanceController extends Controller
                             $billReceive->bank_id = $request->bank_id;
                             $billReceive->payment_method = $request->payment_method;
                             $billReceive->iou_id = $request->iou_id;
+                            $billReceive->coa_id = $request->coa_id;
                             $billReceive->iou_adjust = $request->iou_adjust;
                             $billReceive->payable_amount = $request->payable_amount > 0 ? $request->payable_amount : 0;
                             $billReceive->receivable_amount = $request->receivable_amount > 0 ? $request->receivable_amount : 0;
@@ -311,6 +312,8 @@ class BillFinanceController extends Controller
                             $data['type'] = 'error';
                             $data['message'] = $journal['message'];
                             return response()->json($data);
+                        }else{
+                            $data['entry'] = $journal['entry'];
                         }
                     }elseif (in_array($billReceive->status,[8,15])) {
                         $remove_journal = $this->billTrackingService->remove_previous_journal($billReceive);
@@ -328,7 +331,7 @@ class BillFinanceController extends Controller
                 $causer = User::find($approval->causer_id);
                 $data['message'] = 'Bill already '.($approval->status == 1 ? 'approved by' : 'rejected by').' '.$causer->name.'. Please click refresh button.';
             }
-     
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

@@ -832,6 +832,7 @@ class BillReceiveController extends Controller
             }else{
                 $supplierType = empty($input->supplier_name) ? self::SUPPLIER_TYPE[$billType->supplier_type] : '';
             }
+            $billReceive = BillReceive::findOrFail($id);
             $collection = collect($input)->only(['bill_receive_type','amount','currency','unit_id','remarks','invoice_no','bill_of_date','iou_id','iou_adjust'])
             ->merge([
                 'department_id' => $departmentId,
@@ -843,11 +844,11 @@ class BillReceiveController extends Controller
                 'transport_bill_type' => $input->bill_receive_type == 1 ? $input->transport_bill_type : '',
                 'tt_rtgs' => $input->tt_rtgs,
                 'is_draft' => $input->is_draft ? $input->is_draft : 2,
-                'author_id' => $input->is_draft == 2 ? auth()->user()->id : null,
+                'author_id' => $input->is_draft == 2 ? auth()->user()->id : ($billReceive->author_id ? $billReceive->author_id : null),
                 'iou_adjustment' => $input->iou_adjust == 2 ? 1 : 0,
                 'status' => 0
             ]);
-            $billReceive = BillReceive::findOrFail($id);
+
             if($input->bill_receive_type == 13)//Insurance Charge Import
             {
                 $collection = $collection->merge([

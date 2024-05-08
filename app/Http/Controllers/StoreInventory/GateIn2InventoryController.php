@@ -116,7 +116,7 @@ class GateIn2InventoryController extends Controller
                 $data = $data->get();
 
                 $s = DB::table("mbm_store_inventory.st_stocks as s")
-                        ->select("stl.stl_no", "s.order_id", "s.clr_id", "s.qty", "s.leftover_qty as leftover", "s.uom_id", "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", "o.order_qty", "o.pcd", "a.art_name", "a.composition", "a.construction", "i.item_name", "i.id as item_id", DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, a.id, i.id) as grp_key"))
+                        ->select("stl.stl_no", "s.order_id", "s.clr_id", "s.qty", 's.stock', "s.leftover_qty as leftover", "s.uom_id", "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", "o.order_qty", "o.pcd", "a.art_name", "a.composition", "a.construction", "i.item_name", "i.id as item_id", DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, a.id, i.id) as grp_key"))
                         ->leftJoin('mr_order_entry as o', 'o.order_id', "s.order_id")
                         ->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id')
                         ->leftJoin('mr_cat_item as i', 'i.id', 's.item_id')
@@ -177,7 +177,8 @@ class GateIn2InventoryController extends Controller
                     $item->unit = isset($units[$item->unit_id]) && isset($units[$item->unit_id]['hr_unit_short_name']) ? $units[$item->unit_id]['hr_unit_short_name'] : '';
                     $item->stock = isset($s[$item->order_id]) && isset($s[$item->order_id][$item->clr]) ? 'Yes' : 'N/A';
                     
-                    $item->stock_qty = isset($s[$item->grp_key]) ? (float)$s[$item->grp_key]->qty : 0;
+                    $item->inventory_qty = isset($s[$item->grp_key]) ? (float)$s[$item->grp_key]->qty : 0;
+                    $item->stock_qty = 0;
                     $item->incomplete_stock_qty = (float)$item->total_yds - $item->bin_qty;
 
                     if ($item->incomplete_stock_qty < 0) {
@@ -196,7 +197,7 @@ class GateIn2InventoryController extends Controller
 
                     return $item;
                 })->filter();
-
+                
                 $s->map(function ($a) use (&$data, &$serial, $buyers, $units, $colors) {
                     if ($a->used == false) {
                         $data[] = (object)[
@@ -212,7 +213,8 @@ class GateIn2InventoryController extends Controller
                             'pi_no' => '-',
                             'gate_code' => '-',
                             'stock' => 'Yes',
-                            'stock_qty' => $a->qty,
+                            'inventory_qty' => $a->qty,
+                            'stock_qty' => $a->stock??0,
                             'incomplete_stock_qty' => 0,
                             'leftover' => $a->leftover,
                             'order_month' => Carbon::create()->month($a->order_month)->Format('F'),
@@ -239,6 +241,12 @@ class GateIn2InventoryController extends Controller
                         
                     }
 
+                    if($request->has_inventory === 'true') {
+                        $invst = $data->where('inventory_qty', '>', 0)->toArray();
+                        if(count($invst) > 0) {
+                            $finalData = count($finalData) > 0 ?array_merge($finalData, $invst):$invst;
+                        }
+                    }
                     if($request->has_stock === 'true') {
                         $sto = $data->where('stock_qty', '>', 0)->toArray();
                         if(count($sto) > 0) {
@@ -262,6 +270,7 @@ class GateIn2InventoryController extends Controller
                         'serial' => -1,
                         'order_qty' => collect($data)->sum('order_qty'),
                         'incomplete_stock_qty' => collect($data)->sum('incomplete_stock_qty'),
+                        'inventory_qty' => collect($data)->sum('inventory_qty'),
                         'stock_qty' => collect($data)->sum('stock_qty'),
                         'leftover' => collect($data)->sum('leftover'),  
                     ]);
@@ -279,6 +288,7 @@ class GateIn2InventoryController extends Controller
                     'serial' => -1,
                     'order_qty' => collect($data)->sum('order_qty'),
                     'incomplete_stock_qty' => collect($data)->sum('incomplete_stock_qty'),
+                    'inventory_qty' => collect($data)->sum('inventory_qty'),
                     'stock_qty' => collect($data)->sum('stock_qty'),
                     'leftover' => collect($data)->sum('leftover'),
                 ];

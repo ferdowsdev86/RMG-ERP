@@ -68,13 +68,16 @@
                                             <th class="vertical-align" width="120">Article</th>
                                             <th class="vertical-align" width="80">Consumption</th>
                                             <!-- <th class="vertical-align" width="80">App Consumption</th> -->
+                                            <th class="vertical-align" width="100">Inventory</th>
                                             <th class="vertical-align" width="100">Stock</th>
-                                            <th class="vertical-align" width="100">Return</th>
+                                            <th class="vertical-align" width="100">LeftOver</th>
+                                            <th class="vertical-align" width="100">Return Stock</th>
+                                            <th class="vertical-align" width="100">Return LeftOver</th>
                                         </tr>
                                     </thead>
                                     <tbody class="xyz-body">
                                         <tr class="type-active top_fixed_area">
-                                            <td colspan="3">
+                                            <td colspan="6">
                                                 <h4 class="capilize text-blue" >
                                                     {{ details.item_name }}
                                                 </h4>
@@ -93,8 +96,13 @@
                                                     <input type="number" step="any" v-model="value.approved_consumption" class="form-control cursor-pointer">
                                                 </td> -->
                                                 <td>{{ value.qty }} {{ value.uom_name }}</td>
+                                                <td>{{ value.stock }} {{ value.uom_name }}</td>
+                                                <td>{{ value.leftover_qty }} {{ value.uom_name }}</td>
                                                 <td class="table-warning">
-                                                    <input type="text" step="any" v-model="value.issue_qty" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
+                                                    <input type="text" step="any" v-model="value.issue_stock" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
+                                                </td>
+                                                <td class="table-warning">
+                                                    <input type="text" step="any" v-model="value.issue_leftover" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
                                                 </td>
                                             </tr>
                                         </template>
@@ -108,18 +116,18 @@
                 <div class="panel panel-info border-panel">
                     <div class="panel-body">
                         <div class='row'>
-                            <div class='col-sm-6'>
+                            <div class='col-sm-3'>
                                 <div class="form-group has-float-label mb-0">
                                     <textarea v-model="fields.remarks" id="remarks" class="form-control" rows="2"></textarea>
                                     <label for="remarks">Remarks</label>
                                 </div>
                             </div>
-                            <div class='col-sm-6'>
+                            <div class='col-sm-9'>
                                 <div class='row'>
                                     <div class="col-md-4 pr-0">
                                         <div class="form-group has-float-label">
                                             <v-select required v-model="fields.floor_id" :options="floors"
-                                                    label="hr_floor_name" @input="getFloorLines"
+                                                    label="hr_floor_name" @input="getFloorLines('on-change')"
                                                     :reduce="floor=>floor.hr_floor_id" id="unit_floor"
                                                     placeholder="Type to search unit floor ...">
                                                 <template slot="no-options">
@@ -173,12 +181,12 @@
                                         </div>
                                     </div>
                                     <div class="col-sm-2 pr-0">
-                                        <div class="form-check">
+                                        <!-- <div class="form-check">
                                             <input class="form-check-input" type="checkbox" v-model="fields.left_over" id="flexCheckDefault">
                                             <label class="form-check-label" for="flexCheckDefault">
                                                 Left Over
                                             </label>    
-                                        </div>
+                                        </div> -->
                                     </div>
                                     <div class='col-sm-2 pr0'>
                                         <div class="submit-invoice invoice-save-btn pull-right">
@@ -308,7 +316,7 @@
 </template>
 <script>
     export default {
-        name: "storeInventoryIssueCreate",
+        name: "storeInventoryReturnCreate",
         data() {
             return {
                 url: window.location.origin,
@@ -354,23 +362,35 @@
             this.fields.type = 1;
             this.fields.unit_id = this.attributes.unit_id;
             this.fields.buyer_id = this.attributes.buyer_id;
-            // this.fields.floor_id = this.attributes.floor_id;
-            // this.fields.line_id = this.attributes.line_id;
+            
             this.fields.department_id = '65';
             this.departments = this.attributes.departments;
+            
             this.getFloors();
+            // this.fields.line_id = parseInt(this.attributes.line_id);
         },
         methods: {
             dataChange(type){
 
             },
-            getFloorLines() {
+            getFloorLines(cat=null) {
                 let floor_id = this.fields.floor_id;
+                this.fields.line_id = '';
                 this.lines = [];
                 axios.get('/production-tracking/floor-lines?floor_id=' + floor_id)
                     .then(response => {
                         this.lines = response.data;
-                        // this.fields.line_id = this.attributes.line_id;
+                        if(cat === 'initial'){
+                            if(this.fields.unit_id == 1){
+                                this.fields.line_id = 620;
+                            }else if(this.fields.unit_id == 2){
+                                this.fields.line_id = 290;
+                            }else if(this.fields.unit_id == 3){
+                                this.fields.line_id = 241;
+                            }else if(this.fields.unit_id == 8){
+                                this.fields.line_id = 290;
+                            }
+                        }
                     })
                     .catch(err => {
                         console.error(err)
@@ -391,17 +411,26 @@
                 }
             },
             getFloors() {
-                let unit_id =  this.fields.unit_id;
-                this.floors = [];
-                this.lines = [];
+                let unit_id = this.fields.unit_id;
                 this.fields.floor_id = '';
                 this.fields.line_id = '';
+                this.floors = [];
+                this.lines = [];
+                
                 if (unit_id !== null) {
                     axios.get('/production-tracking/floors?unit_id=' + unit_id)
                         .then(response => {
                             this.floors = response.data;
-                            // this.fields.floor_id = this.attributes.floor_id;
-                            // this.getFloorLines();
+                            if(this.fields.unit_id == 1){
+                                this.fields.floor_id = 112;
+                            }else if(this.fields.unit_id == 2){
+                                this.fields.floor_id = 85;
+                            }else if(this.fields.unit_id == 3){
+                                this.fields.floor_id = 67;
+                            }else if(this.fields.unit_id == 8){
+                                this.fields.floor_id = 85;
+                            }
+                            this.getFloorLines('initial');
                         })
                         .catch(err => {
                             console.error(err)
@@ -436,7 +465,7 @@
                 this.fields.order_qty = this.fields.order.order_qty;
                 this.fields.stl_no = this.fields.order.stl_no;
                 this.fields.order_id = this.fields.order.order_id;
-                console.log("this.fields.order", this.fields.order);
+                // console.log("this.fields.order", this.fields.order);
             },
             onOrderSearch(search, loading) {
                 if (search.length) {
@@ -488,7 +517,7 @@
                     params: this.fields,
                 })
                 .then(response => {
-                    console.log(response.data)
+                    // console.log(response.data)
                     if(response.data.type === 'success'){
                         this.itemList = response.data.value;
                     }else{
@@ -526,19 +555,10 @@
                     let qty = 0;
                     let msg = '';
                     Object.values(this.selectedItems).forEach((item) => {
-                        if(item.issue_qty > 0 && item.issue_qty > item.qty)
-                        {
-                            msg = 'Issue qty can not be exists stock qty';
-                            count++;
-                        }else if(item.issue_qty > 0 && (item.approved_consumption === '' || item.approved_consumption === null))
-                        {
-                            msg = 'Approve consumption can not be null!';
-                            count++;
-                        }
-                        qty += parseFloat(item.issue_qty)??0;
+                        qty += parseFloat(item.issue_stock+item.issue_leftover)??0;
                     });
                     if(parseFloat(qty) < 0.1){
-                        msg = 'Issue qty can not be null!';
+                        msg = 'Return qty can not be null!';
                         count++; 
                     }
                     if(count === 0)

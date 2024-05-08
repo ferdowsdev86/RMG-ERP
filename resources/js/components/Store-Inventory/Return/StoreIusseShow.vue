@@ -48,62 +48,22 @@
                                     <table class="table table-bordered" style="width:100%;">
                                         <thead class="table-head">
                                             <tr>
-                                                <th class="text-center" style="width: 5% !important;">
-                                                    SL&nbsp;No
-                                                </th>
-                                                <th class="text-center" style="width: 7% !important;">
-                                                   Description
-                                                </th>
-
-                                                <th class="text-center" style="width: 7% !important;">
-                                                    Order
-                                                </th>
-                                                <th class="text-center"  style="width: 7% !important;">
-                                                    Order Qty
-                                                </th>
-                                                <th class="text-center" style="width: 7% !important;">
-                                                    Stock Qty
-                                                </th>
-                                                <th class="text-center" style="width: 7% !important;">
-                                                    Return Qty
-                                                </th>
-                                                <!-- <th class="text-center" style="width: 7% !important;">
-                                                    Balance Qty
-                                                </th>
-                                                <th class="text-center" style="width: 7% !important;">
-                                                    Today Req
-                                                </th>
-                                                <th class="text-center" style="width: 7% !important;">
-                                                    Today Issue
-                                                </th> -->
-                                                <th v-if="tableData.type== 1" class="text-center" style="width: 7% !important;">
-                                                    Roll Qty
-                                                </th>
-                                                <th v-if="tableData.type== 1" class="text-center" style="width: 7% !important;">
-                                                    Shade
-                                                </th>
-                                                <th v-if="tableData.type== 2" class="text-center" style="width: 7% !important;">
-                                                    Tape Color
-                                                </th>
-                                                <th v-if="tableData.type== 2" class="text-center" style="width: 7% !important;">
-                                                    Measurement Size
-                                                </th>
-                                                <th class="text-center" style="width: 7% !important;">
-                                                    Remarks
-                                                </th>
+                                                <th rowspan="2" class="vertical-align text-center">SL&nbsp;No </th>
+                                                <th rowspan="2" class="vertical-align text-center">Description</th>
+                                                <th colspan="2" class="vertical-align text-center">Return</th>
+                                                <th colspan="2" class="vertical-align text-center">Balance</th>
+                                                <th rowspan="2" class="vertical-align text-center">Remarks</th>
+                                            </tr>
+                                            <tr>
+                                                <th class="vertical-align text-center">Stock</th>
+                                                <th class="vertical-align text-center">LeftOver</th>
+                                                <th class="vertical-align text-center">Stock</th>
+                                                <th class="vertical-align text-center">LeftOver</th>
                                             </tr>
                                         </thead>
 
-                                        <tbody >
-                                            
-                                            <tr v-if="table_length < 1">
-                                                <td colspan="13">
-                                                    <h4 class="text-center">
-                                                        No Data Found
-                                                    </h4>
-                                                </td>
-                                            </tr>
-                                            <tr v-for="(data, k) in items" :key="k" v-else>
+                                        <tbody>
+                                            <tr v-for="(data, k) in items" :key="k">
                                                 <td class="text-center">
                                                     {{ items.indexOf(data) + 1 }}
                                                 </td>
@@ -112,32 +72,19 @@
                                                     <br>
                                                     {{ data.description }}
                                                 </td>
-
-                                                <td class="text-center">
-                                                    {{ data.order_code }}
-                                                </td>
-                                                <td class="text-center" >
-                                                    {{ data.order_qty}}
-                                                </td>
+                                                
                                                 <td class="text-center">
                                                     {{ data.stock_qty}}
                                                 </td>
                                                 <td class="text-center">
-                                                    {{data.total_issue_qty}}
-                                                </td>
-                                                <!-- <td class="text-center">
-                                                    {{data.available_qty}}
+                                                    {{data.leftover_qty}}
                                                 </td>
                                                 <td class="text-center">
-                                                    {{data.total_qty}}
+                                                    {{data.total_stock }}
                                                 </td>
                                                 <td class="text-center">
-                                                    {{ data.today_issue }}
-                                                </td> -->
-                                                <td class="text-center" v-if="tableData.type== 1">{{ data.roll_qty }}</td>
-                                                <td class="text-center" v-if="tableData.type== 1">{{data.shade_name}}</td>
-                                                <td class="text-center" v-if="tableData.type== 2">{{ data.tape_color}}</td>
-                                                <td class="text-center" v-if="tableData.type== 2">{{ data.size_length}}</td>
+                                                    {{data.total_leftover }}
+                                                </td>
                                                 <td class="text-center">{{data.remarks}}</td>
                                              
                                             </tr>
@@ -246,7 +193,7 @@
 <script>
     import SimplePrint from "simple-print";
     export default {
-        name: "StoreInventoryRequisitionShow",
+        name: "StoreReturnShow",
         data() {
             return {
                 fields: {

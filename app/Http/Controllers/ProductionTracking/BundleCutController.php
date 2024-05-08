@@ -422,6 +422,7 @@ class BundleCutController extends Controller
             $q->line_name = $getLine[$q->line_id]['hr_line_name']??'';
             $q->country_name = $getCountry[$q->po_delivery_country]->cnt_name??'';
             $q->shade = trim(str_replace(['SHADE', 'SHADES'], '', strtoupper($q->shade)));
+            $q->po_remarks = trim(str_replace(['DENIM '], '', strtoupper($q->po_remarks)));
             preg_match('/(?<=\()(.+)(?=\))/is', $q->body, $match);
             if(!isset($match[0]) || $match[0] == ''){
                 $match[0] = $q->body;

@@ -11,6 +11,7 @@ use App\Services\Finance\FinanceService;
 use App\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
+use App\Models\StoreInventory\StStocks;
 use Validator;
 
 class StoreReturnController extends Controller
@@ -47,13 +48,14 @@ class StoreReturnController extends Controller
         // $itemCat = item_category_by_id();
 
         $query = DB::table('mbm_store_inventory.st_return as i')
+             ->leftJoin('mbm_store_inventory.st_return_details as rd','i.id', 'rd.issue_id')
              ->leftJoin('mbm_store_inventory.st_requisition as r','i.requisition_id', 'r.id')
              ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
              ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
              ->leftJoin('mr_buyer as b', 'i.buyer_id','b.b_id')
              ->leftJoin('users as u', 'i.employee_id','u.id')
              ->leftJoin('mr_material_category as mat','r.item_type','mat.mcat_id')
-             ->select('r.*','mat.mcat_name as item_category','u.name','i.issue_no','b.b_shortname as buyer_name','i.issue_date','i.style_no as stl_no', 'i.order_no','i.id as i_id')
+             ->select('r.*','mat.mcat_name as item_category','u.name','i.issue_no','b.b_shortname as buyer_name','i.issue_date','i.style_no as stl_no', 'i.order_no','i.id as i_id', DB::raw('(stock_qty+leftover_qty) as total_return'))
              ->when($request->filled('issue_no'), function ($q) use ($request) {
                 $q->where('i.issue_no', $request->issue_no);
             })
@@ -78,6 +80,7 @@ class StoreReturnController extends Controller
             ->when($request->filled('issue_date'), function ($q) use ($request) {
                 $q->where('i.issue_date', $request->issue_date);
             })
+            ->orderBy('i.id', 'desc')
             ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('i.issue_no', 'like', "%{$request->search}%")
@@ -110,7 +113,7 @@ class StoreReturnController extends Controller
         } else {
             $per_page = $request->per_page;
         }
-
+        
         $query = $query->paginate($per_page);
 
         return new QueryBuilderBaseDataTableCollection($query);
@@ -431,13 +434,15 @@ class StoreReturnController extends Controller
             $size = size_by_id();
 
             $issue = StoreInventoryReturn::with('details','requisition')->findOrFail($id);
+            $issue->details = collect($issue->details)->map(function($q)use($item){
+                $q->item_name = $item[$q->item_id]->item_name;
+                return $q;
+            });
 
-            //d('start',$issue);
-
-            $po_get= DB::table("mr_purchase_order as mp")->select(
-                "mp.*")
-            ->where('po_id',$issue->po_id)
-            ->first();
+            // $po_get= DB::table("mr_purchase_order as mp")->select(
+            //     "mp.*")
+            // ->where('po_id',$issue->po_id)
+            // ->first();
 
             $buyer_get= DB::table("mr_buyer as mb")->select(
                 "mb.*")
@@ -482,21 +487,6 @@ class StoreReturnController extends Controller
             $issue->created_by=$user->where('id', $issue->created_by)->first();
             $issue->approve_by=$user->where('id', $issue->approve_by)->first();
             $issue->buyer_name = $buyer_get->b_shortname??'';
-
-            $details = collect($issue->details)->map(function ($q) {
-                $order = DB::table('mr_order_entry')->where('order_id', $q->order_id)->first();
-                $stock = DB::table('mbm_store_inventory.st_stocks')->where('order_id', $q->order_id)->first();
-                $q->issue_req_qty = $q->req_qty??'';
-                $q->total_issue_qty = $q->qty??''; 
-                $q->today_issue = $q->qty??'';
-                $q->roll_qty = '';
-                $q->order_code = $order->order_code;
-                $q->order_qty = $order->order_qty;
-                $q->stock_qty = $stock->qty;
-                return $q;
-            });
-
-            // return $issue;
 
             return view("store_inventory.return_view", compact("issue"));
         } catch (\Exception $e) {
@@ -888,10 +878,9 @@ class StoreReturnController extends Controller
         $data['type'] = 'error';
         try {
             $getStock = DB::table('mbm_store_inventory.st_stocks')
-                ->select('id', 'item_id', 'qty', 'clr_id', 'pi_consumption', 'uom_id', 'size_length', 'art_id', 'shade_id', 'thread_brand', 'tex_id', 'depends_on', 'tape_id', 'size_id', 'qty', 'leftover_qty')
+                ->select('id', 'item_id', 'qty', 'stock', 'clr_id', 'pi_consumption', 'uom_id', 'size_length', 'art_id', 'shade_id', 'thread_brand', 'tex_id', 'depends_on', 'tape_id', 'size_id', 'qty', 'leftover_qty')
                 ->where('order_id', $request->order_id)
                 ->get();
-            // dd($getStock);
             $items = item_by_id();
             $colors = material_color_by_id();
             $articles = article_by_id();
@@ -921,7 +910,8 @@ class StoreReturnController extends Controller
                 $q->size_length = $q->size_length !=null?', #Length-'.$q->size_length:'';
                 $q->description = $q->clr_name.$q->size_name.$q->tape_name.$q->size_length.$q->shade_name.$q->tex_name;
                 $q->description = ltrim($q->description, ', #');
-                $q->issue_qty = 0;
+                $q->issue_stock = 0;
+                $q->issue_leftover = 0;
                 unset($q->depends_on, $q->clr_name, $q->shade_name, $q->tex_name, $q->tape_name, $q->size_name);
                 return $q;
             })->sortBy('item_id')->groupBy('item_id', true)->map(function($q){
@@ -967,7 +957,7 @@ class StoreReturnController extends Controller
             $issue = collect($request)->only([
                 "unit_id", "buyer_id", "issue_date", "floor_id", "line_id", "employee_id", "department_id"
             ])->merge([
-                'issue_no' => 'M' . $issueNo,
+                'issue_no' => 'R' . $issueNo,
                 'requisition_id' => '',
                 'type' => 0,
                 'style_no' => $request->stl_no,
@@ -981,7 +971,7 @@ class StoreReturnController extends Controller
 
             // Update the 'issue_no' with the generated issue ID
             DB::table('mbm_store_inventory.st_return')->where('id', $issueId)->update([
-                'issue_no' => 'M' . $issueNo . '-' . $issueId
+                'issue_no' => 'R' . $issueNo . '-' . $issueId
             ]);
             // get 
             // get issue details
@@ -989,24 +979,32 @@ class StoreReturnController extends Controller
             $details = [];
             foreach ($request->items as $items) {
                 foreach ($items['values'] as $key => $value) {
-                    if($value['issue_qty'] > 0){
-                        // issue update
-                        $issueDetails = [
-                            'issue_id' => $issueId,
-                            'order_id' => $request->order_id,
-                            'item_id' => $value['item_id'],
-                            'uom_id' => $value['uom_id'],
-                            'qty' => $value['issue_qty'],
-                            'req_qty' => $value['issue_qty'],
-                            'requisition_details_id' => '',
-                            'description' => $value['description']??null
-                        ];
-                        $details[] = $issueDetails;
+                    $issueQty = (float)$value['issue_stock'] + (float)$value['issue_leftover'];
+                    
+                    if($issueQty > 0){
                         // stock update
-                        $qty = $value['qty'] + $value['issue_qty'];
-                        $leftover_qty = $value['leftover_qty'] + $value['issue_qty'];
-                        $updatedArray = $request->left_over ? ['leftover_qty' => $leftover_qty] : ['qty' => $qty];
-                        DB::table('mbm_store_inventory.st_stocks')->where('id', $value['id'])->update($updatedArray);
+                        $currentStock = StStocks::findOrFail($value['id']);
+                        if($currentStock != null){
+                            $qty = (float)($currentStock['stock'] + $value['issue_stock']);
+                            $leftover_qty = (float)($currentStock['leftover_qty'] + $value['issue_leftover']);
+                            // issue update
+                            $issueDetails = [
+                                'issue_id' => $issueId,
+                                'order_id' => $request->order_id,
+                                'item_id' => $value['item_id'],
+                                'uom_id' => $value['uom_id'],
+                                'stock_qty' => $value['issue_stock'],
+                                'leftover_qty' => $value['issue_leftover'],
+                                'total_stock' => $qty,
+                                'total_leftover' => $leftover_qty,
+                                'req_qty' => $issueQty,
+                                'requisition_details_id' => '',
+                                'description' => $value['description']??null
+                            ];
+                            $details[] = $issueDetails;
+                            $currentStock->update(['stock' => $qty, 'leftover_qty' => $leftover_qty]);
+                        }
+                        
                     }
                 }
             }
@@ -1022,6 +1020,9 @@ class StoreReturnController extends Controller
                 foreach ($chunk as $key => $n) {
                     DB::table('mbm_store_inventory.st_return_details')->insertOrIgnore(collect($n)->toArray());
                 }
+            }else{
+                $result['message'] = "No Stock Quantity Found!";
+                return $result;
             }
             // requisition update
             

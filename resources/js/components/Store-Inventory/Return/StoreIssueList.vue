@@ -260,6 +260,14 @@
                             textAlign: "center",
                         },
                         {
+                            title: "Total Return",
+                            type: "text",
+                            key: "total_return",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
                             title: "Approve By",
                             type: "text",
                             key: "approval_name",

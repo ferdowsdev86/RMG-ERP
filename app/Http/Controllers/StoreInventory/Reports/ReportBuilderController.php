@@ -1660,12 +1660,19 @@ class ReportBuilderController extends Controller
     {
         $data =  GateIn::whereHas('inspection_master')
             ->whereIn('receiver_unit_id', auth()->user()->unit_permissions())
+            ->whereNotNull('receive_status')
             ->where(function($q)use($request){
                 $q->where('challan_no','LIKE',"%{$request->search_text}%")
                 ->orWhere('inv_no', 'LIKE', "%{$request->search_text}%");
             })
-        ->select('id as value', DB::raw("CONCAT_WS('-', challan_no, inv_no) as label"))->get();
-
+        ->select('id as value', DB::raw("CONCAT_WS('-', challan_no, inv_no) as label"), 'receiver_unit_id')->get();
+        $unit = unit_by_id();
+        $data = collect($data)->map(function($q)use($unit){
+            $unitName = '-'.$unit[$q->receiver_unit_id]['hr_unit_short_name']??'';
+            $q->label = $q->label.$unitName;
+            unset($q->receiver_unit_id);
+            return $q;
+        });
         return response()->json($data);
     }
 

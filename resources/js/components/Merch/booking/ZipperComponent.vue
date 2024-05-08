@@ -177,7 +177,7 @@
 
                     <template v-for="(d, ck) in orderDeta.orderPo">
                         <tr :key="ck" class="sticky-heading-2">
-                            <td :colspan="fields.buyer_id === '49' ? 15 : 13" style="vertical-align: top !important;">
+                            <td :colspan="fields.buyer_id === '49' ? 16 : 14" style="vertical-align: top !important;">
                                 <span v-if="fields.buyer_id === '68'">{{ d.color_name }} | {{
                                         d.remarks
                                     }} | {{ d.additional_color }}</span>

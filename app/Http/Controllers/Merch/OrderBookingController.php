@@ -1199,11 +1199,6 @@ class OrderBookingController extends Controller
             $data['texes'] = TexCount::where([['supplier_id',$booking_master->booking_supplier_id],['b_id',$booking_master->mr_buyer_b_id]])
                 ->select('id','supplier_id','tex_name','length','price','b_id','dcore_price','tex_type',
                 DB::raw("CONCAT(CONCAT(tex_name,' (',length),'','M)') as tex_name_length"))->get();
-            // if($booking_master->library_type == 2)
-            // {
-            //     $data['shades'] = collect($data['shades'])->all();
-            //     $data['texes'] = collect($data['texes'])->all();
-            // }
 
             $data['thread_brands'] = DB::table('mr_thread_brand')->get();
 
@@ -2637,6 +2632,7 @@ class OrderBookingController extends Controller
                     }else{
                         $size = $k;
                     }
+
                     if ($style_reference) {
                         $measurement = $k || $k == '0' ? collect($size_measurements)->where('style_reference', $style_reference)->where('size', $size)->first() : '';
                         // dd($measurement);
@@ -2654,28 +2650,37 @@ class OrderBookingController extends Controller
                         }
 
                         if ($bd->item_name == 'Hidden Zipper') {
-                            $ps->size_length = $measurement ? $measurement->additional_measurement : '';
+                            $ps->size_length = $measurement ? $measurement->additional_measurement : $size;
+                            $ps->length = $measurement ? $measurement->additional_measurement : '';
                         } elseif ($bd->item_name == 'Drawcord') {
-                            $ps->size_length = $measurement ? $measurement->drawcord_measurement : '';
+                            $ps->size_length = $measurement ? $measurement->drawcord_measurement : $size;
+                            $ps->length = $measurement ? $measurement->drawcord_measurement : '';
                         } else {
-                            $ps->size_length = $measurement ? $measurement->measurement : '';
+                            $ps->size_length = $measurement ? $measurement->measurement : $size;
+                            $ps->length = $measurement ? $measurement->measurement : '';
                         }
                     } else {
+
                         $measurement = $k || $k == '0' ? collect($size_measurements)->where('style_id', $bd->mr_style_stl_id)->where('size', $size)->first() : '';
 
                         if (!$measurement) {
                             $measurement = $k || $k == '0' ? collect($size_measurements)->where('supplier_id', $booking_supplier_id)->where('size', $size)->first() : '';
                         }
+
                         if ($bd->item_name == 'Hidden Zipper') {
-                            $ps->size_length = $measurement ? $measurement->additional_measurement : '';
+                            $ps->size_length = $measurement ? $measurement->additional_measurement : $size;
+                            $ps->length = $measurement ? $measurement->additional_measurement : '';
                         } elseif ($bd->item_name == 'Drawcord') {
-                            $ps->size_length = $measurement ? $measurement->drawcord_measurement : '';
+                            $ps->size_length = $measurement ? $measurement->drawcord_measurement : $size;
+                            $ps->length = $measurement ? $measurement->drawcord_measurement : '';
                         } else {
-                            $ps->size_length = $measurement ? $measurement->measurement : '';
+                            $ps->size_length = $measurement ? $measurement->measurement : $size;
+                            $ps->length = $measurement ? $measurement->measurement : '';
                         }
                     }
 
                 } else {
+
                     $ps->size_length = '';
                 }
                 $ps->po_id = $pzs[0]->po_id;
@@ -2739,6 +2744,7 @@ class OrderBookingController extends Controller
             {
                 return collect($size_list)->values();
             }else{
+                // dd(collect($size_list)->groupBy('size_length'));
                 $size_group = collect($size_list)->groupBy('size_length')->map(function ($s) use ($cs, $bd) {
                     $sg = (object)[];
                     $size_name = preg_split("/(\/| \?|=|X|x|-)/", $s[0]->size_name)[0];
@@ -2748,7 +2754,7 @@ class OrderBookingController extends Controller
                         $size_name = $s[0]->size_name;
                     }
                     $sg->size_name = $size_name;
-                    $sg->size_length = $s[0]->size_length;
+                    $sg->size_length = $s[0]->length;
                     $sg->po_id = $s[0]->po_id;
                     $sg->mr_product_size_name = rtrim(implode(',', collect($s)->pluck('size_name')->all()), ',');
                     $sg->mr_product_size_id = rtrim(implode(',', collect($s)->pluck('mr_product_size_id')->all()), ',');

@@ -44,7 +44,7 @@ class PurchaseOrder extends Model
         'iou_id',
         'receiver_id',
         'project_id',
-        'fr_id','bill_status','bill_due_amount'
+        'fr_id','bill_status','bill_due_amount','send_to_gate_in'
     ];
 
     public function relQuotation()

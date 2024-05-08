@@ -44,12 +44,10 @@
                             </div>
                         </div>
                         <div class="col-md-3 pb-0">
-                            <div class="form-group has-required has-float-label">
-                                <label>Date</label>
-                                <div class="custom-input-div">
-                                    <input class="form-control float-right" id="from_date" type="date" placeholder="Last Shipment Date From..." v-model.lazy="options.filter.from_date" style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
-                                    <input class="form-control float-right" id="to_date" type="date" placeholder="Last Shipment Date To..." v-model.lazy="options.filter.to_date" style="height: 28px !important;margin-top: 5px;"  />
-                                </div>
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                <input class="form-control text-right" id="amount" type="text"
+                                    v-model="options.filter.amount" />
+                                <label for="amount">Amount</label>
                             </div>
                         </div>
                         <div class="col-md-3 pb-0">
@@ -72,12 +70,15 @@
                             </div>
                         </div>
                         <div class="col-md-3 pb-0">
-                            <div class="form-group m-0 has-float-label select-search-group">
-                                <input class="form-control" id="amount" type="text"
-                                    v-model="filterAmount" />
-                                <label for="amount">Amount</label>
+                            <div class="form-group has-required has-float-label">
+                                <label>Date</label>
+                                <div class="custom-input-div">
+                                    <input class="form-control float-right" id="from_date" type="date" placeholder="Last Shipment Date From..." v-model.lazy="options.filter.from_date" style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                    <input class="form-control float-right" id="to_date" type="date" placeholder="Last Shipment Date To..." v-model.lazy="options.filter.to_date" style="height: 28px !important;margin-top: 5px;"  />
+                                </div>
                             </div>
                         </div>
+
                     </div>
                     <div class="row">
                         <div class="col-sm-12 col-md-10">

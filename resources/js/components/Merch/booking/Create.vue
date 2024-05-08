@@ -921,7 +921,7 @@
             allChecked() {
                 this.check_garment_qty = 0;
                 this.check_req_qty = 0;
-                // let reQty = 0;
+                let items = 0;
                 if ( document.getElementById('itemAll').checked==true) {
 
                     for (let i = 0; i < Object.values(this.orderList).length; i++)
@@ -935,9 +935,11 @@
                         {
                             document.getElementById('item-'+this.orderList[i].id).checked = true;
                             this.selectedItems.push(this.orderList[i]);
+                            items++;
                         }
                     }
                 }
+                this.libraryType = items > 0 ? true : false;
                 if (document.getElementById('itemAll').checked==false) {
                     for (let i = 0; i < Object.values(this.orderList).length; i++)
                     {
@@ -1300,13 +1302,11 @@
 
                     if(document.getElementById(x) != null)
                     {
+                        console.log(value.item_name);
                         if(document.getElementById(x).checked == false && document.getElementById(x).disabled == false)
                         {
+                            console.log(1);
                             checkAll = true;
-                            if((['Thread','D-CORE']).includes(value.item_name))
-                            {
-                                items++;
-                            }
                         }
                     }
                 });
@@ -1360,6 +1360,8 @@
                         if(document.getElementById(x).checked == false && document.getElementById(x).disabled == false)
                         {
                             checkAll = true;
+
+                        }else{
                             if((['Thread','D-CORE']).includes(value.item_name))
                             {
                                 items++;

@@ -2,16 +2,6 @@
     <div class="row">
         <div class="col-sm-12">
             <div class="panel panel-info">
-                <div class="row p-2">
-                    <div class="col-6"></div>
-
-                    <div class="col-3 text-right"></div>
-                    <div class="col-md-3 text-right">
-                        <button class="btn btn-primary btn-sm" @click="addBillReceive"><i
-                            class="las la-plus-circle"></i> Add New
-                        </button>
-                    </div>
-                </div>
                 <div class="col-sm-12">
                     <div class="panel panel-info">
                         <div class="panel-body">
@@ -39,20 +29,53 @@
                                     </div>
                                 </div>
                                 <div class="col-md-3 pb-0">
+                                    <div class="form-group m-0 has-float-label select-search-group">
+                                        <input class="form-control" id="reference_no" type="text" v-model.lazy="options.filter.reference_no" />
+                                        <label for="reference_no">Reference No <i class="fa fa-info-circle" title="Export Invoice No., Import Bl, HBL No."></i></label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3 pb-0" v-if="attributes.super_admin || attributes.finance_user">
+                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                        <v-select v-model="options.filter.user_id" :options="attributes.users"
+                                                    label="name" :reduce="users=>users.id"
+                                                    :id="'user_id'"></v-select>
+                                        <label :for="'user_id'">Employee</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 pb-0">
+                                    <div class="form-group m-0 has-float-label select-search-group">
+                                        <input class="form-control text-right" id="amount" type="text"
+                                            v-model="options.filter.amount" />
+                                        <label for="amount">Amount</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 pb-0">
+                                    <div class="form-group has-required has-float-label">
+                                        <label>Amount</label>
+                                        <div class="custom-input-div">
+                                            <div style="position: relative;margin-right: 5px;">
+                                                <input class="form-control text-right" id="min_amount" type="text" min="1"
+                                                v-model.lazy="options.filter.min_amount"
+                                                style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                                <span class="amount-head">Min</span>
+                                            </div>
+                                            <div style="position: relative;">
+                                                <input class="form-control text-right" id="max_amount" type="text" min="1"
+                                                    v-model.lazy="options.filter.max_amount"
+                                                    style="height: 28px !important;margin-top: 5px;" />
+                                                <span class="amount-head">Max</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 pb-0">
                                     <div class="form-group has-required has-float-label">
                                         <label>Date</label>
                                         <div class="custom-input-div">
                                             <input class="form-control float-right" id="from_date" type="date" placeholder="Last Shipment Date From..." v-model.lazy="options.filter.from_date" style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
                                             <input class="form-control float-right" id="to_date" type="date" placeholder="Last Shipment Date To..." v-model.lazy="options.filter.to_date" style="height: 28px !important;margin-top: 5px;"  />
                                         </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-3 pb-0" v-if="attributes.super_admin">
-                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <v-select v-model="options.filter.user_id" :options="attributes.users"
-                                                    label="name" :reduce="users=>users.id"
-                                                    :id="'user_id'"></v-select>
-                                        <label :for="'user_id'">Employee</label>
                                     </div>
                                 </div>
                             </div>
@@ -77,49 +100,44 @@
 
                                     <a href="javascript:void(0)"
                                        @click.prevent="refreshTable"
-                                       class="btn btn-primary btn-sm rounded-pill mr-1">
+                                       class="btn btn-danger btn-sm rounded-pill mr-1">
                                         <i class="la la-refresh"></i> Refresh
                                     </a>
                                 </div>
-                                <!-- <div class="col-sm-12 col-md-2">
-                                    <div class="form-group has-search">
-                                        <span class="fa fa-search form-control-feedback"></span>
-                                        <input type="search" class="form-control border-primary search-input"
-                                               v-model="options.request.search"
-                                               autofocus
-                                               placeholder="Type here to search...">
-                                    </div>
-                                </div> -->
+                                <div class="col-sm-12 col-md-2 text-right">
+                                    <button class="btn btn-primary btn-sm" @click="addBillReceive"><i
+                                        class="las la-plus-circle"></i> Add New
+                                    </button>
+                                </div>
                             </div>
                             <template>
                                 <div class="row">
                                     <div class="col-sm-12 col-md-12">
-                                        <div class="table-container">
-                                            <table class="table table-bordered" id="app-table">
+                                        <div class="table-container table-responsive">
+                                            <table class="table table-bordered table-sm table-head" id="app-table">
                                                 <thead>
                                                 <tr>
-                                                    <th class="text-center table-title"
+                                                    <th class="text-center table-title bg-primary text-white"
                                                         v-for="(column, index) in options.columns"
                                                         :key="index" v-if="column.isVisible">
                                                         {{ column.title }}
 
                                                         <template v-if="column.orderable">
-                                            <span class="pull-right cursor-pointer"
-                                                  v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
-                                                  @click.prevent="orderable(column)">
-                                                &#8595;
-                                            </span>
+                                                            <span class="pull-right cursor-pointer"
+                                                                v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
+                                                                @click.prevent="orderable(column)">
+                                                                &#8595;
+                                                            </span>
                                                             <span class="pull-right cursor-pointer"
                                                                   v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
                                                                   @click.prevent="orderable(column)">
-                                                &#8593;
-                                            </span>
+                                                                &#8593;
+                                                            </span>
                                                             <span class="pull-right cursor-pointer"
                                                                   v-else
                                                                   @click.prevent="orderable(column)">
-                                                &#8593;
-                                                &#8595;
-                                            </span>
+                                                                &#8593;
+                                                            </span>
                                                         </template>
                                                     </th>
                                                 </tr>
@@ -141,18 +159,19 @@
                                                         <template v-else-if="column.type === 'text'">
                                                             <template v-if="column.key === 'bill_no'">
                                                                 <template v-if="parseInt(row.bill_receive_type) === 22">
-                                                                    {{ row.subject !== null ? row.subject?.import_master?.transp_doc_no1 : ''}} 1
+                                                                    {{ row.subject !== null ? row.subject?.import_master?.transp_doc_no1 : ''}}
                                                                 </template>
                                                                 <template v-else-if="parseInt(row.bill_receive_type) === 23">
-                                                                    {{ row.subject !== null ? row.subject?.export_master?.bl_no : ''}} 2
+                                                                    {{ row.subject !== null ? row.subject?.export_master?.bl_no : ''}}
                                                                 </template>
                                                                 <template v-else>
 
                                                                     <template v-if="row.com_invoice.length > 0">
-                                                                        {{ row.com_invoice.map(item => item.invoice_no).join(', ') }} 4
+                                                                        <span v-html="addNewLine(row.com_invoice.map(item => item.invoice_no).join(', '))"></span>
+                                                                        <!-- {{ addNewLine(row.com_invoice.map(item => item.invoice_no).join(', ')) }} -->
                                                                     </template>
                                                                     <template v-else-if="row.invoice.length > 0">
-                                                                        {{ row.invoice.map(item => item.invoice).join(', ') }} 3
+                                                                        {{ row.invoice.map(item => item.invoice).join(', ') }}
                                                                     </template>
                                                                     <template v-else>
                                                                         {{ row.code }}
@@ -215,7 +234,7 @@
                                 <div class="row row-pagination" v-if="options.loader === false">
                                     <div class="col-sm-12 col-md-12">
                                         <nav aria-label="Page navigation example">
-                                            <ul class="pagination justify-content-end">
+                                            <ul class="pagination justify-content-center">
                                                 <li class="page-item"
                                                     :class="options.meta.current_page === 1 ? 'disabled' : ''">
                                                     <a class="page-link"
@@ -232,10 +251,8 @@
                                                     </a>
                                                 </li>
 
-                                                <template
-                                                    v-for="(pagination, pagination_index) in options.links.pagination_links">
-                                                    <li class="page-item"
-                                                        :class="[pagination.active === true ? 'active' : (pagination.url === null ? 'disabled' : '')]">
+                                                <template v-for="(pagination, pagination_index) in options.links.pagination_links">
+                                                    <li :key="pagination_index" class="page-item" :class="[pagination.active === true ? 'active' : (pagination.url === null ? 'disabled' : '')]">
                                                         <a class="page-link"
                                                            @click.prevent="getDataLoad(pagination.url)">
                                                             {{ pagination.label }}
@@ -1343,7 +1360,7 @@ export default {
                         title: 'Generated By',
                         type: 'text',
                         key: 'created_by',
-                        isVisible:  this.attributes.super_admin,
+                        isVisible:  this.attributes.super_admin || this.attributes.finance_user,
                         orderable: false
                     },
                     {
@@ -1375,7 +1392,11 @@ export default {
                     from_date:'',
                     to_date:'',
                     invoice_no:'',
-                    user_id:''
+                    reference_no:'',
+                    user_id:'',
+                    min_amount:'',
+                    max_amount:'',
+                    amount:'',
                 },
             },
             timer: null,
@@ -1434,6 +1455,9 @@ export default {
         "options.filter.invoice_no": function () {
             this.getDataLoad();
         },
+        "options.filter.reference_no": function () {
+            this.getDataLoad();
+        },
         "options.filter.user_id": function () {
             this.getDataLoad();
         },
@@ -1445,6 +1469,27 @@ export default {
                     this.options.filter.to_date = this.options.filter.from_date;
                 } else {
                     this.getDataLoad();
+                }
+            }
+        },
+        'options.filter.amount': function(newValue) {
+            this.getDataLoad();
+        },
+        "options.filter.min_amount": function () {
+            if (parseFloat(this.options.filter.min_amount) >= 0 &&  parseFloat(this.options.filter.max_amount) >= 0) {
+                if (parseFloat(this.options.filter.min_amount) <= parseFloat(this.options.filter.max_amount)) {
+                    this.getDataLoad();
+                } else {
+                    $.notify("The minimum amount must be lower than or equal to maximum amount", "error");
+                }
+            }
+        },
+        "options.filter.max_amount": function () {
+            if (parseFloat(this.options.filter.min_amount) >= 0 &&  parseFloat(this.options.filter.max_amount) >= 0) {
+                if (parseFloat(this.options.filter.min_amount) <= parseFloat(this.options.filter.max_amount)) {
+                    this.getDataLoad();
+                } else {
+                    $.notify("The minimum amount must be lower than or equal to maximum amount", "error");
                 }
             }
         },
@@ -2080,6 +2125,34 @@ export default {
             {
                 this.fields.amount = parseFloat(invoice_amount).toFixed(2);
             }
+        },
+        addNewLine(invoices)
+        {
+            // Check if the invoices string contains 'MBL:' or 'HBL:'
+            let containsMBLorHBL = invoices.includes('MBL:') || invoices.includes('HBL:');
+
+            // Split the invoices string by ', '
+            let parts = invoices.split(', ');
+
+            // Define the threshold for new line insertion
+            let threshold = containsMBLorHBL ? 2 : 3;
+
+            // Join the parts array, adding a newline after every threshold element
+            let result = parts.reduce((acc, cur, index) => {
+            // Add current part to the accumulator
+            acc += cur.trim();
+
+            // Add newline after every threshold element
+            if ((index + 1) % threshold === 0 && index !== parts.length - 1) {
+                acc += '<br>';
+            } else {
+                acc += ', ';
+            }
+
+            return acc;
+            }, '');
+
+            return result;
         }
     },
 };
@@ -2198,4 +2271,26 @@ export default {
         align-items: center;
         padding: 5px;
     }
+    .amount-head{
+    position: absolute;
+    top: 6px;
+    left: 1px !important;
+    height: 25px;
+    width: 30px;
+    background: white;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+}
+#app-table tr td:nth-child(5)
+{
+    white-space: nowrap !important;
+}
+#app-table tbody tr td:nth-child(7)
+{
+    text-align: right !important;
+}
+
 </style>

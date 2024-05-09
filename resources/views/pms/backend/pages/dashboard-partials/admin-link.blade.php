@@ -1,16 +1,16 @@
  @php
- $userData = userData();
- $projectData = projectData();
- $storeData = storeData();
- $purchaseStats = purchaseStats();
- $gateManagerData = gateManagerData();
- $gateQualityControllerData = gateQualityControllerData();
+//  $userData = userData();
+//  $projectData = projectData();
+//  $storeData = storeData();
+//  $purchaseStats = purchaseStats();
+//  $gateManagerData = gateManagerData();
+//  $gateQualityControllerData = gateQualityControllerData();
  @endphp
 
  <div class="col-lg-12 pl-0">
     <div class="iq-card iq-card-block iq-card-stretch iq-card-height">
         <div class="iq-card-body pb-0">
-            <div class="row"> 
+            <div class="row">
                 <div class="col-sm-12">
                     <div class="iq-card">
                         <div class="iq-card-body bg-primary rounded pt-2 pb-2 pr-2">
@@ -22,10 +22,10 @@
                             </div>
                         </div>
                     </div>
-                </div> 
-                
+                </div>
 
-                @if(!Auth::user()->hasRole('Super Admin') )
+
+                {{-- @if(!Auth::user()->hasRole('Super Admin') )
                 @include('pms.backend.pages.dashboard-partials.users')
                 @endif
 
@@ -65,7 +65,7 @@
                 @include('pms.backend.pages.dashboard-partials.accounts')
                 @endif
 
-                @include('pms.backend.pages.dashboard-partials.scripts')
+                @include('pms.backend.pages.dashboard-partials.scripts') --}}
             </div>
         </div>
     </div>

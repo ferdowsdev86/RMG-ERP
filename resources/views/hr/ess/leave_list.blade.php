@@ -21,8 +21,8 @@
             <td>{{ $leave->leave_from }}</td>
             <td>{{ $leave->leave_to }}</td>
             <td>
-                @if($leave->leave_supporting_file)
-                <a href='{{ url("$leave->leave_supporting_file") }}'><i class="fa fa-file bigger-200"></i></a>
+                @if($leave->file)
+                <a href='{{ url("$leave->file") }}'><i class="fa fa-file bigger-200"></i></a>
                 @else
                 No File
                 @endif

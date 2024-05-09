@@ -558,7 +558,7 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
     {
         /*if($value['as_unit_id'] == 2){
             $yearMonth = explode('-', $value['firstDayMonth']);
-            if($yearMonth[1] == '06'){
+            if($value['firstDayMonth'] != date('Y-m')){
                 $value['tableName'] = 'hr_att_temp';
             }
         }*/

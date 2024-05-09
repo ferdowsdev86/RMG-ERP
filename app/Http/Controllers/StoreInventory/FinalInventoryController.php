@@ -838,7 +838,7 @@ class FinalInventoryController extends Controller
                         ];
                         $invInsert[] = $p;
 
-                        $p['groupKey'] = $row['order_id'].'-'.$row['item_id'].'-'.$row['clr_id'].'-'.$row['art_id'];
+                        $p['groupKey'] = $request->unit_id.'-'.$row['order_id'].'-'.$row['item_id'].'-'.$row['clr_id'].'-'.$row['art_id'];
                         $p['pi_consumption'] = $pi_consumption;
                         $p['garment_qty'] = $row['garments_qty'];
                         $p['order_qty'] = $row['item_order_qty'];
@@ -848,20 +848,40 @@ class FinalInventoryController extends Controller
                     }
                 }
                 // stock update
+                // dd($stInvData);
                 if(count($stInvData) > 0){
                     $clrWiseStock = collect($stInvData)->groupBy('groupKey', true);
                     $ordId = collect($selectItem)->pluck('order_id')->first();
                     $itemId = collect($selectItem)->pluck('item_id')->first();
                     $stQuery = StStocks::where('order_id', $ordId)
-                        ->select('id', 'qty', 'receive_qty', 'garment_qty', 'order_qty', 'bom_id', DB::raw("CONCAT(CONCAT(CONCAT(order_id, '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as item_clr"))
+                        ->select('id', 'qty', 'receive_qty', 'garment_qty', 'order_qty',DB::raw("CONCAT(unit_id, '-', bom_id) as unit_bom_id"), 'bom_id', DB::raw("CONCAT(CONCAT(CONCAT(order_id, '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as item_clr"), DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(unit_id, '-', order_id), '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as unit_item_clr"))
                         ->where('item_id', $itemId)
                         ->get();
-                    $stBomId = $stQuery->groupBy('bom_id', true);
-                    // dd('hi', $stBomId);
-                    $stItemClr = $stQuery->groupBy('item_clr', true);
+                    // dd($clrWiseStock, $stQuery);
+                    $stBomId = $stQuery->groupBy('unit_bom_id', true);
+                    // dd($stBomId);
+                    $stItemClr = $stQuery->groupBy('unit_item_clr', true);
                     // dd($clrWiseStock, $stItemClr);
                     foreach ($clrWiseStock as $key => $value) {
                         $p = $value->first();
+
+                        /*$stQuery = StStocks::select('id', 'qty', 'stock', 'receive_stock', 'receive_qty', 'garment_qty', 'order_qty')
+                        ->where('unit_id', $p['unit_id'])
+                        ->where('order_id', $p['order_id'])
+                        ->where('item_id', $p['item_id']);
+                        if((int)$p['clr_id'] == 0){
+                            $stQuery->whereNull('clr_id');
+                        }else{
+                            $stQuery->where('clr_id', $p['clr_id']);
+                        }
+                        if((int)$p['art_id'] == 0){
+                            $stQuery->whereNull('art_id');
+                        }else{
+                            $stQuery->where('art_id', $p['art_id']);
+                        }
+                        $stStock = $stQuery->first();
+                        dd($stStock);*/
+                        
                         $st = [];
                         $st['order_id'] = $p['order_id'];
                         $st['item_id'] = $p['item_id'];
@@ -878,12 +898,15 @@ class FinalInventoryController extends Controller
                         $st['created_by'] = auth()->user()->id;
                         $st['qty'] = $value->sum('qty')??0;
                         $st['receive_qty'] = $value->sum('qty')??0;
-                        if(isset($stBomId[$st['bom_id']]) || isset($stItemClr[$key])){
-                            if(isset($stBomId[$st['bom_id']])){
-                                $preStock = $stBomId[$st['bom_id']]->first();
+
+
+                        if(isset($stItemClr[$key])){
+                            /*if(isset($stBomId[$st['unit_id'].'-'.$st['bom_id']])){
+                                $preStock = $stBomId[$st['unit_id'].'-'.$st['bom_id']]->first();
                             }else{
                                 $preStock = $stItemClr[$key]->first();
-                            }
+                            }*/
+                            $preStock = $stItemClr[$key]->first();
                             $stockUpdate[] =
                             [
                                 'data' => 

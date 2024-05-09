@@ -18,7 +18,7 @@
 @section('main-content')
 <div class="row pt-4">
 
-    <div class="col-lg-3 pr-0">
+    {{-- <div class="col-lg-3 pr-0">
         <div class="iq-card p-3" style="padding-top: 5px !important;">
             <div class="iq-card-header d-flex justify-content-between p-0 bg-white">
                 <div class="iq-header-title">
@@ -78,19 +78,19 @@
                 <canvas class="charts" data-data="{{ implode(',', array_values($typeWiseEntries['current-fiscal-year'])) }}" data-labels="{{ implode(',', array_keys($typeWiseEntries['current-fiscal-year'])) }}" data-chart="doughnut" data-legend-position="top" data-title-text="" width="200" height="210"></canvas>
             </div>
         </div>
-    </div>
+    </div> --}}
 
     @php
-        $chartData = implode(',', array_values(getDateWiseTotalTransactions(date('Y-m-d', strtotime('-30 days')), date('Y-m-d'))));
+        // $chartData = implode(',', array_values(getDateWiseTotalTransactions(date('Y-m-d', strtotime('-30 days')), date('Y-m-d'))));
 
-        if(isset($entryTypes[0])){
-            foreach($entryTypes as $key => $entryType){
-                $chartData .= '|'.implode(',', array_values(getDateWiseTotalTransactions(date('Y-m-d', strtotime('-30 days')), date('Y-m-d'), $entryType->id)));
-            }
-        }
+        // if(isset($entryTypes[0])){
+        //     foreach($entryTypes as $key => $entryType){
+        //         $chartData .= '|'.implode(',', array_values(getDateWiseTotalTransactions(date('Y-m-d', strtotime('-30 days')), date('Y-m-d'), $entryType->id)));
+        //     }
+        // }
     @endphp
 
-    <div class="col-lg-12 mb-3">
+    {{-- <div class="col-lg-12 mb-3">
         <div class="iq-card p-3" style="padding-top: 5px !important;">
             <div class="iq-card-header d-flex justify-content-between p-0 bg-white">
                 <div class="iq-header-title">
@@ -114,7 +114,7 @@
                 <canvas class="bar-charts" id="income-expense" data-data="{{ implode(',', array_values($incomes)) }}|{{ implode(',', array_values($expenses)) }}" data-labels="{{ implode(',', array_values(dateRange(date('Y-m-01'), date('Y-m-t'), 'd-M')))  }}" data-legend-position="top" data-title-text="Income,Expense" width="200" height="65"></canvas>
             </div>
         </div>
-    </div>
+    </div> --}}
 </div>
 @endsection
 @include('accounting.backend.pages.scripts')

@@ -32,28 +32,29 @@ class DashboardController extends Controller
 
         $title='PMS Dashboard';
 
-        $proposals = RequestProposal::with('relQuotations')->count();
-        $quotationList=Quotations::where(['status'=>'active', 'is_approved'=>'approved', 'is_po_generate'=>'yes'])->count();
+        // $proposals = RequestProposal::with('relQuotations')->count();
+        // $quotationList=Quotations::where(['status'=>'active', 'is_approved'=>'approved', 'is_po_generate'=>'yes'])->count();
 
-        $purchaseOrderList = PurchaseOrder::count();
+        // $purchaseOrderList = PurchaseOrder::count();
 
-        $quotationsData=Quotations::where(['status'=>'active','is_po_generate'=>'no'])
-            ->whereNotIn('is_approved',['pending','approved'])
-            ->orderBy('id','desc')
-            ->groupBy('request_proposal_id')
-            ->get();
+        // $quotationsData=Quotations::where(['status'=>'active','is_po_generate'=>'no'])
+        //     ->whereNotIn('is_approved',['pending','approved'])
+        //     ->orderBy('id','desc')
+        //     ->groupBy('request_proposal_id')
+        //     ->get();
 
-        $quotationListArray = [];
-        foreach ($quotationsData as $data){
-            foreach (Auth::user()->relApprovalRange as $range){
-                if ($range->min_amount <= $data->relQuotationItems->sum('total_price') && $range->max_amount >= $data->relQuotationItems->sum('total_price')){
-                    $quotationListArray[] = $data;
-                }
-            }
-        }
-        $quotationListCount = count($quotationListArray);
+        // $quotationListArray = [];
+        // foreach ($quotationsData as $data){
+        //     foreach (Auth::user()->relApprovalRange as $range){
+        //         if ($range->min_amount <= $data->relQuotationItems->sum('total_price') && $range->max_amount >= $data->relQuotationItems->sum('total_price')){
+        //             $quotationListArray[] = $data;
+        //         }
+        //     }
+        // }
+        // $quotationListCount = count($quotationListArray);
 
-        return view('pms.backend.pages.dashboard',compact('title','proposals','quotationList','purchaseOrderList','quotationListCount'));
+        return view('pms.backend.pages.dashboard',compact('title'));
+        // return view('pms.backend.pages.dashboard',compact('title','proposals','quotationList','purchaseOrderList','quotationListCount'));
     }
 
     public function updateUserColumnVisibilities(Request $request)

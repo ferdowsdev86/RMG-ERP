@@ -32,15 +32,15 @@ class DashboardController extends Controller
         try {
             $data = [
                 'title' => $title,
-                'typeWiseEntries' => [
-                    'overall' => typeWiseEntries(false, false, $types),
-                    'this-month' => typeWiseEntries(date('Y-m-01'), date('Y-m-t'), $types),
-                    'current-fiscal-year' => typeWiseEntries(date('Y-m-d', strtotime($fiscalYear->start)), date('Y-m-d', strtotime($fiscalYear->end)), $types),
-                ],
-                'entryTypes' => $types,
-                'incomes' => classWiseBalance(date('Y-m-01'), date('Y-m-t'), 3, $all),
-                'expenses' => classWiseBalance(date('Y-m-01'), date('Y-m-t'), 4, $all),
-                'balances' => balances($all),
+                // 'typeWiseEntries' => [
+                //     'overall' => typeWiseEntries(false, false, $types),
+                //     'this-month' => typeWiseEntries(date('Y-m-01'), date('Y-m-t'), $types),
+                //     'current-fiscal-year' => typeWiseEntries(date('Y-m-d', strtotime($fiscalYear->start)), date('Y-m-d', strtotime($fiscalYear->end)), $types),
+                // ],
+                // 'entryTypes' => $types,
+                // 'incomes' => classWiseBalance(date('Y-m-01'), date('Y-m-t'), 3, $all),
+                // 'expenses' => classWiseBalance(date('Y-m-01'), date('Y-m-t'), 4, $all),
+                // 'balances' => balances($all),
             ];
             return view('accounting.backend.pages.dashboard', $data);
         }catch (\Throwable $th){

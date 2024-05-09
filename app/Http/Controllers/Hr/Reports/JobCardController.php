@@ -27,6 +27,8 @@ class JobCardController extends Controller
         $input = $request->all();
         $input['month_year'] = $input['month_year']??date('Y-m');
         $input['max_month'] = date('Y-m');
+        $input['main_path'] = url()->current();
+        $input['request_path'] = request()->segment(3);
         return view("hr/reports/job_card/index", compact('input'));
     }
 

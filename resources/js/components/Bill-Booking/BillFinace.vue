@@ -576,7 +576,7 @@
         <CNFChargeExportReport v-if="CNFChargeExportView" :item="viewData" @hideModal="CNFChargeExportView = false" />
         <CNFChargeImportReport v-if="CNFChargeImportView" :item="viewData" @hideModal="CNFChargeImportView = false" />
         <Journal v-if="journalModal" :item="viewData" :units="attributes.units" @hideModal="journalModal = false" />
-        <PaymentJournal v-if="journalModal" :item="journal_data" @hideModal="journalModal = false" />
+        <PaymentJournal v-if="paymentJournalModal" :item="journal_data" @hideModal="journalModal = false" />
     </div>
 </template>
 <script>
@@ -601,6 +601,7 @@ import Journal from "./Journal.vue";
                 CNFChargeImportView:false,
                 CNFChargeExportView:false,
                 journalModal:false,
+                paymentJournalModal:false,
                 url: window.location.origin,
                 loading: true,
                 ledger_selection: false,
@@ -1162,7 +1163,7 @@ import Journal from "./Journal.vue";
                         $.notify(response.data.message,response.data.type);
                         if (response.data.type === 'success') {
                             this.journal_data = response.data.entry;
-                            this.journalModal = true;
+                            this.paymentJournalModal = true;
                             this.getListData();
                             this.commentBox = false;
                             this.confirmButton = false;

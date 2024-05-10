@@ -80,7 +80,7 @@ class TestXYZController extends Controller
 
         // return $this->_convert_acc_code();
 
-        // return $this->aqlBillCheck();
+        // return $this->outTimeTempUpdate();
 
         // return $this->_convertPlanSMV2NewStyle();
 
@@ -7444,6 +7444,52 @@ class TestXYZController extends Controller
             }
         }
         dd($insert, $update);
+    }
+
+    public function outTimeTempUpdate($value='')
+    {
+        $data = [];
+        // dd($data);
+        $empIds = array_values(array_unique(array_column($data, 'Associate')));
+        $getEmployee = DB::table('hr_as_basic_info')
+            ->whereIn('associate_id', $empIds)
+            ->pluck('as_id', 'associate_id');
+        $getatt = DB::table('hr_att_temp')
+                ->select('id', 'out_time', 'in_date', DB::raw("CONCAT_WS('-', as_id, in_date) as keyd"))
+                ->whereIn('as_id', array_values($getEmployee->toArray()))
+                ->where('in_date', '>', '2023-11-30')
+                ->get()
+                ->keyBy('keyd');
+        // dd($getatt);
+        $x = [];
+        foreach ($data as $key => $value) {
+            $asId = $getEmployee[$value['Associate']];
+            $inDate = date('Y-m-d', strtotime($value['inDate']));
+            $att = $getatt[$asId.'-'.$inDate];
+            $p = [
+                'out_time' => date('Y-m-d H:i:s', strtotime($att->in_date.' '.$value['Outtime'])),
+                'o_time' => $att->out_time,
+                'updated_by' => 41
+            ];
+            // dd($value, $p);
+            $x[] =
+            [
+                'data' => $p,
+                'keyval' => $att->id
+            ];
+        }
+        // dd($x);
+        $chunked = array_chunk($x, 300);
+        // dd($chunked);
+        foreach ($chunked as $key => $update) {
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table('hr_att_temp')
+                ->whereKey('id')
+                ->bulkup($update);
+            }
+        }
+        dd(count($x));
     }
 } 
 

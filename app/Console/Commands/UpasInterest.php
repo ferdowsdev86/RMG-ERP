@@ -49,11 +49,11 @@ class UpasInterest extends Command
         $loans = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
             ->select('acc.*','s.sup_id',
             's.sup_name','s.sup_code','s.payable_account_id','btb.file_id','btb.bank_id','b.bank_name',
-            'btb.lc_number','btb.lc_type_id','btb.company_id',
+            'btb.lc_number','btb.lc_type_id','btb.company_id','l.lc_type_name',
             DB::raw("(REPLACE(FORMAT(IFNULL(acc.value,0), 2), ',', '')) AS value"))
             ->join('mbmcomm.btb_master as btb','acc.btb_master_id','=','btb.id')
             ->join('bank as b','btb.bank_id','=','b.id')
-            // ->join('mbmcomm.import_master as imp','acc.id','=','imp.cm_bank_acpt_id')
+            ->leftJoin('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
             ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
             ->whereNull('acc.dad_date')
             ->whereNotIn('btb.lc_type_id',[1,7,9])
@@ -106,9 +106,14 @@ class UpasInterest extends Command
                                 'show_json_data' => 1,
                                 'details' => [
                                     ['key'=> 'ILC NO.','value'=> $loan->lc_number],
+                                    ['key'=> 'TYPE','value'=> $loan->lc_type_name],
                                     ['key'=> 'B/L NO.','value'=> $import_master],
-                                    ['key'=> 'AMOUNT','value'=> $total_amount],
-                                    ['key'=> 'INTEREST CHARGING','value'=> 'YES'],
+                                    ['key'=> 'AMOUNT','value'=> number_format($loan->value * $exchange_rate->rate,2,'.','')],
+                                    ['key'=> 'PER DAY INTEREST','value'=> number_format($per_day_interest * $exchange_rate->rate,2,'.','')],
+                                    ['key'=> 'INTEREST AMOUNT','value'=> round($total_amount)],
+                                    ['key'=> 'START DATE','value'=> date('d-M-Y',strtotime($startDate))],
+                                    ['key'=> 'END DATE','value'=> date('d-M-Y',strtotime($endDate))],
+                                    ['key'=> 'TOTAL DAYS','value'=> $days],
                                 ],
                                 'subject_id' => $loan->id,
                                 'subject_type' => 'interest_charging',
@@ -190,13 +195,6 @@ class UpasInterest extends Command
                                 }
                             }
 
-                            if($entry->is_reviewed == 'pending'){
-                                $reviewer = User::role('Accounts-Reviewer')->first();
-                                if(isset($reviewer->id)){
-                                    $message = '<span class="notification-links" data-title="Waiting for Review">A New '.$entryType->name.' Entry with code #'.$entry->code.' has been submitted and waiting for review</span>';
-                                    CreateOrUpdateNotification('', $reviewer->id, $message, 'unread', 'accounting-review');
-                                }
-                            }
                         }
                     }
                 }

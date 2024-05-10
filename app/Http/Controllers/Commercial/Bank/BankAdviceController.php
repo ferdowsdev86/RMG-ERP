@@ -172,7 +172,6 @@ class BankAdviceController extends Controller
                 }else{
                     $data['message'] = "Failed To Save Data";
                 }
-
                 DB::commit();
             } catch (\Throwable $th) {
                 DB::rollBack();
@@ -619,7 +618,7 @@ class BankAdviceController extends Controller
             // account journal
             $journalInfo = [];
             $buyer = buyer_by_id();
-            $rim_value = number_format($value['rim_value'] * $value['rate'],2,'.','');
+            $epp_value = number_format(($value['invoice_value'] - $value['rim_value']) * $value['rate'],2,'.','');
             $fc_value = number_format($value['fc_amount'] * $value['rate'],2,'.','') ?? 0;//ERQ
 
             $fcy_value = number_format($value['fcy_amount'] * $value['rate'],2,'.','') ?? 0;//FCY
@@ -634,6 +633,7 @@ class BankAdviceController extends Controller
             $journalInfo['ait_on_export'] = $default_coa['ait_exp_acc_id'];//AIT On Export
             $journalInfo['central_fund'] = $bank_accounts ? $bank_accounts->cf_acc_id : null;;//Central Fund
             $journalInfo['fcc_charge'] = $bank_accounts ? $bank_accounts->fcc_acc_id : null;;//FCC CHARGE
+            $journalInfo['epp'] = $bank_accounts ? $bank_accounts->epp_acc_id : null;;//FCC CHARGE
 
             $journalInfo['details_id'] = $dId;
             $journalInfo['name'] = 'Bank Advice';
@@ -681,20 +681,63 @@ class BankAdviceController extends Controller
             $item_data = [];
 
             $total_amount = 0;
-            if($fc_value > 0 && isset($bank_coa[2]))
+            if($rmg_value > 0 && $journalInfo['central_fund'])
             {
                 array_push($item_data, [
                     'cost_centre_id' => $costCenterId,
-                    'chart_of_account_id' => $bank_coa[2]->chart_of_account_id,
-                    'debit' => $fc_value,
+                    'chart_of_account_id' => $journalInfo['central_fund'],
+                    'debit' => $rmg_value,
                     'credit' => 0,
-                    'narration' => 'Bank :: '.$bankName.' FC AMOUNT BDT'.$fc_value,
+                    'narration' => 'Bank :: '.$bankName.' CENTRAL FUND BDT'.$rmg_value,
                     'type' => 'mbmcomm.cm_bank_advice_child',
                     'source' => $journalInfo['details_id'],
                 ]);
-                $total_amount += $fc_value;
-                $journalInfo['item_details'][] = ['key'=> 'FC AMOUNT','value'=> $fc_value];
+                $total_amount += $rmg_value;
+                $journalInfo['item_details'][] = ['key'=> 'CENTRAL FUND','value'=> $rmg_value];
             }
+            if($tax_value > 0 && $journalInfo['ait_on_export'])
+            {
+                array_push($item_data, [
+                    'cost_centre_id' => $costCenterId,
+                    'chart_of_account_id' => $journalInfo['ait_on_export'],
+                    'debit' => $tax_value,
+                    'credit' => 0,
+                    'narration' => 'Bank :: '.$bankName.' TAX AT SOURCE BDT'.$tax_value,
+                    'type' => 'mbmcomm.cm_bank_advice_child',
+                    'source' => $journalInfo['details_id'],
+                ]);
+                $total_amount += $tax_value;
+                $journalInfo['item_details'][] = ['key'=> 'TAX AT SOURCE','value'=> $tax_value];
+            }
+            if($epp_value > 0 && $journalInfo['epp'] && $buyer[$value['buyer_id']]->epp_status == 1)
+            {
+                array_push($item_data, [
+                    'cost_centre_id' => $costCenterId,
+                    'chart_of_account_id' => $journalInfo['epp'],
+                    'debit' => $epp_value,
+                    'credit' => 0,
+                    'narration' => 'Bank :: '.$bankName.' EPP AMOUNT BDT'.$epp_value,
+                    'type' => 'mbmcomm.cm_bank_advice_child',
+                    'source' => $journalInfo['details_id'],
+                ]);
+                $total_amount += $epp_value;
+                $journalInfo['item_details'][] = ['key'=> 'EPP AMOUNT','value'=> $epp_value];
+            }
+            if($fcc_value > 0 && $journalInfo['fcc_charge'])
+            {
+                array_push($item_data, [
+                    'cost_centre_id' => $costCenterId,
+                    'chart_of_account_id' => $journalInfo['fcc_charge'],
+                    'debit' => $fcc_value,
+                    'credit' => 0,
+                    'narration' => 'Bank :: '.$bankName.' FCC CHARGE AMOUNT BDT'.$fcc_value,
+                    'type' => 'mbmcomm.cm_bank_advice_child',
+                    'source' => $journalInfo['details_id'],
+                ]);
+                $total_amount += $fcc_value;
+                $journalInfo['item_details'][] = ['key'=> 'FCC CHARGE AMOUNT','value'=> $fcc_value];
+            }
+
             if($cd_value > 0 && isset($bank_coa[1]))
             {
                 array_push($item_data, [
@@ -723,19 +766,19 @@ class BankAdviceController extends Controller
                 $total_amount += $fcy_value;
                 $journalInfo['item_details'][] = ['key'=> 'FCY AMOUNT','value'=> $fcy_value];
             }
-            if($fcc_value > 0 && $journalInfo['fcc_charge'])
+            if($fc_value > 0 && isset($bank_coa[2]))
             {
                 array_push($item_data, [
                     'cost_centre_id' => $costCenterId,
-                    'chart_of_account_id' => $journalInfo['fcc_charge'],
-                    'debit' => $fcc_value,
+                    'chart_of_account_id' => $bank_coa[2]->chart_of_account_id,
+                    'debit' => $fc_value,
                     'credit' => 0,
-                    'narration' => 'Bank :: '.$bankName.' FCC CHARGE AMOUNT BDT'.$fcc_value,
+                    'narration' => 'Bank :: '.$bankName.' FC AMOUNT BDT'.$fc_value,
                     'type' => 'mbmcomm.cm_bank_advice_child',
                     'source' => $journalInfo['details_id'],
                 ]);
-                $total_amount += $fcc_value;
-                $journalInfo['item_details'][] = ['key'=> 'FCC CHARGE AMOUNT','value'=> $fcc_value];
+                $total_amount += $fc_value;
+                $journalInfo['item_details'][] = ['key'=> 'FC AMOUNT','value'=> $fc_value];
             }
             if($dad_value > 0 && isset($bank_coa[3]))
             {
@@ -751,34 +794,8 @@ class BankAdviceController extends Controller
                 $total_amount += $dad_value;
                 $journalInfo['item_details'][] = ['key'=> 'DAD AMOUNT','value'=> $dad_value];
             }
-            if($tax_value > 0 && $journalInfo['ait_on_export'])
-            {
-                array_push($item_data, [
-                    'cost_centre_id' => $costCenterId,
-                    'chart_of_account_id' => $journalInfo['ait_on_export'],
-                    'debit' => $tax_value,
-                    'credit' => 0,
-                    'narration' => 'Bank :: '.$bankName.' TAX AT SOURCE BDT'.$tax_value,
-                    'type' => 'mbmcomm.cm_bank_advice_child',
-                    'source' => $journalInfo['details_id'],
-                ]);
-                $total_amount += $tax_value;
-                $journalInfo['item_details'][] = ['key'=> 'TAX AT SOURCE','value'=> $tax_value];
-            }
-            if($rmg_value > 0 && $journalInfo['central_fund'])
-            {
-                array_push($item_data, [
-                    'cost_centre_id' => $costCenterId,
-                    'chart_of_account_id' => $journalInfo['central_fund'],
-                    'debit' => $rmg_value,
-                    'credit' => 0,
-                    'narration' => 'Bank :: '.$bankName.' RMG FUND BDT'.$rmg_value,
-                    'type' => 'mbmcomm.cm_bank_advice_child',
-                    'source' => $journalInfo['details_id'],
-                ]);
-                $total_amount += $rmg_value;
-                $journalInfo['item_details'][] = ['key'=> 'RMG FUND','value'=> $rmg_value];
-            }
+
+
 
             $journalInfo['item_details'][] = ['key'=> 'TOTAL','value'=> number_format($total_amount,2,'.','')];
             $json_details = $journalInfo['item_details'];
@@ -850,7 +867,7 @@ class BankAdviceController extends Controller
                 'supplier_type'=> 9, //buyer
                 'entry_id' => $result['entry']->id
             ];
-            $this->financeService->saveSupplierLedger($buyer_ledger,8);
+            $this->financeService->saveSupplierLedger($buyer_ledger,8);//8=Buyer In Supplier Ledger Table Supplier Type
 
             $export_master = ExportMaster::findOrFail($value['invoice_id']);
 

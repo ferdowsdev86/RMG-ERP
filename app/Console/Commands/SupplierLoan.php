@@ -52,10 +52,10 @@ class SupplierLoan extends Command
         $supplier_loans = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
         ->select('acc.*','s.sup_id',
         's.sup_name','s.sup_code','s.payable_account_id','btb.file_id','btb.lc_number','btb.lc_type_id','btb.company_id',
-        'btb.bank_id',
+        'btb.bank_id','l.lc_type_name',
         DB::raw("(REPLACE(FORMAT(IFNULL(acc.value,0), 2), ',', '')) AS value"))
         ->join('mbmcomm.btb_master as btb','acc.btb_master_id','=','btb.id')
-        // ->join('mbmcomm.import_master as imp','acc.id','=','imp.cm_bank_acpt_id')
+        ->leftJoin('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
         ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
         ->where('acc.supplier_due_date',date('Y-m-d'))
         ->whereNotIn('btb.lc_type_id',[1,7,9])
@@ -82,9 +82,11 @@ class SupplierLoan extends Command
                             'show_json_data' => 1,
                             'details' => [
                                 ['key'=> 'ILC NO.','value'=> $loan->lc_number],
+                                ['key'=> 'TYPE','value'=> $loan->lc_type_name],
                                 ['key'=> 'B/L NO.','value'=> $import_master],
                                 ['key'=> 'SUPPLIER','value'=> $loan->sup_name.' ['.$loan->sup_code.']'],
                                 ['key'=> 'AMOUNT','value'=> $total_amount],
+                                ['key'=> 'SUPPLIER DUE DATE','value'=> date('d-M-Y',strtotime($loan->supplier_due_date))],
                                 ['key'=> 'SUPPLIER PAYMENT & LOAN CREATION','value'=> 'YES'],
                             ],
                             'subject_id' => $loan->id,
@@ -97,7 +99,7 @@ class SupplierLoan extends Command
                             'chart_of_account_id' => $loan->payable_account_id,
                             'debit' => $total_amount,
                             'credit' => 0,
-                            'narration' => 'ILC NO.::'.$loan->lc_number.' Supplier::'.$loan->sup_name.' ['.$loan->sup_code.']',
+                            'narration' => 'ILC NO.::'.$loan->lc_number.' '.$loan->lc_type_name.'  Supplier::'.$loan->sup_name.' ['.$loan->sup_code.']',
                             'type' => 'supplier_payment_loan_creation',
                             'source' => $loan->id
                         ]);
@@ -106,7 +108,7 @@ class SupplierLoan extends Command
                             'chart_of_account_id' => $bank_coa_account,
                             'debit' => 0,
                             'credit' => $total_amount,
-                            'narration' => 'ILC NO.::'.$loan->lc_number.' B/L NO :: '. $import_master,
+                            'narration' => 'ILC NO.::'.$loan->lc_number.' '.$loan->lc_type_name.' B/L NO :: '. $import_master,
                             'type' => 'supplier_payment_loan_creation',
                             'source' => $loan->id,
                         ]);

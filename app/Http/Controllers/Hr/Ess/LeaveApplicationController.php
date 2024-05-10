@@ -44,7 +44,7 @@ class LeaveApplicationController extends Controller
 
 	public function saveData(Request $request)
     {
-		$validator= Validator::make($request->all(),[
+        $validator= Validator::make($request->all(),[
     		'leave_type' => 'required',
     		'leave_from' => 'required|date',
     		'leave_to' => 'max:50',
@@ -61,26 +61,25 @@ class LeaveApplicationController extends Controller
         }
         
         $data = $this->leaveRepository->approvalProcessInitial($request);
-
         return back()->with($data['type'], $data['msg']);
 	}
 
     public function leaveHistory(Request $request){
-        $getLeave = DB::table('hr_leave')
+        $getLeave = DB::table('hr_leave as l')
             ->select(
-                "*",
-
+                "l.*","f.file",
                 DB::raw("
                     CASE
-                        WHEN leave_status = '0' THEN 'Applied'
-                        WHEN leave_status = '1' THEN 'Approved'
-                        WHEN leave_status = '2' THEN 'Declined'
-                        WHEN leave_status = '3' THEN 'Processing'
+                        WHEN l.leave_status = '0' THEN 'Applied'
+                        WHEN l.leave_status = '1' THEN 'Approved'
+                        WHEN l.leave_status = '2' THEN 'Declined'
+                        WHEN l.leave_status = '3' THEN 'Processing'
                     END AS leave_status_name
                 ")
             )
-            ->where("leave_ass_id", $request->associate_id)
-            ->orderBy('id', 'desc')
+            ->where("l.leave_ass_id", $request->associate_id)
+            ->leftJoin("hr_file as f", "f.subject_id", '=' ,"l.id")
+            ->orderBy('l.id', 'desc')
             ->get();
         return view('hr.ess.leave_list', compact('getLeave'))->render();
         // return response()->json($history);

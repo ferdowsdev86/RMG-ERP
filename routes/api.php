@@ -61,5 +61,9 @@ Route::get('users', 'Api\AuthController@index');
     Route::get('floor-attendance', 'Api\HRController@floorAttendance');
     Route::get('floor-attendance-data', 'ProductionTracking\DailyProductionStatusController@floorAttReport');
     Route::get('floorByUnit/{id}', 'Api\HRController@floorByUnit');
+    Route::get('leave-application', 'Api\HRController@leaveApplication');
+    Route::post('leave-application', 'Api\HRController@leaveApplicationSave');
+    Route::get('leave-check/{leaveType}', 'Api\HRController@leaveCheck');
+    Route::post('leave-length-check', 'Api\HRController@leaveLengthCheck');
 });
 

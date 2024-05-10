@@ -3,14 +3,29 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Employee;
 use Illuminate\Http\Request;
 use DB;
 use App\Models\Hr\Floor;
+use App\Repository\Hr\LeaveRepository;
 use App\Services\ProductionTracking\DailyLineTargetSetupService;
+use Carbon\Carbon;
+use DateInterval;
+use DatePeriod;
 use DateTime;
+use App\Models\Hr\Leave;
+use App\Repository\Hr\AttendanceRepository;
+use Illuminate\Support\Facades\Validator;
 
 class HRController extends Controller
-{
+{   
+    protected $leaveRepository;
+
+    public function __construct(LeaveRepository $leaveRepository)
+    {
+        $this->leaveRepository = $leaveRepository;
+    }
+    
     public function lineChange(Request $request) {
         // return response()->json($request->all());
         $page = $request->input('page', 1);
@@ -83,6 +98,285 @@ class HRController extends Controller
         }        
     }    
 
+    public function leaveApplication() {
+        $employee = Employee::where('associate_id', auth()->user()->associate_id)->first();
+        $balance  = $this->leaveRepository->getLeaveBalance(auth()->user()->associate_id, $employee->as_doj);
+        return response()->json($balance);
+    }
+   
+    public function leaveApplicationSave(Request $request) {
+        $validator = Validator::make($request->all(),[
+    		'leave_type' => 'required',
+    		'leave_from' => 'required|date',
+    		'leave_to' => 'max:50',
+    		'send_to' => 'required',
+            'leave_supporting_file' => 'mimes:docx,doc,pdf,jpg,png,jpeg|max:1024'
+		]);
+        
+        if ($validator->fails())
+        {   
+            return response()->json(['type' => 'error', 'msg' => $validator->errors()]);
+        }
+        $request->leave_days = explode(',', $request->leave_days);
+        $data = $this->leaveRepository->approvalProcessInitial($request); 
+        return response()->json(['type' => $data['type'], 'msg' => $data['msg']]);
+    }
+
+    public function leaveCheck($leaveType){
+
+        $associate_id = auth()->user()->associate_id;
+        $info = Employee::select(
+                        'as_id',
+                        'associate_id',
+                        'as_unit_id',
+                        'as_gender'
+                    )
+                    ->where('associate_id', $associate_id)
+                    ->first();
+
+        $statement = [];
+        $statement['stat'] = "false";
+        // Earned Leave Restriction
+        if($leaveType == "Earned"){
+
+            /*$earned = DB::table('hr_earned_leave')
+                        ->select(DB::raw('sum(earned - enjoyed) as l'))
+                        ->where('associate_id', $associate_id)
+                        ->groupBy('associate_id')->first()->l??0 ;
+
+            $avail = (int) ($earned/2);
+            if($avail >= 1){
+                $statement['stat'] = "true";
+            }else{
+                $statement['stat'] = "false";
+                $statement['msg'] = 'This employee has  '.$earned.' day(s) of Earned Leave and can take only '.$avail. ' day(s)' ;
+            }*/
+            $statement['stat'] = "true";
+        }
+        // Casual Leave Restriction
+        if($leaveType == "Casual"){
+            $leaves = DB::table("hr_leave")
+                ->select(
+                    DB::raw("
+                        SUM(CASE WHEN leave_type = 'Casual' THEN DATEDIFF(leave_to, leave_from)+1 END) AS casual
+                    ")
+                )
+                ->where("leave_ass_id", $associate_id)
+                ->where("leave_status", "1")
+                ->where(function ($q){
+                    $q->where(DB::raw("YEAR(leave_from)"), '=', date("Y"));
+                })
+                ->first();
+            if($leaves->casual < 10){
+                $statement['stat'] = "true";
+                $statement['msg'] = $leaves->casual;
+            }else{
+                $statement['msg'] = 'This employee has taken 10 day(s) of Casual(10) Leave';
+            }
+        }
+        // Sick Leave Restriction
+        if($leaveType == "Sick"){
+            $leaves = DB::table("hr_leave")
+                ->select(
+                    DB::raw("
+                        SUM(CASE WHEN leave_type = 'Sick' THEN DATEDIFF(leave_to, leave_from)+1 END) AS sick
+                    ")
+                )
+                ->where("leave_ass_id", $associate_id)
+                ->where("leave_status", "1")
+                ->where(function ($q){
+                    $q->where(DB::raw("YEAR(leave_from)"), '=', date("Y"));
+                })
+                ->first();
+            if($leaves->sick < 14){
+                $statement['stat'] = "true";
+                $statement['msg'] = $leaves->sick;
+            }else{
+                $statement['msg'] = 'This employee has taken 14 day(s) of Sick(14) Leave';
+            }
+        }
+
+        if($leaveType == "Special"){
+            $statement['stat'] = "true";
+        }
+        return $statement;
+    }
+
+    public function leaveLengthCheck(Request $request, AttendanceRepository $att){
+        // return $request->all();
+        $statement = [];
+        $statement['stat'] = "false";
+        $associate_id = auth()->user()->associate_id;
+        // return $associate_id;
+        if(auth()->user()->associate_id == $associate_id){
+            $hello = 'You have';
+        }else{
+            $hello = 'This employee has';
+        }
+
+        $member_join_date = DB::table('hr_as_basic_info')->where('associate_id', $associate_id)->first();
+        $member_join_year = date('Y', strtotime($member_join_date->as_doj));
+        $member_join_month = date('m', strtotime($member_join_date->as_doj));
+
+
+        if($request->leave_type== "Earned"){
+            $statement['stat'] = "true";
+            /*$earned = DB::table('hr_earned_leave')
+                        ->select(DB::raw('sum(earned - enjoyed) as l'))
+                        ->where('associate_id', $associate_id)
+                        ->groupBy('associate_id')->first()->l??0;
+            //dd($earned, $request->sel_days);
+            $avail = (int) ($earned/2);
+            if($avail >= $request->sel_days){
+                $statement['stat'] = "true";
+            }else{
+                $statement['stat'] = "false";
+                if($earned >0){
+                    $statement['msg'] = $hello.' only '.$earned.' day(s) of Earned Leave and you can take only '.$avail. ' day(s)' ;
+                }else{
+                    $statement['msg'] = $hello.' no earned leave';
+                }
+            }*/
+        }
+
+
+
+        if($request->leave_type== "Casual"){
+            $leaves = DB::table("hr_leave")
+                ->select(
+                    DB::raw("
+                        SUM(CASE WHEN leave_type = 'Casual' THEN DATEDIFF(leave_to, leave_from)+1 END) AS casual
+                    ")
+                )
+                ->where("leave_ass_id", $associate_id)
+                ->where("leave_status", "1")
+                ->where(function ($q){
+                    $q->where(DB::raw("YEAR(leave_from)"), '=', date("Y"));
+                })
+                ->first();
+
+            if ($member_join_year == Carbon::now()->year){
+                $casual = ceil((10/12)*(12-($member_join_month-1)))-$leaves->casual;
+            } else{
+                $casual = 10-$leaves->casual;
+            }
+
+            if($request->sel_days <= $casual){
+                $statement['stat'] = "true";
+            }else{
+                $statement['msg'] = $hello.' '.$casual.' day(s) of Casual Leave';
+            }
+        }
+        // Sick Leave Restriction
+        if($request->leave_type== "Sick"){
+            $leaves = DB::table("hr_leave")
+                ->select(
+                    DB::raw("
+                        SUM(CASE WHEN leave_type = 'Sick' THEN DATEDIFF(leave_to, leave_from)+1 END) AS sick
+                    ")
+                )
+                ->where("leave_ass_id", $associate_id)
+                ->where("leave_status", "1")
+                ->where(function ($q){
+                    $q->where(DB::raw("YEAR(leave_from)"), '=', date("Y"));
+                })
+                ->first();
+
+            if ($member_join_year == Carbon::now()->year){
+                $sick = ceil((14/12)*(12-($member_join_month-1)))-$leaves->sick;
+            } else{
+                $sick = 14-$leaves->sick;
+            }
+            if($request->sel_days <= $sick){
+                $statement['stat'] = "true";
+            }else{
+                if ($member_join_year == Carbon::now()->year){
+                    $sick = ceil((14/12)*(12-($member_join_month-1)))-$leaves->sick;
+                    $statement['msg'] = $hello.' '.$sick.' day(s) of Sick('.ceil((14/12)*(12-($member_join_month-1))).') Leave';
+                } else{
+                    $statement['msg'] = $hello.' '.$sick.' day(s) of Sick(14) Leave';
+                }
+            }
+        }
+        // Maternity Leave Restriction
+        if($request->leave_type== "Maternity"){
+            $leaves = DB::table("hr_leave")
+                ->select(
+                    DB::raw("
+                        SUM(CASE WHEN leave_type = 'Maternity' THEN DATEDIFF(leave_to, leave_from)+1 END) AS maternity
+                    ")
+                )
+                ->where("leave_ass_id", $associate_id)
+                ->where("leave_status", 1)
+                ->where(function ($q){
+                    $q->where(DB::raw("YEAR(leave_from)"), '=', date("Y"));
+                })
+                ->first();
+            $remain = 112-($leaves->maternity??0);
+            //dd($request->sel_days);
+            if($leaves == null || ($leaves != null && $request->sel_days< $remain) ) {
+                $statement['stat'] = "true";
+            }else if (($leaves != null && $request->sel_days > $remain)){
+                $statement['msg'] = $hello.' only '.$remain.' day(s) remain';
+            }else{
+                $statement['msg'] = $hello.' already taken Maternity Leave';
+            }
+        }
+        if($request->leave_type == "Special"){
+            $statement['stat'] = "true";
+        }
+
+        if($statement['stat'] == 'true'){
+            $from_date = new \DateTime($request->from_date);
+            $to_date = new \DateTime($request->to_date);
+            $to_date->modify("+1 day");
+            $interval = DateInterval::createFromDateString('1 day');
+            $period = new DatePeriod($from_date, $interval, $to_date);
+            //dd($period );
+            $statement['msg'] = $hello.' already taken/applied for leave at <br>';
+            foreach ($period as $dt) {
+                $leave = Leave::where('leave_from','<=', $dt->format("Y-m-d"))
+                            ->where('leave_to','>=', $dt->format("Y-m-d"))
+                            ->where('leave_ass_id', $associate_id)
+                            ->when($request, function($query) use ($request) {
+                                if(isset($request->leave_id)){
+                                    $query->where('id', '!=', $request->leave_id);
+                                }
+                            })
+                            ->first();
+                if($leave){
+                    if($leave->leave_status == 1){
+                        $status = '<span style="color:#00b300;">Approved</span>';
+                    }else if($leave->leave_status == 0){
+                        $status = 'Applied';
+                    }else{
+                        $status = '';
+                    }
+                    $statement['stat'] = "false";
+                    $statement['msg'] .= $dt->format("Y-m-d").' <span style="color:#000;">--- '.$leave->leave_type.'---</span> '.$status.'<br>';
+                }
+            }
+        }
+        $employee = Employee::where('associate_id', $associate_id)->first();
+        $statement['holidays'] = $att->getHolidays($employee, $request->from_date, $request->to_date);
+        $statement['leave_ass_id'] = $associate_id;
+        $statement['reporting_to'] = $employee->reporting_to;
+        $supervisor = DB::table('hr_as_basic_info AS bi')
+                        ->select('bi.as_name','dp.hr_department_name','dg.hr_designation_name','dg.hr_designation_name_bn','dp.hr_department_name_bn', 'bn.hr_bn_associate_name')
+                        ->leftJoin('hr_department AS dp', 'dp.hr_department_id', '=', 'bi.as_department_id')
+                        ->leftJoin('hr_designation AS dg', 'dg.hr_designation_id', '=', 'bi.as_designation_id')
+                        ->leftJoin('hr_employee_bengali AS bn', 'bn.hr_bn_associate_id', '=', 'bi.associate_id')
+                        ->where('bi.associate_id', $employee->reporting_to)
+                        ->first();
+        $statement['reporting_name'] = $supervisor->as_name ?? 'N/A';
+        $statement['reporting_name_bn'] = $supervisor->hr_bn_associate_name ?? 'N/A';
+        $statement['reporting_designation'] = $supervisor->hr_designation_name ?? 'N/A';
+        $statement['reporting_designation_bn'] = $supervisor->hr_designation_name_bn ?? 'N/A';
+        $statement['reporting_department'] = $supervisor->hr_department_name ?? 'N/A';
+        $statement['reporting_department_bn'] = $supervisor->hr_department_name_bn ?? 'N/A';
+        return $statement;
+    }
+    
     public function floorAttendance() {
         $unitList = DB::table('hr_unit')->where('hr_unit_status', '1')
                     ->whereIn('hr_unit_id', auth()->user()->unit_permissions())

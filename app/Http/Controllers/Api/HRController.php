@@ -96,13 +96,74 @@ class HRController extends Controller
         } else {
             return response()->json("failed");
         }        
-    }    
-
+    }                     
+    
     public function leaveApplication() {
         $employee = Employee::where('associate_id', auth()->user()->associate_id)->first();
-        $balance  = $this->leaveRepository->getLeaveBalance(auth()->user()->associate_id, $employee->as_doj);
-        return response()->json($balance);
-    }
+        $cDate = Carbon::parse($employee->as_doj);
+        $data['dojCount'] = $cDate->diffInDays();
+        $data['balance']  = $this->leaveRepository->getLeaveBalance(auth()->user()->associate_id, $employee->as_doj); 
+        
+        $balanceArray = json_decode(json_encode($data['balance']), true); 
+        
+        $total = [
+            'entitled_total' => 0,
+            'enjoyed_total' => 0,
+            'remaining_total' => 0,
+        ];
+    
+        foreach ($balanceArray as $leaveType => &$leaveData) {
+            $leaveData['enjoyed'] = $leaveData['enjoyed'] ?? 0;
+    
+            if (isset($leaveData['total']) && is_numeric($leaveData['total']) && isset($leaveData['enjoyed']) && is_numeric($leaveData['enjoyed'])) {
+                $leaveData['remaining'] = $leaveData['total'] - $leaveData['enjoyed'];
+    
+                if ($data['dojCount'] < 365 && $leaveType === 'earned') {
+                    continue;
+                }
+    
+                $total['entitled_total'] += $leaveData['total'];
+                $total['enjoyed_total'] += $leaveData['enjoyed'];
+                $total['remaining_total'] += $leaveData['remaining'];
+            } else {
+                $leaveData['remaining'] = 0;
+            }
+        }
+    
+        if (!isset($balanceArray['earned'])) {
+            $balanceArray['earned'] = [
+                'total' => 0,
+                'enjoyed' => 0,
+                'remaining' => 0,
+            ];
+        }
+    
+        if ($data['dojCount'] < 365) {
+            $balanceArray['earned'] = [
+                'total' => 0,
+                'enjoyed' => 0,
+                'remaining' => 0,
+            ];
+        }
+    
+        if (!isset($balanceArray['special'])) {
+            $balanceArray['special'] = [
+                'total' => 0,
+                'enjoyed' => 0,
+                'remaining' => 0,
+            ];
+        } else {
+            $balanceArray['special']['enjoyed'] = $balanceArray['special']['enjoyed'] ?? 0;
+            $balanceArray['special']['total'] = $balanceArray['special']['total'] ?? 0;
+            $total['entitled_total'] += $balanceArray['special']['total'] ?? 0;
+            $total['enjoyed_total'] += $balanceArray['special']['enjoyed'] ?? 0;
+            $total['remaining_total'] += $balanceArray['special']['remaining'] ?? 0;
+        }
+    
+        $data['balance'] = $balanceArray;
+        $data['total'] = $total;
+        return response()->json($data);
+    }           
    
     public function leaveApplicationSave(Request $request) {
         $validator = Validator::make($request->all(),[

@@ -199,7 +199,7 @@ class JobCardRepository
 
     public function employeePreviousBasicInfo($value='')
     {
-        if($value['as_unit_id'] == 2 && $value['month'] != '05'){
+        if($value['as_unit_id'] == 2 && !in_array(date('Y-m', strtotime($value['year'].'-'.$value['month'].'-01')), ['2023-05', '2023-03', '2023-04'])){
             $salary = DB::table('hr_salary_temp')
             ->select('as_id', 'designation_id', 'sub_section_id', 'unit_id', 'ot_status', 'ot_hour', 'present', 'absent', 'roaster_status')
             ->where('as_id', $value['associate_id'])

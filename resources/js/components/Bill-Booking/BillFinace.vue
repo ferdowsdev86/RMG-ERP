@@ -1102,10 +1102,10 @@ import Journal from "./Journal.vue";
                 this.fieldsConfirm.total_iou_amount = '';
 
                 const iou = this.iou_list.find(item => parseInt(item.id) === parseInt(this.fieldsConfirm.iou_id));
-                console.log(this.fieldsConfirm.iou_id);
+                console.log(iou);
                 if(iou)
                 {
-                    this.fieldsConfirm.total_iou_amount = parseFloat(iou.total_amount) - parseFloat(iou.toatl_rcvd_amount || 0);
+                    this.fieldsConfirm.total_iou_amount = parseFloat(iou.total_amount) - (parseFloat(iou.total_rcvd_amount) ? parseFloat(iou.total_rcvd_amount) : 0);
                     let cash_amount = (parseFloat(this.fieldsConfirm.amount) - parseFloat(this.fieldsConfirm.total_iou_amount)).toFixed(2);
                     if(parseFloat(cash_amount) > 0)
                     {

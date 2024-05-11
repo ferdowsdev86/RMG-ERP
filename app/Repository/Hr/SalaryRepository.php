@@ -204,9 +204,9 @@ class SalaryRepository implements SalaryInterface
             }
         }
 
-        /*if(in_array(7, auth()->user()->location_permissions()) && $params['year_month'] == '2023-07'){
+        if(in_array(7, auth()->user()->location_permissions()) && $params['year_month'] == '2024-04'){
             $tableName = 'hr_salary_temp';
-        }*/
+        }
         $data = DB::table($tableName)
         ->select($tableName.'.*', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'))
         ->whereIn('emp_status', $params['emp_status'])

@@ -204,7 +204,7 @@ class SalaryRepository implements SalaryInterface
             }
         }
 
-        if(in_array(7, auth()->user()->location_permissions()) && !in_array($params['year_month'], ['2024-05', '2023-05'])){
+        if(in_array(7, auth()->user()->location_permissions()) && !in_array($params['year_month'], ['2024-05', '2023-05', '2023-04', '2023-03'])){
             $tableName = 'hr_salary_temp';
         }
         $data = DB::table($tableName)

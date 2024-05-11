@@ -556,7 +556,7 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
 
     public function getEmployeePresentInfo($value='')
     {
-        if($value['as_unit_id'] == 2){
+        if($value['as_unit_id'] == 2 && date('Y-m', strtotime($value['firstDayMonth'])) != '2023-05'){
             $yearMonth = explode('-', $value['firstDayMonth']);
             if(date('Y-m', strtotime($value['firstDayMonth'])) != date('Y-m')){
                 $value['tableName'] = 'hr_att_temp';

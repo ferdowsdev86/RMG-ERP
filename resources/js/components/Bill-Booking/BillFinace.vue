@@ -576,7 +576,7 @@
         <CNFChargeExportReport v-if="CNFChargeExportView" :item="viewData" @hideModal="CNFChargeExportView = false" />
         <CNFChargeImportReport v-if="CNFChargeImportView" :item="viewData" @hideModal="CNFChargeImportView = false" />
         <Journal v-if="journalModal" :item="viewData" :units="attributes.units" @hideModal="journalModal = false" />
-        <PaymentJournal v-if="paymentJournalModal" :item="journal_data" @hideModal="journalModal = false" />
+        <PaymentJournal v-if="paymentJournalModal" :item="journal_data" @hideModal="paymentJournalModal = false" />
     </div>
 </template>
 <script>

@@ -672,7 +672,7 @@ class ReportBuilderController extends Controller
         $inspection_master = $inspection_master->first();
         
         $fabric_inspection = DB::table('mbm_store_inventory.st_inspection_fabric as f')
-                                ->leftJoin('mr_material_color as c','f.clr_group_id','c.clr_id')
+                                ->leftJoin('mr_material_color as c','f.reference_clr_id','c.clr_id')
                                 ->leftJoin('users as u','f.inspected_by','u.id')
                                 ->leftJoin('mr_style as st','f.stl_id','st.stl_id')
                                 ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'gid.id', 'f.gi_child_id')
@@ -699,7 +699,7 @@ class ReportBuilderController extends Controller
                                     $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
                                 })
                                 ->when(isset($input['clr_id']), function ($q) use ($input) {
-                                    $q->where('f.clr_group_id', $input['clr_id']);
+                                    $q->where('f.reference_clr_id', $input['clr_id']);
                                 })
                                 ->when(isset($input['art_id']) && $input['art_id'] != '', function ($q) use ($input) {
                                     $q->where('cpd.art_id', $input['art_id']);

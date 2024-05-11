@@ -104,7 +104,7 @@ class TransferInventoryService
     }
 
     public function store($request)
-    {   
+    {
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
@@ -319,7 +319,7 @@ class TransferInventoryService
                                 $color_orders =  collect($color_orders)->map(function($o) use ($orderQty){
                                     $o->receive_qty = isset($orderQty[$o->order_id]) ? ($o->receive_qty - $orderQty[$o->order_id]['receive_qty']) : $o->receive_qty;
                                     $o->total_roll = isset($orderQty[$o->order_id]) ? ($o->total_roll - $orderQty[$o->order_id]['total_roll']) : $o->total_roll;
-                                    $o->disable = isset($orderQty[$o->order_id]) ? ($o->disable - $orderQty[$o->order_id]['disable']) : $o->disable;
+                                    $o->disable = isset($orderQty[$o->order_id]) ? ($o->disable - (isset($orderQty[$o->order_id]['disable']) ? $orderQty[$o->order_id]['disable'] : 0)) : $o->disable;
                                     return $o;
                                 })->values()->all();
                                 $fabricSummary->order_summary = json_encode($color_orders);
@@ -342,7 +342,7 @@ class TransferInventoryService
                     'inspection_id' => $new_inspection_master->id,
                     'receiver_unit_id' => $request->to_unit_id
                 ];
-                
+
                 if ($request->saveOrTransfer == 1) {
                     $inspectionUpdateData = array_merge($inspectionUpdateData, [
                         'gi_child_id' => null,
@@ -391,7 +391,7 @@ class TransferInventoryService
                 }
                 // dd($inspectionUpdateData);
                 $inspection_update = InspectionFabric::whereIn('id', $rollIds)->update($inspectionUpdateData);
-                
+
                 if($inspection_update)
                 {
                     $data['status'] = 'success';

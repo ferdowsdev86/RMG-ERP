@@ -7,3 +7,4 @@ Vue.component('finance-loan-sattlement', require('./../components/Finance/Loan/L
 Vue.component('loan-fdr', require('./../components/Finance/Loan/FDR/Index.vue').default);
 Vue.component('loan-lease', require('./../components/Finance/Loan/Lease/Index.vue').default);
 Vue.component('trial-balance', require('./../components/Finance/TrialBalance/Index.vue').default);
+Vue.component('loan-ltl', require('./../components/Finance/Loan/LTL/Index.vue').default);

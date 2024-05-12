@@ -653,6 +653,38 @@ if(!function_exists('merchLibraries')){
         return $data;
     }
 }
+if(!function_exists('unit_wise_wash_line_floor')){
+    function unit_wise_wash_line_floor()
+    {
+        return collect([
+            [
+                "hr_line_id" => 334,
+                "hr_line_unit_id"=> 1,
+                "hr_line_floor_id"=> 47,
+            ],
+            [
+                "hr_line_id"=>  628,
+                "hr_line_unit_id"=>  2,
+                "hr_line_floor_id"=>  115,
+            ],
+            [
+                "hr_line_id"=>  629,
+                "hr_line_unit_id"=>  3,
+                "hr_line_floor_id"=>  116,
+            ],
+            [
+                "hr_line_id"=>  206,
+                "hr_line_unit_id"=>  8,
+                "hr_line_floor_id"=>  111,
+            ],
+            [
+                "hr_line_id"=>  640,
+                "hr_line_unit_id"=>  17,
+                "hr_line_floor_id"=>  117,
+            ],
+        ])->keyBy('hr_line_unit_id');
+    }
+}
 
 define('TNA_TEMPLATE_TYPE',['1'=>'Style','2'=>'Order','3'=>'Style & Order']);
 define('TNA_ACTION_STATUS',['0' => 'PENDING','1'=>'DONE','2'=>'DATE CHANGED','3'=>'LATE','4' => 'DONE BUT LATE']);

@@ -110,11 +110,12 @@ class BillTrackingService
 
                 if(!$iou_list->isEmpty())
                 {
+                    $payable_amount = $billReceive->payable_amount > 0 ? ($bill_amount + $billReceive->payable_amount) : 0;
                     $billAmount = $bill_amount + ($billReceive->receivable_amount ? $billReceive->receivable_amount : 0);
                     $iouAmount = collect($iou_list)->map(function($i){
                         return $i->total_amount - ($i->total_rcvd_amount ?? 0);
                     })->sum();
-                    if($iouAmount >= $billAmount)
+                    if(($iouAmount + $payable_amount) >= $billAmount)
                     {
                         foreach ($iou_list as $key => $iou) {
                             if($billAmount > 0)

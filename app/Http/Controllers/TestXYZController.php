@@ -80,7 +80,7 @@ class TestXYZController extends Controller
 
         // return $this->_convert_acc_code();
 
-        return $this->outTimeTempUpdate();
+        return $this->stStockUpdate();
 
         // return $this->_convertPlanSMV2NewStyle();
 
@@ -7333,7 +7333,7 @@ class TestXYZController extends Controller
 
     public function stStockUpdate($value='')
     {
-        $unitid = 2;
+        $unitid = 1;
         if($unitid == 1){
             $binId = 1;
         }elseif($unitid == 2){
@@ -7341,7 +7341,36 @@ class TestXYZController extends Controller
         }else{
             $binId = 11;
         }
-        $data = [];
+        $data = array(
+            0 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '4686', 'art_id' => '1928', 'item_id' => '23', 'uom_id' => '6', 'stock' => '7534'),
+            1 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '4690', 'art_id' => '2009', 'item_id' => '23', 'uom_id' => '6', 'stock' => '1705'),
+            2 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '4691', 'art_id' => '2009', 'item_id' => '23', 'uom_id' => '6', 'stock' => '5492'),
+            3 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '1437', 'art_id' => '1989', 'item_id' => '23', 'uom_id' => '6', 'stock' => '1331'),
+            4 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '4692', 'art_id' => '1895', 'item_id' => '23', 'uom_id' => '6', 'stock' => '2118'),
+            5 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '4693', 'art_id' => '1989', 'item_id' => '23', 'uom_id' => '6', 'stock' => '692'),
+            6 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '4694', 'art_id' => '1554', 'item_id' => '23', 'uom_id' => '6', 'stock' => '2526'),
+            7 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '278', 'art_id' => '1554', 'item_id' => '23', 'uom_id' => '6', 'stock' => '3874'),
+            8 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '281', 'art_id' => '1554', 'item_id' => '23', 'uom_id' => '6', 'stock' => '1139'),
+            9 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '3216', 'art_id' => '1934', 'item_id' => '23', 'uom_id' => '6', 'stock' => '3300'),
+            10 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '1808', 'art_id' => '1853', 'item_id' => '23', 'uom_id' => '6', 'stock' => '5752'),
+            11 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '3215', 'art_id' => '1934', 'item_id' => '23', 'uom_id' => '6', 'stock' => '1252'),
+            12 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '3845', 'art_id' => '4180', 'item_id' => '23', 'uom_id' => '6', 'stock' => '3100'),
+            13 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '1815', 'art_id' => '4180', 'item_id' => '23', 'uom_id' => '6', 'stock' => '3572'),
+            14 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '3222', 'art_id' => '3283', 'item_id' => '23', 'uom_id' => '6', 'stock' => '805'),
+            15 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '3199', 'art_id' => '3329', 'item_id' => '23', 'uom_id' => '6', 'stock' => '718'),
+            16 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '3227', 'art_id' => '3283', 'item_id' => '23', 'uom_id' => '6', 'stock' => '668'),
+            17 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '3223', 'art_id' => '3283', 'item_id' => '23', 'uom_id' => '6', 'stock' => '979'),
+            18 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '3198', 'art_id' => '3329', 'item_id' => '23', 'uom_id' => '6', 'stock' => '1369'),
+            19 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '242', 'art_id' => '1929', 'item_id' => '23', 'uom_id' => '6', 'stock' => '1684'),
+            20 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '301', 'art_id' => '1554', 'item_id' => '23', 'uom_id' => '6', 'stock' => '2162'),
+            21 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '241', 'art_id' => '1929', 'item_id' => '23', 'uom_id' => '6', 'stock' => '691'),
+            22 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '3181', 'art_id' => '1915', 'item_id' => '23', 'uom_id' => '6', 'stock' => '2020'),
+            23 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '677', 'art_id' => '1853', 'item_id' => '23', 'uom_id' => '6', 'stock' => '3527'),
+            24 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '1717', 'art_id' => '1929', 'item_id' => '23', 'uom_id' => '6', 'stock' => '1257'),
+            25 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '3844', 'art_id' => '4180', 'item_id' => '23', 'uom_id' => '6', 'stock' => '1725'),
+            26 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '499', 'art_id' => '2502', 'item_id' => '23', 'uom_id' => '6', 'stock' => '2105'),
+            27 => array('ORDER NO' => '21H1LEV004', 'clr_id' => '4687', 'art_id' => '3130', 'item_id' => '23', 'uom_id' => '6', 'stock' => '1618'),
+        );
         $ordIds = array_values(array_unique(array_column($data, 'ORDER NO')));
         $getOrder = DB::table('mr_order_entry')
             ->select('order_id', 'order_code', 'order_qty')
@@ -7369,19 +7398,20 @@ class TestXYZController extends Controller
             $orderInfo = $getOrder[$value['ORDER NO']]??'';
             if($orderInfo != ''){
                 $clr = $value['clr_id'] != null && $value['clr_id']?$value['clr_id']:0;
-                $art = $value['ARTICL ID'] != null && $value['ARTICL ID']?$value['ARTICL ID']:0;
+                $art = $value['art_id'] != null && $value['art_id']?$value['art_id']:0;
                 $key = $unitid.'-'.$orderInfo->order_id.'-'.$value['item_id'].'-'.$clr.'-'.$art;
+                // dump($key);
                 if($value['uom_id'] == 3){
-                    $qty = number_format((float)$value['leftOver']*1.09361, 2, '.', '');
+                    $qty = number_format((float)$value['stock']*1.09361, 2, '.', '');
                     $value['uom_id'] = 6;
                 }else{
-                    $qty = number_format((float)$value['leftOver'], 2, '.', '');
+                    $qty = number_format((float)$value['stock'], 2, '.', '');
                 }
                 if(isset($getStock[$key])){
                     // update
                     $update[] = [
                         'data' => [
-                            'leftover_qty' => $getStock[$key]->leftover_qty+$qty,
+                            'stock' => $getStock[$key]->stock+$qty,
                             'updated_by' => 41
                         ],
                         'keyval' => $getStock[$key]->id
@@ -7391,7 +7421,7 @@ class TestXYZController extends Controller
                     $p = [
                         'order_id' => $orderInfo->order_id,
                         'item_id' => $value['item_id'],
-                        'leftover_qty' => $qty,
+                        'stock' => $qty,
                         'qty' => 0,
                         'receive_qty' => 0,
                         'clr_id' => $value['clr_id'],
@@ -7399,7 +7429,7 @@ class TestXYZController extends Controller
                         'pi_consumption' => $value['CONSUMTION']??0,
                         'uom_id' => $value['uom_id'],
                         'item_type' => 1,
-                        'art_id' => $value['ARTICL ID'],
+                        'art_id' => $value['art_id'],
                         'depends_on' => $clr > 0?1:0,
                         'bin_id' => $binId,
                         'unit_id' => $unitid,
@@ -7407,12 +7437,11 @@ class TestXYZController extends Controller
                     ];
                     $insert[] = $p;
                 }
-                
             }else{
                 $orderNotMatch[] = $value;
             }
         }
-        // dd($orderNotMatch, collect($insert)->sum('leftover_qty'), $update);
+        // dd($orderNotMatch, collect($insert)->sum('stock'), $update);
         $tb = 'mbm_store_inventory.st_stocks';
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(100);

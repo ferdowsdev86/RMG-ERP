@@ -52,4 +52,14 @@ class AuthController extends Controller
             return response()->json(['status' => 'false'], 401);
         }
     }  
+    
+    public function profile() {
+        $user = User::find(auth()->user()->id);
+
+        if($user) {
+            return response()->json(['status' => 200 ,'data' => $user], 200);
+        } else{ 
+            return response()->json(['status' => 'false'], 401);
+        }
+    }  
 }

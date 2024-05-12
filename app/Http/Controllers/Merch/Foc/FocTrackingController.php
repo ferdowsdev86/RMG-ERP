@@ -56,6 +56,11 @@ class FocTrackingController extends Controller
         return view('merch.foc_booking.index', compact('data'));
     }
 
+    public function dataIndex()
+    {
+        return view('merch.foc_booking.index-data');
+    }
+
     /**
      * Show the form for creating a new resource.
      *
@@ -112,10 +117,10 @@ class FocTrackingController extends Controller
                 'mr_buyer_b_id' => $request->buyer,
                 'unit_id' => $request->unit,
                 'created_by' => auth()->user()->id,
-                'status' => 0,
+                'status' => 3,
                 'booking_master_id' => $booking_master_id,
                 'booking_sup_id' => $request->supplier,
-                'tt_foc_type' => (isset($request->tt) && $request->tt == "Yes") ? 2 : 3,
+                'tt_foc_type' => 2, // (isset($request->tt) && $request->tt == "Yes") ? 2 : 3,
                 'tt_payment_type' => isset($request->payment) && $request->payment == "Yes" ? 1 : 0,
                 'contract_id' => $sales_contract->id,
                 'remarks' => $request->remarks ?? ''

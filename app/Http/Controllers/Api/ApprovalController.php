@@ -27,6 +27,14 @@ class ApprovalController extends Controller
             ->where('order_id', $approval_id)
             ->first();
 
+        $mca = DB::table('mr_common_approval')
+            ->select('id', 'permission')
+            ->where('subject_id', $approval_id)
+            ->first();
+        
+        $order_data->subject_id = $mca->id;
+        $order_data->permission = $mca->permission;    
+
         $orderQty = $order_data->order_qty ?? 0;
 
         try {
@@ -165,6 +173,14 @@ class ApprovalController extends Controller
             ->leftJoin('cm_file as f', 'c.file_no_id', 'f.id')
             ->where('cpm.id', $approval_id)
             ->first();
+        
+        $mca = DB::table('mr_common_approval')
+            ->select('id', 'permission')
+            ->where('subject_id', $approval_id)
+            ->first();
+        
+        $data['master']->subject_id = $mca->id;
+        $data['master']->permission = $mca->permission;
 
         $data['details'] = DB::table('cm_pi_details as p')
             ->select('item.item_name as item', 'p.pi_unit_price', 'p.pi_qty', 'p.pi_value')
@@ -178,6 +194,19 @@ class ApprovalController extends Controller
             ->get();
 
         return response()->json($data);
+    }
+    
+    public function ttrtgsBill($approval_id){
+        $data = MrCommonApproval::with(['subject', 'creator'])
+            ->where('approval_name', 'tt_rtgs_bill')
+            ->whereIn('permission', ['TT RTGS Level One', 'TT RTGS Level Two', 'TT RTGS Level Three', 'TT RTGS Level Four'])
+            ->where('id', $approval_id)
+            ->first();
+        if($data){
+            return response()->json($data);
+        } else {
+            return response()->json(['message' => 'Not Found'], 404);
+        }
     }
 
     public function leave($approval_id)

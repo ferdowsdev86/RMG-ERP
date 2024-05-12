@@ -119,6 +119,8 @@ class BillReceiveController extends Controller
         $data['currencies'] = DB::table('currencies')->get();
         $data['current_date'] = date('Y-m-d');
         $data['super_admin'] = auth()->user()->hasRole('Super Admin') ? true : false;
+        $data['finance_user'] = auth()->user()->canany(['Bill Approval Settlement',
+        'Bill Approval Finance Reviewer']) ? true : false;
         $data['user_id'] = auth()->user()->id;
         return view('bill-tracking.bill_recieve', compact('data'));
     }
@@ -137,7 +139,7 @@ class BillReceiveController extends Controller
         // $departmentId = auth()->user()->employee->as_department_id;
         $query = BillReceive::with(['subject','truck_no']);
         $userId = auth()->user()->id;
-        if (!auth()->user()->hasRole('Super Admin')) {
+        if (!auth()->user()->hasRole('Super Admin') && !auth()->user()->canany(['Bill Approval Settlement','Bill Approval Finance Reviewer'])) {
             if(auth()->user()->canany(['Bill Draft']))
             {
                 $query->where(function($q) use ($userId){
@@ -162,8 +164,37 @@ class BillReceiveController extends Controller
         ->when(isset($request->unit_id) && !empty($request->unit_id),function($q) use ($request){
             $q->where('unit_id',$request->unit_id);
         })
+        ->when(isset($request->amount) && !empty($request->amount),function($q) use ($request){
+            $q->where('amount',$request->amount);
+        })
+        ->when(isset($request->min_amount) && !empty($request->min_amount) && isset($request->max_amount) && !empty($request->max_amount),function($q) use ($request){
+            $q->whereBetween('amount',[$request->min_amount,$request->max_amount]);
+        })
         ->when(isset($request->user_id) && !empty($request->user_id),function($q) use ($request){
             $q->where('created_by',$request->user_id);
+        })
+        ->when(isset($request->reference_no) && !empty($request->reference_no),function($q) use ($request){
+            $q->whereHas('com_invoice',function($query) use ($request) {
+                $query->where('invoice_no','like' ,'%' . $request->reference_no. '%');
+            })
+            ->orWhereHasMorph('subject',
+                    [
+                        CFImportBillMaster::class,
+                        CFExportBillMaster::class
+                    ],
+                    function ($query, $type) use($request) {
+                        if($type == "App\Models\Commercial\CFImportBillMaster")
+                        {
+                            $query->whereHas('import_master', function($query) use($request) {
+                                $query->where('transp_doc_no1','like' ,'%' . $request->reference_no. '%');
+                            });
+                        }elseif ($type == "App\Models\Commercial\CFExportBillMaster") {
+                            $query->whereHas('export_master', function($query) use($request) {
+                                $query->where('bl_no','like' ,'%' . $request->reference_no. '%')
+                                ->orWhere('invoice_no','like' ,'%' . $request->reference_no. '%');
+                            });
+                        }
+                    });
         })
         ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
             $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
@@ -603,7 +634,7 @@ class BillReceiveController extends Controller
                     'created_by' => auth()->user()->id,
                     'created_at' => date('Y-m-d H:i:s')
                 ];
-                if(auth()->user()->canany(['Bill Draft']) && empty($billReceive->author_id) && $billReceive->bill->section_type != 3)
+                if(auth()->user()->canany(['Bill Draft']) && empty($billReceive->author_id))
                 {
                     $billReceive->author_id = auth()->user()->id;
                 }
@@ -832,6 +863,7 @@ class BillReceiveController extends Controller
             }else{
                 $supplierType = empty($input->supplier_name) ? self::SUPPLIER_TYPE[$billType->supplier_type] : '';
             }
+            $billReceive = BillReceive::findOrFail($id);
             $collection = collect($input)->only(['bill_receive_type','amount','currency','unit_id','remarks','invoice_no','bill_of_date','iou_id','iou_adjust'])
             ->merge([
                 'department_id' => $departmentId,
@@ -843,10 +875,11 @@ class BillReceiveController extends Controller
                 'transport_bill_type' => $input->bill_receive_type == 1 ? $input->transport_bill_type : '',
                 'tt_rtgs' => $input->tt_rtgs,
                 'is_draft' => $input->is_draft ? $input->is_draft : 2,
-                'author_id' => $input->is_draft == 2 ? auth()->user()->id : null,
-                'iou_adjustment' => $input->iou_adjust == 2 ? 1 : 0
+                'author_id' => $input->is_draft == 2 ? auth()->user()->id : ($billReceive->author_id ? $billReceive->author_id : null),
+                'iou_adjustment' => $input->iou_adjust == 2 ? 1 : 0,
+                'status' => 0
             ]);
-            $billReceive = BillReceive::findOrFail($id);
+
             if($input->bill_receive_type == 13)//Insurance Charge Import
             {
                 $collection = $collection->merge([
@@ -1193,7 +1226,8 @@ class BillReceiveController extends Controller
                     'exchange_rate' => $input->exchange_rate,
                     'remarks' => $input->remarks,
                     'supplier_id' => $input->cnf_agent_id,
-                    'supplier_type'=> $input->cnf_agent_id ? 'App\Models\Commercial\Setup\CnfAgent' : ''
+                    'supplier_type'=> $input->cnf_agent_id ? 'App\Models\Commercial\Setup\CnfAgent' : '',
+                    'status' => 0
                 ];
 
                 if(empty($input->id))
@@ -1348,7 +1382,8 @@ class BillReceiveController extends Controller
                     'created_by' => auth()->user()->id,
                     'author_id' => auth()->user()->id,
                     'subject_id' => $bill_master->id,
-                    'subject_type' => 'App\Models\Commercial\CFExportBillMaster'
+                    'subject_type' => 'App\Models\Commercial\CFExportBillMaster',
+                    'status' => 0
                 ];
                 if(empty($input->id))
                 {

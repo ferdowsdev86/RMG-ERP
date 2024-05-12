@@ -110,11 +110,12 @@ class BillTrackingService
 
                 if(!$iou_list->isEmpty())
                 {
+                    $payable_amount = $billReceive->payable_amount > 0 ? ($bill_amount + $billReceive->payable_amount) : 0;
                     $billAmount = $bill_amount + ($billReceive->receivable_amount ? $billReceive->receivable_amount : 0);
                     $iouAmount = collect($iou_list)->map(function($i){
                         return $i->total_amount - ($i->total_rcvd_amount ?? 0);
                     })->sum();
-                    if($iouAmount >= $billAmount)
+                    if(($iouAmount + $payable_amount) >= $billAmount)
                     {
                         foreach ($iou_list as $key => $iou) {
                             if($billAmount > 0)
@@ -557,6 +558,7 @@ class BillTrackingService
                     if($journal['success'] == true)
                     {
                         $data['status'] = true;
+                        $data['entry'] = $journal['entry'];
                     }else{
                         $data['message'] = 'Failed!';
                     }
@@ -909,7 +911,7 @@ class BillTrackingService
             }
         }else{
             $supplier_name = $billReceive->supplier_name;
-            $credit_account_id = $billType->coa_id;
+            $credit_account_id = $billReceive->coa_id ? $billReceive->coa_id : $billType->coa_id;
         }
         return [
             'supplier_category'=>$supplier_type,

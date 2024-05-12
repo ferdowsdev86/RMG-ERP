@@ -25,7 +25,7 @@ class IOUMonitoringController extends Controller
         {
             $ids =  $request->ids;
         }else{
-            if(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Top Management'))
+            if(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Top Management') && !auth()->user()->hasRole('Bill Tracking Finance Head'))
             {
                 $includeUsers = User::with('employee')->whereHas('employee',function($q){
                     $q->where('reporting_to',auth()->user()->associate_id);

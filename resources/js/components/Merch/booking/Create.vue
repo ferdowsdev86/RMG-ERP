@@ -85,9 +85,9 @@
                             <ul class="color-bar1 m-0 p-0">
                                 <li><span class="color-label bg-warning"></span><span class="lib-label"> Sales Contract Missing </span></li>
                                 <li><span class="color-label bg-dark"></span><span class="lib-label"> Depends On Issue </span></li>
-                                
+
                             </ul>
-                             
+
                         </div>
                         <div class="col-md-4 d-flex justify-content-end">
                             <div class="icon-input">
@@ -266,6 +266,15 @@
                     </div>
                 </div>
                 <div class="modal-footer">
+                    <div>
+                        <div class="form-group has-float-label" v-if="libraryType">
+                            <label>Form Type</label>
+                            <div style="border:1px solid #d1d1d1;padding: 5px;">
+                                <input type="radio" name="library_type" v-model="fields.library_type" value="1"/> Library Wise
+                                <input type="radio" name="library_type" v-model="fields.library_type" value="2"/> Manual
+                            </div>
+                        </div>
+                    </div>
                     <div style="display: flex; justify-content: center;">
                         <div class="info-box1 has-float-text">
                             <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Garments Qty"  class="number fwb">{{ check_garment_qty }}</a>
@@ -278,14 +287,13 @@
                             <p><b>Require Qty</b></p>
                         </div>
                     </div>
-                  <div class="inner_buttons">
+                    <div class="inner_buttons">
+                        <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" @click="selectedOk">
+                        <i class="las la-check"></i> Done
+                        </button>
+                        <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal" @click="allCheckedReset"><i class="las la-times"></i> Cancel </a>
 
-                    <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" @click="selectedOk">
-                     <i class="las la-check"></i> Done
-                    </button>
-                    <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal" @click="allCheckedReset"><i class="las la-times"></i> Cancel </a>
-
-                  </div>
+                    </div>
                 </div>
             </div>
           </div>
@@ -302,7 +310,9 @@
                         <div class="panel panel-info border-panel">
                             <div class="panel-heading">Order Booking For</div>
                             <div class="panel-body">
-                                <ThreadComponent :singleBoms="singleBom" :shades="shades" :thread_brands="thread_brands"
+                                <ThreadComponent v-if="parseInt(fields.library_type) == 1" :singleBoms="singleBom" :shades="shades" :thread_brands="thread_brands"
+                                                 :fields="fields" @submitForm="submitFormData"/>
+                                <ThreadComponentManual v-else :singleBoms="singleBom" :shades="shades" :texes="texes" :thread_brands="thread_brands"
                                                  :fields="fields" @submitForm="submitFormData"/>
                             </div>
                         </div>
@@ -643,13 +653,14 @@
     import moment from 'moment'
     import bookingGreige from './BookingGreige.vue';
     import ThreadComponent from './ThreadComponent.vue';
+    import ThreadComponentManual from './ThreadComponentManual.vue';
     import bookingDetails from './BookingDetails.vue';
     import ZipperComponent from './ZipperComponent.vue';
 
     export default {
         name: "Booking-Create",
         components: {
-            bookingGreige,ThreadComponent, bookingDetails,ZipperComponent
+            bookingGreige,ThreadComponent,ThreadComponentManual, bookingDetails,ZipperComponent
         },
         props:['attributes'],
         data() {
@@ -657,6 +668,7 @@
                 url: window.location.origin,
                 dataLoading: false,
                 itemLoading: false,
+                libraryType: false,
                 fields: {
                     unit_id: '',
                     buyer_id: '',
@@ -669,7 +681,8 @@
                     po_status: 'yes',
                     zipper_uom:'',
                     auto_pi:'',
-                    all_checked:[]
+                    all_checked:[],
+                    library_type:1
                 },
                 inputs: {
                     total_booking_qty: 0,
@@ -696,6 +709,7 @@
                 selectedItems:[],
                 errors: {},
                 shades:[],
+                texes:[],
                 thread_brands:[],
                 tapes:[],
                 editIndex:'',
@@ -850,6 +864,7 @@
         },
         created() {
             this.fields.carton_types = this.attributes.carton_types;
+            this.fields.library_type = 1;
         },
         methods:{
             bookingFilter(){
@@ -906,7 +921,7 @@
             allChecked() {
                 this.check_garment_qty = 0;
                 this.check_req_qty = 0;
-                // let reQty = 0;
+                let items = 0;
                 if ( document.getElementById('itemAll').checked==true) {
 
                     for (let i = 0; i < Object.values(this.orderList).length; i++)
@@ -920,9 +935,11 @@
                         {
                             document.getElementById('item-'+this.orderList[i].id).checked = true;
                             this.selectedItems.push(this.orderList[i]);
+                            items++;
                         }
                     }
                 }
+                this.libraryType = items > 0 ? true : false;
                 if (document.getElementById('itemAll').checked==false) {
                     for (let i = 0; i < Object.values(this.orderList).length; i++)
                     {
@@ -956,7 +973,11 @@
                     axios.post(baseUrl, {
                         booking_supplier_id:this.fields.booking_supplier_id,
                         buyer_id:this.fields.buyer_id,
-                        po_status:this.fields.po_status,booking_category:this.fields.booking_category,items:this.selectedItems})
+                        po_status:this.fields.po_status,
+                        booking_category:this.fields.booking_category,
+                        items:this.selectedItems,
+                        library_type: this.fields.library_type
+                    })
                     .then(response => {
                         $('.app-loader').hide();
                         if(this.fields.booking_category == 'Greige'){
@@ -982,20 +1003,23 @@
                                     this.editIndex = "";
                                     this.fields.description = response.data.summary.item_description;
                                     this.shades = response.data.shades;
+                                    this.texes = parseInt(this.fields.library_type) == 2 ? response.data.texes : [];
                                     this.thread_brands = response.data.thread_brands;
-                                    Object.values(response.data.summary.item).forEach((items,key) => {
-                                        Object.values(items.orderDetails).forEach((itemsDe,key1) => {
-                                            Object.values(itemsDe.orderPo).forEach((order,index) => {
-                                                response.data.summary.item[key].orderDetails[key1].orderPo[index].shades = Object.values(order.shades);
+                                    if(parseInt(this.fields.library_type) == 1)
+                                    {
+                                        Object.values(response.data.summary.item).forEach((items,key) => {
+                                            Object.values(items.orderDetails).forEach((itemsDe,key1) => {
+                                                Object.values(itemsDe.orderPo).forEach((order,index) => {
+                                                    response.data.summary.item[key].orderDetails[key1].orderPo[index].shades = Object.values(order.shades);
+                                                });
                                             });
-
                                         });
-                                    });
+                                    }
                                     this.singleBom = response.data.summary.item;
                                 } else if (response.data.summary.item[0].item_name === 'Zipper' || response.data.summary.item[0].item_name === 'Hidden Zipper' || response.data.summary.item[0].item_name === 'Drawcord') {
                                     this.editIndex = "";
                                     this.fields.description = response.data.summary.item_description;
-                                    
+
                                     this.tapes = response.data.tapes;
                                     this.article_measurements = response.data.article_measurements;
                                     this.singleBom = response.data.summary.item;
@@ -1271,18 +1295,23 @@
             {
                 let self = this;
                 let checkAll = false;
+                let items = 0;
                 Object.values(this.orderList).forEach(function callback(value, index) {
                     let x = 'item-'+value.id;
                     // console.log(x,document.getElementById(x));
 
                     if(document.getElementById(x) != null)
                     {
+                        console.log(value.item_name);
                         if(document.getElementById(x).checked == false && document.getElementById(x).disabled == false)
                         {
+                            console.log(1);
                             checkAll = true;
                         }
                     }
                 });
+
+                this.libraryType = items > 0 ? true : false;
 
                 if(checkAll)
                 {
@@ -1303,6 +1332,7 @@
                 });*/
             },
             itemOnChange(item, event){
+
                 let qty = 0;
                 if(item.garments_qty !== '' && item.garments_qty !== null){
                     qty = item.garments_qty;
@@ -1315,6 +1345,31 @@
                     this.check_garment_qty -= parseInt(qty);
                     this.check_req_qty -= parseFloat(req_qty);
                 }
+                this.itemCheck();
+            },
+            itemCheck()
+            {
+                let items = 0;
+                let checkAll = false;
+                Object.values(this.orderList).forEach(function callback(value, index) {
+                    let x = 'item-'+value.id;
+                    // console.log(x,document.getElementById(x));
+
+                    if(document.getElementById(x) != null)
+                    {
+                        if(document.getElementById(x).checked == false && document.getElementById(x).disabled == false)
+                        {
+                            checkAll = true;
+
+                        }else{
+                            if((['Thread','D-CORE']).includes(value.item_name))
+                            {
+                                items++;
+                            }
+                        }
+                    }
+                });
+                this.libraryType = items > 0 ? true : false;
             },
             changeBookingCategory(){
                 if(this.fields.booking_category === 'Assort'){

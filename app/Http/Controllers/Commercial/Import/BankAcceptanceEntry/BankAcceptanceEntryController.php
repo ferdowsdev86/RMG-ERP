@@ -237,9 +237,10 @@ class BankAcceptanceEntryController extends Controller
             // dd($request->all());
             $cm_bank_acpt = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
             ->select('acc.*','f.file_no','b.bank_name','btb.file_id','btb.bank_id','s.sup_id',
-            's.sup_name','s.sup_code','s.advance_account_id','btb.lc_number',
+            's.sup_name','s.sup_code','s.advance_account_id','btb.lc_number','l.lc_type_name',
             'btb.lc_type_id',DB::raw("(REPLACE(FORMAT(IFNULL(acc.value,0), 2), ',', '')) AS value"))
             ->join('mbmcomm.btb_master as btb','acc.btb_master_id','=','btb.id')
+            ->leftJoin('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
             ->join('bank as b','btb.bank_id','=','b.id')
             ->join('cm_file as f','btb.file_id','=','f.id')
             ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
@@ -276,7 +277,9 @@ class BankAcceptanceEntryController extends Controller
                 'currency_id' => $request->currency_id,
                 'dad_status'=>1,
                 'dad_erq'=> $request->dad_erq,
-                'updated_at' => date('Y-m-d H:i:s')
+                'updated_at' => date('Y-m-d H:i:s'),
+                'dad_time' => date('Y-m-d H:i:s'),
+                'dad_user_id' =>  auth()->user()->id
             ]);
             $exchange_rate = $this->financeService->current_exchange_rate('USD');
             $bank_coa =  $this->financeService->bank_coa($cm_bank_acpt->bank_id,$file_info->hr_unit);
@@ -306,10 +309,14 @@ class BankAcceptanceEntryController extends Controller
                         'show_json_data' => 1,
                         'details' => [
                             ['key'=> 'ILC NO.','value'=> $cm_bank_acpt->lc_number],
+                            ['key'=> 'TYPE','value'=> $cm_bank_acpt->lc_type_name],
                             ['key'=> 'B/L NO.','value'=> $import_master],
-                            ['key'=> 'AMOUNT','value'=> $total_amount],
-                            ['key'=> 'DATE','value'=> date('d-M-y',strtotime($request->date))],
-                            ['key'=> 'INTEREST CHARGING','value'=> 'YES'],
+                            ['key'=> 'AMOUNT','value'=> number_format($cm_bank_acpt->value * $exchange_rate->rate,2,'.','')],
+                            ['key'=> 'PER DAY INTEREST','value'=> number_format($per_day_interest * $exchange_rate->rate,2,'.','')],
+                            ['key'=> 'INTEREST AMOUNT','value'=> $total_amount],
+                            ['key'=> 'START DATE','value'=> date('d-M-Y',strtotime($startDate))],
+                            ['key'=> 'END DATE','value'=> date('d-M-Y',strtotime($endDate))],
+                            ['key'=> 'TOTAL DAYS','value'=> $days],
                         ],
                         'subject_id' => $cm_bank_acpt->id,
                         'subject_type' => 'interest_charging',
@@ -346,23 +353,28 @@ class BankAcceptanceEntryController extends Controller
             $bank_coa_account = isset($bank_accounts[$request->dad_erq]) ? $bank_accounts[$request->dad_erq]->chart_of_account_id : null;//HSBC
             $upas_coa_account = $bank_coa ? $bank_coa->upas_acc_id : null;//HSBC UPAS
             $upas_expense_coa_account = $bank_coa ? $bank_coa->upas_expense_acc_id : null;;//UPAS Expense
-
             if($bank_coa_account && $upas_coa_account)
             {
                 $default_coa = accountDefaultSettings();
                 $acceptance_value = number_format($request->value * $exchange_rate->rate,2,'.','');
                 $total_amount = number_format($request->dad_amount * $exchange_rate->rate,2,'.','');
-
+                $journal_entries = Entry::where('subject_id',$cm_bank_acpt->id)->whereIn('subject_type',['supplier_payment_loan_creation',
+                'interest_charging'])->get();
+                $supplier_payment_loan_amount = collect($journal_entries)->where('subject_type','supplier_payment_loan_creation')->sum('debit');
                 $json_data = (object)[
                     'source_point' => 'LOAN SETTLEMENT',
                     'show_json_data' => 1,
                     'details' => [
                         ['key'=> 'L/C NO.','value'=> $cm_bank_acpt->lc_number],
+                        ['key'=> 'TYPE','value'=> $cm_bank_acpt->lc_type_name],
                         ['key'=> 'B/L NO.','value'=> $import_master],
                         ['key'=> 'BANK','value'=> $cm_bank_acpt->bank_name],
-                        ['key'=> 'AMOUNT','value'=> $total_amount],
-                        ['key'=> 'DATE','value'=> date('d-M-y',strtotime($request->date))],
-                        ['key'=> 'LOAN SETTLEMENT','value'=> 'YES'],
+                        // ['key'=> 'AMOUNT','value'=> number_format($cm_bank_acpt->value * $exchange_rate->rate,2,'.','')],
+                        ['key'=> 'DAYS OF INTEREST','value'=> $request->days_of_int],
+                        ['key'=> 'INTEREST RATE','value'=> $request->interest_rate],
+                        ['key'=> 'INTEREST AMOUNT','value'=> $request->interest_amount],
+                        ['key'=> ($request->dad_erq == 2 ? 'ERQ' : 'DAD').' AMOUNT','value'=> $total_amount],
+                        ['key'=> 'DATE','value'=> date('d-M-y',strtotime($request->date))]
                     ],
                     'subject_id' => $cm_bank_acpt->id,
                     'subject_type' => 'loan_settlement',
@@ -370,9 +382,7 @@ class BankAcceptanceEntryController extends Controller
 
                 $item_data = [];
 
-                $journal_entries = Entry::where('subject_id',$cm_bank_acpt->id)->whereIn('subject_type',['supplier_payment_loan_creation',
-                    'interest_charging'])->get();
-                $supplier_payment_loan_amount = collect($journal_entries)->where('subject_type','supplier_payment_loan_creation')->sum('debit');
+
 
 
                 if(!in_array($cm_bank_acpt->lc_type_id,[1,7,9]))
@@ -461,7 +471,6 @@ class BankAcceptanceEntryController extends Controller
                         'source' =>$cm_bank_acpt->id,
                     ]);
                 }
-
                 $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($request->date)), 1, '', 'Loan Settlement', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
 
             }

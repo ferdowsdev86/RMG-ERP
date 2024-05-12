@@ -2,7 +2,7 @@
 Route::prefix('/accounts')->as('accounts.')->group(function (){
 
     Route::get('supplier-payments',[
-        'middleware'=>'permission:accounts-list|accounts-create|accounts-edit|accounts-delete',
+        // 'middleware'=>'permission:accounts-list|accounts-create|accounts-edit|accounts-delete',
         'as'=>'supplier.payment.list',
         'uses'=>'Accounts\SupplierPaymentController@index'
     ]);
@@ -13,10 +13,13 @@ Route::prefix('/accounts')->as('accounts.')->group(function (){
         'uses'=>'Accounts\SupplierPaymentController@store'
     ]);
 
-    Route::get('billing-list',[
-        'middleware'=>'permission:accounts-po-attachment-list',
+    Route::post('billing-list',[
+        // 'middleware'=>'permission:accounts-po-attachment-list',
         'as'=>'billing.list',
         'uses'=>'Accounts\SupplierPaymentController@billingList'
+    ]);
+    Route::get('payment-journal/{id}',[
+        'uses'=>'Accounts\SupplierPaymentController@paymentJournal'
     ]);
 
     // Route::post('supplier-ledger-po-wise-generate',[

@@ -44,12 +44,10 @@
                             </div>
                         </div>
                         <div class="col-md-3 pb-0">
-                            <div class="form-group has-required has-float-label">
-                                <label>Date</label>
-                                <div class="custom-input-div">
-                                    <input class="form-control float-right" id="from_date" type="date" placeholder="Last Shipment Date From..." v-model.lazy="options.filter.from_date" style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
-                                    <input class="form-control float-right" id="to_date" type="date" placeholder="Last Shipment Date To..." v-model.lazy="options.filter.to_date" style="height: 28px !important;margin-top: 5px;"  />
-                                </div>
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                <input class="form-control text-right" id="amount" type="text"
+                                    v-model="options.filter.amount" />
+                                <label for="amount">Amount</label>
                             </div>
                         </div>
                         <div class="col-md-3 pb-0">
@@ -72,12 +70,15 @@
                             </div>
                         </div>
                         <div class="col-md-3 pb-0">
-                            <div class="form-group m-0 has-float-label select-search-group">
-                                <input class="form-control" id="amount" type="text"
-                                    v-model="filterAmount" />
-                                <label for="amount">Amount</label>
+                            <div class="form-group has-required has-float-label">
+                                <label>Date</label>
+                                <div class="custom-input-div">
+                                    <input class="form-control float-right" id="from_date" type="date" placeholder="Last Shipment Date From..." v-model.lazy="options.filter.from_date" style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                    <input class="form-control float-right" id="to_date" type="date" placeholder="Last Shipment Date To..." v-model.lazy="options.filter.to_date" style="height: 28px !important;margin-top: 5px;"  />
+                                </div>
                             </div>
                         </div>
+
                     </div>
                     <div class="row">
                         <div class="col-sm-12 col-md-10">
@@ -312,6 +313,16 @@
                                                             :options="payments_types" label="key" id="payment_method" :reduce="(pm) => pm.value"
                                                             placeholder="Select Please..."/>
                                                 <label :for="'payment_method'">Payment Method</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12" v-if="ledger_selection">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fieldsConfirm.coa_id"
+                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                    :reduce="(acc) => acc.id"
+                                                    placeholder="Select Account...">
+                                                </v-select>
+                                                <label for="coa_id">Debit Ledger Head</label>
                                             </div>
                                         </div>
                                         <div class="col-12" v-if="[2].includes(fieldsConfirm.payment_method)">
@@ -565,16 +576,18 @@
         <CNFChargeExportReport v-if="CNFChargeExportView" :item="viewData" @hideModal="CNFChargeExportView = false" />
         <CNFChargeImportReport v-if="CNFChargeImportView" :item="viewData" @hideModal="CNFChargeImportView = false" />
         <Journal v-if="journalModal" :item="viewData" :units="attributes.units" @hideModal="journalModal = false" />
+        <PaymentJournal v-if="paymentJournalModal" :item="journal_data" @hideModal="paymentJournalModal = false" />
     </div>
 </template>
 <script>
 import InsuranceSubmissionReport from "./InsuranceSubmissionReport.vue";
 import CNFChargeExportReport from "./CNFChargeExportReport.vue";
 import CNFChargeImportReport from "./CNFChargeImportReport.vue";
+import PaymentJournal from "./PaymentJournal.vue";
 import Journal from "./Journal.vue";
     export default {
         name: "billFinance",
-        components: {InsuranceSubmissionReport,CNFChargeExportReport,CNFChargeImportReport,Journal},
+        components: {InsuranceSubmissionReport,CNFChargeExportReport,CNFChargeImportReport,Journal,PaymentJournal},
         data() {
             return {
                 confirmButton: false,
@@ -588,8 +601,12 @@ import Journal from "./Journal.vue";
                 CNFChargeImportView:false,
                 CNFChargeExportView:false,
                 journalModal:false,
+                paymentJournalModal:false,
                 url: window.location.origin,
                 loading: true,
+                ledger_selection: false,
+                journal_data:{},
+                journalModal:false,
                 totalDesserts: 0,
                 options: {},
                 iou_list:[],
@@ -1034,8 +1051,10 @@ import Journal from "./Journal.vue";
                 }
             },
             confirmBillRecieve(data, k) {
+                console.log(data);
                 this.btnLoader = false;
                 this.btnDisable = false;
+                this.ledger_selection = data.subject.bill.coa_id ? false : true;
                 this.iou_list = [];
                 this.fieldsConfirm.id = data.id;
                 this.fieldsConfirm.bill_receive_type = data.subject.bill_receive_type;
@@ -1083,10 +1102,10 @@ import Journal from "./Journal.vue";
                 this.fieldsConfirm.total_iou_amount = '';
 
                 const iou = this.iou_list.find(item => parseInt(item.id) === parseInt(this.fieldsConfirm.iou_id));
-                console.log(this.fieldsConfirm.iou_id);
+                console.log(iou);
                 if(iou)
                 {
-                    this.fieldsConfirm.total_iou_amount = parseFloat(iou.total_amount) - parseFloat(iou.toatl_rcvd_amount || 0);
+                    this.fieldsConfirm.total_iou_amount = parseFloat(iou.total_amount) - (parseFloat(iou.total_rcvd_amount) ? parseFloat(iou.total_rcvd_amount) : 0);
                     let cash_amount = (parseFloat(this.fieldsConfirm.amount) - parseFloat(this.fieldsConfirm.total_iou_amount)).toFixed(2);
                     if(parseFloat(cash_amount) > 0)
                     {
@@ -1113,11 +1132,6 @@ import Journal from "./Journal.vue";
                 {
                     if(this.fieldsConfirm.payment_method === 3)
                     {
-                        // if(this.iou_list.length === 0)
-                        // {
-                        //     flag = true;
-                        //     $.notify('No IOU Data Found','error');
-                        // }
                         if(parseInt(this.fieldsConfirm.iou_adjust) === 2 && !this.fieldsConfirm.iou_id)
                         {
                             flag = true;
@@ -1127,6 +1141,11 @@ import Journal from "./Journal.vue";
                     {
                         flag = true;
                         $.notify('Please select bank','error');
+                    }
+                    if(this.ledger_selection && !this.fieldsConfirm.coa_id)
+                    {
+                        flag = true;
+                        $.notify('Please select debit ledger head','error');
                     }
                 }
 
@@ -1143,6 +1162,8 @@ import Journal from "./Journal.vue";
                         this.btnDisable = false;
                         $.notify(response.data.message,response.data.type);
                         if (response.data.type === 'success') {
+                            this.journal_data = response.data.entry;
+                            this.paymentJournalModal = true;
                             this.getListData();
                             this.commentBox = false;
                             this.confirmButton = false;

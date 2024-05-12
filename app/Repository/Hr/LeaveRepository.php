@@ -483,7 +483,6 @@ class LeaveRepository
 
     public function approvalProcessInitial($request)
     {
-        // dd($request->all());
         DB::beginTransaction();
         try{
 
@@ -535,6 +534,9 @@ class LeaveRepository
                         'laid'=> $laid,
                         'created_by' => auth()->user()->id
                     ];
+                    if($request->platform_app == '1'){
+                        $leaveLData['platform_app'] = $request->platform_app;
+                    };
                     $leaveData = array_merge($leaveFData, $leaveLData);
                     // dd($leaveData);
                     $leaveEntry[$key] = $leaveData;
@@ -542,9 +544,32 @@ class LeaveRepository
 
                 $properties = json_encode($leaveProperty);
                 $userFrom = Employee::where('associate_id', $request->send_to)->pluck('as_id')->first();
-                
                 // if leave exists => insert
-                $leave = Leave::insert($leaveEntry);
+                foreach ($leaveEntry as $entry) {
+                    $leaveId = Leave::insertGetId($entry);
+                    // File upload
+                    $leave_file = '';
+                    if ($request->hasFile('leave_supporting_file')) {
+                        $filename = time() . "-" . $request->leave_supporting_file->getClientOriginalName();
+                        // dump($filename);
+                        $directory = 'assets/files/hr_leave/' . date("Y") . '/' . date("m") . '/' . date("d") . '/';
+                        if (!is_dir($directory)) {
+                            mkdir($directory, 0755, true);
+                        }
+                        $directory = '/' . $directory;
+                        $request->leave_supporting_file->move(public_path($directory), $filename);
+        
+                        $leave_file = $directory . $filename;
+                        // dump($leave_file);
+                    }
+
+                    $file =  DB::table('hr_file')->insert([
+                        'name' => 'employee_leave',
+                        'subject_id' => $leaveId,
+                        'subject_type' => 'App\Models\Hr\Leave',
+                        'file' => $leave_file,
+                    ]);
+                }
 
                 // process for approval
                 LeaveApproval::create([

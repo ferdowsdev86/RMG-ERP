@@ -993,7 +993,7 @@ function receiveCash()
 }
 function dueAmount()
 {
-    const bill_amount = $('#total_bill_amount').val();
+    const bill_amount = $('#sub_total_amount').val();
     const iou_amount  = $('#total_iou_amount').val();
     const receivable_amount =  $('#total_receivable_amount').val() ? $('#total_receivable_amount').val() : 0;
     if($('#receive_cash').prop('checked'))

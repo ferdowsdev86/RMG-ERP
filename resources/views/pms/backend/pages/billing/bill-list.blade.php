@@ -158,12 +158,7 @@
                                     <select name="po_id" class="form-control rounded select2 w-100"
                                     onchange="getPoGrnList(this.value)" data-placeholder="Choose Purchase Order" id="po_id">
                                         <option value="">Select Please</option>
-                                        @if (!$po_list->isEmpty())
-                                            @foreach ($po_list as $po)
-                                                <option value="{{$po->id}}" data-supplier_name="{{$po->relQuotation->relSuppliers->name}}"
-                                                     data-supplier_id="{{$po->relQuotation->supplier_id}}">{{$po->reference_no}}</option>
-                                            @endforeach
-                                        @endif
+
                                     </select>
                                 </div>
                                 <input type="text" class="form-control po-number d-none" readonly  />
@@ -218,7 +213,7 @@
                                         <td colspan="5" class="text-right"><b>Total</b></td>
                                         <td><input type="text" name="sub_total_amount" id="sub_total_amount" readonly placeholder="0.00" class="form-control text-right"></td>
                                         <td><input type="text" name="vat_amount" id="vat_amount" readonly placeholder="0.00" class="form-control text-right"></td>
-                                        <td><input type="text" name="bill_amount" id="bill_amount" placeholder="0.00" class="form-control text-right"></td>
+                                        <td><input type="text" name="bill_amount" id="bill_amount" readonly placeholder="0.00" class="form-control text-right"></td>
                                         <td></td>
                                     </tr>
                                 </tfoot>
@@ -685,6 +680,7 @@ $(document).ready(function(){
                 'className':'btn btn-primary btn-sm add-btn text-white',
                 'text':'<i class="fa fa-plus-circle"></i> Add New Bill',
                 action:function(e,dt,node,config){
+                    billPOList();
                     $('#billModal').modal({
                         keyboard: false,
                         backdrop: 'static',
@@ -702,6 +698,7 @@ $(document).ready(function(){
                     $('#billAttachmentForm .invoice-file').attr('href','');
                     $('#billAttachmentForm .vat-file').attr('href','');
                     $('.save-btn').prop("disabled", true);
+
                 }
             },
             @endif
@@ -868,7 +865,29 @@ function viewRemarks(element){
     $('#POdetailsModel').find('.modal-title').html(`Notes From Audit`);
     $('#POdetailsModel').modal('show');
 }
+function billPOList()
+{
+    $.ajax({
+        url: "{{ url('pms/billing-audit/bill-po-list') }}",
+        type: 'GET'
+    })
+    .done(function(data) {
+        let option = '<option value="">Select Please</option>';
+        if(Object.values(data).length > 0)
+        {
+            Object.values(data).forEach(function(po){
+                console.log(po);
+                option += `<option value="${po.id}" data-supplier_name="${po.rel_quotation.rel_suppliers.name}"
+                                                     data-supplier_id="${po.rel_quotation.supplier_id}">${po.reference_no}</option>`;
+            });
+            $('#billAttachmentForm #po_id').empty().html(option);
+        }
 
+    })
+    .fail(function(response){
+        notify('Something went wrong!','error');
+    });
+}
 function UploadPOAttachment(element){
     let id = element.attr('data-id');
     $.ajax({

@@ -50,7 +50,7 @@ class GRNController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
-{
+    {
     $title = "Gate-In List";
     $from_date = $request->filled('from_date') ? $request->input('from_date') : '';
     $to_date = $request->filled('to_date') ? $request->input('to_date') : '';
@@ -147,13 +147,13 @@ class GRNController extends Controller
                     return $query->orderBy('reference_no', $order);
                 })
                 ->addColumn('gate_in_date', function($grn) {
-                    return date('Y-m-d', strtotime($grn->received_date));
+                    return date('d-M-Y h:i:s A', strtotime($grn->created_at));
                 })
                 ->filterColumn('gate_in_date', function ($query, $keyword) {
-                    $query->where('received_date', 'LIKE', '%'.$keyword.'%');
+                    $query->where('created_at', 'LIKE', '%'.$keyword.'%');
                 })
                 ->orderColumn('gate_in_date', function ($query, $order) {
-                    return $query->orderBy('received_date', $order);
+                    return $query->orderBy('created_at', $order);
                 })
                 ->addColumn('challan_qty', function($grn) {
                     return $grn->relGoodsReceivedItems->sum('challan_qty');
@@ -361,6 +361,7 @@ class GRNController extends Controller
                 'id' => $id,
                 'is_send' => 'yes'
             ])
+            ->whereIn('send_to_gate_in',[1,2])
             ->first();
 
             $requisition = Requisition::with('requisitionItems')->find( $purchaseOrder->purchaseOrderRequisitions[0]['requisition_id']);

@@ -292,9 +292,10 @@ class ReportBuilderController extends Controller
                 'uom.measurement_short_name as pkg_uom',
                 'gid.receive_qty',
                 'gid.gate_in_id',
-                DB::raw('(SELECT ROUND(SUM(sif.inv_yds), 2) FROM mbm_store_inventory.st_inspection_fabric as sif LEFT JOIN mbm_store_inventory.st_inspection_master as sim ON sim.id = sif.inspection_id WHERE sim.gi_id = gi.id) as challan_qty'),
+                'gid.clr_id',
+                DB::raw('(SELECT ROUND(SUM(sif.inv_yds), 2) FROM mbm_store_inventory.st_inspection_fabric as sif LEFT JOIN mbm_store_inventory.st_inspection_master as sim ON sim.id = sif.inspection_id WHERE sim.gi_id = gi.id AND sif.clr_id = gid.clr_id AND sif.order_id = gid.order_id) as challan_qty'),
                 DB::raw('(SELECT COUNT(sif.id) FROM mbm_store_inventory.st_inspection_fabric as sif LEFT JOIN mbm_store_inventory.st_inspection_master as sim ON sim.id = sif.inspection_id WHERE sim.gi_id = gi.id) as roll_count'),
-                DB::raw('(SELECT SUM(sad.receive_qty) FROM mbm_store_inventory.st_accessories_details as sad WHERE sad.gate_in_id = gi.id) as acc_received'),
+                DB::raw('(SELECT SUM(sad.receive_qty) FROM mbm_store_inventory.st_accessories_details AS sad WHERE sad.gate_in_id = gi.id AND sad.clr_id = gid.clr_id) AS acc_received')
             )
             ->join('mbm_store_inventory.gate_in_details AS gid', 'gid.gate_in_id', '=', 'gi.id')
             ->leftJoin('mbmcomm.import_master AS im', 'im.id', '=', 'gi.import_master_id')
@@ -671,7 +672,7 @@ class ReportBuilderController extends Controller
         $inspection_master = $inspection_master->first();
         
         $fabric_inspection = DB::table('mbm_store_inventory.st_inspection_fabric as f')
-                                ->leftJoin('mr_material_color as c','f.clr_group_id','c.clr_id')
+                                ->leftJoin('mr_material_color as c','f.reference_clr_id','c.clr_id')
                                 ->leftJoin('users as u','f.inspected_by','u.id')
                                 ->leftJoin('mr_style as st','f.stl_id','st.stl_id')
                                 ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'gid.id', 'f.gi_child_id')
@@ -698,7 +699,7 @@ class ReportBuilderController extends Controller
                                     $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
                                 })
                                 ->when(isset($input['clr_id']), function ($q) use ($input) {
-                                    $q->where('f.clr_group_id', $input['clr_id']);
+                                    $q->where('f.reference_clr_id', $input['clr_id']);
                                 })
                                 ->when(isset($input['art_id']) && $input['art_id'] != '', function ($q) use ($input) {
                                     $q->where('cpd.art_id', $input['art_id']);
@@ -1659,12 +1660,19 @@ class ReportBuilderController extends Controller
     {
         $data =  GateIn::whereHas('inspection_master')
             ->whereIn('receiver_unit_id', auth()->user()->unit_permissions())
+            ->whereNotNull('receive_status')
             ->where(function($q)use($request){
                 $q->where('challan_no','LIKE',"%{$request->search_text}%")
                 ->orWhere('inv_no', 'LIKE', "%{$request->search_text}%");
             })
-        ->select('id as value', DB::raw("CONCAT_WS('-', challan_no, inv_no) as label"))->get();
-
+        ->select('id as value', DB::raw("CONCAT_WS('-', challan_no, inv_no) as label"), 'receiver_unit_id')->get();
+        $unit = unit_by_id();
+        $data = collect($data)->map(function($q)use($unit){
+            $unitName = '-'.$unit[$q->receiver_unit_id]['hr_unit_short_name']??'';
+            $q->label = $q->label.$unitName;
+            unset($q->receiver_unit_id);
+            return $q;
+        });
         return response()->json($data);
     }
 

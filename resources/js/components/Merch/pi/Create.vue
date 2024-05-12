@@ -50,7 +50,12 @@
                             <div v-if="singleBom.length && (singleBom[0].item_name === 'Thread' || singleBom[0].item_name === 'D-CORE')">
                                 <div class="panel panel-info border-panel">
                                     <div class="panel-body">
-                                        <ThreadComponent :singleBoms="singleBom" :shades="shades"
+                                        <ThreadComponent  v-if="parseInt(booking_master.library_type) == 1" :singleBoms="singleBom" :shades="shades"
+                                                         :booking_master="booking_master"
+                                                         :thread_brands="thread_brands"
+                                                         :inputs="inputs" :pi_categories="pi_categories" :units="units"
+                                                         :ship_modes="ship_modes" @submitForm="submitFormData"/>
+                                        <ThreadComponentManual v-else :singleBoms="singleBom" :shades="shades" :texes="texes"
                                                          :booking_master="booking_master"
                                                          :thread_brands="thread_brands"
                                                          :inputs="inputs" :pi_categories="pi_categories" :units="units"
@@ -80,13 +85,14 @@
 <script>
 import moment from 'moment'
 import ThreadComponent from './ThreadComponent.vue';
+import ThreadComponentManual from './ThreadComponentManual.vue';
 import BookingDetails from './BookingDetails.vue';
 import ZipperComponent from './ZipperComponent.vue';
 
 export default {
     name: "PI-Create",
     components: {
-        ThreadComponent, BookingDetails,ZipperComponent
+        ThreadComponent,ThreadComponentManual, BookingDetails,ZipperComponent
     },
     props:['attributes'],
     data() {
@@ -119,6 +125,7 @@ export default {
             selectedItems:[],
             errors: {},
             shades:[],
+            texes:[],
             thread_brands:[],
             tapes:[],
             editIndex:'',
@@ -185,6 +192,7 @@ export default {
                             if (response.data.summary.item[0].item_name === 'Thread' || response.data.summary.item[0].item_name === 'D-CORE') {
                                 this.editIndex = response.data.summary.item_key;
                                 this.shades = response.data.shades;
+                                this.texes = response.data.texes;
                                 this.thread_brands = response.data.thread_brands;
                                 this.singleBom = response.data.summary.item;
                             } else if (response.data.summary.item[0].item_name === 'Zipper' || response.data.summary.item[0].item_name === 'Hidden Zipper' ||  response.data.summary.item[0].item_name === 'Drawcord') {

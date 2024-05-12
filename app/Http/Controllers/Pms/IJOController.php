@@ -48,7 +48,7 @@ class IJOController extends BaseController
             $no = $request->input('start');
             foreach ($list as $value) {
                 $action = '';
-                if(auth()->user()->canany(['Internal Job Order Edit']) && $value->is_service != 1 && $value->is_send == 'no'){
+                if(auth()->user()->canany(['Internal Job Order Edit']) && $value->is_service != 1 && $value->send_to_gate_in != 2){
                         $action .= '<a class="btn btn-primary btn-sm mr-3" target="_blank" href="'.url("pms/internal-job-order-edit/$value->id").'"><i class="fa fa-edit"></i></a>';
                         $action .= '<a class="btn btn-success btn-sm send_to_gate_in" data-id="'.$value->id.'" data-code="'.$value->reference_no.'"><i class="fa fa-paper-plane"></i></a>';
                 }
@@ -64,12 +64,53 @@ class IJOController extends BaseController
                 $row[] = $value->gross_price;
                 $row[] = $value->name.' <br>('.$value->associate_id.')';
                 $row[] = $value->iou_code;
+                if($value->is_service == 1)
+                {
+                    $row[] = '';
+                }else{
+                    if($value->send_to_gate_in == 2)
+                    {
+                        $row[] = '<span class="badge badge-success">All Item Sent</span>';
+                    }elseif ($value->send_to_gate_in == 1) {
+                        $row[] = '<span class="badge badge-warning">Partial Item Sent</span>';
+                    }else{
+                        $row[] = '<span class="badge badge-danger">Pending</span>';
+                    }
+                }
                 $row[] = $action;//custom helper function for action button
                 $data[] = $row;
             }
             return $this->datatable_draw($request->input('draw'),$this->model->count_all(),
             $this->model->count_filtered(), $data);
         }
+    }
+
+    public function show(int $id)
+    {
+        $modal = PurchaseOrder::with([
+            'relQuotation.relSuppliers.SupplierRatings',
+            'relQuotation.exchangeRate.currency',
+            'relPurchaseOrderItems.relMaterial',
+            'relPurchaseOrderItems.relProduct.category.category',
+            'relPurchaseOrderItems.relProduct.productUnit',
+            'relPurchaseOrderItems.relProduct.attributes.attributeOption.attribute',
+            'purchaseOrderRequisitions',
+            'creator'
+        ])->findOrFail($id);
+        $requisition = Requisition::with('requisitionItems')->find($modal->purchaseOrderRequisitions[0]['requisition_id']);
+
+        $systemCurrency = systemCurrency();
+        $currency = $modal->relQuotation->exchangeRate->currency->code;
+        $exchangeRate = exchangeRate($modal->relQuotation->exchangeRate, $systemCurrency->id);
+        $same = ($systemCurrency->id == $modal->relQuotation->exchangeRate->currency_id ? true : false);
+        return view('pms.backend.pages.ijo.show',[
+            'purchaseOrder' => $modal,
+            'systemCurrency' => $systemCurrency,
+            'currency' => $currency,
+            'exchangeRate' => $exchangeRate,
+            'same' => $same,
+            'requisition' => $requisition
+        ])->render();
     }
 
     public function edit($id)
@@ -144,17 +185,62 @@ class IJOController extends BaseController
         return response()->json($data);
     }
 
-    public function sendToGateIn(int $id)
+    public function sendToGateIn(Request $request)
     {
-        $is_send = PurchaseOrder::find($id)->update(['is_send' => 'yes']);
-        if($is_send)
-        {
-            $data['status'] = 'success';
-            $data['message'] = 'Sent to gate in';
-        }else{
-            $data['status'] = 'error';
-            $data['message'] = 'Failed to send';
+        DB::beginTransaction();
+        try {
+            $po = PurchaseOrder::with('relPurchaseOrderItems')->findOrFail($request->po_id);
+            if($po)
+            {
+                if(count($request->item_id) > 0)
+                {
+                    PurchaseOrderItem::whereIn('id',$request->item_id)->update([
+                        'send_to_gate_in' => 1,
+                        'sent_by' => auth()->user()->id,
+                        'sent_time' => date('Y-m-d H:i:s'),
+                    ]);
+                    $total_sent = PurchaseOrderItem::where([['po_id',$request->po_id],['send_to_gate_in',1]])->count();
+                    if($total_sent > 0)
+                    {
+                        if($total_sent == count($po->relPurchaseOrderItems))
+                        {
+                            $po->send_to_gate_in = 2;
+                            $po->is_send = 'yes';
+                        }elseif ($total_sent != count($po->relPurchaseOrderItems) && $total_sent > 0) {
+                            $po->send_to_gate_in = 1;
+                            $po->is_send = 'yes';
+                        }else{
+                            $po->send_to_gate_in = 0;
+                            $po->is_send = 'no';
+                        }
+                        if($po->update())
+                        {
+                            $data['status'] = 'success';
+                            $data['message'] = 'Sent to gate in';
+                        }else{
+                            $data['status'] = 'error';
+                            $data['message'] = 'Failed to send';
+                        }
+                    }else{
+                        $data['status'] = 'error';
+                        $data['message'] = 'Failed to send';
+                    }
+                }
+            }else{
+                $data['status'] = 'error';
+                $data['message'] = 'No IJO Data Found';
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
         }
         return response()->json($data);
+    }
+
+    public function ijo_product_list(int $id)
+    {
+        $po = PurchaseOrder::with('relPurchaseOrderItems')->findOrFail($id);
+        return response()->json($po);
     }
 }

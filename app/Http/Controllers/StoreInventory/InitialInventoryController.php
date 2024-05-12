@@ -4403,6 +4403,7 @@ class InitialInventoryController extends Controller
                                     }
                                 }
                                 $pi_item_total_amount = number_format($pi_item_price + $plc_charge + $pinsurance_charge + $pro_charge,2,'.','');
+
                                 GateInGrn::create(collect($pi_item)->merge([
                                     'gi_id' => $gi_id,
                                     'amount_bdt' => $pi_item_total_amount,
@@ -4512,7 +4513,6 @@ class InitialInventoryController extends Controller
                                 'subject_type' => 'grn_at_store',
                             ];
                         }
-                        // dd($item_data);
                         $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GRN', $item_data, $exchangeRateId, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
                         if($result['success'] == true)
                         {

@@ -150,7 +150,7 @@ class SupplierLedgerController extends Controller
                 ->selectRaw("null AS owner_name")
                 ->selectRaw("null AS owner_nid")
                 ->selectRaw("null AS owner_contact_no")
-                    ->find($supplier_id);
+                    ->where('b_id',$supplier_id)->first();
             } else {
                 $selected_supplier = Suppliers::find($supplier_id);
             }

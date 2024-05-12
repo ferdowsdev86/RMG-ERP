@@ -275,7 +275,8 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
     Route::get('internal-job-order', 'IJOController@index')
     ->name('ijo.index');
     Route::post('internal-job-order-data', 'IJOController@dataTable');
-    Route::get('internal-job-order-send-to-gate-in/{id}', 'IJOController@sendToGateIn');
+    Route::post('internal-job-order-send-to-gate-in', 'IJOController@sendToGateIn');
+    Route::get('ijo-details/{id}', 'IJOController@show');
     Route::get('internal-job-order-edit/{id}','IJOController@edit')
         ->name('po.cash.approval.edit');
     Route::post('internal-job-order-update','IJOController@update')
@@ -459,7 +460,7 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
         ]);
 
         //Reject all
-        Route::get('reject-all-quotation/{id}', [
+        Route::post('reject-all-quotation', [
             'as' => 'quotations.reject.all',
             'uses' => 'QuotationController@rejectAll'
         ]);
@@ -805,6 +806,9 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
         Route::get('bill-send-to-audit/{id}',[
             'as'=>'bill.send.to.audit',
             'uses'=>'BillingMasterController@sendToAudit'
+        ]);
+        Route::get('bill-po-list',[
+            'uses'=>'BillingMasterController@bill_po_list'
         ]);
 
         Route::post('bill-attachment-upload',[

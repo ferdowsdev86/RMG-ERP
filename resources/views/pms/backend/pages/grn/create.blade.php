@@ -103,8 +103,8 @@
                                     $vat_amount=0;
                                     $total_vat_amount=0;
                                     @endphp
-                                    @if(isset($purchaseOrder->relPurchaseOrderItems))
-                                    @foreach($purchaseOrder->relPurchaseOrderItems as $key=>$item)
+                                    @if(collect($purchaseOrder->relPurchaseOrderItems)->where('send_to_gate_in',1)->count() > 0)
+                                    @foreach(collect($purchaseOrder->relPurchaseOrderItems)->where('send_to_gate_in',1) as $key=>$item)
                                     @php
 
                                     $leftQty=isset($item->grn_qty)?$item->grn_qty:$item->qty;

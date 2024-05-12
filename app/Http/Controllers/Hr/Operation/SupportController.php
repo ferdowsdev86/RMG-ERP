@@ -950,6 +950,7 @@ class SupportController extends Controller
                 ->keyBy('as_id');
 
             $getAtt = DB::table($tableName)
+                ->select('a.*', DB::raw('round((TIMESTAMPDIFF(MINUTE,a.shift_start , a.out_time ) - 30)/60,2) as working_hour'))
                 ->whereBetween('in_date', [$fromDate, $toDate])
                 ->orderBy('in_date')
                 ->get();
@@ -985,6 +986,7 @@ class SupportController extends Controller
                         'Shift End' => $value->shift_end,
                         'Shift Start Time' => date('H:i:s', strtotime($value->shift_start)),
                         'Shift End Time' => date('H:i:s', strtotime($value->shift_end)),
+                        'Working Hours' => $value->working_hour,
                         'Break minute' => $value->break_minute,
                         'Late Start' => $value->late_start,
                         'Late Status' => $value->late_status == '1'?'Late':'No Late',

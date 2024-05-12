@@ -114,6 +114,9 @@
                                                             <template v-else-if="column.key === 'int_lease_liability_acc_id'">
                                                                 {{ row.int_lease_liability_acc_id ? '['+attributes.coa[row.int_lease_liability_acc_id].code+'] '+attributes.coa[row.int_lease_liability_acc_id].name : '' }}
                                                             </template>
+                                                            <template v-else-if="column.key === 'epp_acc_id'">
+                                                                {{ row.epp_acc_id ? '['+attributes.coa[row.epp_acc_id].code+'] '+attributes.coa[row.epp_acc_id].name : '' }}
+                                                            </template>
                                                             <template v-else>
                                                                 {{ row[column.key] }}
                                                             </template>
@@ -319,6 +322,16 @@
                                         </div>
                                         <div class="col-md-6">
                                             <div class="form-group has-float-label">
+                                                <v-select v-model="fields.epp_acc_id"
+                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                    placeholder="Select Account...">
+                                                </v-select>
+                                                <label for="fdr_ait_acc_id">EPP</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group has-float-label">
                                                 <v-select v-model="fields.stl_acc_id"
                                                     :options="Object.values(attributes.chart_of_accounts)" label="value"
                                                     :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
@@ -398,6 +411,7 @@
                                                 <label for="fdr_ait_acc_id">Advance Income Tax</label>
                                             </div>
                                         </div>
+
 
 
                                         <!-- End :: FDR -->
@@ -586,6 +600,14 @@ export default {
                         title: "FCC",
                         type: "text",
                         key: "fcc_acc",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "EPP",
+                        type: "text",
+                        key: "epp_acc_id",
                         isVisible: true,
                         orderable: true,
                         textAlign: 'center'
@@ -858,6 +880,7 @@ export default {
                 lc_commission: null,
                 acceptance_commission: null,
                 min_charge: null,
+                epp_acc_id:null
             };
             this.dialog = true;
             this.modalType = 'Add';
@@ -906,6 +929,7 @@ export default {
                 upas_int_acc_id: parseInt(data.upas_int_acc_id),
                 cf_acc_id: data.cf_acc_id ? parseInt(data.cf_acc_id) : null,
                 fcc_acc_id: data.fcc_acc_id ? parseInt(data.fcc_acc_id) : null,
+                epp_acc_id: data.epp_acc_id ? parseInt(data.epp_acc_id) : null,
                 discount_acc_id: data.discount_acc_id ? parseInt(data.discount_acc_id) : null,
                 upas_expense_acc_id: data.upas_expense_acc_id ? parseInt(data.upas_expense_acc_id) : null,
                 stl_acc_id: data.stl_acc_id ? parseInt(data.stl_acc_id) : null,

@@ -108,5 +108,8 @@ export default {
             }
         }
         return new Intl.NumberFormat(locale, { style: 'currency', currency: currency, currencySign: 'accounting' }).format(number);
-    }
+    },
+    floating2Point(number) {
+      return Math.round((number + Number.EPSILON) * 100) / 100;
+    },
 }

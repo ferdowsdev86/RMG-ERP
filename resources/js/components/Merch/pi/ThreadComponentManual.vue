@@ -266,11 +266,11 @@
                                                         :id="`item-unit-consumption_${i+'_'+j+'_'+k+'_'+t}`">
                                             </td>
                                             <td>
-                                                <input type="text" :disabled="tex.tex_id && tex.shade_id ? false: true" v-model="tex.pi_price" class="form-control text-center bg-white"
+                                                <input type="text" :disabled="tex.tex_id && tex.shade_id ? false: true" v-model="tex.pi_price" @input="setTexPrice(tex)" class="form-control text-center bg-white"
                                                         :id="`item-price_${i+'_'+j+'_'+k+'_'+t}`" style="width: 80px;">
                                             </td>
                                             <td>
-                                                <input type="text" :disabled="tex.tex_id && tex.shade_id ? false: true" v-model="tex.pi_qty" class="form-control text-center bg-white"
+                                                <input type="text" :disabled="tex.tex_id && tex.shade_id ? false: true" v-model="tex.pi_qty" @input="setTexQty(tex)" class="form-control text-center bg-white"
                                                         :id="`item-req-qty_${i+'_'+j+'_'+k+'_'+t}`" style="width: 80px;">
                                             </td>
                                             <td class="text-right">{{ parseFloat(tex.pi_value).toFixed(2)}}</td>
@@ -618,12 +618,12 @@ export default {
             tex.pi_value = (parseFloat(tex.pi_qty) * parseFloat(tex.pi_price||0)).toFixed(2);
             this.calculateAll();
         },
-        setTexPrice()
+        setTexPrice(tex)
         {
             tex.pi_value = (parseFloat(tex.pi_qty) * parseFloat(tex.pi_price||0)).toFixed(2);
             this.calculateAll();
         },
-        setTexQty()
+        setTexQty(tex)
         {
             tex.pi_value = (parseFloat(tex.pi_qty) * parseFloat(tex.pi_price||0)).toFixed(2);
             this.calculateAll();

@@ -806,13 +806,12 @@ export default {
                 if (this.inputField.unit == null) {
                     $.notify("Provide From Unit First!", "error");
                 } else {
-                    this.orderLoader = true;
                     let data = {};
                     this.order = [];
                     if (this.search_po_no.length > 0) {
+                        this.orderLoader = true;
                         data = { params: { 'po_no': this.search_po_no } }
-                    }
-                    axios.get(`/production/challan/wash-transfer-po-list/${this.inputField.unit}`, data)
+                        axios.get(`/production/challan/wash-transfer-po-list/${this.inputField.unit}`, data)
                         .then((response) => {
                             this.order = response.data;
                             this.inputField.order.map(odr => {
@@ -825,7 +824,8 @@ export default {
                             });
                             this.orderLoader = false;
                         });
-                    // }
+                    }
+
                     this.dialog = true;
                 }
             }else{

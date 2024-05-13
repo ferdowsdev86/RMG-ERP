@@ -1092,62 +1092,76 @@ class ChallanController extends Controller
     {
         $data = [];
         $po_wash = [];
+        $purchase_orders = [];
+        if(isset($request->po_no) && !empty($request->po_no)){
+            $purchase_orders = DB::table('mr_purchase_order')->where('po_no','like',"%{$request->po_no}%")
+            ->select('po_id','po_no','po_qty','po_delivery_country as country_id')->get()->keyBy('po_id');
+        }
         if(in_array($unit_id,[8,17]))
         {
             $query = DB::table('daily_productions as dp')
             ->leftJoin('pt_sewing_daily_line_targets as lt','dp.pt_daily_line_target_id','dp.id')
-            ->leftJoin('mr_purchase_order as po','dp.po_id','po.po_id')
+            // ->leftJoin('mr_purchase_order as po','dp.po_id','po.po_id')
             ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 9],['dp.status', 'In'],['dp.prod_qty','>',0]])
-            ->when(isset($request->po_no) && !empty($request->po_no),function($q) use ($request){{
-                $q->where('po.po_no','like',"%{$request->po_no}%");
+            ->when(isset($request->po_no) && !empty($request->po_no) && count($purchase_orders) > 0,function($q) use ($purchase_orders){{
+                $q->whereIn('dp.po_id',collect($purchase_orders)->pluck('po_id')->unique()->all());
             }})
-            ->selectRaw("dp.po_id,dp.pt_daily_line_target_id,dp.hr_unit_id,po.po_no,po.po_qty,lt.production_date,SUM(dp.prod_qty) as prod_qty,
-            dp.order_id,dp.stl_id,dp.clr_id,po.po_delivery_country as country_id")
+            ->selectRaw("dp.po_id,dp.pt_daily_line_target_id,dp.hr_unit_id,lt.production_date,SUM(dp.prod_qty) as prod_qty,
+            dp.order_id,dp.stl_id,dp.clr_id")
             ->groupBy('dp.po_id');
             if(!isset($request->po_no) || !empty($request->po_no))
             {
-                $query->limit(20);
+                $query->limit(10);
             }
             $po_data = $query->get();
 
             if(!$po_data->isEmpty())
             {
-                $po_wash = DB::table('daily_productions as dp')
-                    ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 9],['dp.status', 'Out'],['dp.prod_qty','>',0]])
-                    ->selectRaw("dp.po_id,SUM(dp.prod_qty) as prod_qty")
-                    ->groupBy('dp.po_id')
-                    ->get()->keyBy('po_id');
+                $po_wash = DB::table('daily_productions')
+                    ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'Out'],['prod_qty','>',0]])
+                    ->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
+                    ->selectRaw("po_id,SUM(prod_qty) as prod_qty")
+                    ->groupBy('po_id')
+                    ->get()
+                    ->keyBy('po_id');
 
             }
         }else{
 
             $query = DB::table('daily_productions as dp')
             ->leftJoin('pt_sewing_daily_line_targets as lt','dp.pt_daily_line_target_id','dp.id')
-            ->leftJoin('mr_purchase_order as po','dp.po_id','po.po_id')
+            // ->leftJoin('mr_purchase_order as po','dp.po_id','po.po_id')
             ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 2],['dp.status', 'Out'],['dp.prod_qty','>',0]])
-            ->when(isset($request->po_no) && !empty($request->po_no),function($q) use ($request){{
-                $q->where('po.po_no','like',"%{$request->po_no}%");
+            ->when(isset($request->po_no) && !empty($request->po_no) && count($purchase_orders) > 0,function($q) use ($purchase_orders){{
+                $q->whereIn('dp.po_id',collect($purchase_orders)->pluck('po_id')->unique()->all());
             }})
-            ->selectRaw("dp.po_id,dp.pt_daily_line_target_id,dp.hr_unit_id,po.po_no,po.po_qty,lt.production_date,SUM(dp.prod_qty) as prod_qty,
-            dp.order_id,dp.stl_id,dp.clr_id,po.po_delivery_country as country_id")
+            ->selectRaw("dp.po_id,dp.pt_daily_line_target_id,dp.hr_unit_id,lt.production_date,SUM(dp.prod_qty) as prod_qty,
+            dp.order_id,dp.stl_id,dp.clr_id")
             ->groupBy('dp.po_id');
+
             if(!isset($request->po_no) || !empty($request->po_no))
             {
-                $query->limit(20);
+                $query->limit(10);
             }
             $po_data = $query->get();
 
             if(!$po_data->isEmpty())
             {
-                $po_wash = DB::table('daily_productions as dp')
-                    ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 9],['dp.status', 'In'],['dp.prod_qty','>',0]])
-                    ->selectRaw("dp.po_id,SUM(dp.prod_qty) as prod_qty")
-                    ->groupBy('dp.po_id')
+                $po_wash = DB::table('daily_productions')
+                    ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'In'],['prod_qty','>',0]])
+                    ->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
+                    ->selectRaw("po_id,SUM(prod_qty) as prod_qty")
+                    ->groupBy('po_id')
                     ->get()->keyBy('po_id');
 
             }
 
         }
+        if(!isset($request->po_no) && empty($request->po_no)){
+            $purchase_orders = DB::table('mr_purchase_order')->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
+            ->select('po_id','po_no','po_qty','po_delivery_country as country_id')->get()->keyBy('po_id');
+        }
+
         $orders = DB::table("mr_order_entry as o")
         ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
         ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
@@ -1156,26 +1170,27 @@ class ChallanController extends Controller
         ->get()
         ->keyBy('order_id');
 
-        $countries = DB::table('mr_country')->whereIn('cnt_id',collect($po_data)->pluck('country_id')->unique()->all())->pluck('cnt_name','cnt_id');
+        $countries = DB::table('mr_country')->whereIn('cnt_id',collect($purchase_orders)->pluck('country_id')->unique()->all())->pluck('cnt_name','cnt_id');
         $colors = DB::table('mr_material_color')->whereIn('clr_id',collect($po_data)->pluck('clr_id')->unique()->all())->pluck('clr_name','clr_id');
 
-        $data = collect($po_data)->map(function($q) use ($po_wash,$orders,$countries,$colors){
+        $data = collect($po_data)->map(function($q) use ($po_wash,$orders,$countries,$colors,$purchase_orders){
+            $cnt_id = isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->country_id : '';
             return [
                 'po_id' => $q->po_id,
                 'order_id' => $q->order_id,
                 'stl_id' => $q->stl_id,
                 'clr_id' => $q->clr_id,
-                'cnt_id' => $q->country_id,
+                'cnt_id' => $cnt_id,
                 'hr_unit_id' => $q->hr_unit_id,
                 'pt_daily_line_target_id' => $q->pt_daily_line_target_id,
                 'b_id' => isset($orders[$q->order_id]) ? $orders[$q->order_id]->b_id : '',
-                'po_no' => $q->po_no,
+                'po_no' => isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->po_no : '',
                 'order_code' => isset($orders[$q->order_id]) ? $orders[$q->order_id]->order_code : '',
                 'stl_no' => isset($orders[$q->order_id]) ? $orders[$q->order_id]->stl_no : '',
                 'b_name' => isset($orders[$q->order_id]) ? $orders[$q->order_id]->b_name : '',
-                'cnt_name' => isset($countries[$q->country_id]) ? $countries[$q->country_id] : '',
+                'cnt_name' => isset($countries[$cnt_id]) && $cnt_id ? $countries[$cnt_id] : '',
                 'clr_name' => isset($colors[$q->clr_id]) ? $colors[$q->clr_id] : '',
-                'po_qty' => $q->po_qty,
+                'po_qty' => isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->po_qty : '',
                 'wash_qty' => $q->prod_qty - (isset($po_wash[$q->po_id]) ? $po_wash[$q->po_id]->prod_qty : 0),
                 'transfer_qty' => $q->prod_qty - (isset($po_wash[$q->po_id]) ? $po_wash[$q->po_id]->prod_qty : 0),
                 'sewing_out_qty' => $q->prod_qty,

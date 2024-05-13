@@ -82,7 +82,7 @@
                                         <label for="unit">To Unit</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1" v-if="inputField.challan_type && inputField.challan_type !== 2">
+                                <div class="col-md-3 pb-1" v-if="inputField.challan_type !== 2">
                                     <div class="form-group mb-0 has-required has-float-label">
                                         <v-select id="buyer" class="select-data" v-model="inputField.buyer"
                                             @input="refreshOrder" :options="Object.values($parent.attributes.buyer)

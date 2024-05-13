@@ -18,6 +18,10 @@ Vue.component(
     "challan-list",
     require("../components/Production/Challan/Index.vue").default
 );
+Vue.component(
+    "challan-receive-list",
+    require("../components/Production/Challan/Receive.vue").default
+);
 
 Vue.component(
     "challan-report",

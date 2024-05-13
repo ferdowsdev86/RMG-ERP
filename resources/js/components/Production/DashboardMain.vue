@@ -50,7 +50,51 @@
                                 <p class="text-center">Monthly - <input type="month" v-model="monthlyDate"
                                         @change.prevent="getMonthlyData" /></p>
                             </div>
-                            <div class="col-md-5">
+                            <div class="col-md-6">
+                                <table class="table table-striped table-bordered w-100">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center bg-custom text-white">SL</th>
+                                            <th class="text-center bg-custom text-white">Buyer</th>
+                                            <th class="text-center bg-custom text-white">Cutting</th>
+                                            <th class="text-center bg-custom text-white">Sewing</th>
+                                            <th class="text-center bg-custom text-white">Washing</th>
+                                            <th class="text-center bg-custom text-white">Finishing</th>
+                                            <th class="text-center bg-custom text-white">Shipment</th>
+                                        </tr>
+                                    </thead>
+                                    
+                                    <tbody>
+                                        <template  v-if="firstLoading">
+                                            <tr>
+                                                <td colspan="7" class="text-center">Loading...</td>
+                                            </tr>
+                                        </template>
+                                        <template v-else>
+                                            <tr v-for="(item, index) in date_wise_prod.buyer" :key="index">
+                                                <td>{{ ++index }}</td>
+                                                <td class="nowrap">{{ item.buyer_name }}</td>
+                                                <td class="text-center cursor-pointer">{{ item.cutting?item.cutting:0 }}</td>
+                                                <td class="text-center cursor-pointer" >{{ item.sewing?item.sewing:0 }}</td>
+                                                <td class="text-center cursor-pointer">{{ item.wash?item.wash:0 }}</td>
+                                                <td class="text-center cursor-pointer" >{{ item.finishing?item.finishing:0 }}</td>
+                                                <td class="text-center cursor-pointer" >{{ item.shipped?item.shipped:0 }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="2" class="font-bold">Total</td>
+                                                <td class="text-center cursor-pointer font-bold">{{ date_wise_prod.summary.cutting?date_wise_prod.summary.cutting:0 }}</td>
+                                                <td class="text-center cursor-pointer font-bold" >{{ date_wise_prod.summary.sewing?date_wise_prod.summary.sewing:0 }}</td>
+                                                <td class="text-center cursor-pointer font-bold">{{ date_wise_prod.summary.wash?date_wise_prod.summary.wash:0 }}</td>
+                                                <td class="text-center cursor-pointer font-bold" >{{ date_wise_prod.summary.finishing?date_wise_prod.summary.finishing:0 }}</td>
+                                                <td class="text-center cursor-pointer font-bold" >{{ date_wise_prod.summary.shipped?date_wise_prod.summary.shipped:0 }}</td>
+                                            </tr>
+                                        </template>
+                                        
+                                    </tbody>
+                                </table>
+                                <p class="text-center">Buyer Wise Daily Production</p>
+                            </div>
+                            <div class="col-md-6">
                                 <table class="table table-striped table-bordered w-100">
                                     <thead>
                                         <tr>
@@ -369,7 +413,7 @@
                         <div class="row">
                             <div class="col-md-12">
                                 <p class="justify-content-between">
-                                    <span>Monthly Shiped</span>
+                                    <span>Monthly Shipped</span>
                                     <span class="float-right">{{ getMonthName() }}</span>
                                 </p>
                                 <table class="table table-striped table-bordered w-100">
@@ -680,7 +724,7 @@ echarts.use([BarChart, PieChart, LineChart, TooltipComponent, GridComponent, Can
 
 export default {
     name: "ProductionMain",
-    props: ['daily_block', 'weekly_data', 'monthly_effi_data', 'cunit', 'unit_wise_daily_production_target','unit_wise_daily_production_achieved','units_shipment'],
+    props: ['daily_block', 'weekly_data', 'monthly_effi_data', 'cunit', 'unit_wise_daily_production_target','unit_wise_daily_production_achieved','units_shipment', 'date_wise_prod'],
     data() {
         const today = new Date();
         const yesterday = new Date(today);
@@ -1721,6 +1765,7 @@ export default {
                     this.pieChart();
                     this.modalData = response.data;
                     this.firstLoading = false;
+                    this.date_wise_prod = response.data.prod_data // develop
                 })
                 .catch(error => {
                     console.error('API error:', error);

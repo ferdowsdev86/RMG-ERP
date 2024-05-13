@@ -1660,7 +1660,7 @@ class ReportBuilderController extends Controller
     {
         $data =  GateIn::whereHas('inspection_master')
             ->whereIn('receiver_unit_id', auth()->user()->unit_permissions())
-            ->whereNotNull('receive_status')
+            // ->whereNotNull('receive_status')
             ->where(function($q)use($request){
                 $q->where('challan_no','LIKE',"%{$request->search_text}%")
                 ->orWhere('inv_no', 'LIKE', "%{$request->search_text}%");

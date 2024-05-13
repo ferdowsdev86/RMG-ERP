@@ -66,7 +66,7 @@
                                             <th class="vertical-align" width="220">Item Description</th>
                                             <!-- <th class="vertical-align" width="120">UOM</th> -->
                                             <th class="vertical-align" width="120">Article</th>
-                                            <th class="vertical-align" width="80">Order Qty</th>
+                                            <th class="vertical-align" width="80">Garment Qty</th>
                                             <th class="vertical-align" width="80">Receive Qty</th>
                                             <th class="vertical-align" width="80">Consumption</th>
                                             <th class="vertical-align" width="80">App Consumption</th>

@@ -1,0 +1,147 @@
+<?php
+
+namespace App\Models\PmsModels\Accounts;
+
+use App\Models\Hr\Unit;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Model;
+
+class LTL extends Model
+{
+
+	protected $table = 'pms.ltl';
+	protected $primaryKey = 'id';
+    protected $guarded = [];
+
+    protected $fillable = [
+        'code',
+        'bank_account_id',
+        'code',
+        'unit_id',
+        'start_date',
+        'end_date',
+        'sattlement_date',
+        'loan_period',
+        'grace_period',
+        'principal',
+        'interest_rate',
+        'interest_amount',
+        'adjustment',
+        'total_quarter',
+        'grace_period_quarter'
+    ];
+    protected $dates = [
+        'created_at', 'updated_at'
+    ];
+
+    protected $appends = ['unit_name', 'bank_name'];
+
+
+    /**
+     * ***********************************
+     *************************************
+     ************* ACCESSOR **************
+     *************************************
+     * ***********************************
+     */
+    public function getUnitNameAttribute()
+    {
+        return $this->unit->hr_unit_short_name;
+    }
+    public function getBankNameAttribute()
+    {
+        return $this->bank->bank_name;
+    }
+
+    /**
+     * ***********************************
+     *************************************
+     *************** SCOPE ***************
+     *************************************
+     * ***********************************
+     */
+
+    /**
+     * ***********************************
+     *************************************
+     *********** RELATIONSHIP ************
+     *************************************
+     * ***********************************
+     */
+    public function installments()
+    {
+        return $this->hasMany(LTLInstallment::class, 'ltl_id', 'id');
+    }
+
+    public function unit()
+    {
+        return $this->belongsTo(Unit::class, 'unit_id', 'hr_unit_id');
+    }
+
+    public function bank()
+    {
+        return $this->belongsTo(BankAccount::class);
+    }
+
+    public function installmentBackup()
+    {
+        return $this->hasMany(LTLInstallmentBackup::class, 'ltl_id', 'id');
+    }
+
+    /**
+     * ***********************************
+     *************************************
+     *************** BOOT ****************
+     *************************************
+     * ***********************************
+     */
+    public static function boot(){
+        parent::boot();
+        static::creating(function($query){
+            if(auth()->check()){
+                $query->created_by = auth()->user()->id;
+                $query->created_at = Carbon::now();
+            }
+
+            $query->code = self::_generateCode($query);
+        });
+
+        static::updating(function($query){
+            if(auth()->check()){
+                $query->updated_by = auth()->user()->id;
+                $query->updated_at = Carbon::now();
+            }
+        });
+    }
+
+    public static function _generateCode($query)
+    {
+        $prefix = 'LTL';
+
+        if (request()->unit_id == 1) {
+            $companyPrefix = 'MBM';
+        }
+
+        if (request()->unit_id == 2) {
+            $companyPrefix = 'CEIL';
+        }
+
+        if (request()->unit_id == 3) {
+            $companyPrefix = 'AQL';
+        }
+        
+        $row = self::select('code');
+
+        if ($row->exists()) {
+            $code = $row->orderBy('id', 'desc')->first()->code;
+            $explodedCode = explode('-', $code);
+            $explodedCode[2] = intval($explodedCode[2] + 1);
+
+            $explodedCode[2] = sprintf('%05d', $explodedCode[2]);
+
+            return implode('-', [$prefix, $companyPrefix, $explodedCode[2]]);
+        }
+
+        return $prefix . '-' . $companyPrefix . '-' . sprintf('%05d', 1);
+    }
+}

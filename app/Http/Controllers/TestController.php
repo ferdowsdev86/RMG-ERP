@@ -69,7 +69,7 @@ class TestController extends Controller
     {
 
 
-        // return $this->processLeftSalary();
+        return $this->makeHoliday();
         return '';
 
     }
@@ -200,9 +200,9 @@ class TestController extends Controller
         $yearMonth = date('Y/m', strtotime($first_day));
         
         $month = date('m', strtotime($first_day));
-        $day_count = 31;
+        $day_count = 17;
         $date_by_day = [];
-        for ($i = 1; $i <= $day_count; $i++) {
+        for ($i = 11; $i <= $day_count; $i++) {
             $date = $yearMonth.'/'.$i;
             
             $date = date('Y-m-d', strtotime($date));
@@ -211,11 +211,11 @@ class TestController extends Controller
             //$date_by_day[] = $date;
         }
         //return $date_by_day;
-           
+        // dd($date_by_day);
         $holiday = DB::table('hr_roaster_holiday as r')
             ->select('r.*','b.associate_id')
             ->where('b.shift_roaster_status', 1)
-            ->whereIn('b.as_unit_id', [2,3])
+            ->whereIn('b.as_unit_id', [8])
             ->leftJoin('hr_as_basic_info as b','b.as_id','r.as_id')
             ->get();
 
@@ -257,6 +257,7 @@ class TestController extends Controller
                     }
                 }
             }
+            // dd($ins);
             DB::table('holiday_roaster')->insertOrIgnore($ins);
         }
 

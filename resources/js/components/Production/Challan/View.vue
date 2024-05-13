@@ -16,10 +16,10 @@
                         data-placement="top" title="" data-original-title="Print Report" style="font-size: 14px">
                         <i class="las la-print"></i>
                     </button>
-                    
+
                     <button type="button" class="btn btn-sm btn-success" @click="printExcelFunction()" data-toggle="tooltip"
                         data-placement="top" title="Print Excel Report" data-original-title="Print Excel Report" style="font-size: 14px; margin-left: 6px;">
-                        <i class="las la-print"></i>
+                        <i class="las la-file-excel"></i>
                     </button>
 
                     <button type="button" data-dismiss="modal" aria-label="Close" class="close"
@@ -56,7 +56,7 @@
                                     :alt="resultData.master_data.factory_information.hr_unit_short_name" />
                             </div>
                         </div>
-                       
+
                         <table class="w-100"
                             style="display: table; line-height: 19px; font-weight: 600; font-size: 14px;">
                             <tr>
@@ -79,8 +79,25 @@
                                         border-left: 1px solid;
                                         padding-left: 35px;
                                     ">
-                                    To Address : <br />
-                                    {{ resultData.master_data.to_address }}
+                                    <template v-if="resultData.master_data.challan_type == 2">
+                                        To Address : <br />
+                                        {{
+                                            resultData.master_data.destination_unit
+                                    }}
+                                    <br />
+                                    {{
+                                            resultData.master_data.destination_address
+                                    }}
+                                    <br />
+                                    {{
+                                            resultData.master_data.destination_telephone
+                                    }}
+                                    </template>
+                                    <template v-else>
+                                        To Address : <br />
+                                      {{ resultData.master_data.to_address }}
+                                    </template>
+
                                 </td>
                             </tr>
                         </table>
@@ -94,7 +111,7 @@
                             ">
                             Delivery Challan
                         </p>
-                       
+
                         <table class="w-100 border-none" style="display: table; line-height: 19px" :border="view_type=='excel' ? 1 : 0 ">
                             <tr>
                                 <td style="font-weight: 800;">
@@ -303,11 +320,67 @@
                                     <td></td>
                                     <td style="font-weight: 600 !important;">{{ total_carton_qty }}</td>
                                     <td colspan="2"></td>
-                                </tr> 
+                                </tr>
+                            </tbody>
+                        </table>
+                        <table v-if="resultData.master_data.challan_type == 2"
+                            class="table table-sm table-bordered table-hover mt-2" style="display: table" >
+                            <thead>
+                                <tr style="background: aliceblue">
+                                    <th scope="col" style="text-align: center;">SL#</th>
+                                    <th scope="col" style="text-align: center;">Buyer</th>
+                                    <th scope="col" style="text-align: center;">Order No</th>
+                                    <th scope="col" style="text-align: center;">Style No</th>
+                                    <th scope="col" style="text-align: center;">Po No</th>
+                                    <th scope="col" style="text-align: center;">Country</th>
+                                    <th scope="col" style="text-align: center;">Color</th>
+                                    <th scope="col" style="text-align: center;">PO Qty</th>
+                                    <th scope="col" style="text-align: center;">Shipped Qty</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="9" style="text-align: center"
+                                        v-if="resultData.child_general_data.length == 0">
+                                        No Po Found
+                                    </td>
+                                </tr>
+                                <tr v-for="(
+                                        order_item, index
+                                    ) in resultData.child_general_data" :key="index">
+                                    <td style="text-align: center;">{{ index + 1 }}</td>
+                                    <td style="text-align: center;">
+                                        {{ order_item.b_name }}
+                                    </td>
+                                    <td style="text-align: center;">
+                                        {{ order_item.order_code }}
+                                    </td>
+                                    <td style="text-align: center;">{{ order_item.stl_no }}</td>
+                                    <td style="text-align: center;">{{ order_item.po_no }}</td>
+                                    <td style="text-align: center;">
+                                        {{ order_item.cnt_name }}
+                                    </td>
+                                    <td style="text-align: center;">
+                                        {{ order_item.clr_name }}
+                                    </td>
+
+
+                                    <td style="text-align: center;">
+                                        {{ order_item.po_qty }}
+                                    </td>
+                                    <td style="text-align: center;">
+                                        {{ order_item.shift_qty }}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 600 !important;text-align: right;" colspan="7">Total</td>
+                                    <td style="font-weight: 600 !important;text-align: center;">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.po_qty||0),0) }}</td>
+                                    <td style="font-weight: 600 !important;text-align: center;">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.shift_qty||0),0) }}</td>
+                                </tr>
                             </tbody>
                         </table>
                        </div>
-             
+
                         <div class="w-100 footer-part" v-if="resultData.master_data.challan_type == 0">
                             <ul style="line-height: 26px">
                                 <li>Sample</li>
@@ -432,8 +505,8 @@ export default {
 
 
         },
-      
-        printExcelFunction() 
+
+        printExcelFunction()
         {
             this.view_type= 'excel';
             var location = 'data:application/vnd.ms-excel;base64,';
@@ -448,9 +521,9 @@ export default {
             window.location.href = location + window.btoa(excelTemplate);
 
             this.view_type= 'print';
-              
+
         },
-        
+
     },
 };
 </script>

@@ -1,0 +1,1692 @@
+<template>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-info">
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-sm-12 col-md-6">
+                            <div class="btn-group" role="group">
+                                <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
+                                    <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index" class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
+                                </div>
+                            </div>
+                            <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh </a>
+                        </div>
+
+                        <div class="col-sm-12 col-md-6" style="display: flex;justify-content: end;align-items: baseline;">
+                            <div class="form-group mr-3">
+                                
+                                <button class="btn btn-primary btn-sm" @click="addLTL">
+                                    <i class="las la-plus-circle"></i> Add New
+                                </button>
+                            </div>
+                            <!-- <div class="form-group has-search">
+                                <span class="fa fa-search form-control-feedback"></span>
+                                <input type="search" class="form-control border-primary search-input" v-model.trim="options.request.search" autofocus placeholder="Type here to search..." />
+                            </div> -->
+
+                        </div>
+                    </div>
+                    <br/>
+                    <template>
+                        <div class="row">
+                            <div class="col-sm-12 col-md-12">
+                                <div class="table-container">
+                                    <table class="table table-bordered table-sm" id="app-table">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
+                                                    {{ column.title }}
+
+                                                    <template v-if="column.orderable">
+                                                        <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            &#8595;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            &#8593;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                            &#8593; &#8595;
+                                                        </span>
+                                                    </template>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <loader v-if="options.loader" :columns="options.columns" />
+                                            <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.renew_alert) == 1 ? 'background:#ffdddd;' : (parseInt(row.encash_type) === 2 ? 'background:rgb(222, 255, 236, 0.5);' : (parseInt(row.encash_type) === 3 ? 'background:rgb(210, 215, 255, 0.5);' : ''))">
+                                                <td :style="`text-align:${column.textAlign}`" v-for="(column, column_index) in options.columns" :key="column_index">
+                                                    <template v-if="column.type === 'sl'">
+                                                        {{ (parseInt(row_index) + parseInt(1)) }}
+                                                    </template>
+                                                    <template v-else-if="column.type === 'text'">
+                                                        <template v-if="column.key === 'amount'">
+                                                            {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.amount) }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'interest_rate'">
+                                                            {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.interest_rate) }}%
+                                                        </template>
+                                                        <template v-else-if="column.key === 'interest_amount'">
+                                                            {{ row.final_interest_amount ? new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.final_interest_amount) : new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.interest_amount) }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'opening_date'">
+                                                            {{ dateFormat(row.opening_date) }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'maturity_date'">
+                                                            {{ dateFormat(row.maturity_date) }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'owner_type'">
+                                                            <span :class="parseInt(row.owner_type) === 1 ? 'warningLabel' : 'dangerLabel'">{{ parseInt(row.owner_type) === 1 ? 'Company' : 'Md. Sir' }}</span>
+                                                        </template>
+                                                        <template v-else-if="column.key === 'unit_name'">
+                                                            {{ attributes.units[row.unit_id].hr_unit_short_name }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'encash_type'">
+                                                            <span v-if="parseInt(row.encash_type) === 1" class="infoLabel">Continuing</span>
+                                                            <span v-else-if="parseInt(row.encash_type) === 2" class="successLabel">Encashed</span>
+                                                            <span class="violetLabel" v-else>Renewed</span>
+                                                        </template>
+                                                        <template v-else>
+                                                            {{ row[column.key] }}
+                                                        </template>
+                                                    </template>
+                                                    <template v-else-if="column.type === 'link'">
+                                                        <a :href="column.url">{{ row[column.key] }}</a>
+                                                    </template>
+                                                    <template v-else-if="column.type === 'object'">
+                                                        {{ column.modifier(row[column.key], row) }}
+                                                    </template>
+
+                                                    <template v-else-if="column.type === 'action'">
+                                                        <div class="btn-group">
+                                                            <a type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" title="Action" @click.prevent="closeAction">
+                                                                <i class="las la-cog icon-action action-icon-group"></i>
+                                                            </a>
+                                                            <div class="dropdown-menu dropdown-button-menu">
+                                                                <!-- <a v-if="parseInt(row.encash_type) === 1 && parseInt(row.renew_alert) !== 1" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="editItem(row,options.responseData.indexOf(row))"><i class="ace-icon fa fa-edit text-primary bigger-120"></i> <span class="text-black">Edit</span>
+                                                                </a> -->
+                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="viewItem(row)"><i class="ace-icon fa fa-eye text-warning bigger-120"></i> <span class="text-black">View</span>
+                                                                </a>
+                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="editItem(row)"><i class="ace-icon fa fa-edit text-info bigger-120"></i> <span class="text-black">Edit</span>
+                                                                </a>
+                                                            </div>
+                                                        </div>
+                                                        <!-- </center> -->
+                                                    </template>
+                                                    <template v-else-if="column.type === 'custom-html'">
+                                                        <span :class="column.className" v-html="column.modifier(row[column.key], row)"></span>
+                                                    </template>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row row-pagination pt-3" v-if="options.loader === false">
+                            <div class="col-sm-12 col-md-12 d-flex justify-content-center">
+                                <nav aria-label="Page navigation example">
+                                    <ul class="pagination justify-content-end">
+                                        <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                            <a class="page-link" @click.prevent="getListData(options.links.first)"> <i class="las la-angle-double-left"></i> First </a>
+                                        </li>
+                                        <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                            <a class="page-link" @click.prevent="getListData(options.links.prev)" title="Previous">
+                                                <i class="las la-angle-left"></i>
+                                            </a>
+                                        </li>
+
+                                        <template v-for="(pagination, pagination_index) in options.links.pagination_links">
+                                            <li class="page-item" :class="[pagination.active === true ? 'active' : (pagination.url === null ? 'disabled' : '')]">
+                                                <a class="page-link" @click.prevent="getListData(pagination.url)">
+                                                    {{ pagination.label }}
+                                                </a>
+                                            </li>
+                                        </template>
+
+                                        <li class="page-item" :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                            <a class="page-link" title="Next" @click.prevent="getListData(options.links.next)">
+                                                <i class="las la-angle-right"></i>
+                                            </a>
+                                        </li>
+                                        <li class="page-item" :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                            <a class="page-link" @click.prevent="getListData(options.links.last)"> Last <i class="las la-angle-double-right"></i> </a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        </div>
+
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        <div id="splTrack-modal" v-if="dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+            class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
+            <div class="modal-dialog modal-xl right-modal-width" role="document" >
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title right-modal-title text-center capitalize text-white" id="modal-title-right"><i class="fa fa-plus-square"></i> {{ modalTitle }} </h5>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <form id="sampleModal">
+                            <div class="modal-body" style="padding: 10px 0 0 0;">
+                                <div class="card" style="z-index: 9 !important">
+                                    <div class="row">
+                                        <div class="col-md-3 mb-3">
+                                            <div class="form-group has-float-label has-required">
+                                                <v-select v-model="fields.unit_id" :disabled="fields.id ? true : false" :options="Object.values(attributes.units)" label="hr_unit_short_name"
+                                                 :reduce="(unit) => unit.hr_unit_id" id="unit_id" placeholder="Select Please">
+                                                </v-select>
+                                                <label for="unit_id">Unit</label>
+                                                <small v-if="errors.unit_id" class="text-danger">{{ errors.unit_id[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="form-group has-float-label has-required">
+                                                <v-select v-model="fields.bank_id" :disabled="fields.id ? true : false" :options="Object.values(banks)" label="bank"
+                                                    :reduce="(bank) => bank.id" id="bank_name" placeholder="Select Please">
+                                                </v-select>
+                                                <label for="bank_name">Bank</label>
+                                                <small v-if="errors.bank_id" class="text-danger">{{ errors.bank_id[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="form-group has-float-label has-required">
+                                                <input type="number" v-model="fields.loan_periods" class="form-control text-right" min="1" id="loan_periods">
+                                                <label for="amount">Loan Periods (In Years)</label>
+                                                <small v-if="errors.loan_periods" class="text-danger">{{ errors.loan_periods[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="form-group has-float-label has-required">
+                                                <input type="date" v-model="fields.start_date" class="form-control" @change="setEndDate" id="opening_date">
+                                                <label for="opening_date">Start Date</label>
+                                                <small v-if="errors.start_date" class="text-danger">{{ errors.start_date[0] }}</small>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-3 mb-3">
+                                            <div class="form-group has-float-label has-required">
+                                                <input type="date" v-model="fields.end_date" class="form-control" id="end_date" readonly>
+                                                <label for="opening_date">End Date</label>
+                                                <small v-if="errors.end_date" class="text-danger">{{ errors.end_date[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="form-group has-float-label has-required">
+                                                <input type="number" v-model="fields.total_number_of_quarter" class="form-control text-right" min="1" id="total_number_of_quarter" readonly>
+                                                <label for="total_number_of_quarter">Total Number of Quater</label>
+                                                <small v-if="errors.total_number_of_quarter" class="text-danger">{{ errors.total_number_of_quarter[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="form-group has-float-label has-required">
+                                                <input type="number" v-model="fields.principal" class="form-control text-right" min="1" id="principal">
+                                                <label for="principal">Principal</label>
+                                                <small v-if="errors.principal" class="text-danger">{{ errors.principal[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="form-group has-float-label has-required">
+                                                <input type="number" v-model="fields.interest_rate" class="form-control text-right" min="1" id="interest_rate">
+                                                <label for="interest_rate">Interest Rate</label>
+                                                <small v-if="errors.interest_rate" class="text-danger">{{ errors.interest_rate[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="form-group has-float-label has-required">
+                                                <input type="number" v-model="fields.grace_period"  class="form-control text-right" min="1" id="grace_period">
+                                                <label for="grace_period">Grace Period (In years)</label>
+                                                <small v-if="errors.grace_period" class="text-danger">{{ errors.grace_period[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="form-group has-float-label has-required">
+                                                <input type="number" v-model="fields.only_interest_payable_quarter" readonly class="form-control text-right" min="1" id="only_interest_payable_quarter">
+                                                <label for="only_interest_payable_quarter">Only Interest Payable Quarter</label>
+                                                <small v-if="errors.only_interest_payable_quarter" class="text-danger">{{ errors.only_interest_payable_quarter[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <!-- <div class="form-group has-float-label has-required">
+                                                <input type="number" v-model="fields.interest_amount" readonly class="form-control text-right" min="1" id="interest_amount">
+                                                <label for="interest_amount">Interest Amount</label>
+                                                <small v-if="errors.interest_amount" class="text-danger">{{ errors.interest_amount[0] }}</small>
+                                            </div> -->
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <button type="button" class="btn btn-sm btn-primary" @click="generate"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i> Generate</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div v-if="draftArea==true" style="border-top: 1px solid #efefef; margin-top: 30px; padding-top: 30px;">
+                                    <h3 class="text-center">Loan Details</h3>
+                                    <table class="table table-bordered table-sm">
+                                        <tbody>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Loan Code</th>
+                                                <td colspan="2">[auto]</td>
+                                                <th colspan="1" class="text-left">Start Date</th>
+                                                <td colspan="2">{{ fields.start_date }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Unit</th>
+                                                <td colspan="2">CEIL</td>
+                                                <th colspan="1" class="text-left">End Date</th>
+                                                <td colspan="2">{{ fields.end_date }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Bank Name</th>
+                                                <td colspan="2">HSBC</td>
+                                                <th colspan="1" class="text-left">Principal Amount</th>
+                                                <td colspan="2">{{ fields.principal }} BDT</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Loan Period</th>
+                                                <td colspan="2">{{ fields.loan_periods }} Years</td>
+                                                <th colspan="1" class="text-left">Interest Rate</th>
+                                                <td colspan="2">{{ fields.interest_rate }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Grace Period</th>
+                                                <td colspan="2">{{ fields.grace_period }} Years</td>
+                                                <th colspan="1" class="text-left">Interest Amount</th>
+                                                <td colspan="2">{{ numberFormat(this.totalInterestAmount, 2, '.', ',') }} BDT</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Only Interest Payable Quarter</th>
+                                                <td colspan="2">{{ quarterTillGracePeriod }}</td>
+                                                <th colspan="1" class="text-left">Total Number of Quarter</th>
+                                                <td colspan="2">{{ totalNumberOfQuarter }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <table class="table table-bordered table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-right table-title">Quarter No.</th>
+                                                <th class="text-right table-title">Date</th>
+                                                <th class="text-right table-title">Interest</th>
+                                                <th class="text-right table-title">Principal</th>
+                                                <th class="text-right table-title">Out Standing</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-if="paymentTable.length == 0">
+                                                <td colspan="5" class="text-center">Data is Processing</td>
+                                            </tr>
+                                            <template v-else>
+                                                <tr v-for="(payment, p) in paymentTable">
+                                                    <td class="text-right">{{ payment.serial }}</td>
+                                                    <td class="text-right">{{ payment.date }}</td>
+                                                    <td class="text-right">{{ numberFormat(payment.interest_amount, 2, '.', ',') }}</td>
+                                                    <td class="text-right">{{ numberFormat(payment.principal, 2, '.', ',') }}</td>
+                                                    <td class="text-right">{{ numberFormat(payment.outstanding_amount, 2, '.', ',') }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td colspan="2">&nbsp;</td>
+                                                    <th class="text-right text-bold" style="padding-right: 10px;">{{ numberFormat(this.totalInterestAmount, 2, '.', ',') }}</th>
+                                                    <th class="text-right text-bold" style="padding-right: 10px;">{{ numberFormat(this.totalPrincipalAmount, 2, '.', ',') }}</th>
+                                                    <td>&nbsp;</td>
+                                                </tr>
+                                                <template v-if="principalRoundingDiff > 0">
+                                                    <tr >
+                                                        <td>&nbsp;</td>
+                                                        <th class="text-right" style="padding-right: 10px;">Adjustment:</th>
+                                                        <td>&nbsp;</td>
+                                                        <th class="text-right text-bold" style="padding-right: 10px;">{{ numberFormat(this.principalRoundingDiff, 2, '.', ',') }}</th>
+                                                        <td>&nbsp;</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td colspan="2">&nbsp;</td>
+                                                        <td>&nbsp;</td>
+                                                        <th class="text-right text-bold" style="padding-right: 10px;">{{ numberFormat(this.adjustedPrincipal, 2, '.', ',') }}</th>
+                                                        <td>&nbsp;</td>
+                                                    </tr>
+                                                </template>
+                                                
+                                                <tr>
+                                                    <td>&nbsp;</td>
+                                                    <th class="text-right" style="padding-right: 10px;">Total:</th>
+                                                        <td>&nbsp;</td>
+                                                    <th class="text-right text-bold" style="padding-right: 10px;">{{ numberFormat(totalInterestWithTotalPrincipal, 2, '.', ',') }}</th>
+                                                    <td></td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="row pt-3">
+                                    <div class="col-md-12 text-right">
+                                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false"><i class="las la-times"></i> Close</button>
+                                        <button type="button" class="btn btn-sm btn-primary"  @click="save()" :disabled="paymentTable.length == 0"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i> Save</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="view-modal" v-if="viewModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+            class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
+            <div class="modal-dialog modal-xl right-modal-width" role="document" >
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title right-modal-title text-center capitalize text-white" id="modal-title-right"><i class="fa fa-plus-square"></i> {{ modalTitle }} </h5>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <form id="sampleModal">
+                            <div class="modal-body" style="padding: 10px 0 0 0;">
+                                <div v-if="viewData" style="border-top: 1px solid #efefef; margin-top: 30px; padding-top: 30px;">
+                                    <h3 class="text-center">Loan Details</h3>
+                                    <table class="table table-bordered table-sm">
+                                        <tbody>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Loan Code</th>
+                                                <td colspan="2">{{ viewData.code }}</td>
+                                                <th colspan="1" class="text-left">Start Date</th>
+                                                <td colspan="2">{{ viewData.start_date }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Unit</th>
+                                                <td colspan="2">{{ viewData.unit_name }}</td>
+                                                <th colspan="1" class="text-left">End Date</th>
+                                                <td colspan="2">{{ viewData.end_date }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Bank Name</th>
+                                                <td colspan="2">{{ viewData.bank_name }}</td>
+                                                <th colspan="1" class="text-left">Principal Amount</th>
+                                                <td colspan="2">{{ viewData.principal }} BDT</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Loan Period</th>
+                                                <td colspan="2">{{ viewData.loan_period }} Years</td>
+                                                <th colspan="1" class="text-left">Interest Rate</th>
+                                                <td colspan="2">{{ viewData.interest_rate }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Grace Period</th>
+                                                <td colspan="2">{{ viewData.grace_period }} Years</td>
+                                                <th colspan="1" class="text-left">Interest Amount</th>
+                                                <td colspan="2">{{ numberFormat(viewData.interest_amount, 2, '.', ',') }} BDT</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Only Interest Payable Quarter</th>
+                                                <td colspan="2">{{ viewData.grace_period_quarter }}</td>
+                                                <th colspan="1" class="text-left">Total Number of Quarter</th>
+                                                <td colspan="2">{{ viewData.total_quarter }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <table class="table table-bordered table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-right table-title">Quarter No.</th>
+                                                <th class="text-right table-title">Date</th>
+                                                <th class="text-right table-title">Interest</th>
+                                                <th class="text-right table-title">Principal</th>
+                                                <th class="text-right table-title">Out Standing</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(payment, p) in viewData.installments">
+                                                <td class="text-right">{{ payment.installment_no }}</td>
+                                                <td class="text-right">{{ payment.installment_date }}</td>
+                                                <td class="text-right">{{ numberFormat(payment.interest, 2, '.', ',') }}</td>
+                                                <td class="text-right">{{ numberFormat(payment.principal, 2, '.', ',') }}</td>
+                                                <td class="text-right">{{ numberFormat(payment.outstanding, 2, '.', ',') }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="2">&nbsp;</td>
+                                                <th class="text-right text-bold" style="padding-right: 10px;">{{ numberFormat(viewData.interest_amount, 2, '.', ',') }}</th>
+                                                <th class="text-right text-bold" style="padding-right: 10px;">{{ numberFormat(viewData.principal - viewData.adjustment, 2, '.', ',') }}</th>
+                                                <td>&nbsp;</td>
+                                            </tr>
+                                            <tr >
+                                                <td>&nbsp;</td>
+                                                <th class="text-right" style="padding-right: 10px;">Adjustment:</th>
+                                                <td>&nbsp;</td>
+                                                <th class="text-right text-bold" style="padding-right: 10px;">{{ numberFormat(viewData.adjustment, 2, '.', ',') }}</th>
+                                                <td>&nbsp;</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="2">&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <th class="text-right text-bold" style="padding-right: 10px;">{{ numberFormat(viewData.principal, 2, '.', ',') }}</th>
+                                                <td>&nbsp;</td>
+                                            </tr>
+                                            <!--<template v-if="principalRoundingDiff > 0">
+                                            </template> -->
+                                            
+                                            <tr>
+                                                <td>&nbsp;</td>
+                                                <th class="text-right" style="padding-right: 10px;">Total:</th>
+                                                    <td>&nbsp;</td>
+                                                <th class="text-right text-bold" style="padding-right: 10px;">{{ numberFormat(parseFloat(viewData.principal) + parseFloat(viewData.interest_amount), 2, '.', ',') }}</th>
+                                                <td></td>
+                                            </tr>
+                                            
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="row pt-3">
+                                    <div class="col-md-12 text-right">
+                                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="viewModal = false"><i class="las la-times"></i> Close</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="view-modal" v-if="editModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+            class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
+            <div class="modal-dialog modal-xl right-modal-width" role="document" >
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title right-modal-title text-center capitalize text-white" id="modal-title-right"><i class="fa fa-plus-square"></i> {{ modalTitle }} </h5>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <form id="sampleModal">
+                            <div class="modal-body" style="padding: 10px 0 0 0;">
+                                <div v-if="editData" style="border-top: 1px solid #efefef; margin-top: 30px; padding-top: 30px;">
+                                    <h3 class="text-center">Loan Details</h3>
+                                    <table class="table table-bordered table-sm">
+                                        <tbody>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Loan Code</th>
+                                                <td colspan="2">{{ editData.code }}</td>
+                                                <th colspan="1" class="text-left">Start Date</th>
+                                                <td colspan="2">{{ editData.start_date }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Unit</th>
+                                                <td colspan="2">{{ editData.unit_name }}</td>
+                                                <th colspan="1" class="text-left">End Date</th>
+                                                <td colspan="2">{{ editData.end_date }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Bank Name</th>
+                                                <td colspan="2">{{ editData.bank_name }}</td>
+                                                <th colspan="1" class="text-left">Principal Amount</th>
+                                                <td colspan="2">{{ editData.principal }} BDT</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Loan Period</th>
+                                                <td colspan="2">{{ editData.loan_period }} Years</td>
+                                                <th colspan="1" class="text-left">Interest Rate</th>
+                                                <td colspan="2">{{ editData.interest_rate }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Grace Period</th>
+                                                <td colspan="2">{{ editData.grace_period }} Years</td>
+                                                <th colspan="1" class="text-left">Interest Amount</th>
+                                                <td colspan="2">{{ numberFormat(editData.interest_amount, 2, '.', ',') }} BDT</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Only Interest Payable Quarter</th>
+                                                <td colspan="2">{{ editData.grace_period_quarter }}</td>
+                                                <th colspan="1" class="text-left">Total Number of Quarter</th>
+                                                <td colspan="2">{{ editData.total_quarter }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <table class="table table-bordered table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-right table-title">Quarter No.</th>
+                                                <th class="text-right table-title">Date</th>
+                                                <th class="text-right table-title">Interest</th>
+                                                <th class="text-right table-title">Principal</th>
+                                                <th class="text-right table-title">Out Standing</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(payment, p) in editData.installments">
+                                                <td class="text-right">{{ payment.installment_no }}</td>
+                                                <td class="text-right">
+                                                    <input type="date" v-model="editData.installments[p].installment_date" class="form-control" :id="`installment_date_${p}`">
+                                                </td>
+                                                <td class="text-right">
+                                                    <input style="text-align: right;" type="number" v-model="editData.installments[p].interest" class="form-control" :id="`interest_${p}`">
+                                                </td>
+                                                <td class="text-right">
+                                                    <input style="text-align: right;" :readonly="editData.grace_period_quarter - 1 >= p" type="number" v-model="editData.installments[p].principal" class="form-control" :id="`principal_${p}`">
+                                                </td>
+                                                <td class="text-right">{{ numberFormat(payment.outstanding, 2, '.', ',') }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="2">&nbsp;</td>
+                                                <th class="text-right text-bold" style="padding-right: 35px;">{{ numberFormat(editData.interest_amount, 2, '.', ',') }}</th>
+                                                <th class="text-right text-bold" style="padding-right: 35px;">{{ numberFormat(parseFloat(editData.principal) - parseFloat(editData.adjustment), 2, '.', ',') }}</th>
+                                                <td>&nbsp;</td>
+                                            </tr>
+                                            <tr >
+                                                <td>&nbsp;</td>
+                                                <th class="text-right" style="padding-right: 10px;">Adjustment:</th>
+                                                <td>&nbsp;</td>
+                                                <th class="text-right text-bold" style="padding-right: 10px;">
+                                                    <input style="text-align: right !important;" type="number" v-model="editData.adjustment" class="form-control" :id="`adjustment`">
+                                                </th>
+                                                <td>&nbsp;</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="2">&nbsp;</td>
+                                                <td>&nbsp;</td>
+                                                <th class="text-right text-bold" style="padding-right: 35px;">{{ numberFormat(editData.principal, 2, '.', ',') }}</th>
+                                                <td>&nbsp;</td>
+                                            </tr>
+                                            <!--<template v-if="principalRoundingDiff > 0">
+                                            </template> -->
+                                            
+                                            <tr>
+                                                <td>&nbsp;</td>
+                                                <th class="text-right" style="padding-right: 10px;">Total:</th>
+                                                    <td>&nbsp;</td>
+                                                <th class="text-right text-bold" style="padding-right: 35px;">{{ numberFormat(parseFloat(editData.principal) + parseFloat(editData.interest_amount), 2, '.', ',') }}</th>
+                                                <td></td>
+                                            </tr>
+                                            
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="row pt-3">
+                                    <div class="col-md-12 text-right">
+                                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="editModal = false"><i class="las la-times"></i> Close</button>
+                                        <button type="button" class="btn btn-sm btn-primary"  @click="update()"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i> Save</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="splTrack-modal" v-if="confirmModal" tabindex="-1"  role="dialog" aria-labelledby="sizeLabel" class="modal fade show"
+             style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;z-index: 99999 !important;"
+             aria-modal="true">
+            <div role="document" class="modal-dialog modal-sm right-modal-width">
+                <div class="modal-content">
+                    <div class="modal-body" style="padding: 0px 15px;">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-12 text-center py-3">
+                                    <h4 class="font-weight-bold">Are your sure?</h4>
+                                </div>
+                                <div class="col-12 text-center pb-3">
+                                    <button type="button" class="btn btn-outline-danger btn-sm mr-5" @click="confirmModal = false">
+                                        <i class="fa fa-window-close"></i> Close
+                                    </button>
+                                    <button type="button" class="btn btn-outline-success btn-sm" @click="update">
+                                        <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-check-square"></i> Yes
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</template>
+
+<script>
+import moment from 'moment';
+export default {
+    name:'LTL',
+    data() {
+        return {
+            btnLoader: false,
+            rbtnLoader: false,
+            ebtnLoader: false,
+            btnDisable: true,
+            draftArea: false,
+            quarterDates: [],
+            paymentTable: [],
+            totalInterestAmount: 0,
+            totalPrincipalAmount: 0,
+            principalRoundingDiff: 0,
+            adjustedPrincipal: 0,
+            totalInterestWithTotalPrincipal: 0,
+            dialog: false,
+            viewModal: false,
+            renewAlertModal: false,
+            confirmModal: false,
+            renewalData: [],
+            modalType: 'Add',
+            modalTitle: '',
+            fields: {
+                id: '',
+                unit_id: '',
+                loan_periods: 7,
+                start_date: '',
+                end_date: '',
+                total_number_of_quarter: '',
+                principal: '',
+                interest_rate: '',
+                grace_period: 1.5,
+                only_interest_payable_quarter: '',
+                interest_amount: ''
+            },
+            viewData: {},
+            editData: {},
+            editModal: false,
+            updateData: {},
+            updateIndex: '',
+            updateType: '',
+            renewCode: '',
+            renewCodeModal: false,
+            errors:{},
+            types: [{key:'Company',value:1},{key:'Md. Sir',value:2}],
+            editIndex: '',
+            delayTimeout: null,
+            top: "0px",
+            left: "0px",
+            defaultOrder: "",
+            checkPerPage: "",
+            oldRowIndex: "",
+            showPerPage: [10, 15, 25, 50, 100, "All"],
+            dataUrl: window.location.origin + "/accounting/ltl-data",
+            options: {
+                loader: false,
+                title: "Custom Datatable",
+                responseData: [],
+                columns: [
+                    {
+                        title: "SL",
+                        type: "sl",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Loan Code",
+                        type: "text",
+                        key: 'code',
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Unit",
+                        type: "text",
+                        key: 'unit_name',
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Bank",
+                        type: "text",
+                        key: 'bank_name',
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Start Date",
+                        type: "text",
+                        key: 'start_date',
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "End Date",
+                        type: "text",
+                        key: "end_date",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Sattlement Date",
+                        type: "text",
+                        key: "sattlement_date",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'right'
+                    },
+                    {
+                        title: "Loan Period",
+                        type: "text",
+                        key: "loan_period",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'right'
+                    },
+                    {
+                        title: "Grace Period",
+                        type: "text",
+                        key: "grace_period",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Principal",
+                        type: "text",
+                        key: "principal",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'right'
+                    },
+                    {
+                        title: "Interest Rate",
+                        type: "text",
+                        key: "interest_rate",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'right'
+                    },
+                    {
+                        title: "Interest Amount (BDT)",
+                        type: "text",
+                        key: "interest_amount",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'right'
+                    },
+                    {
+                        title: "Adjustment",
+                        type: "text",
+                        key: "adjustment",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Total Quarter",
+                        type: "text",
+                        key: "total_quarter",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Quarter In Grace Period",
+                        type: "text",
+                        key: "grace_period_quarter",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Action",
+                        type: "action",
+                        key: "actions",
+                        isVisible: true,
+                        orderable: false,
+                        componentName: "action-button",
+                        textAlign:'center'
+                    },
+                ],
+                meta: {},
+                links: {},
+                request: {
+                    per_page: 15,
+                    search: "",
+                    orderBy: "",
+                    orderDir: "",
+                },
+                exports: {
+                    csv: "",
+                    excel: "",
+                    pdf: "",
+                    print: "",
+                },
+                filter: {},
+            },
+        };
+    },
+    props: ['attributes'],
+    created() {
+
+    },
+    computed: {
+        banks() {
+            let bank = Object.values(this.attributes.banks)
+
+            if (this.fields.unit_id) {
+                bank = bank.filter(r => r.unit_id == this.fields.unit_id )
+            }
+
+            return bank;
+        },
+        totalNumberOfQuarter() {
+            if (this.fields.loan_periods != '' || this.fields.loan_periods != null) {
+                let x = parseFloat(this.fields.loan_periods || 0) * 360 / 90;
+
+                this.fields.total_number_of_quarter = x;
+
+                return x;
+            }
+
+            this.fields.total_number_of_quarter = 0;
+
+            return 0;
+        },
+        quarterTillGracePeriod() {
+
+            if (this.fields.grace_period != '' || this.fields.grace_period != null) {
+                let x = parseFloat(this.fields.grace_period || 0) * 360 / 90;
+
+                // this.$nextTick(() => {
+                    this.fields.only_interest_payable_quarter = x
+                // });
+                
+                return x;
+            }
+
+            // this.$nextTick(() => {
+                this.fields.only_interest_payable_quarter = 0
+            // });
+
+            // this.fields.only_interest_payable_quarter = 0sd;
+
+            return 0;
+        },
+    },
+    mounted() {
+        this.getListData();
+        this.renewAlertModal = false;
+        this.renewalData = [];
+        // if(this.attributes.renewal_fdr.length > 0)
+        // {
+        //     setTimeout(() => {
+        //         this.renewAlertModal = true;
+        //         this.renewalData = this.attributes.renewal_fdr;
+        //     }, 1000);
+
+        // }
+    },
+    watch: {
+        "options.request.per_page": function () {
+            this.getListData();
+        },
+        "options.request.search": function () {
+
+            clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    this.getListData();
+                }, 700);
+        },
+
+    },
+
+    methods: {
+        validateForm() {
+            let error = 0;
+
+            if (this.fields.unit_id.length == 0) {
+                this.errors.unit_id = ['Please select an unit'];
+                error++;
+            }
+            if (this.fields.bank_id.length == 0) {
+                this.errors.bank_id = ['Please select a bank'];
+                error++;
+            }
+            if (this.fields.loan_periods.length == 0) {
+                this.errors.loan_periods = ['Please mention loan period'];
+                error++;
+            }
+            if (this.fields.start_date.length == 0) {
+                this.errors.start_date = ['Please select loan start date'];
+                error++;
+            }
+            if (this.fields.end_date.length == 0) {
+                this.errors.end_date = ['End date is not defined']
+                error++;
+            }
+            if (this.fields.total_number_of_quarter.length == 0) {
+                this.errors.total_number_of_quarter = ['Quarter number is not defined']
+                error++;
+            }
+            // if (this.fields.only_interest_payable_quarter.length == 0) {
+            //     this.errors.only_interest_payable_quarter = ['Only interest payable quarter is not defined']
+            //     error++;
+            // }
+            if (this.fields.principal.length == 0) {
+                this.errors.principal = ['Principal amount is not defined']
+                error++;
+            }
+            if (this.fields.interest_rate.length == 0) {
+                this.errors.interest_rate = ['Interest rate is not defined']
+                error++;
+            }
+            if (this.fields.grace_period.length == 0) {
+                this.errors.grace_period = ['Grace period is not defined']
+                error++;
+            }
+
+            console.log(error)
+            return error == 0;
+        },
+        generate() {
+            if (this.validateForm()) {
+                this.paymentTable = [];
+
+                let onlyPrincipalQuarter = this.totalNumberOfQuarter - this.quarterTillGracePeriod;
+
+                let outStandingBalance = this.floating2Point(parseFloat(this.fields.principal));
+                let interestRate = this.floating2Point(parseFloat(this.fields.interest_rate));
+
+                // console.log(outStandingBalance);
+                for (let i = 0; i <= this.quarterTillGracePeriod - 1; i++) {
+                    let x = {
+                        'serial': i + 1,
+                        'date': this.quarterDates[i],
+                        'interest_amount': (outStandingBalance * interestRate / 100) / 360 * 90,
+                        'principal': 0,
+                        'outstanding_amount': outStandingBalance
+                    };
+
+                    this.paymentTable.push(x);
+                }
+
+                let principalQuarterAmount = this.floating2Point((outStandingBalance / parseFloat(onlyPrincipalQuarter)));
+
+                let paymentPayableLength = this.paymentTable.length;
+
+                for (let i = paymentPayableLength; i <= this.totalNumberOfQuarter - 1; i++) {
+                    let x = {
+                        'serial': i + 1,
+                        'date': this.quarterDates[i],
+                        'interest_amount': this.floating2Point((outStandingBalance * this.fields.interest_rate / 100) / 360 * 90),
+                        'principal': principalQuarterAmount,
+                        'outstanding_amount': this.floating2Point(outStandingBalance - principalQuarterAmount)
+                    }
+                    outStandingBalance = this.floating2Point(outStandingBalance - principalQuarterAmount);
+
+                    this.paymentTable.push(x);
+                }
+
+                this.totalInterestAmount = this.floating2Point(Object.values(this.paymentTable).reduce(function (result, item) { return result + item.interest_amount; }, 0));
+                
+                this.fields.interest_amount = this.totalInterestAmount;
+
+                this.totalPrincipalAmount = this.floating2Point(Object.values(this.paymentTable).reduce(function (result, item) { return result + item.principal; }, 0));
+
+                this.principalRoundingDiff = parseFloat(this.fields.principal) - this.totalPrincipalAmount;
+
+                this.fields.adjustment = this.floating2Point(this.principalRoundingDiff);
+
+                this.adjustedPrincipal = this.totalPrincipalAmount + this.principalRoundingDiff;
+
+                this.totalInterestWithTotalPrincipal = this.adjustedPrincipal + this.totalInterestAmount
+
+                this.draftArea = true;
+            }
+        },
+        //Start::DataTable
+        async getListData(url) {
+            this.options.loader = true;
+            this.options.responseData = [];
+            this.options.meta = {};
+            this.options.links = {};
+            await axios
+                .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
+                .then((res) => {
+                    this.options.responseData = res.data.data;
+                    this.options.links = res.data.links;
+                    this.options.meta = res.data.meta;
+                    this.options.loader = false;
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+        },
+        setOrderable(orderBy, orderDir) {
+            this.options.request.orderBy = orderBy;
+            this.options.request.orderDir = orderDir;
+            this.getListData();
+        },
+        loadPerPageData(value) {
+            this.checkPerPage = value;
+            this.options.request.per_page = value === "All" ? this.options.meta.total : value;
+        },
+        resetColumnHide() {
+            this.options.columns.map((item) => {
+                return (item.isVisible = true);
+            });
+        },
+        async exportData(url, type) {
+            let params = {
+                columns: this.options.columns,
+                filter: Object.assign(this.options.filter, this.options.request),
+            };
+
+            if (type === "print") {
+                this.printFunction(url + "&q=" + JSON.stringify(params));
+            } else {
+                window.open(url + "&q=" + JSON.stringify(params), "_blank");
+            }
+        },
+        printFunction(url) {
+            window.open(url, "_blank", "height=600,width=800");
+        },
+        refreshTable() {
+            this.options.request.search = "";
+            for (let keyIndex in this.options.filter) {
+                if (this.options.filter.hasOwnProperty(keyIndex)) {
+                    if (keyIndex === "status") {
+                        this.options.filter[keyIndex] = 1;
+                    } else {
+                        this.options.filter[keyIndex] = "";
+                    }
+                }
+            }
+            this.getListData();
+        },
+        orderable(column) {
+            if (this.defaultOrder === "") {
+                this.defaultOrder = "desc";
+                this.setOrderable(column.key, this.defaultOrder);
+            } else if (this.defaultOrder === "desc") {
+                this.defaultOrder = "asc";
+                this.setOrderable(column.key, this.defaultOrder);
+            } else {
+                this.defaultOrder = "";
+                this.setOrderable(column.key, this.defaultOrder);
+            }
+        },
+        openDropDown(row_index) {
+            this.closeAction();
+            this.$nextTick(function () {
+                let e = event;
+                $("#open-dropdown-" + row_index).css({ left: e.pageX - 0, top: e.pageY - 300 });
+            });
+
+            document.getElementById("open-dropdown-" + row_index).classList.toggle("show");
+        },
+        closeAction() {
+            let dropdownCollection = document.getElementsByClassName("dropdown-menu-right");
+            // for (let i = 0; i < dropdownCollection.length; ++i) {
+            //     let item = dropdownCollection[i];
+            //     item.classList.remove("show");
+            // }
+        },
+        //End::DataTable
+        resetForm()
+        {
+            this.fields = {
+                id: '',
+                unit_id: '',
+                loan_periods: 7,
+                start_date: '',
+                end_date: '',
+                total_number_of_quarter: '',
+                principal: '',
+                interest_rate: '',
+                grace_period: 1.5,
+                only_interest_payable_quarter: '',
+                interest_amount: ''
+            };
+        },
+        addLTL()
+        {
+            this.resetForm();
+            this.btnLoader=false;
+            // this.btnDisable=false;
+            this.dialog = true;
+            this.modalType = 'Add';
+            this.modalTitle = 'Add New LTL';
+        },
+        async save()
+        {
+            console.log("i am hit");
+            // if(this.btnDisable)
+            // {
+            //     return;
+            // }
+            console.log(this.validateForm())
+            console.log({...this.fields, ...{payment_table: this.paymentTable}})
+            // if (this.validateForm()) {
+                this.errors = {};
+                this.btnDisable = true;
+                this.btnLoader = true;
+                await axios.post('ltl', {...this.fields, ...{payment_table: this.paymentTable}})
+                            .then(res => {
+                                this.btnLoader = false;
+                                this.btnDisable = false;
+                                $.notify(res.data.message,res.data.status);
+                                if(res.data.status === 'success')
+                                {
+                                    this.getListData();
+                                    this.resetForm();
+                                    this.dialog = false;
+                                }else{
+                                    this.errors = res.data.hasOwnProperty('errors') ? res.data.errors : {};
+                                }
+                            })
+                            .catch(err=>{
+                                console.log(err);
+                            });
+            // } else {
+            //     this.$notify("Something went wrong while processing your data to the database", "error");
+            // }
+            
+        },
+        editItem(data,index)
+        {
+            this.btnLoader=false;
+            this.btnDisable=false;
+            this.editIndex = index;
+            this.fields = {...data};
+            this.fields.unit_id = parseInt(this.fields.unit_id);
+            this.fields.owner_type = parseInt(this.fields.owner_type);
+            this.dialog = true;
+            this.modalType = 'Edit';
+            this.modalTitle = `FDR ${data.code} Edit`;
+        },
+        viewItem(data) {
+            console.log(data)
+            this.viewData = {};
+            this.modalType = 'Details';
+            this.modalTitle = `LTL ${data.code} Details`;
+
+            axios.get(`ltl/${data.id}`)
+                .then(res => {
+                    this.viewData = res.data
+                    this.viewModal = true;
+                })
+                .catch(err => {
+                    console.log(err)
+                })
+        },
+        editItem(data) {
+            console.log(data)
+            this.editData = {};
+            this.modalType = 'Edit';
+            this.modalTitle = `LTL ${data.code} Edit`;
+
+            axios.get(`ltl/${data.id}`)
+                .then(res => {
+                    this.editData = res.data
+                    this.editModal = true;
+                })
+                .catch(err => {
+                    console.log(err)
+                })
+        },
+        async update()
+        {
+            await axios.put(`ltl/${this.editData.id}`, this.editData.installments)
+                        .then(res => {
+                            if (res.data.status == 'success' && res.status == 200) {
+                                $.notify(res.data.message, res.data.status);
+
+                                this.editModal = false;
+                                this.editData = {};
+                            }
+                            // this.btnLoader = false;
+                            // this.btnDisable = false;
+                            // $.notify(res.data.message,res.data.status);
+                            // if(res.data.status === 'success')
+                            // {
+                            //     this.getListData();
+                            //     this.updateData = {};
+                            //     this.renewalData.splice(this.updateIndex,1);
+                            //     this.updateType = '';
+                            //     this.updateIndex = '';
+                            //     this.confirmModal = false;
+                            //     this.renewAlertModal = false;
+                            //     if(parseInt(this.updateType) === 2)
+                            //     {
+                            //         this.renewCode = res.data.code;
+                            //         this.renewCodeModal = true;
+                            //     }
+                            // }else{
+                            //     this.errors = res.data.hasOwnProperty('errors') ? res.data.errors : {};
+                            // }
+                        })
+                        .catch(err => {
+                            $.notify('Unable to update', 'error')
+                            console.log(err);
+                        });
+
+        },
+        setUpdateData(fdr,index,type)
+        {
+            this.updateIndex = index;
+            this.updateData = {...fdr};
+            this.updateType = type;
+            this.confirmModal = true;
+        },
+
+        dateFormat(date)
+        {
+            return moment(date).format('DD-MMM-YYYY');
+        },
+
+        // calculateInterestAmount()
+        // {
+        //     this.fields.interest_amount = 0;
+
+        //     if(this.fields.principal && this.fields.interest_rate) {
+        //         this.fields.interest_amount = (this.fields.principal * (this.fields.interest_rate / 100) / 360) * this.fields.loan_periods;
+        //     }
+        // },
+        calculateAitAmount(fdr)
+        {
+            if(parseFloat(fdr.bank_interest_amount) > 0 && parseFloat(fdr.ait_rate) > 0)
+            {
+                fdr.ait_amount = parseFloat(fdr.bank_interest_amount * (fdr.ait_rate/100)).toFixed(2);
+            }else{
+                fdr.ait_amount = '';
+            }
+        },
+        setEndDate()
+        {
+            
+            // if(this.fields.start_date) {
+                let startDate = moment(this.fields.start_date),
+                    endDate = startDate.clone();
+
+                for (let i = 0; i <= this.totalNumberOfQuarter - 1; i++) {
+                    endDate = endDate.add(90, 'days')
+                    this.quarterDates.push(endDate.format('YYYY-MM-DD'));
+                    // console.log(endDate.format('YYYY-MM-DD'))
+                }
+
+                this.fields.end_date = this.quarterDates[this.quarterDates.length - 1];
+                // console.log(endDate)
+                // this.fields.maturity_date = moment(this.fields.opening_date).add(parseInt(this.fields.tenor_days),'days').format('YYYY-MM-DD');
+            // }
+        }
+
+    }
+}
+</script>
+
+<style scoped>
+.report-header{display: none;}
+.wd100{width: 100px !important;}
+.form-control{
+    height: 35px !important;
+}
+.form-group label{
+    color:black !important;
+}
+
+.vs__search{
+    height: 20px !important;
+}
+.modal-header {
+  position: sticky;
+  top: 0;
+  background-color: inherit;
+  z-index: 1055;
+}
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 1rem 1rem;
+  border-bottom: 1px solid #dee2e6;
+  border-top-left-radius: calc(0.3rem - 1px);
+  border-top-right-radius: calc(0.3rem - 1px);
+}
+.modal-footer {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  width:100%;
+  background-color: inherit;
+  z-index: 1055;
+  background: #fff;
+}
+.modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0.75rem;
+  border-top: 1px solid #dee2e6;
+  border-bottom-right-radius: calc(0.3rem - 1px);
+  border-bottom-left-radius: calc(0.3rem - 1px);
+  z-index: 99999;
+}
+#amendment_section td{
+    vertical-align: middle !important;
+}
+#amendment_section th,#charge_section td{
+    vertical-align: baseline !important;
+}
+.cancel_section{border: 1px solid #eee;}
+.cursor-pointer{
+    cursor: pointer;
+}
+.font12{
+    font-size: 12px !important;
+}
+.v-data-table > .v-data-table__wrapper > table > tbody > tr > td,
+.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td,
+.v-data-table > .v-data-table__wrapper > table > thead > tr > td{
+    font-size: 12px !important;
+}
+.delete_title{
+    width: 400px;
+    margin: 0 auto;
+    font-weight: bold;
+}
+.action-btn::after
+{
+    display: none !important;
+}
+.card {
+    z-index: 0;
+    border: none;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    word-wrap: break-word;
+    background-color: #fff;
+    background-clip: border-box;
+    border-radius: 0.25rem;
+}
+.card-body {
+    flex: 1 1 auto;
+    min-height: 1px;
+    padding-top: 20px !important;
+    padding-bottom: 0px !important;
+}
+.bordered {
+    border: 1px #ccc solid;
+}
+.floating-title {
+  position: absolute;
+  top: -13px;
+  left: 15px;
+  background: white;
+  padding: 0px 5px 5px 5px;
+  font-weight: 500;
+}
+.form-group{
+    margin-bottom: 0px !important;
+}
+.bt-1 {
+  border-top: 1px solid #000;
+  width:137px !important;
+}
+
+.fixed-a4-height table.table-bordered > tbody > tr > td{
+    border:1px solid #000;
+}
+
+.bb-2 {
+  border-bottom: 2px solid #000;
+}
+
+.bb-2 p{
+  margin-left: 10px !important;
+  font-family: "Z003";
+  font-size: 20px !important;
+}
+
+.br-2 {
+  border-right: 3px solid #000;
+  margin-top: 5px;
+}
+
+.fixed-a4-height{
+  height:800px !important;
+  min-height:800px !important;
+}
+.icon-input {
+    position: relative;
+}
+.icon-input i {
+    position: absolute;
+    top: 0;
+    right: 0px;
+    width: 30px;
+    height: 35px;
+    background: #0796a5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 0 6px 6px 0;
+    color: white;
+}
+.sticky-head{
+    position:sticky;
+    top:0;
+    background: #fff;
+}
+.table-title {
+    background-color: #089bab;
+    color: #ffffff;
+}
+
+.per_page {
+    border: 1px solid #089bab;
+}
+
+.has-search {
+    margin-bottom: -5px !important;
+}
+
+.has-search .form-control-feedback {
+    position: absolute;
+    width: 25px;
+    height: 25px;
+    pointer-events: none;
+    color: #aaa;
+    background: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 5px;
+    margin-left: 2px;
+    border-radius: 50%;
+}
+
+.has-search .form-control-clear {
+    position: relative;
+    /*z-index: 2;*/
+    display: block;
+    width: 27.375rem;
+    height: 0;
+    text-align: center;
+    pointer-events: none;
+    color: #aaa;
+}
+
+.search-input {
+    border-radius: 5px !important;
+    padding-left: 30px !important;
+}
+
+#per-page-dropdown:hover {
+    background-color: #089bab !important;
+    color: #ffffff !important;
+}
+
+.scroll {
+    height: 140px;
+    width: 100%;
+    overflow-y: auto;
+}
+
+.scroll:active::-webkit-scrollbar-thumb,
+.scroll:focus::-webkit-scrollbar-thumb,
+.scroll:hover::-webkit-scrollbar-thumb {
+    visibility: visible;
+}
+
+.scroll::-webkit-scrollbar-thumb {
+    background-color: darkgrey;
+    visibility: hidden;
+}
+
+.scroll::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+}
+
+.row-pagination {
+    margin-top: 0px;
+}
+
+.dropdown-button-menu {
+    left: -50px !important;
+}
+
+/*Scrollable and fixed column table*/
+.table-container {
+    width: 100%;
+    height: 550px;
+    overflow: scroll;
+}
+
+table#app-table th,
+table#app-table td {
+    white-space: nowrap;
+}
+
+table#app-table tr th:last-child {
+    position: sticky;
+    width: 10px !important;
+    right: 0;
+    z-index: 11;
+    /* background: #089bab; */
+}
+
+table#app-table td:last-child {
+    position: sticky;
+    width: 10px !important;
+    right: 0;
+    z-index: 10;
+    background: #fff;
+}
+
+table#app-table tr th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #089bab;
+}
+.custom-label-warning {
+    background: orange !important;
+    color: #fff !important;
+}
+.custom-label-success {
+    background: #2fa360 !important;
+    color: #fff !important;
+}
+#damage-text
+{
+    color: red;
+    font-weight: bold;
+    font-size: 45px;
+    transform: rotate(-50deg);
+    -webkit-transform: rotate(-50deg);
+    opacity: 0.4;
+    position: absolute;
+    top: 35%;
+    left: 30%;
+    border: 10px double red;
+}
+#print-text
+{
+    color: #089bab;
+    font-weight: bold;
+    font-size: 45px;
+    transform: rotate(-50deg);
+    -webkit-transform: rotate(-50deg);
+    opacity: 0.4;
+    position: absolute;
+    top: 35%;
+    left: 30%;
+    border: 10px double #089bab;
+}
+.infoLabel{
+    border: 2px solid #00b9ff;
+    padding: 2px 5px;
+    color: #00b9ff;
+    border-radius: 5px;
+}
+.successLabel{
+    border: 2px solid #38c172;
+    padding: 2px 5px;
+    color: #38c172;
+    border-radius: 5px;
+}
+.primaryLabel{
+    border: 2px solid #089bab;
+    padding: 2px 5px;
+    color: #089bab;
+    border-radius: 5px;
+}
+.warningLabel{
+    border: 2px solid orange;
+    padding: 2px 5px;
+    color: orange;
+    border-radius: 5px;
+}
+.dangerLabel{
+    border: 2px solid red;
+    padding: 2px 5px;
+    color: red;
+    border-radius: 5px;
+}
+.violetLabel{
+    border: 2px solid #2d3a9f;
+    padding: 2px 5px;
+    color: #2d3a9f;
+    border-radius: 5px;
+}
+
+#right_modal_item .modal-header {
+    position: sticky;
+    top: 0;
+    background-color: inherit;
+    z-index: 1055;
+}
+#right_modal_item .modal-header {
+    display: flex;
+    align-items: flex-start;
+    padding: 1rem 1rem;
+    border-bottom: 1px solid #dee2e6;
+    border-top-left-radius: calc(0.3rem - 1px);
+    border-top-right-radius: calc(0.3rem - 1px);
+}
+#right_modal_item .modal-footer {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    width: 100%;
+    background-color: inherit;
+    z-index: 1055;
+    background: #fff;
+    z-index: 99999;
+}
+#right_modal_item .modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0.75rem;
+    border-top: 1px solid #dee2e6;
+    border-bottom-right-radius: calc(0.3rem - 1px);
+    border-bottom-left-radius: calc(0.3rem - 1px);
+}
+</style>

@@ -67,6 +67,11 @@ $segment5 = request()->segment(5);
                 <a href="{{ url('/production/challan/list') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Challan List</span></a>
             </li>
         @endif
+        @if($user->can('Production Challan Receive List'))
+            <li class="@if($segment1=='production' && $segment2 == 'challan' && $segment3 == 'receive-list') active @endif">
+                <a href="{{ url('/production/challan/receive-list') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Challan Receive List</span></a>
+            </li>
+        @endif
 
         @if($user->can('Production Challan Report'))
             <li class="@if($segment1=='production' && $segment2 == 'challan' && $segment3 == 'report') active @endif">

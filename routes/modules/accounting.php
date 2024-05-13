@@ -163,6 +163,10 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('fdr-renew','Myaccounting\Loan\FDRController@fdrRenew');
     Route::post('fdr-encash','Myaccounting\Loan\FDRController@fdrEncash');
 
+    // LTL routes
+    Route::resource('ltl', 'Myaccounting\Loan\LTLController');
+    Route::get('ltl-data', 'Myaccounting\Loan\LTLController@dataTable');
+
     //Lease Route
     Route::resource('lease','Myaccounting\Loan\LeaseController');
     Route::get('lease-data','Myaccounting\Loan\LeaseController@dataTable');

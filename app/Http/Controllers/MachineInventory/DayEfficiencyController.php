@@ -234,8 +234,8 @@ class DayEfficiencyController extends Controller
                     $expData[$r[0]->hr_floor_id][$r[0]->hr_line_name] = $d['day_working_hour'];
 
                     // DECIMAL to SEXAGESIMAL
-                    $hour_data = explode(".", $d['day_working_hour']) ?? 0;
-                    $d['day_working_hour'] = $hour_data[0] . '.' . (int)ceil(($d['day_working_hour'] - $hour_data[0]) * 60);
+                    // $hour_data = explode(".", $d['day_working_hour']) ?? 0;
+                    // $d['day_working_hour'] = $hour_data[0] . '.' . (int)ceil(($d['day_working_hour'] - $hour_data[0]) * 60);
 
                     $d['sewing_start_date'] = isset($r->where('mr_operation_type_id', 2)->where('d_p_status', 'Out')->sortBy('d_prod_date')->first()->d_prod_date) ? $r->where('mr_operation_type_id', 2)->where('d_p_status', 'Out')->sortBy('d_prod_date')->first()->d_prod_date : null;
                     // $d['sewing_end_date'] = isset($r->where('mr_operation_type_id', 2)->where('d_p_status', 'Out')->sortBy('d_prod_date')->first()->d_prod_date) ? $r->where('mr_operation_type_id', 2)->where('d_p_status', 'Out')->sortByDesc('d_prod_date')->first()->d_prod_date : null;

@@ -68,12 +68,14 @@
         $totalEarnMtd = 0;
         $totalCostMtd = 0;
         $totalPLMtd = 0;
+        $floorCount = 0;
         @endphp
         @foreach ($export['value'] as $line_index => $item)
         @php
         $totalPresentMp += $item['present_mp'];
         $totalDay += $item['day_working_hour'];
         $totalMtd += $item['monthly_day_working_hour'];
+        $floorCount++;
         $totalPlanTarget += $item['plan_target'];
         $totalOutputQty += $item['output_qty'];
         // $totalDayDeviation += $item['present_mp'];
@@ -94,7 +96,7 @@
             <th style="text-align: center; border: solid;" scope="row">{{ $item['hr_floor_name'] }}</th>
             <td style="text-align: center; border: solid;">{{ $item['present_mp'] }}</td>
             {{-- <td style="text-align: center; border: solid;">{{ $item['day_working_hour'] }}</td> --}}
-            <td style="text-align: center; border: solid;">{{ number_format($item['day_man_hrs_in_sexagesimal'], 2, '.', ',') }}</td>
+            <td style="text-align: center; border: solid;">{{ number_format($item['day_man_hrs_in_floor'], 2, '.', ',') }}</td>
             <td style="text-align: center; border: solid;">{{ number_format($item['monthly_day_working_hour'], 2, '.', ',') }}</td>
             <td style="text-align: center; border: solid;">{{ number_format($item['plan_target'], 0, '.', ',') }}</td>
             <td style="text-align: center; border: solid;">{{ number_format($item['output_qty'], 0, '.', ',') }}</td>
@@ -134,8 +136,8 @@
             <td style="text-align: center; border: solid; font-weight: 700">Total</td>
             <td style="text-align: center; border: solid; font-weight: 700">{{ $totalPresentMp }}</td>
             {{-- <td style="text-align: center; border: solid; font-weight: 700">{{ $totalDay }}</td> --}}
-            <td style="text-align: center; border: solid; font-weight: 700">{{ $export['unit_day_man_hrs'] }}</td>
-            <td style="text-align: center; border: solid; font-weight: 700">{{ number_format($totalMtd, 2, '.', ',') }}</td>
+            <td style="text-align: center; border: solid; font-weight: 700">{{ number_format($export['unit_day_man_hrs'], 2, '.', ',') }}</td>
+            <td style="text-align: center; border: solid; font-weight: 700">{{ number_format($totalMtd / $floorCount, 2, '.', ',') }}</td>
             <td style="text-align: center; border: solid; font-weight: 700">{{ number_format($totalPlanTarget, 0, '.', ',') }}</td>
             <td style="text-align: center; border: solid; font-weight: 700">{{ number_format($totalOutputQty, 0, '.', ',') }}</td>
             <td style="{{ ($totalOutputQty - $totalPlanTarget) < 0 ? 'text-align: center; border: solid; color:red;' : 'text-align: center; border: solid; color:#4BACC6;' }}">{{ number_format(($totalOutputQty - $totalPlanTarget), 0, '.', ',') }}</td>

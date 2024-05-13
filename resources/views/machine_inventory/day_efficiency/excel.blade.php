@@ -66,8 +66,8 @@
 
         $_totalDayWorkingHrs = array_sum($dayWorkingHours) / count($dayWorkingHours);
 
-        $hour_data = explode(".", $_totalDayWorkingHrs) ?? 0;
-        $_totalDayWorkingHrs = $hour_data[0] . '.' . (int)ceil(($_totalDayWorkingHrs - $hour_data[0]) * 60);
+        // $hour_data = explode(".", $_totalDayWorkingHrs) ?? 0;
+        // $_totalDayWorkingHrs = $hour_data[0] . '.' . (int)ceil(($_totalDayWorkingHrs - $hour_data[0]) * 60);
         
         if ($isNumberFormat) {
             return number_format($_totalDayWorkingHrs, 2, '.', ',');
@@ -335,7 +335,7 @@
             <td style="text-align: center;  border: solid;">{{ $item['iron_man'] }}</td>
             <td style="text-align: center;  border: solid; vertical-align: middle;" rowspan="{{$total_child}}">{{ $item['total_man_power'] }}</td>
             <td style="text-align: center;  border: solid;">{{$item['number_worker'] - $item['total_man_power']}}</td>
-            <td style="text-align: center;  border: solid;">{{ $item['day_working_hour'] }}</td>
+            <td style="text-align: center;  border: solid;">{{ number_format($item['day_working_hour'], 2, '.', ',') }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['in_d_p_prod_qty'] }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['out_d_p_prod_qty'] }}</td>
             <td style="text-align: center;  border: solid;">{{ number_format($item['wip'], 0, '.', ',') }}
@@ -377,8 +377,8 @@
             <td style="text-align: center;  border: solid;">{{ $item['helper'] }}</td>
             <td style="text-align: center;  border: solid;">{{ $item['iron_man'] }}</td>
             {{-- <td style="text-align: center;  border: solid;" rowspan="{{$total_child}}">{{ $item['total_man_power'] }}</td> --}}
-            <td style="text-align: center;  border: solid;">{{$item['number_worker'] - $item['total_man_power']}}</td>
-            <td style="text-align: center;  border: solid;">{{ $item['day_working_hour'] }}</td>
+            <td style="text-align: center;  border: solid;">{{ $item['number_worker'] - $item['total_man_power'] }}</td>
+            <td style="text-align: center;  border: solid;">{{ number_format($item['day_working_hour'], 2, '.', ',') }}</td>
             <td style="text-align: center;  border: solid;">{{ number_format($item['in_d_p_prod_qty'], 0, '.', ',') }}</td>
             <td style="text-align: center;  border: solid;">{{ number_format($item['out_d_p_prod_qty'], 0, '.', ',') }}</td>
             <td style="text-align: center;  border: solid;">{{ number_format($item['wip'], 0, '.', ',') }}

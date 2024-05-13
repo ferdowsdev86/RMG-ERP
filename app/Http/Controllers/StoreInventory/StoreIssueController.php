@@ -1013,7 +1013,7 @@ class StoreIssueController extends Controller
         $data['type'] = 'error';
         try {
             $getStock = DB::table('mbm_store_inventory.st_stocks')
-                ->select('id', 'item_id', 'qty', 'clr_id', 'pi_consumption', 'uom_id', 'size_length', 'art_id', 'shade_id', 'thread_brand', 'tex_id', 'depends_on', 'tape_id', 'size_id', 'receive_qty', 'order_qty', 'issued_qty', 'approved_consumption')
+                ->select('id', 'item_id', 'stock', 'qty', 'clr_id', 'pi_consumption', 'uom_id', 'size_length', 'art_id', 'shade_id', 'thread_brand', 'tex_id', 'depends_on', 'tape_id', 'size_id', 'receive_qty', 'order_qty', 'issued_qty', 'approved_consumption')
                 ->where('order_id', $request->order_id)
                 ->get();
             // dd($getStock);
@@ -1310,5 +1310,33 @@ class StoreIssueController extends Controller
             $data['message'] = $e->getMessage();
             return $data;
         }
+    }
+
+    public function searchRequisition(Request $request)
+    {
+        $getQuery = StoreInventoryRequisition::select('id as req_id', 'requisition_no', 'requisition_qty', 'req_status')
+            ->where('unit_id', $request->unit_id)
+            ->where('requisition_no', 'like', '%'.$request->s.'%')
+            // ->where('req_status', 0)
+            ->limit(15)
+            ->get();
+        if(count($getQuery) > 0){
+            $reqIds = array_column($getQuery->toArray(), 'req_id');
+            $issue = DB::table('mbm_store_inventory.st_issue as si')
+                ->select('requisition_id', 'order_id', DB::raw('SUM(issue_qty) as total_issue_qty'))
+                ->leftJoin('mr_order_entry as o', 'si.order_no', 'o.order_code')
+                ->whereIn('requisition_id', $reqIds)
+                ->groupBy('requisition_id')
+                ->get()
+                ->keyBy('requisition_id');
+            dd($issue);
+            $getQuery = collect($getQuery)->map(function($q)use($issue){
+                $q->issue_qty = $issue[$q->req_id]->total_issue_qty??0;
+                $q->order_no = $issue[$q->req_id]->order_no??'';
+                return $q;
+            });
+        }
+        
+        return $getQuery;
     }
 }

@@ -11,6 +11,7 @@
                 :unit_wise_daily_production_target="{{ json_encode($unitWiseDailyProductionTarget) }}"
                 :unit_wise_daily_production_achieved="{{ json_encode($unitWiseDailyProductionAchieved) }}"
                 :units_shipment="{{ json_encode($unitsShipment) }}"
+                :date_wise_prod="{{ json_encode($oprWiseData) }}"
             /> 
         </div>
     </div>

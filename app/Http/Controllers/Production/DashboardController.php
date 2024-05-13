@@ -69,26 +69,53 @@ class DashboardController extends Controller
                 'unit_name' => $q['hr_unit_short_name']
             ];
         })->keyBy('unit_id');
-
+        if(isset($request->unit_id) && $request->unit_id != null){
+            $accessUnit[] = $units[$request->unit_id];
+        }else{
+            if(in_array(1, auth()->user()->unit_permissions())){
+                $accessUnit[] = $units[1];
+            }elseif(in_array(2, auth()->user()->unit_permissions())){
+                $accessUnit[] = $units[2];
+            }elseif(in_array(3, auth()->user()->unit_permissions())){
+                $accessUnit[] = $units[3];
+            }else{
+                $accessUnit = $units;
+            }
+        }
+        
         $unitWiseDailyProductionTarget = collect(DB::table('pt_sewing_daily_line_targets')
             ->select('hr_unit_id', 'target_qty', 'opr_id', 'production_date')
             ->where('opr_id', 2)
-            ->whereIn('hr_unit_id', collect($units)->pluck('unit_id'))
-            ->where('production_date', $todaysDate)
+            ->whereIn('hr_unit_id', collect($accessUnit)->pluck('unit_id'))
+            ->where('production_date', $dailyDate)
             ->orderBy('hr_unit_id', 'asc')
             ->get())->groupBy('hr_unit_id')->map(function ($q) {
             return collect($q)->sum('target_qty');
         })->all();
 
-        $unitWiseDailyProductionAchieved = collect(DB::table('daily_productions')
+        /*$unitWiseDailyProductionAchieved = collect(DB::table('daily_productions')
             ->select('prod_unit_id', 'prod_qty', 'mr_operation_type_id', 'prod_date')
             ->where([['mr_operation_type_id', 2], ['status', 'Out']])
             ->whereIn('prod_unit_id', collect($units)->pluck('unit_id'))
-            ->where('prod_date', $todaysDate)
+            ->where('prod_date', $dailyDate)
             ->orderBy('prod_unit_id', 'asc')
             ->get())->groupBy('prod_unit_id')->map(function ($q) {
             return collect($q)->sum('prod_qty');
+        })->all();*/
+
+        $productionAchieved = collect(DB::table('daily_productions as p')
+            ->select('prod_unit_id', 'prod_qty', 'mr_operation_type_id', 'prod_date', 'mr_buyer_b_id as buyer_id')
+            ->leftJoin('mr_order_entry as o', 'p.order_id', 'o.order_id')
+            ->where('status', 'Out')
+            ->whereIn('prod_unit_id', collect($accessUnit)->pluck('unit_id'))
+            ->where('prod_date', $dailyDate)
+            ->orderBy('prod_unit_id', 'asc')
+            ->get());
+        $unitWiseDailyProductionAchieved = collect($productionAchieved)->where('mr_operation_type_id', 2)->groupBy('prod_unit_id', true)->map(function($q){
+            return $q->sum('prod_qty')??0;
         })->all();
+        
+        $buyer = buyer_by_id();
 
         //monthly
         $startDate = Carbon::now()->startOfMonth();
@@ -96,11 +123,35 @@ class DashboardController extends Controller
         $input = [
             'from_date' => $startDate,
             'to_date' => $endDate,
-            'date_type' => 1
+            'date_type' => 1,
+            'today' => $dailyDate,
+            'units' => $accessUnit
         ];
 
         $received_shipped = $this->receivable_vs_shipped_report($input);
-
+        
+        if(count($productionAchieved) > 0 && count($received_shipped['today_shipment']) > 0){
+            $productionAchieved = array_merge($productionAchieved->toArray(), $received_shipped['today_shipment']);
+        }elseif(count($received_shipped['today_shipment']) > 0){
+            $productionAchieved = $received_shipped['today_shipment'];
+        }
+        $oprWiseData['buyer'] = collect($productionAchieved)->groupBy('buyer_id', true)->map(function($b, $bk)use($buyer){
+            $p = (object)[];
+            $p->buyer_name = $buyer[$bk]->b_shortname;
+            $p->cutting = collect($b)->where('mr_operation_type_id', 1)->sum('prod_qty')??0;
+            $p->sewing = collect($b)->where('mr_operation_type_id', 2)->sum('prod_qty')??0;
+            $p->finishing = collect($b)->where('mr_operation_type_id', 3)->sum('prod_qty')??0;
+            $p->shipped = collect($b)->where('mr_operation_type_id', 5)->sum('prod_qty')??0;
+            $p->wash = collect($b)->where('mr_operation_type_id', 9)->sum('prod_qty')??0;
+            $p->total = collect($b)->sum('prod_qty')??0;
+            return $p;
+        })->values()->sortByDesc('total');
+        $oprWiseData['summary']['cutting'] = collect($oprWiseData['buyer'])->sum('cutting')??0;
+        $oprWiseData['summary']['sewing'] = collect($oprWiseData['buyer'])->sum('sewing')??0;
+        $oprWiseData['summary']['finishing'] = collect($oprWiseData['buyer'])->sum('finishing')??0;
+        $oprWiseData['summary']['shipped'] = collect($oprWiseData['buyer'])->sum('shipped')??0;
+        $oprWiseData['summary']['wash'] = collect($oprWiseData['buyer'])->sum('wash')??0;
+        
         $unitsShipment = collect($units)->map(function ($q) use ($unitWiseDailyProductionTarget, $unitWiseDailyProductionAchieved, $received_shipped) {
             $q->daily_target = isset($unitWiseDailyProductionTarget[$q->unit_id]) ? $unitWiseDailyProductionTarget[$q->unit_id] : 0;
             $q->daily_achieved = isset($unitWiseDailyProductionAchieved[$q->unit_id]) ? $unitWiseDailyProductionAchieved[$q->unit_id] : 0;
@@ -110,10 +161,12 @@ class DashboardController extends Controller
         });
 
         if ($request->dailyDate) {
+            
             $dailyBlock = [
                 "plan" => $plan,
                 "target" => $target,
                 "achieved" => $achieved,
+                "prod_data" => $oprWiseData,
             ];
             return response()->json($dailyBlock);
         } else {
@@ -122,7 +175,7 @@ class DashboardController extends Controller
                 "target" => $target,
                 "achieved" => $achieved,
             ];
-            return view('production.dashboard', compact('dailyBlock', 'weeklyData', 'monthlyEffiData', 'unitPermission', 'unitWiseDailyProductionTarget', 'unitWiseDailyProductionAchieved', 'unitsShipment'));
+            return view('production.dashboard', compact('dailyBlock', 'weeklyData', 'monthlyEffiData', 'unitPermission', 'unitWiseDailyProductionTarget', 'unitWiseDailyProductionAchieved', 'unitsShipment', 'oprWiseData'));
         }
     }
 
@@ -2464,6 +2517,8 @@ class DashboardController extends Controller
                 'unit_name' => $q['hr_unit_short_name']
             ];
         })->keyBy('unit_id');
+        $unit = $input['units'];
+        
         $from_date = isset($input['from_date']) ? $input['from_date'] : date('Y-m-01');
         $to_date = isset($input['to_date']) ? $input['to_date'] : date('Y-m-t');
         $target_data = DB::table('mr_purchase_order as x')
@@ -2483,9 +2538,52 @@ class DashboardController extends Controller
             ->whereIn('hu.hr_unit_id', collect($units)->pluck('unit_id'))
             ->groupBy('hu.hr_unit_id')
             ->get()->keyBy('hr_unit_id');
+        $today = isset($input['today']) ? $input['today'] : date('Y-m-d', strtotime('-1 day'));
+        $achievedSingleData = DB::table('mbmcomm.export_child_po_info as po')
+            ->join('mbmcomm.export_master as em', 'po.export_master_id', 'em.id')
+            ->join('cm_file as cf', 'em.file_id', 'cf.id')
+            ->join('hr_unit as hu', 'cf.hr_unit', 'hu.hr_unit_id')
+            ->selectRaw("SUM(po.inv_qty) as achieved,hu.hr_unit_id,hu.hr_unit_short_name, em.ex_factory_date, em.buyer_id")
+            // ->whereBetween('em.ex_factory_date', [$from_date, $to_date])
+            ->where('em.ex_factory_date', $today)
+            ->whereIn('hu.hr_unit_id', collect($unit)->pluck('unit_id'))
+            ->groupBy('hu.hr_unit_id', 'em.ex_factory_date', 'em.buyer_id')
+            ->get();
+        
+        
+        $todayShipment = collect($achievedSingleData)
+            // ->where('ex_factory_date', $today)
+            ->groupBy('hr_unit_id', true)
+            ->map(function($q){
+                return collect($q)->groupBy('buyer_id', true)->map(function($b){
+                    return $b->sum('achieved')??0;
+                });
+            });
+        $shipmentData = [];
+        foreach ($todayShipment as $ukey => $unitShip) {
+            foreach ($unitShip as $bkey => $value) {
+                $shipmentData[] = (object)[
+                    'prod_unit_id' => $ukey,
+                    'prod_qty' => $value,
+                    'mr_operation_type_id' => 5,
+                    'prod_date' => $today,
+                    'buyer_id' => $bkey
+                ];
+            }
+        }
+        // dd($shipmentData);
+        /*$achieved_data = collect($achievedSingleData)->groupBy('hr_unit_id', true)
+            ->map(function($q){
+                $p = (object)[];
+                $p->achieved = $q->sum('achieved')??0;
+                $p->hr_unit_id = $q->first()->hr_unit_id;
+                $p->hr_unit_short_name = $q->first()->hr_unit_short_name;
+                return $p;
+            });*/
         return [
             "target_data" => $target_data,
             "achieved_data" => $achieved_data,
+            "today_shipment" => $shipmentData,
         ];
     }
 }

@@ -275,7 +275,7 @@
                                         <th scope="row">{{ item.hr_floor_name }}</th>
                                         <td>{{ item.present_mp }}</td>
                                         <!-- <td>{{ numberFormat(parseFloat(item.day_man_hrs) / parseFloat(item.present_mp), 2, '.', ',')  }}</td> -->
-                                        <td title="hh:mm">{{ numberFormat(parseFloat(item.day_man_hrs_in_sexagesimal), 2, '.', ',') }}</td>
+                                        <td>{{ numberFormat(parseFloat(item.day_man_hrs_in_floor), 2, '.', ',') }}</td>
                                         <td>{{ item.monthly_day_working_hour }}</td>
                                         <td>{{ numberFormat(item.plan_target, 0, '.', ',') }}</td>
                                         <td>{{ numberFormat(item.output_qty, 0, '.', ',') }}</td>
@@ -326,7 +326,7 @@
                                 <tr>
                                     <td style="font-weight: 700;">Total</td>
                                     <td style="font-weight: 700;" v-text="totalPresentManPower(input_field.data)"></td>
-                                    <td style="font-weight: 700;" v-text="input_field.unit_day_man_hrs"></td>
+                                    <td style="font-weight: 700;" v-text="numberFormat(input_field.unit_day_man_hrs, 2, '.', ',')"></td>
                                     <td style="font-weight: 700;" v-text="totalMtd(input_field.data)"></td>
                                     <td style="font-weight: 700;" v-text="totalPlanTarget(input_field.data)"></td>
                                     <td style="font-weight: 700;" v-text="totalOutputQty(input_field.data)"></td>

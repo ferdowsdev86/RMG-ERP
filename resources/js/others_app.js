@@ -29,9 +29,73 @@ require('./resources/machineInventory');
 require('./resources/indentTracking');
 require('./resources/industrial-engineering');
 // require('./resources/finance');
-import mixin from "./plugins/mixin.js";
+// import mixin from "./plugins/mixin.js";
 
-Vue.mixin(mixin);
+Vue.mixin({
+    methods: {
+        numberFormat (number, decimals, decPoint, thousandsSep) { 
+            number = (number + '').replace(/[^0-9+\-Ee.]/g, '')
+            const n = !isFinite(+number) ? 0 : +number
+            const prec = !isFinite(+decimals) ? 0 : Math.abs(decimals)
+            const sep = (typeof thousandsSep === 'undefined') ? ',' : thousandsSep
+            const dec = (typeof decPoint === 'undefined') ? '.' : decPoint
+            let s = ''
+            const toFixedFix = function (n, prec) {
+              if (('' + n).indexOf('e') === -1) {
+                return +(Math.round(n + 'e+' + prec) + 'e-' + prec)
+              } else {
+                const arr = ('' + n).split('e')
+                let sig = ''
+                if (+arr[1] + prec > 0) {
+                  sig = '+'
+                }
+                return (+(Math.round(+arr[0] + 'e' + sig + (+arr[1] + prec)) + 'e-' + prec)).toFixed(prec)
+              }
+            }
+            // @todo: for IE parseFloat(0.55).toFixed(0) = 0;
+            s = (prec ? toFixedFix(n, prec).toString() : '' + Math.round(n)).split('.')
+            if (s[0].length > 3) {
+              s[0] = s[0].replace(/\B(?=(?:\d{3})+(?!\d))/g, sep)
+            }
+            if ((s[1] || '').length < prec) {
+              s[1] = s[1] || ''
+              s[1] += new Array(prec - s[1].length + 1).join('0')
+            }
+            return s.join(dec)
+        },
+        currencyFormat(number, currency = 'USD', locale) {
+            if (locale == undefined) {
+                switch (currency) {
+                    case 'USD':
+                        locale = 'en-US';
+                        break;
+                    case 'BDT':
+                        locale = 'bn-BD';
+                        break;
+                    case 'EUR':
+                        locale = 'en-GB'
+                        break;
+                    case 'CNY':
+                        locale = 'zh-CN'
+                        break;
+                    case 'JPY':
+                        locale = 'ja-JP'
+                        break;
+                    case 'HKD':
+                        locale = 'zh-HK'
+                        break;
+                    default:
+                        locale = 'en-US';
+                        break;
+                }
+            }
+            return new Intl.NumberFormat(locale, { style: 'currency', currency: currency, currencySign: 'accounting' }).format(number);
+        },
+        floating2Point(number) {
+            return Math.round((number + Number.EPSILON) * 100) / 100;
+        },
+    }
+});
 // Datatable Core Component
 require('./resources/datatable');
 

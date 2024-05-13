@@ -6,7 +6,7 @@
                 <div class="panel panel-info">
                     <div class="panel-body">
                         <div class="row">
-                            
+
                             <div class="col-sm-12 col-md-10">
                                 <div class="btn-group" role="group">
                                     <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -132,10 +132,10 @@
                                                             </span>
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 5">
-                                                            <v-select v-model="options.filter.challan_type_name" 
-                                                                :options="challan_types" 
-                                                                label="key" 
-                                                                :reduce="(ct) => ct.value" id="challan_type_name" 
+                                                            <v-select v-model="options.filter.challan_type_name"
+                                                                :options="challan_types"
+                                                                label="key"
+                                                                :reduce="(ct) => ct.value" id="challan_type_name"
                                                                 placeholder="Select Challan Type"
                                                                 @input="challanTypeChange()"
                                                                 style="font-weight: normal;color: #758489;width: 150px;height: 39px;padding: 0;">
@@ -184,9 +184,6 @@
                                                         <template v-else-if="column.type === 'object'">
                                                             {{ column.modifier(row[column.key], row) }}
                                                         </template>
-                                                        <template v-else-if="column.type === 'component'">
-                                                            <component :is="column.componentName" :value="row[column.key]" />
-                                                        </template>
 
                                                         <template v-else-if="column.type === 'action'">
                                                             <div class="btn-group">
@@ -198,6 +195,7 @@
                                                                         <i class="ace-icon fa fa-eye bigger-120"></i>
                                                                         <span class="text-black">View </span>
                                                                     </button>
+                                                                    <template v-if="parseInt(row.challan_type) !== 2">
                                                                     <a v-if="attributes.edit || attributes.user_id === row.created_by" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="edit(row.id)">
                                                                         <i class="ace-icon fa fa-pencil bigger-120"></i>
                                                                         <span class="text-black">Edit </span>
@@ -206,6 +204,7 @@
                                                                         <i class="fa fa-trash text-danger"></i>
                                                                         <span class="text-black">Delete </span>
                                                                     </a>
+                                                                    </template>
                                                                 </div>
                                                             </div>
                                                             <!-- </center> -->

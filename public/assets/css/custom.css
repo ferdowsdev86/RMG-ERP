@@ -1737,7 +1737,10 @@ color:#2fa360 ;
 .action_but_section{
     overflow:auto;
 }
-
+.autosuggest_custom_input{
+    height: 33px;
+    border-radius: 5px;
+}
 #autosuggest__input {
   outline: none;
   position: relative;

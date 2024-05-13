@@ -98,7 +98,7 @@ class ImportPaymentDataOracleTransfer extends Command
                 ]);
             }else{
                 DB::table('error')->insert([
-                    'msg' => 'Failed to transfer export invoice payment data to oracle Time '.date('Y-m-d H:i:s'),
+                    'msg' => 'No import invoice payment data transferred to oracle Time '.date('Y-m-d H:i:s'),
                     'history' => json_encode([])
                 ]);
             }

@@ -837,7 +837,7 @@ class OrderController extends Controller
                         "changed_unit_id" => null,
                     ]);
                     $data["type"] = "success";
-                    $data["message"] = "Order Unit Changeed successfully";
+                    $data["message"] = "Order Unit Changed successfully";
                 }
             } else {
                 $data["message"] = "Order Updated Successfully!";

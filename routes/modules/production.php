@@ -45,7 +45,11 @@ Route::group(['prefix' => 'production'], function () {
         Route::post('auto-packing-delete/{id}', 'FileUploadController@packDelete');
     });
     Route::group(['prefix' => 'challan', 'namespace' => 'Production\Challan'], function () {
+        Route::get('receive-list', 'ChallanReceiveController@index');
+        Route::get('receive-list-data', 'ChallanReceiveController@dataTable');
+        Route::post('receive-list-acknowledge', 'ChallanReceiveController@store');
         Route::post('get-new-challan-no', 'ChallanController@getChallanNo');
+        Route::get('wash-transfer-po-list/{unit_id}', 'ChallanController@wash_trasnsfer_po_list');
         Route::resource('list', ChallanController::class);
         Route::get('challan_list','ChallanController@dataTable');
         Route::get('getPoOrder/{unit_id}/{buyer_id}', 'ChallanController@getPoOrder');

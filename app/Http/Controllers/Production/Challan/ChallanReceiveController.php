@@ -1,0 +1,184 @@
+<?php
+
+namespace App\Http\Controllers\Production\Challan;
+
+use Validator;
+use App\Models\Hr\Unit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
+use Rap2hpoutre\FastExcel\FastExcel;
+use App\Services\Finance\FinanceService;
+use App\Exceptions\UserDisplayableException;
+use App\Models\BillTracking\TrackingBooking;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+
+class ChallanReceiveController extends Controller
+{
+
+    public function index()
+    {
+        if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer') || auth()->user()->canany(['Challan Receive Edit']))
+        {
+            $data['edit'] = true;
+        }
+        if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer') || auth()->user()->canany(['Challan Receive View']))
+        {
+            $data['view'] = true;
+        }
+        return view('production.challan.receive-list', compact('data'));
+    }
+
+    public function dataTable(Request $request)
+    {
+        $query = DB::table('mbm_production.pr_challan_master as pcm')
+            ->leftJoin('hr_unit as u','pcm.unit_id','u.hr_unit_id')
+            ->leftJoin('hr_unit as h','pcm.to_unit_id','h.hr_unit_id')
+            ->select('pcm.*','u.hr_unit_short_name as from_name','h.hr_unit_short_name as to_unit',
+            DB::raw('(SELECT SUM(cg.shift_qty) FROM mbm_production.pr_challan_child_general as cg WHERE cg.pr_challan_master_id=pcm.id) as shift_qty'))
+            ->when($request->filled('challan_no'), function ($q) use ($request) {
+                $q->where('pcm.challan_no', 'like', "%{$request->challan_no}%");
+            })
+            ->when($request->filled('from_unit_name'), function ($q) use ($request) {
+                $q->where(function($u) use ($request){
+                    $u->where('u.hr_unit_short_name', 'like', "%{$request->from_unit_name}%")->orWhere('u.hr_unit_name', 'like', "%{$request->from_unit_name}%");
+                });
+            })
+            ->when($request->filled('to_unit_name'), function ($q) use ($request) {
+                $q->where(function($u) use ($request){
+                    $u->where('h.hr_unit_short_name', 'like', "%{$request->to_unit_name}%")->orWhere('h.hr_unit_name', 'like', "%{$request->to_unit_name}%");
+                });
+            })
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $q->where(function ($o) use ($request) {
+                    $o->where('pcm.challan_no', 'like', "%{$request->search}%")
+                    ->orWhere('u.hr_unit_short_name', 'like', "%{$request->search}%")
+                    ->orWhere('h.hr_unit_short_name', 'like', "%{$request->search}%");
+                });
+            })
+            ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+                $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+            })
+            ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+                $q->orderByDesc('id');
+            })
+            ->where('pcm.challan_type',2)
+            ->whereIn('pcm.to_unit_id',collect(unit_by_id())->pluck('hr_unit_id')->all());
+
+        if($request->excel == true || $request->csv == true){
+            if($request->excel == 'true'){
+                $filename = 'challan-report.xlsx';
+            }else if($request->csv == 'true'){
+                $filename = 'challan-report.csv';
+            }
+            $exportedFilePath = (new FastExcel($query))->export($filename, function($row) {
+                return [
+                    'Challan No.' => $row->challan_no,
+                    'Unit' => $row->hr_unit_short_name,
+                    'Buyer' => $row->b_name,
+                    'Ship Mode' => $row->shipping_mode_name,
+                    'Challan Type' => $row->challan_type_name,
+                    'Destination' => $row->destination,
+                    'Total Shipped Qty' => $row->total_shift_qty,
+                    'Total Carton Qty' => $row->total_carton_qty
+                ];
+            });
+            $explodedPath = explode('/', $exportedFilePath);
+            $fileName = $explodedPath[count($explodedPath) - 1];
+            return response()->json(['download' => config('app.url').'/'.$fileName]);
+        }
+
+        if ($request->per_page == 'All' && $query->count() > 0) {
+            $per_page = $query->count();
+        } else if ($request->per_page == 'All' && $query->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
+        }
+
+        $query = $query->paginate($per_page);
+
+        return new QueryBuilderBaseDataTableCollection($query);
+    }
+
+    public function store(Request $request)
+    {
+        $data['status'] = 'error';
+        try {
+            // dd($request->master_data['id'],$request->all());
+            $update = DB::table('mbm_production.pr_challan_master')->where('id',$request->master_data['id'])
+            ->update(['receive_status'=>1,'received_by'=>auth()->user()->id,
+            'received_time'=>date('Y-m-d H:i:s')]);
+            $line_target = DB::table('pt_sewing_daily_line_targets')->where([
+                'hr_unit_id' => $request->master_data['to_unit_id'],
+                'production_date' => date('Y-m-d'),
+                'opr_id' => 9 //9=Wash
+            ])->first();
+            if(!$line_target)
+            {
+                $line_floor = unit_wise_wash_line_floor();
+                $line_target_id = DB::table('pt_sewing_daily_line_targets')->insertGetId([
+                    'hr_unit_id' => $request->master_data['to_unit_id'],
+                    'hr_floor_id' => $line_floor[$request->master_data['to_unit_id']]['hr_line_floor_id'],
+                    'hr_line_id' => $line_floor[$request->master_data['to_unit_id']]['hr_line_id'],
+                    'production_date' => date('Y-m-d'),
+                    'hour' => 0,
+                    'target_qty' => 0,
+                    'number_worker' => 0,
+                    'plan_target' => 0,
+                    'monthly_target' => 0,
+                    'created_by' => auth()->user()->id,
+                    'updated_by' => auth()->user()->id,
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'updated_at' => date('Y-m-d H:i:s'),
+                    'opr_id' => 9,
+                    'act_hour' => 0,
+                    'act_worker' => 0,
+                    'line_Style_smv' => 0,
+                    'allocated_qty' => 0,
+                     'temp_target_qty' => 0,
+                     'total_man_hrs' => 0,
+                ]);
+            }else{
+                $line_target_id = $line_target->id;
+            }
+            $daily_production = [];
+            foreach ($request->child_general_data as $item) {
+                $daily_production[] = [
+                    'pt_daily_line_target_id' => $line_target_id,
+                    'hr_unit_id' => $item['unit_id'],
+                    'stl_id' => $item['stl_id'],
+                    'order_id' => $item['order_id'],
+                    'mr_operation_type_id' => 9,
+                    'po_id' => $item['po_id'],
+                    'clr_id' => $item['clr_id'],
+                    'clr_qty' => $item['po_qty'],
+                    'prod_qty' => $item['received_qty'],
+                    'defect_qty' => 0,
+                    'reject_qty' => 0,
+                    'status' => in_array($request->master_data['to_unit_id'],[8,17]) ? 'In' : 'Out',
+                    'created_by' => auth()->user()->id,
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'prod_date' => date('Y-m-d'),
+                    'prod_unit_id' => $request->master_data['to_unit_id'],
+                    'total_plan_target' => 0
+                ];
+                DB::table('mbm_production.pr_challan_child_general')->where('id',$item['id'])->update(['received_qty'=>$item['received_qty']]);
+            }
+            if ($update && count($daily_production) > 0) {
+                DB::table('daily_productions')->insert($daily_production);
+                $data['status'] = 'success';
+                $data['message'] = 'Received successfully';
+            }else{
+                $data['message'] = "Failed to receive";
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+}

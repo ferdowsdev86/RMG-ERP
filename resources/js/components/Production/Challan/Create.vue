@@ -568,7 +568,7 @@
                                                     class="form-control" autocomplete="off" placeholder="Search Po No..." /> -->
                                             </div>
                                             <div class="col-md-2"></div>
-                                            <div class="col-md-5">
+                                            <div :class=" parseInt(inputField.challan_type) === 2 ? 'col-md-5' : 'col-md-10'">
                                                 <input type="text"
                                                     v-model="search_po_no"
                                                     @keyup.enter="addOrder"

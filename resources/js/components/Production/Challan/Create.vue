@@ -498,6 +498,7 @@
                                                     <th class="bg-primary sticky-head text-center">Color</th>
                                                     <th class="bg-primary sticky-head text-center">PO Qty</th>
                                                     <th class="bg-primary sticky-head text-center">Transfer Qty</th>
+                                                    <th class="bg-primary sticky-head text-center">Remarks</th>
                                                     <th class="bg-primary sticky-head text-center"><i class="fa fa-trash"></i></th>
                                                 </tr>
                                             </thead>
@@ -515,11 +516,14 @@
                                                         <td class="text-center">
                                                             <input type="text" class="form-control text-center" v-model="po.transfer_qty" :id="`wash_qty_${po.po_id}`">
                                                         </td>
+                                                        <td class="text-center">
+                                                            <input type="text" class="form-control text-center" v-model="po.remarks" :id="`remarks_${po.po_id}`">
+                                                        </td>
                                                         <td><button type="button" class="btn btn-sm btn-danger"><i class="fa fa-trash" @click="inputField.order.splice(i,1)"></i></button></td>
                                                     </tr>
                                                 </template>
                                                 <template v-else>
-                                                    <tr><td colspan="10" class="text-center text-danger font-weight-bold">No Data Available</td></tr>
+                                                    <tr><td colspan="11" class="text-center text-danger font-weight-bold">No Data Available</td></tr>
                                                 </template>
                                             </tbody>
                                         </table>
@@ -544,22 +548,36 @@
                     <v-dialog v-model="dialog" persistent max-width="960px">
                         <v-card>
                             <v-card-title class="modal-card-title">
-                                <div class="d-flex justify-content-between" style="
+                                <div class="row" style="
                                         align-items: center;
                                         padding-bottom: 5px;
                                         width: 100%;
                                     ">
-                                    <div>
+                                    <div class="col-md-3">
                                         <h6>Order</h6>
                                     </div>
-                                    <div>
-                                        <input type="text"
-                                            v-model="search_po_no"
-                                            @keyup.enter="addOrder"
-                                            class="form-control"
-                                            placeholder="Search PO No...">
-                                        <!-- <input v-model="filter_po_no" @keyup.enter="addOrder" type="text" name="filter" id="filter_po_no"
-                                            class="form-control" autocomplete="off" placeholder="Search Po No..." /> -->
+                                    <div class="col-md-9">
+                                        <div class="row">
+                                            <div class="col-md-5" v-if="parseInt(inputField.challan_type) === 2">
+                                                <input type="text"
+                                                    v-model="search_style_no"
+                                                    @keyup.enter="addOrder"
+                                                    class="form-control"
+                                                    placeholder="Search Style No...">
+                                                <!-- <input v-model="filter_po_no" @keyup.enter="addOrder" type="text" name="filter" id="filter_po_no"
+                                                    class="form-control" autocomplete="off" placeholder="Search Po No..." /> -->
+                                            </div>
+                                            <div class="col-md-2"></div>
+                                            <div class="col-md-5">
+                                                <input type="text"
+                                                    v-model="search_po_no"
+                                                    @keyup.enter="addOrder"
+                                                    class="form-control"
+                                                    placeholder="Search PO No...">
+                                                <!-- <input v-model="filter_po_no" @keyup.enter="addOrder" type="text" name="filter" id="filter_po_no"
+                                                    class="form-control" autocomplete="off" placeholder="Search Po No..." /> -->
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </v-card-title>
@@ -688,6 +706,7 @@ export default {
             cat_item: [],
             filter_po_no: "",
             search_po_no: "",
+            search_style_no: "",
             po_data:[],
         };
     },
@@ -820,9 +839,9 @@ export default {
                 } else {
                     let data = {};
                     this.order = [];
-                    if (this.search_po_no.length > 0) {
+                    if (this.search_po_no.length > 0 || this.search_style_no.length > 0) {
                         this.orderLoader = true;
-                        data = { params: { 'po_no': this.search_po_no } }
+                        data = { params: { 'po_no': this.search_po_no,'stl_no' : this.search_style_no } }
                         axios.get(`/production/challan/wash-transfer-po-list/${this.inputField.unit}`, data)
                         .then((response) => {
                             this.order = response.data;

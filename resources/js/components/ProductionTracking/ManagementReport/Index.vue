@@ -1,0 +1,511 @@
+<template>
+    <div>
+        <div class="panel">
+            <div class="panel-body py-1">
+                <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
+                    <li v-for="(item, k) in getType" :key="k" class="nav-item" style="position:relative;margin-right: 20px;margin-bottom: 10px;">
+                        <a @click="reportChange(item.value)" data-toggle="tab" class="amend-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true"
+                            :href="'#tab_' + item.value" :class="item.value === fields.report_type ? 'active' : ''">
+                           {{ item.key }}
+
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="report-section bg-white" id="report-section-container" style="min-height: 500px;">
+            <div class="row px-3">
+                <div class="col pb-0">
+                    <div class="form-group has-float-label has-required">
+                        <input type="date" v-model="fields.production_date" @input="getFloorsData" class="form-control" id="incentive-date" required />
+                        <label for="incentive-date">Production Date</label>
+                    </div>
+                </div>
+
+                <div class="col pb-0">
+                    <div class="form-group has-float-label has-required select-search-group">
+                        <v-select
+                            v-model="fields.unit_id"
+                            label="hr_unit_short_name"
+                            :reduce="unit => unit.hr_unit_id"
+                            @input="getFloors"
+                            :filterable="false"
+                            :options="attributes.units"
+                            id="unit"
+                            placeholder="Type to search unit ..."
+                        >
+                        </v-select>
+                        <label for="unit"> Unit</label>
+                    </div>
+                </div>
+
+                <div class="col pb-0" v-if="floorSection">
+                    <div class="form-group m-0 has-float-label select-search-group">
+                        <v-select required v-model="fields.floor_id" :options="floors" label="hr_floor_name" :reduce="floor=>floor.hr_floor_id" id="unit_floor" placeholder="Type to search unit floor ..."  @input="getStylePo">
+                            <template slot="no-options">
+                                Type to search unit floor ...
+                            </template>
+                        </v-select>
+                        <label for="unit_floor">Unit Floors <span class="text-danger">*</span></label>
+                    </div>
+                </div>
+
+                <div class="col pb-0" v-if="styleSection">
+                    <div class="form-group m-0 has-float-label select-search-group">
+                        <v-select  v-model="fields.stl_ids" :options="styleList" multiple label="stl_no" :reduce="style=>style.stl_id" id="style_id" placeholder="Type to search style ...">
+                            <template slot="no-options">
+                                Type to search style ...
+                            </template>
+                        </v-select>
+                        <label for="style_id">Style</label>
+                    </div>
+                </div>
+
+                <div class="col pb-0" v-if="poSection">
+                    <div class="form-group m-0 has-float-label select-search-group">
+                        <v-select  v-model="fields.po_ids" :options="poList" multiple label="full_name" :reduce="po=>po.po_id" id="po_id" placeholder="Type to search po ...">
+                            <template slot="no-options">
+                                Type to search po ...
+                            </template>
+                        </v-select>
+                        <label for="po_id">PO</label>
+                    </div>
+                </div>
+                <div class="col pb-0">
+                    <div class="form-group text-center pull-right">
+                        <button
+                            type="button"
+                            class="btn btn-primary"
+                            @click="filter()"
+                        >
+                            <i class="fa fa-search"></i> Generate
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- <router-view
+                :key="$route.path"
+                :attributes="attributes"
+                :fields="fields"
+                :availcolumn="availableColumn"
+                :static_reports="static_layout_reports"
+                v-if="reportShow">
+            </router-view> -->
+            <div class="row">
+                <template v-if="['cutting_daily_production','wash_send_receive'].includes(fields.report_type)">
+                    <div v-if="loading" class="animationLoading col-md-12" id="report">
+                        <div id="container-loader">
+                            <div id="one"></div>
+                            <div id="two"></div>
+                            <div id="three"></div>
+                        </div>
+                        <div id="four"></div>
+                        <div id="five"></div>
+                        <div id="six"></div>
+                        <div id="seven"></div>
+                    </div>
+                    <div v-else class="col-md-12">
+                        <div class="row" id="printArea">
+                            <div class="col-md-12 pl-5"  v-if="renderHtml">
+                                <a :href="urldata" target="_blank" class="btn btn-xs btn-success hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                                    <i class="fa fa-file-excel-o"></i>
+                                </a>
+                            </div>
+                            <div class="col-md-12" v-html="renderHtml"></div>
+                        </div>
+                    </div>
+                </template>
+                <template v-else>
+                    <router-view
+                        :key="$route.path"
+                        :attributes="attributes"
+                        :fields="fields"
+                        :availcolumn="availableColumn"
+                        :static_reports="static_layout_reports"
+                        v-if="reportShow">
+                    </router-view>
+                </template>
+
+            </div>
+        </div>
+    </div>
+</template>
+<script>
+import VueRouter from "vue-router";
+import Report from "./Report";
+const router = new VueRouter({
+    mode: "history",
+    routes: [
+        {
+            path: "?:report_type",
+            name: "filterProductionManagementReport",
+            component: Report,
+            props: true,
+        },
+    ],
+    linkActiveClass: "active",
+});
+const originalPush = VueRouter.prototype.push;
+VueRouter.prototype.push = function push(location) {
+    return originalPush.call(this, location).catch((err) => err);
+};
+export default {
+    name: "ProductionManagementReport",
+    data() {
+        return {
+            base_url: window.location.origin,
+            errors: [],
+            reportShow: true,
+            loading:false,
+            renderHtml:null,
+            fields: {
+                report_type: "cutting_daily_production",
+                unit_id: null,
+                production_date: "",
+                floor_id: null,
+                stl_ids:[],
+                po_ids:[]
+            },
+            floors: [],
+            styleList:[],
+            poList:[],
+            availableColumn: [ ],
+            reportWiseColumn: [],
+            getType: [
+                { key: "Cutting Daily Production Report", value: "cutting_daily_production" },
+                { key: "Sewing Line Wise Report", value: "sewing_line_wise"},
+                { key: "Finishing Line Wise Report", value: "finishing_line_wise"},
+                { key: "Wash Send & Receive Report", value: "wash_send_receive"},
+                { key: "Cut to Ship Report", value: "cut_to_ship"},
+            ],
+            static_layout_reports:['cutting_daily_production','sewing_line_wise','finishing_line_wise','wash_send_receive','cut_to_ship'],
+            dynamic_layout_reports:[],
+            floorSection:true,
+            styleSection:true,
+            poSection:true,
+        };
+    },
+    props: ["attributes"],
+    router,
+    computed: {
+        columnSequence() {
+            return _.orderBy(this.fields.columns, "sl", "asc");
+        },
+        // GenrtBtnClass()
+        // {
+        //     let gnrtBtnClass = 'col-md-12 pb-0';
+        //     if((['monthly_payable_monitoring','monthly_receivable_monitoring','fund_position_summary']).includes(this.fields.report_type))
+        //     {
+        //         gnrtBtnClass = 'col-md-6 pb-0';
+        //     }else if((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped']).includes(this.fields.report_type))
+        //     {
+        //         gnrtBtnClass = 'col-md-3 pb-0';
+        //     }else if((['import_payment_history']).includes(this.fields.report_type))
+        //     {
+        //         gnrtBtnClass = 'col-md-12 pb-0';
+        //     }else{
+        //         gnrtBtnClass = 'col-md-8 pb-0';
+        //     }
+        //     return gnrtBtnClass;
+        // }
+    },
+    methods: {
+        openNav(type, category) {
+            let flag = 0;
+            let set = 0;
+            if (category === "click") {
+                flag = 1;
+            }
+            if (this.showAttributes[type].flag === 1) {
+                set = 1;
+            }
+            if (flag === 1 || set === 0) {
+                if (flag === 1 && set === 0) {
+                    this.showAttributes[type].show = true;
+                } else {
+                    if (category === "mouseover") {
+                        this.showAttributes[type].show = true;
+                    } else if (category === "mouseleave") {
+                        this.showAttributes[type].show = false;
+                    } else {
+                        this.showAttributes[type].show = this.showAttributes[
+                            type
+                        ].show
+                            ? false
+                            : true;
+                    }
+                }
+
+                if (category === "click") {
+                    this.showAttributes[type].flag = this.showAttributes[type]
+                        .show
+                        ? 1
+                        : 0;
+                }
+            }
+        },
+
+        columnName(text) {
+            return text.name.replace(/(?:_)/g, " ");
+        },
+
+        filter() {
+            if(['cutting_daily_production','wash_send_receive'].includes(this.fields.report_type))
+            {
+                let url = '';
+                let excel_url = '';
+                if(this.fields.report_type === 'cutting_daily_production')
+                {
+                    url = "/production-tracking/cutting_production_report";
+                    excel_url = "/production-tracking/cutting_production_excel_report?";
+                }else if(this.fields.report_type === 'wash_send_receive')
+                {
+                    url = "/production-tracking/wash_send_receive_status";
+                    excel_url = "/production-tracking/wash_send_receive_excel_report?";
+                }
+                this.loading = true;
+                axios.post(url, this.fields)
+                    .then((response) => {
+                        this.loading = false;
+                        if (response.data.type === "success") {
+                            this.renderHtml = response.data.value;
+                            var query = $.param(this.fields);
+                            this.urldata = excel_url + query;
+                        }
+                    }).catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    });
+            }else{
+                let data = $.param(this.fields);
+                let flag = true;
+                if (flag) {
+                    this.reportShow = true;
+                    this.$router.push({
+                        name: "filterProductionManagementReport",
+                        params: { report_type: data },
+                    });
+                }
+            }
+
+        },
+        //On Change Report Type Show Available Columns Checked According to Report Types
+        reportChange(report_type) {
+            this.reportShow = false;
+            this.fields.report_type = report_type;
+            this.fields.unit_id =   null;
+            this.fields.production_date =  "";
+            this.fields.floor_id =  null;
+            this.fields.stl_ids = [];
+            this.fields.po_ids = [];
+            this.floors = [];
+            this.styleList = [];
+            this.poList = [];
+            this.floorSection=true;
+            this.styleSection=false;
+            this.poSection=false;
+            this.renderHtml = null;
+            if(['sewing_line_wise','finishing_line_wise','wash_send_receive'].includes(this.fields.report_type))
+            {
+
+            }else{
+                this.styleSection=true;
+                this.poSection=true;
+            }
+            if(this.static_layout_reports.includes(this.fields.report_type))
+            {
+                this.columnSection = false;
+            }
+
+            // if((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped','import_payment_history']).includes(this.fields.report_type))
+            // {
+            //     this.fields.date_type = 1;
+            //     this.fields.from_date = this.attributes.from_date;
+            //     this.fields.to_date   = this.attributes.to_date;
+            // }
+        },
+        setFromDate() {
+            if (this.fields.from_date) {
+                this.fields.to_date = moment(moment(this.fields.from_date).add(1, 'M').format('YYYY-MM-DD')).subtract(1,'d').format('YYYY-MM-DD');;
+            }
+        },
+        setToDate() {
+            if (this.fields.from_date && this.fields.to_date) {
+                if (Date.parse(this.fields.to_date) < Date.parse(this.fields.from_date)) {
+                    $.notify(
+                        "To date must be greater than or equal from date",
+                        "error"
+                    );
+                    this.setFromDate();
+                }
+            }
+        },
+
+
+        formatDate(input) {
+            var datePart = input.match(/\d+/g),
+                year = datePart[0], // get only two digits
+                month = datePart[1],
+                day = datePart[2];
+            console.log(month + "/" + day + "/" + year);
+            return month + "/" + day + "/" + year;
+        },
+        getFloors() {
+            this.floors = [];
+            this.fields.floor_id = null;
+            let unit_id = this.fields.unit_id;
+            let production_date = this.fields.production_date;
+            this.floors = [];
+            if (unit_id !== null) {
+                axios
+                    .get("/production-tracking/date-wise-floors?unit_id=" + unit_id + "&production_date=" + production_date+"&operation=1")
+                    .then((response) => {
+                        this.floors = response.data;
+                        if(this.floors.length == 0)
+                        {
+                            $.notify("Floor Data Empty", "error");
+                        }
+
+                    })
+                    .catch((err) => {
+                        console.error(err);
+                    });
+            }
+        },
+
+        getFloorsData() {
+            if (this.fields.unit_id) {
+                this.getFloors();
+            }
+        },
+
+        getStylePo() {
+
+            let unit_id = this.fields.unit_id;
+            let production_date = this.fields.production_date;
+            let floor_id = this.fields.floor_id;
+
+            this.styleList = [];
+            this.poList = [];
+
+
+            if (unit_id !== null) {
+                axios
+                    .get("/production-tracking/get-style-po-list?unit_id=" + unit_id + "&production_date=" + production_date+ "&floor_id=" +floor_id+"")
+                    .then((response) => {
+
+                        console.log(response.data);
+
+                        this.styleList = response.data.styles;
+                        this.poList = response.data.po_list;
+
+                        if(this.styleList.length == 0)
+                        {
+                            $.notify("Style Data Empty", "error");
+                        }
+
+                        if(this.poList.length == 0)
+                        {
+                            $.notify("PO Data Empty", "error");
+                        }
+
+                    })
+                    .catch((err) => {
+                        console.error(err);
+                    });
+            }
+        },
+    },
+
+    mounted() {
+        // this.fields.month = this.attributes.current_month;
+        // if (this.attributes.input.report_type !== undefined && this.attributes.input.report_type !== "") {
+        //     this.fields.report_type = this.attributes.input.report_type;
+        // } else {
+        //     this.fields.report_type = this.getType[0]["value"];
+        // }
+        // if((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped']).includes(this.fields.report_type))
+        // {
+        //     this.fields.date_type = this.attributes.input.date_type ? this.attributes.input.date_type : 1;
+        //     this.fields.from_date = this.attributes.input.from_date ? this.attributes.input.from_date : this.attributes.from_date;
+        //     this.fields.to_date   = this.attributes.input.to_date ? this.attributes.input.to_date : this.attributes.to_date;
+        // }
+    },
+};
+</script>
+<style scoped>
+.custom-control-label {
+    min-width: 45px;
+}
+.sidepanel {
+    width: auto;
+    position: absolute;
+    z-index: 1;
+    height: auto;
+    top: 0;
+    left: 0;
+    display: inline-block;
+}
+.form-control {
+    height: 28px;
+}
+.custom-control {
+    padding-top: 4px;
+}
+.report-top-section {
+    border-right: 1px solid #ccc;
+}
+.input-col {
+    z-index: 0;
+}
+.z-index-1 {
+    z-index: 1;
+}
+.z-index-2 {
+    z-index: 2;
+}
+.z-index-3 {
+    z-index: 3;
+}
+.column_section_content {
+    height: 355px;
+    overflow: auto;
+    width: auto;
+}
+.scolumn_section_content {
+    height: 278px;
+    overflow: auto;
+    width: auto;
+}
+.v-expansion-panel-header {
+    background: white;
+    border: 1px solid #ccc;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    padding: 10px;
+}
+.form-group.required label::after {
+    content: "*";
+    color: red;
+}
+.nav-pills .nav-link {
+    color: #089bab;
+    background: #ceebee;
+    border-radius: 25px;
+}
+.nav-pills .nav-link.active, .nav-pills .show>.nav-link,.nav-pills .nav-link:hover {
+    color: #ffffff;
+    background: #099fb0;
+    border-radius: 25px;
+    box-shadow: 0px 0px 5px rgba(0,0,0,0.5);
+}
+#pills-tab li{
+    min-width: 220px;
+}
+#pills-tab li a{
+    text-align: center;
+}
+
+</style>

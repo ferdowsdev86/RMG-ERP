@@ -233,12 +233,12 @@ class TopSheetController extends Controller
             // dd($d->toArray()['hr_floor_id']);
             $totalHrs = collect($dayWorkingHours[$d->toArray()['hr_floor_id']])->avg(); // centicimal average
 
-            // DECIMAL to SEXAGESIMAL
-            $hour_data = explode(".", $totalHrs) ?? 0;
-            $totalHrs = $hour_data[0] . '.' . (int)ceil(($totalHrs - (int)$hour_data[0]) * 60); // sexagesimal value
+            // // DECIMAL to SEXAGESIMAL
+            // $hour_data = explode(".", $totalHrs) ?? 0;
+            // $totalHrs = $hour_data[0] . '.' . (int)ceil(($totalHrs - (int)$hour_data[0]) * 60); // sexagesimal value
             // dump($totalHrs);
             // dd($d);
-            $d['day_man_hrs_in_sexagesimal'] = $totalHrs;
+            $d['day_man_hrs_in_floor'] = $totalHrs;
             $d['day_man_hrs'] = $totalManHrsInFloor;
             $d['day_achieve_sah'] = $totalSahInFloor;
             $d['day_achieve_efficiency'] = $d['day_man_hrs'] > 0 ? ($d['day_achieve_sah'] / $d['day_man_hrs']) * 100 : 0;
@@ -401,8 +401,8 @@ class TopSheetController extends Controller
             return $x;
         })->avg(); // centicimal avarage
 
-        $hour_data = explode(".", $unitHourAverage) ?? 0;
-        $unitHourAverage = $hour_data[0] . '.' . (int)ceil(($unitHourAverage - (int)$hour_data[0]) * 60); // sexagesimal value
+        // $hour_data = explode(".", $unitHourAverage) ?? 0;
+        // $unitHourAverage = $hour_data[0] . '.' . (int)ceil(($unitHourAverage - (int)$hour_data[0]) * 60); // sexagesimal value
         // dump($unitHourAverage); // sexagesimal value
 
         $data['unit_day_man_hrs'] = $unitHourAverage;

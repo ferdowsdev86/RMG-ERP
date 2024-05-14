@@ -130,10 +130,11 @@
             $plan_sah += (float)($value['stl_smv']*$value['plan_target'] / 60);
             $actual_sah += (float)$value['actual_sah'];
         }
+        // dump($totalLineOnFloor);
         $floorPlanEfficiency = $totalLineOnFloor > 0 ? $totalPlanTargetEfficiency / $totalLineOnFloor : 0;
 
         // $floorEfficiency = $floorWiseTotalActualPlanManHour > 0 ? (($floorWiseTotalActualPlanSah / $floorWiseTotalActualPlanManHour) * 100) / $totalLineOnFloor : 0;
-        $floorEfficiency = ($actual_sah / $plan_man_hours) * 100;
+        $floorEfficiency = $plan_man_hours > 0 ? ($actual_sah / $plan_man_hours) * 100 : 0;
         
         $floorEfficiencies[] = $floorEfficiency;
         $floorCount++;

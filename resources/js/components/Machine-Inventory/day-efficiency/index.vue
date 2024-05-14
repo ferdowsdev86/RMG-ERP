@@ -254,9 +254,9 @@
                                                         parseFloat(item.total_man_power))
                                                 }}
                                             </td>
-                                            <td class="t_body" :data-day-working-hour-centicimal="item.day_working_hour_centicimal" @click="worker_calculation(item)" style="color: #0db5c8; cursor: pointer;" v-if="(availableColumn.find(({ name }) => name === 'Day Working Hour')).isVisible">
+                                            <td class="t_body" :rowspan="total_line_span_count(line_data)" :data-day-working-hour-centicimal="item.day_working_hour_centicimal" @click="worker_calculation(item)" style="color: #0db5c8; cursor: pointer;" v-if="(availableColumn.find(({ name }) => name === 'Day Working Hour')).isVisible">
                                                 <b>
-                                                    {{ item.day_working_hour }}
+                                                    {{ floating2Point(parseFloat(item.day_working_hour)) }}
                                                 </b>
                                             </td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Input Qty (Pcs)')).isVisible">{{ numberFormat(item.in_d_p_prod_qty, 0, '.', ',') }}</td>
@@ -359,11 +359,11 @@
                                                         parseFloat(item.total_man_power))
                                                 }}
                                             </td>
-                                            <td class="t_body" @click="worker_calculation(item)" style="color: #0db5c8; cursor: pointer;" v-if="(availableColumn.find(({ name }) => name === 'Day Working Hour')).isVisible">
+                                            <!-- <td class="t_body" @click="worker_calculation(item)" style="color: #0db5c8; cursor: pointer;" v-if="(availableColumn.find(({ name }) => name === 'Day Working Hour')).isVisible">
                                                 <b>
-                                                    {{ item.day_working_hour }}
+                                                    {{ floating2Point(parseFloat(item.day_working_hour)) }}
                                                 </b>
-                                            </td>
+                                            </td> -->
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Input Qty (Pcs)')).isVisible">{{ numberFormat(item.in_d_p_prod_qty, 0, '.', ',') }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Total Output Qty (Pcs)')).isVisible">{{ numberFormat(item.out_d_p_prod_qty, 0, '.', ',') }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible">
@@ -1144,17 +1144,18 @@ export default {
                 count++;
                 return accumulator + currentValue
             }, 0);
+            console.log(count, res)
 
             let x = (res / count);
-            let y = String(x).split('.')
-            let z = parseInt(y[0]) + '.' + parseInt(Math.ceil((parseFloat(x) - parseInt(y[0])) * 60))
+            // let y = String(x).split('.')
+            // let z = parseInt(y[0]) + '.' + parseInt(Math.ceil((parseFloat(x) - parseInt(y[0])) * 60))
             // console.log(z)
 
             if (isNumberFormat) {
-                return this.numberFormat(z, 2, '.', ',')
+                return this.numberFormat(x, 2, '.', ',')
             }
 
-            return z;
+            return x;
         },
 
         unitEfficiency(data, isNumberFormat = true) {

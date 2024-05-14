@@ -80,7 +80,7 @@ class TestXYZController extends Controller
 
         // return $this->_convert_acc_code();
 
-        return $this->stStockUpdate();
+        // return $this->buyerAttProcessWithSalary();
 
         // return $this->_convertPlanSMV2NewStyle();
 
@@ -3917,7 +3917,7 @@ class TestXYZController extends Controller
         // 
         $buyerId = 7; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
 
-        $start_date = '2024-03-01';
+        $start_date = '2024-04-01';
         // $end_date = '2023-09-30';
         $end_date = date('Y-m-t', strtotime($start_date));
         /*$start_date = '2023-09-26';

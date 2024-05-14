@@ -276,13 +276,18 @@ class BillingMasterController extends BaseController
                             GoodsReceivedNote::find($grn_id)->update(['bill_status'=>1]);
                         }
                     }
+                    $po_bills_grn = DB::table('pms.billing_master as bm')
+                    ->join('pms.billing_child as bc','bm.id','bc.bm_id')
+                    ->where('bm.po_id',$billing_master->po_id)
+                    ->pluck('bc.grn_id')->toArray();
 
-                    $total_grn_qty = DB::table('pms.goods_received_items as gri')
+                    $total_bill_grn_qty = DB::table('pms.goods_received_items as gri')
                     ->join('pms.goods_received_notes as grn','gri.goods_received_note_id','grn.id')
-                    ->where('purchase_order_id',$request->po_id)
+                    ->whereIn('grn.id',$po_bills_grn)
                     ->sum('qty');
+
                     $purchase_order = PurchaseOrder::with('relPurchaseOrderItems')->find($request->po_id);
-                    $purchase_order->bill_status = collect($purchase_order->relPurchaseOrderItems)->sum('qty') == $total_grn_qty ? 1 : 0;
+                    $purchase_order->bill_status = $purchase_order->relPurchaseOrderItems->sum('qty') == $total_bill_grn_qty ? 1 : 0;
                     $purchase_order->update();
                 }
                 $data['status'] = 'success';
@@ -393,13 +398,18 @@ class BillingMasterController extends BaseController
                         BillingChild::whereIn('grn_id',$removed_grn_id)->delete();
                         GoodsReceivedNote::whereIn('id',$removed_grn_id)->update(['bill_status'=>0]);
                     }
+                    $po_bills_grn = DB::table('pms.billing_master as bm')
+                    ->join('pms.billing_child as bc','bm.id','bc.bm_id')
+                    ->where('bm.po_id',$billing_master->po_id)
+                    ->pluck('bc.grn_id')->toArray();
 
-                    $total_grn_qty = DB::table('pms.goods_received_items as gri')
+                    $total_bill_grn_qty = DB::table('pms.goods_received_items as gri')
                     ->join('pms.goods_received_notes as grn','gri.goods_received_note_id','grn.id')
-                    ->where('grn.purchase_order_id',$billing_master->po_id)
+                    ->whereIn('grn.id',$po_bills_grn)
                     ->sum('qty');
+
                     $purchase_order = PurchaseOrder::with('relPurchaseOrderItems')->find($billing_master->po_id);
-                    $purchase_order->bill_status = $purchase_order->relPurchaseOrderItems->sum('qty') == $total_grn_qty ? 1 : 0;
+                    $purchase_order->bill_status = $purchase_order->relPurchaseOrderItems->sum('qty') == $total_bill_grn_qty ? 1 : 0;
                     $purchase_order->update();
                 }
                 $data['status'] = 'success';
@@ -407,6 +417,7 @@ class BillingMasterController extends BaseController
             }else{
                 $data['message'] = 'Failed to update bill data';
             }
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

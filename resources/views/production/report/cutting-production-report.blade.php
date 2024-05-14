@@ -19,7 +19,7 @@
              <tr class="text-center">
                 <th colspan="2" style="text-align: left;font-weight: bold; border: 1px solid black; vertical-align: middle;">Date:&nbsp;&nbsp;{{$headerData['production_date']}}</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">{{$headerData['floor_name']}}</th>
-                <th colspan="13" style="text-align: center;font-weight: bold;  vertical-align: middle; border-top: 1px solid white; border-right-color:white;"></th>
+                <th colspan="15" style="text-align: center;font-weight: bold;  vertical-align: middle; border-top: 1px solid white; border-right-color:white; border-bottom: 1px solid black;"></th>
 
             </tr>
             <tr class="text-center">
@@ -163,11 +163,11 @@
                                         {
                                             $color = 'bg-success';
                                             $remarks = '';
-                                            $bg='#31c02c';
+                                            $bg='#41e03b';
                                         }else{
                                             $color = 'bg-danger';
                                             $remarks = 'As per plan shipment target will miss';
-                                            $bg='#d84a45'
+                                            $bg='#d84a45';
                                         }
 
                                     }
@@ -252,7 +252,7 @@
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{$dayInputTotalSewing}}</td>
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{$dayInputBalance}}</td>
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{$expectedDate}}</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;background:{{$bg}};" class="{{$color}}">{{$remarks}}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle;color:white; text-align: center;{{'background:'.$bg.';'}}" >{{$remarks}}</td>
                              </tr>
                             @endforeach
                         @endforeach
@@ -274,6 +274,7 @@
                 <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" >{{$totalDayInputSewing}}</td>
                 <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" >{{$totalDayInputTotalSewing}}</td>
                 <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" >{{$totalDayInputBalance}}</td>
+                <td colspan="2" style=" border: 1px solid black;"></td>
             </tr>
             </tbody>
         </table>

@@ -875,7 +875,7 @@ class BillReceiveController extends Controller
                 'transport_bill_type' => $input->bill_receive_type == 1 ? $input->transport_bill_type : '',
                 'tt_rtgs' => $input->tt_rtgs,
                 'is_draft' => $input->is_draft ? $input->is_draft : 2,
-                'author_id' => $input->is_draft == 2 ? auth()->user()->id : ($billReceive->author_id ? $billReceive->author_id : null),
+                'author_id' => $input->is_draft == 2 ? auth()->user()->id : ($billReceive->author_id ? ($billReceive->author_id == $billReceive->created_by ? null : $billReceive->author_id) : null),
                 'iou_adjustment' => $input->iou_adjust == 2 ? 1 : 0,
                 'status' => 0
             ]);

@@ -208,6 +208,20 @@
                                         <label for="to_address">To Address</label>
                                     </div>
                                 </div>
+                                <div class="col-md-3 pb-1">
+                                    <div class="form-group mb-0 has-float-label">
+                                        <textarea id="remarks" v-model="inputField.remarks"
+                                            placeholder="Enter remarks..." style="
+                                                border-radius: 6px;
+                                                border: 1px solid #d7dbda;
+                                                height: 35px;
+                                                border-color: #d7dbda;
+                                                width: 100%;
+                                                padding: 5px 12px;
+                                            " autocomplete="off" rows="1"></textarea>
+                                        <label for="remarks">Remarks</label>
+                                    </div>
+                                </div>
                             </div>
                             <hr class="my-1" />
                             <template v-if="inputField.challan_type == 0">
@@ -664,7 +678,8 @@ export default {
                 ship_mode: "",
                 challan_type: 0,
                 order: [],
-                wash_po_data:[]
+                wash_po_data:[],
+                remarks:''
             },
             poLoader: false,
             dialog: false,

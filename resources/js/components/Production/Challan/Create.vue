@@ -155,7 +155,7 @@
                                         <label for="driver_name">Driver Name</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1" v-if="inputField.challan_type && inputField.challan_type !== 2">
+                                <div class="col-md-3 pb-1" v-if="inputField.challan_type !== 2">
                                     <div class="form-group mb-0 has-float-label">
                                         <textarea id="destination" v-model="inputField.destination"
                                             placeholder="Enter Destination..." style="

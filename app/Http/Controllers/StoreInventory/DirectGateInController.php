@@ -158,7 +158,7 @@ class DirectGateInController extends Controller
         }else{
             DB::beginTransaction();
             try {
-                $gate_in_code = date('ymd') . substr(number_format(time() * rand(), 0, '', ''), 0, 3);
+                $gate_in_code = date('ymdHis') . substr(number_format(time() * rand(), 0, '', ''), 0, 3);
                 $master_id = DB::table('mbm_store_inventory.direct_gate_in_master')->insertGetId([
                     'gate_in_code' => $gate_in_code,
                     'item' => $request->item,

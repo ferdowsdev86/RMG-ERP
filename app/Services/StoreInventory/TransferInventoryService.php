@@ -178,7 +178,7 @@ class TransferInventoryService
 
                 $old_gate_in = GateIn::findOrFail($request->gi_id);
                 $new_gate_in = $old_gate_in->replicate()->fill([
-                    'gate_in_code' => date('ymd') . substr(number_format(time() * rand(), 0, '', ''), 0, 3),
+                    'gate_in_code' => date('ymdHis') . substr(number_format(time() * rand(), 0, '', ''), 0, 3),
                     'receiver_unit_id' => $request->to_unit_id,
                     'package' => $request->total_rolls,
                     'ref_gi_id' => $request->gi_id,

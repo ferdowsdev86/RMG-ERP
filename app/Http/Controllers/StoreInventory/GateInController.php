@@ -495,7 +495,7 @@ class GateInController extends Controller
                     // 'h.construction'
                 )
                 ->where('a.id', $id)->first();
-            $gate_in_code = date('ymd') . substr(number_format(time() * rand(), 0, '', ''), 0, 3);
+            $gate_in_code = date('ymdHis') . substr(number_format(time() * rand(), 0, '', ''), 0, 3);
             $cat_id = $master_data->mr_cat_id == 1 ? 1 : 2;
             // dd($request->gate_in_id);
             $sData = GateIn::updateOrCreate(

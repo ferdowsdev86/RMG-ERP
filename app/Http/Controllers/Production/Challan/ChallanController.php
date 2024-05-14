@@ -1095,16 +1095,18 @@ class ChallanController extends Controller
         $po_wash = [];
         $purchase_orders = [];
         if(isset($request->po_no) && !empty($request->po_no)){
-            $purchase_orders = DB::table('mr_purchase_order')->where('po_no','like',"%{$request->po_no}%")
+            $purchase_orders = DB::table('mr_purchase_order')
+            ->where('po_no','like',"%{$request->po_no}%")
             ->select('po_id','po_no','po_qty','po_delivery_country as country_id')->get()->keyBy('po_id');
         }
+
         if(in_array($unit_id,[8,17]))
         {
             $query = DB::table('daily_productions as dp')
             ->leftJoin('pt_sewing_daily_line_targets as lt','dp.pt_daily_line_target_id','dp.id')
             // ->leftJoin('mr_purchase_order as po','dp.po_id','po.po_id')
             ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 9],['dp.status', 'In'],['dp.prod_qty','>',0]])
-            ->when(isset($request->po_no) && !empty($request->po_no) && count($purchase_orders) > 0,function($q) use ($purchase_orders){{
+            ->when(isset($request->po_no) && !empty($request->po_no),function($q) use ($purchase_orders){{
                 $q->whereIn('dp.po_id',collect($purchase_orders)->pluck('po_id')->unique()->all());
             }})
             ->selectRaw("dp.po_id,dp.pt_daily_line_target_id,dp.hr_unit_id,lt.production_date,SUM(dp.prod_qty) as prod_qty,
@@ -1133,7 +1135,7 @@ class ChallanController extends Controller
             ->leftJoin('pt_sewing_daily_line_targets as lt','dp.pt_daily_line_target_id','dp.id')
             // ->leftJoin('mr_purchase_order as po','dp.po_id','po.po_id')
             ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 2],['dp.status', 'Out'],['dp.prod_qty','>',0]])
-            ->when(isset($request->po_no) && !empty($request->po_no) && count($purchase_orders) > 0,function($q) use ($purchase_orders){{
+            ->when(isset($request->po_no) && !empty($request->po_no),function($q) use ($purchase_orders){{
                 $q->whereIn('dp.po_id',collect($purchase_orders)->pluck('po_id')->unique()->all());
             }})
             ->selectRaw("dp.po_id,dp.pt_daily_line_target_id,dp.hr_unit_id,lt.production_date,SUM(dp.prod_qty) as prod_qty,

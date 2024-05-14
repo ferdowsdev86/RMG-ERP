@@ -380,7 +380,9 @@
                             </tbody>
                         </table>
                        </div>
-
+                       <div class="w-100 ">
+                        <p><b>Remarks: </b>{{ resultData.master_data.remarks }}</p>
+                       </div>
                         <div class="w-100 footer-part" v-if="resultData.master_data.challan_type == 0">
                             <ul style="line-height: 26px">
                                 <li>Sample</li>

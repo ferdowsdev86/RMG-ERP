@@ -230,7 +230,6 @@ class ChallanController extends Controller
     public function store(Request $request)
     {
         DB::beginTransaction();
-
         try {
             $challan_no = $this->check_challan_no(substr($request->challan_no, -9));
             $pr_challan_master_id = DB::table('mbm_production.pr_challan_master')->insertGetId([
@@ -252,6 +251,7 @@ class ChallanController extends Controller
                 'created_by' => auth()->user()->id,
                 'transport_in_date' => $request->transport_in_date ?? null,
                 'to_unit_id' => $request->to_unit ?? null,
+                'remarks' => $request->remarks ?? null,
             ]);
             if (isset($request->tracking_id)) {
                 DB::table('tracking_booking')->where('id', $request->tracking_id)->update(['vehicle_no' => $request->vehicle_no, 'truck_load_date' => $request->challan_date]);
@@ -422,9 +422,10 @@ class ChallanController extends Controller
                     DB::table('mbm_production.pr_challan_child_general')->insert($pr_challan_child_general);
                 }
             }
-            DB::commit();
+            $data['challan_id'] = $pr_challan_master_id;
             $data['type'] = 'success';
             $data['message'] = 'Challan Has Been Inserted Successfully';
+            DB::commit();
             return $data;
         } catch (\Exception $e) {
             DB::rollback();

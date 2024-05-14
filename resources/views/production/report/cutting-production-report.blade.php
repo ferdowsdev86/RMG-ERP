@@ -9,7 +9,7 @@
             <tr class="text-center">
                 <th colspan="13" style="text-align: center; font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 18px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">Cutting Production Report</th>
             </tr>
-           
+
         </thead>
 
 </table>
@@ -20,7 +20,7 @@
                 <th colspan="2" style="text-align: left;font-weight: bold; border: 1px solid black; vertical-align: middle;">Date:&nbsp;&nbsp;{{$headerData['production_date']}}</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">{{$headerData['floor_name']}}</th>
                 <th colspan="13" style="text-align: center;font-weight: bold;  vertical-align: middle; border-top: 1px solid white; border-right-color:white;"></th>
-             
+
             </tr>
             <tr class="text-center">
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">BUYER</th>
@@ -39,7 +39,9 @@
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">DAY INPUT</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">TOTAL INPUT</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">INPUT BALANCE</th>
-               
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">EXPECTED DATE</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">REMARKS</th>
+
             </tr>
             </thead>
             <tbody>
@@ -112,19 +114,21 @@
                                     $noOfItem++;
                                     $cuttingInColor = isset($colorWiseData['Cutting']) ? $colorWiseData['Cutting']->filter(fn($sewing)=> $sewing->status == 'Out')->first() ?? [] : [];
 //                                  $cuttingOutColor = isset($colorWiseData['Cutting']) ? $colorWiseData['Cutting']->filter(fn($sewing)=> $sewing->status == 'Out')->first() ?? [] : [];
-                                 
-                                   
+
+
                                     $sewingInColor = isset($colorWiseData['Sewing']) ? $colorWiseData['Sewing']->filter(fn($sewing)=> $sewing->status == 'In')->first() ?? [] : [];
-                                    
+
                                     $sewingOutColor = isset($colorWiseData['Sewing']) ? $colorWiseData['Sewing']->filter(fn($sewing)=> $sewing->status == 'Out')->first() ?? [] : [];
-                                   
+
                                     $finishingInColor = isset($colorWiseData['Finishing']) ? $colorWiseData['Finishing']->filter(fn($sewing)=> $sewing->status == 'In')->first() ?? [] : [];
                                     $finishingOutColor = isset($colorWiseData['Finishing']) ? $colorWiseData['Finishing']->filter(fn($sewing)=> $sewing->status == 'Out' )->first() ?? [] : [];
-                                    
+
                                     $washingSendColor = isset($colorWiseData['Wash']) ? $colorWiseData['Wash']->filter(fn($sewing)=> $sewing->washing_status == 'Send' && $sewing->status == 'Out' )->first() ?? [] : [];
                                     $washingReceivedColor = isset($colorWiseData['Wash']) ? $colorWiseData['Wash']->filter(fn($sewing)=> $sewing->washing_status == 'Received' && $sewing->status == 'In')->first() ?? [] : [];
                                     $orderQty = $colorWiseData->first()->first()->clr_qty ?? 0;
                                     $deliveryDate = $colorWiseData->first()->first()->po_ex_fty ?? 0;
+                                    $toleranceDate = date('Y-m-d',strtotime($deliveryDate. ' -3 days'));
+
                                     $totalOrderQty +=$orderQty;
                                     $planPercent = 103;
                                     $planQty = $orderQty > 0 ? ceil($orderQty*($planPercent/100)) : 0;
@@ -137,15 +141,36 @@
 
                                     $dayInputSewing = $colorWiseData->first()->first()->dayInputSewing;
                                     $dayInputTotalSewing = $colorWiseData->first()->first()->dayInputTotalSewing;
-                                   
+
                                     $totalDayInputSewing += $dayInputSewing;
                                     $totalDayInputTotalSewing += $dayInputTotalSewing;
-                                         
+
                                     $cuttingPercent = number_format((float)((int)$cuttingTotal / (int) $orderQty)*100, 2, '.', '');
                                     $cuttingTotalBalance = (int) $cuttingTotal - (int) $planQty;
                                     $totalCuttingDayQty += $cuttingDay;
                                     $totalCuttingQty += $cuttingTotal;
                                     $totalCuttingQtyPercent += (float) $cuttingPercent;
+
+                                    $remarks = 'Yet to cut';
+                                    $expectedDate = '';
+                                    $color = 'bg-warning';
+                                    $bg = '#fc9e5b';
+                                    if($cuttingDay > 0 && abs($cuttingTotalBalance) > 0)
+                                    {
+                                        $totalRequiredDays = ceil(abs($cuttingTotalBalance)/$cuttingDay);
+                                        $expectedDate = date('Y-m-d',strtotime(date('Y-m-d').' +'.$totalRequiredDays.' days'));
+                                        if(($expectedDate <= $toleranceDate))
+                                        {
+                                            $color = 'bg-success';
+                                            $remarks = '';
+                                            $bg='#31c02c';
+                                        }else{
+                                            $color = 'bg-danger';
+                                            $remarks = 'As per plan shipment target will miss';
+                                            $bg='#d84a45'
+                                        }
+
+                                    }
 
                                     $totalCuttingTotalBalance += $cuttingTotalBalance;
 
@@ -207,7 +232,7 @@
                                     @if($loop->parent->parent->index == 0  && $loop->parent->index == 0 && $loop->index == 0)
                                         <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey]['styleWiseColSpan'] }}">{{ $styleWiseKey }}</td>
                                     @endif
-                                  
+
                                     @if($loop->index == 0)
                                         <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{  $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey][$poWiseKey]['poWiseColSpan'] }}">{{ $poNo }}</td>
                                     @endif
@@ -217,7 +242,7 @@
                                         <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey]['orderWiseColSpan'] }}">{{ $orderWiseDataKey }}</td>
                                     @endif
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $orderQty }}</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $planQty  }}</td>  
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $planQty  }}</td>
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $planPercent }}%</td>
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{ $cuttingDay }}</td>
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{ $cuttingTotal }}</td>
@@ -226,6 +251,8 @@
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{$dayInputSewing}}</td>
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{$dayInputTotalSewing}}</td>
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{$dayInputBalance}}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{$expectedDate}}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;background:{{$bg}};" class="{{$color}}">{{$remarks}}</td>
                              </tr>
                             @endforeach
                         @endforeach

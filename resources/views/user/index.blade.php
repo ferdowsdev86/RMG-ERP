@@ -442,6 +442,7 @@
                                                         </div>
                                                     </a>
                                                     </div>
+
                                                     <div class="col-sm-25  ml-4 mr-0">
                                                         <a href="{{ url('mkt/style-sample/list') }}">
                                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -451,6 +452,18 @@
                                                                 <div class="feature-icon-small">
                                                                     <h5>MKT Sample</h5>
                                                                 </div>
+                                                            </div>
+                                                        </a>
+                                                    </div>
+                                                    <div class="col-sm-25 ml-4 mr-0">
+                                                        <a href="{{ url('production/management-reports/builder') }}">
+                                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                            <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                                <i class="las la-file-invoice"></i>
+                                                            </div>
+                                                            <div class="feature-icon-small">
+                                                                <h5>Production Management Report</h5>
+                                                            </div>
                                                             </div>
                                                         </a>
                                                     </div>
@@ -1009,7 +1022,7 @@
                     @endif
 
 
-                    @if($user->canany(['Sewing WIP Report','Cutting Production Report', 'Daily Production List', 'Wash Production Report', 'Finishing Production Report']))
+                    @if($user->canany(['Sewing WIP Report','Cutting Production Report', 'Daily Production List', 'Wash Production Report', 'Finishing Production Report','Production Management Report']))
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
                           <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -1022,6 +1035,20 @@
                               <section id="features">
                                 <div class="container-fluid p-0 text-center">
                                     <div class="row">
+                                        @if($user->can('Production Management Report'))
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('production/management-reports/builder') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                <i class="las la-file-invoice"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Production Management Report</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @endif
                                         <div class="col-sm-25 ml-4 mr-0">
                                         @php
                                             $unit = auth()->user()->employee->as_unit_id??1;

@@ -164,7 +164,6 @@
                                     </div>
                                 </div>
 
-
                                 <div class="col-md-3 pb-1">
                                     <div class="form-group mb-0 has-float-label">
                                         <input type="text" id="licence_no" v-model="inputField.licence_no"

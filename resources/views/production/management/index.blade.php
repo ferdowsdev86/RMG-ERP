@@ -76,18 +76,6 @@
 
 <div class="main-content">
     <div class="main-content-inner">
-        <div class="breadcrumbs ace-save-state" id="breadcrumbs">
-            <ul class="breadcrumb">
-                <li>
-                    <i class="ace-icon fa fa-home home-icon"></i>
-                    <a href="#">Production</a>
-                </li>
-                <li>
-                    <a href="#">Reports</a>
-                </li>
-                <li class="active">Management Reports</li>
-            </ul>
-        </div>
         @include('inc/message')
         <production-management-report :attributes="{{ json_encode($data) }}" />
 
@@ -98,7 +86,7 @@
 @push('js')
 <script type="text/javascript">
 $(document).ready(function(){
-    $('body').addClass('sidebar-main');
+    $('body').removeClass('sidebar-main');
 });
 </script>
 @endpush

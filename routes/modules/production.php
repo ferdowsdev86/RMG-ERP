@@ -2,7 +2,12 @@
 
 Route::group(['prefix' => 'production'], function () {
     Route::group(['namespace' => 'Production'], function () {
-
+        Route::group(['prefix' => 'management-reports'], function () {
+            Route::get('builder', 'Reports\ManagementReportBuilderController@index');
+            Route::group(['prefix' => 'builder'], function () {
+                Route::get('data', 'Reports\ManagementReportBuilderController@report_data');
+            });
+        });
         Route::get('/reports/builder', 'DashboardController@search');
         Route::get('/', 'DashboardController@index');
         Route::get('/modalSummary', 'DashboardController@modalSummary');

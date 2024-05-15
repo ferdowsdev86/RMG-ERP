@@ -36,6 +36,7 @@ class AttendacneSynRepository
         $this->zkoTechDataSynCEW();
         $this->hoDataSyn();
         $this->mbmLineDeviceSyn();
+        $this->ceilLineDeviceSyn();
         // $this->factoryDataSyn();
         
     }
@@ -154,6 +155,53 @@ class AttendacneSynRepository
         $connection = 'mbmline';
         $unit = 1;
         $timeColumn = 'mbm_line_device_syn';
+        try {
+            $getlastSynId = DB::table('hr_attsyn_setup')->pluck('mbm_line_device_syn')->first();
+            $query = DB::connection($connection)
+                ->table('iclock_transaction')
+                ->select('id', 'punch_time', 'terminal_id as devid', 'emp_code as user_id', 'upload_time As entry_at', 'area_alias');
+                if($getlastSynId != ''){
+                    $query->where('id', '>=', $getlastSynId);
+                }
+            $getData = $query->orderBy('id', 'asc')->limit(40)->get();
+            // dd($getData);
+            if(count($getData) > 0){
+                $chunk = collect($getData)->chunk(5);
+                // dd($chunk);
+                $flag = 0;
+                foreach ($chunk as $key => $n) { 
+                    $data = $n;
+                    $queueAtt = (new ProcessAttAutoSynLineDevice($data, 'as_rfid_code', $unit, 0, $connection))
+                        ->onQueue('attautosyn')
+                        ->delay(Carbon::now()->addSeconds(2));
+                        dispatch($queueAtt);
+                    // $d = $this->autoAttLineDataProcess($data, 'associate_id', $unit, 0, $connection);
+                    // dd($d);
+                    if($flag == 0){
+                        $lastArray = collect($n)->last();
+                        $lastSynId = $lastArray->id;
+                    }else{
+                        $flag = 1;
+                    }
+                }
+                // dd($lastSynId);
+                if($lastSynId != ''){
+                    // $lastSynTime = date('Y-m-d H:i:s', strtotime($lastSynTime));
+                    DB::table('hr_attsyn_setup')->update([$timeColumn => $lastSynId]);
+                }
+            }
+            return 'success';
+        } catch (\Exception $e) {
+            // dd($e->getMessage());
+            DB::table('error')->insert(['msg' => 'Att syn from '.$timeColumn.' device - '.$e->getMessage()]);
+        }
+    }
+
+    public function ceilLineDeviceSyn()
+    {
+        $connection = 'ceilline';
+        $unit = 1;
+        $timeColumn = 'ceil_line_device_syn';
         try {
             $getlastSynId = DB::table('hr_attsyn_setup')->pluck('mbm_line_device_syn')->first();
             $query = DB::connection($connection)

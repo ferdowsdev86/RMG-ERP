@@ -1211,6 +1211,7 @@ class DailyProductionStatusController extends Controller
 
     public function floorAttReport(Request $request)
     {   
+        // dd($request->all());
         $data['unit'] = unit_by_id();
         $data['location'] = location_by_id();
         $data['line'] = line_by_id();
@@ -1223,17 +1224,20 @@ class DailyProductionStatusController extends Controller
         $data['request'] = $request->all();
         // return response()->json($request->all());
         // dd($request->all());
-        $getAtt = DB::table('cuttingedgedb.hr_att_line_device as a')
+        $getQuery = DB::table('hr_att_line_device as a')
             ->select('a.as_id', 'emp.as_unit_id', 'emp.as_gender', 'emp.associate_id', 'emp.as_line_id', 'emp.as_designation_id', 'emp.as_department_id', 'emp.as_floor_id', 'emp.as_pic', 'emp.as_name', 'emp.as_contact', 'emp.as_section_id', 'emp.as_subsection_id', 'a.in_time', 'a.remarks', 'a.out_time', 'a.line_id', 'a.sub_section_id', 'a.designation_id', 'a.in_date')
             ->whereIn('emp.as_department_id',[65, 66])
             ->leftJoin('hr_as_basic_info as emp', 'a.as_id', 'emp.as_id')
-            ->leftJoin('hr_line as l', 'a.line_id', 'l.hr_line_id')
+            ->leftJoin('hr_line as l', 'a.line_id', 'l.hr_line_id');
+            if(isset($request->unit)){
+                $getQuery->where('emp.as_unit_id', $request->unit);
+            }
             // ->when(!empty($request->floor_id), function ($query) use ($request) {
             //     return $query->where('l.hr_line_floor_id', $request->floor_id);
             // })
-            ->where('a.in_date', $request->in_date)
-            ->orderBy('a.as_id', 'asc')
-            ->get();
+            $getQuery->where('a.in_date', $request->in_date)
+            ->orderBy('a.as_id', 'asc');
+        $getAtt = $getQuery->get();
         $asIds = array_column($getAtt->toArray(), 'as_id');
         $attdata = [];
         if(count($asIds) > 0){

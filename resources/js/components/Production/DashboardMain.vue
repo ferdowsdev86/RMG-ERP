@@ -1049,7 +1049,7 @@ export default {
         },
         getFloorWiseEmp(idList) {
             this.showFloorWiseModalLoading = true;
-            axios.get('/production/getFloorWiseEmp', {
+            axios.post('/production/getFloorWiseEmp', {
                 params: {
                     idList: idList,
                 }
@@ -1077,7 +1077,7 @@ export default {
         },
         getAttnDetails(idList, date1) {
             this.modalLoading = true;
-            axios.get('/production/attnSummary', {
+            axios.post('/production/attnSummary', {
                 params: {
                     idList: idList,
                     unit: this.selectedUnit,

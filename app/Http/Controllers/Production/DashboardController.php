@@ -320,7 +320,7 @@ class DashboardController extends Controller
             )
             ->leftJoin('hr_floor as hf', 'hf.hr_floor_id', '=', 'bi.as_floor_id')
             ->leftJoin('hr_line as hl', 'hl.hr_line_id', '=', 'bi.as_line_id')
-            ->whereIn('bi.as_id', $request->idList)
+            ->whereIn('bi.as_id', $request->params['idList'])
             ->groupBy('bi.as_floor_id', 'hf.hr_floor_name', 'bi.as_line_id', 'hl.hr_line_name')
             ->get();
 
@@ -386,8 +386,8 @@ class DashboardController extends Controller
 
         return response()->json([
             "values" => $formattedData,
-            "count" => count($request->idList),
-            "idList" => $request->idList,
+            "count" => count($request->params['idList']),
+            "idList" => $request->params['idList'],
         ]);
     }
     
@@ -413,20 +413,20 @@ class DashboardController extends Controller
             ->leftJoin('cuttingedgedb.hr_subsection as sub', 'a.as_subsection_id', 'sub.hr_subsec_id')
             ->leftJoin('cuttingedgedb.hr_floor as f', 'a.as_floor_id', 'f.hr_floor_id')
             ->leftJoin('cuttingedgedb.hr_line as l', 'a.as_line_id', 'l.hr_line_id')
-            ->whereIn('a.as_id', $request->idList);
+            ->whereIn('a.as_id', $request->params['idList']);
 
         $attendanceTable = '';
-        if ($request->unit == 1) {
+        if ($request->params['unit'] == 1) {
             $attendanceTable = 'cuttingedgedb.hr_attendance_mbm';
-        } elseif ($request->unit == 2) {
+        } elseif ($request->params['unit'] == 2) {
             $attendanceTable = 'cuttingedgedb.hr_attendance_ceil';
-        } elseif ($request->unit == 3) {
+        } elseif ($request->params['unit'] == 3) {
             $attendanceTable = 'cuttingedgedb.hr_attendance_aql';
         }
 
         if (!empty($attendanceTable)) {
             $query->leftJoin($attendanceTable . ' as b', function ($join) use ($request) {
-                $join->on('a.as_id', 'b.as_id')->where('b.in_date', $request->date)->whereIn('b.as_id', $request->idList);
+                $join->on('a.as_id', 'b.as_id')->where('b.in_date', $request->params['date'])->whereIn('b.as_id', $request->params['idList']);
             });
         }
 

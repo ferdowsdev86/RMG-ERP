@@ -136,7 +136,8 @@ class ManagementReportBuilderController extends Controller
                     $p->before_one_day = date('Y-m-d',strtotime($p->po_ex_fty.' -1 day'));
                     // $p->before_three_day = date('Y-m-d',strtotime($p->po_ex_fty.' -3 day'));
                     $p->bg_color = '';
-                    $p->clr_name = $colors[$p->clr_id]->clr_name??'';
+                    $p->clr_name = Str::limit($colors[$p->clr_id]->clr_name, 10)??'';
+                    $p->full_clr_name = $colors[$p->clr_id]->clr_name??'';
                     $p->cutting_wip = $p->po_cutting - $p->sewing_in;
                     $p->sewing_wip = $p->sewing_in - $p->po_sewing;
                     $p->wash_wip = $p->wash_in - $p->po_wash;

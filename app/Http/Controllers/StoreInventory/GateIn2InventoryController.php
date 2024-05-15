@@ -520,9 +520,9 @@ class GateIn2InventoryController extends Controller
                                             ->where([
                                                 ['im.gi_id', $request->gate_in_id], 
                                                 ['f.reference_clr_id', $request->reference_clr_id],
-                                                // ['f.reference_clr_code', $request->reference_clr_code], 
-                                                // ['f.clr_name', $request->ref_clr_name],
-                                                // ['f.stl_id', $request->stl_id]
+                                                ['f.reference_clr_code', $request->reference_clr_code], 
+                                                ['f.clr_name', $request->ref_clr_name],
+                                                ['f.stl_id', $request->stl_id]
                                             ])
                                             ->get();
 

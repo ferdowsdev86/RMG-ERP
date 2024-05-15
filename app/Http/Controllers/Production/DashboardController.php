@@ -307,6 +307,90 @@ class DashboardController extends Controller
             ->pluck('achieve', 'prod_date');
     }
 
+    public function getFloorWiseEmp(Request $request)
+    {
+        $query = DB::table('hr_as_basic_info as bi')
+            ->select(
+                'bi.as_floor_id',
+                'hf.hr_floor_name as floor_name',
+                'bi.as_line_id',
+                'hl.hr_line_name as line_name',
+                DB::raw('COUNT(bi.as_id) as empCount'),
+                DB::raw('GROUP_CONCAT(bi.as_id) as empIdArray')
+            )
+            ->leftJoin('hr_floor as hf', 'hf.hr_floor_id', '=', 'bi.as_floor_id')
+            ->leftJoin('hr_line as hl', 'hl.hr_line_id', '=', 'bi.as_line_id')
+            ->whereIn('bi.as_id', $request->idList)
+            ->groupBy('bi.as_floor_id', 'hf.hr_floor_name', 'bi.as_line_id', 'hl.hr_line_name')
+            ->get();
+
+        $floorWiseData = [];
+
+        foreach ($query as $item) {
+            $floorId = $item->as_floor_id;
+            $lineId = $item->as_line_id;
+            
+            if (!isset($floorWiseData[$floorId])) {
+                $floorWiseData[$floorId] = [
+                    'as_floor_id' => $floorId,
+                    'floor_name' => $item->floor_name ?? 'N/A',
+                    'lines' => [],
+                    'total_empCount' => 0,
+                    'empIdArray' => [],
+                ];
+            }
+
+            if (is_null($lineId) || $item->line_name === 'N/A') {
+                // Find or create "N/A" line entry
+                $naLineKey = null;
+                foreach ($floorWiseData[$floorId]['lines'] as $key => $line) {
+                    if (is_null($line['as_line_id']) || $line['line_name'] === 'N/A') {
+                        $naLineKey = $key;
+                        break;
+                    }
+                }
+
+                if (is_null($naLineKey)) {
+                    $floorWiseData[$floorId]['lines'][] = [
+                        'as_line_id' => null,
+                        'line_name' => 'N/A',
+                        'empCount' => 0,
+                        'empIdArray' => [],
+                    ];
+                    $naLineKey = count($floorWiseData[$floorId]['lines']) - 1;
+                }
+
+                // Merge "N/A" line data
+                $floorWiseData[$floorId]['lines'][$naLineKey]['empCount'] += $item->empCount;
+                $floorWiseData[$floorId]['lines'][$naLineKey]['empIdArray'] = array_merge(
+                    $floorWiseData[$floorId]['lines'][$naLineKey]['empIdArray'],
+                    array_map('intval', explode(',', $item->empIdArray))
+                );
+            } else {
+                $floorWiseData[$floorId]['lines'][] = [
+                    'as_line_id' => $lineId,
+                    'line_name' => $item->line_name ?? 'N/A',
+                    'empCount' => $item->empCount,
+                    'empIdArray' => array_map('intval', explode(',', $item->empIdArray)),
+                ];
+            }
+
+            $floorWiseData[$floorId]['total_empCount'] += $item->empCount;
+            $floorWiseData[$floorId]['empIdArray'] = array_merge(
+                $floorWiseData[$floorId]['empIdArray'],
+                array_map('intval', explode(',', $item->empIdArray))
+            );
+        }
+
+        $formattedData = array_values($floorWiseData);
+
+        return response()->json([
+            "values" => $formattedData,
+            "count" => count($request->idList),
+            "idList" => $request->idList,
+        ]);
+    }
+    
     public function attnSummary(Request $request)
     {
         $query = DB::table('cuttingedgedb.hr_as_basic_info as a')
@@ -670,11 +754,12 @@ class DashboardController extends Controller
     {
         $weeklyDate = Carbon::parse($request->input('weeklyDate'))->startOfWeek(Carbon::SATURDAY);
         $startOfWeek = $weeklyDate->toDateString();
-        $endOfWeek = $weeklyDate->endOfWeek(Carbon::THURSDAY)->toDateString();
+        // $endOfWeek = $weeklyDate->endOfWeek(Carbon::THURSDAY)->toDateString();
         $weeklyData = [];
         $currentWeekDate = Carbon::parse($startOfWeek);
         $curStartDate = $currentWeekDate->toDateString();
-        $curEndDate = Carbon::parse($endOfWeek)->toDateString();
+        // $curEndDate = Carbon::parse($endOfWeek)->toDateString();
+        $curEndDate = $weeklyDate->copy()->endOfWeek(Carbon::FRIDAY)->addDays(1)->toDateString();
         $weeklyData = $this->getWeeklyData($request->unit_id, $curStartDate, $curEndDate);
         return response()->json(["weeklyData" => $weeklyData]);
     }

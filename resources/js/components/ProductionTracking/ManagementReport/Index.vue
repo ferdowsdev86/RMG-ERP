@@ -53,7 +53,7 @@
 
                 <div class="col pb-0" v-if="styleSection">
                     <div class="form-group m-0 has-float-label select-search-group">
-                        <v-select  v-model="fields.stl_ids" :options="styleList" multiple label="stl_no" :reduce="style=>style.stl_id" id="style_id" placeholder="Type to search style ...">
+                        <v-select v-model="fields.stl_ids" :options="styleList" multiple label="stl_no" :reduce="style=>style.stl_id" id="style_id" placeholder="Type to search style ...">
                             <template slot="no-options">
                                 Type to search style ...
                             </template>
@@ -61,14 +61,21 @@
                         <label for="style_id">Style</label>
                     </div>
                 </div>
-
-                <div class="col pb-0" v-if="poSection">
-                    <div class="form-group m-0 has-float-label select-search-group">
-                        <v-select  v-model="fields.po_ids" :options="poList" multiple label="full_name" :reduce="po=>po.po_id" id="po_id" placeholder="Type to search po ...">
+                <div class="col pb-0" v-if="orderSection">
+                    <div class="form-group has-float-label">
+                        <v-select v-model="fields.order_id" :filterable="true" :options="order_list" label="order_code" :reduce="(order) =>order.order_id" id="order_id" @search="onOrderSearch" placeholder="Search order No. ...">
                             <template slot="no-options">
-                                Type to search po ...
+                                Type to search Order No. ...
                             </template>
                         </v-select>
+                        <label for="order_id">Order No.</label>
+                        <small v-if="errors.order_id" class="text-danger">{{errors.order_id[0]}}</small>
+                    </div>
+                </div>
+
+                <div class="col pb-0" v-if="poInputSection">
+                    <div class="form-group has-float-label">
+                        <input type="text" v-model="fields.po_no" class="form-control" id="po_id" placeholder="Search PO" autocomplete="off" />
                         <label for="po_id">PO</label>
                     </div>
                 </div>
@@ -92,9 +99,9 @@
                 :static_reports="static_layout_reports"
                 v-if="reportShow">
             </router-view> -->
-            <div class="row">
+            <div class="section">
                 <template v-if="['cutting_daily_production','wash_send_receive'].includes(fields.report_type)">
-                    <div v-if="loading" class="animationLoading col-md-12 px-5" id="report">
+                    <div v-if="loading" class="animationLoading w-100" id="report">
                         <div id="container-loader">
                             <div id="one"></div>
                             <div id="two"></div>
@@ -105,7 +112,7 @@
                         <div id="six"></div>
                         <div id="seven"></div>
                     </div>
-                    <div v-else class="col-md-12">
+                    <div v-else >
                         <div class="row" id="printArea">
                             <div class="col-md-12 pl-5"  v-if="renderHtml">
                                 <a :href="urldata" target="_blank" class="btn btn-xs btn-success hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
@@ -182,6 +189,7 @@ export default {
             floors: [],
             styleList:[],
             poList:[],
+            order_list:[],
             tableData: [],
             headerData: [],
             by_qr: [],
@@ -198,6 +206,8 @@ export default {
             dynamic_layout_reports:[],
             floorSection:true,
             styleSection:true,
+            orderSection:false,
+            poInputSection:false,
             poSection:true,
         };
     },
@@ -224,6 +234,11 @@ export default {
         //     }
         //     return gnrtBtnClass;
         // }
+    },
+    created() {
+        this.fields.production_date = this.attributes.current_date;
+        this.fields.unit_id = this.attributes.unit_id;
+        // this.getFloors();
     },
     methods: {
         openNav(type, category) {
@@ -358,6 +373,8 @@ export default {
             this.floorSection=true;
             this.styleSection=false;
             this.poSection=false;
+            this.poInputSection=false;
+            this.orderSection=false;
             this.renderHtml = null;
             this.tableData= [];
             this.headerData= [];
@@ -365,6 +382,14 @@ export default {
             if(['sewing_line_wise','finishing_line_wise','wash_send_receive'].includes(this.fields.report_type))
             {
 
+            }else if(['cut_to_ship'].includes(this.fields.report_type))
+            {
+                this.floorSection=false;
+                this.styleSection=true;
+                this.poInputSection=true;
+                this.orderSection=true;
+                this.fields.production_date = this.attributes.current_date;
+                this.fields.unit_id = this.attributes.unit_id;
             }else{
                 this.styleSection=true;
                 this.poSection=true;
@@ -440,6 +465,26 @@ export default {
                 this.getFloors();
             }
         },
+        onOrderSearch(search, loading) {
+            if (search.length && this.fields.order_id.length === 0) {
+                clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    loading(true);
+                    this.order_list = [];
+                    axios.get(`/production/buyer-order-list?search_text=${search}&b_id=`)
+                        .then((response) => {
+                            this.order_list = response.data;
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        })
+                        .finally(() => {
+                            loading(false);
+                        });
+                }, 1000);
+            }
+        },
 
         getStylePo() {
 
@@ -511,9 +556,6 @@ export default {
     top: 0;
     left: 0;
     display: inline-block;
-}
-.form-control {
-    height: 28px;
 }
 .custom-control {
     padding-top: 4px;

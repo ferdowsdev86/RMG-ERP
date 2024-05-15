@@ -559,7 +559,7 @@ class ChallanController extends Controller
     {
         try {
             $data['challan_id'] = $id;
-            $units = Unit::select('hr_unit_id AS value', 'hr_unit_short_name as label')->where('hr_unit_status', 1)->orderBy('hr_unit_name','DESC')->get()->keyBy('value')->toArray();
+            $units = Unit::where([['hr_unit_status', 1],['hr_unit_id','<>',5]])->orderBy('hr_unit_name','DESC')->get()->keyBy('hr_unit_id')->toArray();
             $buyers = buyer_4_select();
             $countries = country_4_select();
             $ship_modes = shipping_mode_4_select();
@@ -571,7 +571,7 @@ class ChallanController extends Controller
             ->select('p.*','h.hr_unit_name as destination_unit','h.hr_unit_address as destination_address','h.hr_unit_telephone as destination_telephone')
             ->first();
             $data['master_data']->hr_unit_short_name = $units[$data['master_data']->unit_id]['label'] ?? null;
-            $data['master_data']->factory_information = unit_by_id()[$data['master_data']->unit_id] ?? null;
+            $data['master_data']->factory_information =$units[$data['master_data']->unit_id] ?? null;
             $data['master_data']->b_name = $buyers[$data['master_data']->mr_buyer_b_id]->label ?? null;
             $data['master_data']->shipping_mode_name = $ship_modes[$data['master_data']->ship_mode_id]->label ?? null;
 
@@ -603,6 +603,7 @@ class ChallanController extends Controller
                 //     }
                 // }
             }
+
             $data['child_general_data'] = DB::table('mbm_production.pr_challan_child_general as a')
                 ->leftJoin('mr_cat_item as b', 'a.mr_cat_item_id', 'b.id')
                 ->leftJoin('mr_purchase_order as po', 'a.po_id', 'po.po_id')

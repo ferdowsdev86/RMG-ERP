@@ -61,6 +61,16 @@
                         <label for="style_id">Style</label>
                     </div>
                 </div>
+                <div class="col pb-0" v-if="indStyleSection">
+                    <div class="form-group m-0 has-float-label select-search-group">
+                        <v-select v-model="fields.stl_id" @search="onStyleSearch" :filterable="true" :options="styleList" label="stl_no" :reduce="style=>style.stl_id" id="ind_style_id" placeholder="Type to search style ...">
+                            <template slot="no-options">
+                                Type to search style ...
+                            </template>
+                        </v-select>
+                        <label for="ind_style_id">Style</label>
+                    </div>
+                </div>
                 <div class="col pb-0" v-if="orderSection">
                     <div class="form-group has-float-label">
                         <v-select v-model="fields.order_id" :filterable="true" :options="order_list" label="order_code" :reduce="(order) =>order.order_id" id="order_id" @search="onOrderSearch" placeholder="Search order No. ...">
@@ -72,11 +82,17 @@
                         <small v-if="errors.order_id" class="text-danger">{{errors.order_id[0]}}</small>
                     </div>
                 </div>
-
+                <div class="col pb-0" v-if="poSection">
+                    <div class="form-group m-0 has-float-label select-search-group">
+                        <v-select  v-model="fields.po_ids" :options="poList" multiple label="full_name" :reduce="po=>po.po_id" id="po_id" placeholder="Type to search po ...">
+                        </v-select>
+                        <label for="po_id">PO</label>
+                    </div>
+                </div>
                 <div class="col pb-0" v-if="poInputSection">
                     <div class="form-group has-float-label">
-                        <input type="text" v-model="fields.po_no" class="form-control" id="po_id" placeholder="Search PO" autocomplete="off" />
-                        <label for="po_id">PO</label>
+                        <input type="text" v-model="fields.po_no" class="form-control" id="input_po_id" placeholder="Search PO" autocomplete="off" />
+                        <label for="input_po_id">PO</label>
                     </div>
                 </div>
                 <div class="col pb-0">
@@ -183,7 +199,9 @@ export default {
                 production_date: "",
                 floor_id: null,
                 stl_ids:[],
-                po_ids:[]
+                po_ids:[],
+                action:'web',
+                stl_id:''
             },
             floors: [],
             styleList:[],
@@ -205,6 +223,7 @@ export default {
             dynamic_layout_reports:[],
             floorSection:true,
             styleSection:true,
+            indStyleSection:false,
             orderSection:false,
             poInputSection:false,
             poSection:true,
@@ -280,6 +299,7 @@ export default {
         },
 
         filter() {
+            this.fields.action = 'web';
             var query = $.param(this.fields);
             if(['cutting_daily_production','wash_send_receive'].includes(this.fields.report_type))
             {
@@ -370,6 +390,7 @@ export default {
             this.poList = [];
             this.floorSection=true;
             this.styleSection=false;
+            this.indStyleSection=false;
             this.poSection=false;
             this.poInputSection=false;
             this.orderSection=false;
@@ -383,7 +404,7 @@ export default {
             }else if(['cut_to_ship'].includes(this.fields.report_type))
             {
                 this.floorSection=false;
-                this.styleSection=true;
+                this.indStyleSection=true;
                 this.poInputSection=true;
                 this.orderSection=true;
                 this.fields.production_date = this.attributes.current_date;
@@ -463,8 +484,29 @@ export default {
                 this.getFloors();
             }
         },
+        onStyleSearch(search, loading) {
+            if (search.length) {
+                clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    loading(true);
+                    this.styleList = [];
+                    axios.get(`/production/ind-style-list?search_text=${search}`)
+                        .then((response) => {
+                            this.styleList = response.data;
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        })
+                        .finally(() => {
+                            loading(false);
+                        });
+                }, 1000);
+            }
+        },
+
         onOrderSearch(search, loading) {
-            if (search.length && this.fields.order_id.length === 0) {
+            if (search.length) {
                 clearTimeout(this.delayTimeout);
                 this.delayTimeout = setTimeout(() => {
                     loading(true);

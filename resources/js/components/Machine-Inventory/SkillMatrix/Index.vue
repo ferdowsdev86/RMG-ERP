@@ -65,7 +65,7 @@
                                 <label for="designation_id">Designation</label>
                             </div>
                         </div>
-                        
+
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label">
                                 <input
@@ -113,7 +113,7 @@
                                 </button>
                             </div>
                         </div>
-                    
+
                     </div>
                 </div>
             </div>
@@ -192,6 +192,7 @@
                                     <td class="sticky_head text-center bg-primary">Name</td>
                                     <td class="sticky_head text-center bg-primary">Contact No.</td>
                                     <td class="sticky_head text-center bg-primary">Grade</td>
+                                    <td class="sticky_head text-center bg-primary">Process Grade</td>
                                     <td class="sticky_head text-center bg-primary">Designation</td>
                                     <td class="sticky_head text-center bg-primary">Section</td>
                                     <td class="sticky_head text-center bg-primary">Sub Section</td>
@@ -216,6 +217,7 @@
                                         <td class="text-center">{{ item.name }}</td>
                                         <td class="text-center">{{ item.contact }}</td>
                                         <td class="text-center">{{ item.grade_name}}</td>
+                                        <td class="text-center">{{ item.process_grade}}</td>
                                         <td class="text-center">{{ item.designation }}</td>
                                         <td class="text-center">{{ item.section }}</td>
                                         <td class="text-center">{{ item.sub_section }}</td>
@@ -245,11 +247,11 @@
                                 </template>
                             </tbody>
                         </table>
-                    </div> 
+                    </div>
                 </div>
                 <div class="row">
                     <div class="col-md-12">
-                        <pagination v-if="pagination.last_page > 1" :pagination="pagination" :offset="5" 
+                        <pagination v-if="pagination.last_page > 1" :pagination="pagination" :offset="5"
                         @paginate="getData()"
                         />
                     </div>
@@ -279,11 +281,11 @@
                                             <div class="slider round"></div>
                                         </label>
                                         <b class="mr-2">Employee Type:</b> <span v-html="this.fields.employee_type ? 'NEW' : 'OLD'"></span>
-                                        &nbsp;&nbsp;&nbsp;<button type="button" v-if="this.fields.employee_type" class="btn btn-sm btn-outline-success" @click="recruitmentList()"><i class="fa fa-list"></i> Recruitment List</button> 
+                                        &nbsp;&nbsp;&nbsp;<button type="button" v-if="this.fields.employee_type" class="btn btn-sm btn-outline-success" @click="recruitmentList()"><i class="fa fa-list"></i> Recruitment List</button>
                                     </div>
-                                   
+
                                     <div class="row mt-4">
-                                      
+
                                         <div class="col-md-2 p-1" v-if="modalType == 'Add'">
                                             <div class="form-group has-required has-float-label">
                                                 <v-select v-model="fields.employee_id" :filterable="false" @input="setEmployeeData" :options="employees" label="employee_name"
@@ -323,7 +325,7 @@
                                                 <small v-if="errors.hr_unit_short_name" class="text-danger">{{ errors.hr_unit_short_name[0] }}</small>
                                             </div>
                                         </div>
-                                        
+
                                         <div class="col-md-2 p-1"  v-if="this.fields.employee_type">
                                             <div class="form-group has-required has-float-label">
                                                 <input type="text" class="form-control bg-white" id="hr_section_name" v-model="fields.hr_section_name" readonly>
@@ -364,7 +366,7 @@
                                                 <small v-if="errors.new_emp_designation_id" class="text-danger">{{ errors.new_emp_designation_id[0] }}</small>
                                             </div>
                                         </div>
-                                        
+
                                         <div class="col-md-2 p-1" v-if="!this.fields.employee_type">
                                             <div class="form-group has-required has-float-label">
                                                 <input type="text" class="form-control bg-white" id="designation" v-model="fields.designation" readonly>
@@ -428,7 +430,7 @@
                                                 <small v-if="errors.new_employee_salary" class="text-danger">{{ errors.new_employee_salary[0] }}</small>
                                             </div>
                                         </div>
-                                        
+
                                         <div class="col-md-2 p-1" v-if="!this.fields.employee_type">
                                             <div class="form-group has-float-label">
                                                 <input type="text" id="proposed_increment" v-model="fields.proposed_increment" @keyup="calculateGrossSalary" :class="fields.proposed_increment < 0?'form-control bg-warning':'form-control'">
@@ -462,6 +464,13 @@
                                                 <small v-if="errors.proposed_gross_salary" class="text-danger">{{ errors.proposed_gross_salary[0] }}</small>
                                             </div>
                                         </div>
+                                        <div class="col-md-2 p-1">
+                                            <div class="form-group has-float-label">
+                                                <input type="text" class="form-control " id="process_grade" v-model="fields.process_grade">
+                                                <label for="process_grade">Process Grade</label>
+                                                <small v-if="errors.process_grade" class="text-danger">{{ errors.process_grade[0] }}</small>
+                                            </div>
+                                        </div>
                                     </div>
                                     <div class="row" v-if="loader2">
                     <div class="col">
@@ -484,7 +493,7 @@
                     </div>
                 </div>
                 <div v-else class="row" >
-                                    
+
                                         <table class="table table-bordered">
                                             <tbody>
                                                 <tr class="bg-primary">
@@ -492,7 +501,7 @@
                                                     <td class="text-center bg-primary font-weight-bold" rowspan="2" style="widtd:150px;">Operation</td>
                                                     <td class="text-center bg-primary font-weight-bold" rowspan="2">SMV</td>
                                                     <td class="text-center font-weight-bold" colspan="5">Avg. Cycle Time</td>
-                                                    
+
                                                     <td class="text-center bg-primary font-weight-bold" rowspan="2">Avg. Cycle Time</td>
                                                     <td class="text-center bg-primary font-weight-bold" rowspan="2">Effeciency Level (%)</td>
                                                     <td class="text-center bg-primary font-weight-bold" rowspan="2">Earned Point</td>
@@ -638,7 +647,7 @@
                                           </th>
                                         </tr>
                                     </thead>
-                                    
+
                                     <tbody class="xyz-body">
                                         <tr class="text-center" v-for="employee in employees" :class="employee.revision_status == '1'?'table-success':''">
                                             <td>{{employee.as_name}}</td>
@@ -657,18 +666,18 @@
                                         </tr>
                                     </tbody>
                                 </table>
-                              
+
                             </div>
-                        </div> 
-                         
+                        </div>
+
                         <div class="row" style="margin-top: 20px !important;">
                             <div class="col-sm-8"></div>
                             <div class="col-sm-2">
-                                
+
                             </div>
                             <div class="col-sm-2" >
                                 <div class="submit-invoice invoice-save-btn pull-right">
-                                    <button type="button" class="btn btn-outline-success" @click="setEmployeeData()"> <i class="fa fa-check"></i> OK &nbsp; </button> 
+                                    <button type="button" class="btn btn-outline-success" @click="setEmployeeData()"> <i class="fa fa-check"></i> OK &nbsp; </button>
                                 </div>
                             </div>
                         </div>
@@ -750,6 +759,7 @@ data() {
             total_earn_point:'',
             grade:'',
             old_grade:'',
+            process_grade:'',
             skills:[{
                 machine_id:'',
                 operation_id:'',
@@ -798,7 +808,7 @@ created() {
 },
 
 computed: {
-   
+
 },
 methods: {
 
@@ -819,7 +829,7 @@ methods: {
                         this.urldata = "/skill-matrix-list-data?limit="+limit+"&"+ query+'&excel=download';
                         this.pagination = {};
                     }
-                    
+
                     this.loader = false;
 
                 })
@@ -838,7 +848,7 @@ methods: {
                 to_date: "",
                 line_no:"",
                 grade_id: ""
-                
+
             };
             this.pagination = {
                 current_page: 1
@@ -893,7 +903,7 @@ methods: {
         //                 return parseInt(employee.associate_id) == parseInt(this.fields.employee_id);
         //             })[0];
         // this.fields.designation = employee_data.hr_designation_name;
-        
+
         // this.fields.doj = employee_data.as_doj;
         // this.fields.total_experience = employee_data.emp_adv_info_work_exp;
         // this.fields.present_salary = employee_data.ben_current_salary;
@@ -917,7 +927,7 @@ methods: {
                         return parseInt(employee.associate_id) == parseInt(this.fields.employee_id);
                     })[0];
         this.fields.designation = employee_data.hr_designation_name;
-        
+
         this.fields.doj = employee_data.as_doj;
         this.fields.total_experience = employee_data.emp_adv_info_work_exp;
         this.fields.present_salary = employee_data.ben_current_salary;
@@ -965,6 +975,7 @@ methods: {
             name:'',
             designation_id:'',
             contract_no:'',
+            process_grade:'',
             skills:[{
                 machine_id:'',
                 operation_id:'',
@@ -1026,7 +1037,7 @@ methods: {
     },
     calculateEfficiencyLevel(skill)
     {
-        
+
         let smv = skill.assemble ? parseFloat(skill.assemble) : 0;
         let average_cycle = skill.average_cycle ? parseInt(skill.average_cycle) : 0;
         skill.efficiency_level = average_cycle > 0 ? parseInt(((smv*60)/average_cycle)*100) : 0;
@@ -1039,7 +1050,7 @@ methods: {
                {
                 return item;
                }
-            
+
             });
 
             if(this.fields.employee_type == false){
@@ -1051,8 +1062,8 @@ methods: {
             skill.earn_point = resultArray[0]?resultArray[0].new_operator_score:0;
             }
             this.calculateTotalAvgCycle();
-       
-        
+
+
     },
     calculateTotalAvgCycle()
     {
@@ -1071,19 +1082,19 @@ methods: {
      {
             axios.post("/skill-matrix/get-final-result", this.fields)
             .then((res) => {
-                if (res.data.type === 'success') 
+                if (res.data.type === 'success')
                 {
                 this.proposedDesignations = res.data.designation;
-                
+
                 if(this.fields.employee_type==false)
                 {
                 this.fields.proposed_grade_id = null;
                 this.fields.proposed_gross_salary =  res.data.salary;
                 this.fields.proposed_increment = parseInt(this.fields.proposed_gross_salary) - parseInt(this.fields.present_salary);
-               
+
                 this.fields.proposed_grade_id = this.gradeWiseDesgination[res.data.grade];
                 this.fields.grade = res.data.grade;
-                } 
+                }
                 if(this.fields.employee_type==true)
                 {
                     this.fields.proposed_grade_id = null;
@@ -1097,7 +1108,7 @@ methods: {
             .catch((err) => {
                 console.log(err);
             });
-       
+
         }
         else{
             this.fields.proposed_grade_id = null;
@@ -1140,7 +1151,7 @@ methods: {
         this.fields.proposed_gross_salary = parseFloat(gross_salary);
     },
     save() {
-        if (this.fields.skills.length > 0) 
+        if (this.fields.skills.length > 0)
         {
             if(!this.fields.employee_id)
             {
@@ -1167,14 +1178,14 @@ methods: {
                 .post("/skill-matrix", this.fields)
                 .then((res) => {
                     if (res.data.type === 'success') {
-                       
+
                         $.notify(res.data.message,res.data.type);
                         this.entryModal = false;
                         this.employees = [];
                         this.fields.employee_type = false;
                         window.location.reload();
                         this.getData();
-                        
+
                     } else {
                         this.errors = res.data.errors;
                     }
@@ -1183,8 +1194,8 @@ methods: {
                     console.log(err);
                 });
             }
-            
-            
+
+
         }else{
             $.notify('Please add at least one row into table!','error');
         }
@@ -1241,8 +1252,9 @@ methods: {
                         this.fields.noop=master.noop;
                         this.fields.line_no=master.line_no;
                         this.fields.associate_id = master.associate_id;
-                     
-                       
+                        this.fields.process_grade = master.process_grade;
+
+
                         this.fields.average_efficiency = master.average_efficiency;
                         this.fields.total_earn_point = master.total_earn_point;
                         if(this.fields.employee_id)
@@ -1260,7 +1272,7 @@ methods: {
                             this.fields.hr_subsec_name = master.hr_subsec_name;
                             this.designationWiseGradeNew();
                         }
-                      
+
                         this.fields.skills=details;
                         //this.calculateTotalAvgCycle();
                         this.modalType = 'Edit';
@@ -1270,16 +1282,16 @@ methods: {
                     }else{
                         $.notify(response.data.message,response.data.type);
                     }
-                    
+
                 });
         } catch (e) {
             console.log(e);
         }
-        
-        
+
+
     },
     update() {
-        if (this.fields.skills.length > 0) 
+        if (this.fields.skills.length > 0)
         {
             if(!this.fields.last_update_date)
             {
@@ -1384,9 +1396,9 @@ methods: {
             }];
 
             this.calculateTotalAvgCycle();
-        
+
     },
-  
+
     closeModal(){
         this.entryModal = false;
         this.employees = [];
@@ -1397,19 +1409,19 @@ methods: {
                 {
                  this.fields.grade = 3;
                 }
-                else if (this.fields.new_emp_designation_id == '298') 
+                else if (this.fields.new_emp_designation_id == '298')
                 {
                  this.fields.grade = 4;
                 }
-                else if (this.fields.new_emp_designation_id == '398') 
+                else if (this.fields.new_emp_designation_id == '398')
                 {
                  this.fields.grade = 5;
                 }
-                else if (this.fields.new_emp_designation_id == '414') 
+                else if (this.fields.new_emp_designation_id == '414')
                 {
                  this.fields.grade = 6;
                 }
-               else 
+               else
                {}
 
     },
@@ -1420,19 +1432,19 @@ methods: {
             {
             this.fields.grade = 3;
             }
-            else if (this.fields.proposed_grade_id == '298') 
+            else if (this.fields.proposed_grade_id == '298')
             {
             this.fields.grade = 4;
             }
-            else if (this.fields.proposed_grade_id == '398') 
+            else if (this.fields.proposed_grade_id == '398')
             {
             this.fields.grade = 5;
             }
-            else if (this.fields.proposed_grade_id == '414') 
+            else if (this.fields.proposed_grade_id == '414')
             {
             this.fields.grade = 6;
             }
-            else 
+            else
             {}
 
 },

@@ -85,7 +85,8 @@ class TestXYZController extends Controller
         // return $this->_convertPlanSMV2NewStyle();
 
         // return $this->_convertPlanSMV2NewStyle2();
-
+        // $d = $this->attSyn->ceilLineDeviceSyn();
+        // dd($d);
         return "";
     }
 

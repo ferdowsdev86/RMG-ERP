@@ -559,7 +559,7 @@ class ChallanController extends Controller
     {
         try {
             $data['challan_id'] = $id;
-            $units = unit_4_select();
+            $units = Unit::select('hr_unit_id AS value', 'hr_unit_short_name as label')->where('hr_unit_status', 1)->orderBy('hr_unit_name','DESC')->get()->keyBy('value')->toArray();
             $buyers = buyer_4_select();
             $countries = country_4_select();
             $ship_modes = shipping_mode_4_select();

@@ -13,6 +13,10 @@ use Maatwebsite\Excel\Events\AfterSheet;
 class FinishingWIPReportExcel implements FromView, WithHeadingRow, ShouldAutoSize
 {
     use Exportable;
+
+    public $data;
+    public $heading;
+
     public function __construct($dailyProductionStatusData,$heading)
     {
         $this->data = $dailyProductionStatusData;

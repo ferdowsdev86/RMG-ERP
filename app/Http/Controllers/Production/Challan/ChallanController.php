@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Rap2hpoutre\FastExcel\FastExcel;
 use App\Services\Finance\FinanceService;
+use App\Models\Production\DailyProduction;
 use App\Exceptions\UserDisplayableException;
 use App\Models\BillTracking\TrackingBooking;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
@@ -321,7 +322,7 @@ class ChallanController extends Controller
                 }
             } elseif ($request->challan_type ==  2) {
                 $pr_challan_child_general = [];
-                $daily_production = [];
+                // $daily_production = [];
 
                 $line_target = DB::table('pt_sewing_daily_line_targets')->where([
                     'hr_unit_id' => $request->unit,
@@ -371,7 +372,8 @@ class ChallanController extends Controller
                         'clr_name' => $order['clr_name'] ?? null,
                         'remarks' => $order['remarks'] ?? null,
                     ];
-                    $daily_production[] = [
+
+                    $dproduction = DailyProduction::where([
                         'pt_daily_line_target_id' => $line_target_id,
                         'hr_unit_id' => $order['hr_unit_id'],
                         'stl_id' => $order['stl_id'],
@@ -379,23 +381,40 @@ class ChallanController extends Controller
                         'mr_operation_type_id' => 9,
                         'po_id' => $order['po_id'],
                         'clr_id' => $order['clr_id'],
-                        'clr_qty' => $order['po_qty'],
-                        'prod_qty' => $order['transfer_qty'],
-                        'defect_qty' => 0,
-                        'reject_qty' => 0,
                         'status' => in_array($request->unit,[8,17]) ? 'Out' : 'In',
-                        'created_by' => auth()->user()->id,
-                        'created_at' => date('Y-m-d H:i:s'),
-                        'prod_date' => date('Y-m-d'),
-                        'prod_unit_id' => $request->unit,
-                        'total_plan_target' => 0
-                    ];
+                        'prod_date' => date('Y-m-d')
+                    ])->first();
+
+                    if($dproduction)
+                    {
+                        $newProdQty = $dproduction->prod_qty + $order['transfer_qty'];
+                        $dproduction->update(['prod_qty' => $newProdQty]);
+                    }else{
+                        $daily_production = [
+                            'pt_daily_line_target_id' => $line_target_id,
+                            'hr_unit_id' => $order['hr_unit_id'],
+                            'stl_id' => $order['stl_id'],
+                            'order_id' => $order['order_id'],
+                            'mr_operation_type_id' => 9,
+                            'po_id' => $order['po_id'],
+                            'clr_id' => $order['clr_id'],
+                            'clr_qty' => $order['po_qty'],
+                            'prod_qty' => $order['transfer_qty'],
+                            'defect_qty' => 0,
+                            'reject_qty' => 0,
+                            'status' => in_array($request->unit,[8,17]) ? 'Out' : 'In',
+                            'created_by' => auth()->user()->id,
+                            'created_at' => date('Y-m-d H:i:s'),
+                            'prod_date' => date('Y-m-d'),
+                            'prod_unit_id' => $request->unit,
+                            'total_plan_target' => 0
+                        ];
+                        DB::table('daily_productions')->insert($daily_production);
+                    }
+
                 }
                 if (count($pr_challan_child_general) != 0) {
                     DB::table('mbm_production.pr_challan_child_general')->insert($pr_challan_child_general);
-                }
-                if (count($daily_production) > 0) {
-                    DB::table('daily_productions')->insert($daily_production);
                 }
             }else {
                 $pr_challan_child_general = [];
@@ -426,7 +445,6 @@ class ChallanController extends Controller
             $data['challan_id'] = $pr_challan_master_id;
             $data['type'] = 'success';
             $data['message'] = 'Challan Has Been Inserted Successfully';
-
             DB::commit();
             return $data;
         } catch (\Exception $e) {

@@ -139,7 +139,7 @@ class SewingWIPReportController extends Controller
 
         // today production
         $todaysProduction = DB::table('daily_productions as dp')
-                                ->select('f.hr_floor_name', 'h.hr_line_name', 'h.hr_line_id', 'h.serial as line_serial', 's.stl_no', 'o.order_code', 'p.po_no', 'p.po_qty', 'c.clr_id', 'c.clr_name', 'c.clr_code', 'dp.prod_qty', 'dp.status', DB::raw("CONCAT_WS('-',dp.stl_id,dp.order_id,dp.po_id,dp.clr_id,pt.hr_line_id,dp.status) as group_key"))
+                                ->select('f.hr_floor_name', 'h.hr_line_name', 'h.hr_line_id', 'h.serial as line_serial', 's.stl_no', 'o.order_code', 'p.po_no', 'p.po_qty', 'p.po_ex_fty', 'c.clr_id', 'c.clr_name', 'c.clr_code', 'dp.prod_qty', 'dp.status', DB::raw("CONCAT_WS('-',dp.stl_id,dp.order_id,dp.po_id,dp.clr_id,pt.hr_line_id,dp.status) as group_key"))
                                 ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                                 ->leftJoin('hr_line as h', 'h.hr_line_id', 'pt.hr_line_id')
                                 ->leftJoin('hr_floor as f', 'f.hr_floor_id', 'pt.hr_floor_id')
@@ -167,7 +167,7 @@ class SewingWIPReportController extends Controller
 
         // All till yesterday
         $allTillYesterday = DB::table('daily_productions as dp')
-                                    ->select('pt.id as pt_id', 'dp.prod_date', 'f.hr_floor_id', 'f.hr_floor_name', 'h.hr_line_name', 'h.hr_line_id', 'h.serial as line_serial', 'b.b_id', 'b.b_shortname', 's.stl_no', 'o.order_code', 'p.po_id', 'p.po_no', 'p.po_qty', 'c.clr_id', 'c.clr_name', 'c.clr_code', 'dp.prod_qty', 'dp.status', DB::raw("CONCAT_WS('-',dp.stl_id,dp.order_id,dp.po_id,dp.clr_id,pt.hr_line_id,dp.status) as group_key"), DB::raw("CONCAT_WS('-',dp.stl_id,dp.order_id,dp.po_id,dp.clr_id,pt.hr_line_id) as group_key_l"))
+                                    ->select('pt.id as pt_id', 'dp.prod_date', 'f.hr_floor_id', 'f.hr_floor_name', 'h.hr_line_name', 'h.hr_line_id', 'h.serial as line_serial', 'b.b_id', 'b.b_shortname', 's.stl_no', 'o.order_code', 'p.po_id', 'p.po_no', 'p.po_qty', 'p.po_ex_fty', 'c.clr_id', 'c.clr_name', 'c.clr_code', 'dp.prod_qty', 'dp.status', DB::raw("CONCAT_WS('-',dp.stl_id,dp.order_id,dp.po_id,dp.clr_id,pt.hr_line_id,dp.status) as group_key"), DB::raw("CONCAT_WS('-',dp.stl_id,dp.order_id,dp.po_id,dp.clr_id,pt.hr_line_id) as group_key_l"))
                                     ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                                     ->leftJoin('hr_line as h', 'h.hr_line_id', 'pt.hr_line_id')
                                     ->leftJoin('hr_floor as f', 'f.hr_floor_id', 'pt.hr_floor_id')
@@ -223,6 +223,8 @@ class SewingWIPReportController extends Controller
                             })->sum('prod_qty');
                             
                             $r = count($data);
+                            $tolarance = Carbon::parse($status->first()->po_ex_fty)->subDays(3);
+                            // dd($tolarance);
                             
                             $data[$r] = [
                                 'type' => 'regular',
@@ -236,6 +238,8 @@ class SewingWIPReportController extends Controller
                                 'order' => $status->first()->order_code,
                                 'po_id' => $status->first()->po_id,
                                 'po' => $status->first()->po_no,
+                                'po_ex_fty' => $status->first()->po_ex_fty,
+                                'tolarance_date' => $tolarance->format('Y-m-d'),
                                 'clr' => $status->first()->clr_name,
                                 'clr_qty' => $status->first()->po_qty,
                                 'group_key' => $status->first()->group_key,
@@ -423,6 +427,7 @@ class SewingWIPReportController extends Controller
             'by_qr' => $byQr->toArray()
         ];
 
+        // dd($data);
         if (isset($action) && $action == 'excel') {
             return Excel::store(new SewingWIPReportExcel($d, $heading), 'public/production/report/sewing-wip-report.xlsx');
         }

@@ -436,6 +436,7 @@ class GateIn2InventoryController extends Controller
                         ->leftJoin('mr_article AS art', 'gid.art_id', 'art.id')
                         ->whereNotNull('f.gi_child_id')
                         ->where("f.inspection_id", $request->inspection_id)
+                        ->where('f.reference_clr_id', $request->reference_clr_id)
                         ->where("f.gi_child_id", $request->gi_child_id)
                         ->orderBy('f.id', 'asc')
                         ->get();
@@ -517,9 +518,11 @@ class GateIn2InventoryController extends Controller
                                             ->leftJoin('mbm_store_inventory.st_inventory as inv', "inv.roll", "f.roll_no")
                                             ->where('inv.qty', NULL)
                                             ->where([
-                                                ['im.gi_id', $request->gate_in_id], ['f.reference_clr_id', $request->reference_clr_id],
-                                                ['f.reference_clr_code', $request->reference_clr_code], ['f.clr_name', $request->ref_clr_name],
-                                                ['f.stl_id', $request->stl_id]
+                                                ['im.gi_id', $request->gate_in_id], 
+                                                ['f.reference_clr_id', $request->reference_clr_id],
+                                                // ['f.reference_clr_code', $request->reference_clr_code], 
+                                                // ['f.clr_name', $request->ref_clr_name],
+                                                // ['f.stl_id', $request->stl_id]
                                             ])
                                             ->get();
 

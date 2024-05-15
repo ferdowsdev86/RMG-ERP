@@ -232,26 +232,26 @@
                                         <tr>
                                             <td>OT</td>
                                             <td class="text-center">0</td>
-                                            <td class="text-center cursor-pointer" @click.prevent="tableDetails(manpowerData[1].t.ids, dailyDateMp)">{{ manpowerData[1].t.count }}</td>
-                                            <td class="text-center cursor-pointer" v-if="shiftCheck" @click.prevent="tableDetails(manpowerData[1].se.ids, dailyDateMp)">{{ manpowerData[1].se.count }}</td>
-                                            <td class="text-center cursor-pointer" v-if="shiftCheck" @click.prevent="tableDetailsNightShift(dailyDateMp)">{{ manpowerData[1].t.count - manpowerData[1].se.count }}</td>
-                                            <td class="text-center cursor-pointer" @click.prevent="tableDetails(manpowerData[1].p.ids, dailyDateMp)">{{ manpowerData[1].p.count }}</td>
-                                            <td class="text-center cursor-pointer" @click.prevent="tableDetails(manpowerData[1].l.ids, dailyDateMp)">{{ manpowerData[1].l.count }}</td>
-                                            <td class="text-center cursor-pointer" @click.prevent="tableDetails(manpowerData[1].h.ids, dailyDateMp)">{{ manpowerData[1].h.count }}</td>
-                                            <td class="text-center cursor-pointer" @click.prevent="tableDetails(manpowerData[1].a.ids, dailyDateMp)">{{ manpowerData[1].a.count }}</td>
-                                            <td class="text-center cursor-pointer" @click.prevent="tableDetails(manpowerData[1].a.ids, dailyDateMp)">{{ calculateAbsentPercentage(manpowerData[1]) }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('first_attn', manpowerData[1].t.ids)">{{ manpowerData[1].t.count }}</td>
+                                            <td class="text-center cursor-pointer" v-if="shiftCheck" @click.prevent="tableDetailsTotal('first_attn', manpowerData[1].se.ids)">{{ manpowerData[1].se.count }}</td>
+                                            <td class="text-center cursor-pointer" v-if="shiftCheck" @click.prevent="tableDetailsTotal('first_attn', dailyDateMp)">{{ manpowerData[1].t.count - manpowerData[1].se.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('first_attn', manpowerData[1].p.ids)">{{ manpowerData[1].p.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('first_attn', manpowerData[1].l.ids)">{{ manpowerData[1].l.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('first_attn', manpowerData[1].h.ids)">{{ manpowerData[1].h.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('first_attn', manpowerData[1].a.ids)">{{ manpowerData[1].a.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('first_attn', manpowerData[1].a.ids)">{{ calculateAbsentPercentage(manpowerData[1]) }}</td>
                                         </tr>
                                         <tr>
                                             <td>Non OT</td>
                                             <td class="text-center">0</td>
-                                            <td class="text-center cursor-pointer" @click.prevent="tableDetails(manpowerData[0].t.ids, dailyDateMp)">{{ manpowerData[0].t.count }}</td>
-                                            <td class="text-center cursor-pointer" v-if="shiftCheck" @click.prevent="tableDetails(manpowerData[0].se.ids, dailyDateMp)">{{ manpowerData[0].se.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('first_attn', manpowerData[0].t.ids)">{{ manpowerData[0].t.count }}</td>
+                                            <td class="text-center cursor-pointer" v-if="shiftCheck" @click.prevent="tableDetailsTotal('first_attn', manpowerData[0].se.ids)">{{ manpowerData[0].se.count }}</td>
                                             <td class="text-center cursor-pointer" v-if="shiftCheck">{{ manpowerData[0].t.count - manpowerData[0].se.count }}</td>
-                                            <td class="text-center cursor-pointer" @click.prevent="tableDetails(manpowerData[0].p.ids, dailyDateMp)">{{ manpowerData[0].p.count }}</td>
-                                            <td class="text-center cursor-pointer" @click.prevent="tableDetails(manpowerData[0].l.ids, dailyDateMp)">{{ manpowerData[0].l.count }}</td>
-                                            <td class="text-center cursor-pointer" @click.prevent="tableDetails(manpowerData[0].h.ids, dailyDateMp)">{{ manpowerData[0].h.count }}</td>
-                                            <td class="text-center cursor-pointer" @click.prevent="tableDetails(manpowerData[0].a.ids, dailyDateMp)">{{ manpowerData[0].a.count }}</td>
-                                            <td class="text-center cursor-pointer" @click.prevent="tableDetails(manpowerData[0].a.ids, dailyDateMp)">{{ calculateAbsentPercentage(manpowerData[0]) }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('first_attn', manpowerData[0].p.ids)">{{ manpowerData[0].p.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('first_attn', manpowerData[0].l.ids)">{{ manpowerData[0].l.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('first_attn', manpowerData[0].h.ids)">{{ manpowerData[0].h.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('first_attn', manpowerData[0].a.ids)">{{ manpowerData[0].a.count }}</td>
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('first_attn', manpowerData[0].a.ids)">{{ calculateAbsentPercentage(manpowerData[0]) }}</td>
                                         </tr>
                                         <tr>
                                             <td>Total</td>
@@ -713,6 +713,76 @@
                 </div>
             </div>
         </div>
+        <div v-if="showFloorWiseModal" role="dialog" aria-labelledby="right_modal_item" id="floor-wise-modal" class="modal fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document">
+                <div class="modal-content">
+                    <div class="modal-header text-center">
+                        <a class="view prev_btn-job" @click="showFloorWiseModal = false" data-toggle="tooltip" data-dismiss="modal"
+                            data-placement="top" title="" data-original-title="Back to List">
+                            <i class="las la-chevron-left"></i>
+                        </a>
+                        <div class="row">
+                            <div class="col-md-10 pb-0">
+                                <h5 class="modal-title right-modal-title text-center capitalize w-100" id="modal-title-right">Floor Wise Employee Summary</h5>
+                                <a class="text-center" @click.prevent="tableDetails(floorWiseModalData.idList, dailyDateDept)">Total Employee: {{ showFloorWiseModalLoading ? 0 : (floorWiseModalData.count || 0) }}</a>
+                            </div>
+                            <div class="col-md-2 pb-0">
+                                <input type="checkbox" id="lineWise" v-model="lineWise">
+                                <label for="lineWise">Line Wise</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-body">
+                        <table class="table table-striped table-sm table-bordered w-100 custom-modal-table mb-0 floor-wise">
+                            <thead>
+                                <tr>
+                                    <th class="text-center bg-custom text-white sticky-head">SL</th>
+                                    <th class="text-center bg-custom text-white sticky-head">Floor Name</th>
+                                    <th v-if="lineWise" class="text-center bg-custom text-white sticky-head">Line Name</th>
+                                    <th class="text-center bg-custom text-white sticky-head">Employee Count</th>
+                                </tr>
+                            </thead>
+                            <tbody v-if="showFloorWiseModalLoading">
+                                <tr>
+                                    <td :colspan="lineWise ? 4 : 3">
+                                        <center>
+                                            <div class="spinner-border text-primary" role="status">
+                                                <span class="sr-only">Loading...</span>
+                                            </div>
+                                        </center>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tbody v-else>
+                                <template v-for="(floor, floorIndex) in floorWiseModalData.values">
+                                    <tr :key="'floor-' + floorIndex" v-if="!lineWise">
+                                        <td class="text-center">{{ floorIndex + 1 }}</td>
+                                        <td class="text-center">{{ floor.floor_name }}</td>
+                                        <td class="text-center" style="cursor:pointer;" @click.prevent="tableDetails(floor.empIdArray, dailyDateDept)">{{ floor.total_empCount }}</td>
+                                    </tr>
+                                    <template v-if="lineWise">
+                                        <tr :key="'floor-' + floorIndex">
+                                            <td class="text-center" :rowspan="floor.lines.length + 1">{{ floorIndex + 1 }}</td>
+                                            <td class="text-center" :rowspan="floor.lines.length + 1">{{ floor.floor_name }}</td>
+                                            <td class="text-center bg-light" colspan="2"><strong>Total Employees: {{ floor.total_empCount }}</strong></td>
+                                        </tr>
+                                        <tr v-for="(line, lineIndex) in floor.lines" :key="'line-' + floorIndex + '-' + lineIndex">
+                                            <td class="text-center">{{ line.line_name }}</td>
+                                            <td class="text-center" style="cursor:pointer;" @click.prevent="tableDetails(line.empIdArray, dailyDateDept)">{{ line.empCount }}</td>
+                                        </tr>
+                                    </template>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-danger btn-sm text-white mr-2" @click="showFloorWiseModal = false">
+                            <i class="las la-times"></i> Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 <script>
@@ -829,6 +899,10 @@ export default {
             monthlyEffidata: [],
             shiftCheck: true,
             showAttnModal: false,
+            showFloorWiseModal: false,
+            showFloorWiseModalLoading: false,
+            lineWise: false,
+            floorWiseModalData: [],
         };
     },
     created() {
@@ -884,6 +958,9 @@ export default {
         },
         tableDetailsTotal(param1, date1) {
             let idList = [];
+            if(param1 == 'first_attn'){
+                idList = date1;
+            }
             if (param1 === 'on_roll') {
                 idList = this.manpowerData[0].t.ids.concat(this.manpowerData[1].t.ids);
             } else if (param1 === 'day_shift') {
@@ -965,12 +1042,34 @@ export default {
                 const mergedArray = [...cuttingPresent, ...sewingPresent, ...finishingPresent, ...othersPresent];
                 idList = mergedArray;
             }
-            if(idList.length > 0){
-                this.showAttnModal = true;
-                this.getAttnDetails(idList, date1);
+            if(idList.length > 0) {
+                this.showFloorWiseModal = true;
+                this.getFloorWiseEmp(idList, date1);
             }
         },
+        getFloorWiseEmp(idList) {
+            this.showFloorWiseModalLoading = true;
+            axios.get('/production/getFloorWiseEmp', {
+                params: {
+                    idList: idList,
+                }
+            })
+            .then(response => {
+                this.floorWiseModalData = response.data;
+                this.showFloorWiseModalLoading = false;
+            })
+            .catch(error => {
+                if (error && error.response && error.response.data && error.response.data.message) {
+                    $.notify(error.response.data.message, 'error')
+                }
+                this.showFloorWiseModalLoading = false;
+            })
+            .finally(() => {
+                this.showFloorWiseModalLoading = false;
+            });
+        },
         tableDetails(param1, date1) {
+            this.showFloorWiseModalLoading = false;
             if(param1.length > 0){
                 this.showAttnModal = true;
                 this.getAttnDetails(param1, date1);
@@ -1068,7 +1167,6 @@ export default {
                 this.barChartDataAttnDept[1].roll = response.data[0].sewing.on_roll + response.data[1].sewing.on_roll;
                 this.barChartDataAttnDept[2].roll = response.data[0].finishing.on_roll + response.data[1].finishing.on_roll;
                 this.barChartDataAttnDept[3].roll = response.data[0].others.on_roll + response.data[1].others.on_roll;
-                // console.log("this.barChartDataAttnDept", this.barChartDataAttnDept);
                 this.barChartAttnDept(this.barChartDataAttnDept);
                 this.deptAttnLoading = false;
             })
@@ -1532,8 +1630,8 @@ export default {
                 const nonOtList = this.deptAttnData[1][nameLow][seriesNameLow];
                 const idList = otList.concat(nonOtList);
                 if(idList.length > 0){
-                    this.showAttnModal = true;
-                    this.getAttnDetails(idList, this.dailyDateDept);
+                    // this.showAttnModal = true;
+                    this.tableDetailsTotal('first_attn', idList)
                 }
             });
             chart.setOption(options);
@@ -1609,8 +1707,8 @@ export default {
                     list = otIds.concat(nonOtIds);
                 }
                 if(list.length > 0){
-                    this.showAttnModal = true;
-                    this.getAttnDetails(list, this.dailyDateMp);
+                    // this.showAttnModal = true;
+                    this.tableDetailsTotal('first_attn', list);
                 }
             });
             chart.setOption(options);
@@ -1863,6 +1961,17 @@ export default {
 };
 </script>
 <style scoped>
+div#floor-wise-modal {
+    z-index: 111;
+}
+.floor-wise .sticky-head {
+    top: 0;
+}
+.modal-content {
+    overflow-y: scroll;
+    overflow-x: hidden;
+    height: 80vh;
+}
 .chart-caption {
     margin: 0 auto;
 }
@@ -1954,7 +2063,7 @@ export default {
     top: 63px;
 }
 
-.modal-body {
+#right_modal_item  .modal-body {
     margin-bottom: 63px;
 }
 .prod-unit label {

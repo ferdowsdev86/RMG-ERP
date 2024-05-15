@@ -40,7 +40,7 @@
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">TOTAL INPUT</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">INPUT BALANCE</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">EXPECTED DATE</th>
-                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">REMARKS</th>
+                {{-- <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">REMARKS</th> --}}
 
             </tr>
             </thead>
@@ -155,22 +155,30 @@
                                     $expectedDate = '';
                                     $color = 'bg-warning';
                                     $bg = '#fc9e5b';
-                                    if($cuttingDay > 0 && abs($cuttingTotalBalance) > 0)
+                                    if($toleranceDate > date('Y-m-d'))
                                     {
-                                        $totalRequiredDays = ceil(abs($cuttingTotalBalance)/$cuttingDay);
-                                        $expectedDate = date('Y-m-d',strtotime(date('Y-m-d').' +'.$totalRequiredDays.' days'));
-                                        if(($expectedDate <= $toleranceDate))
+                                        if($cuttingDay > 0 && abs($cuttingTotalBalance) > 0)
                                         {
-                                            $color = 'bg-success';
-                                            $remarks = '';
-                                            $bg='#41e03b';
-                                        }else{
-                                            $color = 'bg-danger';
-                                            $remarks = 'As per plan shipment target will miss';
-                                            $bg='#d84a45';
-                                        }
+                                            $totalRequiredDays = ceil(abs($cuttingTotalBalance)/$cuttingDay);
+                                            $expectedDate = date('Y-m-d',strtotime(date('Y-m-d').' +'.$totalRequiredDays.' days'));
+                                            if(($expectedDate <= $toleranceDate))
+                                            {
+                                                $color = 'bg-success';
+                                                $remarks = '';
+                                                $bg='#41e03b';
+                                            }else{
+                                                $color = 'bg-danger';
+                                                $remarks = 'As per plan shipment target will miss';
+                                                $bg='#d84a45';
+                                            }
 
+                                        }
+                                    }else{
+                                        $color = 'bg-danger';
+                                        $remarks = 'Shipment target missed';
+                                        $bg='#d84a45';
                                     }
+
 
                                     $totalCuttingTotalBalance += $cuttingTotalBalance;
 
@@ -252,7 +260,7 @@
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{$dayInputTotalSewing}}</td>
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{$dayInputBalance}}</td>
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{$expectedDate}}</td>
-                                    <td style="border: 1px solid black; vertical-align: middle;color:white; text-align: center;{{'background:'.$bg.';'}}" >{{$remarks}}</td>
+                                    {{-- <td style="border: 1px solid black; vertical-align: middle;color:white; text-align: center;{{'background:'.$bg.';'}}" >{{$remarks}}</td> --}}
                              </tr>
                             @endforeach
                         @endforeach
@@ -274,7 +282,7 @@
                 <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" >{{$totalDayInputSewing}}</td>
                 <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" >{{$totalDayInputTotalSewing}}</td>
                 <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" >{{$totalDayInputBalance}}</td>
-                <td colspan="2" style=" border: 1px solid black;"></td>
+                <td style=" border: 1px solid black;"></td>
             </tr>
             </tbody>
         </table>

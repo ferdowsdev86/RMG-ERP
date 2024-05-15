@@ -199,8 +199,9 @@ export default {
                 production_date: "",
                 floor_id: null,
                 stl_ids:[],
-                stl_id:'',
-                po_ids:[]
+                po_ids:[],
+                action:'web',
+                stl_id:''
             },
             floors: [],
             styleList:[],
@@ -298,6 +299,7 @@ export default {
         },
 
         filter() {
+            this.fields.action = 'web';
             var query = $.param(this.fields);
             if(['cutting_daily_production','wash_send_receive'].includes(this.fields.report_type))
             {

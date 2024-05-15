@@ -387,7 +387,7 @@ class DashboardController extends Controller
         return response()->json([
             "values" => $formattedData,
             "count" => count($request->params['idList']),
-            "idList" => $request->idList,
+            "idList" => $request->params['idList'],
         ]);
     }
     

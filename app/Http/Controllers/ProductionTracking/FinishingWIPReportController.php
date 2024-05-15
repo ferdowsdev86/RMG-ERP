@@ -268,6 +268,8 @@ class FinishingWIPReportController extends Controller
 
                 array_push($d, [
                     'type' => 'line_total',
+                    'line_name' => $l->first()['line'],
+                    'line_id' => $l->first()['line_id'],
                     'in' => $in,
                     'out' => $out,
                     'total_in' => $total_in,

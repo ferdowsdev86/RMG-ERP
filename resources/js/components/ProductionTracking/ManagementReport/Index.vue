@@ -119,6 +119,9 @@
                 <template v-else-if="fields.report_type === 'sewing_line_wise'">
                     <SewingWIPReport :tableData="tableData" :headerData="headerData" :by_qr="by_qr" :fields="fields" />
                 </template>
+                <template v-else-if="fields.report_type === 'finishing_line_wise'">
+                    <FinishingWIPReport :tableData="tableData" :headerData="headerData" :by_qr="by_qr" :fields="fields" />
+                </template>
                 <template v-else>
                     <router-view
                         :key="$route.path"
@@ -138,6 +141,7 @@
 import VueRouter from "vue-router";
 import Report from "./Report";
 import SewingWIPReport from "./SewingWIPReport";
+import FinishingWIPReport from "./FinishingWIPReport";
 const router = new VueRouter({
     mode: "history",
     routes: [
@@ -157,7 +161,7 @@ VueRouter.prototype.push = function push(location) {
 export default {
     name: "ProductionManagementReport",
     components:{
-        SewingWIPReport
+        SewingWIPReport,FinishingWIPReport
     },
     data() {
         return {
@@ -305,6 +309,24 @@ export default {
                         console.log(error);
                         this.errors = true;
                     });
+            }else if(this.fields.report_type === 'finishing_line_wise'){
+                this.loading = true;
+                axios
+                    .post("/production-tracking/finishing_wip_report", this.fields)
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.tableData = response.data.value;
+                            this.headerData = response.data.heading;
+                            this.by_qr = response.data.by_qr;
+                            this.loading = false;
+                        } else {
+                            $.notify(response.data.message, response.data.type);
+                        }
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    });
 
             }else{
                 let flag = true;
@@ -335,6 +357,9 @@ export default {
             this.styleSection=false;
             this.poSection=false;
             this.renderHtml = null;
+            this.tableData= [];
+            this.headerData= [];
+            this.by_qr= [];
             if(['sewing_line_wise','finishing_line_wise','wash_send_receive'].includes(this.fields.report_type))
             {
 

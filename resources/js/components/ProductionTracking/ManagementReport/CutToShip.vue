@@ -96,7 +96,7 @@
                                         </template>
                                     </template>
                                     <template v-else>
-                                        <tr><td style="text-align:center;" :colspan="result_data.category === '1' ? 11 : 12">No Data Found</td></tr>
+                                        <tr><td style="text-align:center;" :colspan="result_data.category === '1' ? 11 : 19">No Data Found</td></tr>
                                     </template>
                                 </tbody>
                             </table>

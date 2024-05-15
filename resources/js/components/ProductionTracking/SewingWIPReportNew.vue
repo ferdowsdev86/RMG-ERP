@@ -297,34 +297,8 @@
                 }
             },
             downloadExcel() {
-                this.excelInProgress = true;
-                this.excelDownloaded = false;
-                const query = $.param(this.fields);
-                if (this.fields.unit_id === null) {
-                    $.notify("Please Select Unit", "error");
-                } else if (this.fields.floor_id === null) {
-                    $.notify("Please Select Floor", "error");
-                } else {
-                    // this.loading = true;
-                    // this.po_loading = false;
-                    this.fields.action = 'excel';
-
-                    axios
-                        .post(this.url + "/production-tracking/sewing_wip_report_new", this.fields)
-                        .then((response) => {
-                            window.open(this.url + "/production-tracking/sewing_wip_report_download", "_blank");
-                            this.excelInProgress = false;
-                            this.excelDownloaded = true;
-                        })
-                        .catch((error) => {
-                            this.excelInProgress = false;
-                            console.log(error);
-                            this.errors = true;
-                        })
-                        .finally(() => {
-                            this.excelDownloaded = false;
-                        });
-                }
+                this.fields.action = 'excel';
+                window.open(location.origin + '/production-tracking/sewing_wip_report_new?' + $.param(this.fields), '_blank');
             },
             getFloors() {
                 this.floors = [];

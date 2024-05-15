@@ -471,6 +471,15 @@ class CutPlanController extends Controller
         $orders = $query->get();
         return response()->json($orders);
     }
+    public function indStyleList(Request $request)
+    {
+        $styles = DB::table('mr_style as s')
+            ->where('s.stl_no','LIKE',"%{$request->search_text}%")
+            ->select('s.stl_id', 's.stl_no')
+            ->orderBy('s.stl_id', 'asc')
+            ->get();
+        return response()->json($styles);
+    }
     public function style_order_list(Request $request)
     {
         $orders = DB::table('mr_order_entry as o')

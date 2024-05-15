@@ -171,6 +171,7 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::get('cut-plan-data-list','CutPlanController@dataTable');
     Route::get('buyer-wise-style-list/{b_id}','CutPlanController@style_list');
     Route::get('buyer-order-list','CutPlanController@order_list');
+    Route::get('ind-style-list','CutPlanController@indStyleList');
     Route::get('style-order-list/{stl_id}','CutPlanController@style_order_list');
     Route::post('order-wise-po-color-list','CutPlanController@po_color_list');
     Route::post('order-wise-po-size-list','CutPlanController@po_size_list');

@@ -74,19 +74,19 @@
                                             <tr v-for="(item, index) in date_wise_prod.buyer" :key="index">
                                                 <td>{{ ++index }}</td>
                                                 <td class="nowrap">{{ item.buyer_name }}</td>
-                                                <td class="text-center cursor-pointer">{{ item.cutting?item.cutting:0 }}</td>
-                                                <td class="text-center cursor-pointer" >{{ item.sewing?item.sewing:0 }}</td>
-                                                <td class="text-center cursor-pointer">{{ item.wash?item.wash:0 }}</td>
-                                                <td class="text-center cursor-pointer" >{{ item.finishing?item.finishing:0 }}</td>
-                                                <td class="text-center cursor-pointer" >{{ item.shipped?item.shipped:0 }}</td>
+                                                <td class="text-center cursor-pointer" @click.prevent="getDailyProdDetails(1, item.b_id, item.cutting)">{{ item.cutting?item.cutting:0 }}</td>
+                                                <td class="text-center cursor-pointer" @click.prevent="getDailyProdDetails(2, item.b_id, item.cutting)">{{ item.sewing?item.sewing:0 }}</td>
+                                                <td class="text-center cursor-pointer" @click.prevent="getDailyProdDetails(9, item.b_id, item.cutting)">{{ item.wash?item.wash:0 }}</td>
+                                                <td class="text-center cursor-pointer" @click.prevent="getDailyProdDetails(3, item.b_id, item.cutting)">{{ item.finishing?item.finishing:0 }}</td>
+                                                <td class="text-center cursor-pointer" @click.prevent="getDailyProdDetails(5, item.b_id, item.cutting)">{{ item.shipped?item.shipped:0 }}</td>
                                             </tr>
                                             <tr>
                                                 <td colspan="2" class="font-bold">Total</td>
-                                                <td class="text-center cursor-pointer font-bold">{{ date_wise_prod.summary.cutting?date_wise_prod.summary.cutting:0 }}</td>
-                                                <td class="text-center cursor-pointer font-bold" >{{ date_wise_prod.summary.sewing?date_wise_prod.summary.sewing:0 }}</td>
-                                                <td class="text-center cursor-pointer font-bold">{{ date_wise_prod.summary.wash?date_wise_prod.summary.wash:0 }}</td>
-                                                <td class="text-center cursor-pointer font-bold" >{{ date_wise_prod.summary.finishing?date_wise_prod.summary.finishing:0 }}</td>
-                                                <td class="text-center cursor-pointer font-bold" >{{ date_wise_prod.summary.shipped?date_wise_prod.summary.shipped:0 }}</td>
+                                                <td class="text-center cursor-pointer font-bold" @click.prevent="getDailyProdDetails(1, 0, date_wise_prod.summary.cutting)">{{ date_wise_prod.summary.cutting?date_wise_prod.summary.cutting:0 }}</td>
+                                                <td class="text-center cursor-pointer font-bold" @click.prevent="getDailyProdDetails(2, 0, date_wise_prod.summary.sewing)">{{ date_wise_prod.summary.sewing?date_wise_prod.summary.sewing:0 }}</td>
+                                                <td class="text-center cursor-pointer font-bold" @click.prevent="getDailyProdDetails(9, 0, date_wise_prod.summary.wash)">{{ date_wise_prod.summary.wash?date_wise_prod.summary.wash:0 }}</td>
+                                                <td class="text-center cursor-pointer font-bold" @click.prevent="getDailyProdDetails(3, 0, date_wise_prod.summary.finishing)">{{ date_wise_prod.summary.finishing?date_wise_prod.summary.finishing:0 }}</td>
+                                                <td class="text-center cursor-pointer font-bold" @click.prevent="getDailyProdDetails(5, 0, date_wise_prod.summary.shipped)">{{ date_wise_prod.summary.shipped?date_wise_prod.summary.shipped:0 }}</td>
                                             </tr>
                                         </template>
                                         
@@ -927,6 +927,31 @@ export default {
         this.lineChartMonthlyEffi(this.lineChartDataMonthlyEffi);
     },
     methods: {
+        getDailyProdDetails(opr_id, b_id, value){
+            console.log(opr_id, b_id, value);
+            if(value > 0){
+                this.modalLoading = true;
+                this.showEmpModal = true;
+                axios.get('/production/attnProdDetails', {
+                    params: {
+                        opr_id: opr_id,
+                        b_id: b_id,
+                        month: this.monthlyDate,
+                        unit: this.selectedUnit,
+                        dailyDate: this.dailyDate,
+                    }
+                })
+                .then(response => {
+                    console.log("response.data", response.data);
+                    this.modalData = response.data;
+                    this.modalLoading = false;
+                })
+                .catch(error => {
+                })
+                .finally(() => {
+                });
+            }
+        },
         getProdDetails(opr_id, b_id, value){
             if(value > 0){
                 this.modalLoading = true;

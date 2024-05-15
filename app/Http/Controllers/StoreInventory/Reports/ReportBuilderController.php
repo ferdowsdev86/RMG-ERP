@@ -297,7 +297,7 @@ class ReportBuilderController extends Controller
                 DB::raw('(SELECT COUNT(sif.id) FROM mbm_store_inventory.st_inspection_fabric as sif LEFT JOIN mbm_store_inventory.st_inspection_master as sim ON sim.id = sif.inspection_id WHERE sim.gi_id = gi.id) as roll_count'),
                 DB::raw('(SELECT SUM(sad.receive_qty) FROM mbm_store_inventory.st_accessories_details AS sad WHERE sad.gate_in_id = gi.id AND sad.clr_id = gid.clr_id) AS acc_received')
             )
-            ->join('mbm_store_inventory.gate_in_details AS gid', 'gid.gate_in_id', '=', 'gi.id')
+            ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'gid.gate_in_id', '=', 'gi.id')
             ->leftJoin('mbmcomm.import_master AS im', 'im.id', '=', 'gi.import_master_id')
             ->leftJoin('mbm_store_inventory.st_inspection_master AS sim', 'sim.gi_id', '=', 'gi.id')
             ->leftJoin('mbmcomm.btb_master AS bm', 'bm.id', '=', 'im.btb_master_id')
@@ -321,10 +321,10 @@ class ReportBuilderController extends Controller
             });
 
             if (isset($input['from_date']) && isset($input['to_date'])) {
-                $query = $query->whereDate('gi.created_at', '>=', $input['from_date'])
-                               ->whereDate('gi.created_at', '<=', $input['to_date']);
-            }            
-            
+                $fromDate = $input['from_date'].' 00:00:01';
+                $toDate = $input['to_date'].' 23:59:59'; 
+                $query->whereBetween('gi.created_at',[ $fromDate, $toDate]);
+            } 
             $result['all'] = $query->get();
             $result['count'] = collect($result['all'])->groupBy('id')->count(); 
         return $result;

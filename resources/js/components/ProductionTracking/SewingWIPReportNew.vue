@@ -251,6 +251,7 @@
                 } else {
                     this.loading = true;
                     this.po_loading = false;
+                    this.fields.action = 'web';
 
                     axios
                         .post(this.url + "/production-tracking/sewing_wip_report_new", this.fields)

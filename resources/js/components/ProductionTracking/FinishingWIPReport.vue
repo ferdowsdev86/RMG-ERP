@@ -208,6 +208,7 @@
                 } else {
                     this.loading = true;
                     this.po_loading = false;
+                    this.fields.action = 'web';
 
                     axios
                         .post(this.url + "/production-tracking/finishing_wip_report", this.fields)

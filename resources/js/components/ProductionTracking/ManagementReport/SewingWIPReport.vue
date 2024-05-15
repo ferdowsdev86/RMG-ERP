@@ -89,8 +89,24 @@
                             <!-- <tr :style="data.type != 'regular' ? 'background: rgb(247, 247, 247);' : ''"> -->
 
                                 <template v-if="data.type == 'line_total'">
-                                    <tr :style="`background: rgb(247, 247, 247);`" @click="toggleDetails(data.line_id)" :class="{ opened: opened.includes(data.line_id) }">
+                                    <tr style="cursor: pointer;" @click="toggleDetails(data.line_id)" :class="{ opened: opened.includes(data.line_id) }">
                                         <td style="font-weight: 700;">{{ data.type == 'line_total' ? 'Line: ' + data.line_name : data.type == 'floor_total' ? 'Floor Total' : 'Grand Total' }}</td>
+
+                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_buyer }}</td>
+                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_style }}</td>
+                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_po }}</td>
+                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_clr }}</td>
+                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_clr_qty }}</td>
+                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.in }}</td>
+                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_in }}</td>
+                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.out }}</td>
+                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_out }}</td>
+                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.wip }}</td>
+                                    </tr>
+                                </template>
+                                <template v-if="data.type == 'floor_total'">
+                                    <tr style="background: #d7f9ff">
+                                        <td style="font-weight: 700;">{{ 'Floor: ' + data.floor_name }}</td>
 
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_buyer }}</td>
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_style }}</td>
@@ -151,39 +167,15 @@ export default {
             }
         },
         downloadExcel() {
-            this.excelInProgress = true;
-            this.excelDownloaded = false;
-            const query = $.param(this.fields);
-            if (this.fields.unit_id === null) {
-                $.notify("Please Select Unit", "error");
-            } else if (this.fields.floor_id === null) {
-                $.notify("Please Select Floor", "error");
-            } else {
-                // this.loading = true;
-                // this.po_loading = false;
-                this.fields.action = 'excel';
-
-                axios
-                    .post("/production-tracking/sewing_wip_report_new", this.fields)
-                    .then((response) => {
-                        window.open("/production-tracking/sewing_wip_report_download", "_blank");
-                        this.excelInProgress = false;
-                        this.excelDownloaded = true;
-                    })
-                    .catch((error) => {
-                        this.excelInProgress = false;
-                        console.log(error);
-                        this.errors = true;
-                    })
-                    .finally(() => {
-                        this.excelDownloaded = false;
-                    });
-            }
+            this.fields.action = 'excel';
+            window.open(location.origin + '/production-tracking/sewing_wip_report_new?' + $.param(this.fields), '_blank');
         },
     }
 }
 </script>
 
-<style>
-
+<style scoped>
+.opened {
+    background: #d5ffc2;
+}
 </style>

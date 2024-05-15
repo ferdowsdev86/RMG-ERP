@@ -336,6 +336,7 @@
                                     <th scope="col" style="text-align: center;">Color</th>
                                     <th scope="col" style="text-align: center;">PO Qty</th>
                                     <th scope="col" style="text-align: center;">Shipped Qty</th>
+                                    <th scope="col" style="text-align: center;">Remarks</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -371,16 +372,22 @@
                                     <td style="text-align: center;">
                                         {{ order_item.shift_qty }}
                                     </td>
+                                    <td style="text-align: center;">
+                                        {{ order_item.remarks }}
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td style="font-weight: 600 !important;text-align: right;" colspan="7">Total</td>
                                     <td style="font-weight: 600 !important;text-align: center;">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.po_qty||0),0) }}</td>
                                     <td style="font-weight: 600 !important;text-align: center;">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.shift_qty||0),0) }}</td>
+                                    <td></td>
                                 </tr>
                             </tbody>
                         </table>
                        </div>
-
+                       <div class="w-100 ">
+                        <p><b>Remarks: </b>{{ resultData.master_data.remarks }}</p>
+                       </div>
                         <div class="w-100 footer-part" v-if="resultData.master_data.challan_type == 0">
                             <ul style="line-height: 26px">
                                 <li>Sample</li>

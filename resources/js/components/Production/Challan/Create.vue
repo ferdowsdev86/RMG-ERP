@@ -74,12 +74,19 @@
                                     </div>
                                 </div>
                                 <div class="col-md-3 pb-1" v-if="inputField.challan_type && inputField.challan_type == 2">
-                                    <div class="form-group mb-0 has-required has-float-label">
+                                    <div class="form-group mb-0 has-float-label">
                                         <v-select id="unit" class="select-data" v-model="inputField.to_unit" @input="checkSameUnit"
                                             :options="Object.values($parent.attributes.unit)" label="hr_unit_short_name"
                                              :reduce="(unit) => unit.hr_unit_id"
                                             placeholder="Select Unit..."></v-select>
                                         <label for="unit">To Unit</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 pb-1">
+                                    <div class="form-group mb-0 has-float-label">
+                                        <input id="destination" class="form-control" v-model="inputField.destination"
+                                            placeholder="Enter Destination..."  autocomplete="off" />
+                                        <label for="destination">Destination</label>
                                     </div>
                                 </div>
                                 <div class="col-md-3 pb-1" v-if="inputField.challan_type !== 2">
@@ -107,6 +114,7 @@
                                         <label for="challan_date">Challan Date</label>
                                     </div>
                                 </div>
+
                                 <div class="col-md-3 pb-1">
                                     <div class="form-group mb-0 has-float-label">
                                         <input v-if="inputField.challan_type == 1 ||
@@ -155,20 +163,6 @@
                                         <label for="driver_name">Driver Name</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1" v-if="inputField.challan_type !== 2">
-                                    <div class="form-group mb-0 has-float-label">
-                                        <textarea id="destination" v-model="inputField.destination"
-                                            placeholder="Enter Destination..." style="
-                                                border-radius: 6px;
-                                                border: 1px solid #d7dbda;
-                                                height: 35px;
-                                                border-color: #d7dbda;
-                                                width: 100%;
-                                                padding: 5px 12px;
-                                            " autocomplete="off" rows="1"></textarea>
-                                        <label for="destination">Destination</label>
-                                    </div>
-                                </div>
 
                                 <div class="col-md-3 pb-1">
                                     <div class="form-group mb-0 has-float-label">
@@ -212,6 +206,20 @@
                                                 padding: 5px 12px;
                                             " autocomplete="off" rows="1"></textarea>
                                         <label for="to_address">To Address</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 pb-1">
+                                    <div class="form-group mb-0 has-float-label">
+                                        <textarea id="remarks" v-model="inputField.remarks"
+                                            placeholder="Enter remarks..." style="
+                                                border-radius: 6px;
+                                                border: 1px solid #d7dbda;
+                                                height: 35px;
+                                                border-color: #d7dbda;
+                                                width: 100%;
+                                                padding: 5px 12px;
+                                            " autocomplete="off" rows="1"></textarea>
+                                        <label for="remarks">Remarks</label>
                                     </div>
                                 </div>
                             </div>
@@ -311,7 +319,7 @@
                                                                     @click="
                                                                         copyExportOrder(order_item, index)
                                                                         ">
-                                                                    <i class="ace-icon fa fa-files-o"></i>
+                                                                    <i class="ace-icon fa fa-files-o text-white"></i>
                                                                 </a>
                                                             </div>
                                                             <div>
@@ -320,7 +328,7 @@
                                                                         removeExportOrder(order_item.po_id, index)
                                                                         ">
 
-                                                                    <i class="ace-icon fa fa-trash"></i>
+                                                                    <i class="ace-icon fa fa-trash text-white"></i>
                                                                 </a>
                                                             </div>
                                                         </div>
@@ -490,6 +498,7 @@
                                                     <th class="bg-primary sticky-head text-center">Color</th>
                                                     <th class="bg-primary sticky-head text-center">PO Qty</th>
                                                     <th class="bg-primary sticky-head text-center">Transfer Qty</th>
+                                                    <th class="bg-primary sticky-head text-center">Remarks</th>
                                                     <th class="bg-primary sticky-head text-center"><i class="fa fa-trash"></i></th>
                                                 </tr>
                                             </thead>
@@ -507,11 +516,14 @@
                                                         <td class="text-center">
                                                             <input type="text" class="form-control text-center" v-model="po.transfer_qty" :id="`wash_qty_${po.po_id}`">
                                                         </td>
+                                                        <td class="text-center">
+                                                            <input type="text" class="form-control text-center" v-model="po.remarks" :id="`remarks_${po.po_id}`">
+                                                        </td>
                                                         <td><button type="button" class="btn btn-sm btn-danger"><i class="fa fa-trash" @click="inputField.order.splice(i,1)"></i></button></td>
                                                     </tr>
                                                 </template>
                                                 <template v-else>
-                                                    <tr><td colspan="10" class="text-center text-danger font-weight-bold">No Data Available</td></tr>
+                                                    <tr><td colspan="11" class="text-center text-danger font-weight-bold">No Data Available</td></tr>
                                                 </template>
                                             </tbody>
                                         </table>
@@ -525,8 +537,8 @@
                                 <i class="las la-times"></i> Close
                             </button>
                             <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
-                                @click="save()">
-                                <i class="las la-check"></i> Save
+                                @click="save()" :disabled="btnDisable">
+                                <i class="fa fa-spinner fa-spin" v-if="btnLoader"></i><i v-else class="las la-check"></i> Save
                             </button>
                         </div>
                     </form>
@@ -536,22 +548,36 @@
                     <v-dialog v-model="dialog" persistent max-width="960px">
                         <v-card>
                             <v-card-title class="modal-card-title">
-                                <div class="d-flex justify-content-between" style="
+                                <div class="row" style="
                                         align-items: center;
                                         padding-bottom: 5px;
                                         width: 100%;
                                     ">
-                                    <div>
+                                    <div class="col-md-3">
                                         <h6>Order</h6>
                                     </div>
-                                    <div>
-                                        <input type="text"
-                                            v-model="search_po_no"
-                                            @keyup.enter="addOrder"
-                                            class="form-control"
-                                            placeholder="Search PO No...">
-                                        <!-- <input v-model="filter_po_no" @keyup.enter="addOrder" type="text" name="filter" id="filter_po_no"
-                                            class="form-control" autocomplete="off" placeholder="Search Po No..." /> -->
+                                    <div class="col-md-9">
+                                        <div class="row">
+                                            <div class="col-md-5" v-if="parseInt(inputField.challan_type) === 2">
+                                                <input type="text"
+                                                    v-model="search_style_no"
+                                                    @keyup.enter="addOrder"
+                                                    class="form-control"
+                                                    placeholder="Search Style No...">
+                                                <!-- <input v-model="filter_po_no" @keyup.enter="addOrder" type="text" name="filter" id="filter_po_no"
+                                                    class="form-control" autocomplete="off" placeholder="Search Po No..." /> -->
+                                            </div>
+                                            <div class="col-md-2"></div>
+                                            <div :class=" parseInt(inputField.challan_type) === 2 ? 'col-md-5' : 'col-md-10'">
+                                                <input type="text"
+                                                    v-model="search_po_no"
+                                                    @keyup.enter="addOrder"
+                                                    class="form-control"
+                                                    placeholder="Search PO No...">
+                                                <!-- <input v-model="filter_po_no" @keyup.enter="addOrder" type="text" name="filter" id="filter_po_no"
+                                                    class="form-control" autocomplete="off" placeholder="Search Po No..." /> -->
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </v-card-title>
@@ -652,12 +678,15 @@ export default {
         return {
             orderLoader: false,
             loader: true,
+            btnLoader: false,
+            btnDisable: false,
             transports: [],
             transports_sl: [],
             resultData: null,
             inputField: {
                 unit: null,
                 to_unit: null,
+                destination: null,
                 buyer: null,
                 transport_name: null,
                 tracking_id: null,
@@ -667,7 +696,8 @@ export default {
                 ship_mode: "",
                 challan_type: 0,
                 order: [],
-                wash_po_data:[]
+                wash_po_data:[],
+                remarks:''
             },
             poLoader: false,
             dialog: false,
@@ -676,6 +706,7 @@ export default {
             cat_item: [],
             filter_po_no: "",
             search_po_no: "",
+            search_style_no: "",
             po_data:[],
         };
     },
@@ -808,9 +839,9 @@ export default {
                 } else {
                     let data = {};
                     this.order = [];
-                    if (this.search_po_no.length > 0) {
+                    if (this.search_po_no.length > 0 || this.search_style_no.length > 0) {
                         this.orderLoader = true;
-                        data = { params: { 'po_no': this.search_po_no } }
+                        data = { params: { 'po_no': this.search_po_no,'stl_no' : this.search_style_no } }
                         axios.get(`/production/challan/wash-transfer-po-list/${this.inputField.unit}`, data)
                         .then((response) => {
                             this.order = response.data;
@@ -897,7 +928,11 @@ export default {
             // }
             this.dialog = false;
         },
-        save() {
+        async save() {
+            if(this.btnDisable)
+            {
+                return;
+            }
             let flag = false;
             if (this.inputField.unit == null) {
                 flag = true;
@@ -912,25 +947,31 @@ export default {
                 if (this.inputField.challan_type == 1) {
                     this.inputField.tracking_id = null;
                 }
-                if(this.inputField.challan_type == 2 && !this.inputField.to_unit)
+                if(this.inputField.challan_type == 2)
                 {
-                    flag = true;
-                    $.notify("To unit is required!", "error");
+                    if(!this.inputField.to_unit && !this.inputField.destination)
+                    {
+                        flag = true;
+                        $.notify("To unit or destination is required!", "error");
+                    }
                 }
                 if(!flag)
                 {
+                    this.btnDisable = true;
+                    this.btnLoader = true;
                     try {
-                        axios
+                        await axios
                             .post("/production/challan/list", this.inputField)
-                            .then(function (response) {
+                            .then((response) => {
+                                this.btnDisable = false;
+                                this.btnLoader = false;
                                 $.notify(response.data.message, response.data.type);
                                 if (response.data.type === "success") {
-                                    setTimeout(function () {
-                                        window.location.href =
-                                            window.location.origin +
-                                            "/production/challan/list";
-                                    }, 500);
+                                    this.$parent.getListData();
+                                    this.$emit('hideModal');
+                                    this.$parent.viewChallanModal(response.data.challan_id);
                                 }
+
                             });
                     } catch (e) {
                         console.log(e);

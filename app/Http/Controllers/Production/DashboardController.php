@@ -320,7 +320,7 @@ class DashboardController extends Controller
             )
             ->leftJoin('hr_floor as hf', 'hf.hr_floor_id', '=', 'bi.as_floor_id')
             ->leftJoin('hr_line as hl', 'hl.hr_line_id', '=', 'bi.as_line_id')
-            ->whereIn('bi.as_id', $request->idList)
+            ->whereIn('bi.as_id', $request->params['idList'])
             ->groupBy('bi.as_floor_id', 'hf.hr_floor_name', 'bi.as_line_id', 'hl.hr_line_name')
             ->get();
 
@@ -386,7 +386,7 @@ class DashboardController extends Controller
 
         return response()->json([
             "values" => $formattedData,
-            "count" => count($request->idList),
+            "count" => count($request->params['idList']),
             "idList" => $request->idList,
         ]);
     }

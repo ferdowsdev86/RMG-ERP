@@ -106,8 +106,8 @@ class ManagementReportBuilderController extends Controller
         ->when(isset($input['buyer']) && count($input['buyer']) > 0, function ($q) use ($input) {
             $q->whereIn('b.mr_buyer_b_id', $input['buyer']);
         })
-        ->when(isset($input['style']) && count($input['style']) > 0, function ($q) use ($input) {
-            $q->whereIn('c.stl_id', $input['style']);
+        ->when(isset($input['stl_id']), function ($q) use ($input) {
+            $q->where('c.stl_id', $input['stl_id']);
         })
         ->when(isset($input['order_id']) && $input['order_id'] != '', function ($q) use ($input) {
             $q->where('b.order_id', $input['order_id']);

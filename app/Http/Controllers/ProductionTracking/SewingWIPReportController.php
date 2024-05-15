@@ -349,8 +349,11 @@ class SewingWIPReportController extends Controller
                     'total_clr_qty' => collect($l)->sum('clr_qty'),
                 ]);
             });
+            // dd($f->first()->first());
             array_push($d, [
                 'type' => 'floor_total',
+                'floor_name' => $f->first()->first()['floor'],
+                'floor_id' => $f->first()->first()['floor_id'],
                 'in' => $floor_in_total,
                 'out' => $floor_out_total,
                 'total_in' => $floor_total_in_total,

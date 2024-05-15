@@ -57,7 +57,7 @@
                                     <tr>
                                         <td><b>Joining Date: </b>{{ item.as_doj }}</td>
                                         <td><b>Line No.: </b>{{ item.line_no }}</td>
-                                        
+
                                     </tr>
                                     <tr v-if="item.employee_id">
                                         <td><b>Present Salary: </b>{{ item.ben_current_salary }}</td>
@@ -75,6 +75,10 @@
                                         <td><b>Designation: </b>{{ item.new_designation }}</td>
                                         <td><b>Salary: </b>{{ item.new_employee_salary}}</td>
                                     </tr>
+                                    <tr>
+                                        <td><b>Process Grade: </b>{{ item.process_grade }}</td>
+                                        <td></td>
+                                    </tr>
                                 </tbody>
                             </table>
                             <br>
@@ -85,7 +89,7 @@
                                         <td style="text-align:center;font-weight:bold;" rowspan="2">Operation</td>
                                         <td style="text-align:center;font-weight:bold;" rowspan="2">SMV</td>
                                         <td style="text-align:center;font-weight:bold;" colspan="5">Avg. Cycle Time</td>
-                                        
+
                                         <td style="text-align:center;font-weight:bold;" rowspan="2">Avg. Cycle<br> Time</td>
                                         <td style="text-align:center;font-weight:bold;" rowspan="2">Effeciency <br>Level</td>
                                         <td style="text-align:center;font-weight:bold;" rowspan="2">Earned Point</td>
@@ -100,18 +104,18 @@
                                     </tr>
 
                                     <tr v-show="item.details.length" v-for="(skill,i) in item.details" :key="i">
-                                          <td style="text-align:center;">{{ skill.machine_short_name }}</td>          
-                                          <td style="text-align:center;">{{ skill.operation_name }}</td>          
-                                          <td style="text-align:center;">{{ skill.assemble }}</td>          
-                                          <td style="text-align:center;">{{ skill.cycle1 }}</td>          
-                                          <td style="text-align:center;">{{ skill.cycle2 }}</td>          
-                                          <td style="text-align:center;">{{ skill.cycle3 }}</td>          
-                                          <td style="text-align:center;">{{ skill.cycle4 }}</td>          
-                                          <td style="text-align:center;">{{ skill.cycle5 }}</td>          
-                                          <td style="text-align:center;">{{ skill.average_cycle }}</td>          
-                                          <td style="text-align:center;">{{ skill.efficiency_level }}%</td>          
-                                          <td style="text-align:center;">{{ skill.earn_point }}</td>          
-                                          <td style="text-align:center;">{{ skill.remarks }}</td>          
+                                          <td style="text-align:center;">{{ skill.machine_short_name }}</td>
+                                          <td style="text-align:center;">{{ skill.operation_name }}</td>
+                                          <td style="text-align:center;">{{ skill.assemble }}</td>
+                                          <td style="text-align:center;">{{ skill.cycle1 }}</td>
+                                          <td style="text-align:center;">{{ skill.cycle2 }}</td>
+                                          <td style="text-align:center;">{{ skill.cycle3 }}</td>
+                                          <td style="text-align:center;">{{ skill.cycle4 }}</td>
+                                          <td style="text-align:center;">{{ skill.cycle5 }}</td>
+                                          <td style="text-align:center;">{{ skill.average_cycle }}</td>
+                                          <td style="text-align:center;">{{ skill.efficiency_level }}%</td>
+                                          <td style="text-align:center;">{{ skill.earn_point }}</td>
+                                          <td style="text-align:center;">{{ skill.remarks }}</td>
                                     </tr>
                                     <tr>
                                         <td colspan="9" style="text-align:right;"><b>Average</b></td>
@@ -136,7 +140,7 @@ export default {
     props:['item'],
     data(){
         return {
-            
+
         }
     },
     created(){

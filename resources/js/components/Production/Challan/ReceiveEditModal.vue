@@ -12,7 +12,7 @@
                         Challan View
                     </h5>
                     <v-spacer></v-spacer>
-                    <button :disabled="resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.received_qty||0),0) > 0 ? btnDisable : true" type="button" class="btn btn-sm btn-primary" @click="save()" data-toggle="tooltip"
+                    <button :disabled="resultData ? (resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.received_qty||0),0) > 0 ? btnDisable : true) : false" type="button" class="btn btn-sm btn-primary" @click="save()" data-toggle="tooltip"
                         data-placement="top" title="" data-original-title="Print Report" style="font-size: 14px">
                         <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> Save
                     </button>
@@ -178,7 +178,7 @@
 import SimplePrint from "simple-print";
 
 export default {
-    name: "ReceiveChallanView",
+    name: "ReceiveChallanEdit",
     props: ["data", "challan_id"],
     data() {
         return {

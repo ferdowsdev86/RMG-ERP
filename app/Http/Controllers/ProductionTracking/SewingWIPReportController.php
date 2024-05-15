@@ -263,10 +263,6 @@ class SewingWIPReportController extends Controller
             });
         });
 
-        // dd($data);
-
-        // $_data = $data;
-
         unset($allTillYesterday);
 
         $o = [];
@@ -305,8 +301,6 @@ class SewingWIPReportController extends Controller
 
         $d = [];
         $o = collect($o)->groupBy(['floor_id', 'line_id']);
-
-        // dd($o);
 
         $o->map(function($f, $fk) use (&$d) {
             $floor_in_total = 0;
@@ -362,24 +356,6 @@ class SewingWIPReportController extends Controller
             ]);
         });
 
-        // $_data = [];
-
-        // collect($d)->map(function ($_d) use (&$_data) {
-        //     dd($_d);
-        //     if (!isset($_data[$_d['line_id']])) {
-        //         $_data[$_d['line_id']] = [];
-        //     }
-        //     $_data[$_d['line_id']][] = $_d;
-        // });
-
-        // dd($_data);
-
-
-        // unset($o);
-        // $_o = $o->map(function ($p) {
-        //     return $p->toArray();
-        // })->toArray();
-
         $onlyFloorTotal = collect($d)->filter(function($a) {
             return $a['type'] == 'floor_total';
         });
@@ -425,20 +401,15 @@ class SewingWIPReportController extends Controller
                     ->where('dp.status', 'Out')
                     ->where('pa.production_date', $request->production_date)->groupBy('dp.po_id')->get();
 
-        // dd($byQr);
-
         $data = [
             'type' => 'success',
             'heading' => $heading,
             'value' => $d,
-            // '_value' => collect($_data)->groupBy(['line_id']),
-            // '_value' => $_o,
             'by_qr' => $byQr->toArray()
         ];
 
-        // dd($data);
         if (isset($action) && $action == 'excel') {
-            return Excel::store(new SewingWIPReportExcel($d, $heading), 'public/production/report/sewing-wip-report.xlsx');
+            return Excel::download(new SewingWIPReportExcel($d, $heading), 'sewing-wip-report.xlsx');
         }
 
         return response()->json($data);

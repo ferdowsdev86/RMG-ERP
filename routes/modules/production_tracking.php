@@ -96,6 +96,7 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
 
     // finishing wip report
     $router->get('finishing_wip_report', 'FinishingWIPReportController@index');
+    $router->get('finishing_wip_report_excel', 'FinishingWIPReportController@report');
     $router->post('finishing_wip_report', 'FinishingWIPReportController@report');
     $router->get('finishing_wip_report_download', 'FinishingWIPReportController@download');
 

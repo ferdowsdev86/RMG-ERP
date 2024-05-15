@@ -203,7 +203,7 @@ class AttendacneSynRepository
         $unit = 1;
         $timeColumn = 'ceil_line_device_syn';
         try {
-            $getlastSynId = DB::table('hr_attsyn_setup')->pluck('mbm_line_device_syn')->first();
+            $getlastSynId = DB::table('hr_attsyn_setup')->pluck('ceil_line_device_syn')->first();
             $query = DB::connection($connection)
                 ->table('iclock_transaction')
                 ->select('id', 'punch_time', 'terminal_id as devid', 'emp_code as user_id', 'upload_time As entry_at', 'area_alias');
@@ -211,7 +211,7 @@ class AttendacneSynRepository
                     $query->where('id', '>=', $getlastSynId);
                 }
             $getData = $query->orderBy('id', 'asc')->limit(40)->get();
-            // dd($getData);
+            
             if(count($getData) > 0){
                 $chunk = collect($getData)->chunk(5);
                 // dd($chunk);

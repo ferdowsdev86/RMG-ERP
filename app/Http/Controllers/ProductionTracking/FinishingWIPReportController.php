@@ -274,11 +274,18 @@ class FinishingWIPReportController extends Controller
                     'out' => $out,
                     'total_in' => $total_in,
                     'total_out' => $total_out,
-                    'wip' => $wip
+                    'wip' => $wip,
+                    'total_buyer' => collect($l)->unique('buyer')->count(),
+                    'total_style' => collect($l)->unique('style')->count(),
+                    'total_po' => collect($l)->unique('po_id')->count(),
+                    'total_clr' => collect($l)->unique('clr')->count(),
+                    'total_clr_qty' => collect($l)->sum('clr_qty'),
                 ]);
             });
             array_push($d, [
                 'type' => 'floor_total',
+                'floor_name' => $f->first()->first()['floor'],
+                'floor_id' => $f->first()->first()['floor_id'],
                 'in' => $floor_in_total,
                 'out' => $floor_out_total,
                 'total_in' => $floor_total_in_total,
@@ -344,7 +351,7 @@ class FinishingWIPReportController extends Controller
         ];
 
         if (isset($action) && $action == 'excel') {
-            return Excel::store(new FinishingWIPReportExcel($d, $heading), 'public/production/report/finishing-wip-report.xlsx');
+            return Excel::download(new FinishingWIPReportExcel($d, $heading), 'finishing-wip-report.xlsx');
         }
 
         return response()->json($data);

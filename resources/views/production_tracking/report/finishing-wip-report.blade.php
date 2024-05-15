@@ -39,9 +39,10 @@
               
             <tbody>
             @foreach ($dailyProductionStatusData as $key1 =>$floorData)
+                
+                @if ($floorData['type'] == 'regular')
                 <tr>
-                    @if ($floorData['type'] == 'regular')
-                    <td style="vertical-align: middle; border: 1px solid black; text-align: center;">{{ $floorData['line'] }}</td>
+                <td style="vertical-align: middle; border: 1px solid black; text-align: center;">{{ $floorData['line'] }}</td>
                     <td style="vertical-align: middle; border: 1px solid black; text-align: center;">{{ $floorData['buyer'] }}</td>
                     <td style="vertical-align: middle; border: 1px solid black; text-align: center;">{{ $floorData['style'] }}</td>
                     <td style="vertical-align: middle; border: 1px solid black; text-align: center;">{{ $floorData['po'] }}</td>
@@ -52,21 +53,49 @@
                     <td style="vertical-align: middle; border: 1px solid black; text-align: center;">{{ $floorData['out'] }}</td>
                     <td style="vertical-align: middle; border: 1px solid black; text-align: center;">{{ $floorData['total_out'] }}</td>
                     <td style="vertical-align: middle; border: 1px solid black; text-align: center;">{{ $floorData['wip'] }}</td>
+                </tr>
+                @else
+                    @if ($floorData['type'] == 'line_total')
+                    <tr style="background: #d5ffc2;">
+                        <td style="vertical-align: middle; border: 1px solid black; background: #d5ffc2;">Line: {{ $floorData['line_name'] }}</td>
+                        <td style="vertical-align: middle; border: 1px solid black; background: #d5ffc2; text-align: center;">{{ $floorData['total_buyer'] }}</td>
+                        <td style="vertical-align: middle; border: 1px solid black; background: #d5ffc2; text-align: center;">{{ $floorData['total_style'] }}</td>
+                        <td style="vertical-align: middle; border: 1px solid black; background: #d5ffc2; text-align: center;">{{ $floorData['total_po'] }}</td>
+                        <td style="vertical-align: middle; border: 1px solid black; background: #d5ffc2; text-align: center;">{{ $floorData['total_clr'] }}</td>
+                        <td style="vertical-align: middle; border: 1px solid black; background: #d5ffc2; text-align: center;">{{ $floorData['total_clr_qty'] }}</td>
+                        <td style="vertical-align: middle; border: 1px solid black; text-align: center; background: #d5ffc2;">{{ $floorData['in'] }}</td>
+                        <td style="vertical-align: middle; border: 1px solid black; text-align: center; background: #ffff00;">{{ $floorData['total_in'] }}</td>
+                        <td style="vertical-align: middle; border: 1px solid black; text-align: center; background: #d5ffc2;">{{ $floorData['out'] }}</td>
+                        <td style="vertical-align: middle; border: 1px solid black; text-align: center; background: #ffff00;">{{ $floorData['total_out'] }}</td>
+                        <td style="vertical-align: middle; border: 1px solid black; text-align: center; background: #d5ffc2;">{{ $floorData['wip'] }}</td>
+                    </tr>
+                    @elseif ($floorData['type'] == 'floor_total')
+                    <tr style="background: #d7f9ff">
+                        <td colspan="6" style="vertical-align: middle; border: 1px solid black; background: #d7f9ff">Floor: {{ $floorData['floor_name'] }}</td>
+                        <td style="vertical-align: middle; border: 1px solid black; text-align: center; background: #d7f9ff">{{ $floorData['in'] }}</td>
+                        <td style="vertical-align: middle; border: 1px solid black; text-align: center; background: #ffff00;">{{ $floorData['total_in'] }}</td>
+                        <td style="vertical-align: middle; border: 1px solid black; text-align: center; background: #d7f9ff">{{ $floorData['out'] }}</td>
+                        <td style="vertical-align: middle; border: 1px solid black; text-align: center; background: #ffff00;">{{ $floorData['total_out'] }}</td>
+                        <td style="vertical-align: middle; border: 1px solid black; text-align: center; background: #d7f9ff">{{ $floorData['wip'] }}</td>
+                    </tr>
                     @else
-                        @if ($floorData['type'] == 'line_total')
-                        <td colspan="6" style="vertical-align: middle; border: 1px solid black; background: #cccccc;">Line Total</td>
-                        @elseif ($floorData['type'] == 'floor_total')
-                        <td colspan="6" style="vertical-align: middle; border: 1px solid black; background: #cccccc;">Floor Total</td>
-                        @else
+                    <tr>
                         <td colspan="6" style="vertical-align: middle; border: 1px solid black; background: #cccccc;">Grand Total</td>
-                        @endif
                         <td style="vertical-align: middle; border: 1px solid black; text-align: center; background: #cccccc;">{{ $floorData['in'] }}</td>
                         <td style="vertical-align: middle; border: 1px solid black; text-align: center; background: #ffff00;">{{ $floorData['total_in'] }}</td>
                         <td style="vertical-align: middle; border: 1px solid black; text-align: center; background: #cccccc;">{{ $floorData['out'] }}</td>
                         <td style="vertical-align: middle; border: 1px solid black; text-align: center; background: #ffff00;">{{ $floorData['total_out'] }}</td>
                         <td style="vertical-align: middle; border: 1px solid black; text-align: center; background: #cccccc;">{{ $floorData['wip'] }}</td>
+                    </tr>
                     @endif
-                </tr>
+                    {{-- <tr>
+                        <td style="vertical-align: middle; border: 1px solid black; text-align: center; background: #cccccc;">{{ $floorData['in'] }}</td>
+                        <td style="vertical-align: middle; border: 1px solid black; text-align: center; background: #ffff00;">{{ $floorData['total_in'] }}</td>
+                        <td style="vertical-align: middle; border: 1px solid black; text-align: center; background: #cccccc;">{{ $floorData['out'] }}</td>
+                        <td style="vertical-align: middle; border: 1px solid black; text-align: center; background: #ffff00;">{{ $floorData['total_out'] }}</td>
+                        <td style="vertical-align: middle; border: 1px solid black; text-align: center; background: #cccccc;">{{ $floorData['wip'] }}</td>
+                    </tr> --}}
+                @endif
             @endforeach
             </tbody>
         </table>

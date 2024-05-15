@@ -142,7 +142,7 @@
                                                 <!-- <tr :style="data.type != 'regular' ? 'background: rgb(247, 247, 247);' : ''"> -->
 
                                                     <template v-if="data.type == 'line_total'">
-                                                        <tr :style="`background: rgb(247, 247, 247);`" @click="toggleDetails(data.line_id)" :class="{ opened: opened.includes(data.line_id) }">
+                                                        <tr :style="`background: rgb(247, 247, 247); cursor: pointer;`" @click="toggleDetails(data.line_id)" :class="{ opened: opened.includes(data.line_id) }">
                                                             <td colspan="6" style="font-weight: 700;">{{ data.type == 'line_total' ? 'Total: Line ' + data.line_name : data.type == 'floor_total' ? 'Floor Total' : 'Grand Total' }}</td>
 
                                                             <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.in }}</td>
@@ -258,12 +258,13 @@
                             // console.table(response.data.value)
                             if (response.data.type === "success") {
                                 this.tableData = response.data.value;
+                                this.headerData = response.data.heading;
+                                this.by_qr = response.data.by_qr;
+                                this.loading = false;
                                 // this._tableData = Object.values(response.data._value);
                                 // console.log(this._tableData)
                                 // let x = response.data._value;
                                 // console.log(x)
-                                this.headerData = response.data.heading;
-                                this.by_qr = response.data.by_qr;
                             //     // this.totalVariationSummary = 0;
                             //     // this.totalInSummary = 0;
                             //     // this.totalOutSummary = 0;
@@ -283,7 +284,6 @@
                             //         this.po_loading = true;
                             //     }
 
-                                this.loading = false;
                             //     this.urldata = this.url + "/production-tracking/sewing_wip_report/report-data-excel?&" + query;
                             } else {
                                 $.notify(response.data.message, response.data.type);

@@ -31,7 +31,7 @@
                             </button>
                             <button v-show="this.$parent.attributes.transferPermission" type="button" id="splTrackDone" class="btn btn-success btn-sm text-white" :disabled="btnDisableTransfer"
                                 @click="save(2)">
-                                <i class="fa fa-spinner fa-spin" v-if="btnLoaderTransfer"></i><i class="fa fa-check-circle" v-else></i> Transfer Existing Items
+                                <i class="fa fa-spinner fa-spin" v-if="btnLoaderTransfer"></i><i class="fa fa-check-circle" v-else></i> Tranfer With Current Data
                             </button>
                             </div>
                     </div>
@@ -203,12 +203,12 @@
                                         <template v-else>
                                             <template v-if="rollListData.length > 0">
                                                 <template v-for="(rollList,i) in rollListData">
-                                                    <tr v-for="(roll,j) in rollList" :key="i+'_'+j" :style="`background:${inputField.rolls.includes(roll.id) ? '#c6e7c6' : ''}`">
+                                                    <tr v-for="(roll,j) in rollList" :key="i+'_'+j" :style="`background:${selected_rolls.includes(roll.id) ? '#c6e7c6' : ''}`">
                                                         <td class="text-center">
-                                                            <input type="checkbox" :id="`bci_id_${roll.id}`" :name="`roll_id_${roll.id}`" v-model="inputField.rolls"
-                                                             :value="roll.id" @change="calculateTotalRoll" />
+                                                            <input type="checkbox" :id="`bci_id_${roll.id}`" :name="`roll_id_${roll.id}`" v-model="selected_rolls"
+                                                             :value="roll.id" @change="selectRoll()" />
                                                         </td>
-                                                        <td class="text-center">{{(i * 50) + (j+1)}}</td>
+                                                        <td class="text-center">{{(i * 100) + (j+1)}}</td>
                                                         <td class="text-center">{{roll.roll_no}}</td>
                                                         <td class="text-center">{{roll.sup_roll_no}}</td>
                                                         <td class="text-center">{{roll.order_code}}</td>
@@ -260,14 +260,16 @@ export default {
             checkAll: false,
             challans: [],
             roll_list:[],
+            checkedRolls:[],
             resultData: null,
+            selected_rolls:[],
             inputField: {
                 unit_id: null,
                 to_unit_id: null,
                 gi_id: null,
                 challan_no: null,
                 challan_date: null,
-                challan_type: 2,
+                challan_type: 3,
                 transport_name: null,
                 vehicle_no:null,
                 driver_name:null,
@@ -322,6 +324,7 @@ export default {
                         return true;
                     }
                     return Object.entries(this.search_params).every(([key, conditionValue]) => {
+
                         const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
                         // Check if condition is non-empty before filtering
                         if (conditionValue.trim() === '') {
@@ -330,7 +333,9 @@ export default {
                         return itemValue.includes(conditionValue.toLowerCase().trim());
                     });
                 });
-                return _.chunk(rolls,50);
+                this.checkedRolls = this.selected_rolls.length > 0 && rolls.length > 0 ? rolls.filter(item => this.selected_rolls.includes(item.id)) : [];
+                this.checkAll = this.checkedRolls.length == rolls.length ? true : false;
+                return _.chunk(rolls,100);
             }
             return [];
         },
@@ -364,21 +369,57 @@ export default {
                     });
             }
         },
-        calculateTotalRoll()
-        {
-            this.checkAll = this.inputField.rolls.length === this.rollListData.flatMap(chunk => chunk).length ? true : false;
-            this.totalRollQty();
-        },
+
         checkAllRolls()
         {
             this.checkAll = !this.checkAll;
-            this.inputField.rolls  = this.checkAll ? this.rollListData.flatMap(chunk => chunk).map(item => item.id) : [];
+
+            if(this.checkAll)
+            {
+                console.log('checked');
+                if(this.rollListData.flatMap(chunk => chunk).length == this.roll_list.length)
+                {
+                    this.selected_rolls = [];
+                    this.selected_rolls = this.roll_list.map(item => item.id);
+                }else{
+                    if(this.checkedRolls.length > 0)
+                    {
+                        this.selected_rolls = this.selected_rolls.filter(roll => !this.checkedRolls.includes(roll));
+                    }
+                    this.checkedRolls = [];
+                    this.checkedRolls = this.rollListData.flatMap(chunk => chunk).filter(item => item.id);
+                    console.log(this.checkedRolls);
+                    this.selected_rolls.push(this.checkedRolls);
+                }
+            }else{
+                if(this.rollListData.flatMap(chunk => chunk).length == this.roll_list.length)
+                {
+                    this.selected_rolls = [];
+                    this.checkedRolls = [];
+                }else{
+                    this.checkedRolls = this.rollListData.flatMap(chunk => chunk).filter(item => this.selected_rolls.includes(item.id));
+                    console.log(this.checkedRolls.length);
+                    if(this.checkedRolls.length > 0)
+                    {
+                        console.log(this.selected_rolls.filter(roll => !this.checkedRolls.includes(roll)));
+                        this.selected_rolls = this.selected_rolls.filter(roll => !this.checkedRolls.includes(roll));
+                        console.log(this.selected_rolls.length);
+                    }
+                    this.checkedRolls = [];
+                }
+
+            }
+            this.totalRollQty();
+        },
+        selectRoll()
+        {
+            this.checkAll = this.selected_rolls.length === this.rollListData.flatMap(chunk => chunk).length ? true : false;
             this.totalRollQty();
         },
         totalRollQty()
         {
-            this.inputField.total_rolls = this.inputField.rolls.length;
-            this.inputField.total_roll_qty = parseInt(this.inputField.total_rolls) > 0 ?  this.roll_list.filter(item => (this.inputField.rolls).includes(item.id)).reduce((total,item) => parseFloat(total) + parseFloat(item.inv_yds||0),0) : 0;
+            this.inputField.total_rolls = this.selected_rolls.length;
+            this.inputField.total_roll_qty = parseInt(this.selected_rolls) > 0 ?  this.roll_list.filter(item => (this.selected_rolls).includes(item.id)).reduce((total,item) => parseFloat(total) + parseFloat(item.inv_yds||0),0) : 0;
         },
         save(save_or_transfer) {
             if(this.btnDisable)
@@ -393,30 +434,32 @@ export default {
                 $.notify("New challan no is required!", "error");
             } else if (this.inputField.challan_date == null) {
                 $.notify("New challan date is required!", "error");
+            } else if (this.selected_rolls.length == 0) {
+                $.notify("Please select rolls", "error");
             } else {
-                let self = this;
                 if(save_or_transfer == 1){
-                    self.btnLoader = true;
-                    self.btnDisable = true;
+                    this.btnLoader = true;
+                    this.btnDisable = true;
                 }else{
-                    self.btnLoaderTransfer = true;
-                    self.btnDisableTransfer = true;
+                    this.btnLoaderTransfer = true;
+                    this.btnDisableTransfer = true;
                 }
-                self.inputField.saveOrTransfer = save_or_transfer;
+                this.inputField.rolls = this.selected_rolls;
+                this.inputField.saveOrTransfer = save_or_transfer;
                 axios
-                    .post("/store_inventory/transfer-inventory", self.inputField)
+                    .post("/store_inventory/transfer-inventory", this.inputField)
                     .then(function (response) {
                         if(save_or_transfer == 1){
-                            self.btnLoader = false;
-                            self.btnDisable = false;
+                            this.btnLoader = false;
+                            this.btnDisable = false;
                         }else{
-                            self.btnLoaderTransfer = false;
-                            self.btnDisableTransfer = false;
+                            this.btnLoaderTransfer = false;
+                            this.btnDisableTransfer = false;
                         }
                         $.notify(response.data.message, response.data.status);
                         if (response.data.status === "success") {
-                            self.$parent.getListData();
-                            self.$emit('hideModal');
+                            this.$parent.getListData();
+                            this.$emit('hideModal');
                         }
                     });
             }

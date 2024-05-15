@@ -415,6 +415,7 @@ class DailyLineTargetSetupService extends BaseService
                 ->whereIn('emp.as_department_id',[65, 66])
                 ->leftJoin('hr_as_basic_info as emp', 'a.as_id', 'emp.as_id')
                 ->where('a.in_date', $production_date)
+                ->where('emp.as_unit_id', $unitId)
                 ->orderBy('a.as_id', 'asc')
                 ->get();
             // dd($getAtt);

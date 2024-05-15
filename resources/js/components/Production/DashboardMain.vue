@@ -1049,7 +1049,7 @@ export default {
         },
         getFloorWiseEmp(idList) {
             this.showFloorWiseModalLoading = true;
-            axios.get('/production/getFloorWiseEmp', {
+            axios.post('/production/getFloorWiseEmp', {
                 params: {
                     idList: idList,
                 }

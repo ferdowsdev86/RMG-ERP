@@ -115,33 +115,59 @@
                                             </tr>
                                         </thead>
                                         
-                                        <tbody>
+                                        <tbody style="position: relative;">
+                                            <!-- <template v-if="_tableData.length > 0">
+                                                <template v-for="(data, key) in tableData">
+                                                    <template v-for="(d, k) in data">
+                                                        <tr>
+                                                            <td :style="by_qr.findIndex(qr => qr.po_id == d.po_id || qr.hr_line_id == d.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ d.line }}</td>
+                                                            <td :style="by_qr.findIndex(qr => qr.po_id == d.po_id || qr.hr_line_id == d.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ d.buyer }}</td>
+                                                            <td :style="by_qr.findIndex(qr => qr.po_id == d.po_id || qr.hr_line_id == d.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ d.style }}</td>
+                                                            <td :data-line-id="d.line_id" :data-po-id="d.po_id" :style="by_qr.findIndex(qr => qr.po_id == d.po_id || qr.hr_line_id == d.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ d.po }}</td>
+                                                            <td :style="by_qr.findIndex(qr => qr.po_id == d.po_id || qr.hr_line_id == d.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ d.clr }}</td>
+                                                            <td :style="by_qr.findIndex(qr => qr.po_id == d.po_id || qr.hr_line_id == d.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ d.clr_qty }}</td>
+
+                                                            <td :style="by_qr.findIndex(qr => qr.po_id == d.po_id || qr.hr_line_id == d.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ d.in }}</td>
+                                                            <td :style="by_qr.findIndex(qr => qr.po_id == d.po_id || qr.hr_line_id == d.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ d.total_in }}</td>
+                                                            <td :style="by_qr.findIndex(qr => qr.po_id == d.po_id || qr.hr_line_id == d.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ d.out }}</td>
+                                                            <td :style="by_qr.findIndex(qr => qr.po_id == d.po_id || qr.hr_line_id == d.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.total_out }}</td>
+                                                            <td :style="by_qr.findIndex(qr => qr.po_id == d.po_id || qr.hr_line_id == d.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ d.wip }}</td>
+                                                        </tr>
+                                                    </template>
+                                                </template>
+                                            </template> -->
+                                            
+
                                             <template v-for="(data, key) in tableData">
-                                                <tr :style="data.type != 'regular' ? 'background: rgb(247, 247, 247);' : ''">
+                                                <!-- <tr :style="data.type != 'regular' ? 'background: rgb(247, 247, 247);' : ''"> -->
+
+                                                    <template v-if="data.type == 'line_total'">
+                                                        <tr :style="`background: rgb(247, 247, 247); cursor: pointer;`" @click="toggleDetails(data.line_id)" :class="{ opened: opened.includes(data.line_id) }">
+                                                            <td colspan="6" style="font-weight: 700;">{{ data.type == 'line_total' ? 'Total: Line ' + data.line_name : data.type == 'floor_total' ? 'Floor Total' : 'Grand Total' }}</td>
+
+                                                            <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.in }}</td>
+                                                            <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_in }}</td>
+                                                            <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.out }}</td>
+                                                            <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_out }}</td>
+                                                            <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.wip }}</td>
+                                                        </tr>
+                                                    </template>
                                                     <template v-if="data.type == 'regular'">
-                                                        <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.line }}</td>
-                                                        <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.buyer }}</td>
-                                                        <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.style }}</td>
-                                                        <td :data-line-id="data.line_id" :data-po-id="data.po_id" :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.po }}</td>
-                                                        <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.clr }}</td>
-                                                        <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.clr_qty }}</td>
+                                                        <tr v-if="opened.includes(data.line_id)">
+                                                            <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.line }}</td>
+                                                            <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.buyer }}</td>
+                                                            <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.style }}</td>
+                                                            <td :data-line-id="data.line_id" :data-po-id="data.po_id" :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.po }}</td>
+                                                            <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.clr }}</td>
+                                                            <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.clr_qty }}</td>
 
-                                                        <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.in }}</td>
-                                                        <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.total_in }}</td>
-                                                        <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.out }}</td>
-                                                        <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.total_out }}</td>
-                                                        <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.wip }}</td>
+                                                            <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.in }}</td>
+                                                            <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.total_in }}</td>
+                                                            <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.out }}</td>
+                                                            <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.total_out }}</td>
+                                                            <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.wip }}</td>
+                                                        </tr>
                                                     </template>
-                                                    <template v-else>
-                                                        <td colspan="6" style="font-weight: 700;">{{ data.type == 'line_total' ? 'Line Total' : data.type == 'floor_total' ? 'Floor Total' : 'Grand Total' }}</td>
-
-                                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.in }}</td>
-                                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_in }}</td>
-                                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.out }}</td>
-                                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_out }}</td>
-                                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.wip }}</td>
-                                                    </template>
-                                                </tr>
                                             </template>
                                         </tbody>
                                         
@@ -172,6 +198,7 @@
                     floor_id: null,
                 },
                 tableData: [],
+                // _tableData: [],
                 headerData: [],
                 by_qr: [],
                 floors: [],
@@ -184,6 +211,14 @@
                 grandTotalTillTodayOutSummary: 0,
                 excelInProgress: false,
                 excelDownloaded: false,
+
+                opened: [],
+                // rows: [
+                //     { id: 1, name: 'Bill', handle: 'bill' },
+                //     { id: 2, name: 'Bob', handle: 'bob' },
+                //     { id: 3, name: 'Jim', handle: 'jim' },
+                //     { id: 4, name: 'Leroy', handle: 'leroy' }
+                // ]
             };
         },
         computed: {},
@@ -191,6 +226,22 @@
             this.fields.production_date = this.attributes.current_date;
         },
         methods: {
+            // toggle(id) {
+            //     const index = this.opened.indexOf(id);
+            //     if (index > -1) {
+            //         this.opened.splice(index, 1)
+            //     } else {
+            //         this.opened.push(id)
+            //     }
+            // },
+            toggleDetails(id) {
+                const index = this.opened.indexOf(id);
+                if (index > -1) {
+                    this.opened.splice(index, 1)
+                } else {
+                    this.opened.push(id)
+                }
+            },
             filter() {
                 const query = $.param(this.fields);
                 if (this.fields.unit_id === null) {
@@ -200,6 +251,7 @@
                 } else {
                     this.loading = true;
                     this.po_loading = false;
+                    this.fields.action = 'web';
 
                     axios
                         .post(this.url + "/production-tracking/sewing_wip_report_new", this.fields)
@@ -209,6 +261,11 @@
                                 this.tableData = response.data.value;
                                 this.headerData = response.data.heading;
                                 this.by_qr = response.data.by_qr;
+                                this.loading = false;
+                                // this._tableData = Object.values(response.data._value);
+                                // console.log(this._tableData)
+                                // let x = response.data._value;
+                                // console.log(x)
                             //     // this.totalVariationSummary = 0;
                             //     // this.totalInSummary = 0;
                             //     // this.totalOutSummary = 0;
@@ -228,7 +285,6 @@
                             //         this.po_loading = true;
                             //     }
 
-                                this.loading = false;
                             //     this.urldata = this.url + "/production-tracking/sewing_wip_report/report-data-excel?&" + query;
                             } else {
                                 $.notify(response.data.message, response.data.type);

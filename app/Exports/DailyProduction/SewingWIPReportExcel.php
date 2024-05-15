@@ -13,6 +13,10 @@ use Maatwebsite\Excel\Events\AfterSheet;
 class SewingWIPReportExcel implements FromView, WithHeadingRow, ShouldAutoSize
 {
     use Exportable;
+
+    public $data;
+    public $heading;
+    
     public function __construct($dailyProductionStatusData,$heading)
     {
         $this->data = $dailyProductionStatusData;

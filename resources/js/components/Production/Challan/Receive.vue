@@ -132,7 +132,13 @@
                                                             {{ (parseInt(row_index) + parseInt(1)) }}
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
-                                                            {{ row[column.key] }}
+                                                            <template v-if="column.key === 'challan_no'">
+                                                                <span :style="attributes.edit && parseInt(row.receive_status) !== 1 ? 'cursor:pointer;' : ''" :class="attributes.edit && parseInt(row.receive_status) !== 1 ? 'text-primary' : ''" @click="attributes.edit && parseInt(row.receive_status) !== 1 ? edit(row.id) : null">{{ row[column.key] }}</span>
+                                                            </template>
+                                                            <template v-else>
+                                                                {{ row[column.key] }}
+                                                            </template>
+
                                                         </template>
                                                         <template v-else-if="column.type === 'link'">
                                                             <a :href="column.url">{{ row[column.key] }}</a>

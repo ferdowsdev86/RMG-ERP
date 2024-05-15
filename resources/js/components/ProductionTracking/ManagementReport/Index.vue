@@ -123,6 +123,12 @@
                         </div>
                     </div>
                 </template>
+                <template v-else-if="fields.report_type === 'sewing_line_wise'">
+                    <SewingWIPReport :tableData="tableData" :headerData="headerData" :by_qr="by_qr" :fields="fields" />
+                </template>
+                <template v-else-if="fields.report_type === 'finishing_line_wise'">
+                    <FinishingWIPReport :tableData="tableData" :headerData="headerData" :by_qr="by_qr" :fields="fields" />
+                </template>
                 <template v-else>
                     <router-view
                         :key="$route.path"
@@ -141,6 +147,8 @@
 <script>
 import VueRouter from "vue-router";
 import Report from "./Report";
+import SewingWIPReport from "./SewingWIPReport";
+import FinishingWIPReport from "./FinishingWIPReport";
 const router = new VueRouter({
     mode: "history",
     routes: [
@@ -159,6 +167,9 @@ VueRouter.prototype.push = function push(location) {
 };
 export default {
     name: "ProductionManagementReport",
+    components:{
+        SewingWIPReport,FinishingWIPReport
+    },
     data() {
         return {
             base_url: window.location.origin,
@@ -178,6 +189,9 @@ export default {
             styleList:[],
             poList:[],
             order_list:[],
+            tableData: [],
+            headerData: [],
+            by_qr: [],
             availableColumn: [ ],
             reportWiseColumn: [],
             getType: [
@@ -266,6 +280,7 @@ export default {
         },
 
         filter() {
+            var query = $.param(this.fields);
             if(['cutting_daily_production','wash_send_receive'].includes(this.fields.report_type))
             {
                 let url = '';
@@ -285,21 +300,56 @@ export default {
                         this.loading = false;
                         if (response.data.type === "success") {
                             this.renderHtml = response.data.value;
-                            var query = $.param(this.fields);
                             this.urldata = excel_url + query;
                         }
                     }).catch((error) => {
                         console.log(error);
                         this.errors = true;
                     });
+            }else if(this.fields.report_type === 'sewing_line_wise'){
+                this.loading = true;
+                axios
+                    .post("/production-tracking/sewing_wip_report_new", this.fields)
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.tableData = response.data.value;
+                            this.headerData = response.data.heading;
+                            this.by_qr = response.data.by_qr;
+                            this.loading = false;
+                        } else {
+                            $.notify(response.data.message, response.data.type);
+                        }
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    });
+            }else if(this.fields.report_type === 'finishing_line_wise'){
+                this.loading = true;
+                axios
+                    .post("/production-tracking/finishing_wip_report", this.fields)
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.tableData = response.data.value;
+                            this.headerData = response.data.heading;
+                            this.by_qr = response.data.by_qr;
+                            this.loading = false;
+                        } else {
+                            $.notify(response.data.message, response.data.type);
+                        }
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    });
+
             }else{
-                let data = $.param(this.fields);
                 let flag = true;
                 if (flag) {
                     this.reportShow = true;
                     this.$router.push({
                         name: "filterProductionManagementReport",
-                        params: { report_type: data },
+                        params: { report_type: query },
                     });
                 }
             }
@@ -307,6 +357,7 @@ export default {
         },
         //On Change Report Type Show Available Columns Checked According to Report Types
         reportChange(report_type) {
+            this.loading=false;
             this.reportShow = false;
             this.fields.report_type = report_type;
             this.fields.unit_id =   null;
@@ -323,6 +374,9 @@ export default {
             this.poInputSection=false;
             this.orderSection=false;
             this.renderHtml = null;
+            this.tableData= [];
+            this.headerData= [];
+            this.by_qr= [];
             if(['sewing_line_wise','finishing_line_wise','wash_send_receive'].includes(this.fields.report_type))
             {
 
@@ -341,6 +395,11 @@ export default {
             if(this.static_layout_reports.includes(this.fields.report_type))
             {
                 this.columnSection = false;
+            }
+
+            if(this.fields.report_type !== 'cut_to_ship')
+            {
+                this.fields.production_date = this.attributes.current_date;
             }
 
             // if((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped','import_payment_history']).includes(this.fields.report_type))
@@ -464,6 +523,10 @@ export default {
     },
 
     mounted() {
+        if(this.fields.report_type !== 'cut_to_ship')
+        {
+            this.fields.production_date = this.attributes.current_date;
+        }
         // this.fields.month = this.attributes.current_month;
         // if (this.attributes.input.report_type !== undefined && this.attributes.input.report_type !== "") {
         //     this.fields.report_type = this.attributes.input.report_type;

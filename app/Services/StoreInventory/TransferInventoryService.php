@@ -30,7 +30,7 @@ class TransferInventoryService
         $query = DB::table('mbm_production.pr_challan_master as c')
             ->join('mbm_store_inventory.gate_in as g','c.gi_id','g.id')
             ->select('c.*','g.challan_no as gate_in_challan')
-            ->where([['c.challan_type',2],['c.unit_id',auth()->user()->employee->as_unit_id]])
+            ->where([['c.challan_type',3],['c.unit_id',auth()->user()->employee->as_unit_id]])
             ->when($request->filled('challan_no'), function ($q) use ($request) {
                 $q->where('c.challan_no', 'like', "%{$request->challan_no}%");
             })
@@ -178,7 +178,7 @@ class TransferInventoryService
 
                 $old_gate_in = GateIn::findOrFail($request->gi_id);
                 $new_gate_in = $old_gate_in->replicate()->fill([
-                    'gate_in_code' => date('ymd') . substr(number_format(time() * rand(), 0, '', ''), 0, 3),
+                    'gate_in_code' => date('ymdHis') . substr(number_format(time() * rand(), 0, '', ''), 0, 3),
                     'receiver_unit_id' => $request->to_unit_id,
                     'package' => $request->total_rolls,
                     'ref_gi_id' => $request->gi_id,

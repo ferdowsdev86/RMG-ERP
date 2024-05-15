@@ -22582,14 +22582,16 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       checkAll: false,
       challans: [],
       roll_list: [],
+      checkedRolls: [],
       resultData: null,
+      selected_rolls: [],
       inputField: {
         unit_id: null,
         to_unit_id: null,
         gi_id: null,
         challan_no: null,
         challan_date: null,
-        challan_type: 2,
+        challan_type: 3,
         transport_name: null,
         vehicle_no: null,
         driver_name: null,
@@ -22659,7 +22661,11 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
             return itemValue.includes(conditionValue.toLowerCase().trim());
           });
         });
-        return _.chunk(rolls, 50);
+        this.checkedRolls = this.selected_rolls.length > 0 && rolls.length > 0 ? rolls.filter(function (item) {
+          return _this2.selected_rolls.includes(item.id);
+        }) : [];
+        this.checkAll = this.checkedRolls.length == rolls.length ? true : false;
+        return _.chunk(rolls, 100);
       }
       return [];
     }
@@ -22723,26 +22729,71 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
         }, _callee2);
       }))();
     },
-    calculateTotalRoll: function calculateTotalRoll() {
-      this.checkAll = this.inputField.rolls.length === this.rollListData.flatMap(function (chunk) {
+    checkAllRolls: function checkAllRolls() {
+      var _this5 = this;
+      this.checkAll = !this.checkAll;
+      if (this.checkAll) {
+        console.log('checked');
+        if (this.rollListData.flatMap(function (chunk) {
+          return chunk;
+        }).length == this.roll_list.length) {
+          this.selected_rolls = [];
+          this.selected_rolls = this.roll_list.map(function (item) {
+            return item.id;
+          });
+        } else {
+          if (this.checkedRolls.length > 0) {
+            this.selected_rolls = this.selected_rolls.filter(function (roll) {
+              return !_this5.checkedRolls.includes(roll);
+            });
+          }
+          this.checkedRolls = [];
+          this.checkedRolls = this.rollListData.flatMap(function (chunk) {
+            return chunk;
+          }).filter(function (item) {
+            return item.id;
+          });
+          console.log(this.checkedRolls);
+          this.selected_rolls.push(this.checkedRolls);
+        }
+      } else {
+        if (this.rollListData.flatMap(function (chunk) {
+          return chunk;
+        }).length == this.roll_list.length) {
+          this.selected_rolls = [];
+          this.checkedRolls = [];
+        } else {
+          this.checkedRolls = this.rollListData.flatMap(function (chunk) {
+            return chunk;
+          }).filter(function (item) {
+            return _this5.selected_rolls.includes(item.id);
+          });
+          console.log(this.checkedRolls.length);
+          if (this.checkedRolls.length > 0) {
+            console.log(this.selected_rolls.filter(function (roll) {
+              return !_this5.checkedRolls.includes(roll);
+            }));
+            this.selected_rolls = this.selected_rolls.filter(function (roll) {
+              return !_this5.checkedRolls.includes(roll);
+            });
+            console.log(this.selected_rolls.length);
+          }
+          this.checkedRolls = [];
+        }
+      }
+      this.totalRollQty();
+    },
+    selectRoll: function selectRoll() {
+      this.checkAll = this.selected_rolls.length === this.rollListData.flatMap(function (chunk) {
         return chunk;
       }).length ? true : false;
       this.totalRollQty();
     },
-    checkAllRolls: function checkAllRolls() {
-      this.checkAll = !this.checkAll;
-      this.inputField.rolls = this.checkAll ? this.rollListData.flatMap(function (chunk) {
-        return chunk;
-      }).map(function (item) {
-        return item.id;
-      }) : [];
-      this.totalRollQty();
-    },
     totalRollQty: function totalRollQty() {
-      var _this5 = this;
-      this.inputField.total_rolls = this.inputField.rolls.length;
-      this.inputField.total_roll_qty = parseInt(this.inputField.total_rolls) > 0 ? this.roll_list.filter(function (item) {
-        return _this5.inputField.rolls.includes(item.id);
+      var _this6 = this;
+      this.inputField.total_rolls = this.selected_rolls.length;
+      this.inputField.total_roll_qty = parseInt(this.selected_rolls) > 0 ? this.roll_list.filter(function (item) {
+        return _this6.selected_rolls.includes(item.id);
       }).reduce(function (total, item) {
         return parseFloat(total) + parseFloat(item.inv_yds || 0);
       }, 0) : 0;
@@ -22759,28 +22810,30 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
         $.notify("New challan no is required!", "error");
       } else if (this.inputField.challan_date == null) {
         $.notify("New challan date is required!", "error");
+      } else if (this.selected_rolls.length == 0) {
+        $.notify("Please select rolls", "error");
       } else {
-        var self = this;
         if (save_or_transfer == 1) {
-          self.btnLoader = true;
-          self.btnDisable = true;
+          this.btnLoader = true;
+          this.btnDisable = true;
         } else {
-          self.btnLoaderTransfer = true;
-          self.btnDisableTransfer = true;
+          this.btnLoaderTransfer = true;
+          this.btnDisableTransfer = true;
         }
-        self.inputField.saveOrTransfer = save_or_transfer;
-        axios.post("/store_inventory/transfer-inventory", self.inputField).then(function (response) {
+        this.inputField.rolls = this.selected_rolls;
+        this.inputField.saveOrTransfer = save_or_transfer;
+        axios.post("/store_inventory/transfer-inventory", this.inputField).then(function (response) {
           if (save_or_transfer == 1) {
-            self.btnLoader = false;
-            self.btnDisable = false;
+            this.btnLoader = false;
+            this.btnDisable = false;
           } else {
-            self.btnLoaderTransfer = false;
-            self.btnDisableTransfer = false;
+            this.btnLoaderTransfer = false;
+            this.btnDisableTransfer = false;
           }
           $.notify(response.data.message, response.data.status);
           if (response.data.status === "success") {
-            self.$parent.getListData();
-            self.$emit('hideModal');
+            this.$parent.getListData();
+            this.$emit('hideModal');
           }
         });
       }
@@ -74037,7 +74090,7 @@ var render = function render() {
     staticClass: "fa fa-spinner fa-spin"
   }) : _c("i", {
     staticClass: "fa fa-check-circle"
-  }), _vm._v(" Transfer Existing Items\n                        ")])])])]), _vm._v(" "), _c("div", {
+  }), _vm._v(" Tranfer With Current Data\n                        ")])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-body",
     staticStyle: {
       "padding-top": "20px"
@@ -74554,15 +74607,15 @@ var render = function render() {
     return _vm._l(rollList, function (roll, j) {
       return _c("tr", {
         key: i + "_" + j,
-        style: "background:".concat(_vm.inputField.rolls.includes(roll.id) ? "#c6e7c6" : "")
+        style: "background:".concat(_vm.selected_rolls.includes(roll.id) ? "#c6e7c6" : "")
       }, [_c("td", {
         staticClass: "text-center"
       }, [_c("input", {
         directives: [{
           name: "model",
           rawName: "v-model",
-          value: _vm.inputField.rolls,
-          expression: "inputField.rolls"
+          value: _vm.selected_rolls,
+          expression: "selected_rolls"
         }],
         attrs: {
           type: "checkbox",
@@ -74571,29 +74624,31 @@ var render = function render() {
         },
         domProps: {
           value: roll.id,
-          checked: Array.isArray(_vm.inputField.rolls) ? _vm._i(_vm.inputField.rolls, roll.id) > -1 : _vm.inputField.rolls
+          checked: Array.isArray(_vm.selected_rolls) ? _vm._i(_vm.selected_rolls, roll.id) > -1 : _vm.selected_rolls
         },
         on: {
           change: [function ($event) {
-            var $$a = _vm.inputField.rolls,
+            var $$a = _vm.selected_rolls,
               $$el = $event.target,
               $$c = $$el.checked ? true : false;
             if (Array.isArray($$a)) {
               var $$v = roll.id,
                 $$i = _vm._i($$a, $$v);
               if ($$el.checked) {
-                $$i < 0 && _vm.$set(_vm.inputField, "rolls", $$a.concat([$$v]));
+                $$i < 0 && (_vm.selected_rolls = $$a.concat([$$v]));
               } else {
-                $$i > -1 && _vm.$set(_vm.inputField, "rolls", $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+                $$i > -1 && (_vm.selected_rolls = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
               }
             } else {
-              _vm.$set(_vm.inputField, "rolls", $$c);
+              _vm.selected_rolls = $$c;
             }
-          }, _vm.calculateTotalRoll]
+          }, function ($event) {
+            return _vm.selectRoll();
+          }]
         }
       })]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v(_vm._s(i * 50 + (j + 1)))]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(i * 100 + (j + 1)))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
       }, [_vm._v(_vm._s(roll.roll_no))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"

@@ -115,8 +115,18 @@
                                         
                                         <tbody>
                                             <template v-for="(data, key) in tableData">
-                                                <tr :style="data.type != 'regular' ? 'background: rgb(247, 247, 247);' : ''">
-                                                    <template v-if="data.type == 'regular'">
+                                                <template v-if="data.type == 'line_total'">
+                                                    <tr :style="`background: rgb(247, 247, 247); cursor: pointer;`" @click="toggleDetails(data.line_id)" :class="{ opened: opened.includes(data.line_id) }">
+                                                        <td colspan="6" style="font-weight: 700;">{{ data.type == 'line_total' ? 'Total: Line ' + data.line_name : data.type == 'floor_total' ? 'Floor Total' : 'Grand Total' }}</td>
+                                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.in }}</td>
+                                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_in }}</td>
+                                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.out }}</td>
+                                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_out }}</td>
+                                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.wip }}</td>
+                                                    </tr>
+                                                </template>
+                                                <template v-if="data.type == 'regular'">
+                                                    <tr v-if="opened.includes(data.line_id)">
                                                         <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.line }}</td>
                                                         <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.buyer }}</td>
                                                         <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.style }}</td>
@@ -129,17 +139,8 @@
                                                         <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.out }}</td>
                                                         <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.total_out }}</td>
                                                         <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.wip }}</td>
-                                                    </template>
-                                                    <template v-else>
-                                                        <td colspan="6" style="font-weight: 700;">{{ data.type == 'line_total' ? 'Line Total' : data.type == 'floor_total' ? 'Floor Total' : 'Grand Total' }}</td>
-
-                                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.in }}</td>
-                                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_in }}</td>
-                                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.out }}</td>
-                                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_out }}</td>
-                                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.wip }}</td>
-                                                    </template>
-                                                </tr>
+                                                    </tr>
+                                                </template>
                                             </template>
                                         </tbody>
                                         
@@ -180,6 +181,8 @@
                  grandtotalOutSummary: 0,
                  grandTotalTillTodayInSummary: 0,
                  grandTotalTillTodayOutSummary: 0,
+
+                 opened: [],
                 
             };
         },
@@ -188,6 +191,14 @@
             this.fields.production_date = this.attributes.current_date;
         },
         methods: {
+            toggleDetails(id) {
+                const index = this.opened.indexOf(id);
+                if (index > -1) {
+                    this.opened.splice(index, 1)
+                } else {
+                    this.opened.push(id)
+                }
+            },
             filter() {
                 const query = $.param(this.fields);
                 if (this.fields.unit_id === null) {
@@ -197,6 +208,7 @@
                 } else {
                     this.loading = true;
                     this.po_loading = false;
+                    this.fields.action = 'web';
 
                     axios
                         .post(this.url + "/production-tracking/finishing_wip_report", this.fields)
@@ -206,6 +218,7 @@
                                 this.tableData = response.data.value;
                                 this.headerData = response.data.heading;
                                 this.by_qr = response.data.by_qr;
+                                this.loading = false;
                             //     // this.totalVariationSummary = 0;
                             //     // this.totalInSummary = 0;
                             //     // this.totalOutSummary = 0;
@@ -225,7 +238,6 @@
                             //         this.po_loading = true;
                             //     }
 
-                                this.loading = false;
                             //     this.urldata = this.url + "/production-tracking/sewing_wip_report/report-data-excel?&" + query;
                             } else {
                                 $.notify(response.data.message, response.data.type);

@@ -2933,6 +2933,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: 'center'
         }, {
+          title: "EPP",
+          type: "text",
+          key: "epp_acc_id",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
           title: "STL",
           type: "text",
           key: "stl_acc",
@@ -3006,6 +3013,27 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           title: "Interest On Lease Liability",
           type: "text",
           key: "int_lease_liability_acc_id",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
+          title: "LC Commission (%)",
+          type: "text",
+          key: "lc_commission",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
+          title: "Acceptance Commission (%)",
+          type: "text",
+          key: "acceptance_commission",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'center'
+        }, {
+          title: "Minimum Charge (BDT)",
+          type: "text",
+          key: "min_charge",
           isVisible: true,
           orderable: true,
           textAlign: 'center'
@@ -3186,7 +3214,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         bank_charge_acc: null,
         lease_acc_id: null,
         int_exp_acc_id: null,
-        int_lease_liability_acc_id: null
+        int_lease_liability_acc_id: null,
+        lc_commission: null,
+        acceptance_commission: null,
+        min_charge: null,
+        epp_acc_id: null
       };
       this.dialog = true;
       this.modalType = 'Add';
@@ -3232,6 +3264,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         upas_int_acc_id: parseInt(data.upas_int_acc_id),
         cf_acc_id: data.cf_acc_id ? parseInt(data.cf_acc_id) : null,
         fcc_acc_id: data.fcc_acc_id ? parseInt(data.fcc_acc_id) : null,
+        epp_acc_id: data.epp_acc_id ? parseInt(data.epp_acc_id) : null,
         discount_acc_id: data.discount_acc_id ? parseInt(data.discount_acc_id) : null,
         upas_expense_acc_id: data.upas_expense_acc_id ? parseInt(data.upas_expense_acc_id) : null,
         stl_acc_id: data.stl_acc_id ? parseInt(data.stl_acc_id) : null,
@@ -3244,7 +3277,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         bank_charge_acc: data.bank_charge_acc ? parseInt(data.bank_charge_acc) : null,
         lease_acc_id: data.lease_acc_id ? parseInt(data.lease_acc_id) : null,
         int_exp_acc_id: data.int_exp_acc_id ? parseInt(data.int_exp_acc_id) : null,
-        int_lease_liability_acc_id: data.int_lease_liability_acc_id ? parseInt(data.int_lease_liability_acc_id) : null
+        int_lease_liability_acc_id: data.int_lease_liability_acc_id ? parseInt(data.int_lease_liability_acc_id) : null,
+        lc_commission: data.lc_commission,
+        acceptance_commission: data.acceptance_commission,
+        min_charge: data.min_charge
       };
       this.dialog = true;
       this.modalType = 'Edit';
@@ -6861,16 +6897,11 @@ var render = function render() {
       return _c("td", {
         key: column_index,
         style: "text-align:".concat(column.textAlign)
-      }, [column.type === "sl" ? [_vm._v("\n                                                        " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                                    ")] : column.type === "text" ? [column.key === "fdr_acc_id" ? [_vm._v("\n                                                            " + _vm._s(row.fdr_acc_id ? "[" + _vm.attributes.coa[row.fdr_acc_id].code + "] " + _vm.attributes.coa[row.fdr_acc_id].name : "") + "\n                                                        ")] : column.key === "fdr_int_rcvbl_acc_id" ? [_vm._v("\n                                                            " + _vm._s(row.fdr_int_rcvbl_acc_id ? "[" + _vm.attributes.coa[row.fdr_int_rcvbl_acc_id].code + "] " + _vm.attributes.coa[row.fdr_int_rcvbl_acc_id].name : "") + "\n                                                        ")] : column.key === "fdr_int_income_acc_id" ? [_vm._v("\n                                                            " + _vm._s(row.fdr_int_income_acc_id ? "[" + _vm.attributes.coa[row.fdr_int_income_acc_id].code + "] " + _vm.attributes.coa[row.fdr_int_income_acc_id].name : "") + "\n                                                        ")] : column.key === "fdr_ait_acc_id" ? [_vm._v("\n                                                            " + _vm._s(row.fdr_ait_acc_id ? "[" + _vm.attributes.coa[row.fdr_ait_acc_id].code + "] " + _vm.attributes.coa[row.fdr_ait_acc_id].name : "") + "\n                                                        ")] : column.key === "bank_charge_acc" ? [_vm._v("\n                                                            " + _vm._s(row.bank_charge_acc ? "[" + _vm.attributes.coa[row.bank_charge_acc].code + "] " + _vm.attributes.coa[row.bank_charge_acc].name : "") + "\n                                                        ")] : column.key === "lease_acc_id" ? [_vm._v("\n                                                            " + _vm._s(row.lease_acc_id ? "[" + _vm.attributes.coa[row.lease_acc_id].code + "] " + _vm.attributes.coa[row.lease_acc_id].name : "") + "\n                                                        ")] : column.key === "int_exp_acc_id" ? [_vm._v("\n                                                            " + _vm._s(row.int_exp_acc_id ? "[" + _vm.attributes.coa[row.int_exp_acc_id].code + "] " + _vm.attributes.coa[row.int_exp_acc_id].name : "") + "\n                                                        ")] : column.key === "int_lease_liability_acc_id" ? [_vm._v("\n                                                            " + _vm._s(row.int_lease_liability_acc_id ? "[" + _vm.attributes.coa[row.int_lease_liability_acc_id].code + "] " + _vm.attributes.coa[row.int_lease_liability_acc_id].name : "") + "\n                                                        ")] : [_vm._v("\n                                                            " + _vm._s(row[column.key]) + "\n                                                        ")]] : column.type === "link" ? [_c("a", {
+      }, [column.type === "sl" ? [_vm._v("\n                                                        " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                                    ")] : column.type === "text" ? [column.key === "fdr_acc_id" ? [_vm._v("\n                                                            " + _vm._s(row.fdr_acc_id ? "[" + _vm.attributes.coa[row.fdr_acc_id].code + "] " + _vm.attributes.coa[row.fdr_acc_id].name : "") + "\n                                                        ")] : column.key === "fdr_int_rcvbl_acc_id" ? [_vm._v("\n                                                            " + _vm._s(row.fdr_int_rcvbl_acc_id ? "[" + _vm.attributes.coa[row.fdr_int_rcvbl_acc_id].code + "] " + _vm.attributes.coa[row.fdr_int_rcvbl_acc_id].name : "") + "\n                                                        ")] : column.key === "fdr_int_income_acc_id" ? [_vm._v("\n                                                            " + _vm._s(row.fdr_int_income_acc_id ? "[" + _vm.attributes.coa[row.fdr_int_income_acc_id].code + "] " + _vm.attributes.coa[row.fdr_int_income_acc_id].name : "") + "\n                                                        ")] : column.key === "fdr_ait_acc_id" ? [_vm._v("\n                                                            " + _vm._s(row.fdr_ait_acc_id ? "[" + _vm.attributes.coa[row.fdr_ait_acc_id].code + "] " + _vm.attributes.coa[row.fdr_ait_acc_id].name : "") + "\n                                                        ")] : column.key === "bank_charge_acc" ? [_vm._v("\n                                                            " + _vm._s(row.bank_charge_acc ? "[" + _vm.attributes.coa[row.bank_charge_acc].code + "] " + _vm.attributes.coa[row.bank_charge_acc].name : "") + "\n                                                        ")] : column.key === "lease_acc_id" ? [_vm._v("\n                                                            " + _vm._s(row.lease_acc_id ? "[" + _vm.attributes.coa[row.lease_acc_id].code + "] " + _vm.attributes.coa[row.lease_acc_id].name : "") + "\n                                                        ")] : column.key === "int_exp_acc_id" ? [_vm._v("\n                                                            " + _vm._s(row.int_exp_acc_id ? "[" + _vm.attributes.coa[row.int_exp_acc_id].code + "] " + _vm.attributes.coa[row.int_exp_acc_id].name : "") + "\n                                                        ")] : column.key === "int_lease_liability_acc_id" ? [_vm._v("\n                                                            " + _vm._s(row.int_lease_liability_acc_id ? "[" + _vm.attributes.coa[row.int_lease_liability_acc_id].code + "] " + _vm.attributes.coa[row.int_lease_liability_acc_id].name : "") + "\n                                                        ")] : column.key === "epp_acc_id" ? [_vm._v("\n                                                            " + _vm._s(row.epp_acc_id ? "[" + _vm.attributes.coa[row.epp_acc_id].code + "] " + _vm.attributes.coa[row.epp_acc_id].name : "") + "\n                                                        ")] : [_vm._v("\n                                                            " + _vm._s(row[column.key]) + "\n                                                        ")]] : column.type === "link" ? [_c("a", {
         attrs: {
           href: column.url
         }
-      }, [_vm._v(_vm._s(row[column.key]))])] : column.type === "object" ? [_vm._v("\n                                                        " + _vm._s(column.modifier(row[column.key], row)) + "\n                                                    ")] : column.type === "component" ? [_c(column.componentName, {
-        tag: "component",
-        attrs: {
-          value: row[column.key]
-        }
-      })] : column.type === "action" ? [_c("div", {
+      }, [_vm._v(_vm._s(row[column.key]))])] : column.type === "object" ? [_vm._v("\n                                                        " + _vm._s(column.modifier(row[column.key], row)) + "\n                                                    ")] : column.type === "action" ? [_c("div", {
         staticClass: "btn-group"
       }, [_c("a", {
         attrs: {
@@ -7311,6 +7342,33 @@ var render = function render() {
       placeholder: "Select Account..."
     },
     model: {
+      value: _vm.fields.epp_acc_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "epp_acc_id", $$v);
+      },
+      expression: "fields.epp_acc_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "fdr_ait_acc_id"
+    }
+  }, [_vm._v("EPP")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: Object.values(_vm.attributes.chart_of_accounts),
+      label: "value",
+      reduce: function reduce(acc) {
+        return acc.id;
+      },
+      selectable: function selectable(acc) {
+        return acc.selectable;
+      },
+      placeholder: "Select Account..."
+    },
+    model: {
       value: _vm.fields.stl_acc_id,
       callback: function callback($$v) {
         _vm.$set(_vm.fields, "stl_acc_id", $$v);
@@ -7591,7 +7649,94 @@ var render = function render() {
     attrs: {
       "for": "int_lease_liability_acc_id"
     }
-  }, [_vm._v("Interest On Lease Liability")])], 1)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Interest On Lease Liability")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-4"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.lc_commission,
+      expression: "fields.lc_commission"
+    }],
+    staticClass: "form-control text-right",
+    attrs: {
+      type: "text",
+      id: "lc_commission"
+    },
+    domProps: {
+      value: _vm.fields.lc_commission
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "lc_commission", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "lc_commission"
+    }
+  }, [_vm._v("LC Commission (%)")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-4"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.acceptance_commission,
+      expression: "fields.acceptance_commission"
+    }],
+    staticClass: "form-control text-right",
+    attrs: {
+      type: "text",
+      id: "acceptance_commission"
+    },
+    domProps: {
+      value: _vm.fields.acceptance_commission
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "acceptance_commission", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "acceptance_commission"
+    }
+  }, [_vm._v("Acceptance Commission (%)")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-4"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.min_charge,
+      expression: "fields.min_charge"
+    }],
+    staticClass: "form-control text-right",
+    attrs: {
+      type: "text",
+      id: "min_charge"
+    },
+    domProps: {
+      value: _vm.fields.min_charge
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "min_charge", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "min_charge"
+    }
+  }, [_vm._v("Minimum Charge (BDT)")])])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-md-12 text-right"

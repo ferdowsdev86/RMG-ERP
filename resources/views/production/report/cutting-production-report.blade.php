@@ -32,15 +32,15 @@
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">ORDER QTY</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">CUT PLAN QTY</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">CUT PLAN %</th>
-                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">DAY CUT</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle; background: #fff6db;" class="cutting-bg">DAY CUT</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">TOTAL CUT</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">BALANCE TO CUT</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">CUT %</th>
-                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">DAY INPUT</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle; background: #fff6db;" class="cutting-bg">DAY INPUT</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">TOTAL INPUT</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">INPUT BALANCE</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">EXPECTED DATE</th>
-                {{-- <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">REMARKS</th> --}}
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">REMARKS</th>
 
             </tr>
             </thead>
@@ -252,15 +252,15 @@
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $orderQty }}</td>
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $planQty  }}</td>
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $planPercent }}%</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{ $cuttingDay }}</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{ $cuttingTotal }}</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{ $cuttingTotalBalance }}</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{ $cuttingPercent }}%</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{$dayInputSewing}}</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{$dayInputTotalSewing}}</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{$dayInputBalance}}</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{$expectedDate}}</td>
-                                    {{-- <td style="border: 1px solid black; vertical-align: middle;color:white; text-align: center;{{'background:'.$bg.';'}}" >{{$remarks}}</td> --}}
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center; background: #fff6db; font-size: 14px;">{{ $cuttingDay }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $cuttingTotal }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $cuttingTotalBalance }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $cuttingPercent }}%</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center; background: #fff6db; font-size: 14px;">{{ $dayInputSewing }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $dayInputTotalSewing }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $dayInputBalance }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $expectedDate }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle;color:white; text-align: center;{{'background:'.$bg.';'}}" >{{$remarks}}</td>
                              </tr>
                             @endforeach
                         @endforeach
@@ -273,16 +273,16 @@
                 <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalOrderQty }}</td>
                 <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalPlanQty }}</td>
                 <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $planPercent }}%</td>
-                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalCuttingDayQty }}</td>
-                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" >{{ $totalCuttingQty }}</td>
-                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" >{{ $totalCuttingTotalBalance }}</td>
-                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" >{{$noOfItem!=0? number_format((float)($totalCuttingQtyPercent / $noOfItem), 2, '.', ''):0}}
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center; background: #fff6db; font-size: 14px;">{{ $totalCuttingDayQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalCuttingQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalCuttingTotalBalance }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{$noOfItem!=0? number_format((float)($totalCuttingQtyPercent / $noOfItem), 2, '.', ''):0}}
                     %
                 </td>
-                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" >{{$totalDayInputSewing}}</td>
-                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" >{{$totalDayInputTotalSewing}}</td>
-                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" >{{$totalDayInputBalance}}</td>
-                <td style=" border: 1px solid black;"></td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center; background: #fff6db; font-size: 14px;">{{$totalDayInputSewing}}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{$totalDayInputTotalSewing}}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{$totalDayInputBalance}}</td>
+                <td colspan="2" style="border: 1px solid black;"></td>
             </tr>
             </tbody>
         </table>

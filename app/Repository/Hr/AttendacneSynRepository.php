@@ -458,7 +458,7 @@ class AttendacneSynRepository
                         $lineId = $getLine[$lineName]??'';
                         // dd($lineId);
                         if($lineId == ''){
-                            DB::table('error')->insert(['msg' => 'Att syn line device issue - '.$value->area_alias.' - '.$as_info->as_id.' - '.$as_info->as_unit_id.' - '.$recordDate]);
+                            DB::table('error')->insert(['msg' => 'Att syn line device issue - '.$value->area_alias.' - '.$as_info->as_id.' - '.$as_info->as_unit_id]);
                             continue;
                         }
                         // dd($lineName);

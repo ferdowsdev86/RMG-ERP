@@ -80,15 +80,10 @@
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.wip }}</td>
                                     </tr>
                                 </template>
-                                <template v-if="data.type == 'floor_total'">
+                                <template v-else-if="data.type == 'floor_total'">
                                     <tr style="background: #d7f9ff">
-                                        <td style="font-weight: 700;">{{ 'Floor: ' + data.floor_name }}</td>
-
-                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_buyer }}</td>
-                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_style }}</td>
-                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_po }}</td>
-                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_clr }}</td>
-                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_clr_qty }}</td>
+                                        <td style="font-weight: 700;" colspan="6">{{ 'Floor: ' + data.floor_name }}</td>
+                                        
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.in }}</td>
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_in }}</td>
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.out }}</td>
@@ -96,7 +91,7 @@
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.wip }}</td>
                                     </tr>
                                 </template>
-                                <template v-if="data.type == 'regular'">
+                                <template v-else-if="data.type == 'regular'">
                                     <tr v-if="opened.includes(data.line_id)">
                                         <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.line }}</td>
                                         <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.buyer }}</td>
@@ -110,6 +105,18 @@
                                         <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.out }}</td>
                                         <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.total_out }}</td>
                                         <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.wip }}</td>
+                                    </tr>
+                                </template>
+
+                                <template v-else>
+                                    <tr style="background: #fffbd7">
+                                        <td style="font-weight: 700;" colspan="6">Grand Total</td>
+
+                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.in }}</td>
+                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_in }}</td>
+                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.out }}</td>
+                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_out }}</td>
+                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.wip }}</td>
                                     </tr>
                                 </template>
                         </template>

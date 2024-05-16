@@ -163,7 +163,7 @@ class AttendacneSynRepository
                 if($getlastSynId != ''){
                     $query->where('id', '>=', $getlastSynId);
                 }
-            $getData = $query->orderBy('id', 'asc')->limit(40)->get();
+            $getData = $query->orderBy('id', 'asc')->limit(30)->get();
             // dd($getData);
             if(count($getData) > 0){
                 $chunk = collect($getData)->chunk(5);
@@ -200,7 +200,7 @@ class AttendacneSynRepository
     public function ceilLineDeviceSyn()
     {
         $connection = 'ceilline';
-        $unit = 1;
+        $unit = 2;
         $timeColumn = 'ceil_line_device_syn';
         try {
             $getlastSynId = DB::table('hr_attsyn_setup')->pluck('ceil_line_device_syn')->first();
@@ -210,7 +210,7 @@ class AttendacneSynRepository
                 if($getlastSynId != ''){
                     $query->where('id', '>=', $getlastSynId);
                 }
-            $getData = $query->orderBy('id', 'asc')->limit(40)->get();
+            $getData = $query->orderBy('id', 'asc')->limit(30)->get();
             
             if(count($getData) > 0){
                 $chunk = collect($getData)->chunk(5);
@@ -458,7 +458,7 @@ class AttendacneSynRepository
                         $lineId = $getLine[$lineName]??'';
                         // dd($lineId);
                         if($lineId == ''){
-                            DB::table('error')->insert(['msg' => 'Att syn line device issue - '.$value->area_alias.' - '.$as_info->as_id.' - '.$as_info->as_unit_id.' - '.$recordDate]);
+                            DB::table('error')->insert(['msg' => 'Att syn line device issue - '.$value->area_alias.' - '.$as_info->as_id.' - '.$as_info->as_unit_id]);
                             continue;
                         }
                         // dd($lineName);

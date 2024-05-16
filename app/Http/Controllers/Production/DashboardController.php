@@ -137,6 +137,7 @@ class DashboardController extends Controller
         }
         $oprWiseData['buyer'] = collect($productionAchieved)->groupBy('buyer_id', true)->map(function($b, $bk)use($buyer){
             $p = (object)[];
+            $p->b_id = $buyer[$bk]->b_id;
             $p->buyer_name = $buyer[$bk]->b_shortname;
             $p->cutting = collect($b)->where('mr_operation_type_id', 1)->sum('prod_qty')??0;
             $p->sewing = collect($b)->where('mr_operation_type_id', 2)->sum('prod_qty')??0;
@@ -561,7 +562,8 @@ class DashboardController extends Controller
     }
 
     public function attnProdDetails(Request $request)
-    {
+    {   
+        // return $request->all();
         $selectedMonth = $request->month;
         $from_date = date('Y-m-01', strtotime($selectedMonth));
         $to_date = date('Y-m-t', strtotime($selectedMonth));
@@ -610,13 +612,20 @@ class DashboardController extends Controller
                 ->leftJoin('mr_style as stl', 'dp.stl_id', '=', 'stl.stl_id')
                 ->leftJoin('mr_buyer as byr', 'o.mr_buyer_b_id', '=', 'byr.b_id')
                 ->leftJoin('mr_material_color as mmc', 'dp.clr_id', '=', 'mmc.clr_id')
-                ->whereBetween('dp.prod_date', [$from_date, $to_date])
                 ->where('dp.status', 'Out')
                 ->where('dp.prod_unit_id', $request->unit)
                 ->where('dp.mr_operation_type_id', $request->opr_id);
+
+            if ($request->dailyDate) {
+                $query = $query->where('dp.prod_date', $request->dailyDate);
+            }else{
+                $query = $query->whereBetween('dp.prod_date', [$from_date, $to_date]);
+            }
+
             if ($request->b_id != 0) {
                 $query = $query->where('o.mr_buyer_b_id', $request->b_id);
             }
+            // dd($query->sum('prod_qty'));
             // $out = $query->sum('prod_qty');
             // $out = $query->get();
             $out = [

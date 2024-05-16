@@ -31,7 +31,7 @@ class SkillMatrixController extends Controller
 
 
     //    $emp = DB::table('mbm_ie.skill_matrix_master')->pluck('employee_id');
-      
+
     //     $hrValue = DB::table('hr_as_basic_info as h')
     //     ->leftJoin('hr_designation as d','h.as_designation_id','d.hr_designation_id')
     //     ->leftJoin('hr_as_adv_info as a','h.associate_id','a.emp_adv_info_as_id')
@@ -46,17 +46,17 @@ class SkillMatrixController extends Controller
     //     //dd($hrValue,$emp);
 
     //     foreach ($hrValue as $value) {
-         
-    //         DB::table('mbm_ie.skill_matrix_master')->where('employee_id', $value->associate_id) 
+
+    //         DB::table('mbm_ie.skill_matrix_master')->where('employee_id', $value->associate_id)
     //         ->update(['name' => $value->name,
     //                     'unit_id' => $value->as_unit_id,
     //                     'contract_no' => $value->contact,
     //                     'doj' => $value->doj,
     //                     'designation_id' => $value->as_designation_id
-    //                ]); 
-          
+    //                ]);
+
     //      }
-        
+
    //dd('succes');
 
     //    $employeesMinus = DB::table('mbm_ie.skill_matrix_master')->whereNotNull('temp_id')->pluck('temp_id');
@@ -73,7 +73,7 @@ class SkillMatrixController extends Controller
                 ->whereIn('u.hr_unit_id', auth()->user()->unit_permissions())
                 // ->whereNotIn('h.worker_id', $employeesMinus)
                 ->get();
-    
+
         $data['machines'] = DB::table('mbm_ie.machine_library')->select('id','machine_short_name')->get();
         $data['operations'] = DB::table('mbm_ie.operation_list')->select('id','operation_name')->get();
         $data['hr_designation'] = DB::table('hr_designation')->select('hr_designation_id','hr_designation_name')->whereIn('hr_designation_id', [298,374,398,414])->get();
@@ -92,7 +92,7 @@ class SkillMatrixController extends Controller
     public function list_data(Request $request)
     {
 
-       
+
         $data['type'] = 'error';
         try {
             $limit = 15;
@@ -127,7 +127,7 @@ class SkillMatrixController extends Controller
                     $to_efficiency = $request->to_efficiency;
                 }
             }
-          
+
             $query = DB::table('mbm_ie.skill_matrix_master as sm')
             ->leftJoin('hr_designation as d','sm.designation_id','d.hr_designation_id')
             ->leftJoin('hr_grade as g','d.grade_id','g.id')
@@ -190,7 +190,7 @@ class SkillMatrixController extends Controller
                         's.hr_section_name as section','ss.hr_subsec_name as sub_section','u.hr_unit_short_name as unit','h.as_contact as contact','g.grade_name')
                         ->where('h.associate_id',$value->employee_id)
                         ->first();
-                    
+
                     }else{
 
                         $data = DB::table('hr_worker_recruitment as h')
@@ -208,8 +208,8 @@ class SkillMatrixController extends Controller
 
                     }
 
-                    
-                   
+
+
                     if($data)
                     {
                         $value->name = $data->name ?? '';
@@ -250,7 +250,7 @@ class SkillMatrixController extends Controller
                 })->filter()->values();
                 return $q;
             })->filter()->values();
-             
+
             return SkillMatrixResource::collection($query);
         }catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
@@ -304,7 +304,7 @@ class SkillMatrixController extends Controller
 
     public function store(Request $request)
     {
-     
+
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -315,7 +315,7 @@ class SkillMatrixController extends Controller
 
                 $flag = DB::table('mbm_ie.skill_matrix_master')->where('temp_id',$request->employee_id)->whereMonth('last_update_date',date('m'))->exists();
                 $collection = collect($request->all())->only(['noom','noop','line_no','last_update_date',
-                'average_efficiency','total_earn_point','new_emp_designation_id','new_employee_salary','doj','unit_id','name','designation_id','contract_no'])
+                'average_efficiency','total_earn_point','new_emp_designation_id','new_employee_salary','doj','unit_id','name','designation_id','contract_no','process_grade'])
                 ->merge(['temp_id'=>$request->employee_id,'created_by'=>auth()->user()->id])
                 ->all();
                 $empTypeId = null;
@@ -330,14 +330,14 @@ class SkillMatrixController extends Controller
                 'worker_emp_type_id' => $empTypeId,
                 'revision_status' => 1,
                 'ie_status' => 1
-                ]); 
-           
+                ]);
+
                 }
                 else{
 
                 $flag = DB::table('mbm_ie.skill_matrix_master')->where('employee_id',$request->employee_id)->whereMonth('last_update_date',date('m'))->exists();
                 $collection = collect($request->all())->only(['employee_id','noom','noop','line_no','last_update_date',
-                'average_efficiency','proposed_increment','proposed_grade_id','proposed_gross_salary','total_earn_point','doj','unit_id','name','designation_id','contract_no'])
+                'average_efficiency','proposed_increment','proposed_grade_id','proposed_gross_salary','total_earn_point','doj','unit_id','name','designation_id','contract_no','process_grade'])
                 ->merge(['created_by'=>auth()->user()->id])
                 ->all();
             }
@@ -435,16 +435,16 @@ class SkillMatrixController extends Controller
         DB::beginTransaction();
         try {
 
-          
+
             if($request->employee_type == false)
             {
                 $collection = collect($request->all())->only(['noom','noop','line_no','last_update_date',
-                'average_efficiency','proposed_increment','proposed_grade_id','proposed_gross_salary','total_earn_point'])
+                'average_efficiency','proposed_increment','proposed_grade_id','proposed_gross_salary','total_earn_point','process_grade'])
                 ->merge(['updated_by'=>auth()->user()->id])
                 ->all();
             }else{
                 $collection = collect($request->all())->only(['noom','noop','line_no','last_update_date',
-                'average_efficiency','total_earn_point','new_emp_designation_id','new_employee_salary','doj','unit_id','name','designation_id','contract_no'])
+                'average_efficiency','total_earn_point','new_emp_designation_id','new_employee_salary','doj','unit_id','name','designation_id','contract_no','process_grade'])
                 ->merge(['updated_by'=>auth()->user()->id])
                 ->all();
                 DB::table('hr_worker_recruitment')->where('worker_id',$request->associate_id)->update([
@@ -452,7 +452,7 @@ class SkillMatrixController extends Controller
                     'worker_designation_id' => $request->new_emp_designation_id,
                     'revision_status' => 1,
                     'ie_status' => 1
-                   ]); 
+                   ]);
             }
 
             $master = SkillMatrixMaster::find($id)->update($collection);
@@ -555,8 +555,8 @@ class SkillMatrixController extends Controller
                 ->where('h.worker_id',$master->temp_id)
                 ->first();
             }
-           
-        } 
+
+        }
         $master = collect($master)->merge($info);
         $master['details'] = DB::table('mbm_ie.skill_matrix_details as d')
         ->leftJoin('mbm_ie.machine_library as m','d.machine_id','m.id')
@@ -623,7 +623,7 @@ class SkillMatrixController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-         
+
             $point = DB::table('mbm_ie.operation_list as op')
             ->leftJoin('mbm_ie.process_efficiency_point as pep','op.operation_type','pep.operation_type')
              ->where('op.id',$request->skills['operation_id'])
@@ -637,8 +637,8 @@ class SkillMatrixController extends Controller
             {
             $data['value'] = $point->new_operator_score ?? 0;
             }
-           
-           
+
+
            $data['type'] = 'success';
             DB::commit();
         } catch (\Throwable $th) {
@@ -647,17 +647,17 @@ class SkillMatrixController extends Controller
         }
         return response()->json($data);
     }
-    
+
     public function get_final_result(Request $request)
     {
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            
+
             $point = DB::table('mbm_ie.grade_point_salary as gps')
             ->where('gps.point_range',$request->total_earn_point)
             ->first();
-           
+
             $data['salary'] = $point->salary_range ?? 0;
             $data['grade'] = $point->grade_point;
             $data['designation'] = DB::table('hr_designation')
@@ -665,8 +665,8 @@ class SkillMatrixController extends Controller
                                 //->where('hr_designation_grade', $point->grade_point)
                                 ->whereIn('hr_designation_id', [298,374,398,414])
                                 ->get();
-                              
-           
+
+
            $data['type'] = 'success';
             DB::commit();
         } catch (\Throwable $th) {

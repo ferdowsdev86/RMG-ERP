@@ -310,78 +310,141 @@ class DashboardController extends Controller
 
     public function getFloorWiseEmp(Request $request)
     {
+        $specifiedDesignations = [298, 392, 255];
         $query = DB::table('hr_as_basic_info as bi')
             ->select(
                 'bi.as_floor_id',
-                'hf.hr_floor_name as floor_name',
+                DB::raw('LOWER(hf.hr_floor_name) as floor_name'),
                 'bi.as_line_id',
                 'hl.hr_line_name as line_name',
+                DB::raw('IF(bi.as_designation_id IN (' . implode(',', $specifiedDesignations) . '), bi.as_designation_id, "others") as designation_id'),
+                DB::raw('IF(bi.as_designation_id IN (' . implode(',', $specifiedDesignations) . '), hd.hr_designation_name, "Others") as designation_name'),
                 DB::raw('COUNT(bi.as_id) as empCount'),
                 DB::raw('GROUP_CONCAT(bi.as_id) as empIdArray')
             )
             ->leftJoin('hr_floor as hf', 'hf.hr_floor_id', '=', 'bi.as_floor_id')
             ->leftJoin('hr_line as hl', 'hl.hr_line_id', '=', 'bi.as_line_id')
+            ->leftJoin('hr_designation as hd', 'hd.hr_designation_id', '=', 'bi.as_designation_id')
             ->whereIn('bi.as_id', $request->params['idList'])
-            ->groupBy('bi.as_floor_id', 'hf.hr_floor_name', 'bi.as_line_id', 'hl.hr_line_name')
+            ->groupBy('hf.hr_floor_name', 'hl.hr_line_name', 'designation_id', 'designation_name')
+            ->orderByRaw('CAST(LOWER(hf.hr_floor_name) AS UNSIGNED), LOWER(hf.hr_floor_name)')
             ->get();
 
         $floorWiseData = [];
 
         foreach ($query as $item) {
-            $floorId = $item->as_floor_id;
+            $floorName = $item->floor_name;
             $lineId = $item->as_line_id;
-            
-            if (!isset($floorWiseData[$floorId])) {
-                $floorWiseData[$floorId] = [
-                    'as_floor_id' => $floorId,
-                    'floor_name' => $item->floor_name ?? 'N/A',
+            $designationId = $item->designation_id;
+            $designationName = $item->designation_name;
+
+            $floorKey = $floorName;
+
+            if (!isset($floorWiseData[$floorKey])) {
+                $floorWiseData[$floorKey] = [
+                    'floor_name' => $floorName ?? 'N/A',
                     'lines' => [],
                     'total_empCount' => 0,
+                    'empIdArray' => [],
+                    'designations' => [],
+                ];
+            }
+
+            $lineExists = false;
+            foreach ($floorWiseData[$floorKey]['lines'] as &$line) {
+                if ($line['as_line_id'] === $lineId) {
+                    $lineExists = true;
+                    break;
+                }
+            }
+
+            if (!$lineExists) {
+                $floorWiseData[$floorKey]['lines'][] = [
+                    'as_line_id' => $lineId,
+                    'line_name' => $item->line_name ?? 'N/A',
+                    'designations' => [],
+                    'empCount' => 0,
                     'empIdArray' => [],
                 ];
             }
 
-            if (is_null($lineId) || $item->line_name === 'N/A') {
-                // Find or create "N/A" line entry
-                $naLineKey = null;
-                foreach ($floorWiseData[$floorId]['lines'] as $key => $line) {
-                    if (is_null($line['as_line_id']) || $line['line_name'] === 'N/A') {
-                        $naLineKey = $key;
-                        break;
+            foreach ($floorWiseData[$floorKey]['lines'] as &$line) {
+                if ($line['as_line_id'] === $lineId) {
+                    if (!isset($line['designations'][$designationId])) {
+                        $line['designations'][$designationId] = [
+                            'designation_id' => $designationId,
+                            'designation_name' => $designationName,
+                            'empCount' => 0,
+                            'empIdArray' => [],
+                        ];
                     }
-                }
 
-                if (is_null($naLineKey)) {
-                    $floorWiseData[$floorId]['lines'][] = [
-                        'as_line_id' => null,
-                        'line_name' => 'N/A',
-                        'empCount' => 0,
-                        'empIdArray' => [],
-                    ];
-                    $naLineKey = count($floorWiseData[$floorId]['lines']) - 1;
-                }
+                    $line['designations'][$designationId]['empCount'] += $item->empCount;
+                    $line['designations'][$designationId]['empIdArray'] = array_merge(
+                        $line['designations'][$designationId]['empIdArray'],
+                        array_map('intval', explode(',', $item->empIdArray))
+                    );
 
-                // Merge "N/A" line data
-                $floorWiseData[$floorId]['lines'][$naLineKey]['empCount'] += $item->empCount;
-                $floorWiseData[$floorId]['lines'][$naLineKey]['empIdArray'] = array_merge(
-                    $floorWiseData[$floorId]['lines'][$naLineKey]['empIdArray'],
-                    array_map('intval', explode(',', $item->empIdArray))
-                );
-            } else {
-                $floorWiseData[$floorId]['lines'][] = [
-                    'as_line_id' => $lineId,
-                    'line_name' => $item->line_name ?? 'N/A',
-                    'empCount' => $item->empCount,
-                    'empIdArray' => array_map('intval', explode(',', $item->empIdArray)),
-                ];
+                    $line['empCount'] += $item->empCount;
+                    $line['empIdArray'] = array_merge(
+                        $line['empIdArray'],
+                        array_map('intval', explode(',', $item->empIdArray))
+                    );
+
+                    break;
+                }
             }
 
-            $floorWiseData[$floorId]['total_empCount'] += $item->empCount;
-            $floorWiseData[$floorId]['empIdArray'] = array_merge(
-                $floorWiseData[$floorId]['empIdArray'],
+            if (!isset($floorWiseData[$floorKey]['designations'][$designationId])) {
+                if ($designationName === 'OPERATOR') {
+                    $desSl = 0;
+                } elseif ($designationName === 'IRONMAN') {
+                    $desSl = 1;
+                } elseif ($designationName === 'HELPER') {
+                    $desSl = 2;
+                } else {
+                    $desSl = 3;
+                }
+            
+                $floorWiseData[$floorKey]['designations'][$designationId] = [
+                    'designation_id' => $designationId,
+                    'designation_name' => $designationName,
+                    'serial' => $desSl,
+                    'empCount' => 0,
+                    'empIdArray' => [],
+                ];
+            }            
+
+            $floorWiseData[$floorKey]['designations'][$designationId]['empCount'] += $item->empCount;
+            $floorWiseData[$floorKey]['designations'][$designationId]['empIdArray'] = array_merge(
+                $floorWiseData[$floorKey]['designations'][$designationId]['empIdArray'],
+                array_map('intval', explode(',', $item->empIdArray))
+            );
+
+            $floorWiseData[$floorKey]['total_empCount'] += $item->empCount;
+            $floorWiseData[$floorKey]['empIdArray'] = array_merge(
+                $floorWiseData[$floorKey]['empIdArray'],
                 array_map('intval', explode(',', $item->empIdArray))
             );
         }
+
+        foreach ($floorWiseData as &$floor) {
+            usort($floor['designations'], function ($a, $b) {
+                return $a['serial'] <=> $b['serial'];
+            });
+            foreach ($floor['lines'] as &$line) {
+                usort($line['designations'], function($a, $b) {
+                    if ($a['designation_name'] === 'OPERATOR') {
+                        return -1;
+                    } elseif ($b['designation_name'] === 'OPERATOR') {
+                        return 1;
+                    } else {
+                        return strcmp($a['designation_name'], $b['designation_name']);
+                    }
+                });
+            }
+            $floor['designations'] = array_values($floor['designations']);
+        }                    
 
         $formattedData = array_values($floorWiseData);
 

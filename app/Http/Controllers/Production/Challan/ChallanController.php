@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Production\Challan;
 
+use App\User;
 use Validator;
 use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
@@ -68,11 +69,18 @@ class ChallanController extends Controller
 
     public function dataTable(Request $request)
     {
+        $includeUsers = User::with('employee')->whereHas('employee',function($q){
+            $q->where('reporting_to',auth()->user()->associate_id);
+        })->pluck('id')->toArray();
+        array_push($includeUsers,auth()->user()->id);
         $pr_challan_master = DB::table('mbm_production.pr_challan_master as pcm')
             ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'pcm.ship_mode_id', 'ssm.id')
             ->leftJoin('hr_unit as u','pcm.unit_id','u.hr_unit_id')
             ->leftJoin('mr_buyer as b','pcm.mr_buyer_b_id','b.b_id')
             ->select('pcm.*','u.hr_unit_short_name as hr_unit_short_name','b.b_name as b_name','ssm.shipping_mode_name as shipping_mode_name')
+            // ->when(auth()->user()->canany(['Production Challan Receive List']),function($q) use ($includeUsers){
+            ->whereIn('pcm.created_by',$includeUsers)
+            // })
             ->when($request->filled('challan_no'), function ($q) use ($request) {
                 $q->where('pcm.challan_no', 'like', "%{$request->challan_no}%");
             })

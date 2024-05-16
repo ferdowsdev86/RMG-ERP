@@ -295,7 +295,7 @@
                 defaultOrder: "",
                 checkPerPage: "",
                 oldRowIndex: "",
-                challan_types:[{key:'Export', value:0},{key:'General',value:1}],
+                challan_types:[{key:'Export', value:0},{key:'General',value:1},{key:'Wash',value:2}],
                 showPerPage: [10, 20, 30, 50, 100, "All"],
                 dataUrl: window.location.origin + "/production/challan/challan_list",
 

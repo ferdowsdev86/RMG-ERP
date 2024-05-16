@@ -75,10 +75,10 @@
                                                 <td>{{ ++index }}</td>
                                                 <td class="nowrap">{{ item.buyer_name }}</td>
                                                 <td class="text-center cursor-pointer" @click.prevent="getDailyProdDetails(1, item.b_id, item.cutting)">{{ item.cutting?item.cutting:0 }}</td>
-                                                <td class="text-center cursor-pointer" @click.prevent="getDailyProdDetails(2, item.b_id, item.cutting)">{{ item.sewing?item.sewing:0 }}</td>
-                                                <td class="text-center cursor-pointer" @click.prevent="getDailyProdDetails(9, item.b_id, item.cutting)">{{ item.wash?item.wash:0 }}</td>
-                                                <td class="text-center cursor-pointer" @click.prevent="getDailyProdDetails(3, item.b_id, item.cutting)">{{ item.finishing?item.finishing:0 }}</td>
-                                                <td class="text-center cursor-pointer" @click.prevent="getDailyProdDetails(5, item.b_id, item.cutting)">{{ item.shipped?item.shipped:0 }}</td>
+                                                <td class="text-center cursor-pointer" @click.prevent="getDailyProdDetails(2, item.b_id, item.sewing)">{{ item.sewing?item.sewing:0 }}</td>
+                                                <td class="text-center cursor-pointer" @click.prevent="getDailyProdDetails(9, item.b_id, item.wash)">{{ item.wash?item.wash:0 }}</td>
+                                                <td class="text-center cursor-pointer" @click.prevent="getDailyProdDetails(3, item.b_id, item.finishing)">{{ item.finishing?item.finishing:0 }}</td>
+                                                <td class="text-center cursor-pointer" @click.prevent="getDailyProdDetails(5, item.b_id, item.shipped)">{{ item.shipped?item.shipped:0 }}</td>
                                             </tr>
                                             <tr>
                                                 <td colspan="2" class="font-bold">Total</td>
@@ -738,13 +738,15 @@
                                 <tr>
                                     <th class="text-center bg-custom text-white sticky-head">SL</th>
                                     <th class="text-center bg-custom text-white sticky-head">Floor Name</th>
+                                    <th class="text-center bg-custom text-white sticky-head">Floor Emp</th>
                                     <th v-if="lineWise" class="text-center bg-custom text-white sticky-head">Line Name</th>
-                                    <th class="text-center bg-custom text-white sticky-head">Employee Count</th>
+                                    <th v-if="lineWise" class="text-center bg-custom text-white sticky-head">Line Emp</th>
+                                    <th class="text-center bg-custom text-white sticky-head">Emp Count</th>
                                 </tr>
                             </thead>
                             <tbody v-if="showFloorWiseModalLoading">
                                 <tr>
-                                    <td :colspan="lineWise ? 4 : 3">
+                                    <td :colspan="lineWise ? 6 : 4">
                                         <center>
                                             <div class="spinner-border text-primary" role="status">
                                                 <span class="sr-only">Loading...</span>
@@ -758,17 +760,33 @@
                                     <tr :key="'floor-' + floorIndex" v-if="!lineWise">
                                         <td class="text-center">{{ floorIndex + 1 }}</td>
                                         <td class="text-center">{{ floor.floor_name }}</td>
-                                        <td class="text-center" style="cursor:pointer;" @click.prevent="tableDetails(floor.empIdArray, dailyDateDept)">{{ floor.total_empCount }}</td>
+                                        <td class="text-center" style="cursor:pointer;" @click.prevent="tableDetails(floor.empIdArray, dailyDateDept)"><a style="cursor:pointer;">{{ floor.total_empCount }}</a></td>
+                                        <table class="table table-striped table-sm table-bordered w-100 m-0">
+                                            <template v-for="(designation) in floor.designations">
+                                                <tr>
+                                                    <td class="text-center">{{ designation.designation_name }}</td>
+                                                    <td class="text-center" @click.prevent="tableDetails(designation.empIdArray, dailyDateDept)"><a style="cursor:pointer;">{{ designation.empCount }}</a></td>
+                                                </tr>
+                                            </template>
+                                        </table>
                                     </tr>
                                     <template v-if="lineWise">
                                         <tr :key="'floor-' + floorIndex">
                                             <td class="text-center" :rowspan="floor.lines.length + 1">{{ floorIndex + 1 }}</td>
                                             <td class="text-center" :rowspan="floor.lines.length + 1">{{ floor.floor_name }}</td>
-                                            <td class="text-center bg-light" colspan="2"><strong>Total Employees: {{ floor.total_empCount }}</strong></td>
+                                            <td class="text-center" :rowspan="floor.lines.length + 1" @click.prevent="tableDetails(floor.empIdArray, dailyDateDept)"><a style="cursor:pointer;">{{ floor.total_empCount }}</a></td>
                                         </tr>
                                         <tr v-for="(line, lineIndex) in floor.lines" :key="'line-' + floorIndex + '-' + lineIndex">
                                             <td class="text-center">{{ line.line_name }}</td>
-                                            <td class="text-center" style="cursor:pointer;" @click.prevent="tableDetails(line.empIdArray, dailyDateDept)">{{ line.empCount }}</td>
+                                            <td class="text-center" @click.prevent="tableDetails(line.empIdArray, dailyDateDept)"><a>{{ line.empCount }}</a></td>
+                                            <table class="table table-striped table-sm table-bordered w-100 m-0">
+                                                <template v-for="(designation) in line.designations">
+                                                    <tr>
+                                                        <td class="text-center">{{ designation.designation_name }}</td>
+                                                        <td class="text-center" style="cursor:pointer;" @click.prevent="tableDetails(designation.empIdArray, dailyDateDept)"><a>{{ designation.empCount }}</a></td>
+                                                    </tr>
+                                                </template>
+                                            </table>
                                         </tr>
                                     </template>
                                 </template>
@@ -928,7 +946,6 @@ export default {
     },
     methods: {
         getDailyProdDetails(opr_id, b_id, value){
-            console.log(opr_id, b_id, value);
             if(value > 0){
                 this.modalLoading = true;
                 this.showEmpModal = true;
@@ -942,7 +959,6 @@ export default {
                     }
                 })
                 .then(response => {
-                    console.log("response.data", response.data);
                     this.modalData = response.data;
                     this.modalLoading = false;
                 })
@@ -1992,9 +2008,15 @@ div#floor-wise-modal {
 .floor-wise .sticky-head {
     top: 0;
 }
-.modal-content {
+div#floor-wise-modal .sticky-head {
+    top: -17px;
+}
+#floor-wise-modal .modal-body {
+    height: 400px;
     overflow-y: scroll;
-    overflow-x: hidden;
+}
+.modal-content {
+    overflow: hidden;
     height: 80vh;
 }
 .chart-caption {

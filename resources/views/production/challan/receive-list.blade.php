@@ -1,5 +1,5 @@
 @extends('production.layout')
-@section('title', 'Challan List')
+@section('title', 'Challan Received List')
 @section('main-content')
     <div class="main-content">
         <div class="main-content-inner">

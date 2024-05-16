@@ -13,7 +13,7 @@ class ProcessAttAutoSynLineDevice implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public $timeout=500;
+    public $timeout=600;
     public $tries = 2;
     public $att;
     public $searchColumn;

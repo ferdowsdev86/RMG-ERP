@@ -151,33 +151,42 @@
                                     $totalCuttingQty += $cuttingTotal;
                                     $totalCuttingQtyPercent += (float) $cuttingPercent;
 
-                                    $remarks = 'Yet to cut';
+                                    $remarks = 'Not yet cut';
                                     $expectedDate = '';
                                     $color = 'bg-warning';
-                                    $bg = '#fc9e5b';
-                                    if($toleranceDate > date('Y-m-d'))
-                                    {
-                                        if($cuttingDay > 0 && abs($cuttingTotalBalance) > 0)
-                                        {
-                                            $totalRequiredDays = ceil(abs($cuttingTotalBalance)/$cuttingDay);
-                                            $expectedDate = date('Y-m-d',strtotime(date('Y-m-d').' +'.$totalRequiredDays.' days'));
-                                            if(($expectedDate <= $toleranceDate))
-                                            {
-                                                $color = 'bg-success';
-                                                $remarks = '';
-                                                $bg='#41e03b';
-                                            }else{
-                                                $color = 'bg-danger';
-                                                $remarks = 'As per plan shipment target will miss';
-                                                $bg='#d84a45';
-                                            }
+                                    $bg = '#ffae75';
 
+                                    if($cuttingTotalBalance > 0)
+                                    {
+                                        if($toleranceDate > date('Y-m-d'))
+                                        {
+                                            if($cuttingDay > 0)
+                                            {
+                                                $totalRequiredDays = ceil($cuttingTotalBalance/$cuttingDay);
+                                                $expectedDate = date('Y-m-d',strtotime(date('Y-m-d').' +'.$totalRequiredDays.' days'));
+                                                if(($expectedDate <= $toleranceDate))
+                                                {
+                                                    $color = 'bg-success';
+                                                    $remarks = '';
+                                                    $bg='#fff';
+                                                }else{
+                                                    $color = 'bg-danger';
+                                                    $remarks = 'Projected Shipment Target Miss';
+                                                    $bg='#ff7e79';
+                                                }
+
+                                            }
+                                        }else{
+                                            $color = 'bg-danger';
+                                            $remarks = 'Missed Target';
+                                            $bg='#ff7e79';
                                         }
                                     }else{
-                                        $color = 'bg-danger';
-                                        $remarks = 'Shipment target missed';
-                                        $bg='#d84a45';
+                                        $remarks = '';
+                                        $bg = '#fff';
                                     }
+
+
 
 
                                     $totalCuttingTotalBalance += $cuttingTotalBalance;

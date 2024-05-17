@@ -133,7 +133,11 @@ class SewingWIPReportController extends Controller
         $unitId = intval($request->unit_id);
         $floorId = intval($request->floor_id);
         $action = $request->action;
-
+        $purchase_orders = DB::table('mr_purchase_order')
+        ->whereRaw("DATE_ADD(po_ex_fty, INTERVAL 7 DAY) >= ?", [date('Y-m-d')])
+        ->select('po_id','po_ex_fty','po_no')
+        ->get()->keyBy('po_id');
+        $po_ids = collect($purchase_orders)->pluck('po_id')->all();
         // variables
         $oprId = 2; // sewing id
 
@@ -150,7 +154,7 @@ class SewingWIPReportController extends Controller
                                 ->where('prod_date', $productionDate)
                                 ->where('mr_operation_type_id', $oprId)
                                 ->where('prod_unit_id', $unitId)
-                                ->whereRaw("DATE_ADD(p.po_ex_fty, INTERVAL 7 DAY) >= ?", [date('Y-m-d')]);
+                                ->whereIn('dp.po_id',$po_ids);
 
         if ($floorId != 0) {
             $todaysProduction = $todaysProduction->where('pt.hr_floor_id', $floorId);
@@ -163,12 +167,13 @@ class SewingWIPReportController extends Controller
                 ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                 ->where('dp.prod_date', '<',  $productionDate)
                 ->where('dp.out_status', 1)
+                ->whereIn('dp.po_id',$po_ids)
                 ->get()
                 ->keyBy('po_line_key');
 
         // All till yesterday
         $allTillYesterday = DB::table('daily_productions as dp')
-                                    ->select('pt.id as pt_id', 'dp.prod_date', 'f.hr_floor_id', 'f.hr_floor_name', 
+                                    ->select('pt.id as pt_id', 'dp.prod_date', 'f.hr_floor_id', 'f.hr_floor_name',
                                     'h.hr_line_name', 'h.hr_line_id', 'h.serial as line_serial', 'b.b_id',
                                      'b.b_shortname', 's.stl_no', 'o.order_code', 'p.po_id', 'p.po_no', 'p.po_qty',
                                       'p.po_ex_fty', DB::raw("DATE_ADD(p.po_ex_fty, INTERVAL 7 DAY) as new_ex_fty"),'c.clr_id', 'c.clr_name', 'c.clr_code', 'dp.prod_qty',
@@ -184,9 +189,9 @@ class SewingWIPReportController extends Controller
                                     ->where('prod_date', '<=', $productionDate)
                                     ->where('mr_operation_type_id', $oprId)
                                     ->where('prod_unit_id', $unitId)
-                                    ->whereRaw("DATE_ADD(p.po_ex_fty, INTERVAL 7 DAY) >= ?", [date('Y-m-d')]);
+                                    ->whereIn('dp.po_id',$po_ids);
 
-        
+
         if ($floorId != 0) {
             $allTillYesterday = $allTillYesterday->where('pt.hr_floor_id', $floorId);
         }
@@ -217,7 +222,7 @@ class SewingWIPReportController extends Controller
         $allTillYesterday = $allTillYesterday->groupBy(['hr_floor_id', 'hr_line_id','po_id','clr_id','status']);
 
         $data = [];
-       
+
         $allTillYesterday->map(function($floor, $floorKey) use (&$data, $todaysProduction) {
             $floor->map(function($line, $lineKey) use (&$data, $floorKey, $todaysProduction) {
                 $line->map(function($po, $poKey) use (&$data, $floorKey, $lineKey, $todaysProduction) {
@@ -231,7 +236,7 @@ class SewingWIPReportController extends Controller
 
                             $r = count($data);
 
-                        
+
                             // dd($tolarance);
                             $tolarance = date('Y-m-d',strtotime($status->first()->po_ex_fty. ' -3 days'));
                             $data[$r] = [
@@ -292,30 +297,36 @@ class SewingWIPReportController extends Controller
                 $x['wip'] = $x['total_in'] - $x['total_out'];
 
                 if ($x['in'] == 0) {
-                    $x['remarks'] = 'Sewing pending';
-                    $x['remarks_class'] = 'bg-warning';
+                    $x['remarks'] = 'Pending Sewing';
+                    $x['remarks_class'] = '#ffae75';
                 }
 
                 $x['expected_date'] = null;
                 $cdate = date('Y-m-d');
-                $cdate = date('Y-m-d');
-                if ($x['tolarance_date'] > $cdate) {
-                    if ($x['in'] > 0 && $x['wip'] > 0) {
-                        $days = ceil($x['wip'] / $x['in']);
-                        $expectedDate =  date('Y-m-d',strtotime($cdate.' +'.$days.' days'));
-                        $x['expected_date'] = date('Y-m-d',strtotime($expectedDate));
-                        if ($x['expected_date'] <= $x['tolarance_date']) {
-                            $x['remarks'] = '';
-                            $x['remarks_class'] = 'bg-success';
-                        }else{
-                            $x['remarks'] = 'As per plan shipment target will miss';
-                            $x['remarks_class'] = 'bg-danger';
+                if($x['wip'] > 0)
+                {
+                    if ($x['tolarance_date'] > $cdate) {
+                        if ($x['in'] > 0) {
+                            $days = ceil($x['wip'] / $x['in']);
+                            $expectedDate =  date('Y-m-d',strtotime($cdate.' +'.$days.' days'));
+                            $x['expected_date'] = date('Y-m-d',strtotime($expectedDate));
+                            if ($x['expected_date'] <= $x['tolarance_date']) {
+                                $x['remarks'] = '';
+                                $x['remarks_class'] = '#fff';
+                            }else{
+                                $x['remarks'] = 'Projected Shipment Target Miss';
+                                $x['remarks_class'] = '#ff7e79';
+                            }
                         }
+                    }else{
+                        $x['remarks'] = 'Missed Target';
+                        $x['remarks_class'] = '#ff7e79';
                     }
                 }else{
-                    $x['remarks'] = 'Shipment Target Missed';
-                    $x['remarks_class'] = 'bg-danger';
+                    $x['remarks'] = '';
+                    $x['remarks_class'] = '#fff';
                 }
+
 
 
                 $o[] = $x;
@@ -330,27 +341,33 @@ class SewingWIPReportController extends Controller
 
                 if ($x['in'] == 0) {
                     $x['remarks'] = 'Sewing pending';
-                    $x['remarks_class'] = 'bg-warning';
+                    $x['remarks_class'] = '#ffae75';
                 }
 
                 $x['expected_date'] = null;
                 $cdate = date('Y-m-d');
-                if ($x['tolarance_date'] > $cdate) {
-                    if ($x['in'] > 0 && $x['wip'] > 0) {
-                        $days = ceil($x['wip'] / $x['in']);
-                        $expectedDate =  date('Y-m-d',strtotime($cdate.' +'.$days.' days'));
-                        $x['expected_date'] = date('Y-m-d',strtotime($expectedDate));
-                        if ($x['expected_date'] <= $x['tolarance_date']) {
-                            $x['remarks'] = '';
-                            $x['remarks_class'] = 'bg-success';
-                        }else{
-                            $x['remarks'] = 'As per plan shipment target will miss';
-                            $x['remarks_class'] = 'bg-danger';
+                if($x['wip'] > 0)
+                {
+                    if ($x['tolarance_date'] > $cdate) {
+                        if ($x['in'] > 0) {
+                            $days = ceil($x['wip'] / $x['in']);
+                            $expectedDate =  date('Y-m-d',strtotime($cdate.' +'.$days.' days'));
+                            $x['expected_date'] = date('Y-m-d',strtotime($expectedDate));
+                            if ($x['expected_date'] <= $x['tolarance_date']) {
+                                $x['remarks'] = '';
+                                $x['remarks_class'] = '#fff';
+                            }else{
+                                $x['remarks'] = 'Projected Shipment Target Miss';
+                                $x['remarks_class'] = '#ff7e79';
+                            }
                         }
+                    }else{
+                        $x['remarks'] = 'Missed Target';
+                        $x['remarks_class'] = '#ff7e79';
                     }
                 }else{
-                    $x['remarks'] = 'Shipment Target Missed';
-                    $x['remarks_class'] = 'bg-danger';
+                    $x['remarks'] = '';
+                    $x['remarks_class'] = '#fff';
                 }
 
                 $o[] = $x;

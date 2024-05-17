@@ -18,6 +18,7 @@ class ManagementReportBuilderController extends Controller
         $data = [
             'units' => Unit::where('hr_unit_id','<>',5)->select('hr_unit_id','hr_unit_short_name')->get(),
             'current_date' => date('Y-m-d', strtotime('-1 day')),
+            'today' => date('Y-m-d'),
             'floors' => collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id'),
 
         ];
@@ -68,7 +69,7 @@ class ManagementReportBuilderController extends Controller
             $to_date = date('Y-m-d', strtotime('+30 days', strtotime($input['production_date'])));
         }
         // dd($input);
-        // 
+        //
         $nonProdPO = DB::table('mr_purchase_order as a')
             ->select(
                 'c.stl_no',
@@ -164,7 +165,7 @@ class ManagementReportBuilderController extends Controller
         }elseif(count($nonProdPO) > 0){
             $prodPo = $nonProdPO;
         }
-        
+
         /*$master_data = DB::table('mr_purchase_order as a')
             ->select(
                 'c.stl_no',

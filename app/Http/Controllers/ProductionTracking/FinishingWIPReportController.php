@@ -38,7 +38,7 @@ class FinishingWIPReportController extends Controller
                 'current_date' => date('Y-m-d', strtotime('-1 day')),
                 'floors' => collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id')
             ];
-          
+
             return view('production.finishing-wip-report.index', compact('data'));
         } catch (\Exception $exception) {
             toastr()->error($exception->getMessage());
@@ -67,7 +67,11 @@ class FinishingWIPReportController extends Controller
         $unitId = intval($request->unit_id);
         $floorId = intval($request->floor_id);
         $action = $request->action;
-        
+        $purchase_orders = DB::table('mr_purchase_order')
+        ->whereRaw("DATE_ADD(po_ex_fty, INTERVAL 7 DAY) >= ?", [date('Y-m-d')])
+        ->select('po_id','po_ex_fty','po_no')
+        ->get()->keyBy('po_id');
+        $po_ids = collect($purchase_orders)->pluck('po_id')->all();
         // variables
         $oprId = 3; // sewing id
 
@@ -94,11 +98,11 @@ class FinishingWIPReportController extends Controller
                                 ->where('prod_date', $productionDate)
                                 ->where('mr_operation_type_id', $oprId)
                                 ->where('prod_unit_id', $unitId)
-                                ->whereRaw("DATE_ADD(p.po_ex_fty, INTERVAL 7 DAY) >= ?", [date('Y-m-d')]);
+                                ->whereIn('dp.po_id',$po_ids);
 
         if ($floorId != 0) {
             $todaysProduction = $todaysProduction->where('pt.hr_floor_id', $floorId);
-        }                         
+        }
 
         $todaysProduction = $todaysProduction->orderBy('line_serial')->get()->groupBy(['group_key']);
 
@@ -107,6 +111,7 @@ class FinishingWIPReportController extends Controller
                 ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                 ->where('dp.prod_date', '<',  $productionDate)
                 ->where('dp.out_status', 1)
+                ->whereIn('dp.po_id',$po_ids)
                 ->get()
                 ->keyBy('po_line_key');
 
@@ -123,14 +128,15 @@ class FinishingWIPReportController extends Controller
                                     ->leftJoin('mr_material_color as c', 'c.clr_id', 'dp.clr_id')
                                     ->where('prod_date', '<=', $productionDate)
                                     ->where('mr_operation_type_id', $oprId)
-                                    ->where('prod_unit_id', $unitId);
+                                    ->where('prod_unit_id', $unitId)
+                                    ->whereIn('dp.po_id',$po_ids);
 
         if ($floorId != 0) {
             $allTillYesterday = $allTillYesterday->where('pt.hr_floor_id', $floorId);
         }
 
         $allTillYesterday = $allTillYesterday->orderBy('line_serial')->get();
-        
+
 
         $allTillYesterday =  collect($allTillYesterday)->filter(function ($value) use ($productionDate, $lockPo) {
             if (intval($value->prod_qty) == 0) {
@@ -139,38 +145,38 @@ class FinishingWIPReportController extends Controller
 
             return true;
         });
-        
+
         $allTillYesterday = collect($allTillYesterday)->filter(function ($value) use ($lockPo) {
             $lockData = $lockPo[$value->po_id . '-' . $value->hr_line_id] ?? '';
 
             if ($lockData == "") {
                 return true;
-            } 
-            
+            }
+
             return false;
         });
-        
+
         unset($lockPo);
-        
+
         $allTillYesterday = $allTillYesterday->groupBy(['hr_floor_id', 'hr_line_id','po_id','clr_id','status']);
-        
+
         $data = [];
-        
+
         $allTillYesterday->map(function($floor, $floorKey) use (&$data, $todaysProduction) {
             $floor->map(function($line, $lineKey) use (&$data, $floorKey, $todaysProduction) {
                 $line->map(function($po, $poKey) use (&$data, $floorKey, $lineKey, $todaysProduction) {
                     $po->map(function($color, $colorKey) use (&$data, $floorKey, $lineKey, $poKey, $todaysProduction) {
                         $color->map(function($status, $statusKey) use (&$data, $floorKey, $lineKey, $poKey, $colorKey, $todaysProduction) {
-                            $total = $status->map(function($dp) { 
+                            $total = $status->map(function($dp) {
                                 $dp->prod_qty = intval($dp->prod_qty);
 
                                 return $dp;
                             })->sum('prod_qty');
-                            
+
                             $r = count($data);
 
-                            $tolarance = Carbon::parse($status->first()->po_ex_fty)->subDays(3);
-                            
+                            $tolarance = date('Y-m-d',strtotime($status->first()->po_ex_fty. ' -3 days'));
+
                             $data[$r] = [
                                 'type' => 'regular',
                                 'line_serial' => $status->first()->line_serial,
@@ -184,6 +190,7 @@ class FinishingWIPReportController extends Controller
                                 'po_id' => $status->first()->po_id,
                                 'po' => $status->first()->po_no,
                                 'po_ex_fty' => $status->first()->po_ex_fty,
+                                'tolarance_date' => $tolarance,
                                 'clr' => $status->first()->clr_name,
                                 'clr_qty' => $status->first()->po_qty,
                                 'group_key' => $status->first()->group_key,
@@ -193,16 +200,16 @@ class FinishingWIPReportController extends Controller
                                 'total_in' => 0,
                                 'total_out' => 0
                             ];
-                            
+
                             if (isset($todaysProduction->toArray()[$status->first()->group_key])) {
                                 $data[$r][strtolower($statusKey)] = intval($todaysProduction->toArray()[$status->first()->group_key][0]->prod_qty);
                             }
-                            
+
                             $data[$r]['total_'.strtolower($statusKey)] = $total;
                         });
                     });
                 });
-                
+
             });
         });
 
@@ -226,25 +233,82 @@ class FinishingWIPReportController extends Controller
                 }
 
                 $x['wip'] = $x['total_in'] - $x['total_out'];
-
+                if ($x['in'] == 0) {
+                    $x['remarks'] = 'Finishing Pending';
+                    $x['remarks_class'] = '#ffae75';
+                }
+                $x['expected_date'] = null;
+                $cdate = date('Y-m-d');
+                if($x['wip'] > 0)
+                {
+                    if ($x['tolarance_date'] > $cdate) {
+                        if ($x['in'] > 0) {
+                            $days = ceil($x['wip'] / $x['in']);
+                            $expectedDate =  date('Y-m-d',strtotime($cdate.' +'.$days.' days'));
+                            $x['expected_date'] = date('Y-m-d',strtotime($expectedDate));
+                            if ($x['expected_date'] <= $x['tolarance_date']) {
+                                $x['remarks'] = '';
+                                $x['remarks_class'] = '#fff';
+                            }else{
+                                $x['remarks'] = 'Projected Shipment Target Miss';
+                                $x['remarks_class'] = '#ff7e79';
+                            }
+                        }
+                    }else{
+                        $x['remarks'] = 'Missed Target';
+                        $x['remarks_class'] = '#ff7e79';
+                    }
+                }else{
+                    $x['remarks'] = '';
+                    $x['remarks_class'] = '#fff';
+                }
                 $o[] = $x;
             } else {
                 $x = $v->toArray()[0];
                 if (intval($x['total_in']) == 0) {
                     $x['wip'] = 0 - intval($x['total_out']);
-                } 
+                }
                 if (intval($x['total_out']) == 0) {
                     $x['wip'] = intval($x['total_in']);
+                }
+                if ($x['in'] == 0) {
+                    $x['remarks'] = 'Finishing Pending';
+                    $x['remarks_class'] = '#ffae75';
+                }
+                $x['expected_date'] = null;
+                $cdate = date('Y-m-d');
+                if($x['wip'] > 0)
+                {
+                    if ($x['tolarance_date'] > $cdate) {
+                        if ($x['in'] > 0) {
+                            $days = ceil($x['wip'] / $x['in']);
+                            $expectedDate =  date('Y-m-d',strtotime($cdate.' +'.$days.' days'));
+                            $x['expected_date'] = date('Y-m-d',strtotime($expectedDate));
+                            if ($x['expected_date'] <= $x['tolarance_date']) {
+                                $x['remarks'] = '';
+                                $x['remarks_class'] = '#fff';
+                            }else{
+                                $x['remarks'] = 'Projected Shipment Target Miss';
+                                $x['remarks_class'] = '#ff7e79';
+                            }
+                        }
+                    }else{
+                        $x['remarks'] = 'Missed Target';
+                        $x['remarks_class'] = '#ff7e79';
+                    }
+                }else{
+                    $x['remarks'] = '';
+                    $x['remarks_class'] = '#fff';
                 }
                 $o[] = $x;
             }
         });
 
         unset($data);
-  
+
         $d = [];
         $o = collect($o)->groupBy(['floor_id', 'line_id']);
-        
+
         $o->map(function($f, $fk) use (&$d) {
             $floor_in_total = 0;
             $floor_out_total = 0;
@@ -260,7 +324,7 @@ class FinishingWIPReportController extends Controller
 
                 $out = $l->sum('out');
                 $floor_out_total += $out;
-                
+
                 $total_in = $l->sum('total_in');
                 $floor_total_in_total += $total_in;
 
@@ -332,8 +396,8 @@ class FinishingWIPReportController extends Controller
             ->where('hr_floor_id',$floorId)
             ->first()->hr_floor_name;
         }
-        
-        $heading =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-Y", strtotime($request->production_date)),'floor_name'=>$floorName]; 
+
+        $heading =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-Y", strtotime($request->production_date)),'floor_name'=>$floorName];
 
         $byQr = DB::table('production_output_actions as pa')
                     ->select('dp.po_id', 'pa.hr_line_id', DB::raw("count(`pa`.`id`) as total"))
@@ -346,7 +410,7 @@ class FinishingWIPReportController extends Controller
                     ->where('pa.production_date', $request->production_date)->groupBy('dp.po_id')->get();
 
         // dd($byQr);
-    
+
         $data = [
             'type' => 'success',
             'heading' => $heading,

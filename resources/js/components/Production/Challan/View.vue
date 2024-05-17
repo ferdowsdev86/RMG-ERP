@@ -336,6 +336,7 @@
                                     <th scope="col" style="text-align: center;">Color</th>
                                     <th scope="col" style="text-align: center;">PO Qty</th>
                                     <th scope="col" style="text-align: center;">Shipped Qty</th>
+                                    <th scope="col" style="text-align: center;" v-if="[8,17].includes(parseInt(resultData.master_data.unit_id))">Reject Qty</th>
                                     <th scope="col" style="text-align: center;">Remarks</th>
                                 </tr>
                             </thead>
@@ -372,6 +373,9 @@
                                     <td style="text-align: center;">
                                         {{ order_item.shift_qty }}
                                     </td>
+                                    <td style="text-align: center;" v-if="[8,17].includes(parseInt(resultData.master_data.unit_id))">
+                                        {{ order_item.reject_qty }}
+                                    </td>
                                     <td style="text-align: center;">
                                         {{ order_item.remarks }}
                                     </td>
@@ -380,6 +384,7 @@
                                     <td style="font-weight: 600 !important;text-align: right;" colspan="7">Total</td>
                                     <td style="font-weight: 600 !important;text-align: center;">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.po_qty||0),0) }}</td>
                                     <td style="font-weight: 600 !important;text-align: center;">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.shift_qty||0),0) }}</td>
+                                    <td style="font-weight: 600 !important;text-align: center;" v-if="[8,17].includes(parseInt(resultData.master_data.unit_id))">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.reject_qty||0),0) }}</td>
                                     <td></td>
                                 </tr>
                             </tbody>

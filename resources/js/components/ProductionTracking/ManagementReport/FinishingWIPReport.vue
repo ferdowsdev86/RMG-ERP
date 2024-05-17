@@ -46,17 +46,20 @@
                 <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick">
                     <thead>
                         <tr>
-                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Line</th>
-                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Buyer</th>
-                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Style</th>
+                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">LINE</th>
+                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">BUYER</th>
+                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">STYLE</th>
                             <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">PO NO</th>
-                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">Color</th>
+                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">DELIVERY DATE</th>
+                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">COLOR</th>
                             <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">OR/Qty</th>
                             <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">D/INPUT</th>
                             <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">T/INPUT</th>
                             <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">D/OUTPUT</th>
                             <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">T/OUTPUT</th>
                             <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">WIP</th>
+                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">EXPECTED DATE</th>
+                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">REMARKS</th>
                         </tr>
                     </thead>
 
@@ -71,6 +74,7 @@
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_buyer }}</td>
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_style }}</td>
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_po }}</td>
+                                        <td>&nbsp;</td>
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_clr }}</td>
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_clr_qty }}</td>
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.in }}</td>
@@ -78,30 +82,28 @@
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.out }}</td>
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_out }}</td>
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.wip }}</td>
+                                        <td colspan="2">&nbsp;</td>
                                     </tr>
                                 </template>
-                                <template v-if="data.type == 'floor_total'">
+                                <template v-else-if="data.type == 'floor_total'">
                                     <tr style="background: #d7f9ff">
-                                        <td style="font-weight: 700;">{{ 'Floor: ' + data.floor_name }}</td>
+                                        <td style="font-weight: 700;" colspan="7">{{ 'Floor: ' + data.floor_name }}</td>
 
-                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_buyer }}</td>
-                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_style }}</td>
-                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_po }}</td>
-                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_clr }}</td>
-                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_clr_qty }}</td>
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.in }}</td>
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_in }}</td>
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.out }}</td>
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_out }}</td>
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.wip }}</td>
+                                        <td colspan="2">&nbsp;</td>
                                     </tr>
                                 </template>
-                                <template v-if="data.type == 'regular'">
+                                <template v-else-if="data.type == 'regular'">
                                     <tr v-if="opened.includes(data.line_id)">
                                         <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.line }}</td>
                                         <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.buyer }}</td>
                                         <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.style }}</td>
                                         <td :data-line-id="data.line_id" :data-po-id="data.po_id" :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.po }}</td>
+                                        <td :data-line-id="data.line_id" :data-po-id="data.po_id" :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.po_ex_fty }}</td>
                                         <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.clr }}</td>
                                         <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.clr_qty }}</td>
 
@@ -110,6 +112,21 @@
                                         <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.out }}</td>
                                         <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.total_out }}</td>
                                         <td :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.wip }}</td>
+                                        <td class="text-center" :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'" :data-tollarance-date="data.tolarance_date">{{ data.expected_date }}</td>
+                                        <td class="text-center" :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : `background-color: ${data.remarks_class};color:white;`">{{ data.remarks }}</td>
+                                    </tr>
+                                </template>
+
+                                <template v-else>
+                                    <tr style="background: #fffbd7">
+                                        <td style="font-weight: 700;" colspan="7">Grand Total</td>
+
+                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.in }}</td>
+                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_in }}</td>
+                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.out }}</td>
+                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.total_out }}</td>
+                                        <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-right">{{ data.wip }}</td>
+                                        <td colspan="2">&nbsp;</td>
                                     </tr>
                                 </template>
                         </template>

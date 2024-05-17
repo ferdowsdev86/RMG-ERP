@@ -232,7 +232,7 @@
                                 </div>
                                 <div class="row">
                                     <div class="px-3 w-100 table-responsive"
-                                        style="max-height: calc(100vh - 345px); z-index: 0">
+                                        style="max-height: calc(100vh - 345px);">
                                         <table class="table table-sm table-bordered table-hover" style="display: table">
                                             <thead>
                                                 <tr class="sticky-top" style="background: aliceblue;">
@@ -485,7 +485,7 @@
                                 <div class="col-md-12">
 
                                     <div class="w-100 table-responsive"
-                                        style="max-height: calc(100vh - 220px); z-index: 0">
+                                        style="max-height: calc(100vh - 220px); z-index: 99;">
                                         <table class="table table-sm table-bordered table-hover">
                                             <thead>
                                                 <tr class="sticky-top" style="background: aliceblue;">
@@ -498,6 +498,7 @@
                                                     <th class="bg-primary sticky-head text-center">Color</th>
                                                     <th class="bg-primary sticky-head text-center">PO Qty</th>
                                                     <th class="bg-primary sticky-head text-center">Transfer Qty</th>
+                                                    <th class="bg-primary sticky-head text-center" v-if="[8,17].includes(inputField.unit)">Reject Qty</th>
                                                     <th class="bg-primary sticky-head text-center">Remarks</th>
                                                     <th class="bg-primary sticky-head text-center"><i class="fa fa-trash"></i></th>
                                                 </tr>
@@ -516,6 +517,9 @@
                                                         <td class="text-center">
                                                             <input type="text" class="form-control text-center" v-model="po.transfer_qty" :id="`wash_qty_${po.po_id}`">
                                                         </td>
+                                                        <td class="text-center" v-if="[8,17].includes(inputField.unit)">
+                                                            <input type="text" class="form-control text-center" v-model="po.reject_qty" :id="`wash_qty_${po.po_id}`">
+                                                        </td>
                                                         <td class="text-center">
                                                             <input type="text" class="form-control text-center" v-model="po.remarks" :id="`remarks_${po.po_id}`">
                                                         </td>
@@ -523,7 +527,7 @@
                                                     </tr>
                                                 </template>
                                                 <template v-else>
-                                                    <tr><td colspan="11" class="text-center text-danger font-weight-bold">No Data Available</td></tr>
+                                                    <tr><td :colspan="[8,17].includes(inputField.unit) ? 12 : 11" class="text-center text-danger font-weight-bold">No Data Available</td></tr>
                                                 </template>
                                             </tbody>
                                         </table>
@@ -1069,7 +1073,9 @@ export default {
     height: 35px;
     border-color: #d7dbda !important;
 }
-
+.sticky-top{
+    z-index: 999 !important;
+}
 .modal-header {
     position: sticky;
     top: 0;

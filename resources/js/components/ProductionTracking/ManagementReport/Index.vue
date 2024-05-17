@@ -256,6 +256,7 @@ export default {
     created() {
         this.fields.production_date = this.attributes.current_date;
         this.fields.unit_id = this.attributes.unit_id;
+
         this.getFloors();
     },
     methods: {
@@ -398,20 +399,26 @@ export default {
             this.tableData= [];
             this.headerData= [];
             this.by_qr= [];
+            this.fields.unit_id = this.attributes.unit_id;
+
+
             if(['sewing_line_wise','finishing_line_wise','wash_send_receive'].includes(this.fields.report_type))
             {
-
+                this.fields.production_date = this.attributes.current_date;
+                this.getFloors();
+                this.filter();
             }else if(['cut_to_ship'].includes(this.fields.report_type))
             {
                 this.floorSection=false;
                 this.indStyleSection=true;
                 this.poInputSection=true;
                 this.orderSection=true;
-                this.fields.production_date = this.attributes.current_date;
-                this.fields.unit_id = this.attributes.unit_id;
+                this.fields.production_date = this.attributes.today;
+                this.filter();
             }else{
                 this.styleSection=true;
                 this.poSection=true;
+                this.getFloors();
             }
             if(this.static_layout_reports.includes(this.fields.report_type))
             {
@@ -459,38 +466,42 @@ export default {
         getFloors() {
             this.floors = [];
             this.fields.floor_id = null;
-            let unit_id = this.fields.unit_id;
-            let production_date = this.fields.production_date;
-            this.floors = [];
-            let operation = '';
-            if(this.fields.report_type == 'cutting_daily_production')
-            {
-                operation = 1;
-            }else if(this.fields.report_type == 'sewing_line_wise')
-            {
-                operation = 2;
-            }else if(this.fields.report_type == 'finishing_line_wise')
-            {
-                operation = 3;
-            }else if(this.fields.report_type == 'wash_send_receive')
-            {
-                operation = 9;
-            }
-            if (unit_id !== null) {
-                axios
-                    .get("/production-tracking/date-wise-floors?unit_id=" + unit_id + "&production_date=" + production_date+"&operation="+operation)
-                    .then((response) => {
-                        this.floors = response.data;
-                        if(this.floors.length == 0)
-                        {
-                            $.notify("Floor Data Empty", "error");
-                        }
+            if(this.fields.report_type !== 'cut_to_ship'){
+                let unit_id = this.fields.unit_id;
+                let production_date = this.fields.production_date;
+                this.floors = [];
+                let operation = '';
+                if(this.fields.report_type == 'cutting_daily_production')
+                {
+                    operation = 1;
+                }else if(this.fields.report_type == 'sewing_line_wise')
+                {
+                    operation = 2;
+                }else if(this.fields.report_type == 'finishing_line_wise')
+                {
+                    operation = 3;
+                }else if(this.fields.report_type == 'wash_send_receive')
+                {
+                    operation = 9;
+                }
+                if (unit_id !== null) {
+                    axios
+                        .get("/production-tracking/date-wise-floors?unit_id=" + unit_id + "&production_date=" + production_date+"&operation="+operation)
+                        .then((response) => {
+                            this.floors = response.data;
+                            this.fields.floor_id = '';
+                            // if(this.floors.length == 0)
+                            // {
+                            //     $.notify("Floor Data Empty", "error");
+                            // }
 
-                    })
-                    .catch((err) => {
-                        console.error(err);
-                    });
+                        })
+                        .catch((err) => {
+                            console.error(err);
+                        });
+                }
             }
+
         },
 
         getFloorsData() {
@@ -582,6 +593,7 @@ export default {
         if(this.fields.report_type !== 'cut_to_ship')
         {
             this.fields.production_date = this.attributes.current_date;
+            this.filter();
         }
         // this.fields.month = this.attributes.current_month;
         // if (this.attributes.input.report_type !== undefined && this.attributes.input.report_type !== "") {

@@ -16,7 +16,7 @@ class WashSendReceiveStatusController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Response|\Illuminate\Contracts\View\Factory|\Illuminate\View\View
      */
     public function index()
     {
@@ -29,25 +29,15 @@ class WashSendReceiveStatusController extends Controller
                 'floors' => collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id'),
                    ];
 
-            $data['html'] = '<div></div>';       
-          
+            $data['html'] = '<div></div>';
+
           return view('production.wash-send-receive-report.index', compact('data'));
         } catch (\Exception $exception) {
 
             toastr()->error($exception->getMessage());
             return redirect()->back();
         }
-   
-    }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
     }
 
     /**
@@ -60,7 +50,6 @@ class WashSendReceiveStatusController extends Controller
     {
         $data['type'] = 'error';
         try {
-
             $unit = $request->unit_id;
             $productionDate = $request->production_date;
             $floor = $request->floor_id;
@@ -79,60 +68,67 @@ class WashSendReceiveStatusController extends Controller
                 ->first()->hr_floor_name;
             }
 
-            $headerData =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-Y", strtotime($request->production_date)),'floor_name'=>$floorName];      
-        
-            $dailyProductionReport = DB::table('daily_productions as p')
-            ->leftJoin('pt_sewing_daily_line_targets as pt','p.pt_daily_line_target_id', 'pt.id')
-            ->leftJoin('hr_unit as u','p.prod_unit_id', 'u.hr_unit_id')
-            ->leftJoin('hr_line as l','pt.hr_line_id', 'l.hr_line_id')
-            ->leftJoin('hr_floor as f','pt.hr_floor_id', 'f.hr_floor_id')
-            ->leftJoin('mr_operation as op','p.mr_operation_type_id', 'op.opr_id')
-            ->leftJoin('mr_style as s','p.stl_id', 's.stl_id')
-            ->leftJoin('mr_order_entry as oe','p.order_id', 'oe.order_id')
-            ->leftJoin('mr_purchase_order as po','p.po_id', 'po.po_id')
-            ->leftJoin('mr_material_color as mc','p.clr_id', 'mc.clr_id')
-            ->leftJoin('mr_buyer as b','oe.mr_buyer_b_id', 'b.b_id')
+            $headerData =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-Y", strtotime($request->production_date)),'floor_name'=>$floorName];
+            $purchase_orders = DB::table('mr_purchase_order as po')
             ->leftJoin('mr_country as c','po.po_delivery_country', 'c.cnt_id')
-            ->select('p.*','b.b_shortname','oe.mr_buyer_b_id','s.stl_no','oe.order_code','po.po_no','mc.clr_name','op.opr_name','po.po_ex_fty','po.po_qty','oe.order_qty','c.cnt_name','s.stl_garment_description',DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id,p.clr_qty) as group_key"))
-            ->when($request->unit_id, function($q) use ($request){
-                $q->where('p.prod_unit_id',$request->unit_id);
+            ->whereRaw("DATE_ADD(po.po_ex_fty, INTERVAL 7 DAY) >= ?", [date('Y-m-d')])
+            ->select('po.po_id','po.po_ex_fty','po.po_no','po.po_qty','c.cnt_name')
+            ->when(isset($request->po_ids) && count($request->po_ids) > 0,function($q) use ($request){
+                $q->whereIn('po.po_id',$request->po_ids);
             })
-            ->when($request->production_date, function($q) use ($request){
-                $q->where('pt.production_date',$request->production_date);
-            })
-            ->when($request->floor_id, function($q) use ($request){
-                $q->where('pt.hr_floor_id',$request->floor_id);
-            })
-            ->where('pt.opr_id',9)
-            ->groupBy('group_key');
-          
-         
-            $dailyProductionAllData = DB::table('daily_productions')
-                                      ->where('prod_unit_id',$request->unit_id)
-                                      ->get();
-                                     
-    
-            $dailyProductionReportData = $dailyProductionReport->get()->map(function ($dailyProduction) use ($dailyProductionAllData,$productionDate) {
+            ->get()->keyBy('po_id');
+            $po_ids = collect($purchase_orders)->pluck('po_id')->all();
+            $operations = DB::table('mr_operation')->pluck('opr_name','opr_id');
+            $dailyProductionReport = DB::table('daily_productions as p')
+                                        ->leftJoin('pt_sewing_daily_line_targets as pt','p.pt_daily_line_target_id', 'pt.id')
+                                        // ->leftJoin('hr_unit as u','p.prod_unit_id', 'u.hr_unit_id')
+                                        // ->leftJoin('hr_line as l','pt.hr_line_id', 'l.hr_line_id')
+                                        // ->leftJoin('hr_floor as f','pt.hr_floor_id', 'f.hr_floor_id')
+                                        // ->leftJoin('mr_operation as op','p.mr_operation_type_id', 'op.opr_id')
+                                        ->leftJoin('mr_style as s','p.stl_id', 's.stl_id')
+                                        ->leftJoin('mr_order_entry as oe','p.order_id', 'oe.order_id')
+                                        // ->leftJoin('mr_purchase_order as po','p.po_id', 'po.po_id')
+                                        ->leftJoin('mr_material_color as mc','p.clr_id', 'mc.clr_id')
+                                        ->leftJoin('mr_buyer as b','oe.mr_buyer_b_id', 'b.b_id')
+                                        // ->leftJoin('mr_country as c','po.po_delivery_country', 'c.cnt_id')
+                                        ->select('p.*','b.b_shortname','oe.mr_buyer_b_id','s.stl_no','oe.order_code','mc.clr_name',
+                                        // 'op.opr_name','po.po_no','po.po_ex_fty','po.po_qty','c.cnt_name',
+                                        'oe.order_qty','s.stl_garment_description',DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id,p.clr_qty) as group_key"))
+                                        ->when($request->unit_id, function($q) use ($request){
+                                            $q->where('p.prod_unit_id', $request->unit_id);
+                                        })
+                                        ->when($request->production_date, function($q) use ($request){
+                                            $q->where('pt.production_date', $request->production_date);
+                                        })
+                                        ->when($request->floor_id, function($q) use ($request){
+                                            $q->where('pt.hr_floor_id', $request->floor_id);
+                                        })
+                                        ->whereIn('p.po_id',$po_ids)
+                                        ->where('pt.opr_id', 9)
+                                        ->groupBy('group_key');
 
-               
-                $dailyProductionQtyWash = collect($dailyProductionAllData)
-                ->where('stl_id',$dailyProduction->stl_id)
-                ->where('order_id',$dailyProduction->order_id)
-                ->where('po_id',$dailyProduction->po_id)
-                ->where('clr_id',$dailyProduction->clr_id);
+            $dailyProductionAllData = DB::table('daily_productions as d')
+                                        ->select("d.*", DB::raw("CONCAT_WS('-', d.stl_id, d.order_id, d.po_id, d.clr_id) as grp_key"))
+                                        ->where('prod_unit_id', $request->unit_id)
+                                        ->whereIn('d.po_id',$po_ids)
+                                        ->get();
 
+            $dailyProductionGrp = $dailyProductionAllData->groupBy('grp_key')->toArray();
 
-               $dailyProduction->cutQty = $dailyProductionQtyWash->where('mr_operation_type_id',1)->where('status','Out')->where('prod_date', '<=', $productionDate)->sum('prod_qty') ?? 0;
-               
-               if(intval($dailyProduction->clr_qty) >= intval($dailyProduction->cutQty) )
-               {
-                $dailyProduction->cutQtyPercentage = 0;
-               }
-               else
-               {
-                $dailyProduction->cutQtyPercentage = number_format((((intval($dailyProduction->cutQty)-intval($dailyProduction->clr_qty))/intval($dailyProduction->clr_qty))*100), 2, '.', '');
-               }
-               
+            unset($dailyProductionAllData);
+
+            $dailyProductionReportData = $dailyProductionReport->get()->map(function ($dailyProduction) use ($productionDate, $dailyProductionGrp,$operations,$purchase_orders) {
+
+                $dailyProductionQtyWash = collect($dailyProductionGrp[$dailyProduction->stl_id.'-'.$dailyProduction->order_id.'-'.$dailyProduction->po_id.'-'.$dailyProduction->clr_id]);
+
+                $dailyProduction->cutQty = $dailyProductionQtyWash->where('mr_operation_type_id',1)->where('status','Out')->where('prod_date', '<=', $productionDate)->sum('prod_qty') ?? 0;
+
+                if(intval($dailyProduction->clr_qty) >= intval($dailyProduction->cutQty)) {
+                    $dailyProduction->cutQtyPercentage = 0;
+                } else {
+                    $dailyProduction->cutQtyPercentage = number_format((((intval($dailyProduction->cutQty)-intval($dailyProduction->clr_qty))/intval($dailyProduction->clr_qty))*100), 2, '.', '');
+                }
+
                 $dailyProduction->sendPrevDay = $dailyProductionQtyWash->where('mr_operation_type_id',9)->where('status','In')->where('prod_date','<',$productionDate)->sortDesc()->first()->prod_qty ?? 0;
                 $dailyProduction->sendDay = $dailyProductionQtyWash->where('prod_date',$productionDate)->where('mr_operation_type_id',9)->where('status','In')->where('prod_date','=',$productionDate)->first()->prod_qty ?? 0;
                 $dailyProduction->sendDayTotal = $dailyProductionQtyWash->where('mr_operation_type_id',9)->where('status','In')->where('prod_date', '<=', $productionDate)->sum('prod_qty') ?? 0;
@@ -143,7 +139,11 @@ class WashSendReceiveStatusController extends Controller
 
                 $dailyProduction->washSendBalance = (int) $dailyProduction->cutQty - (int) $dailyProduction->sendDayTotal;
                 $dailyProduction->washReceiveBalance = (int) $dailyProduction->sendDayTotal - (int) $dailyProduction->receiveDayTotal;
-
+                $dailyProduction->opr_name = isset($operations[$dailyProduction->mr_operation_type_id]) ? $operations[$dailyProduction->mr_operation_type_id] : null;
+                $dailyProduction->po_no = isset($purchase_orders[$dailyProduction->po_id]) ? $purchase_orders[$dailyProduction->po_id]->po_no : null;
+                $dailyProduction->po_ex_fty = isset($purchase_orders[$dailyProduction->po_id]) ? $purchase_orders[$dailyProduction->po_id]->po_ex_fty : null;
+                $dailyProduction->po_qty = isset($purchase_orders[$dailyProduction->po_id]) ? $purchase_orders[$dailyProduction->po_id]->po_qty : null;
+                $dailyProduction->cnt_name = isset($purchase_orders[$dailyProduction->po_id]) ? $purchase_orders[$dailyProduction->po_id]->cnt_name : null;
                 return $dailyProduction;
             })
                 ->groupBy('b_shortname')
@@ -163,15 +163,18 @@ class WashSendReceiveStatusController extends Controller
                         });
                 });
 
+            unset($dailyProductionReport);
+
             $byQr = DB::table('production_output_actions as pa')
-                ->select('dp.po_id', DB::raw("count(`pa`.`id`) as total"))
-                ->join('daily_productions as dp', 'dp.id', 'pa.daily_production_id')
-                // ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
-                ->join('hr_line as l', 'l.hr_line_id', 'pa.hr_line_id')
-                ->where('l.opr_id', 3)
-                ->where('dp.prod_unit_id', $request->unit_id)
-                ->where('dp.status', 'Out')
-                ->where('pa.production_date', $request->production_date)->groupBy('po_id')->get()->keyBy('po_id')->toArray();
+                        ->select('dp.po_id', DB::raw("count(`pa`.`id`) as total"))
+                        ->join('daily_productions as dp', 'dp.id', 'pa.daily_production_id')
+                        // ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                        ->join('hr_line as l', 'l.hr_line_id', 'pa.hr_line_id')
+                        ->where('l.opr_id', 3)
+                        ->where('dp.prod_unit_id', $request->unit_id)
+                        ->where('dp.status', 'Out')
+                        ->where('pa.production_date', $request->production_date)->groupBy('po_id')->get()->keyBy('po_id')->toArray();
+
 
             $washSendReceiveContentView = view('production.report.wash-send-receive-report', compact('dailyProductionReportData','headerData', 'byQr'))->render();
 
@@ -180,47 +183,18 @@ class WashSendReceiveStatusController extends Controller
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
         }
+
         return response()->json($data);
     }
 
     /**
-     * Display the specified resource.
+     * Export on Excel
      *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @param Request $request
+     * @return mixed
      */
-    public function show($id)
-    {
-        //
-    }
+    public function excelReport(Request $request) {
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-    
-
-    public function excelReport(Request $request)
-    {
-      
         $data['type'] = 'error';
         try {
 
@@ -242,59 +216,55 @@ class WashSendReceiveStatusController extends Controller
                 ->first()->hr_floor_name;
             }
 
-            $headerData =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-Y", strtotime($request->production_date)),'floor_name'=>$floorName];      
-        
+            $headerData =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-Y", strtotime($request->production_date)),'floor_name'=>$floorName];
+
             $dailyProductionReport = DB::table('daily_productions as p')
-            ->leftJoin('pt_sewing_daily_line_targets as pt','p.pt_daily_line_target_id', 'pt.id')
-            ->leftJoin('hr_unit as u','p.prod_unit_id', 'u.hr_unit_id')
-            ->leftJoin('hr_line as l','pt.hr_line_id', 'l.hr_line_id')
-            ->leftJoin('hr_floor as f','pt.hr_floor_id', 'f.hr_floor_id')
-            ->leftJoin('mr_operation as op','p.mr_operation_type_id', 'op.opr_id')
-            ->leftJoin('mr_style as s','p.stl_id', 's.stl_id')
-            ->leftJoin('mr_order_entry as oe','p.order_id', 'oe.order_id')
-            ->leftJoin('mr_purchase_order as po','p.po_id', 'po.po_id')
-            ->leftJoin('mr_material_color as mc','p.clr_id', 'mc.clr_id')
-            ->leftJoin('mr_buyer as b','oe.mr_buyer_b_id', 'b.b_id')
-            ->leftJoin('mr_country as c','po.po_delivery_country', 'c.cnt_id')
-            ->select('p.*','b.b_shortname','oe.mr_buyer_b_id','s.stl_no','oe.order_code','po.po_no','mc.clr_name','op.opr_name','po.po_ex_fty','po.po_qty','oe.order_qty','c.cnt_name','s.stl_garment_description',DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id,p.clr_qty) as group_key"))
-            ->when($request->unit_id, function($q) use ($request){
-                $q->where('p.prod_unit_id',$request->unit_id);
-            })
-            ->when($request->production_date, function($q) use ($request){
-                $q->where('pt.production_date',$request->production_date);
-            })
-            ->when($request->floor_id, function($q) use ($request){
-                $q->where('pt.hr_floor_id',$request->floor_id);
-            })
-            ->where('pt.opr_id',9)
-            ->groupBy('group_key');
+                                        ->leftJoin('pt_sewing_daily_line_targets as pt','p.pt_daily_line_target_id', 'pt.id')
+                                        ->leftJoin('hr_unit as u','p.prod_unit_id', 'u.hr_unit_id')
+                                        ->leftJoin('hr_line as l','pt.hr_line_id', 'l.hr_line_id')
+                                        ->leftJoin('hr_floor as f','pt.hr_floor_id', 'f.hr_floor_id')
+                                        ->leftJoin('mr_operation as op','p.mr_operation_type_id', 'op.opr_id')
+                                        ->leftJoin('mr_style as s','p.stl_id', 's.stl_id')
+                                        ->leftJoin('mr_order_entry as oe','p.order_id', 'oe.order_id')
+                                        ->leftJoin('mr_purchase_order as po','p.po_id', 'po.po_id')
+                                        ->leftJoin('mr_material_color as mc','p.clr_id', 'mc.clr_id')
+                                        ->leftJoin('mr_buyer as b','oe.mr_buyer_b_id', 'b.b_id')
+                                        ->leftJoin('mr_country as c','po.po_delivery_country', 'c.cnt_id')
+                                        ->select('p.*','b.b_shortname','oe.mr_buyer_b_id','s.stl_no','oe.order_code','po.po_no','mc.clr_name','op.opr_name','po.po_ex_fty','po.po_qty','oe.order_qty','c.cnt_name','s.stl_garment_description',DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id,p.clr_qty) as group_key"))
+                                        ->when($request->unit_id, function($q) use ($request){
+                                            $q->where('p.prod_unit_id',$request->unit_id);
+                                        })
+                                        ->when($request->production_date, function($q) use ($request){
+                                            $q->where('pt.production_date',$request->production_date);
+                                        })
+                                        ->when($request->floor_id, function($q) use ($request){
+                                            $q->where('pt.hr_floor_id',$request->floor_id);
+                                        })
+                                        ->whereRaw("DATE_ADD(po.po_ex_fty, INTERVAL 7 DAY) >= ?", [date('Y-m-d')])
+                                        ->where('pt.opr_id', 9)
+                                        ->groupBy('group_key');
 
-         
-            $dailyProductionAllData = DB::table('daily_productions')
-            ->where('prod_unit_id',$request->unit_id)
-            ->get();
-    
-            $dailyProductionReportData = $dailyProductionReport->get()->map(function ($dailyProduction) use ($dailyProductionAllData,$productionDate) {
+            $dailyProductionAllData = DB::table('daily_productions as d')
+                                        ->select("d.*", DB::raw("CONCAT_WS('-', d.stl_id, d.order_id, d.po_id, d.clr_id) as grp_key"))
+                                        ->where('prod_unit_id',$request->unit_id)
+                                        ->get();
 
-                $dailyProductionQtyWash = collect($dailyProductionAllData)
-                ->where('hr_unit_id',$dailyProduction->hr_unit_id)
-                ->where('stl_id',$dailyProduction->stl_id)
-                ->where('order_id',$dailyProduction->order_id)
-                ->where('po_id',$dailyProduction->po_id)
-                ->where('clr_id',$dailyProduction->clr_id);
+            $dailyProductionGrp = $dailyProductionAllData->groupBy('grp_key')->toArray();
 
+            unset($dailyProductionAllData);
 
-               $dailyProduction->cutQty = $dailyProductionQtyWash->where('mr_operation_type_id',1)->where('status','Out')->where('prod_date', '<=', $productionDate)->sum('prod_qty') ?? 0;
-               
-               if(intval($dailyProduction->clr_qty) >= intval($dailyProduction->cutQty) )
-               {
-                $dailyProduction->cutQtyPercentage = 0;
-               }
-               else
-               {
-                $dailyProduction->cutQtyPercentage = number_format((((intval($dailyProduction->cutQty)-intval($dailyProduction->clr_qty))/intval($dailyProduction->clr_qty))*100), 2, '.', '');
-               }
-               
+            $dailyProductionReportData = $dailyProductionReport->get()->map(function ($dailyProduction) use ($productionDate, $dailyProductionGrp) {
+
+                $dailyProductionQtyWash = collect($dailyProductionGrp[$dailyProduction->stl_id.'-'.$dailyProduction->order_id.'-'.$dailyProduction->po_id.'-'.$dailyProduction->clr_id]);
+
+                $dailyProduction->cutQty = $dailyProductionQtyWash->where('mr_operation_type_id',1)->where('status','Out')->where('prod_date', '<=', $productionDate)->sum('prod_qty') ?? 0;
+
+                if(intval($dailyProduction->clr_qty) >= intval($dailyProduction->cutQty)) {
+                    $dailyProduction->cutQtyPercentage = 0;
+                } else {
+                    $dailyProduction->cutQtyPercentage = number_format((((intval($dailyProduction->cutQty)-intval($dailyProduction->clr_qty))/intval($dailyProduction->clr_qty))*100), 2, '.', '');
+                }
+
                 $dailyProduction->sendPrevDay = $dailyProductionQtyWash->where('mr_operation_type_id',9)->where('status','In')->where('prod_date','<',$productionDate)->sortDesc()->first()->prod_qty ?? 0;
                 $dailyProduction->sendDay = $dailyProductionQtyWash->where('prod_date',$productionDate)->where('mr_operation_type_id',9)->where('status','In')->where('prod_date','=',$productionDate)->first()->prod_qty ?? 0;
                 $dailyProduction->sendDayTotal = $dailyProductionQtyWash->where('mr_operation_type_id',9)->where('status','In')->where('prod_date', '<=', $productionDate)->sum('prod_qty') ?? 0;
@@ -324,29 +294,19 @@ class WashSendReceiveStatusController extends Controller
                                 });
                         });
                 });
- 
-        return Excel::download(
-            new WashSendReceiveReportExcel($dailyProductionReportData,$headerData),
-            'wash-send-receive-report.xlsx'
-        );
 
+            unset($dailyProductionReport);
 
+            return Excel::download(
+                new WashSendReceiveReportExcel($dailyProductionReportData, $headerData),
+                'wash-send-receive-report.xlsx'
+            );
 
-            $data['value'] = $washSendReceiveContentView;
-            $data['type'] = 'success';
+            // $data['value'] = $washSendReceiveContentView;
+            // $data['type'] = 'success';
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
         }
         return response()->json($data);
-    }
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
     }
 }

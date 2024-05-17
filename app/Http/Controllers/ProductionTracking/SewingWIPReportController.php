@@ -133,7 +133,11 @@ class SewingWIPReportController extends Controller
         $unitId = intval($request->unit_id);
         $floorId = intval($request->floor_id);
         $action = $request->action;
-
+        $purchase_orders = DB::table('mr_purchase_order')
+        ->whereRaw("DATE_ADD(po_ex_fty, INTERVAL 7 DAY) >= ?", [date('Y-m-d')])
+        ->select('po_id','po_ex_fty','po_no')
+        ->get()->keyBy('po_id');
+        $po_ids = collect($purchase_orders)->pluck('po_id')->all();
         // variables
         $oprId = 2; // sewing id
 
@@ -149,7 +153,8 @@ class SewingWIPReportController extends Controller
                                 ->leftJoin('mr_material_color as c', 'c.clr_id', 'dp.clr_id')
                                 ->where('prod_date', $productionDate)
                                 ->where('mr_operation_type_id', $oprId)
-                                ->where('prod_unit_id', $unitId);
+                                ->where('prod_unit_id', $unitId)
+                                ->whereIn('dp.po_id',$po_ids);
 
         if ($floorId != 0) {
             $todaysProduction = $todaysProduction->where('pt.hr_floor_id', $floorId);
@@ -162,12 +167,17 @@ class SewingWIPReportController extends Controller
                 ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                 ->where('dp.prod_date', '<',  $productionDate)
                 ->where('dp.out_status', 1)
+                ->whereIn('dp.po_id',$po_ids)
                 ->get()
                 ->keyBy('po_line_key');
 
         // All till yesterday
         $allTillYesterday = DB::table('daily_productions as dp')
-                                    ->select('pt.id as pt_id', 'dp.prod_date', 'f.hr_floor_id', 'f.hr_floor_name', 'h.hr_line_name', 'h.hr_line_id', 'h.serial as line_serial', 'b.b_id', 'b.b_shortname', 's.stl_no', 'o.order_code', 'p.po_id', 'p.po_no', 'p.po_qty', 'p.po_ex_fty', 'c.clr_id', 'c.clr_name', 'c.clr_code', 'dp.prod_qty', 'dp.status', DB::raw("CONCAT_WS('-',dp.stl_id,dp.order_id,dp.po_id,dp.clr_id,pt.hr_line_id,dp.status) as group_key"), DB::raw("CONCAT_WS('-',dp.stl_id,dp.order_id,dp.po_id,dp.clr_id,pt.hr_line_id) as group_key_l"))
+                                    ->select('pt.id as pt_id', 'dp.prod_date', 'f.hr_floor_id', 'f.hr_floor_name',
+                                    'h.hr_line_name', 'h.hr_line_id', 'h.serial as line_serial', 'b.b_id',
+                                     'b.b_shortname', 's.stl_no', 'o.order_code', 'p.po_id', 'p.po_no', 'p.po_qty',
+                                      'p.po_ex_fty', DB::raw("DATE_ADD(p.po_ex_fty, INTERVAL 7 DAY) as new_ex_fty"),'c.clr_id', 'c.clr_name', 'c.clr_code', 'dp.prod_qty',
+                                       'dp.status', DB::raw("CONCAT_WS('-',dp.stl_id,dp.order_id,dp.po_id,dp.clr_id,pt.hr_line_id,dp.status) as group_key"), DB::raw("CONCAT_WS('-',dp.stl_id,dp.order_id,dp.po_id,dp.clr_id,pt.hr_line_id) as group_key_l"))
                                     ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                                     ->leftJoin('hr_line as h', 'h.hr_line_id', 'pt.hr_line_id')
                                     ->leftJoin('hr_floor as f', 'f.hr_floor_id', 'pt.hr_floor_id')
@@ -178,13 +188,16 @@ class SewingWIPReportController extends Controller
                                     ->leftJoin('mr_material_color as c', 'c.clr_id', 'dp.clr_id')
                                     ->where('prod_date', '<=', $productionDate)
                                     ->where('mr_operation_type_id', $oprId)
-                                    ->where('prod_unit_id', $unitId);
+                                    ->where('prod_unit_id', $unitId)
+                                    ->whereIn('dp.po_id',$po_ids);
+
 
         if ($floorId != 0) {
             $allTillYesterday = $allTillYesterday->where('pt.hr_floor_id', $floorId);
         }
 
         $allTillYesterday = $allTillYesterday->orderBy('line_serial')->get();
+        // $allTillYesterday = collect($allTillYesterday)->where('new_ex_fty','>=',date('Y-m-d'));
 
 
         $allTillYesterday =  collect($allTillYesterday)->filter(function ($value) use ($productionDate, $lockPo) {
@@ -206,7 +219,6 @@ class SewingWIPReportController extends Controller
         });
 
         unset($lockPo);
-
         $allTillYesterday = $allTillYesterday->groupBy(['hr_floor_id', 'hr_line_id','po_id','clr_id','status']);
 
         $data = [];
@@ -224,9 +236,9 @@ class SewingWIPReportController extends Controller
 
                             $r = count($data);
 
-                            $tolarance = Carbon::parse($status->first()->po_ex_fty)->subDays(3);
-                            // dd($tolarance);
 
+                            // dd($tolarance);
+                            $tolarance = date('Y-m-d',strtotime($status->first()->po_ex_fty. ' -3 days'));
                             $data[$r] = [
                                 'type' => 'regular',
                                 'line_serial' => $status->first()->line_serial,
@@ -240,7 +252,7 @@ class SewingWIPReportController extends Controller
                                 'po_id' => $status->first()->po_id,
                                 'po' => $status->first()->po_no,
                                 'po_ex_fty' => $status->first()->po_ex_fty,
-                                'tolarance_date' => $tolarance->format('Y-m-d'),
+                                'tolarance_date' => $tolarance,
                                 'clr' => $status->first()->clr_name,
                                 'clr_qty' => $status->first()->po_qty,
                                 'group_key' => $status->first()->group_key,
@@ -248,7 +260,7 @@ class SewingWIPReportController extends Controller
                                 'in' => 0,
                                 'out' => 0,
                                 'total_in' => 0,
-                                'total_out' => 0
+                                'total_out' => 0,
                             ];
 
                             if (isset($todaysProduction->toArray()[$status->first()->group_key])) {
@@ -284,6 +296,39 @@ class SewingWIPReportController extends Controller
 
                 $x['wip'] = $x['total_in'] - $x['total_out'];
 
+                if ($x['in'] == 0) {
+                    $x['remarks'] = 'Pending Sewing';
+                    $x['remarks_class'] = '#ffae75';
+                }
+
+                $x['expected_date'] = null;
+                $cdate = date('Y-m-d');
+                if($x['wip'] > 0)
+                {
+                    if ($x['tolarance_date'] > $cdate) {
+                        if ($x['in'] > 0) {
+                            $days = ceil($x['wip'] / $x['in']);
+                            $expectedDate =  date('Y-m-d',strtotime($cdate.' +'.$days.' days'));
+                            $x['expected_date'] = date('Y-m-d',strtotime($expectedDate));
+                            if ($x['expected_date'] <= $x['tolarance_date']) {
+                                $x['remarks'] = '';
+                                $x['remarks_class'] = '#fff';
+                            }else{
+                                $x['remarks'] = 'Projected Shipment Target Miss';
+                                $x['remarks_class'] = '#ff7e79';
+                            }
+                        }
+                    }else{
+                        $x['remarks'] = 'Missed Target';
+                        $x['remarks_class'] = '#ff7e79';
+                    }
+                }else{
+                    $x['remarks'] = '';
+                    $x['remarks_class'] = '#fff';
+                }
+
+
+
                 $o[] = $x;
             } else {
                 $x = $v->toArray()[0];
@@ -293,6 +338,38 @@ class SewingWIPReportController extends Controller
                 if (intval($x['total_out']) == 0) {
                     $x['wip'] = intval($x['total_in']);
                 }
+
+                if ($x['in'] == 0) {
+                    $x['remarks'] = 'Sewing pending';
+                    $x['remarks_class'] = '#ffae75';
+                }
+
+                $x['expected_date'] = null;
+                $cdate = date('Y-m-d');
+                if($x['wip'] > 0)
+                {
+                    if ($x['tolarance_date'] > $cdate) {
+                        if ($x['in'] > 0) {
+                            $days = ceil($x['wip'] / $x['in']);
+                            $expectedDate =  date('Y-m-d',strtotime($cdate.' +'.$days.' days'));
+                            $x['expected_date'] = date('Y-m-d',strtotime($expectedDate));
+                            if ($x['expected_date'] <= $x['tolarance_date']) {
+                                $x['remarks'] = '';
+                                $x['remarks_class'] = '#fff';
+                            }else{
+                                $x['remarks'] = 'Projected Shipment Target Miss';
+                                $x['remarks_class'] = '#ff7e79';
+                            }
+                        }
+                    }else{
+                        $x['remarks'] = 'Missed Target';
+                        $x['remarks_class'] = '#ff7e79';
+                    }
+                }else{
+                    $x['remarks'] = '';
+                    $x['remarks_class'] = '#fff';
+                }
+
                 $o[] = $x;
             }
         });

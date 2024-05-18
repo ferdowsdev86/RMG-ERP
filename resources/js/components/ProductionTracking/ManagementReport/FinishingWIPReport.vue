@@ -69,7 +69,7 @@
 
                                 <template v-if="data.type == 'line_total'">
                                     <tr style="cursor: pointer;" @click="toggleDetails(data.line_id)" :class="{ opened: opened.includes(data.line_id) }">
-                                        <td style="font-weight: 700;"><i style="font-size: 14px;" :class="`las la-chevron-circle-${opened.includes(data.line_id) ? 'up' : 'right'}`"></i> {{ data.type == 'line_total' ? 'Line: ' + data.line_name : data.type == 'floor_total' ? 'Floor Total' : 'Grand Total' }}</td>
+                                        <td style="font-weight: 700;"><i style="font-size: 14px;" :class="`fa fa-chevron-circle-${opened.includes(data.line_id) ? 'up text-danger' : 'right text-success'}`"></i> {{ data.type == 'line_total' ? 'Line: ' + data.line_name : data.type == 'floor_total' ? 'Floor Total' : 'Grand Total' }}</td>
 
                                         <td style="text-align: center;" :style="data.type != 'regular' ? 'font-weight: 700' : ''">{{ data.total_buyer }}</td>
                                         <td style="text-align: center;" :style="data.type != 'regular' ? 'font-weight: 700' : ''">{{ data.total_style }}</td>

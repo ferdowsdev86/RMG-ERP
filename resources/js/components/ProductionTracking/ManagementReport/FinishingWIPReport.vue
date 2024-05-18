@@ -37,7 +37,7 @@
                         </h5>
                     </div>
                     <div class="col-sm-3">
-                        <span style="background-color: #25c825; width: 100px; height: 30px;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> Production by Scanning
+                        <!-- <span style="background-color: #25c825; width: 100px; height: 30px;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> Production by Scanning -->
                     </div>
                 </div>
             </div>
@@ -189,7 +189,7 @@
             },
             downloadExcel() {
                 this.fields.action = 'excel';
-                window.open(location.origin + '/production-tracking/finishing_wip_report_excel?' + $.param(this.fields), '_blank');
+                window.open(location.origin + '/production-tracking/finishing_wip_projection_report_excel?' + $.param(this.fields), '_blank');
             },
       }
   }

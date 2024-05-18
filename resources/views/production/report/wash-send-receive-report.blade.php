@@ -38,10 +38,10 @@
             </tr>
               <tr class="text-center">
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">Prev Day</th>
-                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">DAY</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle; background: #fff6db;">DAY</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">TOTAL</th>
                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">Prev Day</th>
-                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">DAY</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle; background: #fff6db;">DAY</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">TOTAL</th>
             </tr>
             </thead>
@@ -109,7 +109,7 @@
                                     $countryName = $colorWiseData->first()->first()->cnt_name ?? '';
                                 
                                     $orderQty = $colorWiseData->first()->first()->po_qty ?? 0;
-                                    $deliveryDate = $colorWiseData->first()->first()->po_ex_fty ?? 0;
+                                    $deliveryDate = $colorWiseData->first()->first()->po_ex_fty ? \Carbon\Carbon::parse($colorWiseData->first()->first()->po_ex_fty)->format('d/m/y') : 0;
                                     $cutQty = $colorWiseData->first()->first()->cutQty ?? 0;
                                     $poNo = $colorWiseData->first()->first()->po_no ?? '';
                                     $cutQtyPercentage = $colorWiseData->first()->first()->cutQtyPercentage ?? 0;
@@ -166,15 +166,15 @@
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $orderQty }}</td>
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $deliveryDate }}</td>
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $cutQty }}</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $cutQtyPercentage}} %</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{$sendPrevDay}}</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{$sendDay}}</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{$sendDayTotal}}</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{$washSendBalance}}</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{$receivePrevDay}}</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{$receiveDay}}</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{$receiveDayTotal}}</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{$washReceiveBalance}}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $cutQtyPercentage }} %</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $sendPrevDay }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}; background: #fff6db;">{{ $sendDay }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $sendDayTotal }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $washSendBalance }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $receivePrevDay }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}; background: #fff6db;">{{ $receiveDay }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $receiveDayTotal }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $washReceiveBalance }}</td>
 
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ intval($cutQty) - intval($receiveDayTotal)}}</td>
                              </tr>
@@ -191,14 +191,14 @@
                 <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;"></td>
                 <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalPOQty }}</td>
                 <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;"></td>
-                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" >{{ $totalSendPrevDay }}</td>
-                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" >{{ $totalSendDay }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalSendPrevDay }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center; background: #fff6db;">{{ $totalSendDay }}</td>
                 <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalSendDayTotal }}</td>
-                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{$totalWashSendBalance}}</td>
-                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{$totalReceivePrevDay}}</td>
-                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{$totalReceiveDay}}</td>
-                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{$totalReceiveDayTotal}}</td>
-                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{$totalWashReceiveBalance}}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalWashSendBalance }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalReceivePrevDay }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center; background: #fff6db;">{{ $totalReceiveDay }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalReceiveDayTotal }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalWashReceiveBalance }}</td>
                 <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ intval($totalPOQty) - intval($totalReceiveDayTotal) }}</td>
             </tr>
             </tbody>

@@ -68,7 +68,7 @@ class WashSendReceiveStatusController extends Controller
                 ->first()->hr_floor_name;
             }
 
-            $headerData =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-Y", strtotime($request->production_date)),'floor_name'=>$floorName];
+            $headerData =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-y", strtotime($request->production_date)),'floor_name'=>$floorName];
             $purchase_orders = DB::table('mr_purchase_order as po')
             ->leftJoin('mr_country as c','po.po_delivery_country', 'c.cnt_id')
             ->whereRaw("DATE_ADD(po.po_ex_fty, INTERVAL 7 DAY) >= ?", [date('Y-m-d')])

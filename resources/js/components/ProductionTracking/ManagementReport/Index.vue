@@ -680,5 +680,7 @@ export default {
 #pills-tab li a{
     text-align: center;
 }
-
+#cutting-report table{
+    font-size: 10px !important;
+}
 </style>

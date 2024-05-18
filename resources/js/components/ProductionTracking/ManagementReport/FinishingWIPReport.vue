@@ -37,7 +37,7 @@
                         </h5>
                     </div>
                     <div class="col-sm-3">
-                        <span style="background-color: #25c825; width: 100px; height: 30px;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> Production by Scanning
+                        <!-- <span style="background-color: #25c825; width: 100px; height: 30px;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> Production by Scanning -->
                     </div>
                 </div>
             </div>

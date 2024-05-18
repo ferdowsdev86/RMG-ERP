@@ -69,7 +69,8 @@ class CuttingProductionReportController extends Controller
             $headerData =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-y", strtotime($request->production_date)),'floor_name'=>$floorName];
 
             $purchase_orders = DB::table('mr_purchase_order')
-            ->whereRaw("DATE_ADD(po_ex_fty, INTERVAL 7 DAY) >= ?", [date('Y-m-d')])
+            // ->whereRaw("DATE_ADD(po_ex_fty, INTERVAL 7 DAY) >= ?", [date('Y-m-d')])
+            ->where('po_ex_fty','>=',date('Y-m-d',strtotime($request->production_date. ' -7 days')))
             ->select('po_id','po_ex_fty','po_no')
             ->when(isset($request->po_ids) && count($request->po_ids) > 0,function($q) use ($request){
                 $q->whereIn('po_id',$request->po_ids);

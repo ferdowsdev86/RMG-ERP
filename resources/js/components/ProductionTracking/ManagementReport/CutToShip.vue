@@ -34,9 +34,9 @@
                                     </h4>
                                 </div>
                             </div>
-                            <h6 style=" font-weight: bold; text-align: center; text-transform: capitalize;">
+                            <!-- <h6 style=" font-weight: bold; text-align: center; text-transform: capitalize;">
                                 {{ parseInt(result_data.category) === 1 ? 'Order Delivery ': 'PO Ex-Fty ' }} Date: {{ result_data.from_date }} To {{ result_data.to_date }}
-                            </h6>
+                            </h6> -->
                         </div>
                         <div class="table-responsive">
                             <table class="table table-bordered table-hover table-sm example-test" border="1" cellpadding="5" id="example">
@@ -64,7 +64,7 @@
                                 </thead>
                                 <tbody>
                                     <template v-if="result_data.master_data.length > 0">
-                                        
+
                                         <template>
                                             <template v-for="(order,i) in result_data.master_data">
                                                 <tr v-for="(po,j) in order.po_list" :key="i+'_'+j">
@@ -100,7 +100,7 @@
                                     </template>
                                 </tbody>
                             </table>
-                        </div> 
+                        </div>
                     </div>
                 </div>
             </div>
@@ -131,10 +131,10 @@ export default {
     },
 
     methods: {
-        
+
     },
     mounted() {
-        
+
     },
 };
 </script>

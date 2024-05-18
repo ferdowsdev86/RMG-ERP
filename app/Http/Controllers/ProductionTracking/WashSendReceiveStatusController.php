@@ -71,7 +71,8 @@ class WashSendReceiveStatusController extends Controller
             $headerData =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-y", strtotime($request->production_date)),'floor_name'=>$floorName];
             $purchase_orders = DB::table('mr_purchase_order as po')
             ->leftJoin('mr_country as c','po.po_delivery_country', 'c.cnt_id')
-            ->whereRaw("DATE_ADD(po.po_ex_fty, INTERVAL 7 DAY) >= ?", [date('Y-m-d')])
+            // ->whereRaw("DATE_ADD(po.po_ex_fty, INTERVAL 7 DAY) >= ?", [date('Y-m-d')])
+            ->where('po_ex_fty','>=',date('Y-m-d',strtotime($request->production_date. ' -7 days')))
             ->select('po.po_id','po.po_ex_fty','po.po_no','po.po_qty','c.cnt_name')
             ->when(isset($request->po_ids) && count($request->po_ids) > 0,function($q) use ($request){
                 $q->whereIn('po.po_id',$request->po_ids);

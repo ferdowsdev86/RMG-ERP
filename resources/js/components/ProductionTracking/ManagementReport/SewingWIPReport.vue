@@ -184,7 +184,7 @@ export default {
         },
         downloadExcel() {
             this.fields.action = 'excel';
-            window.open(location.origin + '/production-tracking/sewing_wip_report_new?' + $.param(this.fields), '_blank');
+            window.open(location.origin + '/production-tracking/sewing_wip_projection_report_excel?' + $.param(this.fields), '_blank');
         },
     }
 }

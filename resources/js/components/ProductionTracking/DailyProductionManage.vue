@@ -354,7 +354,7 @@
                                                                     class="form-control" step="any" placeholder="0"
                                                                     aria-label="0" aria-describedby="out-qty1"
                                                                     @input="sizeQtyStatus(prd_data, pro)">
-                                                                <span class="input-group-text" id="out-qty1">
+                                                                <!-- <span class="input-group-text" id="out-qty1">
                                                                     <button type="button"
                                                                         style="padding: 0px; border: none; border-radius: none;"
                                                                         class="btn btn-outline-primary"
@@ -362,7 +362,7 @@
                                                                             style=" margin: 3px 1px !important; font-size: 16px !important;"
                                                                             class="fa fa-plus-square"
                                                                             aria-hidden="true"></i></button>
-                                                                </span>
+                                                                </span> -->
                                                             </div>
                                                         </td>
                                                         <td v-else>

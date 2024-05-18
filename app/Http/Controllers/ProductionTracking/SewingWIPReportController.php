@@ -134,7 +134,8 @@ class SewingWIPReportController extends Controller
         $floorId = intval($request->floor_id);
         $action = $request->action;
         $purchase_orders = DB::table('mr_purchase_order')
-        ->whereRaw("DATE_ADD(po_ex_fty, INTERVAL 7 DAY) >= ?", [date('Y-m-d')])
+        // ->whereRaw("DATE_ADD(po_ex_fty, INTERVAL 7 DAY) >= ?", [date('Y-m-d')])
+        ->where('po_ex_fty','>=',date('Y-m-d',strtotime($request->production_date. ' -7 days')))
         ->select('po_id','po_ex_fty','po_no')
         ->get()->keyBy('po_id');
         $po_ids = collect($purchase_orders)->pluck('po_id')->all();

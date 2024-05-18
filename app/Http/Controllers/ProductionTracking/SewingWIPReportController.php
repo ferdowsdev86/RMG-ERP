@@ -251,7 +251,7 @@ class SewingWIPReportController extends Controller
                                 'order' => $status->first()->order_code,
                                 'po_id' => $status->first()->po_id,
                                 'po' => $status->first()->po_no,
-                                'po_ex_fty' => $status->first()->po_ex_fty,
+                                'po_ex_fty' => date('d-m-y',strtotime($status->first()->po_ex_fty)),
                                 'tolarance_date' => $tolarance,
                                 'clr' => $status->first()->clr_name,
                                 'clr_qty' => $status->first()->po_qty,
@@ -309,14 +309,15 @@ class SewingWIPReportController extends Controller
                         if ($x['in'] > 0) {
                             $days = ceil($x['wip'] / $x['in']);
                             $expectedDate =  date('Y-m-d',strtotime($cdate.' +'.$days.' days'));
-                            $x['expected_date'] = date('Y-m-d',strtotime($expectedDate));
-                            if ($x['expected_date'] <= $x['tolarance_date']) {
+
+                            if ($expectedDate <= $x['tolarance_date']) {
                                 $x['remarks'] = '';
                                 $x['remarks_class'] = '#fff';
                             }else{
                                 $x['remarks'] = 'Projected Shipment Target Miss';
                                 $x['remarks_class'] = '#ff7e79';
                             }
+                            $x['expected_date'] = date('d-m-y',strtotime($expectedDate));
                         }
                     }else{
                         $x['remarks'] = 'Missed Target';

@@ -66,7 +66,7 @@ class CuttingProductionReportController extends Controller
                 ->first()->hr_floor_name;
             }
 
-            $headerData =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-Y", strtotime($request->production_date)),'floor_name'=>$floorName];
+            $headerData =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-y", strtotime($request->production_date)),'floor_name'=>$floorName];
 
             $purchase_orders = DB::table('mr_purchase_order')
             ->whereRaw("DATE_ADD(po_ex_fty, INTERVAL 7 DAY) >= ?", [date('Y-m-d')])

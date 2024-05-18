@@ -48,20 +48,20 @@
                 <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick" id="reportTable">
                     <thead>
                         <tr>
-                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">LINE</th>
-                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">BUYER</th>
-                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">STYLE</th>
-                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">PO NO</th>
-                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">DELIVERY DATE</th>
-                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">COLOR</th>
-                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">OR/Qty</th>
-                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">D/INPUT</th>
-                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">T/INPUT</th>
-                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">D/OUTPUT</th>
-                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">T/OUTPUT</th>
-                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">WIP</th>
-                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">EXPECTED DATE</th>
-                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;" width="6%">REMARKS</th>
+                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;">LINE</th>
+                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;">BUYER</th>
+                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;">STYLE</th>
+                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;">PO NO</th>
+                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;">DELIVERY DATE</th>
+                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;">COLOR</th>
+                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;">OR/Qty</th>
+                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;">D/INPUT</th>
+                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;">T/INPUT</th>
+                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;">D/OUTPUT</th>
+                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;">T/OUTPUT</th>
+                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;">WIP</th>
+                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;">EXPECTED DATE</th>
+                            <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;">REMARKS</th>
                         </tr>
                     </thead>
 
@@ -93,7 +93,7 @@
 
                                 <template v-if="data.type == 'line_total'">
                                     <tr style="cursor: pointer;" @click="toggleDetails(data.line_id)" :class="{ opened: opened.includes(data.line_id) }">
-                                        <td style="font-weight: 700;">{{ data.type == 'line_total' ? 'Line: ' + data.line_name : data.type == 'floor_total' ? 'Floor Total' : 'Grand Total' }}</td>
+                                        <td style="font-weight: 700;"><i style="font-size: 14px;" :class="`las la-chevron-circle-${opened.includes(data.line_id) ? 'up' : 'right'}`"></i> {{ data.type == 'line_total' ? 'Line: ' + data.line_name : data.type == 'floor_total' ? 'Floor Total' : 'Grand Total' }}</td>
 
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-center">{{ data.total_buyer }}</td>
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-center">{{ data.total_style }}</td>

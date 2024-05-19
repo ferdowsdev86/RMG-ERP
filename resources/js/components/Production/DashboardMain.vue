@@ -7,7 +7,7 @@
                         <h6 style="line-height: 37px;">Production</h6>
                         <div class="float-right prod-unit">
                             <label v-for="unit of unitPermission.slice(0, 3)" :key="unit.value">
-                                <input type="radio" name="unit" v-model="selectedUnit" :value="unit" @change="handleUnitChange"> 
+                                <input type="radio" name="unit" v-model="selectedUnit" :value="unit" @change="handleUnitChange">
                                 <span class="p-1">{{ unitList[unit-1] }}</span>
                             </label>
                         </div>
@@ -51,7 +51,8 @@
                                         @change.prevent="getMonthlyData" /></p>
                             </div>
                             <div class="col-md-6">
-                                <table class="table table-striped table-bordered w-100">
+                                <table class="table table-borderless w-100 mb-0"><tbody><tr><td style="height:38px;"></td></tr></tbody></table>
+                                <table class="table table-striped table-sm table-bordered w-100">
                                     <thead>
                                         <tr>
                                             <th class="text-center bg-custom text-white">SL</th>
@@ -63,7 +64,7 @@
                                             <th class="text-center bg-custom text-white">Shipment</th>
                                         </tr>
                                     </thead>
-                                    
+
                                     <tbody>
                                         <template  v-if="firstLoading">
                                             <tr>
@@ -72,7 +73,7 @@
                                         </template>
                                         <template v-else>
                                             <tr v-for="(item, index) in date_wise_prod.buyer" :key="index">
-                                                <td>{{ ++index }}</td>
+                                                <td class="text-center">{{ ++index }}</td>
                                                 <td class="nowrap">{{ item.buyer_name }}</td>
                                                 <td class="text-center cursor-pointer" @click.prevent="getDailyProdDetails(1, item.b_id, item.cutting)">{{ item.cutting?item.cutting:0 }}</td>
                                                 <td class="text-center cursor-pointer" @click.prevent="getDailyProdDetails(2, item.b_id, item.sewing)">{{ item.sewing?item.sewing:0 }}</td>
@@ -89,13 +90,23 @@
                                                 <td class="text-center cursor-pointer font-bold" @click.prevent="getDailyProdDetails(5, 0, date_wise_prod.summary.shipped)">{{ date_wise_prod.summary.shipped?date_wise_prod.summary.shipped:0 }}</td>
                                             </tr>
                                         </template>
-                                        
+
                                     </tbody>
                                 </table>
                                 <p class="text-center">Buyer Wise Daily Production</p>
                             </div>
                             <div class="col-md-6">
-                                <table class="table table-striped table-bordered w-100">
+                                <table class="table table-borderless w-100 mb-0">
+                                    <tbody>
+                                        <tr>
+                                            <td style="height:38px;text-align: right;">
+                                            <button type="button" class="btn btn-sm btn-outline-primary" @click="getBuyerWeeklyData(1)"><i class="fa fa-calendar-o" aria-hidden="true"></i> This Week</button>
+                                            <button type="button" class="btn btn-sm btn-outline-primary ml-3"  @click="getBuyerWeeklyData(2)"><i class="fa fa-calendar" aria-hidden="true"></i> Next Week</button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <table class="table table-striped table-sm table-bordered w-100">
                                     <thead>
                                         <tr>
                                             <th class="text-center bg-custom text-white">SL</th>
@@ -121,7 +132,7 @@
                                     <tbody v-else>
                                         <template v-if="buyerWiseProductionData && buyerWiseProductionData.length > 0">
                                             <tr v-for="(item, index) in buyerWiseProductionData" :key="index">
-                                                <td>{{ index+1 }}</td>
+                                                <td class="text-center">{{ index+1 }}</td>
                                                 <td class="nowrap">{{ item.b_shortname }}</td>
                                                 <td class="text-center cursor-pointer" @click.prevent="getProdDetails(1, item.b_id, item.cutting)">{{ item.cutting }}</td>
                                                 <td class="text-center cursor-pointer" @click.prevent="getProdDetails(2, item.b_id, item.sewing)">{{ item.sewing }}</td>
@@ -130,12 +141,12 @@
                                                 <td class="text-center cursor-pointer" @click.prevent="getProdDetails(5, item.b_id, item.shipment)">{{ item.shipment }}</td>
                                             </tr>
                                             <tr>
-                                                <td colspan="2" class="font-bold">Total</td>
-                                                <td class="text-center cursor-pointer font-bold" @click.prevent="getProdDetails(1, 0, sumOfColumn('cutting'))">{{ sumOfColumn('cutting') }}</td>
-                                                <td class="text-center cursor-pointer font-bold" @click.prevent="getProdDetails(2, 0, sumOfColumn('sewing'))">{{ sumOfColumn('sewing') }}</td>
-                                                <td class="text-center cursor-pointer font-bold" @click.prevent="getProdDetails(9, 0, sumOfColumn('washing'))">{{ sumOfColumn('washing') }}</td>
-                                                <td class="text-center cursor-pointer font-bold" @click.prevent="getProdDetails(3, 0, sumOfColumn('finishing'))">{{ sumOfColumn('finishing') }}</td>
-                                                <td class="text-center cursor-pointer font-bold" @click.prevent="getProdDetails(5, 0, sumOfColumn('shipment'))">{{ sumOfColumn('shipment') }}</td>
+                                                <td colspan="2" class="font-weight-bold">Total</td>
+                                                <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProdDetails(1, 0, sumOfColumn('cutting'))">{{ sumOfColumn('cutting') }}</td>
+                                                <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProdDetails(2, 0, sumOfColumn('sewing'))">{{ sumOfColumn('sewing') }}</td>
+                                                <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProdDetails(9, 0, sumOfColumn('washing'))">{{ sumOfColumn('washing') }}</td>
+                                                <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProdDetails(3, 0, sumOfColumn('finishing'))">{{ sumOfColumn('finishing') }}</td>
+                                                <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProdDetails(5, 0, sumOfColumn('shipment'))">{{ sumOfColumn('shipment') }}</td>
                                             </tr>
                                         </template>
                                         <template v-else>
@@ -147,8 +158,8 @@
                                 </table>
                                 <p class="text-center">Buyer Wise Monthly Production</p>
                             </div>
-                            
-                            
+
+
                         </div>
                     </div>
                 </div>
@@ -324,7 +335,7 @@
                                             <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_cutting_on_roll_total', dailyDateDept)">{{ deptAttnData[0].cutting.on_roll + deptAttnData[1].cutting.on_roll }}</td>
                                             <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_cutting_present_total', dailyDateDept)">{{ deptAttnData[0].cutting.count + deptAttnData[1].cutting.count }}</td>
                                             <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_sewing_on_roll_total', dailyDateDept)">{{ deptAttnData[0].sewing.on_roll + deptAttnData[1].sewing.on_roll }}</td>
-                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_sewing_present_total', dailyDateDept)">{{ deptAttnData[0].sewing.count + deptAttnData[1].sewing.count }}</td> 
+                                            <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_sewing_present_total', dailyDateDept)">{{ deptAttnData[0].sewing.count + deptAttnData[1].sewing.count }}</td>
                                             <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_finishing_on_roll_total', dailyDateDept)">{{ deptAttnData[0].finishing.on_roll + deptAttnData[1].finishing.on_roll }}</td>
                                             <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_finishing_present_total', dailyDateDept)">{{ deptAttnData[0].finishing.count + deptAttnData[1].finishing.count }}</td>
                                             <td class="text-center cursor-pointer" @click.prevent="tableDetailsTotal('dept_others_on_roll_total', dailyDateDept)">{{ deptAttnData[0].others.on_roll + deptAttnData[1].others.on_roll }}</td>
@@ -431,8 +442,8 @@
                                             <td class="text-center cursor-pointer" @click.prevent="getProdDetails(5, 0, units_shipment[selectedUnit].shipped_achieved_qty)">{{ units_shipment[selectedUnit].shipped_achieved_qty }}</td>
                                         </tr>
                                     </tbody>
-                                </table> 
-                            </div> 
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -449,7 +460,7 @@
                         </a>
                         <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Sewing {{
                             modalTitle }} Details</h5>
-                        
+
                     </div>
                     <div class="modal-body p-3">
                         <table class="table table-striped table-sm table-bordered w-100 custom-modal-table mb-0">
@@ -514,7 +525,7 @@
                             <i class="las la-chevron-left"></i>
                         </a>
                         <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Summary Details</h5>
-                        
+
                     </div>
                     <div class="modal-body p-3">
                         <table class="table table-striped table-sm table-bordered w-100 custom-modal-table mb-0">
@@ -801,6 +812,7 @@
                 </div>
             </div>
         </div>
+        <BuyerWeeklyDataModal v-if="buyerWeeklyModal" :item="buyerWeeklyData" :type="buyerWeeklyModalType" @hideModal="buyerWeeklyModal = false" />
     </div>
 </template>
 <script>
@@ -809,10 +821,13 @@ import { BarChart, PieChart, LineChart } from 'echarts/charts';
 import { TooltipComponent, GridComponent, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 echarts.use([BarChart, PieChart, LineChart, TooltipComponent, GridComponent, CanvasRenderer, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent ]);
-
+import BuyerWeeklyDataModal from './BuyerWeeklyDataModal.vue';
 export default {
     name: "ProductionMain",
     props: ['daily_block', 'weekly_data', 'monthly_effi_data', 'cunit', 'unit_wise_daily_production_target','unit_wise_daily_production_achieved','units_shipment', 'date_wise_prod'],
+    components:{
+        BuyerWeeklyDataModal
+    },
     data() {
         const today = new Date();
         const yesterday = new Date(today);
@@ -908,7 +923,7 @@ export default {
             unitList: [
                 'MBM',
                 'CEIL',
-                'AQL', 
+                'AQL',
             ],
             firstLoading: false,
             secondLoading: false,
@@ -921,6 +936,10 @@ export default {
             showFloorWiseModalLoading: false,
             lineWise: false,
             floorWiseModalData: [],
+            buyerWeeklyData:[],
+            buyerModalLoading:false,
+            buyerWeeklyModal:false,
+            buyerWeeklyModalType:''
         };
     },
     created() {
@@ -1028,7 +1047,7 @@ export default {
             } else if (param1 == 'ot_dept_sewing_present') {
                 idList = this.deptAttnData[0].sewing.present;
             } else if (param1 == 'ot_dept_finishing_on_roll') {
-                idList = this.deptAttnData[0].finishing.roll; 
+                idList = this.deptAttnData[0].finishing.roll;
             } else if (param1 == 'ot_dept_finishing_present') {
                 idList = this.deptAttnData[0].finishing.present;
             } else if (param1 == 'ot_dept_others_on_roll') {
@@ -1044,7 +1063,7 @@ export default {
             } else if (param1 == 'not_dept_sewing_present') {
                 idList = this.deptAttnData[1].sewing.present;
             } else if (param1 == 'not_dept_finishing_on_roll') {
-                idList = this.deptAttnData[1].finishing.roll; 
+                idList = this.deptAttnData[1].finishing.roll;
             } else if (param1 == 'not_dept_finishing_present') {
                 idList = this.deptAttnData[1].finishing.present;
             } else if (param1 == 'not_dept_others_on_roll') {
@@ -1203,7 +1222,7 @@ export default {
                 this.barChartDataAttnDept[1].dept = response.data[0].sewing.count + response.data[1].sewing.count;
                 this.barChartDataAttnDept[2].dept = response.data[0].finishing.count + response.data[1].finishing.count;
                 this.barChartDataAttnDept[3].dept = response.data[0].others.count + response.data[1].others.count;
-                
+
                 this.barChartDataAttnDept[0].roll = response.data[0].cutting.on_roll + response.data[1].cutting.on_roll;
                 this.barChartDataAttnDept[1].roll = response.data[0].sewing.on_roll + response.data[1].sewing.on_roll;
                 this.barChartDataAttnDept[2].roll = response.data[0].finishing.on_roll + response.data[1].finishing.on_roll;
@@ -1741,7 +1760,7 @@ export default {
                 } else if(params.name == 'Absent') {
                     const otIds = this.manpowerData[0].a.ids;
                     const nonOtIds = this.manpowerData[1].a.ids;
-                    list = otIds.concat(nonOtIds); 
+                    list = otIds.concat(nonOtIds);
                 } else if(params.name == 'Holiday') {
                     const otIds = this.manpowerData[0].h.ids;
                     const nonOtIds = this.manpowerData[1].h.ids;
@@ -1967,7 +1986,7 @@ export default {
                     console.error('API error:', error);
                 });
             } else {
-                this.showModal = false; 
+                this.showModal = false;
                 axios.get('/production/modalSummary', {
                     params: {
                         dailyDate: param1,
@@ -1997,7 +2016,25 @@ export default {
                     this.fourthLoading = false;
                 });
             }
-        }
+        },
+        getBuyerWeeklyData(type) {
+            this.buyerModalLoading = true;
+            this.buyerWeeklyData   = [];
+            this.buyerWeeklyModal = true;
+            this.buyerWeeklyModalType = type;
+            axios.get('/production/buyer-wise-weekly-production-data', {
+                params: {
+                    unit_id: this.selectedUnit,
+                    type:type
+                }
+            }).then(response => {
+                this.buyerWeeklyData   = response.data;
+                this.buyerModalLoading = false;
+            }).catch(error => {
+                console.error('API error:', error);
+                this.buyerModalLoading = false;
+            });
+        },
     },
 };
 </script>

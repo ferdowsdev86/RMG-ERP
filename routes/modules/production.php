@@ -17,6 +17,7 @@ Route::group(['prefix' => 'production'], function () {
         Route::get('/weekly-target-data', 'DashboardController@weeklyTargetData');
         Route::get('/monthly-target-data', 'DashboardController@monthlyTargetData');
         Route::get('/group-status-report', 'DashboardController@report');
+        Route::get('/buyer-wise-weekly-production-data', 'DashboardController@buyer_wise_weekly_production_data');
         Route::get('/daily-efficiency-data', 'DashboardReportController@dailyEfficiencyData');
         Route::get('/daily-manpower-data', 'DashboardReportController@dailyManpowerData');
         Route::get('/dept-ot-data', 'DashboardReportController@deptOTData');

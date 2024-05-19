@@ -12,10 +12,12 @@
                 :unit_wise_daily_production_achieved="{{ json_encode($unitWiseDailyProductionAchieved) }}"
                 :units_shipment="{{ json_encode($unitsShipment) }}"
                 :date_wise_prod="{{ json_encode($oprWiseData) }}"
-            /> 
+                :current_month="{{ json_encode($current_month) }}"
+                :date="{{ json_encode($date) }}"
+            />
         </div>
     </div>
    @push('js')
-      
-   @endpush 
+
+   @endpush
 @endsection

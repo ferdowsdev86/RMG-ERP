@@ -685,6 +685,18 @@ if(!function_exists('unit_wise_wash_line_floor')){
         ])->keyBy('hr_line_unit_id');
     }
 }
+if (!function_exists('read_more')) {
 
+    function read_more($text, $limit = 400){
+        if (strlen($text) <= $limit) {
+            return $text;
+        }
+        $text = substr($text, 0, $limit);
+        if (substr($text, -1) !== ' ') {
+            $text = substr($text, 0, strrpos($text, ' '));
+        }
+        return $text . '...';
+    }
+}
 define('TNA_TEMPLATE_TYPE',['1'=>'Style','2'=>'Order','3'=>'Style & Order']);
 define('TNA_ACTION_STATUS',['0' => 'PENDING','1'=>'DONE','2'=>'DATE CHANGED','3'=>'LATE','4' => 'DONE BUT LATE']);

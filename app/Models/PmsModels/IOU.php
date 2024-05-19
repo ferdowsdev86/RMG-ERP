@@ -182,7 +182,7 @@ class IOU extends BaseModel
                     $q->whereIn('created_by',$includeUsers);
                 });
             }
-            
+
         }
 
         //search query
@@ -251,7 +251,7 @@ class IOU extends BaseModel
         hod.name as hod_name,hod.associate_id as hod_associate_id,employee_info.as_department_id,unit.hr_unit_short_name,unit.hr_unit_name,
         approver.name as approver_name,approver.associate_id as approver_associate_id,
         paidby.name as paidby_name,paidby.associate_id as paidby_associate_id,
-        iou.approval_status,iou.approved_date,iou.paid_date,iou.cr_coa_id,iou.total_amount
+        iou.approval_status,iou.approved_date,iou.paid_date,iou.cr_coa_id,iou.total_amount,iou.paid_amount,iou.paid_status,iou.aj_status,iou.total_rcvd_amount
         ")
         ->where([['iou.iou_approval_status',1],['iou.status',1]]);
 

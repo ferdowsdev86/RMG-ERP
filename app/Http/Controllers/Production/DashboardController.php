@@ -176,7 +176,10 @@ class DashboardController extends Controller
                 "target" => $target,
                 "achieved" => $achieved,
             ];
-            return view('production.dashboard', compact('dailyBlock', 'weeklyData', 'monthlyEffiData', 'unitPermission', 'unitWiseDailyProductionTarget', 'unitWiseDailyProductionAchieved', 'unitsShipment', 'oprWiseData'));
+            $current_month = date('Y-m');
+            $date = ['monthStartDate' => date('Y-m-01'),'monthEndDate' => date('Y-m-t')];
+            return view('production.dashboard', compact('dailyBlock', 'weeklyData', 'monthlyEffiData', 'unitPermission', 'unitWiseDailyProductionTarget',
+             'unitWiseDailyProductionAchieved', 'unitsShipment', 'oprWiseData','current_month','date'));
         }
     }
 
@@ -2896,5 +2899,165 @@ class DashboardController extends Controller
             'end'=> date('d-M-y',strtotime($weekEndDate)),
         ];
         return response()->json($weeklyData);
+    }
+
+    public function productionMonthWiseBuyerProductionData(Request $request)
+    {
+        return response()->json($this->productionData(1,$request));
+    }
+
+    public function shipmentDateWiseBuyerProductionData(Request $request)
+    {
+        return response()->json($this->productionData(2,$request));
+    }
+
+    private function purchaseOrders($type,$unit_id,$request)
+    {
+
+        $buyer_id = $request->b_id;
+        if($type == 1)
+        {
+            $from_date = date('Y-m-01',strtotime($request->production_month));
+            $to_date = date('Y-m-t',strtotime($from_date));
+            $purchase_orders = DB::table('mr_purchase_order as po')
+            ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+            ->where([['o.order_month', (int) date('m',strtotime($request->production_month))],
+            ['o.order_year', (int) date('Y',strtotime($request->production_month))]])
+            ->where('o.unit_id', $unit_id)
+            ->when($buyer_id != 0,function($q) use ($buyer_id){
+                $q->where('o.mr_buyer_b_id',$buyer_id);
+            })
+            ->select('po.po_id','po.po_no','o.mr_buyer_b_id')
+            ->get();
+        }else{
+            $from_date = $request->from_date;
+            $to_date = $request->to_date;
+            $purchase_orders = DB::table('mr_purchase_order as po')
+            ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+            ->whereBetween('po.po_ex_fty', [$from_date, $to_date])
+            ->where('o.unit_id', $unit_id)
+            ->when($buyer_id != 0,function($q) use ($buyer_id){
+                $q->where('o.mr_buyer_b_id',$buyer_id);
+            })
+            ->select('po.po_id','po.po_no','o.mr_buyer_b_id')
+            ->get();
+        }
+        return ['from_date'=>$from_date,'to_date'=>$to_date,'purchase_orders'=>$purchase_orders];
+    }
+
+    public function productionData($type,$request)
+    {
+        $unit_id = $request->unit_id;
+        $purchaseData = $this->purchaseOrders($type,$unit_id,$request);
+        $from_date = $purchaseData['from_date'];
+        $to_date = $purchaseData['to_date'];
+        $purchase_orders = $purchaseData['purchase_orders'];
+        $poIds = $purchase_orders->pluck('po_id')->all();
+
+        $getPacking = DB::table('mbm_production.pr_challan_child as pc')
+            ->join('mbm_production.pr_challan_master as pm','pc.pr_challan_master_id','pm.id')
+            ->join('mr_purchase_order as po','pc.po_id','po.po_id')
+            ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+            ->whereBetween('pm.challan_date', [$from_date, $to_date])
+            ->where([['pm.unit_id', $unit_id],['pm.challan_type',0]])
+            ->whereIn('pc.po_id',$poIds)
+            ->selectRaw("o.mr_buyer_b_id,SUM(pc.shift_qty) as ship_qty")
+            ->groupBy('o.mr_buyer_b_id')
+            ->get()
+            ->pluck('ship_qty', 'mr_buyer_b_id');
+
+        $getProduction = DB::table('daily_productions as dp')
+            ->selectRaw("SUM(dp.prod_qty) as total_prod_qty, o.mr_buyer_b_id,
+             CONCAT_WS('_', o.mr_buyer_b_id, dp.mr_operation_type_id) as buyer_opr")
+            ->leftJoin('mr_order_entry as o', 'dp.order_id', 'o.order_id')
+            ->whereBetween('dp.prod_date', [$from_date, $to_date])
+            ->where('dp.status', 'Out')
+            ->where('dp.prod_unit_id', $unit_id)
+            ->whereIn('dp.po_id',$poIds)
+            ->groupBy('o.mr_buyer_b_id', 'dp.mr_operation_type_id')
+            ->get()->keyBy('buyer_opr');
+        $buyer = buyer_by_id();
+
+        return $buyer->whereIn('b_id',collect($purchase_orders)->pluck('mr_buyer_b_id')->unique()->values()->all())->map(function ($b) use ($getProduction, $getPacking) {
+            $buyer = (object)[];
+            $buyer->b_id = $b->b_id;
+            $buyer->b_name = $b->b_shortname;
+            $buyer->cutting = $getProduction[$b->b_id.'_1']->total_prod_qty ?? 0; //1=Cutting
+            $buyer->sewing = $getProduction[$b->b_id.'_2']->total_prod_qty ?? 0; //2=Sewing
+            $buyer->washing = $getProduction[$b->b_id.'_9']->total_prod_qty ?? 0; //3=Washing
+            $buyer->finishing = $getProduction[$b->b_id.'_3']->total_prod_qty ?? 0; //3=Finishing
+            $buyer->shipment = $getPacking[$b->b_id] ?? 0;
+            return ($buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing + $buyer->shipment) > 0 ? $buyer : null;
+        })->filter()->values();
+    }
+
+    public function productionDetailsData(Request $request)
+    {
+        $unit_id = $request->unit_id;
+        $type = $request->type;
+        $buyer_id = $request->b_id;
+        $purchaseData = $this->purchaseOrders($type,$unit_id,$request);
+        $from_date = $purchaseData['from_date'];
+        $to_date = $purchaseData['to_date'];
+        $purchase_orders = $purchaseData['purchase_orders'];
+        $poIds = $purchase_orders->pluck('po_id')->all();
+
+        if ($request->opr_id == 5) {
+            $query = DB::table('mbm_production.pr_challan_child as pc')
+            ->join('mbm_production.pr_challan_master as pm','pc.pr_challan_master_id','pm.id')
+            ->join('mr_purchase_order as po','pc.po_id','po.po_id')
+            ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+            ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+            ->leftJoin('mr_buyer as byr', 'o.mr_buyer_b_id', 'byr.b_id')
+            ->leftJoin('mr_material_color as mmc', 'po.clr_id', 'mmc.clr_id')
+            ->whereBetween('pm.challan_date', [$from_date, $to_date])
+            ->where([['pm.unit_id', $unit_id],['pm.challan_type',0]])
+            ->whereIn('pc.po_id',$poIds)
+            ->when($buyer_id != 0,function($q) use ($buyer_id){
+                $q->where('o.mr_buyer_b_id',$buyer_id);
+            })
+            ->select('po.po_no', 'po.po_qty', 'po.po_ex_fty', 'pc.shift_qty as qty',
+            'mmc.clr_name', 'byr.b_shortname', 'o.order_code', 's.stl_no');
+
+
+            if ($request->b_id != 0) {
+                $query->where('o.mr_buyer_b_id', $request->b_id);
+            }
+            $data = [
+                "total_qty" => $query->sum('shift_qty'),
+                "items" =>  collect($query->get())->chunk(300)->all(),
+                'operation' => 'Shipment'
+            ];
+        } else {
+            $query = DB::table('daily_productions as dp')
+                ->select('po.po_no', 'po.po_qty', 'po.po_ex_fty', 'o.order_code', 'dp.prod_qty as qty', 'hl.hr_line_name', 'stl.stl_no', 'mmc.clr_name', 'byr.b_shortname')
+                ->leftJoin('mr_order_entry as o', 'dp.order_id', 'o.order_id')
+                ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', '=', 'dp.pt_daily_line_target_id')
+                ->leftJoin('mr_purchase_order as po', 'dp.po_id', '=', 'po.po_id')
+                ->leftJoin('hr_line as hl', 'pt.hr_line_id', '=', 'hl.hr_line_id')
+                ->leftJoin('mr_style as stl', 'dp.stl_id', '=', 'stl.stl_id')
+                ->leftJoin('mr_buyer as byr', 'o.mr_buyer_b_id', '=', 'byr.b_id')
+                ->leftJoin('mr_material_color as mmc', 'dp.clr_id', '=', 'mmc.clr_id')
+                ->where('dp.status', 'Out')
+                ->where('dp.prod_unit_id', $unit_id)
+                ->where('dp.mr_operation_type_id', $request->opr_id)
+                ->whereBetween('dp.prod_date', [$from_date, $to_date])
+                ->when($buyer_id != 0,function($q) use ($buyer_id){
+                    $q->where('o.mr_buyer_b_id',$buyer_id);
+                })
+                ->whereIn('dp.po_id',$poIds);
+            $operation = [
+                1 => 'Cutting',
+                2 => 'Sewing',
+                9 => 'Wash',
+                3 => 'Finishing',
+            ];
+            $data = [
+                "total_qty" => $query->sum('prod_qty'),
+                "items" => collect($query->get())->chunk(300)->all(),
+                'operation' => $operation[ $request->opr_id]
+            ];
+        }
+        return response()->json($data);
     }
 }

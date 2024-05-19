@@ -1215,7 +1215,12 @@ class ChallanController extends Controller
                 'reject_qty' => '',
                 'remarks' => ''
             ];
-        })->where('wash_qty','>',0)->values();
+        });
+        if(!in_array($unit_id,[8,17]))
+        {
+            $data = $data->where('wash_qty','>',0)->values();
+        }
+
         return response()->json($data);
 
     }

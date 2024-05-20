@@ -56,43 +56,46 @@
                                             <thead>
                                                 <tr>
                                                     <th class="text-center bg-primary text-white sticky-head">SL</th>
-                                                    <th class="text-center bg-primary text-white  sticky-head" v-if="production_data.operation !== 'Shipment'">Line No</th>
+                                                    <th class="text-center bg-primary text-white  sticky-head" v-if="!(['Shipment','PO']).includes(production_data.operation)">Line No</th>
                                                     <th class="text-center bg-primary text-white  sticky-head">Buyer</th>
                                                     <th class="text-center bg-primary text-white  sticky-head">Style</th>
                                                     <th class="text-center bg-primary text-white  sticky-head">Order</th>
                                                     <th class="text-center bg-primary text-white  sticky-head">PO No.</th>
                                                     <th class="text-center bg-primary text-white  sticky-head">Color</th>
                                                     <th class="text-center bg-primary text-white  sticky-head">PO Qty</th>
-                                                    <th class="text-center bg-primary text-white  sticky-head">{{ production_data.operation }} Qty</th>
+                                                    <th class="text-center bg-primary text-white  sticky-head" v-if="production_data.operation !== 'PO'">{{ production_data.operation }} Qty</th>
                                                     <th class="text-center bg-primary text-white  sticky-head">Ex-fty</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <template v-if="Object.values(production_data.items).length > 0">
-                                                    <template v-for="(items,i) in Object.values(production_data.items)">
-                                                        <tr v-for="(item, j) in items" :key="i+'_'+j">
-                                                            <td class="text-center">{{ (i * 300) + (j+1) }}</td>
-                                                            <td class="text-center" v-if="production_data.operation !== 'Shipment'">{{ item.hr_line_name }}</td>
-                                                            <td class="text-center">{{ item.b_shortname }}</td>
-                                                            <td class="text-center">{{ item.stl_no }}</td>
-                                                            <td class="text-center">{{ item.clr_name }}</td>
-                                                            <td class="text-right">{{ item.order_code   }}</td>
-                                                            <td class="text-center">{{ item.po_no }}</td>
-                                                            <td class="text-center">{{ numberFormat(item.po_qty) }}</td>
-                                                            <td class="text-center">{{ numberFormat(item.qty) }}</td>
-                                                            <td class="text-center">{{ item.po_ex_fty }}</td>
-                                                        </tr>
-
-                                                    </template>
-                                                    <tr :key="i+'_footer'">
-                                                        <td class="text-right sticky-footer" :colspan="production_data.operation !== 'Shipment' ? 7 : 6"><b>Total:</b></td>
-                                                        <td class="text-center sticky-footer"><b>{{ numberFormat(Object.values(production_data.items).flatMap(chunk => chunk).reduce((total,po) => parseInt(total) + parseInt(po.po_qty||0),0)) }}</b></td>
+                                                    <tr v-for="(item, i) in Object.values(production_data.items)" :key="i">
+                                                        <td class="text-center">{{ i+1 }}</td>
+                                                        <td class="text-center" v-if="!(['Shipment','PO']).includes(production_data.operation)">{{ item.hr_line_name }}</td>
+                                                        <td class="text-center">{{ item.b_shortname }}</td>
+                                                        <td class="text-center">{{ item.stl_no }}</td>
+                                                        <td class="text-center">{{ item.clr_name }}</td>
+                                                        <td class="text-right">{{ item.order_code   }}</td>
+                                                        <td class="text-center">{{ item.po_no }}</td>
+                                                        <td class="text-center">{{ numberFormat(item.po_qty) }}</td>
+                                                        <td class="text-center" v-if="production_data.operation !== 'PO'">{{ numberFormat(item.qty) }}</td>
+                                                        <td class="text-center">{{ item.po_ex_fty }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-right sticky-footer" v-if="production_data.operation == 'Shipment'" colspan="6"><b>Total:</b></td>
+                                                        <td class="text-right sticky-footer" v-else-if="production_data.operation == 'PO'" colspan="6"><b>Total:</b></td>
+                                                        <td class="text-right sticky-footer" v-else colspan="7"><b>Total:</b></td>
+                                                        <td class="text-center sticky-footer" v-if="production_data.operation !== 'PO'"><b>{{ numberFormat(Object.values(production_data.items).reduce((total,po) => parseInt(total) + parseInt(po.po_qty||0),0)) }}</b></td>
                                                         <td class="text-center sticky-footer"><b>{{ numberFormat(production_data.total_qty) }}</b></td>
                                                         <td class="text-center sticky-footer"></td>
                                                     </tr>
                                                 </template>
                                                 <template v-else>
-                                                    <tr><td :colspan="production_data.operation !== 'Shipment' ? 10 : 9" style="text-align: center;">No Datqa Available</td></tr>
+                                                    <tr>
+                                                        <td v-if="production_data.operation == 'Shipment'" colspan="9" style="text-align: center;">No Data Available</td>
+                                                        <td v-else-if="production_data.operation == 'PO'" colspan="8" style="text-align: center;">No Data Available</td>
+                                                        <td v-else colspan="10" style="text-align: center;">No Data Available</td>
+                                                    </tr>
                                                 </template>
                                             </tbody>
                                         </table>

@@ -334,6 +334,14 @@
                             textAlign: "center",
                         },
                         {
+                            title: "Issue Qty",
+                            type: "text",
+                            key: "issue_qty",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
                             title: "Approve By",
                             type: "text",
                             key: "approval_name",

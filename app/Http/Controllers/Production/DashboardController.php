@@ -648,19 +648,32 @@ class DashboardController extends Controller
 
     public function attnProdDetails(Request $request)
     {
-        // return $request->all();
-        $selectedMonth = $request->month;
-        $from_date = date('Y-m-01', strtotime($selectedMonth));
-        $to_date = date('Y-m-t', strtotime($selectedMonth));
-        $purchase_orders = DB::table('mr_purchase_order as po')
-        ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
-        ->whereBetween('po.po_ex_fty', [$from_date, $to_date])
-        ->where('o.unit_id',$request->unit)
-        ->when($request->b_id != 0,function($q) use ($request){
-            $q->where('o.mr_buyer_b_id', $request->b_id);
-        })
-        ->select('po.po_id','po.po_no',)
-        ->get();
+        if(isset($request->dailyDate) && !empty($request->dailyDate))
+        {
+            $from_date = $request->dailyDate;
+            $to_date = $request->dailyDate;
+            $purchase_orders = DB::table('mr_purchase_order as po')
+            ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+            ->where('po.po_ex_fty','>=',date('Y-m-d',strtotime($from_date. ' -7 days')))
+            ->when($request->b_id != 0,function($q) use ($request){
+                $q->where('o.mr_buyer_b_id', $request->b_id);
+            })
+            ->select('po.po_id','po.po_ex_fty','po.po_no')
+            ->get();
+        }else{
+            $selectedMonth = $request->month;
+            $from_date = date('Y-m-01', strtotime($selectedMonth));
+            $to_date = date('Y-m-t', strtotime($selectedMonth));
+            $purchase_orders = DB::table('mr_purchase_order as po')
+            ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+            ->whereBetween('po.po_ex_fty', [$from_date, $to_date])
+            ->where('o.unit_id',$request->unit)
+            ->when($request->b_id != 0,function($q) use ($request){
+                $q->where('o.mr_buyer_b_id', $request->b_id);
+            })
+            ->select('po.po_id','po.po_no',)
+            ->get();
+        }
 
         $poIds = $purchase_orders->pluck('po_id')->all();
 
@@ -677,21 +690,6 @@ class DashboardController extends Controller
             ->whereIn('pc.po_id',$poIds)
             ->select('po.po_no', 'po.po_qty', 'po.po_ex_fty', 'pc.shift_qty as qty',
             'mmc.clr_name', 'byr.b_shortname', 'o.order_code', 's.stl_no');
-
-
-            // DB::table('mbmcomm.export_child_po_info as a')
-            //     ->select('po.po_no', 'po.po_qty', 'po.po_ex_fty', 'a.inv_qty as qty',
-            //     'mmc.clr_name', 'byr.b_shortname', 'oe.order_code', 's.stl_no')
-            //     ->join('mr_purchase_order as po', 'a.mr_purchase_order_id', 'po.po_id')
-            //     ->join('mbmcomm.export_master as em', 'a.export_master_id', '=', 'em.id')
-            //     ->join('cm_file as cf', 'em.file_id', '=', 'cf.id')
-            //     ->join('hr_unit as hu', 'cf.hr_unit', '=', 'hu.hr_unit_id')
-            //     ->leftJoin('mr_buyer as byr', 'em.buyer_id', '=', 'byr.b_id')
-            //     ->leftJoin('mr_material_color as mmc', 'po.clr_id', '=', 'mmc.clr_id')
-            //     ->leftJoin('mr_order_entry as oe', 'oe.order_id', 'a.mr_order_entry_order_id')
-            //     ->leftJoin('mr_style as s', 'oe.mr_style_stl_id', 's.stl_id')
-            //     ->whereBetween('em.ex_factory_date', [$from_date, $to_date])
-            //     ->where('hu.hr_unit_id', $request->unit);
 
             if ($request->b_id != 0) {
                 $query->where('o.mr_buyer_b_id', $request->b_id);
@@ -729,13 +727,14 @@ class DashboardController extends Controller
                 ->where('dp.status', 'Out')
                 ->where('dp.prod_unit_id', $request->unit)
                 ->where('dp.mr_operation_type_id', $request->opr_id)
+                ->whereBetween('dp.prod_date', [$from_date, $to_date])
                 ->whereIn('dp.po_id',$poIds);
 
-            if ($request->dailyDate) {
-                $query = $query->where('dp.prod_date', $request->dailyDate);
-            }else{
-                $query = $query->whereBetween('dp.prod_date', [$from_date, $to_date]);
-            }
+            // if ($request->dailyDate) {
+            //     $query = $query->where('dp.prod_date', $request->dailyDate);
+            // }else{
+            //     $query = $query->whereBetween('dp.prod_date', [$from_date, $to_date]);
+            // }
 
             if ($request->b_id != 0) {
                 $query = $query->where('o.mr_buyer_b_id', $request->b_id);

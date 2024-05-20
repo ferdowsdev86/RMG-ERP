@@ -54,7 +54,7 @@ class TestXYZController extends Controller
     public function __construct(AttendanceProcessRepository $attProcess, SalaryRepository $salary, ShiftRepository $shiftRepository, AttDataProcessRepository $attDataProcess, RecruitmentRepository $recruit, AttendacneSynRepository $attSyn, LeaveRepository $leave, DailyLineTargetSetupService $dailyLineTarget)
     {
         $this->attProcess = $attProcess;
-        $this->salary = $salary;
+        // $this->salary = $salary;
         $this->shiftRepository = $shiftRepository;
         $this->attDataProcess = $attDataProcess;
         $this->recruit = $recruit;
@@ -80,7 +80,7 @@ class TestXYZController extends Controller
 
         // return $this->_convert_acc_code();
 
-        // return $this->buyerAttProcessWithSalary();
+        return $this->stockQtyUpdate();
 
         // return $this->_convertPlanSMV2NewStyle();
 
@@ -3916,7 +3916,7 @@ class TestXYZController extends Controller
     public function buyerAttProcessWithSalary($value='')
     {
         // 
-        $buyerId = 7; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
+        $buyerId = 5; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
 
         $start_date = '2024-04-01';
         // $end_date = '2023-09-30';
@@ -3994,7 +3994,7 @@ class TestXYZController extends Controller
                     $out_time = null;
                 }
                 if($value['hr_shift_code'] == ''){
-                    $value['hr_shift_code'] = $shift_code??'THREEDA';  // 2=C1, 3=THREEDA, 8=D
+                    $value['hr_shift_code'] = $shift_code??'D';  // 2=C1, 3=THREEDA, 8=D
                 }
                 $shift_code = $value['hr_shift_code'];
                 $insert[] = [
@@ -7090,7 +7090,7 @@ class TestXYZController extends Controller
 
     public function recurementMigrate($value='')
     {
-        foreach ([17679,17680,17681,17686,17687,17688,17689,17690] as $id) {
+        foreach ([19666] as $id) {
             $d = $this->recruit->recruitmentApprovalProcess($id);
         }
         
@@ -7505,6 +7505,35 @@ class TestXYZController extends Controller
             if(count($update) > 0){
                 (new QueryExtra)
                 ->table('hr_att_temp')
+                ->whereKey('id')
+                ->bulkup($update);
+            }
+        }
+        dd(count($x));
+    }
+
+    public function stockQtyUpdate($value='')
+    {
+        $getStock = DB::table('mbm_store_inventory.st_issue as si')
+            ->select('si.id', DB::raw('SUM(sid.qty) as i_qty'))
+            ->leftJoin('mbm_store_inventory.st_issue_details as sid', 'sid.issue_id', 'si.id')
+            ->where('si.issue_qty', 0)
+            ->groupBy('si.id')
+            ->get();
+        $x = [];
+        foreach ($getStock as $key => $value) {
+            $x[] =
+            [
+                'data' => ['issue_qty' => $value->i_qty],
+                'keyval' => $value->id
+            ];
+        }
+        $chunked = array_chunk($x, 100);
+        // dd($x);
+        foreach ($chunked as $key => $update) {
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table('mbm_store_inventory.st_issue')
                 ->whereKey('id')
                 ->bulkup($update);
             }

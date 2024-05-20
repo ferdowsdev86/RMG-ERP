@@ -1,6 +1,6 @@
 <template>
     <div>
-        <!-- Start :: Po Cutting Sheet Report (Fuad)-->
+        <!-- Start :: Po Cutting Sheet Report -->
         <div v-if="fields.report_type === 'po_cutting_sheet'">
             <div class="row" v-if="loader">
                 <div class="col">
@@ -2036,15 +2036,15 @@
                                             <tr>
                                                 <td style="text-align: left">
                                                     <b>Total Order Qty:</b
-                                                    >{{ getData.total_order }}
+                                                    > {{ getData.total_order }}
                                                 </td>
                                                 <td style="text-align: left">
                                                     <b>Total PO Qty:</b
-                                                    >{{ getData.total_po }}
+                                                    > {{ getData.total_po }}
                                                 </td>
                                                 <td>
                                                     <b>Total CM:</b
-                                                    >{{
+                                                    > {{
                                                         getData.total_cm > 0
                                                             ? parseFloat(
                                                                   getData.total_cm
@@ -2054,7 +2054,7 @@
                                                 </td>
                                                 <td style="text-align: center">
                                                     <b>Total Wash:</b
-                                                    >{{
+                                                    > {{
                                                         getData.total_wash > 0
                                                             ? parseFloat(
                                                                   getData.total_wash
@@ -2064,7 +2064,7 @@
                                                 </td>
                                                 <td style="text-align: right">
                                                     <b>Total Fob:</b
-                                                    >{{
+                                                    > {{
                                                         getData.total_fob > 0
                                                             ? parseFloat(
                                                                   getData.total_fob
@@ -3856,8 +3856,7 @@
                                                             'style_details'
                                                     "
                                                 >
-                                                    <p
-                                                        v-if="
+                                                    <p v-if="
                                                             col.name ===
                                                             'wash_type'
                                                         "
@@ -3867,9 +3866,11 @@
                                                     >
                                                         {{ d[col.name] }}
                                                     </p>
+                                                    <p v-else-if="col.name === 'order_no'" @click="orderHistory(d)" style="cursor: pointer" class="text-success">
+                                                        {{ d[col.name] }}
+                                                    </p>
                                                     <p v-else>
                                                         {{ d[col.name] }}
-
                                                     </p>
 
                                                 </template>
@@ -4060,6 +4061,11 @@
             :item="invoice_data"
             @hideModal="invoicePoModal = false"
         />
+        <OrderSummaryModal
+            v-if="orderSummaryFlag"
+            :item="invoice_data"
+            @hideModal="orderSummaryFlag = false"
+        />
 
     </div>
 </template>
@@ -4199,6 +4205,7 @@ import OrderMonitoringReport from "./OrderMonitoringReport.vue";
 import BomMonitoringDetailReport from "./BomMonitoringDetailReport.vue";
 import OrderToShipReport from "./OrderToShipReport.vue";
 import InvoicePOList from "./InvoicePOList.vue";
+import OrderSummaryModal from "./OrderSummaryModal.vue";
 // import ContextMenu from '../../ContextMenu/ContextMenu.vue';
 // import ContextMenuItem from '../../ContextMenu/ContextMenuItem';
 export default {
@@ -4212,6 +4219,7 @@ export default {
         BomMonitoringDetailReport,
         OrderToShipReport,
         InvoicePOList,
+        OrderSummaryModal,
         // ContextMenu,
         // ContextMenuItem,
     },
@@ -4263,6 +4271,7 @@ export default {
             order_details_search_params: {},
             reservation_search_params: {},
             washType: [],
+            orderSummaryFlag:false
         };
     },
     props: ["attributes", "fields", "availcolumn"],
@@ -5484,6 +5493,10 @@ export default {
             } catch (e) {
                 console.log(e);
             }
+        },
+        orderHistory(data){
+            this.invoice_data = data;
+            this.orderSummaryFlag = true;
         }
     },
     mounted() {

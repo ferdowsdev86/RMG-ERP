@@ -48,7 +48,7 @@
                                         <!-- <th class="sticky-head bg-primary" style="text-align:center;">Order Delivery Date</th> -->
                                         <th class="sticky-head bg-primary" style="text-align:center;">Order Qty</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;" v-if="result_data.category === 2">PO No.</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;width: 100px;" v-if="result_data.category === 2">Color Name</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;width: 100px;" v-if="result_data.category === 2">ColorName</th>
                                         <th class="sticky-head bg-primary" style="text-align:center; width:140px;" v-if="result_data.category === 2">ExFactoryDate</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;" v-if="result_data.category === 2">PO Qty</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Cutting</th>

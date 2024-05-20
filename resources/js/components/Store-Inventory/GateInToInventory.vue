@@ -447,7 +447,7 @@
             },
             async openTimeLine(data) {
                 // if (data.incomplete_stock_qty > 0) {
-                    if (data.inspection_id != undefined && data.gi_child_id != undefined) {
+                    // if (data.inspection_id != undefined && data.gi_child_id != undefined) {
                         this.dialogOpenFor = data;
 
                         data = {
@@ -468,9 +468,9 @@
                                 this.dialogLoading = false;
                                 this.dialogData = res.data;
                             })
-                    } else {
-                        $.notify("This record is directly inserted into stock", 'info');
-                    }
+                    // } else {
+                    //     $.notify("This record is directly inserted into stock", 'info');
+                    // }
                     
                 // } else {
                 //     $.notify("This value is 0", 'error');
@@ -482,12 +482,16 @@
                 this.dialog = false;
             },
             async details(data) {
-                // console.log(data);
-                await http.get("/store_inventory/details-from-inspection", { params: data }).then(res => {
-                    this.fabricInspectionData = res.data.tableData[0];
-                    this.fabricInspectionModal = true;
-                    // console.log(this.fabricInspectionData);
-                });
+                if (data.clr_id == null || data.clr_id.length == 0) {
+                    $.notify('Color not yet defined by Fabric Inspection Team.', 'warning');
+                } else {
+                    await http.get("/store_inventory/details-from-inspection", { params: data }).then(res => {
+                        this.fabricInspectionData = res.data.tableData[0];
+                        this.fabricInspectionModal = true;
+                        // console.log(this.fabricInspectionData);
+                    });
+                }
+                
             }
         },
     };

@@ -269,7 +269,7 @@ class IOUController extends BaseController
             {
                 $iou->status = 1;
                 $iou->finance_sent_dt = date('Y-m-d H:i:s');
-                if(auth()->user()->canany(['Finance IOU Approve']))
+                if(auth()->user()->canany(['Finance IOU Approve']) && !auth()->user()->hasRole('Super Admin'))
                 {
                     $iou->approval_status = 1;
                     $iou->approved_date = date('Y-m-d H:i:s');

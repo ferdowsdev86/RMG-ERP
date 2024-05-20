@@ -108,7 +108,6 @@
                                         <th class="text-center bg-primary text-white">SL</th>
                                         <th class="text-center bg-primary text-white">IJO Reference</th>
                                         <th class="text-center bg-primary text-white">IJO Date</th>
-                                        <th class="text-center bg-primary text-white">Quantity</th>
                                         <th class="text-center bg-primary text-white">Amount</th>
                                     </thead>
                                     <tbody>
@@ -121,7 +120,6 @@
                                                     <td class="text-center">{{$key+1}}</td>
                                                     <td class="text-center">{{$value->reference_no}}</td>
                                                     <td class="text-center">{{$value->po_date}}</td>
-                                                    <td class="text-center">{{$value->pivot->qty}}</td>
                                                     <td class="text-right">{{$value->pivot->amount}}</td>
                                                 </tr>
                                                 @php
@@ -130,8 +128,27 @@
                                             @endforeach
                                             <tr>
                                                 <td class="text-right" colspan="3"><b>Total</b></td>
-                                                <td class="text-center"><b>{{$total_qty}}</b></td>
-                                                <td class="text-right"><b>{{$iou_data->total_amount}}</b></td>
+                                                <td class="text-right">
+                                                    <input type="text" class="form-control text-right" name="total_amount" id="total_amount" readonly value="{{$iou_data->total_amount}}">
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-right" colspan="3"><b>Paid</b></td>
+                                                <td class="text-right">
+                                                    <input type="text" class="form-control text-right" name="paid_amount" id="paid_amount" readonly value="{{$iou_data->paid_amount ?? 0}}">
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-right" colspan="3"><b>Payable</b></td>
+                                                <td class="text-right">
+                                                    <input type="text" class="form-control text-right" onkeyup="calculateDue()" name="payable_amount" id="payable_amount" value="{{$iou_data->total_amount - ($iou_data->paid_amount ?? 0)}}">
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-right" colspan="3"><b>Due</b></td>
+                                                <td class="text-right">
+                                                    <input type="text" class="form-control text-right" name="due_amount" id="due_amount" readonly value="{{$iou_data->total_amount - ($iou_data->paid_amount ?? 0)}}">
+                                                </td>
                                             </tr>
                                         @endif
                                     </tbody>
@@ -169,6 +186,11 @@ function store_data(){
     if(!$('#fy_id').val())
     {
         $.notify("Fiscal year is required!","error");
+        flag = false;
+    }
+    if(!$('#payable_amount').val() || parseFloat($('#payable_amount').val()) <= 0)
+    {
+        $.notify("Payable amount is required!","error");
         flag = false;
     }
     // if(!$('#cost_center_id').val())
@@ -222,6 +244,23 @@ function store_data(){
         });
     }
 
+}
+
+function calculateDue()
+{
+    let [total_amount,paid_amount,payable_amount] = [0,0,0];
+    total_amount = $('#total_amount').val();
+    paid_amount = $('#paid_amount').val();
+    payable_amount = $('#payable_amount').val() || 0;
+    if(parseFloat(payable_amount) > (parseFloat(total_amount) - parseFloat(paid_amount)))
+    {
+        $('#payable_amount').val(parseFloat(total_amount) - parseFloat(paid_amount));
+        payable_amount = $('#payable_amount').val();
+        $.notify("Payable amount can't be greater then total amount","error");
+    }
+
+    due_amount = parseFloat(total_amount) - (parseFloat(paid_amount) + parseFloat(payable_amount))
+    $('#due_amount').val(due_amount);
 }
 </script>
 @endsection

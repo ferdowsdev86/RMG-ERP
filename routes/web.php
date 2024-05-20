@@ -247,6 +247,8 @@ Route::group(['middleware' => 'auth'], function(){
     Route::get('/export-print', [\App\Http\Controllers\DataTableController::class, 'exportPrint']);
 });
 
+Route::get('alpha-check', 'TestABCController@index');
+
 Route::get('test-check', 'TestXYZController@rfidUpdate');
 Route::get('test-php-info', 'TestXYZController@phpInfoCheck');
 Route::get('test-mail', 'TestController@testMail');

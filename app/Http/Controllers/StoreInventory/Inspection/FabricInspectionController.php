@@ -9,15 +9,16 @@ use App\Helpers\PaginationHelper;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
+use Rap2hpoutre\FastExcel\FastExcel;
 use App\Services\Common\CommonService;
+use App\Exceptions\UserDisplayableException;
 use App\Models\StoreInventory\InspectionFabric;
 use App\Models\StoreInventory\InspectionFabricChild;
 use App\Exports\StoreInventory\ExportFabricInspection;
 use App\Exports\StoreInventory\FebricInspectionExport;
 use App\Exports\StoreInventory\ExportFabricInspectionMulti;
-use App\Exports\StoreInventory\ExportFabricInspectionCutMulti;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use Rap2hpoutre\FastExcel\FastExcel;
+use App\Exports\StoreInventory\ExportFabricInspectionCutMulti;
 use App\Http\Resources\StoreInventory\FabricInspectionRollDataTableCollection;
 
 class FabricInspectionController extends Controller
@@ -1170,7 +1171,11 @@ class FabricInspectionController extends Controller
             });
 
             $data['gate'] = DB::table('mbm_store_inventory.gate_in')->where('id', $request->gate_in_id)->first();
-            $unit_data = unit_by_id()[$data['gate']->unit_id] ?? null;
+            
+            $unit_data = unit_by_id()[$data['gate']->receiver_unit_id] ?? null;
+            if (is_null($unit_data)) {
+                throw new UserDisplayableException("You do not have the unit permission to download this Shade Shrinkage Report. Challan: " . $data['gate']->challan_no . " and Color: " . $request->ref_clr_name);
+            }
             $data['gate']->unit_name = $unit_data['hr_unit_name'] ?? null;
             $data['gate']->hr_unit_logo = $unit_data['hr_unit_logo'] ?? null;
             $data['gate']->pkg_uom_name = uom_by_id()[$data['gate']->pkg_uom_id]->measurement_name ?? null;
@@ -1184,13 +1189,15 @@ class FabricInspectionController extends Controller
             $filename = 'Ins_PKG_' . $data['gate']->package . '_' . $data['gate']->color;
 
             $data['additional_info'] = DB::table('mbm_store_inventory.st_inspection_fabric_additional_info')->where('gate_in_id', $request->gate_in_id ?? null)->where('ref_clr_name', $request->ref_clr_name ?? null)->where('reference_clr_id', $request->reference_clr_id ?? null)->where('reference_clr_code', $request->reference_clr_code ?? null)->where('stl_id', $request->stl_id ?? null)->first();
-            // dd($data);
+            
             if ($request->type == '4') {
                 $filename .= '.xlsx';
+
                 return Excel::download(new ExportFabricInspectionCutMulti($data), $filename);
             }
             if ($request->type == '2') {
                 $filename .= '.xlsx';
+
                 return Excel::download(new ExportFabricInspectionMulti($data), $filename);
             }
             if ($request->type == '3') {
@@ -1198,17 +1205,23 @@ class FabricInspectionController extends Controller
                 $export = $data;
                 $export['pivot_data'] = $data['inspection_data']->groupBy(['shrinkage_group', 'shade', 'act_width']);
                 $pdf = PDF::loadView('store_inventory.inspection.fabric.fabric_inspection_export_type_two_pdf', compact('export'));
+
                 return $pdf->stream($filename);
             }
+
             $filename .= '.xlsx';
+
             return Excel::download(new ExportFabricInspection($data), $filename);
-            // $data['type'] = 'success';
-            // return $data;
         } catch (\Exception $e) {
+            unset($data);
+
+            $data['status'] = 'error';
             $data['message'] = $e->getMessage();
-            return $data;
+
+            return abort(403, $e->getMessage());
         }
     }
+
     public function additional_info_update(Request $request)
     {
         $data['type'] = 'error';

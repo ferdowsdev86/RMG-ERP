@@ -71,6 +71,7 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->post('sewing_wip_report', 'SewingWIPReportController@getDailyProductionData');
     $router->get('sewing_wip_report_new', 'SewingWIPReportController@getDailyProductionDataNew');
     $router->post('sewing_wip_report_new', 'SewingWIPReportController@getDailyProductionDataNew');
+    $router->get('sewing_wip_projection_report_excel', 'SewingWIPReportController@projectionReport');
     $router->get('sewing_wip_report_download', 'SewingWIPReportController@download');
     $router->get('sewing_wip_report/report-data-excel', 'SewingWIPReportController@sewingWIPReportExcel');
 
@@ -97,6 +98,7 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     // finishing wip report
     $router->get('finishing_wip_report', 'FinishingWIPReportController@index');
     $router->get('finishing_wip_report_excel', 'FinishingWIPReportController@report');
+    $router->get('finishing_wip_projection_report_excel', 'FinishingWIPReportController@projectionReport');
     $router->post('finishing_wip_report', 'FinishingWIPReportController@report');
     $router->get('finishing_wip_report_download', 'FinishingWIPReportController@download');
 

@@ -78,9 +78,9 @@ class ChallanController extends Controller
             ->leftJoin('hr_unit as u','pcm.unit_id','u.hr_unit_id')
             ->leftJoin('mr_buyer as b','pcm.mr_buyer_b_id','b.b_id')
             ->select('pcm.*','u.hr_unit_short_name as hr_unit_short_name','b.b_name as b_name','ssm.shipping_mode_name as shipping_mode_name')
-            // ->when(auth()->user()->canany(['Production Challan Receive List']),function($q) use ($includeUsers){
-            ->whereIn('pcm.created_by',$includeUsers)
-            // })
+            ->when(!auth()->user()->hasRole('Super Admin'),function($q) use ($includeUsers){
+                $q->whereIn('pcm.created_by',$includeUsers);
+            })
             ->when($request->filled('challan_no'), function ($q) use ($request) {
                 $q->where('pcm.challan_no', 'like', "%{$request->challan_no}%");
             })
@@ -374,6 +374,7 @@ class ChallanController extends Controller
                         'clr_id' => $order['clr_id'] ?? null,
                         'po_qty' => $order['po_qty'] ?? null,
                         'shift_qty' => $order['transfer_qty'] ?? null,
+                        'reject_qty' => (isset($order['reject_qty']) && $order['reject_qty'] > 0 ? $order['reject_qty'] : 0),
                         'po_no' => $order['po_no'] ?? null,
                         'order_code' => $order['order_code'] ?? null,
                         'stl_no' => $order['stl_no'] ?? null,
@@ -395,8 +396,9 @@ class ChallanController extends Controller
 
                     if($dproduction)
                     {
-                        $newProdQty = $dproduction->prod_qty + $order['transfer_qty'];
-                        $dproduction->update(['prod_qty' => $newProdQty]);
+                        $newProdQty = $dproduction->prod_qty + ($order['transfer_qty'] ?? 0);
+                        $newRejectQty = $dproduction->reject_qty + (isset($order['reject_qty']) && $order['reject_qty'] > 0 ? $order['reject_qty'] : 0);
+                        $dproduction->update(['prod_qty' => $newProdQty,'reject_qty' => $newRejectQty]);
                     }else{
                         $daily_production = [
                             'pt_daily_line_target_id' => $line_target_id,
@@ -409,7 +411,7 @@ class ChallanController extends Controller
                             'clr_qty' => $order['po_qty'],
                             'prod_qty' => $order['transfer_qty'],
                             'defect_qty' => 0,
-                            'reject_qty' => 0,
+                            'reject_qty' => (isset($order['reject_qty']) && $order['reject_qty'] > 0 ? $order['reject_qty'] : 0),
                             'status' => in_array($request->unit,[8,17]) ? 'Out' : 'In',
                             'created_by' => auth()->user()->id,
                             'created_at' => date('Y-m-d H:i:s'),
@@ -1210,9 +1212,15 @@ class ChallanController extends Controller
                 'transfer_qty' => $q->prod_qty - (isset($po_wash[$q->po_id]) ? $po_wash[$q->po_id]->prod_qty : 0),
                 'sewing_out_qty' => $q->prod_qty,
                 'wash_in_qty' => isset($po_wash_in[$q->po_id]) ? $po_wash_in[$q->po_id]->prod_qty : 0,
+                'reject_qty' => '',
                 'remarks' => ''
             ];
-        })->where('wash_qty','>',0)->values();
+        });
+        if(!in_array($unit_id,[8,17]))
+        {
+            $data = $data->where('wash_qty','>',0)->values();
+        }
+
         return response()->json($data);
 
     }

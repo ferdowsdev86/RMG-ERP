@@ -65,6 +65,7 @@ class ReportBuilderController extends Controller
         $data['generator_name'] = auth()->user()->name;
         $data['export_prc_from_date'] = date('Y-01-01');
         $data['export_prc_to_date'] = date('Y-m-d');
+        $data['user'] = auth()->user()->name;
         return view('commercial.reports.index', compact('data'));
     }
 

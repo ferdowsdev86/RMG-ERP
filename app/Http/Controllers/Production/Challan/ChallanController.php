@@ -63,7 +63,7 @@ class ChallanController extends Controller
             $data['delete'] = true;
         }
         $data['user_id'] = Auth::user()->id;
-
+        $data['user_unit_id'] = Auth::user()->employee->as_unit_id;
         return view('production.challan.list', compact('data'));
     }
 
@@ -1127,17 +1127,28 @@ class ChallanController extends Controller
         $purchase_orders = [];
         $po_no = isset($request->po_no) ? $request->po_no : null;
         $stl_no = isset($request->stl_no) ? $request->stl_no : null;
+        $clr_name = isset($request->clr_name) ? $request->clr_name : null;
+        $units = Unit::where('hr_unit_id','<>',5)->pluck('hr_unit_short_name','hr_unit_id');
         if(!empty($po_no) || !empty($stl_no)){
             $purchase_orders = DB::table('mr_purchase_order as po')
+            ->leftJoin('mr_material_color as mmc', 'po.clr_id', '=', 'mmc.clr_id')
             ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
             ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
             ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
-            ->when($po_no,function($q) use ($po_no){
-                $q->where('po.po_no','like',"%{$po_no}%");
-            })
             ->when($stl_no,function($q) use ($stl_no){
                 $q->where('s.stl_no','like',"%{$stl_no}%");
             })
+            ->when($clr_name,function($q) use ($clr_name){
+                $q->where(function($c) use ($clr_name){
+                    $c->where('mmc.clr_name','like',"%{$clr_name}%")
+                    ->orWhere('mmc.clr_code','like',"%{$clr_name}%")
+                    ->orWhere('mmc.clr_addt_name','like',"%{$clr_name}%");
+                });
+            })
+            ->when($po_no,function($q) use ($po_no){
+                $q->where('po.po_no','like',"%{$po_no}%");
+            })
+
             ->select('po.po_id','po.po_no','po.po_qty','o.order_code','s.stl_no','po_delivery_country as country_id','b.b_id','b.b_name')
             ->get()->keyBy('po_id');
         }
@@ -1145,9 +1156,10 @@ class ChallanController extends Controller
         if(in_array($unit_id,[8,17]))
         {
             $query = DB::table('daily_productions as dp')
-            ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 9],['dp.status', 'In'],['dp.prod_qty','>',0]])
+            // ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 9],['dp.status', 'In'],['dp.prod_qty','>',0]])
+            ->where([['dp.mr_operation_type_id', 2],['dp.status', 'Out'],['dp.prod_qty','>',0]])
             ->whereIn('dp.po_id',collect($purchase_orders)->pluck('po_id')->unique()->all())
-            ->selectRaw("dp.po_id,dp.pt_daily_line_target_id,dp.hr_unit_id,SUM(dp.prod_qty) as prod_qty,
+            ->selectRaw("dp.po_id,dp.pt_daily_line_target_id,dp.hr_unit_id,dp.prod_unit_id,SUM(dp.prod_qty) as prod_qty,
             dp.order_id,dp.stl_id,dp.clr_id")
             ->groupBy('dp.po_id');
             $po_data = $query->get();
@@ -1168,7 +1180,7 @@ class ChallanController extends Controller
             $query = DB::table('daily_productions as dp')
             ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 2],['dp.status', 'Out'],['dp.prod_qty','>',0]])
             ->whereIn('dp.po_id',collect($purchase_orders)->pluck('po_id')->unique()->all())
-            ->selectRaw("dp.po_id,dp.pt_daily_line_target_id,dp.hr_unit_id,SUM(dp.prod_qty) as prod_qty,
+            ->selectRaw("dp.po_id,dp.pt_daily_line_target_id,dp.hr_unit_id,dp.prod_unit_id,SUM(dp.prod_qty) as prod_qty,
             dp.order_id,dp.stl_id,dp.clr_id")
             ->groupBy('dp.po_id');
             $po_data = $query->get();
@@ -1190,7 +1202,7 @@ class ChallanController extends Controller
         $countries = DB::table('mr_country')->whereIn('cnt_id',collect($purchase_orders)->pluck('country_id')->unique()->all())->pluck('cnt_name','cnt_id');
         $colors = DB::table('mr_material_color')->whereIn('clr_id',collect($po_data)->pluck('clr_id')->unique()->all())->pluck('clr_name','clr_id');
 
-        $data = collect($po_data)->map(function($q) use ($po_wash,$countries,$colors,$purchase_orders){
+        $data = collect($po_data)->map(function($q) use ($po_wash,$countries,$colors,$purchase_orders,$units){
             $cnt_id = isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->country_id : '';
             return [
                 'po_id' => $q->po_id,
@@ -1199,6 +1211,7 @@ class ChallanController extends Controller
                 'clr_id' => $q->clr_id,
                 'cnt_id' => $cnt_id,
                 'hr_unit_id' => $q->hr_unit_id,
+                'prod_unit' => $units[$q->prod_unit_id] ?? null,
                 'pt_daily_line_target_id' => $q->pt_daily_line_target_id,
                 'b_id' => isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->b_id : '',
                 'po_no' => isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->po_no : '',

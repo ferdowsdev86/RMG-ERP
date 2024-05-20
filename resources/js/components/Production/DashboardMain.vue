@@ -236,6 +236,7 @@
                                     </tbody>
                                 </table>
                             </div>
+
                             <!--End :: Shipment Date Wise Buyer Production -->
                             <!--Start :: Buyer Wise Monthly Production -->
                             <div class="col">

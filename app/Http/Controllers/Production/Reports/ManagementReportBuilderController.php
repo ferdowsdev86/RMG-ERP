@@ -152,7 +152,7 @@ class ManagementReportBuilderController extends Controller
             ->when(isset($input['po_no']) && $input['po_no'] != '', function ($q) use ($input) {
                 $q->where('a.po_no', 'like', '%'.$input['po_no'].'%');
             })
-            ->whereDate('a.po_ex_fty', '>', $from_date)
+            ->whereDate('a.po_ex_fty', '>=', $from_date)
             /*->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
                 $q->whereBetween('a.po_ex_fty', [$from_date, $to_date]);
             })*/

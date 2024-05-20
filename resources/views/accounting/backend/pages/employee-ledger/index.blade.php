@@ -39,6 +39,22 @@
         font-size: 12px !important;
         z-index: 99;
     }
+    #reportSection{
+        height: calc(100vh - 190px);
+        overflow: auto;
+    }
+    .sticky-head{
+        position: sticky;
+        top:0;
+        z-index: 999;
+        background: white;
+    }
+    .sticky-footer{
+        position: sticky;
+        bottom:0;
+        z-index: 999;
+        background: white;
+    }
 </style>
 @endsection
 
@@ -67,7 +83,7 @@
                     <div class="row">
                         <div class="col-md-3">
                             <div class="form-group has-float-label has-required">
-                                <input type="date" name="from_date" id="from_date" value="{{ date('Y-m-d') }}" class="form-control">
+                                <input type="date" name="from_date" id="from_date" value="{{ date('Y-m-01') }}" class="form-control">
                                 <label for="from_date">From Date</label>
                             </div>
                         </div>
@@ -96,45 +112,51 @@
                             </div>
                         </div>
                     </div>
-                    <div class="row">
-                        <div class="col-md-12 d-none" id="report_section" style="width:100%;">
+                    <div class="row" id="printArea">
+                        <div class="col-md-12 d-none" id="report_section" style="width:100%;position:relative;">
+                            <div style="position: absolute;top:0px;left:20px;">
+                                <button type="button" class="btn btn-warning btn-sm rounded hidden-print" onclick="printFunction()"><i class="fa fa-print"></i></button>
+                                <button type="button" class="btn btn-success btn-sm rounded hidden-print" onclick="excelFunction()"><i class="fa fa-file-excel-o"></i></button>
+                            </div>
                             <table class="table table-borderless table-sm" style="width:100%;">
                                 <tbody>
-                                    <tr><td style="text-align: center;"><h4 style="font-weight: bold;text-transform:uppercase;">Employee Ledger</h4></td></tr>
-                                    <tr><td style="text-align: center;"><h6 id="employee_name" style="font-weight: bold;text-transform:uppercase;">Name:</h6></td></tr>
-                                    <tr><td style="text-align: center;"><h6 id="report_date" style="font-weight: bold;text-transform:uppercase;">Date:</h6></td></tr>
+                                    <tr><td colspan="8" style="text-align: center;font-weight: bold;text-transform:uppercase;font-size:16px;padding:2px;">Employee Ledger</td>
+                                    <tr><td colspan="8" style="text-align: center;font-weight: bold;text-transform:uppercase;font-size:12px;padding:2px;" id="employee_name"></td></tr>
+                                    <tr><td colspan="8" style="text-align: center;font-weight: bold;text-transform:uppercase;font-size:10px;padding:2px;" id="report_date"></td></tr>
                                 </tbody>
                             </table>
-                            <table class="table table-bordered table-sm" style="width:100%;">
+                            <table class="table table-bordered table-sm" border="1" style="width:100%;">
                                 <tbody>
-                                    <tr><td style="text-align: right;" id="opening_balance"><b>Opening Balance: 0.00</b></td></tr>
+                                    <tr><td colspan="8" style="text-align: right;" id="opening_balance"><b>Opening Balance: 0.00</b></td></tr>
                                 </tbody>
                             </table>
-                            <table class="table table-bordered table-sm" id="ledger_data" style="width:100%;">
-                                <thead>
-                                    <tr>
-                                        <th class="bg-primary text-white" style="text-align: center;">SL.</th>
-                                        <th class="bg-primary text-white" style="text-align: center;">Date</th>
-                                        <th class="bg-primary text-white" style="text-align: center;">Payment Details</th>
-                                        <th class="bg-primary text-white" style="text-align: center;">Notes</th>
-                                        <th class="bg-primary text-white" style="text-align: center;white-space:nowrap;">Payment Type</th>
-                                        <th class="bg-primary text-white" style="text-align: center;">Debit</th>
-                                        <th class="bg-primary text-white" style="text-align: center;">Credit</th>
-                                        <th class="bg-primary text-white" style="text-align: center;">Balance</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
+                            <div id="reportSection">
+                                <table class="table table-bordered table-sm" border="1" id="ledger_data" style="width:100%;">
+                                    <thead>
+                                        <tr>
+                                            <th class="sticky-head" style="text-align: center;">SL.</th>
+                                            <th class="sticky-head" style="text-align: center;">Date</th>
+                                            <th class="sticky-head" style="text-align: center;">Payment Details</th>
+                                            <th class="sticky-head" style="text-align: center;">Notes</th>
+                                            <th class="sticky-head" style="text-align: center;white-space:nowrap;">Payment Type</th>
+                                            <th class="sticky-head" style="text-align: center;">Debit</th>
+                                            <th class="sticky-head" style="text-align: center;">Credit</th>
+                                            <th class="sticky-head" style="text-align: center;">Balance</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
 
-                                </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <td colspan="5" style="text-align: right;"><b>Total</b></td>
-                                        <td style="text-align: right;" id="total_debit"><b></b></td>
-                                        <td style="text-align: right;" id="total_credit"><b></b></td>
-                                        <td style="text-align: right;" id="total_balance"><b></b></td>
-                                    </tr>
-                                </tfoot>
-                            </table>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td class="sticky-footer" colspan="5" style="text-align: right;"><b>Total</b></td>
+                                            <td class="sticky-footer" style="text-align: right;" id="total_debit"><b></b></td>
+                                            <td class="sticky-footer" style="text-align: right;" id="total_credit"><b></b></td>
+                                            <td class="sticky-footer" style="text-align: right;" id="total_balance"><b></b></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
                         </div>
                     </div>
 
@@ -148,7 +170,9 @@
 @endsection
 
 @section('page-script')
+<script src="{{ asset('assets/js/simple-print.min.js') }}"></script>
 <script>
+$('body').addClass('sidebar-main');
 function generateReport()
 {
     let from_date = document.getElementById('from_date').value;
@@ -209,14 +233,14 @@ function generateReport()
                             total_debit += value.debit > 0 ? parseFloat(value.debit) : 0;
                             total_credit += value.credit > 0 ? parseFloat(value.credit) : 0;
                             tbody += `<tr>
-                                <td style="text-align:center;">${key + 1}</td>
-                                <td style="text-align:center;white-space:nowrap;">${value.date}</td>
-                                <td style="text-align:left;">${value.payment_details}</td>
-                                <td style="text-align:left;">${value.notes}</td>
-                                <td style="text-align:center;text-transform:capitalize;">${value.payment_type.replace('-',' ')}</td>
-                                <td style="text-align:right;">${parseFloat(value.debit).toLocaleString('en-US')}</td>
-                                <td style="text-align:right;">${parseFloat(value.credit).toLocaleString('en-US')}</td>
-                                <td style="text-align:right;">${parseFloat(balance).toLocaleString('en-US')}</td>
+                                <td style="text-align:center;vertical-align: top;">${key + 1}</td>
+                                <td style="text-align:center;white-space:nowrap;vertical-align: top;">${value.date}</td>
+                                <td style="text-align:left;vertical-align: top;">${value.payment_details}</td>
+                                <td style="text-align:left;vertical-align: top;">${value.notes}</td>
+                                <td style="text-align:center;text-transform:capitalize;vertical-align: top;">${value.payment_type.replace('-',' ')}</td>
+                                <td style="text-align:right;vertical-align: top;">${parseFloat(value.debit).toLocaleString('en-US')}</td>
+                                <td style="text-align:right;vertical-align: top;">${parseFloat(value.credit).toLocaleString('en-US')}</td>
+                                <td style="text-align:right;vertical-align: top;">${parseFloat(balance).toLocaleString('en-US')}</td>
                             </tr>`;
                         });
                     }else{
@@ -240,7 +264,33 @@ function generateReport()
         });
     }
 }
+function printFunction() {
+    var base_url = window.location.origin;
+    var print = new SimplePrint({
+        styles: [base_url + "/assets/css/print/commercial/dynamic-report.css"],
+    });
 
+    print.render(document.getElementById("printArea"));
+}
+
+function excelFunction()
+{
+    let employeeName =  $('#employee_name').text().trim();
+    let modifiedStr = employeeName
+    .replace(/name:/i, "")          // Remove "NAME:" (case-insensitive)
+    .trim()                         // Trim any leading/trailing spaces again
+    .replace(/[()]/g, '')           // Remove parentheses
+    .replace(/\s+/g, '-')           // Replace spaces with hyphens
+    .toLowerCase();
+    var myBlob =  new Blob( [$("#printArea").html()] , {type:'application/vnd.ms-excel'});
+    var url = window.URL.createObjectURL(myBlob);
+    var a = document.createElement("a");
+    document.body.appendChild(a);
+    a.href = url;
+    a.download = `${modifiedStr}-leadger.xls`;
+    a.click();
+    setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+}
 </script>
 @endsection
 

@@ -28,16 +28,25 @@
             </div>
             <div v-else class="modal-content">
                 <div class="modal-header py-1">
-                    <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
+                    <div class="col-md-6 text-left d-flex">
+                        <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
                         data-placement="top" title="" data-original-title="Challan List">
                         <i class="las la-chevron-right"></i>
                     </a>
                     <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
                         Challan Create
                     </h5>
-                    <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    </div>
+                    <div class="col-md-6 text-right">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                            @click="$emit('hideModal')">
+                            <i class="las la-times"></i> Close
+                        </button>
+                        <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                            @click="save()" :disabled="btnDisable">
+                            <i class="fa fa-spinner fa-spin" v-if="btnLoader"></i><i v-else class="las la-check"></i> Save
+                        </button>
+                    </div>
                 </div>
                 <div class="modal-body" style="padding-top: 20px">
                     <form id="sampleModal">
@@ -57,7 +66,7 @@
                                                 },
                                                 {
                                                     value: 2,
-                                                    label: 'Wash',
+                                                    label: [8,17].includes(parseInt($parent.attributes.user_unit_id)) ? 'Wash Plant' : 'Wash Factory',
                                                 }
                                             ]" label="label" :reduce="(label) => label.value"
                                             placeholder="Select Challan Type..."></v-select>
@@ -500,7 +509,7 @@
                                                     <th class="bg-primary sticky-head text-center">Transfer Qty</th>
                                                     <th class="bg-primary sticky-head text-center" v-if="[8,17].includes(inputField.unit)">Reject Qty</th>
                                                     <th class="bg-primary sticky-head text-center">Remarks</th>
-                                                    <th class="bg-primary sticky-head text-center"><i class="fa fa-trash"></i></th>
+                                                    <th class="bg-primary sticky-head text-center"><button type="button" class="btn btn-sm btn-danger" @click="removeAll"><i class="fa fa-trash"></i></button></th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -535,138 +544,135 @@
                                 </div>
                             </template>
                         </div>
-                        <div class="modal-footer py-1">
-                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
-                                @click="$emit('hideModal')">
-                                <i class="las la-times"></i> Close
-                            </button>
-                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
-                                @click="save()" :disabled="btnDisable">
-                                <i class="fa fa-spinner fa-spin" v-if="btnLoader"></i><i v-else class="las la-check"></i> Save
-                            </button>
-                        </div>
                     </form>
                 </div>
-                <v-app>
-                    <!-- start addOrder modal -->
-                    <v-dialog v-model="dialog" persistent max-width="960px">
-                        <v-card>
-                            <v-card-title class="modal-card-title">
-                                <div class="row" style="
-                                        align-items: center;
-                                        padding-bottom: 5px;
-                                        width: 100%;
-                                    ">
-                                    <div class="col-md-3">
-                                        <h6>Order</h6>
-                                    </div>
-                                    <div class="col-md-9">
+
+                <div id="splTrack-modal" v-if="dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+                    class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
+                    <div role="document" class="modal-dialog modal-lg" style="position: absolute;top: 70px;left: 0%;width: 80% !important;height: 600px;">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h4 class="modal-title text-primary">
+                                    PO Information
+                                </h4>
+                            </div>
+                            <div class="modal-body" style="padding: 0px 5px;position: relative;">
+                                <div class="container-fluid">
+                                    <div class="col-md-12 pt-3" style="padding-bottom: 60px;">
                                         <div class="row">
-                                            <div class="col-md-5" v-if="parseInt(inputField.challan_type) === 2">
+
+                                            <div class="col-md-4" v-if="parseInt(inputField.challan_type) === 2">
                                                 <input type="text"
                                                     v-model="search_style_no"
                                                     @keyup.enter="addOrder"
                                                     class="form-control"
                                                     placeholder="Search Style No...">
-                                                <!-- <input v-model="filter_po_no" @keyup.enter="addOrder" type="text" name="filter" id="filter_po_no"
-                                                    class="form-control" autocomplete="off" placeholder="Search Po No..." /> -->
                                             </div>
-                                            <div class="col-md-2"></div>
-                                            <div :class=" parseInt(inputField.challan_type) === 2 ? 'col-md-5' : 'col-md-10'">
+                                            <div class="col-md-4" v-if="parseInt(inputField.challan_type) === 2">
+                                                <input type="text"
+                                                    v-model="search_clr"
+                                                    @keyup.enter="addOrder"
+                                                    class="form-control"
+                                                    placeholder="Search Color...">
+
+                                            </div>
+                                            <div class="col-md-4" :class="parseInt(inputField.challan_type) !== 2 ? 'offset-md-8':''">
                                                 <input type="text"
                                                     v-model="search_po_no"
                                                     @keyup.enter="addOrder"
                                                     class="form-control"
                                                     placeholder="Search PO No...">
-                                                <!-- <input v-model="filter_po_no" @keyup.enter="addOrder" type="text" name="filter" id="filter_po_no"
-                                                    class="form-control" autocomplete="off" placeholder="Search Po No..." /> -->
                                             </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </v-card-title>
 
-                            <v-card-text class="card-padding">
-                                <v-container class="px-0">
-                                    <div v-if="orderLoader" class="modal-content">
-                                        <div class="row">
-                                            <div class="col">
-                                                <div class="panel">
-                                                    <div class="panel-body pt-5">
-                                                        <div class="pageload report-section-fixed">
-                                                            <div class="animationLoading">
-                                                                <div id="container-loader">
-                                                                    <div id="one"></div>
-                                                                    <div id="two"></div>
-                                                                    <div id="three"></div>
+                                        </div>
+                                        <div v-if="orderLoader" class="modal-content">
+                                            <div class="row">
+                                                <div class="col">
+                                                    <div class="panel">
+                                                        <div class="panel-body pt-5">
+                                                            <div class="pageload report-section-fixed">
+                                                                <div class="animationLoading">
+                                                                    <div id="container-loader">
+                                                                        <div id="one"></div>
+                                                                        <div id="two"></div>
+                                                                        <div id="three"></div>
+                                                                    </div>
+                                                                    <div id="four"></div>
+                                                                    <div id="five"></div>
+                                                                    <div id="six"></div>
                                                                 </div>
-                                                                <div id="four"></div>
-                                                                <div id="five"></div>
-                                                                <div id="six"></div>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
+                                        <div v-else class="w-100 table-responsive mt-4" style="height: 400px;">
+                                            <table class="table table-sm table-bordered table-hover" id="poTable" style="display: table">
+                                                <thead>
+                                                    <tr class="sticky-top bg-primary" style="background: aliceblue">
+                                                        <th class="text-center sticky-head" scope="col" style="width: 12px">
+                                                            <input style="width: 12px"
+                                                                type="checkbox" v-model="check_all"
+                                                                @click="checkAll"
+                                                                 />
+                                                        </th>
+                                                        <th class="text-center sticky-head" scope="col">Unit</th>
+                                                        <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && inputField.challan_type == 2">Buyer</th>
+                                                        <th class="text-center sticky-head" scope="col">PO NO</th>
+                                                        <th class="text-center sticky-head" scope="col">Order Code</th>
+                                                        <th class="text-center sticky-head" scope="col">Style No</th>
+                                                        <th class="text-center sticky-head" scope="col">Country</th>
+                                                        <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && inputField.challan_type !== 2">Description</th>
+                                                        <th class="text-center sticky-head" scope="col">Color</th>
+                                                        <th class="text-center sticky-head" scope="col">Po Qty</th>
+                                                        <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && inputField.challan_type == 2">Transferable Qty</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td :colspan="inputField.challan_type && inputField.challan_type == 2 ? 9: 8" style="text-align: center" v-if="order.length == 0">
+                                                            No Po Found
+                                                        </td>
+                                                    </tr>
+                                                    <tr v-for="(order_item, index) in filteredPoData" :key="index">
+                                                        <td style="width: 12px">
+                                                            <input style="width: 12px"
+                                                                type="checkbox"
+                                                                v-model="order_item.check"
+                                                                @change="toggleChk(order_item)" />
+                                                        </td>
+                                                        <td class="text-center">{{ order_item.prod_unit }}</td>
+                                                        <td class="text-center" v-if="inputField.challan_type && inputField.challan_type == 2">{{ order_item.b_name }}</td>
+                                                        <td class="text-center">{{ order_item.po_no }}</td>
+                                                        <td class="text-center">{{ order_item.order_code }}</td>
+                                                        <td class="text-center">{{ order_item.stl_no }}</td>
+                                                        <td class="text-center">{{ order_item.cnt_name }}</td>
+                                                        <td class="text-center" v-if="inputField.challan_type && inputField.challan_type !== 2">{{ order_item.stl_description }}</td>
+                                                        <td class="text-center">{{ order_item.clr_name }}</td>
+                                                        <td class="text-center">{{ order_item.po_qty }}</td>
+                                                        <td class="text-center" v-if="inputField.challan_type && inputField.challan_type == 2">{{ order_item.wash_qty }}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
                                     </div>
-                                    <div v-else class="w-100 table-responsive" style="height: 385px">
-                                        <table class="table table-sm table-bordered table-hover" style="display: table">
-                                            <thead>
-                                                <tr class="sticky-top" style="background: aliceblue">
-                                                    <th scope="col" style="width: 12px"></th>
-                                                    <th scope="col" v-if="inputField.challan_type && inputField.challan_type == 2">Buyer</th>
-                                                    <th scope="col">PO NO</th>
-                                                    <th scope="col">Order Code</th>
-                                                    <th scope="col">Style No</th>
-                                                    <th scope="col">Country</th>
-                                                    <th scope="col" v-if="inputField.challan_type && inputField.challan_type !== 2">Description</th>
-                                                    <th scope="col">Color</th>
-                                                    <th scope="col">Po Qty</th>
-                                                    <th scope="col" v-if="inputField.challan_type && inputField.challan_type == 2">Transferable Qty</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td :colspan="inputField.challan_type && inputField.challan_type == 2 ? 9: 8" style="text-align: center" v-if="order.length == 0">
-                                                        No Po Found
-                                                    </td>
-                                                </tr>
-                                                <tr v-for="(order_item, index) in filteredPoData" :key="index">
-                                                    <td style="width: 12px">
-                                                        <input style="width: 12px"
-                                                            type="checkbox"
-                                                            v-model="order_item.check"
-                                                            @change="toggleChk(order_item)" />
-                                                    </td>
-                                                    <td v-if="inputField.challan_type && inputField.challan_type == 2">{{ order_item.b_name }}</td>
-                                                    <td>{{ order_item.po_no }}</td>
-                                                    <td>{{ order_item.order_code }}</td>
-                                                    <td>{{ order_item.stl_no }}</td>
-                                                    <td>{{ order_item.cnt_name }}</td>
-                                                    <td v-if="inputField.challan_type && inputField.challan_type !== 2">{{ order_item.stl_description }}</td>
-                                                    <td>{{ order_item.clr_name }}</td>
-                                                    <td>{{ order_item.po_qty }}</td>
-                                                    <td v-if="inputField.challan_type && inputField.challan_type == 2">{{ order_item.wash_qty }}</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
+                                    <div class="col-md-12" style=" position: fixed;bottom: 0;left: 0;width: 100%;text-align: right;background: white;">
+                                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                            @click="dialog = false">
+                                            <i class="fa fa-times-circle"></i> Close
+                                        </button>
+                                        <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                                            @click="done">
+                                            <i class="fa fa-check-circle"></i> Done
+                                        </button>
                                     </div>
-                                </v-container>
-                            </v-card-text>
-                            <v-card-actions>
-                                <v-spacer></v-spacer>
-                                <v-btn color="blue darken-1" text @click="dialog = false">
-                                    Close
-                                </v-btn>
-                                <v-btn color="blue darken-1" @click="done" style="color: white">
-                                    Done
-                                </v-btn>
-                            </v-card-actions>
-                        </v-card>
-                    </v-dialog>
-                    <!-- end addOrder modal -->
-                </v-app>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
 
         </div>
@@ -711,7 +717,9 @@ export default {
             filter_po_no: "",
             search_po_no: "",
             search_style_no: "",
+            search_clr: "",
             po_data:[],
+            check_all:false
         };
     },
     created() {
@@ -753,6 +761,27 @@ export default {
             {
                 $.notify('From unit To unit must be different','error');
                 this.inputField.to_unit = '';
+            }
+        },
+        checkAll()
+        {
+            this.check_all = !this.check_all;
+            if(this.check_all)
+            {
+                this.filteredPoData.forEach(item => {
+                    if(!item.check)
+                    {
+                        item.check = true;
+                        this.inputField.order.push(item);
+                    }
+                });
+            }else{
+                let po_list = this.inputField.order.filter(o => !this.filteredPoData.some(data => data.po_id === o.po_id && data.check === true));
+                this.inputField.order = [];
+                this.inputField.order = po_list;
+                this.filteredPoData.forEach(item => {
+                    item.check = false;
+                });
             }
         },
         toggleChk(order) {
@@ -843,9 +872,9 @@ export default {
                 } else {
                     let data = {};
                     this.order = [];
-                    if (this.search_po_no.length > 0 || this.search_style_no.length > 0) {
+                    if (this.search_po_no.length > 0 || this.search_clr.length > 0 || this.search_style_no.length > 0) {
                         this.orderLoader = true;
-                        data = { params: { 'po_no': this.search_po_no,'stl_no' : this.search_style_no } }
+                        data = { params: { 'po_no': this.search_po_no,'stl_no' : this.search_style_no,'clr_name':this.search_clr } }
                         axios.get(`/production/challan/wash-transfer-po-list/${this.inputField.unit}`, data)
                         .then((response) => {
                             this.order = response.data;
@@ -1014,6 +1043,11 @@ export default {
                     rmks: null,
                 });
             }
+
+            if(this.inputField.challan_type == 2)
+            {
+               this.inputField.unit = parseInt(this.$parent.attributes.user_unit_id);
+            }
         },
         addGeneralOrder() {
             this.inputField.order.push({
@@ -1061,6 +1095,14 @@ export default {
             order_item.po_delivery_country = null;
             this.inputField.order.splice(index + 1, 0, order_item);
             this.inputField.order = JSON.parse(JSON.stringify(this.inputField.order));
+        },
+        removeAll()
+        {
+            if(window.confirm('Are you sure to remove all?'))
+            {
+                this.inputField.order = [];
+            }
+
         }
     },
 };
@@ -1084,9 +1126,9 @@ export default {
 }
 
 .modal-header {
-    display: flex;
+    /* display: flex;
     align-items: flex-start;
-    justify-content: space-between;
+    justify-content: space-between; */
     padding: 1rem 1rem;
     border-bottom: 1px solid #dee2e6;
     border-top-left-radius: calc(0.3rem - 1px);
@@ -1125,5 +1167,12 @@ export default {
 
 .vs__search {
     height: 20px !important;
+}
+#poTable .sticky-head{
+    position: sticky;
+    top: 0;
+    background:#089bab;
+    color:white;
+    z-index: 999;
 }
 </style>

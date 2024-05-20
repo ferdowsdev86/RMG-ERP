@@ -70,6 +70,7 @@ class DayEfficiencyController extends Controller
             ->leftJoin('mr_stl_bom_other_costing as g', 'e.stl_id', 'g.mr_style_stl_id')
             ->leftJoin('mr_order_entry as h', 'd.order_id', 'h.order_id')
             ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
+            ->leftJoin('mr_stl_bom_other_costing as boc', 'e.stl_id', 'boc.mr_style_stl_id')
             ->select(
                 'a.*',
                 'b.hr_floor_name',
@@ -91,6 +92,7 @@ class DayEfficiencyController extends Controller
                 'd.prod_date as d_prod_date',
                 'd.stl_id',
                 'a.hr_line_id',
+                'boc.agent_fob',
                 DB::raw("CONCAT_WS('-',a.hr_line_id, d.hr_unit_id) as group_key")
             )
             // ->where('h.order_code', '23H1LEV590')

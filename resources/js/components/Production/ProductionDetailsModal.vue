@@ -82,13 +82,14 @@
                                                             <td class="text-center">{{ numberFormat(item.qty) }}</td>
                                                             <td class="text-center">{{ item.po_ex_fty }}</td>
                                                         </tr>
-                                                        <tr :key="i+'_footer'">
-                                                            <td class="text-right sticky-footer" :colspan="production_data.operation !== 'Shipment' ? 7 : 6"><b>Total:</b></td>
-                                                            <td class="text-center sticky-footer">{{ numberFormat(Object.values(production_data.items).flatMap(chunk => chunk).reduce((total,po) => parseInt(total) + parseInt(po.po_qty||0),0)) }}</td>
-                                                            <td class="text-center sticky-footer">{{ numberFormat(production_data.total_qty) }}</td>
-                                                            <td class="text-center sticky-footer"></td>
-                                                        </tr>
+
                                                     </template>
+                                                    <tr :key="i+'_footer'">
+                                                        <td class="text-right sticky-footer" :colspan="production_data.operation !== 'Shipment' ? 7 : 6"><b>Total:</b></td>
+                                                        <td class="text-center sticky-footer">{{ numberFormat(Object.values(production_data.items).flatMap(chunk => chunk).reduce((total,po) => parseInt(total) + parseInt(po.po_qty||0),0)) }}</td>
+                                                        <td class="text-center sticky-footer">{{ numberFormat(production_data.total_qty) }}</td>
+                                                        <td class="text-center sticky-footer"></td>
+                                                    </tr>
                                                 </template>
                                                 <template v-else>
                                                     <tr><td :colspan="production_data.operation !== 'Shipment' ? 10 : 9" style="text-align: center;">No Datqa Available</td></tr>

@@ -80,9 +80,15 @@ class IOUController extends BaseController
                 $row[] = $no;
                 $row[] = '<a class="view_item font-weight-bold" href="javascript:void(0);" data-code="'.$value->iou_code.'" data-id="'.$value->id.'">'.$value->iou_code.'</a>';
                 $row[] = date('d-M-y',strtotime($value->iou_date));
-                $row[] = number_format($value->total_amount,2,'.',',');
-                $row[] = number_format($value->total_rcvd_amount,2,'.',',') ?? '0.00';
-                $row[] = number_format($value->total_amount - ($value->total_rcvd_amount ?? 0),2,'.',',');
+                $row[] = "<table class='table table-borderless table-sm w-100 m-0'>
+                <tr><td class='text-left p-0' width='30%'><b>Request</b></td><td width='5%'><b>:</b></td><td width='65%' class='text-right p-0'>".(number_format($value->total_amount,2,'.',','))."</td></tr>
+                <tr><td class='text-left p-0'><b>Received</b></td><td><b>:</b></td><td class='text-right p-0'>".(number_format($value->paid_amount,2,'.',','))."</td></tr>
+                <tr><td class='text-left p-0'><b>Receivable</b></td><td><b>:</b></td><td class='text-right p-0'>".(number_format($value->total_amount - $value->paid_amount,2,'.',','))."</td></tr>
+                </table>";
+                $row[] = "<table class='table table-borderless table-sm w-100 m-0'>
+                <tr><td class='text-left p-0' width='30%'><b>Adjusted</b></td><td><b>:</b></td><td class='text-right p-0'>".(number_format($value->total_rcvd_amount,2,'.',','))."</td></tr>
+                <tr><td class='text-left p-0'><b>Due</b></td><td><b>:</b></td><td class='text-right p-0'>".(number_format($value->total_amount - $value->total_rcvd_amount,2,'.',','))."</td></tr>
+                </table>";
                 $row[] = optional($value->employee)->name.' <br>('.optional($value->employee)->associate_id.')';
                 if(auth()->user()->hasRole('Super Admin'))
                 {
@@ -107,17 +113,16 @@ class IOUController extends BaseController
                             <option value='2' data-id='$value->id'>Reject</option>
                             </select>";
                         }else{
-                            $row[] = $value->iou_approval_status == 0 ? "<span class='btn btn-sm btn-warning'>Pending</span>" : ($value->iou_approval_status == 1 ? "<span class='btn btn-sm btn-success'>Approved</span>" : "<span class='btn btn-sm btn-danger'>Rejected</span>");
+                            $row[] = $value->iou_approval_status == 0 ? "<span class='badge badge-warning'>Pending</span>" : ($value->iou_approval_status == 1 ? "<span class='badge badge-success'>Approved</span>" : "<span class='badge badge-danger'>Rejected</span>");
                         }
                     }
 
                 }else{
-                    $row[] = $value->iou_approval_status == 0 ? "<span class='btn btn-sm btn-warning'>Pending</span>" : ($value->iou_approval_status == 1 ? "<span class='btn btn-sm btn-success'>Approved</span>" : "<span class='btn btn-sm btn-danger'>Rejected</span>");
+                    $row[] = $value->iou_approval_status == 0 ? "<span class='badge badge-warning'>Pending</span>" : ($value->iou_approval_status == 1 ? "<span class='badge badge-success'>Approved</span>" : "<span class='badge badge-danger'>Rejected</span>");
                 }
 
-                $row[] = $value->status == 0 ? "<span class='btn btn-sm btn-danger'>Pending</span>" : "<span class='btn btn-sm btn-success'>Sent</span>";
-                $row[] = $value->status == 1 ? ( $value->approval_status == 0 ? "<span class='btn btn-sm btn-warning'>Pending</span>" : ($value->approval_status == 1 ? "<span class='btn btn-sm btn-success'>Approved</span>" : "<span class='btn btn-sm btn-danger'>Rejected</span>")) : '';
-                $row[] = $value->approval_status == 1 && $value->cr_coa_id ? ($value->payment_type ? ucfirst(str_replace('-',' ',$value->payment_type)) : '') : '';
+                $row[] = $value->status == 0 ? "<span class='badge badge-danger'>Pending</span>" : "<span class='badge badge-success'>Sent</span>";
+                $row[] = $value->status == 1 ? ( $value->approval_status == 0 ? "<span class='badge badge-warning'>Pending</span>" : ($value->approval_status == 1 ? "<span class='badge badge-success'>Approved</span>" : "<span class='badge badge-danger'>Rejected</span>")) : '';
                 $row[] = $value->approval_status == 1 && $value->cr_coa_id ? ($value->approved_date ? date('d-M-y',strtotime($value->approved_date)).'<br>'.date('h:i:s A',strtotime($value->approved_date)) : '') : '';
                 $row[] = action_button($action);//custom helper function for action button
                 $data[] = $row;

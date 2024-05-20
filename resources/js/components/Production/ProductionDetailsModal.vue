@@ -86,8 +86,8 @@
                                                     </template>
                                                     <tr :key="i+'_footer'">
                                                         <td class="text-right sticky-footer" :colspan="production_data.operation !== 'Shipment' ? 7 : 6"><b>Total:</b></td>
-                                                        <td class="text-center sticky-footer">{{ numberFormat(Object.values(production_data.items).flatMap(chunk => chunk).reduce((total,po) => parseInt(total) + parseInt(po.po_qty||0),0)) }}</td>
-                                                        <td class="text-center sticky-footer">{{ numberFormat(production_data.total_qty) }}</td>
+                                                        <td class="text-center sticky-footer"><b>{{ numberFormat(Object.values(production_data.items).flatMap(chunk => chunk).reduce((total,po) => parseInt(total) + parseInt(po.po_qty||0),0)) }}</b></td>
+                                                        <td class="text-center sticky-footer"><b>{{ numberFormat(production_data.total_qty) }}</b></td>
                                                         <td class="text-center sticky-footer"></td>
                                                     </tr>
                                                 </template>

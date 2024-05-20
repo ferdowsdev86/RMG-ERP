@@ -103,11 +103,11 @@ class DashboardController extends Controller
             ->get())->groupBy('prod_unit_id')->map(function ($q) {
             return collect($q)->sum('prod_qty');
         })->all();*/
-        $purchase_orders = DB::table('mr_purchase_order')
-        ->where('po_ex_fty','>=',date('Y-m-d',strtotime($dailyDate. ' -7 days')))
-        ->select('po_id','po_ex_fty','po_no')
-        ->get()->keyBy('po_id');
-        $po_ids = collect($purchase_orders)->pluck('po_id')->all();
+        // $purchase_orders = DB::table('mr_purchase_order')
+        // ->where('po_ex_fty','>=',date('Y-m-d',strtotime($dailyDate. ' -7 days')))
+        // ->select('po_id','po_ex_fty','po_no')
+        // ->get()->keyBy('po_id');
+        // $po_ids = collect($purchase_orders)->pluck('po_id')->all();
 
         $productionAchieved = collect(DB::table('daily_productions as p')
             ->select('p.prod_unit_id', 'p.prod_qty', 'p.mr_operation_type_id', 'p.prod_date', 'o.mr_buyer_b_id as buyer_id')
@@ -115,7 +115,7 @@ class DashboardController extends Controller
             ->where('p.status', 'Out')
             ->whereIn('p.prod_unit_id', collect($accessUnit)->pluck('unit_id'))
             ->where('p.prod_date', $dailyDate)
-            ->whereIn('p.po_id',$po_ids)
+            // ->whereIn('p.po_id',$po_ids)
             ->orderBy('p.prod_unit_id', 'asc')
             ->get());
         $getPacking = DB::table('mbm_production.pr_challan_child as pc')
@@ -124,7 +124,7 @@ class DashboardController extends Controller
             ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
             ->whereBetween('pm.challan_date', [$dailyDate, $dailyDate])
             ->where([['pm.unit_id', collect($accessUnit)->pluck('unit_id')],['pm.challan_type',0]])
-            ->whereIn('pc.po_id',$po_ids)
+            // ->whereIn('pc.po_id',$po_ids)
             ->selectRaw("o.mr_buyer_b_id,SUM(pc.shift_qty) as ship_qty")
             ->groupBy('o.mr_buyer_b_id')
             ->get()

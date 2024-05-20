@@ -98,7 +98,7 @@
                                 <th scope="col" class="t_head" :colspan="Number((availableColumn.find(({ name }) => name === 'Buyer')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Product Category')).isVisible)" v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible||(availableColumn.find(({ name }) => name === 'Product Category')).isVisible">
                                     Order Details
                                 </th>
-                                <th scope="col" class="t_head" :colspan="Number((availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Costing SMV')).isVisible)" v-if="(availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible||(availableColumn.find(({ name }) => name === 'Costing SMV')).isVisible">
+                                <th scope="col" class="t_head" :colspan="Number((availableColumn.find(({ name }) => name === 'FOB')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Costing SMV')).isVisible)" v-if="(availableColumn.find(({ name }) => name === 'FOB')).isVisible || (availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible||(availableColumn.find(({ name }) => name === 'Costing SMV')).isVisible">
                                     SMV
                                 </th>
                                 <th scope="col" class="t_head" :colspan="Number((availableColumn.find(({ name }) => name === 'Plan MP')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Target')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan WH')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan SAH')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Target Effi %')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Product CM ($)')).isVisible)" v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible||(availableColumn.find(({ name }) => name === 'Plan WH')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible||(availableColumn.find(({ name }) => name === 'Plan SAH')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Target Effi %')).isVisible||(availableColumn.find(({ name }) => name === 'Product CM ($)')).isVisible">
@@ -157,6 +157,7 @@
                                 <th scope="col" class="t_head" style="width: 190px; display: inline-block;">Color</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible">Buyer</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Product Category')).isVisible">Product Category</th>
+                                <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'FOB')).isVisible">FOB</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Costing SMV')).isVisible" data-name="Costing SMV | Style SMV">Costing SMV</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible" data-name="Production SMV | Sewing SMV | Calculation">Sewing SMV</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible">Plan MP</th>
@@ -209,6 +210,7 @@
                                             <th style="width: 190px; display: inline-block;" class="t_body">{{ item.color_name }}</th>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible">{{ item.buyer }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Product Category')).isVisible">{{ item.prd_type_name }}</td>
+                                            <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'FOB')).isVisible">{{ item.agent_fob }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Costing SMV')).isVisible" data-name="Costing SMV | Style SMV">{{ parseInt(item.stl_smv) > 0 ? item.stl_smv : 'IE INCOMPLETE' }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible" data-name="Production SMV | Sewing SMV | Caculation">{{ parseInt(item.production_smv) > 0 ? item.production_smv : 'IE INCOMPLETE' }}</td>
                                             <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible">{{ numberFormat(item.number_worker, 0, '.', ',') }}</td>
@@ -624,35 +626,36 @@ export default {
                 { sl: 6, name: "Color", isVisible: true, isDisabled: true },
                 { sl: 7, name: "Buyer", isVisible: true, isDisabled: false },
                 { sl: 8, name: "Product Category", isVisible: true, isDisabled: false },
-                { sl: 9, name: "Sewing SMV", isVisible: true, isDisabled: false },
-                { sl: 10, name: "Costing SMV", isVisible: true, isDisabled: false },
-                { sl: 11, name: "Plan MP", isVisible: true, isDisabled: false },
-                { sl: 12, name: "Plan Target", isVisible: true, isDisabled: false },
-                { sl: 13, name: "Plan WH", isVisible: true, isDisabled: false },
-                { sl: 14, name: "Plan Man Hour", isVisible: true, isDisabled: false },
-                { sl: 15, name: "Plan SAH", isVisible: true, isDisabled: false },
-                { sl: 16, name: "Plan Target Effi %", isVisible: true, isDisabled: false },
-                { sl: 17, name: "Product CM ($)", isVisible: true, isDisabled: false },
-                { sl: 18, name: "MO", isVisible: true, isDisabled: false },
-                { sl: 19, name: "HP", isVisible: true, isDisabled: false },
-                { sl: 20, name: "IM", isVisible: true, isDisabled: false },
-                { sl: 21, name: "Total Manpower", isVisible: true, isDisabled: false },
-                { sl: 22, name: "Plan Vs Present MP", isVisible: true, isDisabled: false },
-                { sl: 23, name: "Day Working Hour", isVisible: true, isDisabled: false },
-                { sl: 24, name: "Input Qty (Pcs)", isVisible: true, isDisabled: false },
-                { sl: 25, name: "Total Output Qty (Pcs)", isVisible: true, isDisabled: false },
-                { sl: 26, name: "WIP", isVisible: true, isDisabled: false },
-                { sl: 27, name: "Sewing Start Date", isVisible: true, isDisabled: false },
-                { sl: 28, name: "Running Days", isVisible: true, isDisabled: false },
-                { sl: 29, name: "Day Man Hour", isVisible: true, isDisabled: false },
-                { sl: 30, name: "Day SAH", isVisible: true, isDisabled: false },
-                { sl: 31, name: "Efficiency %", isVisible: true, isDisabled: false },
-                { sl: 32, name: "Avg. Efficiency %", isVisible: true, isDisabled: false },
-                { sl: 33, name: "CPM ($)", isVisible: true, isDisabled: false },
-                { sl: 34, name: "Line Cost as per CPM", isVisible: true, isDisabled: false },
-                { sl: 35, name: "Line Earn as per CM", isVisible: true, isDisabled: false },
-                { sl: 36, name: "Profit/Loss", isVisible: true, isDisabled: false },
-                { sl: 37, name: "Remarks", isVisible: true, isDisabled: false },
+                { sl: 9, name: "FOB", isVisible: true, isDisabled: false },
+                { sl: 10, name: "Sewing SMV", isVisible: true, isDisabled: false },
+                { sl: 11, name: "Costing SMV", isVisible: true, isDisabled: false },
+                { sl: 12, name: "Plan MP", isVisible: true, isDisabled: false },
+                { sl: 13, name: "Plan Target", isVisible: true, isDisabled: false },
+                { sl: 14, name: "Plan WH", isVisible: true, isDisabled: false },
+                { sl: 15, name: "Plan Man Hour", isVisible: true, isDisabled: false },
+                { sl: 16, name: "Plan SAH", isVisible: true, isDisabled: false },
+                { sl: 17, name: "Plan Target Effi %", isVisible: true, isDisabled: false },
+                { sl: 18, name: "Product CM ($)", isVisible: true, isDisabled: false },
+                { sl: 19, name: "MO", isVisible: true, isDisabled: false },
+                { sl: 20, name: "HP", isVisible: true, isDisabled: false },
+                { sl: 21, name: "IM", isVisible: true, isDisabled: false },
+                { sl: 22, name: "Total Manpower", isVisible: true, isDisabled: false },
+                { sl: 23, name: "Plan Vs Present MP", isVisible: true, isDisabled: false },
+                { sl: 24, name: "Day Working Hour", isVisible: true, isDisabled: false },
+                { sl: 25, name: "Input Qty (Pcs)", isVisible: true, isDisabled: false },
+                { sl: 26, name: "Total Output Qty (Pcs)", isVisible: true, isDisabled: false },
+                { sl: 27, name: "WIP", isVisible: true, isDisabled: false },
+                { sl: 28, name: "Sewing Start Date", isVisible: true, isDisabled: false },
+                { sl: 29, name: "Running Days", isVisible: true, isDisabled: false },
+                { sl: 30, name: "Day Man Hour", isVisible: true, isDisabled: false },
+                { sl: 31, name: "Day SAH", isVisible: true, isDisabled: false },
+                { sl: 32, name: "Efficiency %", isVisible: true, isDisabled: false },
+                { sl: 33, name: "Avg. Efficiency %", isVisible: true, isDisabled: false },
+                { sl: 34, name: "CPM ($)", isVisible: true, isDisabled: false },
+                { sl: 35, name: "Line Cost as per CPM", isVisible: true, isDisabled: false },
+                { sl: 36, name: "Line Earn as per CM", isVisible: true, isDisabled: false },
+                { sl: 37, name: "Profit/Loss", isVisible: true, isDisabled: false },
+                { sl: 38, name: "Remarks", isVisible: true, isDisabled: false },
             ],
             btn_loader: false,
             remarks_btn_loader: false,

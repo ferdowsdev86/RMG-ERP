@@ -38,7 +38,7 @@
                                 <p class="text-center">Weekly - <input type="week" v-model="weeklyDate"
                                         @change.prevent="handleWeekChange" /></p>
                             </div>
-                            <div class="col-md-5">
+                            <!-- <div class="col-md-5">
                                 <div ref="lineChartMonthly" style="width: 100%; height: 257px;"></div>
                                 <div v-if="loading">
                                     <center>
@@ -49,10 +49,10 @@
                                 </div>
                                 <p class="text-center">Monthly - <input type="month" v-model="monthlyDate"
                                         @change.prevent="getMonthlyData" /></p>
-                            </div>
+                            </div> -->
                             <!--Start :: Buyer Wise Daily Production -->
-                            <div class="col">
-                                <table class="table table-borderless w-100 mb-0"><tbody><tr><td style="height:38px;text-align: left;"><b>Buyer Wise Daily Production</b></td></tr></tbody></table>
+                            <div class="col-md-5">
+                                <table class="table table-borderless w-100 mb-0"><tbody><tr><td style="height:38px;text-align: left;"><b style="font-size: 11px;">Buyer Wise Daily Production</b></td></tr></tbody></table>
                                 <table class="table table-striped table-sm table-bordered w-100">
                                     <thead>
                                         <tr>
@@ -101,9 +101,9 @@
                                 <table class="table table-borderless w-100 mb-0">
                                     <tbody>
                                         <tr>
-                                            <td style="height:38px;text-align: left;"><b>Based On Production Month</b></td>
+                                            <td style="height:38px;text-align: left;"><b style="font-size: 11px;">Based On Production Month</b><span style="font-size: 10px;font-weight: bold;">{{ basedOnProductionMonthData.length > 0 ? '(Target Qty : '+numberFormat(basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.po_qty||0),0))+')' : '' }}</span></td>
                                             <td style="height:38px;text-align: right;">
-                                            <input type="month" v-model="production_month" @change.prevent="getBasedOnProductionMonthData" class="form-control" style="    width: 150px;float: right;height: 30px;" />
+                                            <input type="month" v-model="production_month" @change.prevent="getBasedOnProductionMonthData" class="form-control" style="    width: 125px;float: right;height: 30px;" />
                                             </td>
                                         </tr>
                                     </tbody>
@@ -113,6 +113,7 @@
                                         <tr>
                                             <th class="text-center bg-custom text-white">SL</th>
                                             <th class="text-center bg-custom text-white">Buyer</th>
+                                            <th class="text-center bg-custom text-white">Order Qty</th>
                                             <th class="text-center bg-custom text-white">Cutting</th>
                                             <th class="text-center bg-custom text-white">Sewing</th>
                                             <th class="text-center bg-custom text-white">Washing</th>
@@ -124,7 +125,7 @@
                                     <tbody>
                                         <template  v-if="basedOnProductionLoader">
                                             <tr>
-                                                <td colspan="7" class="text-center">Loading...</td>
+                                                <td colspan="8" class="text-center">Loading...</td>
                                             </tr>
                                         </template>
                                         <template v-else>
@@ -132,6 +133,7 @@
                                                 <tr v-for="(item, index) in basedOnProductionMonthData" :key="index">
                                                     <td class="text-center">{{ ++index }}</td>
                                                     <td class="nowrap text-center">{{ item.b_name }}</td>
+                                                    <td class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,0, item.b_id)">{{ item.po_qty }}</td>
                                                     <td class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,1, item.b_id)">{{ item.cutting }}</td>
                                                     <td class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,2, item.b_id)">{{ item.sewing }}</td>
                                                     <td class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,9, item.b_id)">{{ item.washing }}</td>
@@ -140,6 +142,7 @@
                                                 </tr>
                                                 <tr>
                                                     <td colspan="2" class="font-weight-bold">Total</td>
+                                                    <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,0, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.po_qty||0),0) }}</td>
                                                     <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,1, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.cutting||0),0) }}</td>
                                                     <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,2, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.sewing||0),0) }}</td>
                                                     <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,9, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.washing||0),0) }}</td>
@@ -148,7 +151,7 @@
                                                 </tr>
                                             </template>
                                             <template v-else>
-                                                <tr><td colspan="7"></td></tr>
+                                                <tr><td colspan="8"></td></tr>
                                             </template>
 
                                         </template>
@@ -162,18 +165,18 @@
                                 <table class="table table-borderless w-100 mb-0">
                                     <tbody>
                                         <tr>
-                                            <td style="height:38px;text-align: left;"><b>Based On Shipment</b></td>
+                                            <td style="height:38px;text-align: left;"><b style="font-size: 11px;">Based On Shipment</b><span style="font-size: 10px;font-weight: bold;">{{ basedOnShipmentDateData.length > 0 ? '(Target Qty : '+numberFormat(basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.po_qty||0),0))+')' : '' }}</span></td>
                                             <td style="height:38px;text-align: right;">
                                                 <div class="row">
-                                                    <div class="col-md-6">
+                                                    <div class="col-md-6 pr-1">
                                                         <div class="form-group has-float-label mb-0">
-                                                            <input type="date" v-model="shipmentFromDate" @change.prevent="getBasedOnShipmentDateData" class="form-control" style="width: 120px;height: 30px;" />
+                                                            <input type="date" v-model="shipmentFromDate" @change.prevent="getBasedOnShipmentDateData" class="form-control" style="width: 100px;height: 30px;" />
                                                             <label>From Date</label>
                                                         </div>
                                                     </div>
-                                                    <div class="col-md-6">
+                                                    <div class="col-md-6 pl-0">
                                                         <div class="form-group has-float-label mb-0">
-                                                            <input type="date" v-model="shipmentToDate" @change.prevent="getBasedOnShipmentDateData" class="form-control" style="width: 120px;height: 30px;" />
+                                                            <input type="date" v-model="shipmentToDate" @change.prevent="getBasedOnShipmentDateData" class="form-control" style="width: 100px;height: 30px;" />
                                                             <label>To Date</label>
                                                         </div>
                                                     </div>
@@ -187,6 +190,7 @@
                                         <tr>
                                             <th class="text-center bg-custom text-white">SL</th>
                                             <th class="text-center bg-custom text-white">Buyer</th>
+                                            <th class="text-center bg-custom text-white">Order Qty</th>
                                             <th class="text-center bg-custom text-white">Cutting</th>
                                             <th class="text-center bg-custom text-white">Sewing</th>
                                             <th class="text-center bg-custom text-white">Washing</th>
@@ -198,7 +202,7 @@
                                     <tbody>
                                         <template  v-if="basedOnShipmentLoader">
                                             <tr>
-                                                <td colspan="7" class="text-center">Loading...</td>
+                                                <td colspan="8" class="text-center">Loading...</td>
                                             </tr>
                                         </template>
                                         <template v-else>
@@ -206,6 +210,7 @@
                                                 <tr v-for="(item, index) in basedOnShipmentDateData" :key="index">
                                                     <td class="text-center">{{ ++index }}</td>
                                                     <td class="nowrap text-center">{{ item.b_name }}</td>
+                                                    <td class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(2, 0, item.b_id)">{{ item.po_qty }}</td>
                                                     <td class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(2, 1, item.b_id)">{{ item.cutting }}</td>
                                                     <td class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(2, 2, item.b_id)">{{ item.sewing }}</td>
                                                     <td class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(2, 9, item.b_id)">{{ item.washing }}</td>
@@ -214,6 +219,7 @@
                                                 </tr>
                                                 <tr>
                                                     <td colspan="2" class="font-weight-bold">Total</td>
+                                                    <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(2, 0, 0)">{{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.po_qty||0),0) }}</td>
                                                     <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(2, 1, 0)">{{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.cutting||0),0) }}</td>
                                                     <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(2, 2, 0)">{{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.sewing||0),0) }}</td>
                                                     <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(2, 9, 0)">{{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.washing||0),0) }}</td>
@@ -222,7 +228,7 @@
                                                 </tr>
                                             </template>
                                             <template v-else>
-                                                <tr><td colspan="7"></td></tr>
+                                                <tr><td colspan="8"></td></tr>
                                             </template>
 
                                         </template>
@@ -230,13 +236,14 @@
                                     </tbody>
                                 </table>
                             </div>
+
                             <!--End :: Shipment Date Wise Buyer Production -->
                             <!--Start :: Buyer Wise Monthly Production -->
                             <div class="col">
                                 <table class="table table-borderless w-100 mb-0">
                                     <tbody>
                                         <tr>
-                                            <td style="height:38px;text-align: left;"><b>Buyer Wise Monthly Production</b></td>
+                                            <td style="height:38px;text-align: left;"><b style="font-size: 11px;">Buyer Wise Monthly Production</b></td>
                                             <td style="height:38px;text-align: right;display: flex;justify-content: end;">
                                             <button type="button" class="btn btn-sm btn-outline-primary" @click="getBuyerWeeklyData(1)" style="font-size: 10px;font-weight: bold;"><i class="fa fa-calendar-o" aria-hidden="true"></i> This Week</button>
                                             <button type="button" class="btn btn-sm btn-outline-primary ml-3"  @click="getBuyerWeeklyData(2)" style="font-size: 10px;font-weight: bold;"><i class="fa fa-calendar" aria-hidden="true"></i> Next Week</button>
@@ -2130,7 +2137,7 @@ export default {
                 }
             })
             .then(response => {
-                this.lineChartMonthly(response.data.monthlyData);
+                // this.lineChartMonthly(response.data.monthlyData);
                 this.buyerWiseProductionData = response.data.monthlyProd;
                 this.loading = false;
             })
@@ -2293,7 +2300,11 @@ export default {
                     this.productionDetailsModalLoader = false;
                 });
             }
-        }
+        },
+        numberFormat(value)
+        {
+            return new Intl.NumberFormat('en-IN').format(value);
+        },
     },
 };
 </script>

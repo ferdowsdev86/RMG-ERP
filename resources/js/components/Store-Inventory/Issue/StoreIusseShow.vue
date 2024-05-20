@@ -58,9 +58,9 @@
                                                    Description
                                                 </th>
 
-                                                <th class="text-center" style="width: 7% !important;">
+                                                <!-- <th class="text-center" style="width: 7% !important;">
                                                     Color
-                                                </th>
+                                                </th> -->
                                                 <th class="text-center"  style="width: 7% !important;">
                                                     Order Qty
                                                 </th>
@@ -71,7 +71,16 @@
                                                     Req.Qty
                                                 </th>
                                                 <th class="text-center" style="width: 7% !important;">
-                                                    Total Issue Qty
+                                                    Issue Inventory
+                                                </th>
+                                                <th class="text-center" style="width: 7% !important;">
+                                                    Issue Stock
+                                                </th>
+                                                <th class="text-center" style="width: 7% !important;">
+                                                    Balance Inventory
+                                                </th>
+                                                <th class="text-center" style="width: 7% !important;">
+                                                    Balance Stock
                                                 </th>
                                                 <!-- <th class="text-center" style="width: 7% !important;">
                                                     Balance Qty
@@ -119,9 +128,9 @@
                                                     {{ data.description }}
                                                 </td>
 
-                                                <td class="text-center">
+                                                <!-- <td class="text-center">
                                                     {{ data.color_name }}
-                                                </td>
+                                                </td> -->
                                                 <td class="text-center" >
                                                     {{ data.order_qty}}
                                                 </td>
@@ -132,7 +141,16 @@
                                                     {{ data.issue_req_qty}}
                                                 </td>
                                                 <td class="text-center">
-                                                    {{data.total_issue_qty}}
+                                                    {{data.qty}}
+                                                </td>
+                                                <td class="text-center">
+                                                    {{data.stock}}
+                                                </td>
+                                                <td class="text-center">
+                                                    {{data.balance_qty}}
+                                                </td>
+                                                <td class="text-center">
+                                                    {{data.balance_stock}}
                                                 </td>
                                                 <!-- <td class="text-center">
                                                     {{data.available_qty}}

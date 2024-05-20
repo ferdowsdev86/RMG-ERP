@@ -63,7 +63,7 @@ class FarbricWeightRecordController extends Controller
                         ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
                             $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
                         })
-                        ->select('f.id','f.roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds', 'f.fabric_length', 'c.clr_id', 'c.clr_name', 'c.clr_code', 'c.clr_addt_name','u.name',
+                        ->select('f.id','f.roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds', 'f.inv_mtr','f.act_yds', 'f.fabric_length', 'c.clr_id', 'c.clr_name', 'c.clr_code', 'c.clr_addt_name','u.name',
                         DB::raw("CASE WHEN f.inspection_status = '1' THEN 'Done' ELSE '' END AS inspection_status_label"),
                         // DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
                         // DB::raw("CASE WHEN f.result = '1' THEN 'bg-success'  WHEN f.result = '0' THEN 'bg-danger' ELSE '' END AS result_bg"),
@@ -123,7 +123,7 @@ class FarbricWeightRecordController extends Controller
                                     ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
                                     ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
                                     ->leftJoin('users as u','f.inspected_by','u.id')
-                                    ->select('f.id','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds', 'c.clr_id', 'c.clr_name','u.name',
+                                    ->select('f.id','f.inv_width','f.act_width','f.lot_no','f.inv_yds', 'inv_mtr', 'f.act_yds', 'c.clr_id', 'c.clr_name','u.name',
                                     DB::raw("CASE WHEN f.inspection_status = '2' THEN 'Complete'
                                     WHEN f.inspection_status = '1' THEN 'Processing' ELSE '' END AS inspection_status_text"),'f.inspection_status',
                                     'f.total_point','f.avg_point','g.challan_no','g.stl_description','g.construction','m.width','m.weight','h.hr_unit_name',
@@ -147,6 +147,7 @@ class FarbricWeightRecordController extends Controller
                                         'roll_no',
                                         'sup_roll_no',
                                         'fabric_length',
+                                        'inv_mtr',
                                         'declaration_weight',
                                         'physical_weight',
                                         'weight',

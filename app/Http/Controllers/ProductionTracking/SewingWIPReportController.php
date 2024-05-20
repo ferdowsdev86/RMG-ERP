@@ -134,13 +134,12 @@ class SewingWIPReportController extends Controller
         $unitId = intval($request->unit_id);
         $floorId = intval($request->floor_id);
         $action = $request->action;
-        $purchase_orders = DB::table('mr_purchase_order')
-        // ->whereRaw("DATE_ADD(po_ex_fty, INTERVAL 7 DAY) >= ?", [date('Y-m-d')])
-        ->where('po_ex_fty','>=',date('Y-m-d',strtotime($request->production_date. ' -7 days')))
-        ->select('po_id','po_ex_fty','po_no')
-        ->get()->keyBy('po_id');
-        $po_ids = collect($purchase_orders)->pluck('po_id')->all();
-        // variables
+        // $purchase_orders = DB::table('mr_purchase_order')
+        // ->where('po_ex_fty','>=',date('Y-m-d',strtotime($request->production_date. ' -7 days')))
+        // ->select('po_id','po_ex_fty','po_no')
+        // ->get()->keyBy('po_id');
+        // $po_ids = collect($purchase_orders)->pluck('po_id')->all();
+
         $oprId = 2; // sewing id
 
         // today production
@@ -155,8 +154,8 @@ class SewingWIPReportController extends Controller
                                 ->leftJoin('mr_material_color as c', 'c.clr_id', 'dp.clr_id')
                                 ->where('prod_date', $productionDate)
                                 ->where('mr_operation_type_id', $oprId)
-                                ->where('prod_unit_id', $unitId)
-                                ->whereIn('dp.po_id',$po_ids);
+                                ->where('prod_unit_id', $unitId);
+                                // ->whereIn('dp.po_id',$po_ids);
 
         if ($floorId != 0) {
             $todaysProduction = $todaysProduction->where('pt.hr_floor_id', $floorId);
@@ -169,7 +168,7 @@ class SewingWIPReportController extends Controller
                 ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                 ->where('dp.prod_date', '<',  $productionDate)
                 ->where('dp.out_status', 1)
-                ->whereIn('dp.po_id',$po_ids)
+                // ->whereIn('dp.po_id',$po_ids)
                 ->get()
                 ->keyBy('po_line_key');
 
@@ -190,8 +189,8 @@ class SewingWIPReportController extends Controller
                                     ->leftJoin('mr_material_color as c', 'c.clr_id', 'dp.clr_id')
                                     ->where('prod_date', '<=', $productionDate)
                                     ->where('mr_operation_type_id', $oprId)
-                                    ->where('prod_unit_id', $unitId)
-                                    ->whereIn('dp.po_id',$po_ids);
+                                    ->where('prod_unit_id', $unitId);
+                                    // ->whereIn('dp.po_id',$po_ids);
 
 
         if ($floorId != 0) {

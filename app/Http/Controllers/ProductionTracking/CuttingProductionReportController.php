@@ -68,15 +68,14 @@ class CuttingProductionReportController extends Controller
 
             $headerData =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-y", strtotime($request->production_date)),'floor_name'=>$floorName];
 
-            $purchase_orders = DB::table('mr_purchase_order')
-            // ->whereRaw("DATE_ADD(po_ex_fty, INTERVAL 7 DAY) >= ?", [date('Y-m-d')])
-            ->where('po_ex_fty','>=',date('Y-m-d',strtotime($request->production_date. ' -7 days')))
-            ->select('po_id','po_ex_fty','po_no')
-            ->when(isset($request->po_ids) && count($request->po_ids) > 0,function($q) use ($request){
-                $q->whereIn('po_id',$request->po_ids);
-            })
-            ->get()->keyBy('po_id');
-            $po_ids = collect($purchase_orders)->pluck('po_id')->all();
+            // $purchase_orders = DB::table('mr_purchase_order')
+            // ->where('po_ex_fty','>=',date('Y-m-d',strtotime($request->production_date. ' -7 days')))
+            // ->select('po_id','po_ex_fty','po_no')
+            // ->when(isset($request->po_ids) && count($request->po_ids) > 0,function($q) use ($request){
+            //     $q->whereIn('po_id',$request->po_ids);
+            // })
+            // ->get()->keyBy('po_id');
+            // $po_ids = collect($purchase_orders)->pluck('po_id')->all();
             $operations = DB::table('mr_operation')->pluck('opr_name','opr_id');
             // dd($purchase_orders);
             $dailyProductionReport = DB::table('daily_productions as p')
@@ -87,12 +86,12 @@ class CuttingProductionReportController extends Controller
                                         // ->leftJoin('mr_operation as op','p.mr_operation_type_id', 'op.opr_id')
                                         ->leftJoin('mr_style as s','p.stl_id', 's.stl_id')
                                         ->leftJoin('mr_order_entry as oe','p.order_id', 'oe.order_id')
-                                        // ->leftJoin('mr_purchase_order as po','p.po_id', 'po.po_id')
+                                        ->leftJoin('mr_purchase_order as po','p.po_id', 'po.po_id')
                                         ->leftJoin('mr_material_color as mc','p.clr_id', 'mc.clr_id')
                                         ->leftJoin('mr_buyer as b','oe.mr_buyer_b_id', 'b.b_id')
                                         ->select('p.*','b.b_shortname','oe.mr_buyer_b_id','s.stl_no','oe.order_code','mc.clr_name',
                                         // 'op.opr_name',
-                                        // 'po.po_no','po.po_ex_fty',
+                                        'po.po_no','po.po_ex_fty',
                                         DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id,p.clr_qty) as group_key"))
                                         ->when($request->unit_id, function($q) use ($request){
                                             $q->where('p.prod_unit_id',$request->unit_id);
@@ -103,7 +102,7 @@ class CuttingProductionReportController extends Controller
                                         ->when($request->floor_id, function($q) use ($request){
                                             $q->where('pt.hr_floor_id',$request->floor_id);
                                         })
-                                        ->whereIn('p.po_id',$po_ids)
+                                        // ->whereIn('p.po_id',$po_ids)
                                         ->when(count($request->stl_ids) > 0, function($q) use ($request){
                                             $q->whereIn('p.stl_id',$request->stl_ids);
                                         })
@@ -119,12 +118,12 @@ class CuttingProductionReportController extends Controller
                                                 // ->leftJoin('mr_operation as op','p.mr_operation_type_id', 'op.opr_id')
                                                 ->leftJoin('mr_style as s','p.stl_id', 's.stl_id')
                                                 ->leftJoin('mr_order_entry as oe','p.order_id', 'oe.order_id')
-                                                // ->leftJoin('mr_purchase_order as po','p.po_id', 'po.po_id')
+                                                ->leftJoin('mr_purchase_order as po','p.po_id', 'po.po_id')
                                                 ->leftJoin('mr_material_color as mc','p.clr_id', 'mc.clr_id')
                                                 ->leftJoin('mr_buyer as b','oe.mr_buyer_b_id', 'b.b_id')
                                                 ->select('p.*','b.b_shortname','oe.mr_buyer_b_id','s.stl_no','oe.order_code','mc.clr_name',
                                                 // 'op.opr_name',
-                                                // 'po.po_no','po.po_ex_fty',
+                                                'po.po_no','po.po_ex_fty',
                                                 DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id,p.clr_qty) as group_key"))
                                                 ->when($request->unit_id, function($q) use ($request){
                                                     $q->where('p.prod_unit_id',$request->unit_id);
@@ -135,9 +134,9 @@ class CuttingProductionReportController extends Controller
                                                 ->when($request->floor_id, function($q) use ($request){
                                                     $q->where('pt.hr_floor_id',$request->floor_id);
                                                 })
-                                                ->when(count($po_ids) > 0, function($q) use ($po_ids){
-                                                    $q->whereIn('p.po_id',$po_ids);
-                                                })
+                                                // ->when(count($po_ids) > 0, function($q) use ($po_ids){
+                                                //     $q->whereIn('p.po_id',$po_ids);
+                                                // })
                                                 ->when(count($request->stl_ids) > 0, function($q) use ($request){
                                                     $q->whereIn('p.stl_id',$request->stl_ids);
                                                 })
@@ -150,9 +149,9 @@ class CuttingProductionReportController extends Controller
                                             ->select("d.*", DB::raw("CONCAT_WS('-', hr_unit_id, stl_id, order_id, po_id, clr_id, mr_operation_type_id, status) as grp_key"))
                                             ->where('prod_unit_id', $request->unit_id)
                                             ->whereIn('mr_operation_type_id', [1 , 2])
-                                            ->when(count($po_ids) > 0, function($q) use ($po_ids){
-                                                $q->whereIn('d.po_id',$po_ids);
-                                            })
+                                            // ->when(count($po_ids) > 0, function($q) use ($po_ids){
+                                            //     $q->whereIn('d.po_id',$po_ids);
+                                            // })
                                             ->get();
 
             $dailyProductionGrp = $dailyProductionAllData->groupBy('grp_key')->toArray();
@@ -161,7 +160,7 @@ class CuttingProductionReportController extends Controller
 
             $dataList = collect($dailyProductionReport->get())->merge($dailyProductionSewingReport->get());
 
-            $dailyProductionReportData = collect($dataList)->map(function ($dailyProduction) use ($dailyProductionGrp, $request,$operations,$purchase_orders) {
+            $dailyProductionReportData = collect($dataList)->map(function ($dailyProduction) use ($dailyProductionGrp, $request,$operations) {
 
                 $key1 = $dailyProduction->hr_unit_id . '-' . $dailyProduction->stl_id . '-' . $dailyProduction->order_id . '-'. $dailyProduction->po_id . '-' . $dailyProduction->clr_id . '-1-Out';
                 $dailyProductionQty = isset($dailyProductionGrp[$key1]) ? collect($dailyProductionGrp[$key1]) : collect([]);
@@ -176,8 +175,8 @@ class CuttingProductionReportController extends Controller
                 $dailyProduction->dayInputSewing = $dailyProductionQtySewing->where('prod_date',$request->production_date)->sum('prod_qty') ?? 0;
                 $dailyProduction->dayInputTotalSewing = $dailyProductionQtySewing->sum('prod_qty') ?? 0;
                 $dailyProduction->opr_name = isset($operations[$dailyProduction->mr_operation_type_id]) ? $operations[$dailyProduction->mr_operation_type_id] : null;
-                $dailyProduction->po_no = isset($purchase_orders[$dailyProduction->po_id]) ? $purchase_orders[$dailyProduction->po_id]->po_no : null;
-                $dailyProduction->po_ex_fty = isset($purchase_orders[$dailyProduction->po_id]) ? $purchase_orders[$dailyProduction->po_id]->po_ex_fty : null;
+                // $dailyProduction->po_no = isset($purchase_orders[$dailyProduction->po_id]) ? $purchase_orders[$dailyProduction->po_id]->po_no : null;
+                // $dailyProduction->po_ex_fty = isset($purchase_orders[$dailyProduction->po_id]) ? $purchase_orders[$dailyProduction->po_id]->po_ex_fty : null;
                 return $dailyProduction;
             })
                 ->groupBy('b_shortname')

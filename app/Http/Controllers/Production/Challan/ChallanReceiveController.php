@@ -148,14 +148,14 @@ class ChallanReceiveController extends Controller
             foreach ($request->child_general_data as $item) {
                 $dproduction = DailyProduction::where([
                     'pt_daily_line_target_id' => $line_target_id,
-                    // 'hr_unit_id' => $item['unit_id'],
+                    'prod_unit_id' => $request->master_data['to_unit_id'],
                     'stl_id' => $item['stl_id'],
                     'order_id' => $item['order_id'],
                     'mr_operation_type_id' => 9,
                     'po_id' => $item['po_id'],
                     'clr_id' => $item['clr_id'],
                     'status' => in_array($request->master_data['to_unit_id'],[8,17]) ? 'In' : 'Out',
-                    // 'prod_date' => $request->challan_date
+                    'prod_date' => $request->challan_date
                 ])->first();
 
                 if($dproduction)

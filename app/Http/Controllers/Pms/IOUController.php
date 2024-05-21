@@ -87,7 +87,7 @@ class IOUController extends BaseController
                 </table>";
                 $row[] = "<table class='table table-borderless table-sm w-100 m-0'>
                 <tr><td class='text-left p-0' width='30%'><b>Adjusted</b></td><td><b>:</b></td><td class='text-right p-0'>".(number_format($value->total_rcvd_amount,2,'.',','))."</td></tr>
-                <tr><td class='text-left p-0'><b>Due</b></td><td><b>:</b></td><td class='text-right p-0'>".(number_format($value->total_amount - $value->total_rcvd_amount,2,'.',','))."</td></tr>
+                <tr><td class='text-left p-0'><b>Due</b></td><td><b>:</b></td><td class='text-right p-0'>".($value->paid_status > 0 ? number_format($value->total_amount - $value->total_rcvd_amount,2,'.',',') : '0.00')."</td></tr>
                 </table>";
                 $row[] = optional($value->employee)->name.' <br>('.optional($value->employee)->associate_id.')';
                 if(auth()->user()->hasRole('Super Admin'))

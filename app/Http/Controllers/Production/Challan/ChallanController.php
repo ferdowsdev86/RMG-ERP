@@ -381,7 +381,6 @@ class ChallanController extends Controller
                         'clr_name' => $order['clr_name'] ?? null,
                         'remarks' => $order['remarks'] ?? null,
                     ];
-
                     $dproduction = DailyProduction::where([
                         'pt_daily_line_target_id' => $line_target_id,
                         'prod_unit_id' =>$request->unit,

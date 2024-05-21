@@ -100,6 +100,45 @@
                             </div>
                         </div>
                         <div class="col-sm-3">
+                            <img class="d-block img-fluid align-middle style-image" :src="url+item.stl_img_link?item.stl_img_link:+'assets/files/style/placeholder.png'" :alt="item.style">
+                        </div>
+                    </div>
+                    <div class="">
+                        <div class="iq-card-body">
+                            <hr>
+                            <ul class="nav nav-tabs">
+                                <li class="nav-item" role="presentation">
+                                    <a class="nav-link" :class="activeTab == 'material'?'active':''" @click="onChangeTag('material')" id="raw-material-tab" data-bs-toggle="tab" role="tab" aria-controls="raw-material" aria-selected="true"> <i class="fa fa-industry"></i> Raw Material</a>
+                                </li>
+                                <!-- <li class="nav-item" role="presentation">
+                                    <a class="nav-link" id="costing-tab" data-bs-toggle="tab"role="tab" aria-controls="costing" aria-selected="false" tabindex="0"> <i class="fa fa-usd"></i> Costing</a>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <a class="nav-link" id="stock-tab" data-bs-toggle="tab" role="tab" aria-controls="stock" aria-selected="false" tabindex="0"> <i class="fa fa-list-alt"></i> Stock</a>
+                                </li> -->
+                                <li class="nav-item" role="presentation">
+                                    <a class="nav-link" :class="activeTab == 'production_count'?'active':''" @click="onChangeTag('production_count')" id="production-tab" data-bs-toggle="tab" role="tab" aria-controls="production" aria-selected="false" tabindex="0"> <i class="fa fa-list-alt"></i> Production</a>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <a class="nav-link" :class="activeTab == 'defect_product'?'active':''" @click="onChangeTag('defect_product')" id="defect-tab" data-bs-toggle="tab" role="tab" aria-controls="defect" aria-selected="false" tabindex="0"> <i class="fa fa-list-alt"></i> Defect</a>
+                                </li>
+                                <!-- <li class="nav-item" role="presentation">
+                                    <a class="nav-link" id="order-history-tab" data-bs-toggle="tab" role="tab" aria-controls="order-history" aria-selected="false" tabindex="0"> <i class="fa fa-list-alt"></i> Order History</a>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <a class="nav-link" id="po-tab" data-bs-toggle="tab" role="tab" aria-controls="po" aria-selected="false" tabindex="0"> <i class="fa fa-list-alt"></i> PO</a>
+                                </li>
+                                
+                                <li class="nav-item" role="presentation">
+                                    <a class="nav-link" id="shipment-schedule-tab" data-bs-toggle="tab" role="tab" aria-controls="shipment-schedule" aria-selected="false" tabindex="0"> <i class="fa fa-list-alt"></i> Shipment Schedule </a>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <a class="nav-link" id="vessel-booking-tab" data-bs-toggle="tab" role="tab" aria-controls="vessel-booking" aria-selected="false" tabindex="0"> <i class="fa fa-list-alt"></i> Vessel Booking</a>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <a class="nav-link" id="export-tab" data-bs-toggle="tab" role="tab" aria-controls="export" aria-selected="false" tabindex="0"> <i class="fa fa-list-alt"></i> Export</a>
+                                </li> -->
+                            </ul>
                             
                         </div>
                     </div>
@@ -125,7 +164,9 @@
                             </div>
                         </div>
                         <div v-else>
-                            
+                            <BomMonitoringDetailReport v-if="previewFlag.material" :resultData="resultData"/>
+                            <ProductionCountReport v-if="previewFlag.production_count" :resultData="resultData"/>
+                            <ProductionCountReport v-if="previewFlag.defect_product" :resultData="resultData"/>
                         </div>
                     </div>
 
@@ -137,25 +178,111 @@
 
 <script>
     import moment from 'moment';
+    import BomMonitoringDetailReport from "./BomMonitoringDetailReport.vue";
+    import ProductionCountReport from "./ProductionCountReport.vue";
+    import DefectProductReport from "./DefectProductReport.vue";
     export default {
         name: "OrderSummaryModal",
+        components: {
+            BomMonitoringDetailReport,
+            ProductionCountReport,
+            DefectProductReport
+        },
         props: ['item'],
         data() {
             return {
-                hide_section: true,
+                url: window.location.origin,
+                activeTab: '',
                 loader:true,
+                previewFlag:{
+                    material:false,
+                    production_count:false,
+                    defect_product:false,
+                },
+                loadFlag:{
+                    material:false,
+                    production_count:false,
+                    defect_product:false,
+                },
+                previewData:{
+                    material:[],
+                    production_count:[],
+                    defect_product:[],
+                },
+                resultData:[]
             }
         },
         created() {
             this.loader = true;
-            this.previewReport();
+            this.activeTab = 'material';
+            this.reportPreview(this.activeTab);
         },
         
         methods: {
-            previewReport() {
-                
-            },
+            reportPreview(tabCategory) {
+                /*$("html, body").animate(
+                    {
+                        scrollTop: $("#report-section-container").offset().top,
+                    },
+                    2000
+                );*/
+                this.previewFlag = {
+                    material:false,
+                    production_count:false,
+                    defect_product:false,
+                };
+                let flag = 0;
+                let reportType = tabCategory;
+                if(tabCategory == 'material'){
+                    reportType = 'bom_monitoring_detail_report';
+                }
+                if(this.loadFlag[tabCategory] === false){
+                    flag = 1;
+                }
+                let self = this;
+                if(flag == 1){
+                    self.loader = true;
+                    axios.get("/merch/reports/builder/data", {
+                        params: {
+                            order: this.item.order_id,
+                            report_type: reportType
+                        },
+                    })
+                    .then((response) => {
+                        console.log(response.data)
 
+                        if (response.data.type === "success") {
+                            setTimeout(function () {
+                                self.getData = response.data;
+                                // self.resultData = response.data.data.slice(0, self.dataLimit);
+                                self.resultData = response.data.data;
+                                // console.log(self.resultData);
+                                self.previewFlag[tabCategory] = true;
+                                self.loadFlag[tabCategory] = true;
+                                self.previewData[tabCategory] = response.data.data;
+                                self.loader = false;
+                            }, 1000);
+                            setTimeout(
+                                () => $('[data-toggle="tooltip"]').tooltip(),
+                                1500
+                            );
+                        } else {
+                            $.notify(response.data.message, response.data.type);
+                        }
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                    });
+                }else{
+                    this.resultData = this.previewData[tabCategory];
+                    this.previewFlag[tabCategory] = true;
+                    this.loader = false;
+                }
+            },
+            onChangeTag(tabCategory){
+                this.activeTab = tabCategory;
+                this.reportPreview(tabCategory)
+            }
         },
         mounted() {
             
@@ -229,5 +356,10 @@
     .width_date{
       width:100px;
       display:inline-block;
+    }
+    .style-image{
+        height: 100%;
+        width: auto;
+        object-fit: contain;
     }
 </style>

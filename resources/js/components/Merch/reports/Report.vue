@@ -4676,8 +4676,7 @@ export default {
             self.reportShow = true;
             self.loader = true;
 
-            axios
-                .get("/merch/reports/builder/data", {
+            axios.get("/merch/reports/builder/data", {
                     params: self.fields,
                 })
                 .then((response) => {
@@ -4738,10 +4737,10 @@ export default {
                 return 'W_CM';
             }else if(text.name === 'wash_type' && this.fields.report_type === 'pcd_incorrect'){
                 return 'W_Type';
-            }else if(text.name === 'style_description'){
-                return 'style_description';
+            }else if(text.name === 'style'){
+                return 'Style&nbsp;Number';
             }else{
-                return text.name.replace(/(?:_)/g, " ");
+                return text.name.replace(/(?:_)/g, "&nbsp;");
             }
         },
         sortBy: function (field) {

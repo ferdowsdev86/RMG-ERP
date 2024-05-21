@@ -1047,6 +1047,7 @@ export default {
             if(this.inputField.challan_type == 2)
             {
                this.inputField.unit = parseInt(this.$parent.attributes.user_unit_id);
+               this. get_challan_no();
             }
         },
         addGeneralOrder() {

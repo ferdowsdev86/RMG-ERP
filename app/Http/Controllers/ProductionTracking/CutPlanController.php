@@ -256,7 +256,7 @@ class CutPlanController extends Controller
             $p = (object)[];
             $p->id = $q->id;
             $p->size_index = $q->size_index;
-            $p->size_no = $q->inseam.' '.$q->size_no;
+            $p->size_no = $q->size_no.' '.$q->inseam;
             return $p;
         });
         

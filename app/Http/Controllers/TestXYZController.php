@@ -80,7 +80,7 @@ class TestXYZController extends Controller
 
         // return $this->_convert_acc_code();
 
-        return $this->stockQtyUpdate();
+        // return $this->stockQtyUpdate();
 
         // return $this->_convertPlanSMV2NewStyle();
 

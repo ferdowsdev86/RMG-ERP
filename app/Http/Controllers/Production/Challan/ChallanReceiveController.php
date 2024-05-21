@@ -108,7 +108,7 @@ class ChallanReceiveController extends Controller
         $data['status'] = 'error';
         try {
             $update = DB::table('mbm_production.pr_challan_master')->where('id',$request->master_data['id'])
-            ->update(['receive_status'=>1,
+            ->update(['receive_status'=>1,'received_by' => auth()->user()->id,
             'received_time'=>date('Y-m-d H:i:s')]);
             $challanMaster = DB::table('mbm_production.pr_challan_master')->where('id',$request->master_data['id'])->first();
             $line_target = DB::table('pt_sewing_daily_line_targets')->where([

@@ -384,14 +384,14 @@ class ChallanController extends Controller
 
                     $dproduction = DailyProduction::where([
                         'pt_daily_line_target_id' => $line_target_id,
-                        // 'prod_unit_id' =>$request->unit,
+                        'prod_unit_id' =>$request->unit,
                         'stl_id' => $order['stl_id'],
                         'order_id' => $order['order_id'],
                         'mr_operation_type_id' => 9,
                         'po_id' => $order['po_id'],
                         'clr_id' => $order['clr_id'],
                         'status' => in_array($request->unit,[8,17]) ? 'Out' : 'In',
-                        // 'prod_date' => $request->challan_date
+                        'prod_date' => $request->challan_date
                     ])->first();
 
                     if($dproduction)

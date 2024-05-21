@@ -108,7 +108,7 @@ class ChallanReceiveController extends Controller
         $data['status'] = 'error';
         try {
             $update = DB::table('mbm_production.pr_challan_master')->where('id',$request->master_data['id'])
-            ->update(['receive_status'=>1,'received_by'=>auth()->user()->id,
+            ->update(['receive_status'=>1,
             'received_time'=>date('Y-m-d H:i:s')]);
             $challanMaster = DB::table('mbm_production.pr_challan_master')->where('id',$request->master_data['id'])->first();
             $line_target = DB::table('pt_sewing_daily_line_targets')->where([
@@ -116,6 +116,7 @@ class ChallanReceiveController extends Controller
                 'production_date' => $challanMaster->challan_date,
                 'opr_id' => 9 //9=Wash
             ])->first();
+
             if(!$line_target)
             {
                 $line_floor = unit_wise_wash_line_floor();
@@ -155,12 +156,12 @@ class ChallanReceiveController extends Controller
                     'po_id' => $item['po_id'],
                     'clr_id' => $item['clr_id'],
                     'status' => in_array($request->master_data['to_unit_id'],[8,17]) ? 'In' : 'Out',
-                    'prod_date' => $request->challan_date
+                    'prod_date' => $challanMaster->challan_date
                 ])->first();
 
                 if($dproduction)
                 {
-                    $newProdQty = $dproduction->prod_qty + ($order['received_qty'] ?? 0);
+                    $newProdQty = $dproduction->prod_qty + ($item['received_qty'] ?? 0);
                     $dproduction->update(['prod_qty' => $newProdQty]);
                 }else{
                     $daily_production = [

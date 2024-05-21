@@ -2,25 +2,27 @@
 
 namespace App\Services\ProductionTracking;
 
-use App\Models\Hr\Floor;
-use App\Models\Hr\Line;
-use App\Models\Merch\MaterialColor;
-use App\Models\Merch\Operation;
-use App\Models\Merch\OrderEntry;
-use App\Models\Merch\PoSizeQty;
-use App\Models\Merch\ProductSize;
-use App\Models\Merch\PurchaseOrder;
-use App\Models\ProductionTracking\Sewing\DailyLineAchivementHistory;
-use App\Models\ProductionTracking\Sewing\DailyLineTarget;
-use App\Models\ProductionTracking\Sewing\DailyLineTargetDetails;
-use App\Models\ProductionTracking\Sewing\DailyProduction;
-use App\Models\ProductionTracking\Sewing\DailyProductionSize;
-use App\Packages\QueryExtra\QueryExtra;
 use Carbon\Carbon;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Builder;
+use App\Models\Hr\Line;
+use App\Models\Hr\Floor;
+use App\Models\Merch\Operation;
+use App\Models\Merch\PoSizeQty;
+use App\Models\Merch\OrderEntry;
+use App\Models\Merch\ProductSize;
 use Illuminate\Support\Facades\DB;
+use App\Models\Merch\MaterialColor;
+use App\Models\Merch\PurchaseOrder;
+use App\Packages\QueryExtra\QueryExtra;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Validator;
+use App\Exceptions\UserDisplayableException;
+use App\Models\ProductionTracking\Sewing\DailyLineTarget;
+use App\Models\ProductionTracking\Sewing\DailyProduction;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use App\Models\ProductionTracking\Sewing\DailyProductionSize;
+use App\Models\ProductionTracking\Sewing\DailyLineTargetDetails;
+use App\Models\ProductionTracking\Sewing\DailyLineAchivementHistory;
+use PhpParser\Node\Expr\Cast\Array_;
 
 class DailyProductionListService extends BaseService
 {
@@ -39,9 +41,9 @@ class DailyProductionListService extends BaseService
             'dailyLineTarget.floor:hr_floor_id,hr_floor_name',
             'dailyLineTarget.line:hr_line_id,hr_line_name',
             'operationType:opr_id,opr_name',
-            'style:stl_id,stl_no', 
-            'order:order_id,order_code,mr_buyer_b_id', 
-            'purchaseOrder:po_id,po_no,po_qty', 
+            'style:stl_id,stl_no',
+            'order:order_id,order_code,mr_buyer_b_id',
+            'purchaseOrder:po_id,po_no,po_qty',
             'materialColor:clr_id,clr_name'
         ]);
 
@@ -161,12 +163,12 @@ class DailyProductionListService extends BaseService
             // ->where('status',$dailyProduction->status)
             // ->where('washing_status',$operation == 'Wash' ? $dailyProduction->washing_status : null);
             $dailyProductionQty = $dailyProductionAllData[$dailyProduction->hr_unit_id][$dailyProduction->stl_id][$dailyProduction->order_id][$dailyProduction->po_id][$dailyProduction->clr_id][$dailyProduction->mr_operation_type_id][$dailyProduction->status][$operation == 'Wash' ? $dailyProduction->washing_status : null];
-           
+
 
             $created_at = Carbon::parse($dailyProduction->created_at)->format('Y-m-d');
             $dailyProduction->totalDayProdQty = $dailyProductionQty->whereBetween('created_at', [$created_at . " 00:00:00", $created_at . " 23:59:59"])->sum('prod_qty') ?? 0;
             $dailyProduction->totalProdQty = $dailyProductionQty->sum('prod_qty') ?? 0;
-           
+
             return $dailyProduction;
         })
             ->groupBy('order.mr_buyer_b_id')
@@ -185,7 +187,7 @@ class DailyProductionListService extends BaseService
                             });
                     });
             });
- 
+
     }
 
     public function getDailyProductionExcelData()
@@ -199,7 +201,7 @@ class DailyProductionListService extends BaseService
         $data['type'] = 'success';
         DB::beginTransaction();
         $turnOfSize = false;
-        
+
         try {
             $oprId = $request['input']['opr_id'];
             $status = $request['input']['status'];
@@ -210,7 +212,7 @@ class DailyProductionListService extends BaseService
             $update = [];
             // $delete = [];
             $valueData = [];
-            
+
             $poSizeData = [];
             $line_loading_plan_target = [];
             $poId = [];
@@ -218,7 +220,7 @@ class DailyProductionListService extends BaseService
             if($request['input']['status'] == 'Out') {
                 $qtyColum = 'out_qty';
             }
-            
+
             $pts = []; // pt_sewing_daily_line_targets id
             $dpIds = [];
 
@@ -227,7 +229,7 @@ class DailyProductionListService extends BaseService
                     $targetId = $lineWise['id'];
 
                     $pts[] = $targetId;
-                   
+
                     foreach ($lineWise['value'] as $key => $value) {
                         $dpIds[] = $value['id'];
                         $valueData[] = [
@@ -251,7 +253,7 @@ class DailyProductionListService extends BaseService
                             'line_loading_plan_target' => isset($value['line_loading_plan_target']) ? $value['line_loading_plan_target']:null,
                             'total_plan_target' => isset($value['total_plan_target'])  ? $value['total_plan_target']:0,
                         ];
-                        
+
                         $poId[] = $value['po_id'];
                         // if (!$turnOfSize) {
                         //     if (isset($value['po_size'])) {
@@ -265,7 +267,7 @@ class DailyProductionListService extends BaseService
                         if(isset($value['line_loading_plan_target']) && is_array($value['line_loading_plan_target']) && count($value['line_loading_plan_target']) > 0){
                             $line_loading_plan_target[]=$value['line_loading_plan_target'];
                         }
-                        
+
                         // if($value['in_qty'] == 0 && $value['out_qty'] == 0){
                         //     if($value['id'] != null){
                         //         $delete[] = $value['id'];
@@ -285,7 +287,7 @@ class DailyProductionListService extends BaseService
                 }
             }
 
-           
+
             // $getProduction = DB::table('daily_productions')
             //                     ->select('id', 'status', 'pt_daily_line_target_id', 'po_id')
             //                     ->whereIn('po_id', $poId)
@@ -306,13 +308,13 @@ class DailyProductionListService extends BaseService
                                     ->get()->groupBy('daily_production_id');
 
             // dd($hourlyProductions);
-              
+
             foreach ($valueData as $key => $val) {
                 // dd($val);
                 //$valD = collect($getProduction)->where('pt_daily_line_target_id', $val['pt_daily_line_target_id'])->where('po_id', $val['po_id'])->where('status', $request['input']['status'])->first()??'';
                 $valD = $val['id'];
                 unset($val['id']);
-                if($valD == null ||$valD == '') {
+                if($valD == null ||$valD == '') {  // first time
                     // $dailyProduction = DailyProduction::where('pt_daily_line_target_id', $val['pt_daily_line_target_id'])
                     //                                     ->where('po_id', $val['po_id'])
                     //                                     ->where('mr_operation_type_id', $val['mr_operation_type_id'])
@@ -333,7 +335,7 @@ class DailyProductionListService extends BaseService
                     }
 
                     // dd($update);
-                    
+
                     // if ($dailyProduction->exists()) {
                     //     unset($val['po_size']);
                     //     unset($val['line_loading_plan_target']);
@@ -351,24 +353,24 @@ class DailyProductionListService extends BaseService
                     // $val['mr_operation_type_id'];
                     // $val['status'];
 
-                    
-                } else {
+
+                } else { // already exists
                     // if operation is sewing or finishing and it is out get all hourly total in case of hours_prod_qty > 0
-                    if ((intval($val['mr_operation_type_id']) == 2 || intval($val['mr_operation_type_id']) == 3) && $val['status'] == 'Out') {
+                    // if ((intval($val['mr_operation_type_id']) == 2 || intval($val['mr_operation_type_id']) == 3) && $val['status'] == 'Out') {
 
-                        if (isset($hourlyProductions[$valD])) {
-                            $val['prod_qty'] = $hourlyProductions[$valD]->sum('prod_qty');
-                        }
-                        // $hourlyEntry = DB::table('hourly_production_outputs')->where('daily_production_id', $valD);
+                    //     if (isset($hourlyProductions[$valD])) {
+                    //         $val['prod_qty'] = $hourlyProductions[$valD]->sum('prod_qty');
+                    //     }
+                    //     // $hourlyEntry = DB::table('hourly_production_outputs')->where('daily_production_id', $valD);
 
-                        // if ($hourlyEntry->count() > 0) {
-                        //     $val['prod_qty'] = $hourlyEntry->sum('prod_qty');
-                        // }
-                    }
+                    //     // if ($hourlyEntry->count() > 0) {
+                    //     //     $val['prod_qty'] = $hourlyEntry->sum('prod_qty');
+                    //     // }
+                    // }
 
                     // DB::table('daily_production_target')->where('production_id', $valD)->delete();
                     // if(isset($val['line_loading_plan_target'])){
-                    //     foreach($val['line_loading_plan_target'] as $key3 => $val3) 
+                    //     foreach($val['line_loading_plan_target'] as $key3 => $val3)
                     //     {
                     //         DB::table('daily_production_target')
                     //             ->insert([
@@ -376,7 +378,7 @@ class DailyProductionListService extends BaseService
                     //                 'target_id' => $val3['target_id'],
                     //                 'created_by' => auth()->user()->id
                     //             ]);
-                    //     } 
+                    //     }
                     // }
                     unset($val['po_size']);
                     unset($val['line_loading_plan_target']);
@@ -384,11 +386,90 @@ class DailyProductionListService extends BaseService
                     $update[] = [
                         'data' => $val,
                         'keyval' => $valD
-                    ]; 
+                    ];
                 }
             }
 
-            // dd($create, $update);
+            $line_wise_po_production_qty = collect($update)->map(function($q){
+                return [
+                    'pt_daily_line_target_id' => $q['data']['pt_daily_line_target_id'],
+                    'po_id' => $q['data']['po_id'],
+                    'clr_id' => $q['data']['clr_id'],
+                    'prod_qty' => $q['data']['prod_qty'],
+                    'dp_id' => $q['keyval'],
+                ];
+            })->keyBy('pt_daily_line_target_id');
+
+            $ptIds = $line_wise_po_production_qty->pluck('pt_daily_line_target_id')->toArray();
+            $poIds = $line_wise_po_production_qty->pluck('po_id')->toArray();
+            $clrIds = $line_wise_po_production_qty->pluck('clr_id')->toArray();
+
+            dd($line_wise_po_production_qty);
+            if (in_array((int)$oprId, [Line::OPR_SEWING, Line::OPR_FINISHING, Line::OPR_WASH]) && $status == 'Out') {
+                dd($request['data']);
+
+                // total in till date
+                $totalInQtyTillDate = DB::table('daily_productions as dp')
+                                                ->select(DB::raw('SUM(`prod_qty`) as total_prod_qty'), 'pt.hr_line_id', DB::raw("CONCAT_WS('-', pt.hr_line_id, dp.po_id, dp.clr_id) as grp_key"))
+                                                ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                                                ->where('dp.hr_unit_id', $request['input']['unit_id'])
+                                                //->where('dp.stl_id', $dailyProduction->stl_id)
+                                                //->where('dp.order_id', $dailyProduction->order_id)
+                                                ->where('dp.mr_operation_type_id', $oprId)
+                                                //->whereIn('dp.po_id', $dailyProduction->po_id)
+                                                //->where('dp.clr_id', $dailyProduction->clr_id)
+                                                // ->where('dp.clr_qty', $dailyProduction->clr_qty)
+                                                ->where('dp.status', 'In')
+                                                ->where('dp.prod_unit_id', $request['input']['unit_id'])
+                                                //->where('pt.hr_line_id', $dailyProduction->dailyLineTarget->hr_line_id)
+                                                ->where('dp.prod_date', '<=', $request['input']['production_date'])
+                                                ->whereIn('dp.po_id', $poIds)
+                                                ->whereIn('dp.clr_id', $clrIds)
+                                                ->whereIn('pt.id', $ptIds)
+                                                ->groupBy('grp_key')->get()->keyBy('grp_key');
+
+                $inGrpArr = array_keys($totalInQtyTillDate->toArray());
+
+                $totalOutQtyTillDate = DB::table('daily_productions as dp')
+                                                ->select(DB::raw('SUM(`prod_qty`) as total_prod_qty'), 'pt.hr_line_id', DB::raw("CONCAT_WS('-', pt.hr_line_id, dp.po_id, dp.clr_id) as grp_key"))
+                                                ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                                                ->where('dp.hr_unit_id', $request['input']['unit_id'])
+                                                //->where('dp.stl_id', $dailyProduction->stl_id)
+                                                //->where('dp.order_id', $dailyProduction->order_id)
+                                                ->where('dp.mr_operation_type_id', $oprId)
+                                                //->whereIn('dp.po_id', $dailyProduction->po_id)
+                                                //->where('dp.clr_id', $dailyProduction->clr_id)
+                                                // ->where('dp.clr_qty', $dailyProduction->clr_qty)
+                                                ->where('dp.status', 'Out')
+                                                ->where('dp.prod_unit_id', $request['input']['unit_id'])
+                                                //->where('pt.hr_line_id', $dailyProduction->dailyLineTarget->hr_line_id)
+                                                ->where('dp.prod_date', '<=', $request['input']['production_date'])
+                                                ->whereIn('dp.po_id', $poIds)
+                                                ->whereIn('dp.clr_id', $clrIds)
+                                                ->whereIn('pt.id', $ptIds)
+                                                ->groupBy('grp_key')->get()->keyBy('grp_key');
+
+                $outGrpArr = array_keys($totalOutQtyTillDate->toArray());
+                $mergeGrnArr = array_unique(array_merge($inGrpArr,$outGrpArr));
+
+                $errorKeys = [];
+                foreach($mergeGrnArr as $key) {
+                    if (((int) $totalOutQtyTillDate[$key]->total_prod_qty ?? 0) > ((int) $totalInQtyTillDate[$key]->total_prod_qty ?? 0)) {
+                        $errorKeys[] = $key;
+                        //throw new UserDisplayableException('Production \'OUT\' quantity can not be greated than \'IN\' quantity');
+                    }
+                }
+                //dd($mergeGrnArr, $totalOutQtyTillDate, $totalInQtyTillDate);
+                //if ($totalOutQtyTillDate > $totalInQtyTillDate) {
+                //    throw new UserDisplayableException('Production \'OUT\' quantity can not be greated than \'IN\' quantity');
+                //}
+                if (count($errorKeys) > 0) {
+                    dd($errorKeys);
+                }
+            }
+            dd($line_wise_po_production_qty->pluck('pt_daily_line_target_id'), $line_wise_po_production_qty);
+
+            dd($create, $update);
             // store
             // if(count($create) > 0){
             //     $chunk = collect($create)->chunk(20);
@@ -397,11 +478,11 @@ class DailyProductionListService extends BaseService
             //     }
             // }
 
-           
-          
+
+
             if(count($create) > 0) {
                 foreach($create as $key1 => $value) {
-                   
+
                     $dailyProduction = DailyProduction::updateOrCreate(
                         [
                             'pt_daily_line_target_id' => $value['pt_daily_line_target_id'],
@@ -433,9 +514,9 @@ class DailyProductionListService extends BaseService
                             'created_by' => auth()->user()->id
                         ]
                     );
-                    
+
                     // if (!$turnOfSize) {
-                    //     foreach($value['po_size'] as $key2 => $val) 
+                    //     foreach($value['po_size'] as $key2 => $val)
                     //     {
                     //         DailyProductionSize::Create([
                     //             'production_id'=> $dailyProduction->id,
@@ -445,11 +526,11 @@ class DailyProductionListService extends BaseService
                     //             'qty'=> (int) $val['output_qty'],
                     //             'created_by' => auth()->user()->id
                     //         ]);
-                    //     } 
+                    //     }
                     // }
                     DB::table('daily_production_target')->where('production_id', $dailyProduction->id)->delete();
                     if(isset($value['line_loading_plan_target'])){
-                        foreach($value['line_loading_plan_target'] as $key3 => $val3) 
+                        foreach($value['line_loading_plan_target'] as $key3 => $val3)
                         {
                             DB::table('daily_production_target')
                                 ->insert([
@@ -457,9 +538,9 @@ class DailyProductionListService extends BaseService
                                     'target_id' => $val3['target_id'],
                                     'created_by' => auth()->user()->id
                                 ]);
-                        } 
+                        }
                     }
-                }                   
+                }
             } else {
                 // foreach($poSizeData as $key1 => $value) {
                 //     foreach($value as $key2 => $val) {
@@ -483,10 +564,10 @@ class DailyProductionListService extends BaseService
 
             // $y = time();
             // dd($y-$x);
-            
-            // foreach($line_loading_plan_target as $key5 => $value5) { 
-        
-            //     foreach($value5 as $key2 => $val5) { 
+
+            // foreach($line_loading_plan_target as $key5 => $value5) {
+
+            //     foreach($value5 as $key2 => $val5) {
 
             //         if(isset($val5['selected_po'])&&$val5['selected_po']==true){
             //             dd($val5);
@@ -500,7 +581,7 @@ class DailyProductionListService extends BaseService
             //         }
             //     }
             // }
-             
+
             // update
             if (count($update) > 0) {
                 (new QueryExtra)
@@ -512,9 +593,9 @@ class DailyProductionListService extends BaseService
             // if(count($delete) > 0){
             //     $this->dailyProduction->multi_delete($delete);
             // }
-            // DB::rollBack();
+            //DB::rollBack();
             DB::commit();
-            
+
             $data['message'] = 'Successfully save';
 
             return response()->json($data);

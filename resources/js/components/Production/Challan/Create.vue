@@ -115,7 +115,15 @@
                                         <label for="challan_no">Challan Number</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1">
+                                <div class="col-md-3 pb-1" v-if="inputField.challan_type && inputField.challan_type == 2">
+                                    <div class="form-group mb-0 has-float-label">
+                                        <input type="date" v-model="inputField.challan_date"
+                                            class="datepicker form-control" id="challan_date" autocomplete="off"
+                                             />
+                                        <label for="challan_date">Challan Date</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 pb-1" v-else>
                                     <div class="form-group mb-0 has-float-label">
                                         <input type="text" v-model="inputField.challan_date_time"
                                             class="datepicker form-control" id="challan_date" autocomplete="off"
@@ -631,7 +639,7 @@
                                                 </thead>
                                                 <tbody>
                                                     <tr>
-                                                        <td :colspan="inputField.challan_type && inputField.challan_type == 2 ? 9: 8" style="text-align: center" v-if="order.length == 0">
+                                                        <td :colspan="inputField.challan_type && inputField.challan_type == 2 ? 11: 7" style="text-align: center" v-if="order.length == 0">
                                                             No Po Found
                                                         </td>
                                                     </tr>
@@ -642,7 +650,7 @@
                                                                 v-model="order_item.check"
                                                                 @change="toggleChk(order_item)" />
                                                         </td>
-                                                        <td class="text-center">{{ order_item.prod_unit }}</td>
+                                                        <td class="text-center" v-if="inputField.challan_type && inputField.challan_type == 2">{{ order_item.prod_unit }}</td>
                                                         <td class="text-center" v-if="inputField.challan_type && inputField.challan_type == 2">{{ order_item.b_name }}</td>
                                                         <td class="text-center">{{ order_item.po_no }}</td>
                                                         <td class="text-center">{{ order_item.order_code }}</td>
@@ -823,7 +831,7 @@ export default {
                     .catch(err => console.error(err))
 
                 const d = new Date();
-                this.inputField.challan_date = d;
+                this.inputField.challan_date = moment(d).format('YYYY-MM-DD');
                 this.inputField.challan_date_time = new Date().toLocaleString();
 
                 axios.get(`/production/challan/getTransport/${this.inputField.unit}/${this.inputField.challan_date}`)

@@ -79,7 +79,7 @@ class IOUController extends BaseController
                 // dd(optional($value->cost_center->unit));
                 $action = '';
                 if(auth()->user()->canany(['Finance IOU Edit','Finane IOU Payment']) &&  $value->approval_status == 1 && $value->paid_status != 2){
-                    $action .= ' <a class="dropdown-item btn btn-sm" href="'.url("accounting/iou/$value->id/edit").'"><i class="fa fa-edit text-primary mr-2"></i> Edit</a>';
+                    $action .= ' <a class="dropdown-item btn btn-sm" target="_blank" href="'.url("accounting/iou/$value->id/edit").'"><i class="fa fa-edit text-primary mr-2"></i> Edit</a>';
                 }
                 if(auth()->user()->canany(['Finance IOU View'])){
                     $action .= ' <a class="dropdown-item btn btn-sm view_item" href="javascript:void(0);" data-id="'.$value->id.'" data-code="'.$value->iou_code.'"><i class="fa fa-eye text-warning mr-2"></i> View</a>';
@@ -93,14 +93,20 @@ class IOUController extends BaseController
                 $row[] = $no;
                 $row[] = $value->hr_unit_short_name;
                 $row[] = '<a class="view_item font-weight-bold" href="javascript:void(0);" data-code="'.$value->iou_code.'" data-id="'.$value->id.'">'.$value->iou_code.'</a>';
-                $row[] = number_format($value->total_amount,2,'.',',');
-                $row[] = number_format($value->paid_amount,2,'.',',');
-                $row[] = number_format($value->total_rcvd_amount,2,'.',',');
+                $row[] = "<table class='table table-borderless table-sm w-100 m-0'>
+                <tr><td class='text-left p-0' width='30%'><b>Request</b></td><td width='5%'><b>:</b></td><td width='65%' class='text-right p-0'>".(number_format($value->total_amount,2,'.',','))."</td></tr>
+                <tr><td class='text-left p-0'><b>Paid</b></td><td><b>:</b></td><td class='text-right p-0'>".(number_format($value->paid_amount,2,'.',','))."</td></tr>
+                <tr><td class='text-left p-0'><b>Payable</b></td><td><b>:</b></td><td class='text-right p-0'>".(number_format($value->total_amount - $value->paid_amount,2,'.',','))."</td></tr>
+                </table>";
+                $row[] = "<table class='table table-borderless table-sm w-100 m-0'>
+                <tr><td class='text-left p-0' width='30%'><b>Adjusted</b></td><td width='5%'><b>:</b></td><td width='65%' class='text-right p-0'>".(number_format($value->total_rcvd_amount,2,'.',','))."</td></tr>
+                <tr><td class='text-left p-0'><b>Due</b></td><td><b>:</b></td><td class='text-right p-0'>".($value->paid_status > 0 ? number_format($value->total_amount - $value->total_rcvd_amount,2,'.',',') : '0.00')."</td></tr>
+                </table>";
                 $row[] = $value->emp_name.'<br> ('.$value->emp_associate_id.')<br>'.(isset($departments[$value->as_department_id]) ? $departments[$value->as_department_id]['hr_department_name'] : '');
                 $row[] = $value->hod_name.'<br> ('.$value->hod_associate_id.')<br>'.date('d-M-y',strtotime($value->finance_sent_dt)).'<br>'.date('h:i:s A',strtotime($value->finance_sent_dt));
 
                 if(auth()->user()->canany(['Finance IOU Approve']) && $value->approval_status == 0){
-                    $row[] = "<select class='form-control iou_approval_status' id='iou_approval_status_.$value->id.' onchange='ChangeApprovalStatus(this.value,$value->id,`$value->iou_code`)'>
+                    $row[] = "<select class='form-control iou_approval_status' style='width:110;' id='iou_approval_status_.$value->id.' onchange='ChangeApprovalStatus(this.value,$value->id,`$value->iou_code`)'>
                     <option value='0' data-id='$value->id'>Pending</option>
                     <option value='1' data-id='$value->id'>Approve</option>
                     <option value='2' data-id='$value->id'>Reject</option>
@@ -124,7 +130,7 @@ class IOUController extends BaseController
     {
         try{
 
-            $iou_data = IOU::with('po','receiver','unit')->find($id);
+            $iou_data = IOU::with(['po','receiver','unit','employee'])->find($id);
             $cost_center = CostCentre::find(collect($iou_data->po)->first()->cost_centre_id);
             $company = Company::where('id', $cost_center->company_id)->first();
             $accountDefaultSettings = accountDefaultSettings();
@@ -143,7 +149,7 @@ class IOUController extends BaseController
                 'receving_coa' => ChartOfAccount::where('code',1020608)->selectRaw("id,name,code")->first(),
                 'payment_type' => self::payment_types
             ];
-            // dd($data);
+
             return view('accounting.backend.pages.iou.create', $data);
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());
@@ -157,10 +163,24 @@ class IOUController extends BaseController
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            $iou_data = IOU::findOrFail($request->update_id);
+            $iou_data = IOU::with('employee')->findOrFail($request->update_id);
             if($iou_data && $iou_data->paid_status != 2)
             {
                 $paid_amount = ($iou_data->paid_amount ?? 0) + $request->payable_amount;
+                $user_due = number_format(employee_due($iou_data->created_by),2,'.','');
+                $iou_limit = $iou_data->employee->iou_limit ?? 0;
+                if(($paid_amount+$user_due) > $iou_limit)
+                {
+                    $text = "IOU Limit is $iou_limit.";
+                    if($user_due > 0)
+                    {
+                        $text .= $iou_data->employee->name." Previous due $user_due.";
+                    }
+                    $text .= "Exceeding the IOU limit, this amount cannot be paid. You can only pay ".($iou_limit-$user_due)." now.";
+                    $data['message'] = $text;
+                    return response()->json($data);
+                }
+
                 $paid_status = $paid_amount >= $iou_data->total_amount ? 2 : 1;
                 $iou_data->update(collect($request->all())
                 ->except(['update_id','total_amount','payable_amount','due_amount','paid_amount'])->merge(['paid_by'=>auth()->user()->id,'paid_date'=>date('Y-m-d H:i:s'),'paid_amount'=>$paid_amount,'paid_status'=>$paid_status])->all());
@@ -347,7 +367,23 @@ class IOUController extends BaseController
         $data['status'] = 'error';
         try {
             $status = $request->status;
-            $iou = IOU::find($id);
+            $iou = IOU::with('employee')->find($id);
+            if($status == 1)
+            {
+                $user_due = number_format(employee_due($iou->created_by),2,'.','');
+                $iou_limit = $iou->employee->iou_limit ?? 0;
+                if(($iou->total_amount+$user_due) > $iou_limit)
+                {
+                    $text = "IOU Limit is $iou_limit.";
+                    if($user_due > 0)
+                    {
+                        $text .= $iou->employee->name." Previous due $user_due.";
+                    }
+                    $text .= "Exceeding the IOU limit, cannot approve this $iou->total_amount amount. ";
+                    $data['message'] = $text;
+                    return response()->json($data);
+                }
+            }
             $iou->approval_status = $status;
             $iou->approved_by = auth()->user()->id;
             $iou->approved_date = date('Y-m-d H:i:s');

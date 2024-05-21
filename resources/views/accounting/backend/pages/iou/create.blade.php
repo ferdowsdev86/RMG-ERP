@@ -147,7 +147,7 @@
                                             <tr>
                                                 <td class="text-right" colspan="3"><b>Due</b></td>
                                                 <td class="text-right">
-                                                    <input type="text" class="form-control text-right" name="due_amount" id="due_amount" readonly value="{{$iou_data->total_amount - ($iou_data->paid_amount ?? 0)}}">
+                                                    <input type="text" class="form-control text-right" name="due_amount" id="due_amount" readonly value="0">
                                                 </td>
                                             </tr>
                                         @endif

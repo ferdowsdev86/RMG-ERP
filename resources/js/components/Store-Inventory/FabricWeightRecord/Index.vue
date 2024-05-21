@@ -208,7 +208,8 @@
                                                             <tr>
                                                                 <th class="sticky_head text-center bg-primary text-white font-weight-bold" width="16%">Roll No</th>
                                                                 <th class="sticky_head text-center bg-primary text-white font-weight-bold" width="16%">Supplier Roll No</th>
-                                                                <th class="sticky_head text-center bg-primary text-white font-weight-bold" width="16%">YDS/MTR</th>
+                                                                <th class="sticky_head text-center bg-primary text-white font-weight-bold" width="16%">YDS</th>
+                                                                <th class="sticky_head text-center bg-primary text-white font-weight-bold" width="16%">MTR</th>
                                                                 <th class="sticky_head text-center bg-primary text-white font-weight-bold" width="16%">DECLARATION WEIGHT</th>
                                                                 <th class="sticky_head text-center bg-primary text-white font-weight-bold" width="16%">PHYSICAL WEIGHT(g.m/cm2)</th>
                                                                 <th class="sticky_head text-center bg-primary text-white font-weight-bold" width="16%">(+/-) WEIGHT</th>
@@ -218,6 +219,7 @@
                                                                 <td class="text-center">{{ rollData.roll_no }}</td>
                                                                 <td class="text-center">{{ rollData.sup_roll_no }}</td>
                                                                 <td class="text-center">{{ rollData.fabric_length }}</td>
+                                                                <td class="text-center">{{ rollData.inv_mtr }}</td>
                                                                 <td style="padding: 3px 0 !important;"><input type="number" class="form-control" v-model="rollData.declaration_weight" @input="totalCalculation()" /></td>
                                                                 <td class="text-center"><input type="number" class="form-control" v-model="rollData.physical_weight" @input="totalCalculation()" /></td>
                                                                 <td style="padding: 3px 0 !important; align-content: center !important;" class="text-center"><input type="number" class="form-control" v-model="rollData.weight" readonly /></td>
@@ -312,20 +314,22 @@
                                                     <tr>
                                                         <th class="sticky_head text-center bg-primary text-white" width="16%">Roll No</th>
                                                         <th class="sticky_head text-center bg-primary text-white" width="16%">Sup. Roll No</th>
-                                                        <th class="sticky_head text-center bg-primary text-white" width="16%">YDS/MTR</th>
+                                                        <th class="sticky_head text-center bg-primary text-white" width="16%">YDS</th>
+                                                        <th class="sticky_head text-center bg-primary text-white" width="16%">MTR</th>
                                                         <th class="sticky_head text-center bg-primary text-white" width="16%">DECLARATION WEIGHT</th>
                                                         <th class="sticky_head text-center bg-primary text-white" width="16%">PHYSICAL WEIGHT(g.m/cm2)</th>
                                                         <th class="sticky_head text-center bg-primary text-white" width="16%">(+/-) WEIGHT</th>
                                                         <th class="sticky_head text-center bg-primary text-white" width="16%">REMARKS</th>
                                                     </tr>
                                                     <tr v-for="(rollData,i) in viewData.rollDatalist" :key="i">
-                                                        <td style="padding: 3px 0 !important;" class="text-center">{{rollData.roll_no }}</td>
-                                                        <td style="padding: 3px 0 !important;" class="text-center">{{rollData.sup_roll_no }}</td>
-                                                        <td style="padding: 3px 0 !important;" class="text-center">{{rollData.fabric_length }}</td>
-                                                        <td class="text-center">{{ rollData.declaration_weight }}</td>
-                                                        <td style="padding: 3px 0 !important;" class="text-center">{{rollData.physical_weight}}</td>
-                                                        <td style="padding: 3px 0 !important;" class="text-center">{{ rollData.weight }}</td>
-                                                        <td class="text-center">{{ rollData.weight_remarks }}</td>
+                                                        <td style="padding: 3px 0 !important; text-align: center;" class="text-center">{{rollData.roll_no }}</td>
+                                                        <td style="padding: 3px 0 !important; text-align: center;" class="text-center">{{rollData.sup_roll_no }}</td>
+                                                        <td style="padding: 3px 0 !important; text-align: center;" class="text-center">{{rollData.fabric_length }}</td>
+                                                        <td style="padding: 3px 0 !important; text-align: center;" class="text-center">{{rollData.inv_mtr }}</td>
+                                                        <td class="text-center" style="text-align: center;">{{ rollData.declaration_weight }}</td>
+                                                        <td style="padding: 3px 0 !important; text-align: center;" class="text-center">{{rollData.physical_weight}}</td>
+                                                        <td style="padding: 3px 0 !important; text-align: center;" class="text-center">{{ rollData.weight }}</td>
+                                                        <td class="text-center" style="text-align: center;">{{ rollData.weight_remarks }}</td>
                                                     </tr>
                                                 </tbody>
                                             </table>

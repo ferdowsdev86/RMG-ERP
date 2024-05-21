@@ -49,6 +49,7 @@
             <th>No of Pieces</th>
             <th>Shade</th>
         </tr>
+        @php $g = 0; @endphp
         @foreach($data['records'] as $record)
             @foreach($record as $grp)
                 @foreach($grp as $row)
@@ -57,7 +58,7 @@
                             $poNo = ($row->ref_po_no != null && $row->ref_po_no != '')?$row->ref_po_no:$row->po_no;
                         @endphp
                         <td>{{ $row->bundle_no }} &nbsp; &nbsp;  &nbsp; &nbsp; ({{ $poNo }}) - {{ $row->country_name }}</td>
-                        <td>{{ $row->size }} ({{ $row->size_group }})</td>
+                        <td>{{ $row->size }} ({{ $row->size_group }}) - Group: {{ $data['group_list'][$g] }}</td>
                         <td>{{ $row->start_ply }}</td>
                         <td>{{ $row->end_ply }}</td>
                         <td>{{ $row->qty }}</td>
@@ -69,7 +70,9 @@
                     <td><b class="text-center">{{ collect($grp)->sum('qty')??0 }}</b></td>
                     <td></td>
                 </tr>
+                @php $g++; @endphp
             @endforeach
+            
         @endforeach
         <tr>
             <td colspan="5"></td>

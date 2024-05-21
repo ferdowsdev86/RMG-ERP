@@ -308,7 +308,7 @@ class BundleCutController extends Controller
             $c->cnt_id = $k;
             return $c;
         })->values()->toArray();
-        // dd($countries);
+        // dd($slip_records);
         // dd(collect($slip_records)->groupBy('group_code')->map(function($q){
         //     return collect($q)->groupBy('bcss_id')->values()->chunk(4);
         // }));
@@ -317,6 +317,11 @@ class BundleCutController extends Controller
             return collect($q)->groupBy('bcss_id')->values()->chunk(4);
         })->values();
         $secondArray = [];
+        $g = 0;
+        $groupList = [];
+        for( $x = 65; $x <= 90; $x++) { 
+            $groupList[] = chr($x); 
+        }
         foreach ($slip_data as $i => $group) {
             foreach ($group as $j => $size) {
                 $mergedArray = array_merge(...$size->toArray());
@@ -324,12 +329,14 @@ class BundleCutController extends Controller
                 $organizedArray = [];
                 foreach ($mergedArray as $item) {
                     $part = $item->part;
+                    $item->group_name = $groupList[$g];
                     $organizedArray[$part][] = $item;
                 }
                 $secondArray[$i][$j] = collect($organizedArray)->values();
             }
+            $g++;
         }
-        // dd($secondArray);
+        
         $response = [
             'countries' => $countries,
             'value' => $secondArray
@@ -454,7 +461,11 @@ class BundleCutController extends Controller
 
         $data['total_layers'] = $bundle->num_of_item;
         $data['records'] = $records->groupby(['size', 'size_group']);
-
+        $groupList = [];
+        for( $x = 65; $x <= 90; $x++) { 
+            $groupList[] = chr($x); 
+        }
+        $data['group_list'] = $groupList;
         if (request()->has('action') && request()->action == 'print') {
             return view('production.bundle-cut.print', compact('data'));
         }

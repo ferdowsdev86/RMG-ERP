@@ -279,7 +279,16 @@ class ReportBuilderController extends Controller
                 $result['input'] = $input;
                 $result['data'] = $data;
                 return response()->json($result);
-
+            } elseif ($input['report_type'] == 'production_count') {
+                $data = $this->productionCountReport($input);
+                $result['input'] = $input;
+                $result['data'] = $data;
+                return response()->json($result);
+            }  elseif ($input['report_type'] == 'defect_product') {
+                $data = $this->defectProductReport($input);
+                $result['input'] = $input;
+                $result['data'] = $data;
+                return response()->json($result);
             } elseif ($input['report_type'] == 'order_to_ship') {
                 $data = $this->order_to_ship_report($input);
                 $result['input'] = $input;
@@ -827,6 +836,7 @@ class ReportBuilderController extends Controller
                     'a.order_delivery_date as ex_factory_date',
                     'a.mr_season_se_id as season',
                     'c.stl_no as style',
+                    'c.stl_img_link',
                     'a.mr_brand_br_id as brand',
                     'c.stl_smv as smv',
                     'bc.cm',
@@ -1034,6 +1044,12 @@ class ReportBuilderController extends Controller
                         $q->wash_type = rtrim(implode(', ', collect($q->wash_type_data)->pluck('name')->all()), ',');
                     }
                 }
+            }
+            if(file_exists( public_path().$q->stl_img_link)){
+                $q->stl_img_link = $q->stl_img_link;
+            }
+            else{
+                $q->stl_img_link = '/assets/files/style/placeholder.png';
             }
 
             $totalPoQty = $orderPoQty[$q->order_id]??0;
@@ -3578,6 +3594,34 @@ class ReportBuilderController extends Controller
         return $data;
     }
 
+    public function productionCountReport($input='')
+    {
+        $data = new stdClass;
+        $data->type = 'success';
+
+        try {
+            // dd($data);
+        } catch (\Exception $e) {
+            $data->type = 'error';
+            $data->message = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function defectProductReport($input='')
+    {
+        $data = new stdClass;
+        $data->type = 'success';
+
+        try {
+            // dd($data);
+        } catch (\Exception $e) {
+            $data->type = 'error';
+            $data->message = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
     public function capacity_utilization_order_details_report_data(Request $request)
     {
         // dd($request->all());
@@ -4180,7 +4224,7 @@ class ReportBuilderController extends Controller
 
         })->values();
 
-        $data['category'] = $input['cutting_to_ship_type'];
+        $data['category'] = $input['cutting_to_ship_type']??1;
         $data['master_data'] = $master_data;
         return $data;
     }

@@ -371,16 +371,17 @@
                                                         </td>
                                                         <td v-if="show_in" class="flex-space-between">
                                                             <template v-if="fields.opr_id == 2 || fields.opr_id == 3">
-                                                                <span v-text="pro.out_qty"></span>
+                                                                <input type="text" v-model="pro.out_qty" @input="updateLineTotal(prd_data)" class="form-control" style="width:80px;" />
+                                                                <!-- <span v-text="pro.out_qty"></span> -->
                                                                 <!-- <a v-if="!isNaN(parseInt(pro.line_plan_id)) && fields.status == 'Out' && fields.opr_id == 2 && pro.line_loading_plan_target.length === 0 && isNaN(parseInt(pro.id))" data-toggle="tooltip" data-placement="top" title="" data-original-title="Please set Plan Target" class="text-danger"> Set Plan Target </a>
                                                                 <a v-else @click="showHourlyOutput(pro, attributes.floors[fk], {id: prd_data.hr_line_id, name: prd_data.line_name}, key === prd_data.value.length - 1, {floor_key: parseInt(fk), line_key: parseInt(lk), daily_production_key: key}, pro.out_qty)" href="javascript:void(0)" title="Hourly Output" class="btn btn-sm btn-primary">
                                                                     <i class="fa fa-plus"></i> Hourly
                                                                 </a> -->
-                                                                <a @click="showHourlyOutput(pro, attributes.floors[fk], { id: prd_data.hr_line_id, name: prd_data.line_name }, key === prd_data.value.length - 1, { floor_key: parseInt(fk), line_key: parseInt(lk), daily_production_key: key }, pro.out_qty)"
+                                                                <!-- <a @click="showHourlyOutput(pro, attributes.floors[fk], { id: prd_data.hr_line_id, name: prd_data.line_name }, key === prd_data.value.length - 1, { floor_key: parseInt(fk), line_key: parseInt(lk), daily_production_key: key }, pro.out_qty)"
                                                                     href="javascript:void(0)" title="Hourly Output"
                                                                     class="btn btn-sm btn-primary">
                                                                     <i class="fa fa-plus"></i> Hourly
-                                                                </a>
+                                                                </a> -->
                                                             </template>
 
                                                             <template v-else>
@@ -653,7 +654,7 @@
                                                <td colspan="8">
                                                    <h4 class="text-center"> No Target Found!</h4>
                                                </td>
-                                           </tr> 
+                                           </tr>
                                         </template> -->
                                     </table>
 
@@ -884,7 +885,7 @@
                                                                 <div id="seven"></div>
                                                             </div>
                                                         </tr>
-                                                        
+
                                                         <tr v-else class="text-center" :class="po.selection_status == 'exported' ? 'bg-danger' : po.selection_status == 'closed' ? 'bg-warning' : ''" v-for="po in poList">
                                                             <td>{{ po.stl_no }}</td>
                                                             <td>{{ po.order_code }}</td>
@@ -1008,7 +1009,7 @@
                                                                 <td colspan="4" class="text-center">No Exported Found!</td>
                                                             </tr>
                                                         </template>
-                                                        
+
                                                     </tbody>
                                                 </table>
 
@@ -1358,7 +1359,7 @@ export default {
             outputUpdateKeyMap: {},
             isLast: false,
             hourlyOutputLoading: false,
-            autoSaveFlag: false, // on hourly modal close 
+            autoSaveFlag: false, // on hourly modal close
             po_info: [],
             shade: '',
             shrinkage: '',
@@ -1413,7 +1414,7 @@ export default {
             this.reqType = null;
             if (this.searchPo.length > 2 || this.searchOrder.length > 2 || this.searchStyle.length > 2 || this.searchPDD.length > 0) { this.reqType = 'search'; }
             searchParams.req_type = this.reqType;
-            
+
             this.po_loading_in_table = true;
 
             axios
@@ -1671,7 +1672,7 @@ export default {
             });
             // console.log(this.po_info)
             if(parseInt(po.in_qty) > 0){
-               $("#poPrintModal").modal('show'); 
+               $("#poPrintModal").modal('show');
             }*/
         },
         async printPreviewPo(poData) {
@@ -1868,6 +1869,15 @@ export default {
                         setTimeout(() => {
                             window.location.replace(`${window.location.origin}/login`);
                         }, 3000);
+                    }
+
+                    if (error && error.response && error.response.status == 422) {
+                        let x = error.response.data.messages;
+
+                        x.forEach(function (y) {
+                            $.notify(y, "error");
+                        });
+                        // console.log(error.response.data.messages);
                     }
                 });
         },
@@ -2131,7 +2141,7 @@ export default {
                 .then(response => {
 
                     // console.log("floor:"+this.targetFloorKey);
-                    // console.log("line:" + this.targetLineKey);  
+                    // console.log("line:" + this.targetLineKey);
                     // console.log("--------------");
 
                     let firstOperandQty = this.firstOperandQty;
@@ -2199,12 +2209,16 @@ export default {
                     .then(response => {
                         this.result_data[this.outputUpdateKeyMap.floor_key][this.outputUpdateKeyMap.line_key].value[this.outputUpdateKeyMap.daily_production_key].out_qty = response.data.prod_qty;
                         this.result_data[this.outputUpdateKeyMap.floor_key][this.outputUpdateKeyMap.line_key].value[this.outputUpdateKeyMap.daily_production_key].id = daily_production_id;
-                        
+
                         this.outputUpdateKeyMap = {};
                     });
             }*/
 
 
+        },
+        updateLineTotal(prd_data)
+        {
+            prd_data.out_qty = prd_data.value.reduce((total,val) => parseInt(total) + parseInt(val.out_qty||0),0);
         }
 
     }

@@ -402,7 +402,11 @@ class DailyProductionListService extends BaseService
             $ptIds = array_unique($ptIds);
 
             $lineByPt = DB::table("pt_sewing_daily_line_targets")
-                            ->select("id", "hr_line_id")->whereIn("id", $ptIds)->get()->keyBy('id')->toArray();
+                            ->select("id", "hr_line_id")->whereIn("id", $ptIds)->get()->keyBy('id');
+
+            $lineIds = $lineByPt->pluck('hr_line_id');
+                            
+            $lineByPt = $lineByPt->toArray();
                             
             $line_wise_po_production_qty_create = collect($create)->map(function($q) use (&$lineByPt) {
                 // dd($q);
@@ -454,7 +458,7 @@ class DailyProductionListService extends BaseService
                                                 ->where('dp.prod_date', '<=', $request['input']['production_date'])
                                                 ->whereIn('dp.po_id', $poIds)
                                                 ->whereIn('dp.clr_id', $clrIds)
-                                                ->whereIn('pt.id', $ptIds)
+                                                ->whereIn('pt.hr_line_id', $lineIds)
                                                 ->groupBy('grp_key')->get()->keyBy('grp_key');
 
                 $inGrpArr = array_keys($totalInQtyTillDate->toArray());
@@ -469,15 +473,23 @@ class DailyProductionListService extends BaseService
                                                 ->where('dp.prod_date', '<=', $request['input']['production_date'])
                                                 ->whereIn('dp.po_id', $poIds)
                                                 ->whereIn('dp.clr_id', $clrIds)
-                                                ->whereIn('pt.id', $ptIds)
+                                                ->whereIn('pt.hr_line_id', $lineIds)
                                                 ->groupBy('grp_key')->get()->keyBy('grp_key');
 
                 $outGrpArr = array_keys($totalOutQtyTillDate->toArray());
                 $mergeGrnArr = array_unique(array_merge($inGrpArr,$outGrpArr));
                 
+                // dd($totalInQtyTillDate, $totalOutQtyTillDate, $mergeGrnArr);
                 $errorKeys = [];
                 foreach($mergeGrnArr as $key) {
-                    if (((int) isset($totalOutQtyTillDate[$key]) ? $totalOutQtyTillDate[$key]->total_prod_qty : 0) - $line_wise_po_production_qty[$key]['prev_qty'] + $line_wise_po_production_qty[$key]['prod_qty'] > ((int) $totalInQtyTillDate[$key]->total_prod_qty ?? 0)) {
+                    // dump($key);
+                    $out = ((int) isset($totalOutQtyTillDate[$key]) ? $totalOutQtyTillDate[$key]->total_prod_qty : 0) - 
+                            (isset($line_wise_po_production_qty[$key]) ? $line_wise_po_production_qty[$key]['prev_qty'] : 0) + 
+                            (isset($line_wise_po_production_qty[$key]) ? $line_wise_po_production_qty[$key]['prod_qty'] : 0);
+
+                    $in = ((int) isset($totalInQtyTillDate[$key]) ? (int) $totalInQtyTillDate[$key]->total_prod_qty : 0);
+                    if ($out > $in) {
+                        // dd(((int) isset($totalOutQtyTillDate[$key]) ? $totalOutQtyTillDate[$key]->total_prod_qty : 0) - $line_wise_po_production_qty[$key]['prev_qty'] + $line_wise_po_production_qty[$key]['prod_qty'], ((int) isset($totalInQtyTillDate[$key]) ? (int) $totalInQtyTillDate[$key]->total_prod_qty : 0), $key);
                         $errorKeys[] = $key;
                     }
                 }
@@ -493,11 +505,11 @@ class DailyProductionListService extends BaseService
 
                         $errorMsgs[] = "Production Out quantity is greater than In quantity on 'Line-" . $lines[$explodedErrorKeys[0]]['hr_line_name'] . "' for 'PO-" . $pos[$explodedErrorKeys[1]]->po_no . "'";
                     });
-
+                    
                     return response()->json(['status' => 'error', 'messge' => 'Production out quantity is greater than in quantity.', 'messages' => $errorMsgs], 422);
                 }
             }
-
+            
             if(count($create) > 0) {
                 foreach($create as $key1 => $value) {
 

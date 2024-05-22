@@ -365,6 +365,8 @@ class ChallanController extends Controller
                 }else{
                     $line_target_id = $line_target->id;
                 }
+                $total_challan_qty = 0;
+                $total_production_qty = 0;
                 foreach ($request->order as $order) {
                     $pr_challan_child_general[] = [
                         'pr_challan_master_id' => $pr_challan_master_id,
@@ -381,6 +383,7 @@ class ChallanController extends Controller
                         'clr_name' => $order['clr_name'] ?? null,
                         'remarks' => $order['remarks'] ?? null,
                     ];
+                    $total_challan_qty += $order['transfer_qty'] ?? 0;
                     $dproduction = DailyProduction::where([
                         'pt_daily_line_target_id' => $line_target_id,
                         'prod_unit_id' =>$request->unit,
@@ -397,7 +400,11 @@ class ChallanController extends Controller
                     {
                         $newProdQty = $dproduction->prod_qty + ($order['transfer_qty'] ?? 0);
                         $newRejectQty = $dproduction->reject_qty + (isset($order['reject_qty']) && $order['reject_qty'] > 0 ? $order['reject_qty'] : 0);
-                        $dproduction->update(['prod_qty' => $newProdQty,'reject_qty' => $newRejectQty]);
+                        $result = $dproduction->update(['prod_qty' => $newProdQty,'reject_qty' => $newRejectQty]);
+                        if($result)
+                        {
+                            $total_production_qty += $order['transfer_qty'] ?? 0;
+                        }
                     }else{
                         $daily_production = [
                             'pt_daily_line_target_id' => $line_target_id,
@@ -418,9 +425,18 @@ class ChallanController extends Controller
                             'prod_unit_id' => $request->unit,
                             'total_plan_target' => 0
                         ];
-                        $inserted = DB::table('daily_productions')->insert($daily_production);
+                        $result = DB::table('daily_productions')->insert($daily_production);
+                        if($result)
+                        {
+                            $total_production_qty += $order['transfer_qty'] ?? 0;
+                        }
                     }
-
+                    if($total_challan_qty != $total_production_qty)
+                    {
+                        DB::rollback();
+                        $data['message'] = 'Challan qty and production qty mismatch!';
+                        return $data;
+                    }
                 }
                 if (count($pr_challan_child_general) != 0) {
                     DB::table('mbm_production.pr_challan_child_general')->insert($pr_challan_child_general);

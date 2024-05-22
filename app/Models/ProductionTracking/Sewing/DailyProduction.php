@@ -37,6 +37,10 @@ class DailyProduction extends Model
         'prod_date',
         'prod_unit_id',
         'total_plan_target',
+        'e_stl_no',
+        'e_order_code',
+        'e_po_no',
+        'e_clr_name',
         'created_by',
         'updated_by',
     ];

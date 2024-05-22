@@ -1870,6 +1870,15 @@ export default {
                             window.location.replace(`${window.location.origin}/login`);
                         }, 3000);
                     }
+
+                    if (error && error.response && error.response.status == 422) {
+                        let x = error.response.data.messages;
+
+                        x.forEach(function (y) {
+                            $.notify(y, "error");
+                        });
+                        // console.log(error.response.data.messages);
+                    }
                 });
         },
         checkLineLoading(prd_data, po_id, production_id, fkey, lkey, pokey) {

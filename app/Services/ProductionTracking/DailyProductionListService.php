@@ -243,6 +243,7 @@ class DailyProductionListService extends BaseService
                             'clr_qty' => $value['clr_qty'],
                             'po_status' => $value['po_status'],
                             'prod_qty' => $value[$qtyColum],
+                            'prev_qty' => $qtyColum == 'out_qty' && isset($value['prev_qty']) ? $value['prev_qty'] : 0,
                             'status' => $request['input']['status'],
                             'washing_status' => $value['washing_status'],
                             'prod_date' => $lineWise['production_date'],
@@ -390,38 +391,66 @@ class DailyProductionListService extends BaseService
                 }
             }
 
-            $line_wise_po_production_qty = collect($update)->map(function($q){
+            $ptIds = [];
+            collect($create)->map(function($u) use (&$ptIds) {
+                $ptIds[] = $u['pt_daily_line_target_id'];
+            });
+            collect($update)->map(function($u) use (&$ptIds) {
+                $ptIds[] = $u['data']['pt_daily_line_target_id'];
+            });
+            
+            $ptIds = array_unique($ptIds);
+
+            $lineByPt = DB::table("pt_sewing_daily_line_targets")
+                            ->select("id", "hr_line_id")->whereIn("id", $ptIds)->get()->keyBy('id')->toArray();
+                            
+            $line_wise_po_production_qty_create = collect($create)->map(function($q) use (&$lineByPt) {
+                // dd($q);
                 return [
+                    'line_id' => $lineByPt[$q['pt_daily_line_target_id']],
+                    'pt_daily_line_target_id' => $q['pt_daily_line_target_id'],
+                    'po_id' => $q['po_id'],
+                    'clr_id' => $q['clr_id'],
+                    'prod_qty' => $q['prod_qty'],
+                    'prev_qty' => $q['prev_qty'] ?? 0,
+                    'dp_id' => $q['keyval']??null,
+                    'grp_key' => $lineByPt[$q['pt_daily_line_target_id']]->hr_line_id
+                                    . '-' . 
+                                    $q['po_id'] 
+                                    . '-' . $q['clr_id']
+                ];
+            })->keyBy('grp_key');
+
+            $line_wise_po_production_qty = collect($update)->map(function($q) use (&$lineByPt) {
+                return [
+                    'line_id' => $lineByPt[$q['data']['pt_daily_line_target_id']],
                     'pt_daily_line_target_id' => $q['data']['pt_daily_line_target_id'],
                     'po_id' => $q['data']['po_id'],
                     'clr_id' => $q['data']['clr_id'],
                     'prod_qty' => $q['data']['prod_qty'],
+                    'prev_qty' => $q['data']['prev_qty'] ?? 0,
                     'dp_id' => $q['keyval'],
+                    'grp_key' => $lineByPt[$q['data']['pt_daily_line_target_id']]->hr_line_id
+                                    . '-' . 
+                                    $q['data']['po_id'] 
+                                    . '-' . $q['data']['clr_id']
                 ];
-            })->keyBy('pt_daily_line_target_id');
+            })->keyBy('grp_key');
 
-            $ptIds = $line_wise_po_production_qty->pluck('pt_daily_line_target_id')->toArray();
+            $line_wise_po_production_qty = collect(array_merge($line_wise_po_production_qty_create->toArray(), $line_wise_po_production_qty->toArray()));
+
             $poIds = $line_wise_po_production_qty->pluck('po_id')->toArray();
             $clrIds = $line_wise_po_production_qty->pluck('clr_id')->toArray();
 
-            dd($line_wise_po_production_qty);
             if (in_array((int)$oprId, [Line::OPR_SEWING, Line::OPR_FINISHING, Line::OPR_WASH]) && $status == 'Out') {
-                dd($request['data']);
-
                 // total in till date
                 $totalInQtyTillDate = DB::table('daily_productions as dp')
                                                 ->select(DB::raw('SUM(`prod_qty`) as total_prod_qty'), 'pt.hr_line_id', DB::raw("CONCAT_WS('-', pt.hr_line_id, dp.po_id, dp.clr_id) as grp_key"))
                                                 ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                                                 ->where('dp.hr_unit_id', $request['input']['unit_id'])
-                                                //->where('dp.stl_id', $dailyProduction->stl_id)
-                                                //->where('dp.order_id', $dailyProduction->order_id)
                                                 ->where('dp.mr_operation_type_id', $oprId)
-                                                //->whereIn('dp.po_id', $dailyProduction->po_id)
-                                                //->where('dp.clr_id', $dailyProduction->clr_id)
-                                                // ->where('dp.clr_qty', $dailyProduction->clr_qty)
                                                 ->where('dp.status', 'In')
                                                 ->where('dp.prod_unit_id', $request['input']['unit_id'])
-                                                //->where('pt.hr_line_id', $dailyProduction->dailyLineTarget->hr_line_id)
                                                 ->where('dp.prod_date', '<=', $request['input']['production_date'])
                                                 ->whereIn('dp.po_id', $poIds)
                                                 ->whereIn('dp.clr_id', $clrIds)
@@ -434,15 +463,9 @@ class DailyProductionListService extends BaseService
                                                 ->select(DB::raw('SUM(`prod_qty`) as total_prod_qty'), 'pt.hr_line_id', DB::raw("CONCAT_WS('-', pt.hr_line_id, dp.po_id, dp.clr_id) as grp_key"))
                                                 ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                                                 ->where('dp.hr_unit_id', $request['input']['unit_id'])
-                                                //->where('dp.stl_id', $dailyProduction->stl_id)
-                                                //->where('dp.order_id', $dailyProduction->order_id)
                                                 ->where('dp.mr_operation_type_id', $oprId)
-                                                //->whereIn('dp.po_id', $dailyProduction->po_id)
-                                                //->where('dp.clr_id', $dailyProduction->clr_id)
-                                                // ->where('dp.clr_qty', $dailyProduction->clr_qty)
                                                 ->where('dp.status', 'Out')
                                                 ->where('dp.prod_unit_id', $request['input']['unit_id'])
-                                                //->where('pt.hr_line_id', $dailyProduction->dailyLineTarget->hr_line_id)
                                                 ->where('dp.prod_date', '<=', $request['input']['production_date'])
                                                 ->whereIn('dp.po_id', $poIds)
                                                 ->whereIn('dp.clr_id', $clrIds)
@@ -451,34 +474,29 @@ class DailyProductionListService extends BaseService
 
                 $outGrpArr = array_keys($totalOutQtyTillDate->toArray());
                 $mergeGrnArr = array_unique(array_merge($inGrpArr,$outGrpArr));
-
+                
                 $errorKeys = [];
                 foreach($mergeGrnArr as $key) {
-                    if (((int) $totalOutQtyTillDate[$key]->total_prod_qty ?? 0) > ((int) $totalInQtyTillDate[$key]->total_prod_qty ?? 0)) {
+                    if (((int) isset($totalOutQtyTillDate[$key]) ? $totalOutQtyTillDate[$key]->total_prod_qty : 0) - $line_wise_po_production_qty[$key]['prev_qty'] + $line_wise_po_production_qty[$key]['prod_qty'] > ((int) $totalInQtyTillDate[$key]->total_prod_qty ?? 0)) {
                         $errorKeys[] = $key;
-                        //throw new UserDisplayableException('Production \'OUT\' quantity can not be greated than \'IN\' quantity');
                     }
                 }
-                //dd($mergeGrnArr, $totalOutQtyTillDate, $totalInQtyTillDate);
-                //if ($totalOutQtyTillDate > $totalInQtyTillDate) {
-                //    throw new UserDisplayableException('Production \'OUT\' quantity can not be greated than \'IN\' quantity');
-                //}
+
+                $pos = DB::table('mr_purchase_order')->select('po_id', 'po_no')->whereIn('po_id', $poIds)->get()->keyBy('po_id');
+                
+                $lines = line_by_id();
+
+                $errorMsgs = [];
                 if (count($errorKeys) > 0) {
-                    dd($errorKeys);
+                    $errorKeys = collect($errorKeys)->map(function($e) use (&$errorMsgs, $lines, $pos) {
+                        $explodedErrorKeys = explode('-', $e);
+
+                        $errorMsgs[] = "Production Out quantity is greater than In quantity on 'Line-" . $lines[$explodedErrorKeys[0]]['hr_line_name'] . "' for 'PO-" . $pos[$explodedErrorKeys[1]]->po_no . "'";
+                    });
+
+                    return response()->json(['status' => 'error', 'messge' => 'Production out quantity is greater than in quantity.', 'messages' => $errorMsgs], 422);
                 }
             }
-            dd($line_wise_po_production_qty->pluck('pt_daily_line_target_id'), $line_wise_po_production_qty);
-
-            dd($create, $update);
-            // store
-            // if(count($create) > 0){
-            //     $chunk = collect($create)->chunk(20);
-            //     foreach ($chunk as $key => $n) {
-            //         $this->dailyProduction->multi_store(collect($n)->toArray());
-            //     }
-            // }
-
-
 
             if(count($create) > 0) {
                 foreach($create as $key1 => $value) {
@@ -584,6 +602,12 @@ class DailyProductionListService extends BaseService
 
             // update
             if (count($update) > 0) {
+                $update = collect($update)->map(function ($u) {
+                    unset($u['data']['prev_qty']);
+
+                    return $u;
+                })->toArray();
+
                 (new QueryExtra)
                 ->table('daily_productions')
                 ->whereKey('id')

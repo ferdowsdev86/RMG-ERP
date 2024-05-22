@@ -82,7 +82,7 @@ class DailyProductionController extends Controller
             }
 
             $todaysProduction = DB::table('daily_productions as p')
-                                    ->select('p.id', 'p.hr_unit_id', 't.hr_line_id', 'p.stl_id', 'p.order_id', 'p.mr_operation_type_id', 'p.po_id', 'p.clr_id', 'p.prod_qty', 'p.status', DB::raw("CONCAT_WS('-',t.hr_line_id, p.prod_unit_id, p.po_id, p.clr_id, p.mr_operation_type_id) as group_key"))
+                                    ->select('p.id', 'p.hr_unit_id', 't.hr_line_id', 'p.stl_id', 'p.order_id', 'p.mr_operation_type_id', 'p.po_id', 'p.clr_id', 'p.prod_qty', 'p.prod_qty as prev_qty', 'p.status', DB::raw("CONCAT_WS('-',t.hr_line_id, p.prod_unit_id, p.po_id, p.clr_id, p.mr_operation_type_id) as group_key"))
                                     ->leftJoin('pt_sewing_daily_line_targets as t', 'p.pt_daily_line_target_id', 't.id')
                                     ->where('p.prod_date', '=', $request->production_date)
                                     ->where('p.prod_unit_id', $request->unit_id)
@@ -146,7 +146,7 @@ class DailyProductionController extends Controller
 
             $targetId = collect($getTarget)->pluck('id');
             $prodQuery = DB::table('daily_productions as p')
-                            ->select('p.*', 's.stl_no', 'o.order_code', DB::raw('CASE WHEN po.ref_po_no IS NOT NULL THEN po.ref_po_no ELSE po.po_no END as po_no'),'t.hr_line_id')
+                            ->select('p.*', 'p.prod_qty as prev_qty', 's.stl_no', 'o.order_code', DB::raw('CASE WHEN po.ref_po_no IS NOT NULL THEN po.ref_po_no ELSE po.po_no END as po_no'),'t.hr_line_id')
                             ->leftJoin('mr_style as s', 'p.stl_id', 's.stl_id')
                             ->leftJoin('mr_order_entry as o', 'p.order_id', 'o.order_id')
                             ->leftJoin('mr_purchase_order as po', 'p.po_id', 'po.po_id')

@@ -115,7 +115,7 @@
                                         <label for="challan_no">Challan Number</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1" v-if="inputField.challan_type && inputField.challan_type == 2">
+                                <div class="col-md-3 pb-1">
                                     <div class="form-group mb-0 has-float-label">
                                         <input type="date" v-model="inputField.challan_date"
                                             class="datepicker form-control" id="challan_date" autocomplete="off"
@@ -123,14 +123,14 @@
                                         <label for="challan_date">Challan Date</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1" v-else>
+                                <!-- <div class="col-md-3 pb-1" v-else>
                                     <div class="form-group mb-0 has-float-label">
                                         <input type="text" v-model="inputField.challan_date_time"
                                             class="datepicker form-control" id="challan_date" autocomplete="off"
                                             readonly="readonly" />
                                         <label for="challan_date">Challan Date</label>
                                     </div>
-                                </div>
+                                </div> -->
 
                                 <div class="col-md-3 pb-1">
                                     <div class="form-group mb-0 has-float-label">

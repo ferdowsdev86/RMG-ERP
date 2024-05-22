@@ -199,6 +199,9 @@
                                         <p>অতিরিক্ত কাজের মজুরি &nbsp;&nbsp;&nbsp;</p>
                                         <p>হাজিরা বোনাস&nbsp;&nbsp;&nbsp;</p>
                                         <p>প্রোডাকশন বোনাস&nbsp;&nbsp;&nbsp;</p>
+                                        @if(isset($list->iftar_adjust) && $list->iftar_adjust>0)
+                                        <p>ইফতার</p>
+                                        @endif
                                         <p>মজুরি সমন্বয়&nbsp;&nbsp;&nbsp;
                                             @if(isset($additionDate[$list->as_id]))
                                                 ( {!! eng_to_bn($additionDate[$list->as_id]->days??'') !!})
@@ -227,6 +230,10 @@
                                         <p>&nbsp;&nbsp;&nbsp;{{ Custom::engToBnConvert($ot) }} =/টঃ</p>
                                         <p>&nbsp;&nbsp;&nbsp;{{ Custom::engToBnConvert($list->attendance_bonus) }} =/টঃ</p>
                                         <p>&nbsp;&nbsp;&nbsp;{{ Custom::engToBnConvert($list->production_bonus) }} =/টঃ</p>
+                                        
+                                        @if(isset($list->iftar_adjust) && $list->iftar_adjust>0)
+                                        <p>&nbsp;&nbsp;&nbsp;{{ Custom::engToBnConvert($list->iftar_adjust) }} =/টঃ</p>
+                                        @endif
                                         <p>&nbsp;&nbsp;&nbsp;
                                             @php
                                                 $saAdjustAmount = $list->salary_add + $list->additional_amount;

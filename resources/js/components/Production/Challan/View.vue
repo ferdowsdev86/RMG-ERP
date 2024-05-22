@@ -141,7 +141,7 @@
                                 </td>
                                 <td>
                                     Challan Date :
-                                    {{ resultData.master_data.created_at }}
+                                    {{ resultData.master_data.challan_date }}
                                 </td>
                             </tr>
                             <tr>

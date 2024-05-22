@@ -102,7 +102,7 @@ class BillTrackingService
                     ->whereNotNull('paid_by')->get();
                  }elseif ($billReceive->iou_adjust == 1) {
                     $iou_list = IOUAdjustment::with('debit_coa','employee')
-                    ->where([['created_by',$billReceive->created_by],['aj_status','<>',2]])
+                    ->where([['created_by',$billReceive->author_id ?? $billReceive->created_by],['aj_status','<>',2]])
                     ->whereNotNull('paid_by')
                     ->orderBy('id','asc')
                     ->get();

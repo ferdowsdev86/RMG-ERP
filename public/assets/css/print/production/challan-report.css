@@ -74,6 +74,7 @@ border: 1px solid #000000;
     padding: 3px 10px;
 }
 .show-print{display:block;}
+
 @page{
     size: landscape;
     margin: 5mm;

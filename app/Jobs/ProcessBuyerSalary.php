@@ -322,10 +322,14 @@ class ProcessBuyerSalary implements ShouldQueue
                         $ot = ((float)($overtime_rate) * ($ot_hour));
 
                         $partialAmount = $monthlySalary->partial_amount??0;
-                        
-                        $totalPayable = ceil((float)($salaryPayable + $ot + $salary_add + $bonus_add + $attBonus + $productionBonus + $additionAmount + $monthlySalary->leave_adjust - $partialAmount));
+                        $ifterBill = 0;
+                        if($monthlySalary->unit_id == 1 && $monthlySalary->iftar_adjust > 0){
+                            $ifterBill = $monthlySalary->iftar_adjust;
+                        }
+                        $totalPayable = ceil((float)($salaryPayable + $ot + $salary_add + $bonus_add + $attBonus + $productionBonus + $additionAmount + $monthlySalary->leave_adjust + $ifterBill - $partialAmount));
 
                         $tds = $monthlySalary->tds??0;
+
                         if($monthlySalary->pay_status == 1){
                             $tds = 0;
                             $cashPayable = $totalPayable;
@@ -358,6 +362,7 @@ class ProcessBuyerSalary implements ShouldQueue
                                     'year'  => $this->year
                                 ])->first();
                         $gradeId = collect(designation_by_id())[$monthlySalary->designation_id]['grade_id']??0;
+                        
                         $salary = [
                             'gross' => $monthlySalary->gross,
                             'basic' => $monthlySalary->basic,
@@ -400,7 +405,8 @@ class ProcessBuyerSalary implements ShouldQueue
                             'subsection_id' => $monthlySalary->sub_section_id,
                             'location_id' => $monthlySalary->location_id,
                             'unit_id' => $monthlySalary->unit_id,
-                            'created_by' => auth()->id()
+                            'created_by' => auth()->id(),
+                            'iftar_adjust' => $ifterBill
                         ];
 
 

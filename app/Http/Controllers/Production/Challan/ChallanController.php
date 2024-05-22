@@ -365,6 +365,8 @@ class ChallanController extends Controller
                 }else{
                     $line_target_id = $line_target->id;
                 }
+                $total_challan_qty = 0;
+                $total_production_qty = 0;
                 foreach ($request->order as $order) {
                     $pr_challan_child_general[] = [
                         'pr_challan_master_id' => $pr_challan_master_id,
@@ -381,6 +383,7 @@ class ChallanController extends Controller
                         'clr_name' => $order['clr_name'] ?? null,
                         'remarks' => $order['remarks'] ?? null,
                     ];
+                    $total_challan_qty += $order['transfer_qty'] ?? 0;
                     $dproduction = DailyProduction::where([
                         'pt_daily_line_target_id' => $line_target_id,
                         'prod_unit_id' =>$request->unit,
@@ -397,7 +400,11 @@ class ChallanController extends Controller
                     {
                         $newProdQty = $dproduction->prod_qty + ($order['transfer_qty'] ?? 0);
                         $newRejectQty = $dproduction->reject_qty + (isset($order['reject_qty']) && $order['reject_qty'] > 0 ? $order['reject_qty'] : 0);
-                        $dproduction->update(['prod_qty' => $newProdQty,'reject_qty' => $newRejectQty]);
+                        $result = $dproduction->update(['prod_qty' => $newProdQty,'reject_qty' => $newRejectQty]);
+                        if($result)
+                        {
+                            $total_production_qty += $order['transfer_qty'] ?? 0;
+                        }
                     }else{
                         $daily_production = [
                             'pt_daily_line_target_id' => $line_target_id,
@@ -418,9 +425,18 @@ class ChallanController extends Controller
                             'prod_unit_id' => $request->unit,
                             'total_plan_target' => 0
                         ];
-                        $inserted = DB::table('daily_productions')->insert($daily_production);
+                        $result = DB::table('daily_productions')->insert($daily_production);
+                        if($result)
+                        {
+                            $total_production_qty += $order['transfer_qty'] ?? 0;
+                        }
                     }
-
+                    if($total_challan_qty != $total_production_qty)
+                    {
+                        DB::rollback();
+                        $data['message'] = 'Challan qty and production qty mismatch!';
+                        return $data;
+                    }
                 }
                 if (count($pr_challan_child_general) != 0) {
                     DB::table('mbm_production.pr_challan_child_general')->insert($pr_challan_child_general);
@@ -1028,8 +1044,9 @@ class ChallanController extends Controller
 
     public function report(Request $request)
     {
-        $data['buyer'] = buyer_by_id();
-        $data['unit'] = unit_by_id();
+        $data['buyer'] = DB::table('mr_buyer')->select('b_id','b_name','b_shortname')->get()->keyBy('b_id')->toArray();
+        $data['unit'] =Unit::orderBy('hr_unit_name','DESC')->get()->keyBy('hr_unit_id')->toArray();
+        $data['user'] = auth()->user()->name;
         return view('production.challan.report', compact('data'));
     }
 
@@ -1037,6 +1054,7 @@ class ChallanController extends Controller
     {
         try {
             $input = json_decode($request->fields);
+            // dd($input);
             $challan_master = DB::table('mbm_production.pr_challan_master as a')
                 ->leftJoin('mr_buyer as b', 'a.mr_buyer_b_id', 'b.b_id')
                 ->leftJoin('mbmcomm.setup_shipping_mode as c', 'a.ship_mode_id', 'c.id')
@@ -1056,59 +1074,59 @@ class ChallanController extends Controller
                     $q->whereIn('a.mr_buyer_b_id',  $input->buyer_id);
                 })
                 ->when(!empty($input->unit_id), function ($q) use ($input) {
-                    $q->whereIn('a.unit_id',  $input->unit_id);
+                    if($input->challan_type == 2 && $input->send_receive == 2)
+                    {
+                        $q->whereIn('a.to_unit_id',  $input->unit_id)->where('receive_status',1);
+                    }else{
+                        $q->whereIn('a.unit_id',  $input->unit_id);
+                    }
                 })
-                ->when(isset($input->challan_type), function ($q) use ($input) {
-                    $q->where('a.challan_type',  $input->challan_type);
-                })
+                ->where('a.challan_type',  $input->challan_type)
                 ->select('a.*', 'b.b_shortname', 'c.shipping_mode_name')
                 ->get();
 
-            $export_challan_master_ids = $challan_master->where('challan_type', 0)->pluck('id');
-            $general_challan_master_ids = $challan_master->where('challan_type', 1)->pluck('id');
+            $challan_master_ids = $challan_master->pluck('id')->all();
+            if(!in_array($input->challan_type,[1,2]))
+            {
+                $challan_child = DB::table('mbm_production.pr_challan_child as a')
+                    ->leftJoin('mr_purchase_order as b', 'a.po_id', 'b.po_id')
+                    ->leftJoin('mr_order_entry as c', 'b.mr_order_entry_order_id', 'c.order_id')
+                    ->leftJoin('mr_style as d', 'c.mr_style_stl_id', 'd.stl_id')
+                    ->leftJoin('mr_material_color as e', 'b.clr_id', 'e.clr_id')
+                    ->leftJoin('mr_country as f', 'b.po_delivery_country', 'f.cnt_id')
+                    ->whereIn('a.pr_challan_master_id', $challan_master_ids)
+                    ->select(
+                        'a.*',
+                        'b.po_no',
+                        'b.po_qty',
+                        'b.country_fob',
+                        'c.order_code',
+                        'd.stl_no',
+                        'd.stl_description',
+                        'e.clr_name',
+                        'f.cnt_name'
+                    )
+                    ->get()->groupBy('pr_challan_master_id');
 
-            $challan_child = DB::table('mbm_production.pr_challan_child as a')
-                ->leftJoin('mr_purchase_order as b', 'a.po_id', 'b.po_id')
-                ->leftJoin('mr_order_entry as c', 'b.mr_order_entry_order_id', 'c.order_id')
-                ->leftJoin('mr_style as d', 'c.mr_style_stl_id', 'd.stl_id')
-                ->leftJoin('mr_material_color as e', 'b.clr_id', 'e.clr_id')
-                ->leftJoin('mr_country as f', 'b.po_delivery_country', 'f.cnt_id')
+            }else{
+                $challan_child = DB::table('mbm_production.pr_challan_child_general as a')
+                ->leftJoin('mr_order_entry as o','a.order_id','o.order_id')
+                ->whereIn('a.pr_challan_master_id', $challan_master_ids)
+                ->select('a.*','o.mr_buyer_b_id as b_id', DB::raw('@cnt_name := null AS cnt_name'), DB::raw('@country_fob := null AS country_fob'))
+                ->get()->groupBy('pr_challan_master_id');
+            }
 
 
-                ->whereIn('a.pr_challan_master_id', $export_challan_master_ids)
-                ->select(
-                    'a.*',
-                    'b.po_no',
-                    'b.po_qty',
-                    'b.country_fob',
-                    'c.order_code',
-                    'd.stl_no',
-                    'd.stl_description',
-                    'e.clr_name',
-                    'f.cnt_name'
-                )
-                ->get();
-
-
-            $challan_child_general = DB::table('mbm_production.pr_challan_child_general as a')
-                ->whereIn('a.pr_challan_master_id', $general_challan_master_ids)
-                ->select('a.*', DB::raw('@cnt_name := null AS cnt_name'), DB::raw('@country_fob := null AS country_fob'))
-                ->get();
-            $unit = unit_by_id();
-            collect($challan_master)->map(function ($q, $k) use ($challan_child, $challan_child_general, $unit) {
+            $unit = Unit::orderBy('hr_unit_name','DESC')->get()->keyBy('hr_unit_id')->toArray();
+            collect($challan_master)->map(function ($q, $k) use ($challan_child, $unit) {
                 $q->unit_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? null;
                 $q->challan_date = date("d-M-y", strtotime($q->challan_date)) ?? null;
                 $q->transport_in_date = date("d-M-y", strtotime($q->transport_in_date)) ?? null;
-                if ($q->challan_type == "0") {
-                    $q->child_data = $challan_child->where('pr_challan_master_id', $q->id)->values();
-                    $q->no_of_data = $q->child_data->count();
-                } elseif ($q->challan_type == "1") {
-                    $q->child_data = $challan_child_general->where('pr_challan_master_id', $q->id)->values();
-                    $q->no_of_data = $q->child_data->count();
-                } elseif ($q->challan_type == "2") {
-                    $q->child_data = $challan_child_general->where('pr_challan_master_id', $q->id)->values();
-                    $q->no_of_data = $q->child_data->count();
-                }
+                $q->child_data = collect($challan_child[$q->id] ?? [])->values();
+                $q->no_of_data = $q->child_data->count();
+                $q->total_shipped = collect($q->child_data)->sum('shift_qty');
+                $q->total_received = collect($q->child_data)->sum('received_qty');
+                $q->total_reject = collect($q->child_data)->sum('reject_qty');
                 return $q;
             });
 

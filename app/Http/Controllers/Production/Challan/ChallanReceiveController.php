@@ -145,8 +145,10 @@ class ChallanReceiveController extends Controller
             }else{
                 $line_target_id = $line_target->id;
             }
-            $daily_production = [];
+            $total_challan_qty = 0;
+            $total_production_qty = 0;
             foreach ($request->child_general_data as $item) {
+                $total_challan_qty += $item['received_qty'] ?? 0;
                 $dproduction = DailyProduction::where([
                     'pt_daily_line_target_id' => $line_target_id,
                     'prod_unit_id' => $request->master_data['to_unit_id'],
@@ -162,7 +164,11 @@ class ChallanReceiveController extends Controller
                 if($dproduction)
                 {
                     $newProdQty = $dproduction->prod_qty + ($item['received_qty'] ?? 0);
-                    $dproduction->update(['prod_qty' => $newProdQty]);
+                    $result = $dproduction->update(['prod_qty' => $newProdQty]);
+                    if($result)
+                    {
+                        $total_production_qty += $item['received_qty'] ?? 0;
+                    }
                 }else{
                     $daily_production = [
                         'pt_daily_line_target_id' => $line_target_id,
@@ -183,10 +189,19 @@ class ChallanReceiveController extends Controller
                         'prod_unit_id' => $request->master_data['to_unit_id'],
                         'total_plan_target' => 0
                     ];
-                    DB::table('daily_productions')->insert($daily_production);
+                    $result = DB::table('daily_productions')->insert($daily_production);
+                    if($result)
+                    {
+                        $total_production_qty += $item['received_qty'] ?? 0;
+                    }
                 }
-
                 DB::table('mbm_production.pr_challan_child_general')->where('id',$item['id'])->update(['received_qty'=>$item['received_qty']]);
+            }
+            if($total_challan_qty != $total_production_qty)
+            {
+                DB::rollback();
+                $data['message'] = 'Challan received qty and production qty mismatch!';
+                return response()->json($data);
             }
             if ($update) {
 

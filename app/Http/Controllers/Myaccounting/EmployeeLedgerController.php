@@ -45,13 +45,13 @@ class EmployeeLedgerController extends BaseController
             }
 
             $ledger_data = DB::table('pms.employee_ledgers')
-                                            ->selectRaw("DATE_FORMAT(date,'%d-%b-%y') as date,debit,credit,payment_details,notes,payment_type")
+                                            ->selectRaw("date,debit,credit,payment_details,notes,payment_type")
                                             ->whereBetween('date',[$from_date,$to_date])
                                             ->when($employee_id,function($q) use ($employee_id){
                                                 $q->where('employee_id',$employee_id);
                                             })
                                             ->orderBy('date','asc')
-                                            ->orderBy('id','asc')
+                                            // ->orderBy('id','asc')
                                             ->get();
 
             $data['opening_balance'] = $opening_balance;

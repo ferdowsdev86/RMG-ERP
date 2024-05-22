@@ -50,7 +50,7 @@ class ImportPaymentDataOracleTransfer extends Command
             ->where([['im.bank_acceptance_status','1']])
             ->whereNotNull('ba.dad_date')
             ->whereNotNull('ba.oracle_status','<>',1)
-            ->whereBetween('ba.updated_at',[$startDateTime,$endDateTime])
+            ->whereBetween('ba.dad_time',[$startDateTime,$endDateTime])
             ->get();
 
             collect($imports)->map(function($q){
@@ -90,7 +90,7 @@ class ImportPaymentDataOracleTransfer extends Command
             }
             if(count($invoices) > 0)
             {
-                $message = "Total invoices = ".count($imports).", inserted = ".count($invoices).", Failed = ".(count($imports) - count($invoices))." Time ".date('Y-m-d H:i:s');
+                $message = "Total import invoices = ".count($imports).", inserted = ".count($invoices).", Failed = ".(count($imports) - count($invoices))." Time ".date('Y-m-d H:i:s');
                 $history = json_encode($invoices);
                 DB::table('error')->insert([
                     'msg' => $message,

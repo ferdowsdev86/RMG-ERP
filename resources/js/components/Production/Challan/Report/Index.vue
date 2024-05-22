@@ -61,9 +61,30 @@
                                         key: 1,
                                         label: 'General',
                                     },
-                                ]" label="label" :reduce="(label) => label.key" placeholder="Select Challan Type...">
+                                    {
+                                        key: 2,
+                                        label: 'Wash',
+                                    },
+                                ]" label="label" :reduce="(label) => label.key" @input="resetData()" placeholder="Select Challan Type...">
                             </v-select>
                             <label for="challan_type">Challan Type</label>
+                        </div>
+                    </div>
+                    <div class="col-2 py-0 my-0" v-if="fields.challan_type && parseInt(fields.challan_type) === 2">
+                        <div class="form-group has-float-label ">
+                            <v-select id="challan_type" class="select-data has-required" v-model="fields.send_receive"
+                                :options="[
+                                    {
+                                        key: 1,
+                                        label: 'Send',
+                                    },
+                                    {
+                                        key: 2,
+                                        label: 'Receive',
+                                    }
+                                ]" label="label" :reduce="(label) => label.key" placeholder="Select Please...">
+                            </v-select>
+                            <label for="challan_type">Status</label>
                         </div>
                     </div>
                     <div class="col-2 py-0 my-0">
@@ -74,7 +95,7 @@
                             <label for="unit">Unit</label>
                         </div>
                     </div>
-                    <div class="col-8 py-0 my-0">
+                    <div class="py-0 my-0" :class="fields.challan_type && parseInt(fields.challan_type) === 2 ? 'col-6' : 'col-8'">
                         <div class="form-group text-center pull-right">
                             <button type="button" class="btn btn-success" @click="filter()">
                                 <i class="fa fa-search"></i> Generate
@@ -118,17 +139,21 @@ export default {
                 buyer_id: [],
                 unit_id: [],
                 challan_type: null,
+                send_receive:'',
             }
 
         };
     },
-
     props: ["data"],
-
     mounted() { },
     created() { },
     computed: {},
     methods: {
+        resetData()
+        {
+            this.challan_data = [];
+            this.fields.send_receive = '';
+        },
         setFromDate() {
             if (this.fields.from_date) {
                 this.fields.to_date = this.fields.from_date;
@@ -157,8 +182,11 @@ export default {
                 if (this.fields.to_date == "") {
                     $.notify("To date is required", "error");
                 }
-
-            } else {
+            } else if(![0,1,2].includes(this.fields.challan_type)){
+                $.notify("Challan type is required", "error");
+            } else if(parseInt(this.fields.challan_type) === 2 && !this.fields.send_receive){
+                $.notify("Status is required", "error");
+            }else {
                 this.challan_data = null;
                 this.ReportSection = true;
                 this.loader = true;

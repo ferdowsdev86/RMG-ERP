@@ -411,6 +411,17 @@
                                                             <font style="color:hotpink">{{ Custom::engToBnConvert(number_format($list->production_bonus,2)) }}</font>
                                                         </span>
                                                 </p>
+                                                @if(isset($list->iftar_adjust) && $list->iftar_adjust > 0)
+                                                <p style="margin:0;padding:0">
+                                                    <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">
+                                                    ইফতার
+                                                    </span>
+                                                    <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=</span>
+                                                    <span style="text-align: right;width: 30%; float: right;  white-space: wrap;">
+                                                        <font style="color:hotpink">{{ eng_to_bn(number_format($list->iftar_adjust,2)) }}</font>
+                                                    </span>
+                                                </p>
+                                                @endif
                                                 <p style="margin:0;padding:0">
 
                                                     <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">

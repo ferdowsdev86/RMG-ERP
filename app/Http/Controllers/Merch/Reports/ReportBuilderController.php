@@ -280,10 +280,7 @@ class ReportBuilderController extends Controller
                 $result['data'] = $data;
                 return response()->json($result);
             } elseif ($input['report_type'] == 'production_count') {
-                $data = $this->productionCountReport($input);
-                $result['input'] = $input;
-                $result['data'] = $data;
-                return response()->json($result);
+                return $this->productionCountReport($input);
             }  elseif ($input['report_type'] == 'defect_product') {
                 $data = $this->defectProductReport($input);
                 $result['input'] = $input;
@@ -3596,14 +3593,71 @@ class ReportBuilderController extends Controller
 
     public function productionCountReport($input='')
     {
-        $data = new stdClass;
-        $data->type = 'success';
-
+        $data['type'] = 'success';
+        // dd($input);
         try {
-            // dd($data);
+            
+            $prodPo = DB::table('mr_purchase_order as a')
+                ->select('b.order_code as order_no', 'a.po_no', 'b.unit_id', 'b.mr_buyer_b_id as b_id','b.order_id', 'a.po_id', 'a.po_ex_fty', 'b.order_delivery_date', 'a.po_qty', 'b.order_qty','a.clr_id',
+                    DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '1') as po_cutting"),
+                    DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'In' AND dp.mr_operation_type_id = '2') as sewing_in"),
+                    DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '2') as po_sewing"),
+                    DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'In' AND dp.mr_operation_type_id = '9') as wash_in"),
+                    DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '9') as po_wash"),
+                    DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '3') as po_finishing"),
+                    DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'In' AND dp.mr_operation_type_id = '3') as finishing_in"),
+                    DB::raw("(SELECT SUM(dp.packing_qty) FROM mbm_production.pr_po_packing as dp WHERE dp.po_id = a.po_id AND dp.lock_status = '1') as po_packing"),
+                    DB::raw("(SELECT DATE_FORMAT(dp.packing_date,'%Y-%m-%d') FROM mbm_production.pr_po_packing as dp WHERE dp.po_id = a.po_id AND dp.lock_status = '1' ORDER BY dp.id ASC LIMIT 1) as po_packing_date"),
+                    DB::raw("(SELECT SUM(dp.shift_qty) FROM mbm_production.pr_challan_child as dp WHERE dp.po_id = a.po_id) as po_ship_qty"),
+                )
+                ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', 'b.order_id')
+                // ->join('mr_style as c', 'b.mr_style_stl_id', 'c.stl_id')
+                ->whereNotNull('a.po_no')
+                ->whereNotNull('a.po_qty')
+                ->when(isset($input['order']) && $input['order'] != '', function ($q) use ($input) {
+                    $q->where('b.order_id', $input['order']);
+                })
+                ->groupBy('a.po_id')
+                ->get();
+            $colors = material_color_by_id();
+            $order_data = collect($prodPo)->first();
+            $order = (object)[];
+            $order->order_no =  $order_data->order_no;
+            $order->order_delivery_date =  $order_data->order_delivery_date;
+            $order->order_qty =  $order_data->order_qty;
+            $order->po_list =  collect($prodPo)->map(function($p)use($colors){
+                $p->before_one_day = date('Y-m-d',strtotime($p->po_ex_fty.' -1 day'));
+                // $p->before_three_day = date('Y-m-d',strtotime($p->po_ex_fty.' -3 day'));
+                $p->bg_color = '';
+                $p->clr_name = Str::limit($colors[$p->clr_id]->clr_name, 10)??'';
+                $p->full_clr_name = $colors[$p->clr_id]->clr_name??'';
+                $p->cutting_wip = $p->po_cutting - $p->sewing_in;
+                $p->sewing_wip = $p->sewing_in - $p->po_sewing;
+                $p->wash_wip = $p->wash_in - $p->po_wash;
+                $p->finishing_wip = $p->finishing_in - $p->po_finishing;
+                $p->bg_color = '';
+                return $p;
+            })->values();
+            $order->po_qty =  collect($prodPo)->sum('po_qty');
+            $order->order_cutting =  collect($prodPo)->sum('po_cutting');
+            $order->sewing_in =  collect($prodPo)->sum('sewing_in');
+            $order->cutting_wip = $order->order_cutting - $order->sewing_in;
+            $order->order_sewing =  collect($prodPo)->sum('po_sewing');
+            $order->sewing_wip = $order->sewing_in - $order->order_sewing;
+            $order->wash_in =  collect($prodPo)->sum('wash_in');
+            $order->order_wash =  collect($prodPo)->sum('po_wash');
+            $order->wash_wip = $order->wash_in - $order->order_wash;
+            $order->finishing_in =  collect($prodPo)->sum('finishing_in');
+            $order->order_finishing =  collect($prodPo)->sum('po_finishing');
+            $order->finishing_wip = $order->finishing_in - $order->order_finishing;
+            $order->order_packing =  collect($prodPo)->sum('po_packing');
+            $order->order_ship_qty =  collect($prodPo)->sum('po_ship_qty');
+            $order->rows =  collect($prodPo)->count();
+            $order->bg_color = $order->order_ship_qty < collect($prodPo)->sum('po_qty')  ? 'background:#d9f1f7;' : '';
+            $data['data'] = $order;
         } catch (\Exception $e) {
-            $data->type = 'error';
-            $data->message = $e->getMessage();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
         }
         return response()->json($data);
     }

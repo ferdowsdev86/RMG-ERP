@@ -7,7 +7,7 @@
                     <div class="panel-body">
                         <div class="row">
 
-                            <div class="col-sm-12 col-md-10">
+                            <div class="col-sm-12 " :class="options.filter.from_date && options.filter.to_date ? 'col-md-7' : 'col-md-10'">
                                 <div class="btn-group" role="group">
                                     <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                         {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
@@ -44,7 +44,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <template v-for="(export_info, export_index) in Object.keys(options.exports)">
+                                <!-- <template v-for="(export_info, export_index) in Object.keys(options.exports)">
                                     <a href="javascript:void(0)"
                                         v-if="export_info === 'csv'"
                                         @click.prevent="exportData('csv')"
@@ -58,13 +58,16 @@
                                         class="btn btn-outline-warning btn-sm">{{
                                             export_info.toUpperCase()
                                         }}</a>
-                                </template>
+                                </template> -->
                                 <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm"> <i class="la la-refresh"></i> Refresh </a>
                             </div>
                             <!-- <div class="col-md-12 text-right">
                                 <a class="btn btn-primary btn-sm" @click="create"> <i class="las la-plus-circle"></i> Add New </a>
                             </div> -->
 
+                            <div class="col-sm-12 col-md-3 text-center" v-if="options.filter.from_date && options.filter.to_date">
+                                <b>Total Qty: {{ options.responseData.reduce((total,item) => parseInt(total) + parseInt(item.shift_qty),0) }}</b>
+                            </div>
                             <div class="col-sm-12 col-md-2">
                                 <div class="form-group has-search">
                                     <span class="fa fa-search form-control-feedback"></span>
@@ -95,7 +98,34 @@
                                                             </span>
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 2">
-                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.from_unit" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                            <!-- <input type="text" name="filter" id="filter_category" v-model="options.filter.challan_date" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" /> -->
+                                                            <div class="btn-group column-hide-show" role="group">
+                                                                <a id="per-page-dropdown" type="button" class="dropdown-toggle bg-white text-custom" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                    {{ column.title }} <i class="fa fa-calendar"></i>
+                                                                </a>
+                                                                <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px;width:250px;">
+                                                                    <div class="dropdown-item">
+                                                                        <div class="row">
+                                                                            <div class="col-md-3">
+                                                                                <label for="from" class="text-dark" style="font-weight: bold;">From:</label>
+                                                                            </div>
+                                                                            <div class="col-md-9 text-right">
+                                                                                <input type="date" id="from" name="from" v-model="options.filter.from_date" @change="dateRangeFrom($event)">
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="row my-2">
+                                                                            <div class="col-md-3">
+                                                                                <label for="to" class="text-dark" style="font-weight: bold;">To:</label>
+                                                                            </div>
+                                                                            <div class="col-md-9 text-right">
+                                                                                <input type="date" id="to" name="to" v-model="options.filter.to_date">
+                                                                            </div>
+                                                                        </div>
+                                                                        <button class="btn btn-sm btn-success float-left" type="button" @click="refreshTable()">Clear</button>
+                                                                        <button class="btn btn-sm btn-primary float-right" type="button" @click="getListData()">Submit</button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
                                                             <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>
@@ -107,7 +137,37 @@
                                                             </span>
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 3">
-                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.to_unit" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                            <v-select
+                                                :options="attributes.units"
+                                                label="hr_unit_short_name"
+                                                :placeholder="column.title"
+                                                class="table-select text-custom"
+                                                            :reduce="(unit) => unit.hr_unit_id"
+                                                :style="{ width: column.width || '100%' }"
+                                                v-model="options.filter.from_unit"
+                                            ></v-select>
+                                                            <!-- <input type="text" name="filter" id="filter_category" v-model="options.filter.from_unit" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" /> -->
+                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8595;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8593;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                                &#8593; &#8595;
+                                                            </span>
+                                                        </template>
+                                                        <template v-else-if="column.orderable && index == 4">
+                                                            <v-select
+                                                :options="attributes.units"
+                                                label="hr_unit_short_name"
+                                                :placeholder="column.title"
+                                                class="table-select text-custom"
+                                                            :reduce="(unit) => unit.hr_unit_id"
+                                                :style="{ width: column.width || '100%' }"
+                                                v-model="options.filter.to_unit"
+                                            ></v-select>
+                                                            <!-- <input type="text" name="filter" id="filter_category" v-model="options.filter.to_unit" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" /> -->
                                                             <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>
@@ -273,6 +333,14 @@
                             textAlign: "center",
                         },
                         {
+                            title: "Challan Date",
+                            type: "text",
+                            key: "challan_date",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
                             title: "From Unit",
                             type: "text",
                             key: "from_name",
@@ -290,7 +358,7 @@
                         },
 
                         {
-                            title: "Total Shipped Qty",
+                            title: "Total Qty",
                             type: "text",
                             key: "shift_qty",
                             isVisible: true,
@@ -323,8 +391,10 @@
                     },
                     filter: {
                         challan_no: "",
-                        from_name: "",
-                        to_name: "",
+                        from_date: "",
+                        to_date: "",
+                        from_unit: "",
+                        to_unit: "",
                     },
                 },
                 tableData: [],
@@ -901,4 +971,41 @@
     div#challan_type_name div#vs1__combobox {
         padding: 0px !important;
     }
+    .text-custom {
+    color: #827979;
+}
+
+a#per-page-dropdown {
+    padding: 0 5px;
+    height: 30px !important;
+    border: 1px solid #c4e5e8;
+    border-radius: 5px !important;
+    line-height: 30px;
+}
+a#per-page-dropdown:hover {
+    background-color: white;
+}
+.dropdown-menu {
+    margin: 0.4rem 0 0;
+    padding-left: 0px !important;
+}
+.dropdown-button-menu div:not(:last-child) {
+    border-bottom: 1px solid #ccc;
+}
+.dropdown-menu .btn i {
+    padding-right: 10px;
+    margin: 0;
+}
+.dropdown-menu span.text-black {
+    line-height: 35px;
+    font-size: 14px;
+}
+span.pull-right.cursor-pointer.position-absolute {
+    position: absolute;
+    right: 0;
+    top: 20%;
+}
+a.dropdown-item.btn:hover {
+    background: #f1f1f1;
+}
 </style>

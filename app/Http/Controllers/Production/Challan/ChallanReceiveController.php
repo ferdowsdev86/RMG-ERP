@@ -28,6 +28,7 @@ class ChallanReceiveController extends Controller
         {
             $data['view'] = true;
         }
+        $data['units'] = Unit::where('hr_unit_id','<>',5)->select('hr_unit_short_name','hr_unit_id')->get();
         return view('production.challan.receive-list', compact('data'));
     }
 
@@ -41,15 +42,14 @@ class ChallanReceiveController extends Controller
             ->when($request->filled('challan_no'), function ($q) use ($request) {
                 $q->where('pcm.challan_no', 'like', "%{$request->challan_no}%");
             })
-            ->when($request->filled('from_unit_name'), function ($q) use ($request) {
-                $q->where(function($u) use ($request){
-                    $u->where('u.hr_unit_short_name', 'like', "%{$request->from_unit_name}%")->orWhere('u.hr_unit_name', 'like', "%{$request->from_unit_name}%");
-                });
+            ->when($request->filled('from_unit'), function ($q) use ($request) {
+                $q->where('pcm.unit_id',$request->from_unit);
             })
-            ->when($request->filled('to_unit_name'), function ($q) use ($request) {
-                $q->where(function($u) use ($request){
-                    $u->where('h.hr_unit_short_name', 'like', "%{$request->to_unit_name}%")->orWhere('h.hr_unit_name', 'like', "%{$request->to_unit_name}%");
-                });
+            ->when($request->filled('to_unit'), function ($q) use ($request) {
+                $q->where('pcm.to_unit_id', $request->to_unit);
+            })
+            ->when($request->filled('from_date') && $request->filled('to_date'), function ($q) use ($request) {
+                $q->whereBetween('pcm.challan_date', [$request->from_date,$request->to_date]);
             })
             ->when($request->filled('search'), function ($q) use ($request) {
                 $q->where(function ($o) use ($request) {

@@ -104,7 +104,7 @@
                         </div>
                     </div>
                     <div class="">
-                        <div class="iq-card-body">
+                        <div class="iq-card-body pb-0">
                             <hr>
                             <ul class="nav nav-tabs">
                                 <li class="nav-item" role="presentation">
@@ -119,9 +119,9 @@
                                 <li class="nav-item" role="presentation">
                                     <a class="nav-link" :class="activeTab == 'production_count'?'active':''" @click="onChangeTag('production_count')" id="production-tab" data-bs-toggle="tab" role="tab" aria-controls="production" aria-selected="false" tabindex="0"> <i class="fa fa-list-alt"></i> Production</a>
                                 </li>
-                                <li class="nav-item" role="presentation">
+                                <!-- <li class="nav-item" role="presentation">
                                     <a class="nav-link" :class="activeTab == 'defect_product'?'active':''" @click="onChangeTag('defect_product')" id="defect-tab" data-bs-toggle="tab" role="tab" aria-controls="defect" aria-selected="false" tabindex="0"> <i class="fa fa-list-alt"></i> Defect</a>
-                                </li>
+                                </li> -->
                                 <!-- <li class="nav-item" role="presentation">
                                     <a class="nav-link" id="order-history-tab" data-bs-toggle="tab" role="tab" aria-controls="order-history" aria-selected="false" tabindex="0"> <i class="fa fa-list-alt"></i> Order History</a>
                                 </li>

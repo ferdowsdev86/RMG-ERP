@@ -32,8 +32,10 @@
                                 <th colspan="7">{{ item.stl_remark }} | {{ item.po_remarks }}</th>
                             </tr>
                             <tr>
-                                <th colspan="7">Cut No. {{ item.cut_no }}</th>
-                                <!-- <th><button class="btn btn-sm btn-primary" @click="printAllPo(item)">Generate All QR Code</button></th> -->
+                                <th colspan="6">Cut No. {{ item.cut_no }}</th>
+                                <th>
+                                    <button class="btn btn-sm btn-primary" @click="printAllPo(item)">Generate All QR Code</button>
+                                </th>
                             </tr>
                             <tr>
                                 <th colspan="6">
@@ -143,16 +145,18 @@
                                 </template>
                                 
                                 <template v-else>
-                                    <template v-for="(_po_info, pik) in po_info">
-                                        <div v-for="(p, k) in _po_info" class="col-2 p-0 border-1" style="margin-top:0px;page-break-after: always; border-bottom: 1px dashed #000; width: 70px">
+                                    <!-- <template v-for="(p, pik) in po_info"> -->
+                                        <div v-for="(p, k) in po_info" class="col-2 p-0 border-1" style="margin-top:2px; margin-left:0px; page-break-after: always; border-bottom: 1px dashed #000; width:70px;">
                                             <template v-if="p._cut_no != undefined">
-                                                <p style="font-size:11px; font-weight:bold;"><strong>{{ p._size }}</strong></p>
-                                                <p style="font-size:11px; font-weight:bold;"><strong>{{ p._shade }}</strong></p>
-                                                <p style="font-size:11px; font-weight:bold;"><strong>{{ p._bundle_no }} | {{ p._cut_no }}</strong></p>
-                                                <p style="font-size:11px; font-weight:bold;"><strong>END HERE</strong></p>
+                                                <div class="text-center" style="width:70px; text-align:center;">
+                                                    <p style="font-size:11px; font-weight:bold;"><strong>{{ p._size }}</strong></p>
+                                                    <p style="font-size:11px; font-weight:bold;"><strong>{{ p._shade }}</strong></p>
+                                                    <p style="font-size:11px; font-weight:bold;"><strong>B#{{ p._bundle_no }} | {{ p._cut_no }}</strong></p>
+                                                    <p style="font-size:11px; font-weight:bold;"><strong>END HERE</strong></p>
+                                                </div>
                                             </template>
                                             <template v-else>
-                                                <div class="text-center" style="width:70px;">
+                                                <div class="text-center" style="width:70px; text-align:center;">
                                                     <p style="font-size:9px; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">{{ p.po_no }}</p>
                                                     <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;text-align:center">
                                                         {{ p.clr_name.length >= 11 ? p.clr_name.substring(0,11) + ".." : p.clr_name }}
@@ -166,16 +170,16 @@
                                                         {{ p.cut_no }}-B#{{ p.bundle_no }}
                                                     </p>
                                                     <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-bottom: 0; margin-top:0;margin-left:0px;text-align:center;line-height:1">
-                                                        Line: {{ p.line_name }}
+                                                        Line: {{ p.line_name == ''?'21':p.line_name }}
                                                     </p>
-                                                    <img :src="p.url" rel="nofollow" alt="qr code" style=" height: 50px;text-align:center">
+                                                    <img :src="p.url" rel="nofollow" alt="qr code" style="height: 60px;text-align:center;margin:0 auto; width: 60px; display:block;">
                                                     <p style="font-size:9px; padding-bottom: 0; padding-top:0; margin-top:0;margin-left:0px;text-align:center;text-transform:uppercase;">
                                                         {{ p.shrinkage }}-{{ p.shade }}
                                                     </p>
                                                 </div>
                                             </template>
                                         </div>
-                                    </template>
+                                    <!-- </template> -->
                                 </template>
                             </div>
                         </div>
@@ -226,59 +230,67 @@ export default {
             // this.$parent.saveNumOfItem(masterId, this.numberOfItem);
             this.isEdit = false;
         },
-        // async printAllPo(item) {
-        //     this.isBlukPoProcess = true;
-        //     this.isGrpPoProcess = false;
-        //     const records = Object.values(item.records);
-        //     records.map(size => {
-        //         let _size = Object.values(size);
-        //         this.po_info = [];
-        //         _size.map(row => {
-        //             let _r = Object.values(row);
-        //             _r.map(row => {
-        //                 let po_info = [];
-        //                 let noRange = _.range(parseInt(row.qty));
-        //                 let today = new Date();
-        //                 let timekey = today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
-        //                 let data = '';
-
-        //                 // console.log(noRange)
-        //                 noRange.forEach(i => {
-        //                     let d = [];
-        //                     d['master_id'] = item.id;
-        //                     d['ssid'] = item.ssid;
-        //                     d['po_no'] = row.po_no; //po.po_no;
-        //                     d['code'] = item.code;
-        //                     d['clr_name'] = item.clr_name;
-        //                     d['stl_no'] = row.stl_no;
-        //                     d['cut_no'] = item.cut_no;
-        //                     d['bundle_no'] = row.bundle_no;
-        //                 //     // d['line_name'] = 1; //po.line_name;
-        //                     d['size'] = row.size;
-        //                     d['shade'] = row.shade;
-        //                     d['shrinkage'] = row.shrinkage;
-        //                     data = 'ID%3A'+item.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+item.ssid;
-        //                     d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=100x100&choe=UTF-8&chld=L|2";
-        //                     po_info.push(d)
-        //                 });
-        //                 let d = [];
-        //                 d['_bundle_no'] = row.bundle_no;
-        //                 d['_shade'] = row.shade;
-        //                 d['_size'] = row.size;
-        //                 d['_cut_no'] = item.cut_no;
-        //                 // console.log(d)
-        //                 po_info.push(d)
-        //                 this.po_info.push(po_info)
-        //                 // console.log(this.po_info)
-        //             });
-        //             if(this.po_info.length > 0){
-        //             $("#poPrintModal").modal('show');
-        //             } else {
-        //                 $.notify('No Record Found!', 'error');
-        //             }
-        //         });
-        //     });
-        // },
+        async printAllPo(item) {
+            this.isBlukPoProcess = true;
+            this.isGrpPoProcess = true;
+            this.po_info = [];
+            const records = Object.values(item.records);
+            records.map(size => {
+                let _size = Object.values(size);
+                // console.log(_size);
+                _size.map(row => {
+                    let _r = Object.values(row);
+                    _r.map(row => {
+                        let po_info = [];
+                        let noRange = _.range(parseInt(row.qty));
+                        const today = new Date();
+                        let timekey = today.getMonth()+1 + '' +today.getDate() + '' +today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
+                        var data = '';
+                        for (let i = 0; i < noRange.length; i++) {
+                            let d = [];
+                            d['master_id'] = row.id;
+                            d['ssid'] = row.ssid;
+                            d['po_no'] = row.po_no; //po.po_no;
+                            d['code'] = row.code;
+                            d['clr_name'] = row.po_remarks; //row.clr_name;
+                            d['stl_no'] = row.stl_no;
+                            d['cut_no'] = row.cut_no;
+                            d['bundle_no'] = row.bundle_no;
+                            d['line_name'] = row.line_name;
+                            d['size'] = row.size;
+                            d['shade'] = row.shade;
+                            d['shrinkage'] = row.shrinkage;
+                            data = 'ID%3A'+row.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+row.ssid;
+                            // d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
+                            d['url'] = "https://api.qrserver.com/v1/create-qr-code/?size=60x60&data="+data;
+                            this.po_info.push(d)
+                            // console.log(d)
+                        }
+                        let d = [];
+                        d['_bundle_no'] = row.bundle_no;
+                        d['_shade'] = row.shade;
+                        d['_size'] = row.size;
+                        d['_cut_no'] = item.cut_no;
+                        // console.log(d)
+                        // po_info.push(d)
+                        this.po_info.push(d)
+                        // console.log(this.po_info)
+                    });
+                    // console.log(this.po_info)
+                    
+                });
+            });
+            // console.log(this.po_info)
+            if(this.po_info.length > 0){
+                $("#poPrintModal").modal('show');
+                /*setTimeout(() => {
+                   $("#poPrintModal").modal('hide');
+                   $("#printMe").click();
+                }, 1500);*/
+            }else{
+                $.notify('No Record Found!', 'error');
+            }
+        },
         async printGrpPo (item, _row) {
             // this.isBlukPoProcess = false;
             this.isGrpPoProcess = true;

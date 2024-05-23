@@ -70,6 +70,7 @@ class BuyerModeController extends Controller
         ['name' => 'bank_payable', 'type' => 'float', 'default' => null],
         ['name' => 'cash_payable', 'type' => 'float', 'default' => null],
         ['name' => 'tds', 'type' => 'float', 'default' => null],
+        ['name' => 'iftar_adjust', 'type' => 'float', 'default' => null],
         ['name' => 'pay_status', 'type' => 'tinyInteger', 'null' => 1, 'default' => null],
         ['name' => 'pay_type', 'type' => 'char', 'length' => [10], 'null' => 1, 'default' => null],
         ['name' => 'emp_status', 'type' => 'tinyInteger', 'null' => 1, 'default' => null],

@@ -18,6 +18,7 @@ Route::group(['prefix' => 'production'], function () {
         Route::get('/monthly-target-data', 'DashboardController@monthlyTargetData');
         Route::get('/group-status-report', 'DashboardController@report');
         Route::get('/buyer-wise-weekly-production-data', 'DashboardController@buyer_wise_weekly_production_data');
+        Route::get('/production-month-wise-weekly-data', 'DashboardController@productionMonthWiseWeeklyData');
         Route::get('/production-month-wise-buyer-production-data', 'DashboardController@productionMonthWiseBuyerProductionData');
         Route::get('/shipment-date-wise-buyer-production-data', 'DashboardController@shipmentDateWiseBuyerProductionData');
         Route::get('/production-details-data', 'DashboardController@productionDetailsData');
@@ -54,6 +55,7 @@ Route::group(['prefix' => 'production'], function () {
         Route::post('file-process-text', 'FileUploadController@process');
         Route::post('auto-packing-delete/{id}', 'FileUploadController@packDelete');
     });
+
     Route::group(['prefix' => 'challan', 'namespace' => 'Production\Challan'], function () {
         Route::get('receive-list', 'ChallanReceiveController@index');
         Route::get('receive-list-data', 'ChallanReceiveController@dataTable');
@@ -73,6 +75,8 @@ Route::group(['prefix' => 'production'], function () {
             Route::get('get_challan_data', 'ChallanController@get_challan_data');
         });
     });
+
+    Route::resource('wash-sample-po', 'WashSamplePOController');
 
     /*
 *--------------------------------------------------------------

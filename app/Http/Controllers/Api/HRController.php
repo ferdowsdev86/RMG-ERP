@@ -15,6 +15,7 @@ use DatePeriod;
 use DateTime;
 use App\Models\Hr\Leave;
 use App\Repository\Hr\AttendanceRepository;
+use App\User;
 use Illuminate\Support\Facades\Validator;
 
 class HRController extends Controller
@@ -443,10 +444,43 @@ class HRController extends Controller
                     ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
                     ->whereNotIn('hr_unit_id', [4,5])
                     ->orderBy('hr_unit_name', 'desc')
-                    ->pluck('hr_unit_name', 'hr_unit_id');
+                    ->pluck('hr_unit_short_name', 'hr_unit_id');
 
         if($unitList){
             return response()->json(["unitList" => $unitList]);
+        }else{
+            return response()->json([]);
+        }
+    }
+    
+    public function complain() {
+        $unitList = DB::table('hr_unit')->where('hr_unit_status', '1')
+                    ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+                    ->whereNotIn('hr_unit_id', [4,5])
+                    ->orderBy('hr_unit_name', 'asc')
+                    ->pluck('hr_unit_short_name', 'hr_unit_id');
+        $departmentList = DB::table('hr_department')->where('hr_department_status', '1')
+                    ->orderBy('hr_department_name', 'asc')
+                    ->pluck('hr_department_name', 'hr_department_id');
+        $userId = auth()->user()->associate_id;            
+        $userName = auth()->user()->name;            
+
+        if($unitList){
+            return response()->json(["unitList" => $unitList, "departmentList" => $departmentList, "userId" => $userId, "userName" => $userName]);
+        }else{
+            return response()->json([]);
+        }
+    }
+    
+    public function fetchUser($unitId, $deptId) {
+        $userList = DB::table('users as u')
+                    ->select('u.id','u.name','bi.associate_id')
+                    ->leftJoin('hr_as_basic_info as bi','bi.associate_id','=','u.associate_id')
+                    ->where('bi.as_unit_id', $unitId)
+                    ->where('bi.as_department_id', $deptId)
+                    ->pluck('name', 'associate_id');
+        if($userList){
+            return response()->json(["userList" => $userList]);
         }else{
             return response()->json([]);
         }

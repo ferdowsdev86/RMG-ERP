@@ -59,6 +59,8 @@ Route::get('users', 'Api\AuthController@index');
     Route::get('line-change', 'Api\HRController@lineChange');
     Route::post('line-change-update', 'Api\HRController@lineChangeUpdate');
     Route::get('floor-attendance', 'Api\HRController@floorAttendance');
+    Route::get('complain', 'Api\HRController@complain');
+    Route::get('fetchUser/{unitId}/{deptId}', 'Api\HRController@fetchUser');
     Route::get('floor-attendance-data', 'ProductionTracking\DailyProductionStatusController@floorAttReport');
     Route::get('floorByUnit/{id}', 'Api\HRController@floorByUnit');
     Route::get('leave-application', 'Api\HRController@leaveApplication');

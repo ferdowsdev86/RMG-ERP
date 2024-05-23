@@ -197,7 +197,7 @@ class RequisitionController extends Controller
                         foreach ($requisition->purchaseOrders as $po) {
                             if(isset($po->purchaseOrder->iou_po))
                             {
-                                $iou_no .= $po->purchaseOrder->iou_po->iou->iou_code;
+                                $iou_no .= $po->purchaseOrder->iou_po->iou->iou_code ?? 0;
                             }
 
                         }

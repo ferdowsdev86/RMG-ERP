@@ -50,8 +50,12 @@
                                 <p class="text-center">Monthly - <input type="month" v-model="monthlyDate"
                                         @change.prevent="getMonthlyData" /></p>
                             </div> -->
-                            <!--Start :: Buyer Wise Daily Production -->
+
                             <div class="col-md-5">
+
+                            </div>
+                            <!--Start :: Buyer Wise Daily Production -->
+                            <div class="col">
                                 <table class="table table-borderless w-100 mb-0"><tbody><tr><td style="height:38px;text-align: left;"><b style="font-size: 11px;">Buyer Wise Daily Production</b></td></tr></tbody></table>
                                 <table class="table table-striped table-sm table-bordered w-100">
                                     <thead>
@@ -105,6 +109,10 @@
                                             <td style="height:38px;text-align: right;">
                                             <input type="month" v-model="production_month" @change.prevent="getBasedOnProductionMonthData" class="form-control" style="    width: 125px;float: right;height: 30px;" />
                                             </td>
+                                            <td style="height:38px;text-align: right;display: flex;justify-content: end;">
+                                            <button type="button" class="btn btn-sm btn-outline-primary" @click="getProductionMonthWiseWeeklyData(1)" style="font-size: 10px;font-weight: bold;"><i class="fa fa-calendar-o" aria-hidden="true"></i> This Week</button>
+                                            <button type="button" class="btn btn-sm btn-outline-primary ml-3"  @click="getProductionMonthWiseWeeklyData(2)" style="font-size: 10px;font-weight: bold;"><i class="fa fa-calendar" aria-hidden="true"></i> Next Week</button>
+                                            </td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -119,13 +127,14 @@
                                             <th class="text-center bg-custom text-white">Washing</th>
                                             <th class="text-center bg-custom text-white">Finishing</th>
                                             <th class="text-center bg-custom text-white">Shipment</th>
+                                            <th class="text-center bg-custom text-white">Order Pull Qty</th>
                                         </tr>
                                     </thead>
 
                                     <tbody>
                                         <template  v-if="basedOnProductionLoader">
                                             <tr>
-                                                <td colspan="8" class="text-center">Loading...</td>
+                                                <td colspan="9" class="text-center">Loading...</td>
                                             </tr>
                                         </template>
                                         <template v-else>
@@ -139,6 +148,7 @@
                                                     <td class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,9, item.b_id)">{{ item.washing }}</td>
                                                     <td class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,3, item.b_id)">{{ item.finishing }}</td>
                                                     <td class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,5, item.b_id)">{{ item.shipment }}</td>
+                                                    <td class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,20, item.b_id)">{{ item.order_pull_qty }}</td>
                                                 </tr>
                                                 <tr>
                                                     <td colspan="2" class="font-weight-bold">Total</td>
@@ -148,10 +158,11 @@
                                                     <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,9, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.washing||0),0) }}</td>
                                                     <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,3, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.finishing||0),0) }}</td>
                                                     <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,5, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.shipment||0),0) }}</td>
+                                                    <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,20, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.order_pull_qty||0),0) }}</td>
                                                 </tr>
                                             </template>
                                             <template v-else>
-                                                <tr><td colspan="8"></td></tr>
+                                                <tr><td colspan="9"></td></tr>
                                             </template>
 
                                         </template>
@@ -166,15 +177,15 @@
                                     <tbody>
                                         <tr>
                                             <td style="height:38px;text-align: left;"><b style="font-size: 11px;">Based On Shipment</b><span style="font-size: 10px;font-weight: bold;">{{ basedOnShipmentDateData.length > 0 ? '(Target Qty : '+numberFormat(basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.po_qty||0),0))+')' : '' }}</span></td>
-                                            <td style="height:38px;text-align: right;">
-                                                <div class="row">
-                                                    <div class="col-md-6 pr-1">
+                                            <td style="height:38px;text-align: right;width: 230px;">
+                                                <div class="row" style="justify-content: end;">
+                                                    <div class="col pr-1" style="width:110px;">
                                                         <div class="form-group has-float-label mb-0">
                                                             <input type="date" v-model="shipmentFromDate" @change.prevent="getBasedOnShipmentDateData" class="form-control" style="width: 100px;height: 30px;" />
                                                             <label>From Date</label>
                                                         </div>
                                                     </div>
-                                                    <div class="col-md-6 pl-0">
+                                                    <div class="col pl-0" style="width:110px;">
                                                         <div class="form-group has-float-label mb-0">
                                                             <input type="date" v-model="shipmentToDate" @change.prevent="getBasedOnShipmentDateData" class="form-control" style="width: 100px;height: 30px;" />
                                                             <label>To Date</label>
@@ -239,7 +250,7 @@
 
                             <!--End :: Shipment Date Wise Buyer Production -->
                             <!--Start :: Buyer Wise Monthly Production -->
-                            <div class="col">
+                            <!-- <div class="col">
                                 <table class="table table-borderless w-100 mb-0">
                                     <tbody>
                                         <tr>
@@ -301,7 +312,7 @@
                                         </template>
                                     </tbody>
                                 </table>
-                            </div>
+                            </div> -->
                             <!--End :: Buyer Wise Monthly Production -->
 
                         </div>
@@ -958,6 +969,7 @@
         </div>
         <BuyerWeeklyDataModal v-if="buyerWeeklyModal" :item="buyerWeeklyData" :type="buyerWeeklyModalType" @hideModal="buyerWeeklyModal = false" />
         <ProductionDetailsModal v-if="productionDetailsModal" :production_data="productionDetailsData" :type="productionDetailsType" @hideModal="productionDetailsModal = false" />
+        <ProductionMonthWiseWeeklyDataModal v-if="productionMonthWeeklyDetailsModal" :production_data="productionMonthWeeklyDetails" :type="productionMonthWeeklyDetailsType" @hideModal="productionMonthWeeklyDetailsModal = false" />
     </div>
 </template>
 <script>
@@ -968,12 +980,13 @@ import { CanvasRenderer } from 'echarts/renderers';
 echarts.use([BarChart, PieChart, LineChart, TooltipComponent, GridComponent, CanvasRenderer, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent ]);
 import BuyerWeeklyDataModal from './BuyerWeeklyDataModal.vue';
 import ProductionDetailsModal from './ProductionDetailsModal.vue';
+import ProductionMonthWiseWeeklyDataModal from './ProductionMonthWiseWeeklyDataModal.vue';
 export default {
     name: "ProductionMain",
     props: ['daily_block', 'weekly_data', 'monthly_effi_data', 'cunit', 'unit_wise_daily_production_target',
     'unit_wise_daily_production_achieved','units_shipment', 'date_wise_prod','current_month','date'],
     components:{
-        BuyerWeeklyDataModal,ProductionDetailsModal
+        BuyerWeeklyDataModal,ProductionDetailsModal,ProductionMonthWiseWeeklyDataModal
     },
     data() {
         const today = new Date();
@@ -1112,6 +1125,9 @@ export default {
             productionDetailsModalLoader:false,
             productionDetailsData:[],
             productionDetailsType:'',
+            productionMonthWeeklyDetailsModal:false,
+            productionMonthWeeklyDetails:[],
+            productionMonthWeeklyDetailsType:''
         };
     },
     created() {
@@ -1127,7 +1143,7 @@ export default {
         this.shipmentToDate = this.date.monthEndDate;
         this.getBasedOnProductionMonthData();
         this.getBasedOnShipmentDateData();
-        this.getMonthlyData();
+        // this.getMonthlyData();
         this.getDailyEfficiency();
         this.getMonthlyEfficiency();
         this.getManpowerData();
@@ -1139,7 +1155,7 @@ export default {
     mounted() {
         this.pieChart();
         this.barChart(this.barChartData);
-        this.lineChartMonthly(this.lineChartDataMonthly);
+        // this.lineChartMonthly(this.lineChartDataMonthly);
         this.lineChartMonthlyEffi(this.lineChartDataMonthlyEffi);
     },
     methods: {
@@ -2234,6 +2250,25 @@ export default {
                     this.basedOnProductionLoader = false;
                 });
             }
+        },
+        getProductionMonthWiseWeeklyData(type)
+        {
+            this.productionDetailsModalLoader = true;
+            this.productionMonthWeeklyDetails   = [];
+            this.productionMonthWeeklyDetailsModal = true;
+            this.productionMonthWeeklyDetailsType = type;
+            axios.get('/production/production-month-wise-weekly-data', {
+                params: {
+                    unit_id: this.selectedUnit,
+                    type:type
+                }
+            }).then(response => {
+                this.productionMonthWeeklyDetails   = response.data;
+                this.productionDetailsModalLoader = false;
+            }).catch(error => {
+                console.error('API error:', error);
+                this.productionDetailsModalLoader = false;
+            });
         },
         getBasedOnShipmentDateData() {
             if(this.shipmentFromDate && this.shipmentToDate && this.selectedUnit)

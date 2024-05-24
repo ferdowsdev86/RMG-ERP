@@ -984,28 +984,32 @@ class DailyProductionController extends Controller
                     ->join('mbm_production.bundle_cut_size_shade AS csz','sp.bcss_id','csz.id')
                     ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
                     ->join('mbm_production.bundle_cut_size AS bcs', 'csz.bc_size_id', 'bcs.id')
+                    ->leftJoin('mr_style as stl', 'bcm.stl_id', 'stl.stl_id')
                     ->select('sp.barcode','s.shade','csz.size_group','csz.bundle_no', 'csz.start_ply',
-                    'csz.end_ply', 'csz.id as ssid', 'bcs.size_no', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%Y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks',
+                    'csz.end_ply', 'csz.id as ssid', 'bcs.size_no', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%Y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks','csz.bundle_category','csz.po_info','stl.stl_no',
                     'bcm.po_remarks','bcm.body',"sp.part", 'bcs.po_id')
                     ->whereIn('sp.barcode', $getBarcodes)
                     ->orderBy('sp.id', 'desc')
                     ->get();
-                if(count($cutData) > 0){
-                    $poIds = array_unique(array_column($cutData->toArray(), 'po_id'));
+                $nonPoCutData = collect($cutData)->where('bundle_category', 2);
+                $poCutData = collect($cutData)->where('bundle_category', 1);
+                // dd($nonPoCutData, $poCutData);
+                if(count($poCutData) > 0){
+                    $poIds = array_unique(array_column($poCutData->toArray(), 'po_id'));
                     $purchase = DB::table('mr_purchase_order as p')
-                        ->select(DB::raw('CASE WHEN p.ref_po_no IS NOT NULL THEN p.ref_po_no ELSE p.po_no END as po_no'), 'p.po_id', 'p.clr_id', 'o.order_code', 's.stl_no')
-                        ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
-                        ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                        ->select(DB::raw('CASE WHEN p.ref_po_no IS NOT NULL THEN p.ref_po_no ELSE p.po_no END as po_no'), 'p.po_id', 'p.clr_id')
+                        // ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
+                        // ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                         ->whereIn('p.po_id', $poIds)
                         ->get()
                         ->keyBy('po_id');
                     $getColor = material_color_by_id();
-                    $cutData = collect($cutData)->map(function($q)use($purchase, $getColor){
+                    $poCutData = collect($poCutData)->map(function($q)use($purchase, $getColor){
                         $po = $purchase[$q->po_id]??'';
                         $q->clr_name = $getColor[$po->clr_id]->clr_name??'';
                         $q->po_no = $po->po_no??'';
-                        $q->order_code = $po->order_code??'';
-                        $q->stl_no = $po->stl_no??'';
+                        // $q->order_code = $po->order_code??'';
+                        // $q->stl_no = $po->stl_no??'';
                         $q->shade = trim(str_replace(['SHADE', 'SHADES'], '', strtoupper($q->shade)));
                         preg_match('/(?<=\()(.+)(?=\))/is', $q->body, $match);
                         if(!isset($match[0]) || $match[0] == ''){
@@ -1013,8 +1017,27 @@ class DailyProductionController extends Controller
                         }
                         $q->shrinkage = $match[0]??'';
                         return $q;
-                    });
+                    })->all();
                 }
+                $nonPos = [];
+                if(count($nonPoCutData) > 0){
+                    foreach ($nonPoCutData as $key => $cutPo) {
+                        $poInfos = json_decode($cutPo->po_info);
+                        foreach ($poInfos as $key => $value) {
+                            $p = (object)[];
+                            $p = clone $cutPo;
+                            unset($p->po_info);
+                            $p->po_id = $value->po_id;
+                            $p->qty = $value->qty;
+                            $p->clr_name = $value->clr_name;
+                            $p->po_no = $value->po_no;
+                            $nonPos[] = $p;
+                        }
+                    }
+                }
+
+                // dd($poCutData, $nonPos);
+                $cutData = array_merge((array)$poCutData, (array)$nonPos);
                 $data['cut_data'] = $cutData;
             }
             return view('production.daily-production.scan-barcode-process', compact('data'));
@@ -1342,40 +1365,20 @@ class DailyProductionController extends Controller
                 ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
                 //->join('mbm_production.bundle_cut_size AS sz', 'sz.id', 'csz.bc_size_id')
                 ->join('mbm_production.bundle_cut_size AS bcs', 'csz.bc_size_id', 'bcs.id')
-                ->select('sp.barcode','s.shade','csz.size_group','csz.bundle_no', 'csz.start_ply',
+                ->select('sp.barcode','s.shade','csz.size_group','csz.bundle_no', 'csz.start_ply','csz.bundle_category', 'csz.po_info',
                 //DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as group_code"),
                 'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%Y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks', 'bcm.po_remarks','bcm.body',"sp.part", 'bcs.po_id', 'csz.id as ssid', 'csz.input_status', 'bcs.size_no')
                 ->where('sp.barcode',$request->barcode)
                 ->orderBy('sp.id','asc')
                 ->first();
+            // dd($cutData);
             if($cutData == null){
                 $data['message'] = 'No bundle data found!';
                 DB::rollback();
                 return response()->json($data);
             }
-            // dd($cutData);
-            $purchase = DB::table('mr_purchase_order as p')
-                ->select('p.po_qty', 'p.clr_id', 'p.mr_order_entry_order_id as order_id','s.stl_no', 's.stl_id', 'p.po_no')
-                ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
-                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-                ->where('p.po_id', $cutData->po_id)->first();
-            
-            if($purchase == null){
-                $data['message'] = 'PO information not found!';
-                DB::rollback();
-                return $data;
-            }
             $getColor = material_color_by_id();
-            $purchase->clr_name = $getColor[$purchase->clr_id]->clr_name??'';
-            $cutData->shade = trim(str_replace(['SHADE', 'SHADES'], '', strtoupper($cutData->shade)));
-            preg_match('/(?<=\()(.+)(?=\))/is', $cutData->body, $match);
-            if(!isset($match[0]) || $match[0] == ''){
-                $match[0] = $cutData->body;
-            }
-            $cutData->shrinkage = $match[0]??'';
-            $resultData = array_merge((array)$cutData, (array)$purchase);
-            // dd($resultData);
-            // $lineId = auth()->user()->associate_id;
+            
             $lineId = $request->line_id??auth()->user()->associate_id;
             $prod_date = date('Y-m-d');
             $ptSewing = DB::table('pt_sewing_daily_line_targets')->select('id', 'hr_unit_id', 'target_qty', 'temp_target_qty')->where(['production_date'=> $prod_date, 'hr_line_id'=>$lineId, 'opr_id'=>$request->opr_id])->first()??null;
@@ -1384,58 +1387,179 @@ class DailyProductionController extends Controller
                 DB::rollback();
                 return $data;
             }
-            $dailyProduction = DailyProduction::firstOrCreate(
-                [
-                    'pt_daily_line_target_id' => $ptSewing->id,
-                    'hr_unit_id' => $ptSewing->hr_unit_id,
-                    'mr_operation_type_id' => $request->opr_id,
-                    'po_id' => $resultData['po_id'],
-                    'status' => $request->status??'In',
-                    'prod_date' => $prod_date,
-                ],
-                [
-                    'order_id' => $resultData['order_id'],
-                    'stl_id' => $resultData['stl_id']??'',
-                    'clr_id' => $resultData['clr_id'],
-                    'clr_qty' => $resultData['po_qty'],
-                    'prod_unit_id' => $ptSewing->hr_unit_id,
-                ]
-            );
-            $checkAction = DB::table('production_output_actions')
-                // ->where('daily_production_id', $dailyProduction->id)
-                // ->where('production_date', $dailyProduction->prod_date)
-                ->where('opr_id', $request['opr_id'])
-                ->where('status', $request['status'])
-                ->where('po_id', $resultData['po_id'])
-                ->where('group_key', $resultData['barcode'])
-                ->where('action', 'increment')
-                ->exists();
-            // dd($checkAction, $request);
-            if($checkAction){
-                $data['type'] = 'error';
-                $data['message'] = "This Bundle already Out!";
+            if($cutData->bundle_category == 1){
+                $poWiseQty = [
+                    $cutData->po_id => $cutData->qty
+                ];
+                $poIds[] = $cutData->po_id;
+            }else{
+                $poJson = json_decode($cutData->po_info);
+                $poIds = array_column($poJson, 'po_id');
+                $poWiseQty = collect($poJson)->pluck('qty', 'po_id')->all();
+            }
+            // dd($poWiseQty);
+            $getPurchase = DB::table('mr_purchase_order as p')
+                ->select('p.po_qty', 'p.clr_id', 'p.mr_order_entry_order_id as order_id','s.stl_no', 's.stl_id', 'p.po_no', 'p.po_id')
+                ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                ->whereIn('p.po_id', $poIds)->get();
+            if(count($getPurchase) != count($poIds)){
+                $data['message'] = 'PO information not found!';
                 DB::rollback();
                 return $data;
             }
-            if($cutData->input_status == '0'){
-                // update size shade update
-                DB::table('mbm_production.bundle_cut_size_shade')->where('id', $cutData->ssid)->update(['input_status'=>1]);
-                // increment production qty
-                $dailyProduction->prod_qty += (int)$resultData['qty'];
-                $dailyProduction->save();
+            $clrId = array_values(array_column($getPurchase->toArray(), 'clr_id'))[0];
+            $cutData->clr_name = $getColor[$clrId]->clr_name??'';
+            $cutData->shade = trim(str_replace(['SHADE', 'SHADES'], '', strtoupper($cutData->shade)));
+            preg_match('/(?<=\()(.+)(?=\))/is', $cutData->body, $match);
+            if(!isset($match[0]) || $match[0] == ''){
+                $match[0] = $cutData->body;
+            }
+            $cutData->shrinkage = $match[0]??'';
+            $resultData = [];
+            foreach ($getPurchase as $key => $purchase) {
+                unset($cutData->po_id);
+                $purchase->qty = (int)$poWiseQty[$purchase->po_id];
+                $cutPurchase = array_merge((array)$cutData, (array)$purchase);
+                // dd($cutPurchase);
+                $resultData[] = $cutPurchase;
             }
             
-            // save history
-            ProductionOutputAction::create([
-                'production_date' => $dailyProduction->prod_date,
-                'daily_production_id' => $dailyProduction->id,
-                'hr_line_id' => $dailyProduction->dailyLineTarget->hr_line_id,
-                'action' => 'increment',
-                'po_id' => $resultData['po_id'],
-                'group_key' => $resultData['barcode'],
-                'opr_id' => $request['opr_id']??null,
-                'status' => $request['status']??null
-            ]);
+            foreach ($resultData as $key => $value) {
+                $dailyProduction = DailyProduction::firstOrCreate(
+                    [
+                        'pt_daily_line_target_id' => $ptSewing->id,
+                        'hr_unit_id' => $ptSewing->hr_unit_id,
+                        'mr_operation_type_id' => $request->opr_id,
+                        'po_id' => $value['po_id'],
+                        'status' => $request->status??'In',
+                        'prod_date' => $prod_date,
+                    ],
+                    [
+                        'order_id' => $value['order_id'],
+                        'stl_id' => $value['stl_id']??'',
+                        'clr_id' => $value['clr_id'],
+                        'clr_qty' => $value['po_qty'],
+                        'prod_unit_id' => $ptSewing->hr_unit_id,
+                    ]
+                );
+                $checkAction = DB::table('production_output_actions')
+                    // ->where('daily_production_id', $dailyProduction->id)
+                    // ->where('production_date', $dailyProduction->prod_date)
+                    ->where('opr_id', $request['opr_id'])
+                    ->where('status', $request['status'])
+                    ->where('po_id', $value['po_id'])
+                    ->where('group_key', $value['barcode'])
+                    ->where('action', 'increment')
+                    ->exists();
+                // dd($checkAction, $request);
+                if($checkAction){
+                    $data['type'] = 'error';
+                    $data['message'] = "This Bundle already Out!";
+                    DB::rollback();
+                    return $data;
+                }
+                if($cutData->input_status == '0'){
+                    // update size shade update
+                    DB::table('mbm_production.bundle_cut_size_shade')->where('id', $cutData->ssid)->update(['input_status'=>1]);
+                    // increment production qty
+                    $dailyProduction->prod_qty += (int)$value['qty'];
+                    $dailyProduction->save();
+                }
+                
+                // save history
+                ProductionOutputAction::create([
+                    'production_date' => $dailyProduction->prod_date,
+                    'daily_production_id' => $dailyProduction->id,
+                    'hr_line_id' => $dailyProduction->dailyLineTarget->hr_line_id,
+                    'action' => 'increment',
+                    'po_id' => $value['po_id'],
+                    'group_key' => $value['barcode'],
+                    'opr_id' => $request['opr_id']??null,
+                    'status' => $request['status']??null
+                ]);
+            }
+            // dd($resultData);
+            /*dd($clrId, $cutData);
+            dd($poIds);
+            if($cutData->bundle_category == 1){
+                $purchase = DB::table('mr_purchase_order as p')
+                    ->select('p.po_qty', 'p.clr_id', 'p.mr_order_entry_order_id as order_id','s.stl_no', 's.stl_id', 'p.po_no')
+                    ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
+                    ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                    ->where('p.po_id', $cutData->po_id)->first();
+                
+                if($purchase == null){
+                    $data['message'] = 'PO information not found!';
+                    DB::rollback();
+                    return $data;
+                }
+                
+                $purchase->clr_name = $getColor[$purchase->clr_id]->clr_name??'';
+                $cutData->shade = trim(str_replace(['SHADE', 'SHADES'], '', strtoupper($cutData->shade)));
+                preg_match('/(?<=\()(.+)(?=\))/is', $cutData->body, $match);
+                if(!isset($match[0]) || $match[0] == ''){
+                    $match[0] = $cutData->body;
+                }
+                $cutData->shrinkage = $match[0]??'';
+                $resultData = array_merge((array)$cutData, (array)$purchase);
+                
+                $dailyProduction = DailyProduction::firstOrCreate(
+                    [
+                        'pt_daily_line_target_id' => $ptSewing->id,
+                        'hr_unit_id' => $ptSewing->hr_unit_id,
+                        'mr_operation_type_id' => $request->opr_id,
+                        'po_id' => $resultData['po_id'],
+                        'status' => $request->status??'In',
+                        'prod_date' => $prod_date,
+                    ],
+                    [
+                        'order_id' => $resultData['order_id'],
+                        'stl_id' => $resultData['stl_id']??'',
+                        'clr_id' => $resultData['clr_id'],
+                        'clr_qty' => $resultData['po_qty'],
+                        'prod_unit_id' => $ptSewing->hr_unit_id,
+                    ]
+                );
+                $checkAction = DB::table('production_output_actions')
+                    // ->where('daily_production_id', $dailyProduction->id)
+                    // ->where('production_date', $dailyProduction->prod_date)
+                    ->where('opr_id', $request['opr_id'])
+                    ->where('status', $request['status'])
+                    ->where('po_id', $resultData['po_id'])
+                    ->where('group_key', $resultData['barcode'])
+                    ->where('action', 'increment')
+                    ->exists();
+                // dd($checkAction, $request);
+                if($checkAction){
+                    $data['type'] = 'error';
+                    $data['message'] = "This Bundle already Out!";
+                    DB::rollback();
+                    return $data;
+                }
+                if($cutData->input_status == '0'){
+                    // update size shade update
+                    DB::table('mbm_production.bundle_cut_size_shade')->where('id', $cutData->ssid)->update(['input_status'=>1]);
+                    // increment production qty
+                    $dailyProduction->prod_qty += (int)$resultData['qty'];
+                    $dailyProduction->save();
+                }
+                
+                // save history
+                ProductionOutputAction::create([
+                    'production_date' => $dailyProduction->prod_date,
+                    'daily_production_id' => $dailyProduction->id,
+                    'hr_line_id' => $dailyProduction->dailyLineTarget->hr_line_id,
+                    'action' => 'increment',
+                    'po_id' => $resultData['po_id'],
+                    'group_key' => $resultData['barcode'],
+                    'opr_id' => $request['opr_id']??null,
+                    'status' => $request['status']??null
+                ]);
+            }*/
+
+            // dd($cutData);
+            
             $getProd = DB::table('daily_productions')
                 ->select('prod_qty', 'defect_qty', 'reject_qty')
                 ->where('pt_daily_line_target_id', $dailyProduction->pt_daily_line_target_id)
@@ -1443,11 +1567,17 @@ class DailyProductionController extends Controller
                 ->get();
             $data['total_prod_count'] = collect($getProd)->sum('prod_qty')??0;
             DB::commit();
-            $data['type'] = 'success';
-            $data['message'] = 'Successfully Scan and save sewing in';
-            $data['value'] = $resultData;
+            if(count($resultData)> 0){
+                $data['type'] = 'success';
+                $data['message'] = 'Successfully Scan and save sewing in';
+                $data['value'] = array_values($resultData);
+            }else{
+                $data['message'] = "Something went wrong, Please try later.";
+            }
+            
         } catch (\Exception $e) {
             DB::rollback();
+            // dd($e->getMessage());
             $data['message'] = "Something went wrong, Please try later.";
         }
         return response()->json($data);

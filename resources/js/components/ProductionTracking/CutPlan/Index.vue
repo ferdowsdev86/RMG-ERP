@@ -69,7 +69,8 @@
                                                                 {{ row.order_id > 0 ? row.order_qty : (JSON.parse(row.order_data).length > 0 ? JSON.parse(row.order_data).reduce((total,item) => parseInt(total) + parseInt(item.order_qty||0),0) : 0) }}
                                                             </template>
                                                             <template v-else-if="column.key == 'clr_name'">
-                                                                {{ row.clr_id > 0 ? row.clr_code_name : (JSON.parse(row.clr_data).length > 0 ? JSON.parse(row.clr_data).map(item => item.clr_name+' | '+item.clr_addt_name).join(', ') : '') }}
+                                                                <!-- {{ row.clr_id > 0 ? row.clr_code_name : (JSON.parse(row.clr_data).length > 0 ? JSON.parse(row.clr_data).map(item => item.clr_name+' | '+item.clr_addt_name).join(', ') : '') }} -->
+                                                                {{ getClrCode(row) }}
                                                             </template>
 
                                                             <template v-else>
@@ -961,7 +962,7 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "Style Season",
+                        title: "Season",
                         type: "text",
                         key: "se_name",
                         isVisible: true,
@@ -2722,6 +2723,19 @@ export default {
                     })
                 
             }
+        },
+        getClrCode(row) {
+          if (row.clr_id > 0) {
+            return row.clr_code_name;
+          } else {
+            const clrData = JSON.parse(row.clr_data || '[]');
+            if (clrData.length > 0) {
+              return clrData
+                .map(item => item.clr_name + ' | ' + (item.clr_addt_name && item.clr_addt_name !== 'null' && item.clr_addt_name !== null ? item.clr_addt_name.substring(0, 10)+".." : item.clr_addt_name))
+                .join(', ');
+            }
+            return '';
+          }
         }
         /*calculateMarkerCustomInputCutQty(marker,marker_size)
         {

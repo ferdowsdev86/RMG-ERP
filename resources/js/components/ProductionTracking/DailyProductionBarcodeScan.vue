@@ -24,7 +24,7 @@
                                         </div>
                                         <div class="col-4">
                                             <div class="form-group has-float-label">
-                                                <input type="text" class="form-control qrcode-box" id="barcode" @input="onInputCode" v-model="barcode" placeholder="Scan/Type Barcode" autocomplete="off" autofocus :readonly="line_id == ''" ref="barcode">
+                                                <input type="text" class="form-control qrcode-box" id="barcode" @keyup.enter="insertData" v-model="barcode" placeholder="Scan/Type Barcode" autocomplete="off" autofocus :readonly="line_id == ''" ref="barcode">
                                                 <label for="barcode">Barcode</label>
                                             </div>
                                         </div>
@@ -209,13 +209,18 @@ export default {
     },
     created() {
         // this.$refs.barcode.focus();
+        // console.log(this.attributes.cut_data)
         this.line_id = this.attributes.line_id;
         if(typeof this.attributes.prod_data != 'undefined'){
             this.po_info.total_prod_count = this.attributes.prod_data.prod_qty;
             this.po_info.total_defect_count = this.attributes.prod_data.defect_qty;
             this.po_info.total_reject_count = this.attributes.prod_data.reject_qty;
             this.po_info.target_qty = this.attributes.prod_data.target_qty;
-            this.result_data = JSON.parse(JSON.stringify(this.attributes.cut_data));
+            if(typeof this.attributes.cut_data != 'undefined' && this.attributes.cut_data != ''){
+                this.result_data = JSON.parse(JSON.stringify(this.attributes.cut_data));
+            }else{
+                this.result_data = [];
+            }
         } 
     },
     watch: {
@@ -289,13 +294,20 @@ export default {
                 params: {barcode:this.barcode,opr_id:this.attributes.fields.opr_id, status:this.attributes.fields.status, line_id: this.line_id}
             })
             .then(response => {
-                // console.log(response.data)
+                console.log(response.data)
                 $.notify(response.data.message, response.data.type);
                 this.last_code = this.barcode;
                 this.barcode = '';
                 if(response.data.type == 'success'){
-                    this.line_info = response.data.value;
-                    this.result_data.unshift(response.data.value);
+                    this.line_info = response.data.value[0];
+                    response.data.value.forEach(i=>{
+                        if(this.result_data !== ''){
+                            this.result_data.unshift(i);
+                        }else{
+                            this.result_data = i;
+                        }
+                    })
+                    // this.result_data.unshift(response.data.value);
                     this.po_info.total_prod_count = response.data.total_prod_count;
                     // this.onClickShowQR();
                 }

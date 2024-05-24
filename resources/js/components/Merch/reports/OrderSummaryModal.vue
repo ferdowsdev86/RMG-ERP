@@ -104,8 +104,8 @@
                         </div>
                     </div>
                     <div class="">
-                        <div class="iq-card-body pb-0">
-                            <hr>
+                        <div class="iq-card-body pb-0 pt-0">
+                            <!-- <hr> -->
                             <ul class="nav nav-tabs">
                                 <li class="nav-item" role="presentation">
                                     <a class="nav-link" :class="activeTab == 'material'?'active':''" @click="onChangeTag('material')" id="raw-material-tab" data-bs-toggle="tab" role="tab" aria-controls="raw-material" aria-selected="true"> <i class="fa fa-industry"></i> Raw Material</a>
@@ -358,7 +358,7 @@
       display:inline-block;
     }
     .style-image{
-        height: 100%;
+        height: 90%;
         width: auto;
         object-fit: contain;
     }

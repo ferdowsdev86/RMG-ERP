@@ -72,7 +72,10 @@
                                             <td>{{ _row.bundle_no }}</td>
                                             <td>
                                                 {{ _row.size }} ({{ _row.size_group }}) 
-                                                ({{ _row.ref_po_no != null?_row.ref_po_no:_row.po_no }})
+                                                <span v-if="_row.bundle_category == 1">
+                                                    ({{ _row.ref_po_no != null?_row.ref_po_no:_row.po_no }})
+                                                </span>
+                                                
                                             </td>
                                             <td>{{ _row.start_ply }}</td>
                                             <td>{{ _row.end_ply }}</td>
@@ -241,43 +244,77 @@ export default {
                 _size.map(row => {
                     let _r = Object.values(row);
                     _r.map(row => {
-                        let po_info = [];
-                        let noRange = _.range(parseInt(row.qty));
-                        const today = new Date();
-                        let timekey = today.getMonth()+1 + '' +today.getDate() + '' +today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
-                        var data = '';
-                        for (let i = 0; i < noRange.length; i++) {
+                        
+                        if(row.bundle_category == 2){
+                            let po_info = [];
+                            let po_size = Object.values(row.po_info);
+                            po_size.map(po => {
+                                let noRange = _.range(parseInt(po.qty));
+                                // console.log(noRange);
+                                const today = new Date();
+                                // let timekey = today.getHours()+''+today.getMinutes()+''+today.getSeconds();
+                                let timekey = today.getMonth()+1 + '' +today.getDate() + '' +today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
+                                var data = '';
+                                for (let i = 0; i < noRange.length; i++) {
+                                    let d = [];
+                                    d['master_id'] = row.id;
+                                    d['ssid'] = row.ssid;
+                                    d['po_no'] = po.po_no; //po.po_no;
+                                    d['code'] = row.code;
+                                    d['clr_name'] = row.po_remarks; //row.clr_name;
+                                    d['stl_no'] = row.stl_no;
+                                    d['cut_no'] = row.cut_no;
+                                    d['bundle_no'] = row.bundle_no;
+                                    d['line_name'] = row.line_name;
+                                    d['size'] = row.size;
+                                    d['shade'] = row.shade;
+                                    d['shrinkage'] = row.shrinkage;
+                                    data = 'ID%3A'+po.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+row.ssid;
+                                    // d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
+                                    d['url'] = "https://api.qrserver.com/v1/create-qr-code/?size=60x60&data="+data;
+                                    this.po_info.push(d)
+                                }
+                            });
                             let d = [];
-                            d['master_id'] = row.id;
-                            d['ssid'] = row.ssid;
-                            d['po_no'] = row.po_no; //po.po_no;
-                            d['code'] = row.code;
-                            d['clr_name'] = row.po_remarks; //row.clr_name;
-                            d['stl_no'] = row.stl_no;
-                            d['cut_no'] = row.cut_no;
-                            d['bundle_no'] = row.bundle_no;
-                            d['line_name'] = row.line_name;
-                            d['size'] = row.size;
-                            d['shade'] = row.shade;
-                            d['shrinkage'] = row.shrinkage;
-                            data = 'ID%3A'+row.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+row.ssid;
-                            // d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
-                            d['url'] = "https://api.qrserver.com/v1/create-qr-code/?size=60x60&data="+data;
+                            d['_bundle_no'] = row.bundle_no;
+                            d['_shade'] = row.shade;
+                            d['_size'] = row.size;
+                            d['_cut_no'] = item.cut_no;
                             this.po_info.push(d)
-                            // console.log(d)
+                        }else{
+                            let po_info = [];
+                            let noRange = _.range(parseInt(row.qty));
+                            const today = new Date();
+                            let timekey = today.getMonth()+1 + '' +today.getDate() + '' +today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
+                            var data = '';
+                            for (let i = 0; i < noRange.length; i++) {
+                                let d = [];
+                                d['master_id'] = row.id;
+                                d['ssid'] = row.ssid;
+                                d['po_no'] = row.po_no; //po.po_no;
+                                d['code'] = row.code;
+                                d['clr_name'] = row.po_remarks; //row.clr_name;
+                                d['stl_no'] = row.stl_no;
+                                d['cut_no'] = row.cut_no;
+                                d['bundle_no'] = row.bundle_no;
+                                d['line_name'] = row.line_name;
+                                d['size'] = row.size;
+                                d['shade'] = row.shade;
+                                d['shrinkage'] = row.shrinkage;
+                                data = 'ID%3A'+row.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+row.ssid;
+                                // d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
+                                d['url'] = "https://api.qrserver.com/v1/create-qr-code/?size=60x60&data="+data;
+                                this.po_info.push(d)
+                                // console.log(d)
+                            }
+                            let d = [];
+                            d['_bundle_no'] = row.bundle_no;
+                            d['_shade'] = row.shade;
+                            d['_size'] = row.size;
+                            d['_cut_no'] = item.cut_no;
+                            this.po_info.push(d)
                         }
-                        let d = [];
-                        d['_bundle_no'] = row.bundle_no;
-                        d['_shade'] = row.shade;
-                        d['_size'] = row.size;
-                        d['_cut_no'] = item.cut_no;
-                        // console.log(d)
-                        // po_info.push(d)
-                        this.po_info.push(d)
-                        // console.log(this.po_info)
                     });
-                    // console.log(this.po_info)
-                    
                 });
             });
             // console.log(this.po_info)
@@ -355,31 +392,66 @@ export default {
             this.print_po = item;
 
             this.po_info = [];
-            let noRange = _.range(parseInt(row.qty));
-            // console.log(noRange);
-            const today = new Date();
-            // let timekey = today.getHours()+''+today.getMinutes()+''+today.getSeconds();
-            let timekey = today.getMonth()+1 + '' +today.getDate() + '' +today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
-            var data = '';
-            for (let i = 0; i < noRange.length; i++) {
-                let d = [];
-                d['master_id'] = row.id;
-                d['ssid'] = row.ssid;
-                d['po_no'] = row.po_no; //po.po_no;
-                d['code'] = row.code;
-                d['clr_name'] = row.po_remarks; //row.clr_name;
-                d['stl_no'] = row.stl_no;
-                d['cut_no'] = row.cut_no;
-                d['bundle_no'] = row.bundle_no;
-                d['line_name'] = row.line_name;
-                d['size'] = row.size;
-                d['shade'] = row.shade;
-                d['shrinkage'] = row.shrinkage;
-                data = 'ID%3A'+row.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+row.ssid;
-                // d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
-                d['url'] = "https://api.qrserver.com/v1/create-qr-code/?size=60x60&data="+data;
-                this.po_info.push(d)
+            if(row.bundle_category == 2){
+                let po_size = Object.values(row.po_info);
+                po_size.map(po => {
+                    let noRange = _.range(parseInt(po.qty));
+                    // console.log(noRange);
+                    const today = new Date();
+                    // let timekey = today.getHours()+''+today.getMinutes()+''+today.getSeconds();
+                    let timekey = today.getMonth()+1 + '' +today.getDate() + '' +today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
+                    var data = '';
+                    for (let i = 0; i < noRange.length; i++) {
+                        let d = [];
+                        d['master_id'] = row.id;
+                        d['ssid'] = row.ssid;
+                        d['po_no'] = po.po_no; //po.po_no;
+                        d['code'] = row.code;
+                        d['clr_name'] = row.po_remarks; //row.clr_name;
+                        d['stl_no'] = row.stl_no;
+                        d['cut_no'] = row.cut_no;
+                        d['bundle_no'] = row.bundle_no;
+                        d['line_name'] = row.line_name;
+                        d['size'] = row.size;
+                        d['shade'] = row.shade;
+                        d['shrinkage'] = row.shrinkage;
+                        data = 'ID%3A'+po.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+row.ssid;
+                        // d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
+                        d['url'] = "https://api.qrserver.com/v1/create-qr-code/?size=60x60&data="+data;
+                        this.po_info.push(d)
+                    }
+                });
+            }else{
+                let noRange = _.range(parseInt(row.qty));
+                // console.log(noRange);
+                const today = new Date();
+                // let timekey = today.getHours()+''+today.getMinutes()+''+today.getSeconds();
+                let timekey = today.getMonth()+1 + '' +today.getDate() + '' +today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
+                var data = '';
+                for (let i = 0; i < noRange.length; i++) {
+                    let d = [];
+                    d['master_id'] = row.id;
+                    d['ssid'] = row.ssid;
+                    d['po_no'] = row.po_no; //po.po_no;
+                    d['code'] = row.code;
+                    d['clr_name'] = row.po_remarks; //row.clr_name;
+                    d['stl_no'] = row.stl_no;
+                    d['cut_no'] = row.cut_no;
+                    d['bundle_no'] = row.bundle_no;
+                    d['line_name'] = row.line_name;
+                    d['size'] = row.size;
+                    d['shade'] = row.shade;
+                    d['shrinkage'] = row.shrinkage;
+                    data = 'ID%3A'+row.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+row.ssid;
+                    // d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
+                    d['url'] = "https://api.qrserver.com/v1/create-qr-code/?size=60x60&data="+data;
+                    this.po_info.push(d)
+                }
             }
+            // console.log(this.po_info)
+            
+
+
             /*noRange.forEach(i=>{
                 let d = [];
                 d['master_id'] = item.id;

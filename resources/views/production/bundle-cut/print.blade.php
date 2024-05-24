@@ -57,7 +57,11 @@
                         @php
                             $poNo = ($row->ref_po_no != null && $row->ref_po_no != '')?$row->ref_po_no:$row->po_no;
                         @endphp
-                        <td>{{ $row->bundle_no }} &nbsp; &nbsp;  &nbsp; &nbsp; ({{ $poNo }}) - {{ $row->country_name }}</td>
+                        <td>{{ $row->bundle_no }} &nbsp; &nbsp;  &nbsp; &nbsp; 
+                            @if($row->bundle_category == 1)
+                            ({{ $poNo }}) - {{ $row->country_name }}
+                            @endif
+                        </td>
                         <td>{{ $row->size }} ({{ $row->size_group }}) - Group: {{ $data['group_list'][$g] }}</td>
                         <td>{{ $row->start_ply }}</td>
                         <td>{{ $row->end_ply }}</td>

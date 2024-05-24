@@ -106,6 +106,14 @@
                                                                     </div>
                                                                 </div>
                                                             </div>
+                                                            <div class="row">
+                                                                <div class="col">
+                                                                    <div class="form-group has-float-label has-required mb-0">
+                                                                        <v-select v-model="setBundle.bundle_category" :options="bundle_categories" label="label" :reduce="(bundle_category) => bundle_category.value" id="bundle_category"> </v-select>
+                                                                        <label for="bundle_category">Bundle category</label>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
                                                             <hr>
                                                             <a @click="closeBundleModel()" title="Generate Bundle close" type="button" class="btn btn-sm c-btn btn-outline-danger"> <i class="fa fa-times"></i></a>
                                                             <a @click="bundleGenerate()" title="Generate Bundle Record" type="button" class="btn btn-sm c-btn btn-outline-success pull-right"> <i class="fa fa-save"></i></a>
@@ -212,8 +220,13 @@
                 serial_marker:[],
                 setBundle:{
                     bundle_no: '',
-                    start_ply: ''
+                    start_ply: '',
+                    bundle_category:1
                 },
+                bundle_categories: [
+                    { value: 1, label: "PO Based" },
+                    { value: 2, label: "Non PO Based" },
+                ],
                 // bundleLog: false
             }
         },
@@ -271,6 +284,11 @@
                         value.cut = this.marker_statements.cuts;
                         value.po = this.item.po_sizes;
                         value.max_bundle_size = this.item.max_bundle_size;
+                        if(this.item.unit_id == 1){
+                            value.bundle_category = 1;
+                        }else{
+                            value.bundle_category = 2;
+                        }
                         this.setBundle = value;
                         // this.bundleLog = true;
                     }else{

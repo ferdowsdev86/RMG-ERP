@@ -113,6 +113,7 @@ class DashboardController extends Controller
         if($productionAchieved->where('mr_operation_type_id',2)->sum('prod_qty') > 0)
         {
             $dailyProduction = $productionAchieved;
+            $previousDate = $dailyDate;
             $getPacking = DB::table('mbm_production.pr_challan_child as pc')
             ->join('mbm_production.pr_challan_master as pm','pc.pr_challan_master_id','pm.id')
             ->join('mr_purchase_order as po','pc.po_id','po.po_id')
@@ -206,6 +207,7 @@ class DashboardController extends Controller
                 "target" => $target,
                 "achieved" => $achieved,
                 "prod_data" => $oprWiseData,
+                "previousDate" => $previousDate,
             ];
             return response()->json($dailyBlock);
         } else {
@@ -217,7 +219,7 @@ class DashboardController extends Controller
             $current_month = date('Y-m');
             $date = ['monthStartDate' => date('Y-m-01'),'monthEndDate' => date('Y-m-t')];
             return view('production.dashboard', compact('dailyBlock', 'weeklyData', 'monthlyEffiData', 'unitPermission', 'unitWiseDailyProductionTarget',
-             'unitWiseDailyProductionAchieved', 'unitsShipment', 'oprWiseData','current_month','date'));
+             'unitWiseDailyProductionAchieved', 'unitsShipment', 'oprWiseData','current_month','date','previousDate'));
         }
     }
 

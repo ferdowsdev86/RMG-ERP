@@ -85,14 +85,25 @@ class GateIn2InventoryController extends Controller
                 $searchParams = collect($searchParams)->toArray();
             }
 
+            $supplier = supplier_by_id();
+
             if ($request->has('category') == 1) {
+                $now = Carbon::now()->format('Y-m-d');
                 
                 $data = DB::table("mbm_store_inventory.st_inspection_fabric as f")
                             ->select(
                                 "f.inspection_id",
                                 "f.gi_child_id",
+                                // "sup.sup_name",
+                                'a.mr_supplier_sup_id as sup_id',
                                 DB::raw("CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END as act_yds"),
-                                "o.unit_id", "o.mr_buyer_b_id", "o.order_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", "o.order_qty", "o.pcd", DB::raw("CASE WHEN gi.id = NULL THEN 'N/A' ELSE 'Yes' END as gate_in"), "gi.id as gi_id", "gi.gate_in_code", "f.after_clr_id", "f.reference_clr_id", "f.clr_id", "f.after_clr_group_id", "pi.id as pi_id", "pi.pi_no", DB::raw("CASE WHEN pid.id = NULL THEN 'N/A' ELSE 'Yes' END as pi"), "o.order_id", "f.id", "a.id as art_id", "a.art_name", "a.composition", "a.construction", "i.id as item_id", "i.item_name", "s.stl_no", "f.roll_no", "inv.qty as bin_qty"
+                                "o.unit_id", "o.mr_buyer_b_id", "o.order_id", "o.order_code", "o.order_month", "o.order_year", 
+                                DB::raw("DATE_FORMAT(o.order_delivery_date, '%d-%m-%y') as ex_factory_date"), 
+                                "o.order_qty", 
+                                DB::raw("DATE_FORMAT(o.pcd, '%d-%m-%y') as pcd"),
+                                DB::raw("CASE WHEN gi.id = NULL THEN 'N/A' ELSE 'Yes' END as gate_in"), "gi.id as gi_id", "gi.gate_in_code", "f.after_clr_id", "f.reference_clr_id", "f.clr_id", "f.after_clr_group_id", "pi.id as pi_id", "pi.pi_no", DB::raw("CASE WHEN pid.id = NULL THEN 'N/A' ELSE 'Yes' END as pi"), "o.order_id", "f.id", "a.id as art_id", "a.art_name", "a.composition", "a.construction", "i.id as item_id", "i.item_name", "s.stl_no", "f.roll_no", "inv.qty as bin_qty",
+                                "f.created_at",
+                                // DB::raw("DATEDIFF(`f.created_at`, curdate()) AS aging")
                             )
                             ->leftJoin("mbm_store_inventory.st_inspection_master as m", "m.id", "f.inspection_id")
                             ->leftJoin('mr_order_entry as o', 'o.order_id', "f.order_id")
@@ -103,6 +114,7 @@ class GateIn2InventoryController extends Controller
                             ->leftJoin('mr_article as a', 'a.id', 'gid.art_id')
                             ->leftJoin('cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
                             ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
+                            // ->leftJoin('mr_supplier as sup', 'sup.sup_id', 'a.mr_supplier_sup_id')
                             ->leftJoin('mbm_store_inventory.st_inventory as inv', "inv.roll", "f.roll_no")
                             ->where('inv.qty', NULL)
                             ->where("f.order_id", "<>", NULL)
@@ -115,12 +127,23 @@ class GateIn2InventoryController extends Controller
 
                 $data = $data->get();
 
+                $maxDate = [];
+                $data->groupBy('inspection_id')->map(function ($grp, $key) use (&$maxDate) {
+                    $maxDate[$key]['max_date'] = Carbon::parse($grp->max('created_at'))->format('Y-m-d');
+                    $maxDate[$key]['aging'] = Carbon::parse($maxDate[$key]['max_date'])->diffInDays(Carbon::now());
+                });
+
                 $s = DB::table("mbm_store_inventory.st_stocks as s")
-                        ->select("stl.stl_no", "s.order_id", "s.clr_id", "s.qty", 's.stock', "s.leftover_qty as leftover", "s.uom_id", "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", "o.order_qty", "o.pcd", "a.art_name", "a.composition", "a.construction", "i.item_name", "i.id as item_id", DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, a.id, i.id) as grp_key"))
+                        ->select("s.id", "stl.stl_no", "s.order_id", 'a.mr_supplier_sup_id as sup_id', "s.clr_id", "s.qty", 's.stock', "s.leftover_qty as leftover", "s.uom_id", 
+                                "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", 
+                                "o.order_qty", "o.pcd", "a.art_name", "a.composition", "a.construction", "i.item_name", "i.id as item_id", 
+                                DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, a.id, i.id) as grp_key"),
+                                's.created_at')
                         ->leftJoin('mr_order_entry as o', 'o.order_id', "s.order_id")
                         ->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id')
                         ->leftJoin('mr_cat_item as i', 'i.id', 's.item_id')
                         ->leftJoin('mr_article as a', 'a.id', 's.art_id')
+                        // ->leftJoin('mr_supplier as sup', 'sup.sup_id', 'a.mr_supplier_sup_id')
                         ->where("s.item_type", 1)
                         ->where('s.unit_id', $request->unit);
 
@@ -128,8 +151,16 @@ class GateIn2InventoryController extends Controller
                     $s->where('o.order_code', 'LIKE', '%'.$searchParams['order_code'].'%');
                 }
 
-                $s = $s->get()
-                        ->keyBy("grp_key")
+                $s = $s->get();
+                
+                $maxDateStock = [];
+                $s->map(function ($grp, $key) use (&$maxDateStock) {
+                    // dump($grp->created_at);
+                    $maxDateStock[$grp->id]['max_date'] = Carbon::parse($grp->created_at)->format('Y-m-d');
+                    $maxDateStock[$grp->id]['aging'] = Carbon::parse($maxDateStock[$grp->id]['max_date'])->diffInDays(Carbon::now());
+                });
+
+                $s = $s->keyBy("grp_key")
                         ->map(function ($a) {
                             $a->used = false;
         
@@ -141,6 +172,7 @@ class GateIn2InventoryController extends Controller
                 $_data = [];
 
                 $data = $data->map(function($item) {
+
                     $item->clr = $item->after_clr_id;
                     if ($item->clr == null) {
                         $item->clr = $item->reference_clr_id;
@@ -162,7 +194,7 @@ class GateIn2InventoryController extends Controller
                 });
                     
                 $serial = 1;
-                $data = collect($_data)->map(function($item) use ($buyers, $units, &$s, &$serial, $colors) {
+                $data = collect($_data)->map(function($item) use ($buyers, $units, &$s, &$serial, $colors, $maxDate, $supplier) {
                     if (isset($s[$item->grp_key])) {
                         $s[$item->grp_key]->used = true;
 
@@ -171,6 +203,8 @@ class GateIn2InventoryController extends Controller
                             $s[$item->grp_key]->qty = $s[$item->grp_key]->qty * 1.094;
                         }
                     }
+
+                    $item->sup_name = isset($supplier[$item->sup_id]) ? $supplier[$item->sup_id]->sup_name : '';
 
                     $item->serial = $serial;
                     $item->buyer = isset($buyers[$item->mr_buyer_b_id]) && isset($buyers[$item->mr_buyer_b_id]->b_shortname) ? $buyers[$item->mr_buyer_b_id]->b_shortname : '';
@@ -192,18 +226,21 @@ class GateIn2InventoryController extends Controller
                     $item->composition = isset($item->composition) ? htmlspecialchars($item->composition) : '';
                     $item->construction = isset($item->construction) ? htmlspecialchars($item->construction) : '';
                     $item->leftover = 0; // act as fallback
+                    $item->aging = '-';//isset($item->inspection_id) && isset($maxDate[$item->inspection_id]) ? $maxDate[$item->inspection_id]['aging'] : 0;
+                    $item->max_date = '-';//isset($item->inspection_id) && isset($maxDate[$item->inspection_id]) ? $maxDate[$item->inspection_id]['max_date'] : 0;
     
                     $serial++;
 
                     return $item;
                 })->filter();
                 
-                $s->map(function ($a) use (&$data, &$serial, $buyers, $units, $colors) {
+                $s->map(function ($a) use (&$data, &$serial, $buyers, $units, $colors, $maxDateStock, $supplier) {
                     if ($a->used == false) {
                         $data[] = (object)[
                             'serial' => $serial,
                             'buyer' => isset($buyers[$a->mr_buyer_b_id]) && isset($buyers[$a->mr_buyer_b_id]->b_shortname) ? $buyers[$a->mr_buyer_b_id]->b_shortname : '',
                             'unit' => isset($units[$a->unit_id]) && isset($units[$a->unit_id]['hr_unit_short_name']) ? $units[$a->unit_id]['hr_unit_short_name'] : '',
+                            'sup_name' => isset($supplier[$a->sup_id]) ? $supplier[$a->sup_id]->sup_name : '',
                             'order_code' => $a->order_code,
                             'order_year' => $a->order_year,
                             'pcd' => $a->pcd,
@@ -224,6 +261,8 @@ class GateIn2InventoryController extends Controller
                             'art_name' => $a->art_name,
                             'composition' => htmlspecialchars($a->composition) ?? '',
                             'construction' => htmlspecialchars($a->construction) ?? '',
+                            'aging' => isset($maxDateStock[$a->id]) ? $maxDateStock[$a->id]['aging'] : 0,
+                            'max_date' => isset($maxDateStock[$a->id]) ? $maxDateStock[$a->id]['max_date'] : 0
                         ];
 
                         $serial++;

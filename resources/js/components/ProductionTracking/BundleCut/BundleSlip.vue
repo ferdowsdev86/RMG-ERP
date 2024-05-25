@@ -74,8 +74,13 @@
                                                             <tr>
                                                                 <td class="td5 col1" style="font-size: 6pt;padding-left: 2px;">Color</td>
                                                                 <td class="col2" :class="part.stl_remarks.length > 20 ? 'td5p5' : 'td5p5'" style="font-size: 4pt; padding-right:0">
-                                                                    {{ part.clr_addt_name?part.clr_addt_name.substr(0,4)+'.':'' }}{{ (part.po_remarks.toString().slice(-3) || part.po_remarks.substr(0,4))+'(PO:'+part.po_no+')'+part.cnt_name }}
-                                                                    
+                                                                    <template v-if="part.bundle_category == 2">
+                                                                        {{ part.clr_addt_name?part.clr_addt_name.substr(0,6)+'.':'' }}
+                                                                        {{ part.po_remarks.substr(0,12) }}
+                                                                    </template>
+                                                                    <template v-else>
+                                                                        {{ part.clr_addt_name?part.clr_addt_name.substr(0,4)+'.':'' }}{{ (part.po_remarks.toString().slice(-3) || part.po_remarks.substr(0,4))+'(PO:'+part.po_no+')'+part.cnt_name }}
+                                                                    </template>
                                                                 </td>
                                                                 <td class="td5 col3" style="font-size: 6pt;padding-left: 1px;">St. Ply</td>
                                                                 <td class="td5 col4" style="text-align: center;padding-right: 2px;"><b style="font-size: 6pt;">{{ part.start_ply }}</b></td>

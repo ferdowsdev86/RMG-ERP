@@ -522,6 +522,12 @@
                                             </thead>
                                             <tbody>
                                                 <template v-if="inputField.order.length > 0">
+                                                    <tr>
+                                                        <td class="sticky-head2 text-right" colspan="8"><b>Total</b></td>
+                                                        <td class="sticky-head2 text-center"><b>{{ inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.transfer_qty),0) }}</b></td>
+                                                        <td class="sticky-head2 text-center" v-if="[8,17].includes(inputField.unit)"><b>{{ inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.reject_qty),0) }}</b></td>
+                                                        <td class="sticky-head2" colspan="2"></td>
+                                                    </tr>
                                                     <tr v-for="(po,i) in inputField.order" :key="i">
                                                         <td class="text-center">{{i+1}}</td>
                                                         <td class="text-center">{{po.b_name}}</td>
@@ -532,7 +538,7 @@
                                                         <td class="text-center">{{po.clr_name}}</td>
                                                         <td class="text-center">{{po.po_qty}}</td>
                                                         <td class="text-center">
-                                                            <input type="text" class="form-control text-center" v-model="po.transfer_qty" :id="`wash_qty_${po.po_id}`">
+                                                            <input type="text" class="form-control text-center" @input="![8,17].includes(inputField.unit) ? checkQty(po,i) : null" v-model="po.transfer_qty" :id="`wash_qty_${po.po_id}`">
                                                         </td>
                                                         <td class="text-center" v-if="[8,17].includes(inputField.unit)">
                                                             <input type="text" class="form-control text-center" v-model="po.reject_qty" :id="`wash_qty_${po.po_id}`">
@@ -542,6 +548,7 @@
                                                         </td>
                                                         <td><button type="button" class="btn btn-sm btn-danger"><i class="fa fa-trash" @click="inputField.order.splice(i,1)"></i></button></td>
                                                     </tr>
+
                                                 </template>
                                                 <template v-else>
                                                     <tr><td :colspan="[8,17].includes(inputField.unit) ? 12 : 11" class="text-center text-danger font-weight-bold">No Data Available</td></tr>
@@ -1112,6 +1119,14 @@ export default {
                 this.inputField.order = [];
             }
 
+        },
+        checkQty(po,i)
+        {
+            if(parseInt(po.transfer_qty) > parseInt(po.wash_qty))
+            {
+                po.transfer_qty = po.wash_qty;
+                $.notify(`Transfer qty can\'t be greater than cutting qty ${po.wash_qty}`,'error');
+            }
         }
     },
 };
@@ -1183,5 +1198,10 @@ export default {
     background:#089bab;
     color:white;
     z-index: 999;
+}
+.sticky-head2 {
+    position:sticky;
+    top: 42px;
+    background: white;
 }
 </style>

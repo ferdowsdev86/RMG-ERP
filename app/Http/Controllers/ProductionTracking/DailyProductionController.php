@@ -450,10 +450,10 @@ class DailyProductionController extends Controller
                     $operaId = [1];
                     $ignoreId = [3];
                 } elseif((int)$oprId == 9){
-                    $operaId = [2];
+                    $operaId = [1,2];
                     $ignoreId = [3];
                 } elseif((int)$oprId == 3){
-                    $operaId = [9,2];
+                    $operaId = [9,2,1];
                     $ignoreId = [3];
                 } else{
                     $operaId = [2];

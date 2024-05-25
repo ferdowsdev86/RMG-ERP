@@ -1144,8 +1144,10 @@ export default {
         this.production_month = this.current_month;
         this.shipmentFromDate = this.date.monthStartDate;
         this.shipmentToDate = this.date.monthEndDate;
+        this.previous_date = this.dailyDate;
         this.getBasedOnProductionMonthData();
         this.getBasedOnShipmentDateData();
+
         // this.getMonthlyData();
         this.getDailyEfficiency();
         this.getMonthlyEfficiency();

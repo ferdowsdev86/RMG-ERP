@@ -454,7 +454,7 @@ class DailyProductionController extends Controller
                     $ignoreId = [Line::OPR_FINISHING];
                 } elseif((int)$oprId == Line::OPR_FINISHING) {
                     $operaId = [Line::OPR_WASH, Line::OPR_SEWING, Line::OPR_CUTTING];
-                    $ignoreId = [Line::OPR_FINISHING];
+                    // $ignoreId = [Line::OPR_FINISHING];
                 } else {
                     $operaId = [Line::OPR_SEWING];
                     $ignoreId = [Line::OPR_FINISHING];
@@ -463,7 +463,11 @@ class DailyProductionController extends Controller
                 if ((int)$oprId == Line::OPR_FINISHING && $status == 'Out') {
                     $getDailyProdRec = collect($getDailyProductionAllData)->whereIn('mr_operation_type_id', [Line::OPR_SEWING, Line::OPR_WASH])->where('status', 'Out');
                 } else {
-                    $getDailyProdRec = collect($getDailyProductionAllData)->whereIn('mr_operation_type_id', $operaId)->whereNotIn('mr_operation_type_id', $ignoreId);
+                    $getDailyProdRec = collect($getDailyProductionAllData)->whereIn('mr_operation_type_id', $operaId);
+                    
+                    if (isset($ignoreId)) {
+                        $getDailyProdRec = $getDailyProdRec->whereNotIn('mr_operation_type_id', $ignoreId);
+                    }
                 }
                 
                 $getDailyProductionAllData = collect($getDailyProductionAllData)->whereIn('mr_operation_type_id', [$oprId]);
@@ -474,7 +478,9 @@ class DailyProductionController extends Controller
                 $getOrdIds = array_unique(array_column($getDailyProdRec->toArray(), 'order_id'));
                 // DB::enableQueryLog();
                 $query = DB::table('mr_purchase_order as p')
-                            ->select('p.po_id', 'p.mr_order_entry_order_id as order_id', 'o.order_code', 'stl.stl_no', DB::raw('CASE WHEN p.ref_po_no IS NOT NULL THEN p.ref_po_no ELSE p.po_no END as po_no'), 'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'p.remarks', 'p.created_at')
+                            ->select('p.po_id', 'p.mr_order_entry_order_id as order_id', 'o.order_code', 'stl.stl_no', 
+                                    DB::raw('CASE WHEN p.ref_po_no IS NOT NULL THEN p.ref_po_no ELSE p.po_no END as po_no'), 
+                                    'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'p.remarks', 'p.created_at')
                             // ->leftJoin('mbmcomm.export_child_po_info as expo', 'expo.mr_purchase_order_id', 'p.po_id')
                             // ->leftJoin('mbmcomm.export_master as em', 'em.id', 'expo.export_master_id')
                             // ->where('export_status', '!=', 1)

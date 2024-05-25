@@ -97,7 +97,7 @@
 
                                                 </template>
                                                 <template v-else>
-                                                    <tr><td colspan="10" style="text-align: center;">No Datqa Available</td></tr>
+                                                    <tr><td colspan="10" style="text-align: center;">No Data Available</td></tr>
                                                 </template>
                                             </tbody>
                                         </table>

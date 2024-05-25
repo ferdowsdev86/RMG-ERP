@@ -413,7 +413,7 @@ class DailyProductionController extends Controller
                 }
                 if (!$request->has('search') || $request->search['req_type'] == null) {
                     $query = $query->whereBetween('p.po_ex_fty', [$start_date, $end_date]);
-                    $getPo = $query->limit(10)->get();
+                    $getPo = $query->orderBy('p.po_ex_fty', 'asc')->limit(10)->get();
                 } else {
                     $query = $query->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id');
                     if (!is_null($request->search['po'])) {
@@ -429,7 +429,7 @@ class DailyProductionController extends Controller
                     if (!is_null($request->search['date'])) {
                         $query = $query->where('p.po_ex_fty', $request->search['date']);
                     }
-                    $getPo = $query->get();
+                    $getPo = $query->orderBy('p.po_ex_fty', 'asc')->get();
                 }
                 
                 $getPurchaseIds = array_unique(array_column($getPo->toArray(), 'po_id'));
@@ -446,21 +446,25 @@ class DailyProductionController extends Controller
                                                 ->where('prod_unit_id', $unitId)
                                                 ->get();
 
-                if((int)$oprId == 2){
-                    $operaId = [1];
-                    $ignoreId = [3];
-                } elseif((int)$oprId == 9){
-                    $operaId = [1,2];
-                    $ignoreId = [3];
-                } elseif((int)$oprId == 3){
-                    $operaId = [9,2,1];
-                    $ignoreId = [3];
-                } else{
-                    $operaId = [2];
-                    $ignoreId = [3];
+                if((int)$oprId == Line::OPR_SEWING) {
+                    $operaId = [Line::OPR_CUTTING];
+                    $ignoreId = [Line::OPR_FINISHING];
+                } elseif((int)$oprId == Line::OPR_WASH) {
+                    $operaId = [Line::OPR_CUTTING, Line::OPR_SEWING];
+                    $ignoreId = [Line::OPR_FINISHING];
+                } elseif((int)$oprId == Line::OPR_FINISHING) {
+                    $operaId = [Line::OPR_WASH, Line::OPR_SEWING, Line::OPR_CUTTING];
+                    $ignoreId = [Line::OPR_FINISHING];
+                } else {
+                    $operaId = [Line::OPR_SEWING];
+                    $ignoreId = [Line::OPR_FINISHING];
                 }
-                
-                $getDailyProdRec = collect($getDailyProductionAllData)->whereIn('mr_operation_type_id', $operaId)->whereNotIn('mr_operation_type_id', $ignoreId);
+
+                if ((int)$oprId == Line::OPR_FINISHING && $status == 'Out') {
+                    $getDailyProdRec = collect($getDailyProductionAllData)->whereIn('mr_operation_type_id', [Line::OPR_SEWING, Line::OPR_WASH])->where('status', 'Out');
+                } else {
+                    $getDailyProdRec = collect($getDailyProductionAllData)->whereIn('mr_operation_type_id', $operaId)->whereNotIn('mr_operation_type_id', $ignoreId);
+                }
                 
                 $getDailyProductionAllData = collect($getDailyProductionAllData)->whereIn('mr_operation_type_id', [$oprId]);
                 $getPurchaseIds = array_unique(array_column($getDailyProdRec->toArray(), 'po_id'));
@@ -487,9 +491,9 @@ class DailyProductionController extends Controller
                 // $getPo = $query->get();
                 if (!$request->has('search') || $request->search['req_type'] == null) {
                     // $query = $query->whereBetween('p.po_ex_fty', [$start_date, $end_date]);
-                    $getPo = $query->limit(10)->get();
+                    $getPo = $query->orderBy('p.po_ex_fty', 'asc')->limit(10)->get();
                 } else {
-                    $getPo = $query->get();
+                    $getPo = $query->orderBy('p.po_ex_fty', 'asc')->get();
                     
                     if (!is_null($request->search['po'])) {
                         $getPo = $getPo->filter(function($po) use ($request) {

@@ -358,7 +358,11 @@ class DailyProductionListService extends BaseService
             $poIds = $line_wise_po_production_qty->pluck('po_id')->toArray();
             $clrIds = $line_wise_po_production_qty->pluck('clr_id')->toArray();
 
-            if (in_array((int)$oprId, [Line::OPR_SEWING, Line::OPR_FINISHING, Line::OPR_WASH]) && $status == 'Out') {
+            // if (($oprId == Line::OPR_FINISHING) && $status == 'Out') {
+            //     dd($poIds);
+            // }
+
+            if (in_array((int)$oprId, [Line::OPR_SEWING, Line::OPR_WASH]) && $status == 'Out') {
                 // total in till date
                 $totalInQtyTillDate = DB::table('daily_productions as dp')
                                                 ->select(DB::raw('SUM(`prod_qty`) as total_prod_qty'), 'pt.hr_line_id', DB::raw("CONCAT_WS('-', pt.hr_line_id, dp.po_id, dp.clr_id) as grp_key"))

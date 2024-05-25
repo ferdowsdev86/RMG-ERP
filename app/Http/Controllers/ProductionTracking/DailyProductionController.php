@@ -1036,8 +1036,15 @@ class DailyProductionController extends Controller
                     }
                 }
 
-                // dd($poCutData, $nonPos);
-                $cutData = array_merge((array)$poCutData, (array)$nonPos);
+                
+                if(count($poCutData) > 0 && count($nonPos) > 0){
+                    $cutData = array_merge((array)$poCutData, (array)$nonPos);
+                }elseif (count($poCutData) > 0) {
+                    $cutData = (array)$poCutData;
+                }else{
+                    $cutData = (array)$nonPos;
+                }
+                
                 $data['cut_data'] = $cutData;
             }
             return view('production.daily-production.scan-barcode-process', compact('data'));

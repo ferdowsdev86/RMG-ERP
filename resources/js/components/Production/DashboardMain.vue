@@ -50,12 +50,8 @@
                                 <p class="text-center">Monthly - <input type="month" v-model="monthlyDate"
                                         @change.prevent="getMonthlyData" /></p>
                             </div> -->
-
-                            <div class="col-md-5">
-
-                            </div>
                             <!--Start :: Buyer Wise Daily Production -->
-                            <div class="col">
+                            <div class="col-md-5">
                                 <table class="table table-borderless w-100 mb-0"><tbody><tr><td style="height:38px;text-align: left;"><b style="font-size: 11px;">Buyer Wise Daily Production</b></td></tr></tbody></table>
                                 <table class="table table-striped table-sm table-bordered w-100">
                                     <thead>

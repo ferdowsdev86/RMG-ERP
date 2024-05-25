@@ -50,27 +50,27 @@
 
                                         <div class="col-md-1">
                                             <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
-                                                <input type="checkbox" id="has_incomplete" class="custom-control-input bg-primary unit" v-model="fields.has_incomplete" value="1">
+                                                <input type="checkbox" id="has_incomplete" class="custom-control-input bg-primary unit" v-model="fields.has_incomplete" @change="incompleteToggle()" value="1">
                                                 <label for="has_incomplete" class="custom-control-label">In&nbsp;process</label>
                                             </div>
                                         </div>
                                         <div class="col-md-1">
                                             <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
-                                                <input type="checkbox" id="has_inventory" class="custom-control-input bg-primary unit" v-model="fields.has_inventory" value="1">
+                                                <input type="checkbox" id="has_inventory" class="custom-control-input bg-primary unit" v-model="fields.has_inventory" @change="inventoryToggle()" value="1">
                                                 <label for="has_inventory" class="custom-control-label">Inventory</label>
                                             </div>
                                         </div>
 
                                         <div class="col-md-1">
                                             <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
-                                                <input type="checkbox" id="has_stock" class="custom-control-input bg-primary unit" v-model="fields.has_stock" value="1">
+                                                <input type="checkbox" id="has_stock" class="custom-control-input bg-primary unit" v-model="fields.has_stock" @change="stockToggle()" value="1">
                                                 <label for="has_stock" class="custom-control-label">Stock</label>
                                             </div>
                                         </div>
 
                                         <div class="col-md-1">
                                             <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
-                                                <input type="checkbox" id="has_leftover" class="custom-control-input bg-primary unit" v-model="fields.has_leftover" value="1">
+                                                <input type="checkbox" id="has_leftover" class="custom-control-input bg-primary unit" v-model="fields.has_leftover" @change="leftoverToggle()" value="1">
                                                 <label for="has_leftover" class="custom-control-label">Leftover</label>
                                             </div>
                                         </div>
@@ -89,38 +89,76 @@
                                     </div>
 
                                     <div class="row">
+                                        <div class="col-4">
+                                            <div class="btn-group column-hide-show" role="group">
+                                                <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm rounded-pill dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                    <i class="lar la-eye-slash"></i>
+                                                </button>
+                                                <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px" @click.stop>
+                                                    <div class="dropdown-item">
+                                                        <h6 class="bold">
+                                                            You can show or hide your specific column
+                                                        </h6>
+                                                    </div>
+                                                    <hr>
+                                                    <div class="dropdown-item scroll">
+                                                        <div class="row pt-2">
+                                                            <div class="col-12 d-flex justify-content-between" v-for="(column, column_index) in availableColumn" :key="column_index" style="padding-bottom: 0px; padding-top: 3px">
+                                                                <h6 :style="column.isDisabled ? 'text-decoration: line-through;' : ''">{{ column.name }}</h6>
+                                                                <div
+                                                                    class="custom-control custom-switch custom-switch-color custom-control-inline m-0">
+                                                                    <input type="checkbox" class="custom-control-input bg-primary float-right" @change="column.isVisible = !column.isVisible; reflectOnCheckbox(column_index)" :id="column_index" :checked="column.isVisible" :disabled="column.isDisabled">
+                                                                    <label class="custom-control-label" style="min-width: 0px;" :for="column_index"></label>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <hr>
+                                                    <div class="dropdown-item">
+                                                        <button class="btn btn-sm btn-default float-right" type="button" @click="resetColumnHide">
+                                                            Clear
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
                                         <div class="table-responsive">
                                             <table class="table table-striped table-bordered  table-hover table-fixed item-table-head">
                                                 <thead>
                                                     <tr class="bg-primary">
-                                                        <th class="vertical-align" rowspan="2" style="width: 40px;">SL</th>
-                                                        <th class="vertical-align" rowspan="2">Buyer</th>
-                                                        <th class="vertical-align" rowspan="2">Order Unit</th>
-                                                        <th class="vertical-align" rowspan="2" style="width: 120px; position: relative; padding: 5px 3px;">
+                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">SL</th>
+                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible">Buyer</th>
+                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Mill')).isVisible">Mill</th>
+                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Order Unit')).isVisible">Order Unit</th>
+                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); width: 120px; position: relative; padding: 5px 3px;" v-if="(availableColumn.find(({ name }) => name === 'Order Code')).isVisible">
                                                             <input type="text" v-model="search.order_code" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Order Code" /><i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" v-if="search.order_code && search.order_code.length > 0" @click="search.order_code = null; getReport('web', 1, true)" class="las la-times-circle"></i>
                                                         </th>
-                                                        <!-- <th class="vertical-align" rowspan="2">Order Month Year</th> -->
-                                                        <th class="vertical-align" rowspan="2">PCD</th>
-                                                        <!-- <th class="vertical-align" rowspan="2">Ex Factory Date</th> -->
-                                                        <th class="vertical-align" rowspan="2">Order Qty.</th>
-                                                        <th class="vertical-align" rowspan="2">Color</th>
-                                                        <th class="vertical-align" rowspan="2">Style</th>
-                                                        <th class="vertical-align" rowspan="2">Article</th>
-                                                        <th class="vertical-align" rowspan="2">Composition</th>
-                                                        <!-- <th class="vertical-align" rowspan="2">Construction</th> -->
-                                                        <th class="vertical-align" rowspan="2">PI</th>
-                                                        <th class="vertical-align" rowspan="2">Gate In</th>
-                                                        <th class="vertical-align" rowspan="2">Item</th>
-                                                        <th class="vertical-align" rowspan="2">UOM</th>
+                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); min-width: 70px;" v-if="(availableColumn.find(({ name }) => name === 'Garment Ex-Factory')).isVisible">Garment Ex-factory</th>
                                                         
-                                                        <th colspan="2" class="text-center">Inventory</th>
-                                                        <th colspan="2" class="text-center">Stock</th>
+                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); min-width: 70px;" v-if="(availableColumn.find(({ name }) => name === 'PCD')).isVisible">PCD</th>
+                                                        
+                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Order Qty.')).isVisible">Order Qty.</th>
+                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Color')).isVisible">Color</th>
+                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Style')).isVisible">Style</th>
+                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Article')).isVisible">Article</th>
+                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Composition')).isVisible">Composition</th>
+                                                        
+                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'PI')).isVisible">PI</th>
+                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Gate In')).isVisible">Gate In</th>
+                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Item')).isVisible">Item</th>
+                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'UOM')).isVisible">UOM</th>
+                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Aging')).isVisible">Aging</th>
+                                                        <th :colspan="Number((availableColumn.find(({ name }) => name === 'In Process')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Inventory')).isVisible)" class="text-center" v-if="(availableColumn.find(({ name }) => name === 'In Process')).isVisible || (availableColumn.find(({ name }) => name === 'Inventory')).isVisible">Inventory</th>
+                                                        <th :colspan="Number((availableColumn.find(({ name }) => name === 'Stock')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Leftover')).isVisible)" class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Stock')).isVisible || (availableColumn.find(({ name }) => name === 'Leftover')).isVisible">Stock</th>
                                                     </tr>
                                                     <tr class="bg-primary">
-                                                        <th>In&nbsp;process</th>
-                                                        <th>Inventory</th>
-                                                        <th>Stock</th>
-                                                        <th>Leftover</th>
+                                                        <th class="vertical-align" v-if="(availableColumn.find(({ name }) => name === 'In Process')).isVisible">In&nbsp;process</th>
+                                                        <th class="vertical-align" v-if="(availableColumn.find(({ name }) => name === 'Inventory')).isVisible">Inventory</th>
+                                                        <th class="vertical-align" v-if="(availableColumn.find(({ name }) => name === 'Stock')).isVisible">Stock</th>
+                                                        <th class="vertical-align" v-if="(availableColumn.find(({ name }) => name === 'Leftover')).isVisible">Leftover</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody v-if="loading" style="position: relative; width: 100%; height: 400px;">
@@ -138,62 +176,86 @@
                                                 </tbody>
                                                 <tbody v-else>
                                                     <template>
-                                                        <template v-if="summary != null">
+                                                        <template v-if="summary != null && 
+                                                                        ((availableColumn.find(({ name }) => name === 'In Process')).isVisible || 
+                                                                        (availableColumn.find(({ name }) => name === 'Inventory')).isVisible || 
+                                                                        (availableColumn.find(({ name }) => name === 'Stock')).isVisible || 
+                                                                        (availableColumn.find(({ name }) => name === 'Leftover')).isVisible)">
                                                             <tr>
-                                                                <td colspan="14">&nbsp;</td>
-                                                                <th class="text-right"><template v-if="prev_request && prev_request.has_incomplete == 'true'">{{ numberFormat(summary.incomplete_stock_qty, 0, '.', ',') }}</template></th>
-                                                                <th class="text-right"><template v-if="prev_request && prev_request.has_inventory == 'true'">{{ numberFormat(summary.inventory_qty, 0, '.', ',') }}</template></th>
-                                                                <th class="text-right"><template v-if="prev_request && prev_request.has_stock == 'true'">{{ numberFormat(summary.stock_qty, 0, '.', ',') }}</template></th>
-                                                                <th class="text-right"><template v-if="prev_request && prev_request.has_leftover == 'true'">{{ numberFormat(summary.leftover, 0, '.', ',') }}</template></th>
-                                                                
+                                                                <td :colspan="Number((availableColumn.find(({ name }) => name === 'Serial')).isVisible) + 
+                                                                            Number((availableColumn.find(({ name }) => name === 'Buyer')).isVisible) + 
+                                                                            Number((availableColumn.find(({ name }) => name === 'Mill')).isVisible) + 
+                                                                            Number((availableColumn.find(({ name }) => name === 'Order Unit')).isVisible) +
+                                                                            Number((availableColumn.find(({ name }) => name === 'Order Code')).isVisible) +
+                                                                            Number((availableColumn.find(({ name }) => name === 'Garment Ex-Factory')).isVisible) + 
+                                                                            Number((availableColumn.find(({ name }) => name === 'PCD')).isVisible) + 
+                                                                            Number((availableColumn.find(({ name }) => name === 'Order Qty.')).isVisible) + 
+                                                                            Number((availableColumn.find(({ name }) => name === 'Color')).isVisible) + 
+                                                                            Number((availableColumn.find(({ name }) => name === 'Style')).isVisible) + 
+                                                                            Number((availableColumn.find(({ name }) => name === 'Article')).isVisible) + 
+                                                                            Number((availableColumn.find(({ name }) => name === 'Composition')).isVisible) + 
+                                                                            Number((availableColumn.find(({ name }) => name === 'PI')).isVisible) + 
+                                                                            Number((availableColumn.find(({ name }) => name === 'Gate In')).isVisible) + 
+                                                                            Number((availableColumn.find(({ name }) => name === 'Item')).isVisible) + 
+                                                                            Number((availableColumn.find(({ name }) => name === 'UOM')).isVisible) + 
+                                                                            Number((availableColumn.find(({ name }) => name === 'Aging')).isVisible)">&nbsp;</td>
+                                                                <th class="text-right" v-if="(availableColumn.find(({ name }) => name === 'In Process')).isVisible">
+                                                                    <template v-if="prev_request && prev_request.has_incomplete == 'true'">{{ numberFormat(summary.incomplete_stock_qty, 0, '.', ',') }}</template>
+                                                                </th>
+                                                                <th class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Inventory')).isVisible">
+                                                                    <template v-if="prev_request && prev_request.has_inventory == 'true'">{{ numberFormat(summary.inventory_qty, 0, '.', ',') }}</template>
+                                                                </th>
+                                                                <th class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Stock')).isVisible">
+                                                                    <template v-if="prev_request && prev_request.has_stock == 'true'">{{ numberFormat(summary.stock_qty, 0, '.', ',') }}</template>
+                                                                </th>
+                                                                <th class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Leftover')).isVisible">
+                                                                    <template v-if="prev_request && prev_request.has_leftover == 'true'">{{ numberFormat(summary.leftover, 0, '.', ',') }}</template>
+                                                                </th>
                                                             </tr>
                                                         </template>
                                                         <template v-if="tableData.length > 0">
                                                             <tr v-for="(data, key) in tableData" :key="key">
                                                                 <td>{{ (meta.current_page * meta.per_page) - meta.per_page + key + 1  }}</td>
-                                                                <td>{{ data.buyer }}</td>
-                                                                <td>{{ data.unit }}</td>
-                                                                <td>{{ data.order_code }}</td>
-                                                                <!-- <td>{{ data.order_month }}, {{ data.order_year }}</td> -->
-                                                                <td>{{ data.pcd }}</td>
-                                                                <!-- <td>{{ data.ex_factory_date }}</td> -->
-                                                                <td class="text-right">{{ numberFormat(data.order_qty, 2, '.', ',') }}</td>
-                                                                <td>{{ data.color }}</td>
-                                                                <td>{{ data.stl_no }}</td>
-                                                                <td>
+                                                                <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.buyer">{{ data.buyer }}</td>
+                                                                <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Mill')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.sup_name">{{ data.sup_name }}</td>
+                                                                <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Order Unit')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.unit">{{ data.unit }}</td>
+                                                                <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Order Code')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.order_code">{{ data.order_code }}</td>
+                                                                <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Garment Ex-Factory')).isVisible">{{ data.ex_factory_date }}</td>
+                                                                
+                                                                <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'PCD')).isVisible">{{ data.pcd }}</td>
+                                                                
+                                                                <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Order Qty.')).isVisible">{{ numberFormat(data.order_qty, 0, '.', ',') }}</td>
+                                                                <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Color')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.color">{{ data.color }}</td>
+                                                                <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Style')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.stl_no">{{ data.stl_no }}</td>
+                                                                <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Article')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.art_name">
                                                                     <template v-if="data.art_name">
                                                                         {{ data.art_name }}
                                                                     </template>
                                                                     <template v-else>-</template>
                                                                 </td>
-                                                                <td>
+                                                                <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Composition')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.composition">
                                                                     <template v-if="data.composition">
                                                                         {{ data.composition }}
                                                                     </template>
                                                                     <template v-else>-</template>
                                                                 </td>
-                                                                <!-- <td>
-                                                                    <template v-if="data.construction">
-                                                                        {{ data.construction }}
-                                                                    </template>
-                                                                    <template v-else>-</template>
-                                                                </td> -->
-                                                                <td>
+                                                                <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'PI')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.pi_no">
                                                                     <a :href="`pi/view/${data.pi_id}/?view_type=store_view`" target="_blank">{{ data.pi_no }}</a>
                                                                 </td>
-                                                                <td>{{ data.gate_in_code }}</td>
-                                                                <td>{{ data.item_name }}</td>
-                                                                <td>Yard</td>
-                                                                <td class="text-right">
+                                                                <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Gate In')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.gate_in_code">{{ data.gate_in_code }}</td>
+                                                                <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Item')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.item_name">{{ data.item_name }}</td>
+                                                                <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'UOM')).isVisible">Yard</td>
+                                                                <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Aging')).isVisible" :data-max-date="data.max_date">{{ data.aging }}</td>
+                                                                <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'In Process')).isVisible">
                                                                     <span class="hover-text-primary" style="cursor: pointer;" @click="openTimeLine(data)">{{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}</span>
                                                                 </td>
-                                                                <td class="text-right">{{ numberFormat(data.inventory_qty, 2, '.', ',') }}</td>
-                                                                <td class="text-right">{{ numberFormat(data.stock_qty, 2, '.', ',') }}</td>
-                                                                <td class="text-right">{{ numberFormat(data.leftover, 2, '.', ',') }}</td>
+                                                                <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Inventory')).isVisible">{{ numberFormat(data.inventory_qty, 2, '.', ',') }}</td>
+                                                                <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Stock')).isVisible">{{ numberFormat(data.stock_qty, 2, '.', ',') }}</td>
+                                                                <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Leftover')).isVisible">{{ numberFormat(data.leftover, 2, '.', ',') }}</td>
                                                             </tr>
                                                         </template>
                                                         <tr v-else>
-                                                            <td colspan="18" class="text-center">
+                                                            <td colspan="21" class="text-center">
                                                                 <div class="alert alert-primary" role="alert">
                                                                     <div class="iq-alert-text">{{ fallbackMessge }}</div>
                                                                 </div>
@@ -381,6 +443,30 @@
                 fabricInspectionModal: false,
                 // units: this.attributes.units,
                 // categories: this.attributes.categories,
+
+                availableColumn: [
+                    { sl: 1, name: "Serial", isVisible: true, isDisabled: true },
+                    { sl: 2, name: "Buyer", isVisible: true, isDisabled: false },
+                    { sl: 3, name: "Mill", isVisible: true, isDisabled: false },
+                    { sl: 4, name: "Order Unit", isVisible: true, isDisabled: false },
+                    { sl: 5, name: "Order Code", isVisible: true, isDisabled: false },
+                    { sl: 6, name: "Garment Ex-Factory", isVisible: true, isDisabled: false },
+                    { sl: 7, name: "PCD", isVisible: false, isDisabled: false },
+                    { sl: 8, name: "Order Qty.", isVisible: true, isDisabled: false },
+                    { sl: 9, name: "Color", isVisible: true, isDisabled: false },
+                    { sl: 10, name: "Style", isVisible: true, isDisabled: false },
+                    { sl: 11, name: "Article", isVisible: true, isDisabled: false },
+                    { sl: 12, name: "Composition", isVisible: true, isDisabled: false },
+                    { sl: 13, name: "PI", isVisible: true, isDisabled: false },
+                    { sl: 14, name: "Gate In", isVisible: false, isDisabled: false },
+                    { sl: 15, name: "Item", isVisible: true, isDisabled: false },
+                    { sl: 16, name: "UOM", isVisible: true, isDisabled: false },
+                    { sl: 17, name: "Aging", isVisible: true, isDisabled: false },
+                    { sl: 18, name: "In Process", isVisible: true, isDisabled: false },
+                    { sl: 19, name: "Inventory", isVisible: true, isDisabled: false },
+                    { sl: 20, name: "Stock", isVisible: true, isDisabled: false },
+                    { sl: 21, name: "Leftover", isVisible: true, isDisabled: false },
+                ],
             };
         },
         props: ["attributes"],
@@ -394,6 +480,44 @@
             }
         },
         methods: {
+            incompleteToggle() {
+                this.toggling(this.fields.has_incomplete, 17);
+            },
+            inventoryToggle() {
+                this.toggling(this.fields.has_inventory, 18);
+            },
+            stockToggle() {
+                this.toggling(this.fields.has_stock, 19);
+            },
+            leftoverToggle() {
+                this.toggling(this.fields.has_leftover, 20);
+            },
+            toggling(val, key) {
+                // console.log(Object.values(Object.values(this.availableColumn)[key]), key);
+                this.availableColumn[key].isVisible = val;
+            },
+
+            reflectOnCheckbox(index) {
+                switch(index) {
+                    case 17:
+                        this.fields.has_incomplete = this.fields.has_incomplete ? false : true;
+                        break;
+                    case 18:
+                        this.fields.has_inventory = this.fields.has_inventory ? false : true;
+                        break;
+                    case 19:
+                        this.fields.has_stock = this.fields.has_stock ? false : true;
+                        break;
+                    case 20:
+                        this.fields.has_leftover = this.fields.has_leftover ? false : true;
+                        break;
+                }
+            },
+            resetColumnHide() {
+                this.availableColumn.map(item => {
+                    return item.isVisible = true
+                })
+            },
             getPaginate(page) {
                 this.getReport('web');
             },
@@ -691,4 +815,36 @@
     }
 
 
+    #per-page-dropdown:hover {
+        background-color: #089bab !important;
+        color: #ffffff !important;
+    }
+
+    .scroll {
+        height: 140px;
+        width: 100%;
+        overflow-y: auto;
+    }
+
+    .scroll:active::-webkit-scrollbar-thumb,
+    .scroll:focus::-webkit-scrollbar-thumb,
+    .scroll:hover::-webkit-scrollbar-thumb {
+        visibility: visible;
+    }
+
+    .scroll::-webkit-scrollbar-thumb {
+        background-color: darkgrey;
+        visibility: hidden;
+    }
+
+    .scroll::-webkit-scrollbar {
+        width: 4px;
+        height: 4px;
+    }
+    .line-clamp-1 {
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;  
+        overflow: hidden;
+    }
 </style>

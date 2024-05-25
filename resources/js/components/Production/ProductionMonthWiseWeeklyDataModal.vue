@@ -63,10 +63,7 @@
                                                     <th class="text-center bg-primary text-white sticky-head">Buyer</th>
                                                     <th class="text-center bg-primary text-white sticky-head">Style</th>
                                                     <th class="text-center bg-primary text-white sticky-head">Order No.</th>
-                                                    <th class="text-center bg-primary text-white sticky-head">PO</th>
-                                                    <th class="text-center bg-primary text-white sticky-head">Color</th>
-                                                    <th class="text-center bg-primary text-white sticky-head">Delivery Date</th>
-                                                    <th class="text-center bg-primary text-white sticky-head">Order Qty</th>
+                                                    <th class="text-center bg-primary text-white sticky-head">Target Qty</th>
                                                     <th class="text-center bg-primary text-white sticky-head">Cutting</th>
                                                     <th class="text-center bg-primary text-white sticky-head">Sewing</th>
                                                     <th class="text-center bg-primary text-white sticky-head">Wash</th>
@@ -77,8 +74,8 @@
                                             <tbody>
                                                 <template v-if="production_data.items.length > 0">
                                                     <tr>
-                                                        <td class="sticky-header2" colspan="7" style="font-weight: bold;text-align: right;">Total</td>
-                                                        <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalOrderQty }}</td>
+                                                        <td class="sticky-header2" colspan="4" style="font-weight: bold;text-align: right;">Total</td>
+                                                        <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalTargetQty }}</td>
                                                         <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalCutting }}</td>
                                                         <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalSewing }}</td>
                                                         <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalWash }}</td>
@@ -88,22 +85,19 @@
                                                     <tr v-for="(po,i) in production_data.items" :key="i">
                                                         <td style="text-align: center;">{{ i+1 }}</td>
                                                         <td style="text-align: center;">{{ po.b_name }}</td>
-                                                        <td style="text-align: center;white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;">{{ po.style_no }}</td>
+                                                        <td style="text-align: center;white-space: nowrap;">{{ po.style_no }}</td>
                                                         <td style="text-align: center;">{{ po.order_no }}</td>
-                                                        <td style="text-align: center;">{{ po.po_no }}</td>
-                                                        <td style="text-align: center;white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;">{{ po.clr_name }}</td>
-                                                        <td style="text-align: center;white-space: nowrap; ">{{ po.po_ex_fty }}</td>
-                                                        <td style="text-align: center;">{{ po.po_qty }}</td>
-                                                        <td style="text-align: center;">{{ po.cutting }}</td>
-                                                        <td style="text-align: center;">{{ po.sewing }}</td>
-                                                        <td style="text-align: center;">{{ po.wash }}</td>
-                                                        <td style="text-align: center;">{{ po.finishing }}</td>
-                                                        <td style="text-align: center;">{{ po.shipped }}</td>
+                                                        <td style="text-align: center;">{{ numberFormat(po.target_qty) }}</td>
+                                                        <td style="text-align: center;">{{ numberFormat(po.cutting) }}</td>
+                                                        <td style="text-align: center;">{{ numberFormat(po.sewing) }}</td>
+                                                        <td style="text-align: center;">{{ numberFormat(po.wash) }}</td>
+                                                        <td style="text-align: center;">{{ numberFormat(po.finishing) }}</td>
+                                                        <td style="text-align: center;">{{ numberFormat(po.shipped) }}</td>
                                                     </tr>
 
                                                 </template>
                                                 <template v-else>
-                                                    <tr><td colspan="13" style="text-align: center;">No Datqa Available</td></tr>
+                                                    <tr><td colspan="10" style="text-align: center;">No Datqa Available</td></tr>
                                                 </template>
                                             </tbody>
                                         </table>
@@ -129,9 +123,9 @@ export default {
     },
     computed:{
 
-        totalOrderQty()
+        totalTargetQty()
         {
-            return this.production_data.items.length > 0 ? this.numberFormat(this.production_data.items.reduce((total,b) => parseInt(total) + parseInt(b.po_qty||0),0)) : 0;
+            return this.production_data.items.length > 0 ? this.numberFormat(this.production_data.items.reduce((total,b) => parseInt(total) + parseInt(b.target_qty||0),0)) : 0;
         },
         totalCutting()
         {
@@ -200,7 +194,7 @@ export default {
     position: sticky;
     top:87px;
     z-index: 999;
-    background: #fff;
+    background: #cdffe0;
 }
 .sticky-footer{
     position: sticky;

@@ -109,16 +109,11 @@ class DashboardController extends Controller
         // ->get()->keyBy('po_id');
         // $po_ids = collect($purchase_orders)->pluck('po_id')->all();
 
-        $productionAchieved = collect(DB::table('daily_productions as p')
-            ->select('p.prod_unit_id', 'p.prod_qty', 'p.mr_operation_type_id', 'p.prod_date', 'o.mr_buyer_b_id as buyer_id')
-            ->leftJoin('mr_order_entry as o', 'p.order_id', 'o.order_id')
-            ->where('p.status', 'Out')
-            ->whereIn('p.prod_unit_id', collect($accessUnit)->pluck('unit_id'))
-            ->where('p.prod_date', $dailyDate)
-            // ->whereIn('p.po_id',$po_ids)
-            ->orderBy('p.prod_unit_id', 'asc')
-            ->get());
-        $getPacking = DB::table('mbm_production.pr_challan_child as pc')
+        $productionAchieved = $this->productionAchieved(collect($accessUnit)->pluck('unit_id'),$dailyDate);
+        if($productionAchieved->where('mr_operation_type_id',2)->sum('prod_qty') > 0)
+        {
+            $dailyProduction = $productionAchieved;
+            $getPacking = DB::table('mbm_production.pr_challan_child as pc')
             ->join('mbm_production.pr_challan_master as pm','pc.pr_challan_master_id','pm.id')
             ->join('mr_purchase_order as po','pc.po_id','po.po_id')
             ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
@@ -130,6 +125,27 @@ class DashboardController extends Controller
             ->groupBy('o.mr_buyer_b_id')
             ->get()
             ->pluck('ship_qty', 'mr_buyer_b_id');
+        }else{
+            if(date('l',strtotime($dailyDate)) == 'Friday')
+            {
+                $dailyProduction = $this->productionAchieved(collect($accessUnit)->pluck('unit_id'),date('Y-m-d',strtotime($dailyDate.' -1 day')));
+                $previousDate = date('Y-m-d',strtotime($dailyDate.' -1 day'));
+                $getPacking = DB::table('mbm_production.pr_challan_child as pc')
+                ->join('mbm_production.pr_challan_master as pm','pc.pr_challan_master_id','pm.id')
+                ->join('mr_purchase_order as po','pc.po_id','po.po_id')
+                ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+                ->whereBetween('pm.challan_date', [$previousDate, $previousDate])
+                ->where('pm.challan_type',0)
+                ->whereIn('pm.unit_id', collect($accessUnit)->pluck('unit_id'))
+                // ->whereIn('pc.po_id',$po_ids)
+                ->selectRaw("o.mr_buyer_b_id,SUM(pc.shift_qty) as ship_qty")
+                ->groupBy('o.mr_buyer_b_id')
+                ->get()
+                ->pluck('ship_qty', 'mr_buyer_b_id');
+            }
+        }
+
+
 
         $unitWiseDailyProductionAchieved = collect($productionAchieved)->where('mr_operation_type_id', 2)->groupBy('prod_unit_id', true)->map(function($q){
             return $q->sum('prod_qty')??0;
@@ -157,16 +173,16 @@ class DashboardController extends Controller
         }
         // dd($productionAchieved);
         $buyers = DB::table('mr_buyer')->pluck('b_shortname','b_id')->toArray();
-        $oprWiseData['buyer'] = collect($buyers)->map(function($buyer_name, $b_id)use($productionAchieved,$getPacking){
+        $oprWiseData['buyer'] = collect($buyers)->map(function($buyer_name, $b_id)use($dailyProduction,$getPacking){
             $p = (object)[];
             $p->b_id = $b_id;
             $p->buyer_name = $buyer_name;
-            $p->cutting = collect($productionAchieved)->where('buyer_id',$p->b_id)->where('mr_operation_type_id', 1)->sum('prod_qty')??0;
-            $p->sewing = collect($productionAchieved)->where('buyer_id',$p->b_id)->where('mr_operation_type_id', 2)->sum('prod_qty')??0;
-            $p->finishing = collect($productionAchieved)->where('buyer_id',$p->b_id)->where('mr_operation_type_id', 3)->sum('prod_qty')??0;
+            $p->cutting = collect($dailyProduction)->where('buyer_id',$p->b_id)->where('mr_operation_type_id', 1)->sum('prod_qty')??0;
+            $p->sewing = collect($dailyProduction)->where('buyer_id',$p->b_id)->where('mr_operation_type_id', 2)->sum('prod_qty')??0;
+            $p->finishing = collect($dailyProduction)->where('buyer_id',$p->b_id)->where('mr_operation_type_id', 3)->sum('prod_qty')??0;
             $p->shipped = $getPacking[$p->b_id]??0;
-            $p->wash =collect($productionAchieved)->where('buyer_id',$p->b_id)->where('mr_operation_type_id', 9)->sum('prod_qty')??0;
-            $p->total = collect($productionAchieved)->sum('prod_qty')??0;
+            $p->wash =collect($dailyProduction)->where('buyer_id',$p->b_id)->where('mr_operation_type_id', 9)->sum('prod_qty')??0;
+            $p->total = collect($dailyProduction)->sum('prod_qty')??0;
             return ($p->cutting+$p->sewing+$p->finishing+$p->wash+$p->shipped) > 0 ? $p : null;
         })->filter()->values()->sortByDesc('total');
         $oprWiseData['summary']['cutting'] = collect($oprWiseData['buyer'])->sum('cutting')??0;
@@ -203,6 +219,19 @@ class DashboardController extends Controller
             return view('production.dashboard', compact('dailyBlock', 'weeklyData', 'monthlyEffiData', 'unitPermission', 'unitWiseDailyProductionTarget',
              'unitWiseDailyProductionAchieved', 'unitsShipment', 'oprWiseData','current_month','date'));
         }
+    }
+
+    private function productionAchieved($units,$date)
+    {
+        return collect(DB::table('daily_productions as p')
+            ->select('p.prod_unit_id', 'p.prod_qty', 'p.mr_operation_type_id', 'p.prod_date', 'o.mr_buyer_b_id as buyer_id')
+            ->leftJoin('mr_order_entry as o', 'p.order_id', 'o.order_id')
+            ->where('p.status', 'Out')
+            ->whereIn('p.prod_unit_id', $units)
+            ->where('p.prod_date', $date)
+            // ->whereIn('p.po_id',$po_ids)
+            ->orderBy('p.prod_unit_id', 'asc')
+            ->get());
     }
 
     private function getDailyPlan($dailyDate, $unit)

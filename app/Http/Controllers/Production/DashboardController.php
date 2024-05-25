@@ -2960,74 +2960,45 @@ class DashboardController extends Controller
             $weekStartDate = Carbon::now()->addWeek()->startOfWeek(Carbon::SATURDAY)->format('Y-m-d');
             $weekEndDate = Carbon::now()->addWeek()->endOfWeek(Carbon::FRIDAY)->format('Y-m-d');
         }
-
-        $planPos = DB::table('line_loading_plan as llp')
+        $plan_data = DB::table('line_loading_plan as llp')
         ->join('mr_order_entry as o','llp.order_no','o.order_code')
-        ->join('mr_purchase_order as po','o.order_id','po.mr_order_entry_order_id')
-        ->select('po.po_no','po.po_id','po.po_ex_fty',DB::raw("DATE_ADD(po.po_ex_fty, INTERVAL 7 DAY) as new_ex_fty"),
-        'po.po_qty','po.clr_id','llp.style_no','llp.order_no','llp.sew_start','llp.sew_end','o.mr_buyer_b_id as b_id')
-        // ->where(function($query) use ($weekStartDate, $weekEndDate) {
-        //     $query->whereBetween('sew_start', [$weekStartDate, $weekEndDate])
-        //           ->orWhereBetween('sew_end', [$weekStartDate, $weekEndDate]);
-        // })
-        ->whereBetween('llp.sew_start', [$weekStartDate, $weekEndDate])
+        ->join('line_loading_target as llt','llp.id','llt.line_loading_id')
+        ->selectRaw("llp.style_no,llp.order_no,o.order_id,o.mr_buyer_b_id as b_id,SUM(plan_target) as target_qty")
+        ->whereBetween('llt.plan_date', [$weekStartDate, $weekEndDate])
+        ->where('llp.unit_id', $request->unit_id)
+        ->groupBy('o.order_id')
         ->get();
-
-        // $planPoIds = collect($planPos)->pluck('po_id')->chunk(500)->all();
-
-        $colors = $colors = DB::table('mr_material_color')->whereIn('clr_id',collect($planPos)->pluck('clr_id')->unique()->all())
-        ->select('clr_name','clr_id','clr_code','clr_addt_name')->get()
-        ->keyBy('clr_id');
-
         $buyers = DB::table('mr_buyer')->pluck('b_shortname','b_id')->toArray();
-
-
-
         $productionData = DB::table('daily_productions as dp')
-        ->select('dp.po_id', 'dp.mr_operation_type_id as opr_id')
-        ->selectRaw("SUM(dp.prod_qty) as total_prod_qty,CONCAT_WS('_',dp.po_id,dp.mr_operation_type_id) as po_opr")
+        ->select('dp.order_id', 'dp.mr_operation_type_id as opr_id')
+        ->selectRaw("SUM(dp.prod_qty) as total_prod_qty,CONCAT_WS('_',dp.order_id,dp.mr_operation_type_id) as order_opr")
         ->whereBetween('dp.prod_date', [$weekStartDate, $weekEndDate])
         ->where('dp.status', 'Out')
         ->where('dp.prod_unit_id', $request->unit_id)
-        ->groupBy('dp.po_id', 'dp.mr_operation_type_id')
-        ->get()->keyBy('po_opr');
-
+        ->groupBy('dp.order_id', 'dp.mr_operation_type_id')
+        ->get()->keyBy('order_opr');
         $shippedData = DB::table('mbm_production.pr_challan_child as pc')
         ->join('mbm_production.pr_challan_master as pm','pc.pr_challan_master_id','pm.id')
+        ->join('mr_purchase_order as po','pc.po_id','po.po_id')
         ->whereBetween('pm.challan_date', [$weekStartDate, $weekEndDate])
         ->where([['pm.unit_id', $request->unit_id],['pm.challan_type',0]])
-        // ->whereIn('pc.po_id',$poIds)
-        ->selectRaw("pc.po_id,SUM(pc.shift_qty) as shift_qty")
-        ->groupBy('pc.po_id')
-        ->get()->keyBy('po_id');
-
+        ->selectRaw("po.mr_order_entry_order_id as order_id,SUM(pc.shift_qty) as shift_qty")
+        ->groupBy('po.mr_order_entry_order_id')
+        ->get()->keyBy('order_id');
         $items = [];
-        foreach ($planPos as $key => $po) {
-            $clr = isset($colors[$po->clr_id]) ? $colors[$po->clr_id]->clr_name.($colors[$po->clr_id]->clr_code ? ' | '.$colors[$po->clr_id]->clr_code : '').($colors[$po->clr_id]->clr_addt_name ? ' | '.$colors[$po->clr_id]->clr_addt_name : '') : '';
-            $cutting = $productionData[$po->po_id.'_1']->total_prod_qty ?? 0;
-            $sewing = $productionData[$po->po_id.'_2']->total_prod_qty ?? 0;
-            $wash = $productionData[$po->po_id.'_9']->total_prod_qty ?? 0;
-            $finishing = $productionData[$po->po_id.'_3']->total_prod_qty ?? 0;
-            $shipped = $shippedData[$po->po_id]->shift_qty ?? 0;
-            // if($cutting+$sewing+$wash+$finishing+$shipped > 0)
-            // {
-                $items[] = [
-                    'po_no' => $po->po_no,
-                    'order_no' => $po->order_no,
-                    'style_no' => $po->style_no,
-                    'b_name' => $buyers[$po->b_id],
-                    'clr_name' => $clr,
-                    'po_qty' => $po->po_qty,
-                    'po_ex_fty' => $po->po_ex_fty,
-                    'new_ex_fty' => $po->new_ex_fty,
-                    'cutting' => $cutting,
-                    'sewing' => $sewing,
-                    'wash' => $wash,
-                    'finishing' => $finishing,
-                    'shipped' => $shipped,
-                ];
-            // }
-
+        foreach ($plan_data as $key => $order) {
+            $items[] = [
+                'order_id' => $order->order_id,
+                'order_no' => $order->order_no,
+                'style_no' => $order->style_no,
+                'b_name' => $buyers[$order->b_id],
+                'target_qty' => $order->target_qty,
+                'cutting' => $productionData[$order->order_id.'_1']->total_prod_qty ?? 0,
+                'sewing' => $productionData[$order->order_id.'_2']->total_prod_qty ?? 0,
+                'wash' => $productionData[$order->order_id.'_9']->total_prod_qty ?? 0,
+                'finishing' => $productionData[$order->order_id.'_3']->total_prod_qty ?? 0,
+                'shipped' => $shippedData[$order->order_id]->shift_qty ?? 0,
+            ];
         }
         $data = [
             'items' => $items,

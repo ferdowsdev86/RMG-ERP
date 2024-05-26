@@ -50,13 +50,16 @@
                                 <p class="text-center">Monthly - <input type="month" v-model="monthlyDate"
                                         @change.prevent="getMonthlyData" /></p>
                             </div> -->
-
-                            <div class="col-md-5">
-
-                            </div>
                             <!--Start :: Buyer Wise Daily Production -->
-                            <div class="col">
-                                <table class="table table-borderless w-100 mb-0"><tbody><tr><td style="height:38px;text-align: left;"><b style="font-size: 11px;">Buyer Wise Daily Production</b></td></tr></tbody></table>
+                            <div class="col-md-5">
+                                <table class="table table-borderless w-100 mb-0">
+                                    <tbody>
+                                        <tr>
+                                            <td style="height:38px;text-align: left;"><b style="font-size: 11px;">Buyer Wise Daily Production</b></td>
+                                            <td style="height:38px;text-align: right;"><b style="font-size: 11px;">Date: {{ dateFormat(previous_date) }}</b></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                                 <table class="table table-striped table-sm table-bordered w-100">
                                     <thead>
                                         <tr>
@@ -984,7 +987,7 @@ import ProductionMonthWiseWeeklyDataModal from './ProductionMonthWiseWeeklyDataM
 export default {
     name: "ProductionMain",
     props: ['daily_block', 'weekly_data', 'monthly_effi_data', 'cunit', 'unit_wise_daily_production_target',
-    'unit_wise_daily_production_achieved','units_shipment', 'date_wise_prod','current_month','date'],
+    'unit_wise_daily_production_achieved','units_shipment', 'date_wise_prod','current_month','date','previous_date'],
     components:{
         BuyerWeeklyDataModal,ProductionDetailsModal,ProductionMonthWiseWeeklyDataModal
     },
@@ -1141,8 +1144,10 @@ export default {
         this.production_month = this.current_month;
         this.shipmentFromDate = this.date.monthStartDate;
         this.shipmentToDate = this.date.monthEndDate;
+        this.previous_date = this.dailyDate;
         this.getBasedOnProductionMonthData();
         this.getBasedOnShipmentDateData();
+
         // this.getMonthlyData();
         this.getDailyEfficiency();
         this.getMonthlyEfficiency();
@@ -2121,6 +2126,7 @@ export default {
                     this.modalData = response.data;
                     this.firstLoading = false;
                     this.date_wise_prod = response.data.prod_data // develop
+                    this.previous_date = response.data.previousDate;
                 })
                 .catch(error => {
                     console.error('API error:', error);
@@ -2340,6 +2346,10 @@ export default {
         {
             return new Intl.NumberFormat('en-IN').format(value);
         },
+        dateFormat(value)
+        {
+            return moment(value).format('DD-MMM-YYYY');
+        }
     },
 };
 </script>

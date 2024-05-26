@@ -2978,7 +2978,7 @@ class DashboardController extends Controller
         $plan_data = DB::table('line_loading_plan as llp')
         ->join('mr_order_entry as o','llp.order_no','o.order_code')
         ->join('line_loading_target as llt','llp.id','llt.line_loading_id')
-        ->selectRaw("llp.style_no,llp.order_no,o.order_id,o.mr_buyer_b_id as b_id,SUM(plan_target) as target_qty")
+        ->selectRaw("llp.style_no,llp.order_no,o.order_id,o.mr_buyer_b_id as b_id,SUM(plan_target) as target_qty,o.order_delivery_date")
         ->whereBetween('llt.plan_date', [$weekStartDate, $weekEndDate])
         ->where('llp.unit_id', $request->unit_id)
         ->groupBy('o.order_id')
@@ -3005,6 +3005,7 @@ class DashboardController extends Controller
             $items[] = [
                 'order_id' => $order->order_id,
                 'order_no' => $order->order_no,
+                'order_delivery_date' => $order->order_delivery_date,
                 'style_no' => $order->style_no,
                 'b_name' => $buyers[$order->b_id],
                 'target_qty' => $order->target_qty,

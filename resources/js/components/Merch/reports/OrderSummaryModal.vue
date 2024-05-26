@@ -166,7 +166,7 @@
                         <div v-else>
                             <BomMonitoringDetailReport v-if="previewFlag.material" :resultData="resultData"/>
                             <ProductionCountReport v-if="previewFlag.production_count" :resultData="resultData"/>
-                            <ProductionCountReport v-if="previewFlag.defect_product" :resultData="resultData"/>
+                            <DefectProductReport v-if="previewFlag.defect_product" :resultData="resultData"/>
                         </div>
                     </div>
 

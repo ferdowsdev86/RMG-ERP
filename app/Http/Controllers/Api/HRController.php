@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Complain;
 use App\Http\Controllers\Controller;
 use App\Models\Employee;
 use Illuminate\Http\Request;
@@ -454,19 +455,26 @@ class HRController extends Controller
     }
     
     public function complain() {
-        $unitList = DB::table('hr_unit')->where('hr_unit_status', '1')
+        $query = DB::table('hr_unit')->where('hr_unit_status', '1')
                     ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
                     ->whereNotIn('hr_unit_id', [4,5])
-                    ->orderBy('hr_unit_name', 'asc')
-                    ->pluck('hr_unit_short_name', 'hr_unit_id');
-        $departmentList = DB::table('hr_department')->where('hr_department_status', '1')
-                    ->orderBy('hr_department_name', 'asc')
-                    ->pluck('hr_department_name', 'hr_department_id');
-        $userId = auth()->user()->associate_id;            
-        $userName = auth()->user()->name;            
+                    ->orderBy('hr_unit_name', 'desc');
+        
+        $unitList = $query->pluck('hr_unit_short_name', 'hr_unit_id');
+        $unitListBn = $query->pluck('hr_unit_name_bn', 'hr_unit_id');
+
+        $departmentQuery = DB::table('hr_department')->where('hr_department_status', '1')->orderBy('hr_department_name', 'asc');
+        $departmentList = $departmentQuery->pluck('hr_department_name', 'hr_department_id');
+        $departmentListBn = $departmentQuery->pluck('hr_department_name_bn', 'hr_department_id');
+        $userId = auth()->user()->associate_id;
+        $user = DB::table('hr_employee_bengali')->where('hr_bn_associate_id', $userId)->first();
+        $userName = auth()->user()->name;
+        $userNameBn = $user->hr_bn_associate_name;
+        
+        $bnNameById = DB::table('hr_employee_bengali')->pluck('hr_bn_associate_name','hr_bn_associate_id');
 
         if($unitList){
-            return response()->json(["unitList" => $unitList, "departmentList" => $departmentList, "userId" => $userId, "userName" => $userName]);
+            return response()->json(["unitList" => $unitList, "unitListBn" => $unitListBn, "departmentList" => $departmentList, "departmentListBn" => $departmentListBn, "userId" => $userId, "userName" => $userName, "userNameBn" => $userNameBn,"bnNameById"=>$bnNameById]);
         }else{
             return response()->json([]);
         }
@@ -476,6 +484,7 @@ class HRController extends Controller
         $userList = DB::table('users as u')
                     ->select('u.id','u.name','bi.associate_id')
                     ->leftJoin('hr_as_basic_info as bi','bi.associate_id','=','u.associate_id')
+                    ->where('bi.as_status', 1)
                     ->where('bi.as_unit_id', $unitId)
                     ->where('bi.as_department_id', $deptId)
                     ->pluck('name', 'associate_id');
@@ -498,5 +507,52 @@ class HRController extends Controller
         }else{
             return response()->json([]);
         }
+    }
+
+    public function complainSubmit(Request $request) {
+        // return response()->json($request->all());
+        // Validate the request data
+        $validatedData = $request->validate([
+            'empIdValue' => 'required|string|max:11',
+            'unitId' => 'required|integer',
+            'deptId' => 'required|integer',
+            'complainTypeValue' => 'required|string|max:50',
+            'complainReasonValue' => 'required|string|max:50',
+            'description' => 'nullable|string',
+        ]);
+
+        $user = DB::table('hr_as_basic_info')->where('associate_id', $validatedData['empIdValue'])->first();
+    
+        // Create a new complain record
+        $complain = new Complain();
+        $complain->as_id = $user->as_id;
+        $complain->unit_id = $validatedData['unitId'];
+        $complain->department_id = $validatedData['deptId'];
+        $complain->complain_type = $validatedData['complainTypeValue'];
+        $complain->complain_reason = $validatedData['complainReasonValue'];
+        $complain->description = $validatedData['description'] ?? '';
+        $complain->created_by = auth()->user()->id;
+        $complain->save();
+    
+        // Return a JSON response
+        if ($complain) {
+            return response()->json(['type' => 'success', 'msg' => 'Complain created successfully']);
+        } else {
+            return response()->json(['type' => 'error', 'msg' => 'Failed to create complain'], 500);
+        }
+    }
+    
+    public function complainList(){
+        $data = DB::table('complains as c')
+                    ->select('habi.associate_id', 'habi.as_name', 'c.id','hu.hr_unit_short_name','hr_department_name','c.complain_type', 'c.complain_reason', 'c.description','c.created_at','cb.as_name as cb_name','u.associate_id as cb_as_id')
+                    ->leftJoin('hr_as_basic_info as habi', 'habi.as_id', '=', 'c.as_id')
+                    ->leftJoin('users as u', 'u.id', '=', 'c.created_by')
+                    ->leftJoin('hr_as_basic_info as cb', 'cb.associate_id', '=', 'u.associate_id')
+                    ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'c.unit_id')
+                    ->leftJoin('hr_department as hd', 'hd.hr_department_id', '=', 'c.department_id')
+                    ->where('habi.as_status', 1)
+                    ->orderBy('c.id', 'desc')
+                    ->get();
+        return response()->json($data);
     }
 }

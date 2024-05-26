@@ -200,9 +200,9 @@ class TestController extends Controller
         $yearMonth = date('Y/m', strtotime($first_day));
         
         $month = date('m', strtotime($first_day));
-        $day_count = 17;
+        $day_count = 31;
         $date_by_day = [];
-        for ($i = 11; $i <= $day_count; $i++) {
+        for ($i = 25; $i <= $day_count; $i++) {
             $date = $yearMonth.'/'.$i;
             
             $date = date('Y-m-d', strtotime($date));

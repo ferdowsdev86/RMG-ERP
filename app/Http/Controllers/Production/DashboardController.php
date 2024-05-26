@@ -3149,12 +3149,12 @@ class DashboardController extends Controller
             ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
             ->whereBetween('pm.challan_date', [$from_date, $to_date])
             ->where([['pm.unit_id', $unit_id],['pm.challan_type',0]])
-            ->whereIn('pc.po_id',$poIds)
+            // ->whereIn('pc.po_id',$poIds)
             ->selectRaw("o.mr_buyer_b_id,SUM(pc.shift_qty) as ship_qty")
             ->groupBy('o.mr_buyer_b_id')
             ->get()
             ->pluck('ship_qty', 'mr_buyer_b_id');
-
+        // dd($getPacking);
         $getProduction = DB::table('daily_productions as dp')
             ->selectRaw("SUM(dp.prod_qty) as total_prod_qty, o.mr_buyer_b_id,
              CONCAT_WS('_', o.mr_buyer_b_id, dp.mr_operation_type_id) as buyer_opr")
@@ -3222,7 +3222,7 @@ class DashboardController extends Controller
             ->leftJoin('mr_material_color as mmc', 'po.clr_id', 'mmc.clr_id')
             ->whereBetween('pm.challan_date', [$from_date, $to_date])
             ->where([['pm.unit_id', $unit_id],['pm.challan_type',0]])
-            ->whereIn('pc.po_id',$poIds)
+            // ->whereIn('pc.po_id',$poIds)
             ->when($buyer_id != 0,function($q) use ($buyer_id){
                 $q->where('o.mr_buyer_b_id',$buyer_id);
             })

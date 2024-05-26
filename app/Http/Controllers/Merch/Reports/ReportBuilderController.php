@@ -3656,9 +3656,11 @@ class ReportBuilderController extends Controller
             $order->bg_color = $order->order_ship_qty < collect($prodPo)->sum('po_qty')  ? 'background:#d9f1f7;' : '';
             $order->cut_to_ship_percent = 0;
             $order->ord_to_ship_percent = 0;
-            if($order->order_ship_qty > 0 && $order->order_ship_qty > 0){
-                $order->cut_to_ship_percent = number_format((float)($order->order_ship_qty / $order->order_cutting)*100, 2, '.', '');
+            if($order->order_ship_qty > 0 && $order->order_qty > 0){
                 $order->ord_to_ship_percent = number_format((float)($order->order_ship_qty / $order->order_qty)*100, 2, '.', '');
+            }
+            if($order->order_ship_qty > 0 && $order->order_cutting > 0){
+                $order->cut_to_ship_percent = number_format((float)($order->order_ship_qty / $order->order_cutting)*100, 2, '.', '');
             }
             
             $data['data'] = $order;

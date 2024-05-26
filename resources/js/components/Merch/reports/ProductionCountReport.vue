@@ -110,10 +110,9 @@
                                 </div>
                                 <div class="text-end">
                                     <h2 class="mb-0"><span class="counter f-14 fwb">{{ resultData.order_ship_qty }}</span></h2>
-                                    <!-- <blockquote v-if="resultData.order_ship_qty">
-                                        <span class="">Based on Cutting - {{ resultData.cut_to_ship_percent }}</span>
-                                        <span class="">Based on Order - {{ resultData.ord_to_ship_percent }}</span>
-                                    </blockquote> -->
+                                    
+                                    <!-- <h5 class="">Cut - {{ resultData.cut_to_ship_percent }}</h5>
+                                    <h5 class="">Order - {{ resultData.ord_to_ship_percent }}</h5> -->
                                 </div>
                               </div>
                            </div>

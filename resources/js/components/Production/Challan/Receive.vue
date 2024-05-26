@@ -366,6 +366,14 @@
                             textAlign: "center",
                         },
                         {
+                            title: "Send By",
+                            type: "text",
+                            key: "sender",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
                             title: "Action",
                             type: "action",
                             key: "actions",

@@ -503,6 +503,18 @@
                                                             </div>
                                                         </a>
                                                     </div>
+                                                    <div class="col-sm-25 ml-4 mr-0">
+                                                        <a href="{{ url('/bill-tracking-approval') }}">
+                                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                            <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                              <i class="lar la-check-square"></i>
+                                                            </div>
+                                                              <div class="feature-icon-small">
+                                                                  <h5>Bill Approve</h5>
+                                                              </div>
+                                                          </div>
+                                                        </a>
+                                                      </div>
                                                   </div>
                                                 </div>
                                               </section>

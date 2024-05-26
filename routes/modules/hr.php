@@ -1298,6 +1298,9 @@ Route::post('hr/operation/warning-notice-first', 'Hr\Operation\WarningNoticeCont
 Route::post('hr/operation/warning-notice-second', 'Hr\Operation\WarningNoticeController@secondStep');
 Route::post('hr/operation/warning-notice-third', 'Hr\Operation\WarningNoticeController@thirdStep');
 
+Route::get('hr/operation/complain', 'Hr\Operation\ComplainController@index');
+Route::get('hr/operation/complain-data', 'Hr\Operation\ComplainController@list');
+
 Route::get('hr/reports/warning-notices', 'Hr\Operation\WarningNoticeController@list');
 Route::get('hr/reports/warning-notice-data', 'Hr\Operation\WarningNoticeController@listData');
 

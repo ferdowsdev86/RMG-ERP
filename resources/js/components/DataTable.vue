@@ -180,6 +180,11 @@
                                         <template v-else-if="column.type === 'link'">
                                             <a :href="column.url">{{ row[column.key] }}</a>
                                         </template>
+                                        <template v-else-if="column.type === 'image'">
+                                            <img :src="row[column.key]"
+                                                onerror="this.onerror=null; this.src='/assets/files/style/placeholder.png'"
+                                                alt="Image" width="30" height="40">
+                                        </template>
                                         <template v-else-if="column.type === 'object'">
                                             {{ column.modifier(row[column.key], row) }}
                                         </template>
@@ -217,6 +222,9 @@
                                             <a v-if="column.render(row) == 'inspection_fabric'" style="color: #3490dc;" @click.prevent="column.action(row)" class="tooltip-container">
                                                 <i :class="column.icon(row)"></i>
                                                 <span class="tooltip-text-if">Inspection Fabric</span>
+                                            </a>
+                                            <a v-else-if="column.render(row) == 'complain'" style="color: #3490dc;" @click.prevent="column.action(row)" class="tooltip-container">
+                                                <i :class="column.icon(row)"></i>
                                             </a>
                                             <a v-else style="color: #3490dc;" @click.prevent="column.action(row)">
                                                 <span v-html="column.render(row)"></span>
@@ -438,7 +446,7 @@ export default {
             });
         },
         filter(name, value) {
-            console.log(name, value);
+            // console.log(name, value);
             if (!this.options.request.filter) {
                 this.options.request.filter = {};
             }
@@ -499,13 +507,13 @@ export default {
             }else{
                 params = Object.assign(this.options.request, this.options.filter, { export: type });
             }
-            console.log('dataUrl', dataUrl);
+            // console.log('dataUrl', dataUrl);
             await axios
                 .get(dataUrl, {
                     params: params
                 })
                 .then((res) => {
-                    console.log("res", res);
+                    // console.log("res", res);
                     if (res.data.download) {
                         window.open(res.data.download, '_blank');
                         // console.log("res.data.download", res.data.download);

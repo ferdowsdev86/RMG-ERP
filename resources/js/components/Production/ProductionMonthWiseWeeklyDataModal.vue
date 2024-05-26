@@ -63,6 +63,7 @@
                                                     <th class="text-center bg-primary text-white sticky-head">Buyer</th>
                                                     <th class="text-center bg-primary text-white sticky-head">Style</th>
                                                     <th class="text-center bg-primary text-white sticky-head">Order No.</th>
+                                                    <th class="text-center bg-primary text-white sticky-head">Delivery Date</th>
                                                     <th class="text-center bg-primary text-white sticky-head">Target Qty</th>
                                                     <th class="text-center bg-primary text-white sticky-head">Cutting</th>
                                                     <th class="text-center bg-primary text-white sticky-head">Sewing</th>
@@ -74,7 +75,7 @@
                                             <tbody>
                                                 <template v-if="production_data.items.length > 0">
                                                     <tr>
-                                                        <td class="sticky-header2" colspan="4" style="font-weight: bold;text-align: right;">Total</td>
+                                                        <td class="sticky-header2" colspan="5" style="font-weight: bold;text-align: right;">Total</td>
                                                         <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalTargetQty }}</td>
                                                         <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalCutting }}</td>
                                                         <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalSewing }}</td>
@@ -87,6 +88,7 @@
                                                         <td style="text-align: center;">{{ po.b_name }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ po.style_no }}</td>
                                                         <td style="text-align: center;">{{ po.order_no }}</td>
+                                                        <td style="text-align: center;">{{ dateFormat(po.order_delivery_date) }}</td>
                                                         <td style="text-align: center;">{{ numberFormat(po.target_qty) }}</td>
                                                         <td style="text-align: center;">{{ numberFormat(po.cutting) }}</td>
                                                         <td style="text-align: center;">{{ numberFormat(po.sewing) }}</td>
@@ -97,7 +99,7 @@
 
                                                 </template>
                                                 <template v-else>
-                                                    <tr><td colspan="10" style="text-align: center;">No Data Available</td></tr>
+                                                    <tr><td colspan="11" style="text-align: center;">No Data Available</td></tr>
                                                 </template>
                                             </tbody>
                                         </table>
@@ -149,6 +151,9 @@ export default {
         },
     },
     methods: {
+        dateFormat(value){
+            return moment(value).format('DD-MMM-YYYY');
+        },
         numberFormat(value)
         {
             return new Intl.NumberFormat('en-IN').format(value);

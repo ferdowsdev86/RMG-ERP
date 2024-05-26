@@ -3166,18 +3166,50 @@ class DashboardController extends Controller
             ->groupBy('o.mr_buyer_b_id', 'dp.mr_operation_type_id')
             ->get()->keyBy('buyer_opr');
         $notDesiredMonthProduction = [];
+        $planData = [];
+        $orderPullPoData  = [];
         if($type == 1)
         {
-            $notDesiredMonthProduction = collect(DB::table('daily_productions as dp')
-            ->selectRaw("po.po_qty as total_order_pull_qty,dp.po_id, o.mr_buyer_b_id,o.order_month,o.order_year,po.po_ex_fty")
-            ->leftJoin('mr_purchase_order as po', 'dp.po_id', 'po.po_id')
-            ->leftJoin('mr_order_entry as o', 'dp.order_id', 'o.order_id')
-            ->whereBetween('dp.prod_date', [$from_date, $to_date])
-            ->where([['dp.mr_operation_type_id',2],['dp.status', 'Out'],['dp.prod_unit_id', $unit_id],
-            ['o.order_month', '<>',(int) date('m',strtotime($request->production_month))],
-            ['o.order_year', (int) date('Y',strtotime($request->production_month))]])
-            ->groupBy('dp.po_id')
-            ->get())->groupBy('mr_buyer_b_id');
+            // $notDesiredMonthProduction = collect(DB::table('daily_productions as dp')
+            // ->selectRaw("po.po_qty as total_order_pull_qty,dp.po_id, o.mr_buyer_b_id,o.order_month,o.order_year,po.po_ex_fty")
+            // ->leftJoin('mr_purchase_order as po', 'dp.po_id', 'po.po_id')
+            // ->leftJoin('mr_order_entry as o', 'dp.order_id', 'o.order_id')
+            // ->whereBetween('dp.prod_date', [$from_date, $to_date])
+            // ->where([['dp.mr_operation_type_id',2],['dp.status', 'Out'],['dp.prod_unit_id', $unit_id],
+            // ['o.order_month', '<>',(int) date('m',strtotime($request->production_month))],
+            // ['o.order_year', (int) date('Y',strtotime($request->production_month))]])
+            // ->groupBy('dp.po_id')
+            // ->get())->groupBy('mr_buyer_b_id');
+
+            $planData = DB::table('line_loading_plan as llp')
+            ->join('mr_order_entry as o','llp.order_no','o.order_code')
+            ->join('line_loading_target as llt','llp.id','llt.line_loading_id')
+            ->selectRaw("o.order_id,o.mr_buyer_b_id as b_id,plan_target")
+            ->whereBetween('llt.plan_date', [$from_date, $to_date])
+            ->where('llp.unit_id', $unit_id)
+            // ->groupBy('o.mr_buyer_b_id')
+            ->get();
+
+            $planOrderPoData = DB::table('mr_purchase_order as po')
+            ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+            ->whereIn('po.mr_order_entry_order_id',collect($planData)->pluck('order_id')->unique()->all())
+            ->selectRaw("po.po_id,po.po_no,po.po_ex_fty,po.po_qty,o.order_id,o.mr_buyer_b_id as b_id")
+            ->get();
+
+            $planOrderPoIds = collect($planOrderPoData)->pluck('po_id')->all();
+            $orderMonthPoIds = collect($purchase_orders)->pluck('po_id')->all();
+
+            $planPoIdsNotExistInOrderMonthPoIds = array_diff($planOrderPoIds,$orderMonthPoIds);
+
+            $orderPullPoData = collect($planOrderPoData)->whereIn('po_id',array_values($planPoIdsNotExistInOrderMonthPoIds))
+            ->groupBy('b_id')
+            ->map(function($q){
+                return $q->sum('po_qty');
+            });
+
+            $planData = collect($planData)->groupBy('b_id')->map(function($q){
+                return $q->sum('plan_target');
+            });
         }
 
         $buyer = buyer_by_id();
@@ -3186,7 +3218,7 @@ class DashboardController extends Controller
             return $q->sum('po_qty');
         });
 
-        return $buyer->map(function ($b) use ($type,$getProduction, $getPacking,$buyerPo,$notDesiredMonthProduction) {
+        return $buyer->map(function ($b) use ($type,$getProduction, $getPacking,$buyerPo, $planData,$orderPullPoData) {
             $buyer = (object)[];
             $buyer->b_id = $b->b_id;
             $buyer->b_name = $b->b_shortname;
@@ -3196,8 +3228,16 @@ class DashboardController extends Controller
             $buyer->washing = $getProduction[$b->b_id.'_9']->total_prod_qty ?? 0; //3=Washing
             $buyer->finishing = $getProduction[$b->b_id.'_3']->total_prod_qty ?? 0; //3=Finishing
             $buyer->shipment = $getPacking[$b->b_id] ?? 0;
-            $buyer->order_pull_qty = isset($notDesiredMonthProduction[$b->b_id]) ? collect($notDesiredMonthProduction[$b->b_id])->sum('total_order_pull_qty') : 0;
-            return ($buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing + $buyer->shipment + $buyer->order_pull_qty) > 0 ? $buyer : null;
+            $buyer->plan_qty =  $planData[$b->b_id] ?? 0;
+            $buyer->order_pull_qty =  $orderPullPoData[$b->b_id] ?? 0;
+            // $buyer->order_pull_qty = isset($notDesiredMonthProduction[$b->b_id]) ? collect($notDesiredMonthProduction[$b->b_id])->sum('total_order_pull_qty') : 0;
+            if($type == 1)
+            {
+                return ($buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing + $buyer->shipment + $buyer->order_pull_qty + $buyer->plan_qty) > 0 ? $buyer : null;
+            }else{
+                return ($buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing + $buyer->shipment) > 0 ? $buyer : null;
+            }
+
         })->filter()->values();
     }
 
@@ -3253,24 +3293,56 @@ class DashboardController extends Controller
             ];
         }elseif ($request->opr_id == 20) {
 
-            $notDesiredMonthPO = DB::table('daily_productions as dp')
-            ->selectRaw("po.po_qty,dp.po_id, o.mr_buyer_b_id,o.order_month,
-            o.order_year,po.po_ex_fty,po.po_no,o.order_code,stl.stl_no,mmc.clr_name,byr.b_shortname")
-            ->leftJoin('mr_purchase_order as po', 'dp.po_id', 'po.po_id')
-            ->leftJoin('mr_order_entry as o', 'dp.order_id', 'o.order_id')
-            ->leftJoin('mr_style as stl', 'dp.stl_id', '=', 'stl.stl_id')
-            ->leftJoin('mr_buyer as byr', 'o.mr_buyer_b_id', '=', 'byr.b_id')
-            ->leftJoin('mr_material_color as mmc', 'dp.clr_id', '=', 'mmc.clr_id')
-            ->whereBetween('dp.prod_date', [$from_date, $to_date])
-            ->where([['dp.mr_operation_type_id',2],['dp.status', 'Out'],['dp.prod_unit_id', $unit_id],
-            ['o.order_month', '<>',(int) date('m',strtotime($request->production_month))],
-            ['o.order_year', (int) date('Y',strtotime($request->production_month))]])
+            // $notDesiredMonthPO = DB::table('daily_productions as dp')
+            // ->selectRaw("po.po_qty,dp.po_id, o.mr_buyer_b_id,o.order_month,
+            // o.order_year,po.po_ex_fty,po.po_no,o.order_code,stl.stl_no,mmc.clr_name,byr.b_shortname")
+            // ->leftJoin('mr_purchase_order as po', 'dp.po_id', 'po.po_id')
+            // ->leftJoin('mr_order_entry as o', 'dp.order_id', 'o.order_id')
+            // ->leftJoin('mr_style as stl', 'dp.stl_id', '=', 'stl.stl_id')
+            // ->leftJoin('mr_buyer as byr', 'o.mr_buyer_b_id', '=', 'byr.b_id')
+            // ->leftJoin('mr_material_color as mmc', 'dp.clr_id', '=', 'mmc.clr_id')
+            // ->whereBetween('dp.prod_date', [$from_date, $to_date])
+            // ->where([['dp.mr_operation_type_id',2],['dp.status', 'Out'],['dp.prod_unit_id', $unit_id],
+            // ['o.order_month', '<>',(int) date('m',strtotime($request->production_month))],
+            // ['o.order_year', (int) date('Y',strtotime($request->production_month))]])
+            // ->when($request->b_id != 0,function($q) use ($request){
+            //     $q->where('o.mr_buyer_b_id', $request->b_id);
+            // })
+            // ->groupBy('dp.po_id')
+            // ->get();
+            // $notDesiredMonthPoIds = collect($notDesiredMonthPO)->pluck('po_id')->all();
+
+            $planData = DB::table('line_loading_plan as llp')
+            ->join('mr_order_entry as o','llp.order_no','o.order_code')
+            ->join('line_loading_target as llt','llp.id','llt.line_loading_id')
+            ->selectRaw("o.order_id,o.mr_buyer_b_id as b_id,plan_target")
+            ->whereBetween('llt.plan_date', [$from_date, $to_date])
+            ->where('llp.unit_id', $unit_id)
+            ->when($request->b_id != 0,function($q) use ($request){
+                    $q->where('o.mr_buyer_b_id', $request->b_id);
+            })
+            ->get();
+
+            $planOrderPoData = DB::table('mr_purchase_order as po')
+            ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+            ->join('mr_style as stl', 'o.mr_style_stl_id', '=', 'stl.stl_id')
+            ->join('mr_buyer as byr', 'o.mr_buyer_b_id', '=', 'byr.b_id')
+            ->join('mr_material_color as mmc', 'po.clr_id', '=', 'mmc.clr_id')
+            ->whereIn('po.mr_order_entry_order_id',collect($planData)->pluck('order_id')->unique()->all())
             ->when($request->b_id != 0,function($q) use ($request){
                 $q->where('o.mr_buyer_b_id', $request->b_id);
             })
-            ->groupBy('dp.po_id')
+            ->selectRaw("po.po_qty,po.po_id, o.mr_buyer_b_id,o.order_month,
+            o.order_year,po.po_ex_fty,po.po_no,o.order_code,stl.stl_no,mmc.clr_name,byr.b_shortname")
             ->get();
-            $notDesiredMonthPoIds = collect($notDesiredMonthPO)->pluck('po_id')->all();
+
+            $planOrderPoIds = collect($planOrderPoData)->pluck('po_id')->all();
+            $orderMonthPoIds = collect($purchase_orders)->pluck('po_id')->all();
+
+            $planPoIdsNotExistInOrderMonthPoIds = array_diff($planOrderPoIds,$orderMonthPoIds);
+
+            $orderPullPoData = collect($planOrderPoData)->whereIn('po_id',array_values($planPoIdsNotExistInOrderMonthPoIds));
+
             $notDesiredMonthProduction = collect(DB::table('daily_productions as dp')
                     ->select('dp.po_id','dp.mr_operation_type_id','po.po_no', 'po.po_qty',
                      'po.po_ex_fty', 'o.order_code', 'dp.prod_qty','stl.stl_no',
@@ -3282,19 +3354,19 @@ class DashboardController extends Controller
                     ->leftJoin('mr_material_color as mmc', 'dp.clr_id', '=', 'mmc.clr_id')
                     ->whereBetween('dp.prod_date', [$from_date, $to_date])
                     ->where([['dp.status', 'Out'],['dp.prod_unit_id', $unit_id]])
-                    ->whereIn('dp.po_id',$notDesiredMonthPoIds)
+                    ->whereIn('dp.po_id',$planPoIdsNotExistInOrderMonthPoIds)
                     ->get())->groupBy('po_opr');
 
             $shipped_qty = DB::table('mbm_production.pr_challan_child as pc')
             ->join('mbm_production.pr_challan_master as pm','pc.pr_challan_master_id','pm.id')
             ->whereBetween('pm.challan_date', [$from_date, $to_date])
             ->where([['pm.unit_id', $unit_id],['pm.challan_type',0]])
-            ->whereIn('pc.po_id',$notDesiredMonthPoIds)
+            ->whereIn('pc.po_id',$planPoIdsNotExistInOrderMonthPoIds)
             ->selectRaw("pc.po_id,SUM(pc.shift_qty) as shift_qty")
             ->groupBy('pc.po_id')
             ->get()->keyBy('po_id');
 
-            $query = collect($notDesiredMonthPO)->groupBy('po_id')->map(function($q) use ($notDesiredMonthProduction,$shipped_qty){
+            $query = collect($orderPullPoData)->groupBy('po_id')->map(function($q) use ($notDesiredMonthProduction,$shipped_qty){
                 $po = $q->first();
                 $po->cutting = isset($notDesiredMonthProduction[$po->po_id.'_1']) ? $notDesiredMonthProduction[$po->po_id.'_1']->sum('prod_qty') : 0;
                 $po->sewing = isset($notDesiredMonthProduction[$po->po_id.'_2']) ? $notDesiredMonthProduction[$po->po_id.'_2']->sum('prod_qty') : 0;
@@ -3304,6 +3376,7 @@ class DashboardController extends Controller
                 unset($po->mr_operation_type_id);
                 return $po;
             });
+            // dd($query);
             $data = [
                 "items" => $query->values(),
                 'operation' => 'Order Pull'

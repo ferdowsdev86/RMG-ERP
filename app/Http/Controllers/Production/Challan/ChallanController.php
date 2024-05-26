@@ -431,12 +431,13 @@ class ChallanController extends Controller
                             $total_production_qty += $order['transfer_qty'] ?? 0;
                         }
                     }
-                    if($total_challan_qty != $total_production_qty)
-                    {
-                        DB::rollback();
-                        $data['message'] = 'Challan qty and production qty mismatch!';
-                        return $data;
-                    }
+
+                }
+                if($total_challan_qty != $total_production_qty)
+                {
+                    DB::rollback();
+                    $data['message'] = 'Challan qty and production qty mismatch!';
+                    return $data;
                 }
                 if (count($pr_challan_child_general) != 0) {
                     DB::table('mbm_production.pr_challan_child_general')->insert($pr_challan_child_general);
@@ -1254,10 +1255,10 @@ class ChallanController extends Controller
                 'remarks' => ''
             ];
         });
-        if(!in_array($unit_id,[8,17]))
-        {
-            $data = $data->where('wash_qty','>',0)->values();
-        }
+        // if(!in_array($unit_id,[8,17]))
+        // {
+        //     $data = $data->where('wash_qty','>',0)->values();
+        // }
 
         return response()->json($data);
 

@@ -108,11 +108,11 @@
                                 <table class="table table-borderless w-100 mb-0">
                                     <tbody>
                                         <tr>
-                                            <td style="height:38px;text-align: left;"><b style="font-size: 11px;">Based On Production Month</b><span style="font-size: 10px;font-weight: bold;">{{ basedOnProductionMonthData.length > 0 ? '(Target Qty : '+numberFormat(basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.po_qty||0),0))+')' : '' }}</span></td>
+                                            <td style="height:38px;text-align: left;"><b style="font-size: 11px;">Based On Production</b><span style="font-size: 10px;font-weight: bold;">{{ basedOnProductionMonthData.length > 0 ? '(Target Qty : '+numberFormat(basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.po_qty||0),0))+')' : '' }}</span></td>
                                             <td style="height:38px;text-align: right;">
                                             <input type="month" v-model="production_month" @change.prevent="getBasedOnProductionMonthData" class="form-control" style="    width: 125px;float: right;height: 30px;" />
                                             </td>
-                                            <td style="height:38px;text-align: right;display: flex;justify-content: end;">
+                                            <td style="height:42px;text-align: right;display: flex;justify-content: end;">
                                             <button type="button" class="btn btn-sm btn-outline-primary" @click="getProductionMonthWiseWeeklyData(1)" style="font-size: 10px;font-weight: bold;"><i class="fa fa-calendar-o" aria-hidden="true"></i> This Week</button>
                                             <button type="button" class="btn btn-sm btn-outline-primary ml-3"  @click="getProductionMonthWiseWeeklyData(2)" style="font-size: 10px;font-weight: bold;"><i class="fa fa-calendar" aria-hidden="true"></i> Next Week</button>
                                             </td>
@@ -210,13 +210,14 @@
                                             <th class="text-center bg-custom text-white">Washing</th>
                                             <th class="text-center bg-custom text-white">Finishing</th>
                                             <th class="text-center bg-custom text-white">Shipment</th>
+                                            <th class="text-center bg-custom text-white">Balance</th>
                                         </tr>
                                     </thead>
 
                                     <tbody>
                                         <template  v-if="basedOnShipmentLoader">
                                             <tr>
-                                                <td colspan="8" class="text-center">Loading...</td>
+                                                <td colspan="9" class="text-center">Loading...</td>
                                             </tr>
                                         </template>
                                         <template v-else>
@@ -230,6 +231,7 @@
                                                     <td class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(2, 9, item.b_id)">{{ item.washing }}</td>
                                                     <td class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(2, 3, item.b_id)">{{ item.finishing }}</td>
                                                     <td class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(2, 5, item.b_id)">{{ item.shipment }}</td>
+                                                    <td class="text-center cursor-pointer">{{ item.po_qty - item.shipment }}</td>
                                                 </tr>
                                                 <tr>
                                                     <td colspan="2" class="font-weight-bold">Total</td>
@@ -239,10 +241,13 @@
                                                     <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(2, 9, 0)">{{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.washing||0),0) }}</td>
                                                     <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(2, 3, 0)">{{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.finishing||0),0) }}</td>
                                                     <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(2, 5, 0)">{{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.shipment||0),0) }}</td>
+                                                    <td class="text-center cursor-pointer font-weight-bold">
+                                                        {{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.po_qty||0),0) - basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.shipment||0),0) }}
+                                                    </td>
                                                 </tr>
                                             </template>
                                             <template v-else>
-                                                <tr><td colspan="8"></td></tr>
+                                                <tr><td colspan="9"></td></tr>
                                             </template>
 
                                         </template>

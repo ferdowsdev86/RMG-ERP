@@ -143,6 +143,21 @@ class DashboardController extends Controller
                 ->groupBy('o.mr_buyer_b_id')
                 ->get()
                 ->pluck('ship_qty', 'mr_buyer_b_id');
+            }else{
+                $dailyProduction = $this->productionAchieved(collect($accessUnit)->pluck('unit_id'),date('Y-m-d',strtotime($dailyDate.' -2 day')));
+                $previousDate = date('Y-m-d',strtotime($dailyDate.' -1 day'));
+                $getPacking = DB::table('mbm_production.pr_challan_child as pc')
+                ->join('mbm_production.pr_challan_master as pm','pc.pr_challan_master_id','pm.id')
+                ->join('mr_purchase_order as po','pc.po_id','po.po_id')
+                ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+                ->whereBetween('pm.challan_date', [$previousDate, $previousDate])
+                ->where('pm.challan_type',0)
+                ->whereIn('pm.unit_id', collect($accessUnit)->pluck('unit_id'))
+                // ->whereIn('pc.po_id',$po_ids)
+                ->selectRaw("o.mr_buyer_b_id,SUM(pc.shift_qty) as ship_qty")
+                ->groupBy('o.mr_buyer_b_id')
+                ->get()
+                ->pluck('ship_qty', 'mr_buyer_b_id');
             }
         }
 

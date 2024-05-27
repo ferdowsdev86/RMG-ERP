@@ -21,7 +21,7 @@
 							<i class="las la-chevron-left"></i>
 						</a>
 						<!-- Modal Title -->
-						<h5 class="modal-title right-modal-title text-center" id="modal-title-right">Complain Application</h5>
+						<h5 class="modal-title right-modal-title text-center" id="modal-title-right">{{translation ? 'অভিযোগ' : 'Complain Application'}}</h5>
 					</div>
 					<div>
 						<!-- Close Button -->
@@ -50,8 +50,8 @@
 							<p><strong>{{translation ? 'ইউনিট' : 'Unit'}}:</strong> {{ translation ? units[fabricInspectionData.unit_id] : fabricInspectionData.hr_unit_short_name }}</p>
 							<p><strong>{{translation ? 'বিভাগ' : 'Department'}}:</strong> {{ translation ? departments[fabricInspectionData.department_id] : fabricInspectionData.hr_department_name }}</p>
 							<br />
-							<p><strong>{{translation ? 'অভিযোগের ধরণ' : 'Complain Type'}}:</strong> {{ fabricInspectionData.complain_type }}</p>
-							<p><strong>{{translation ? 'অভিযোগের কারণ' : 'Reason'}}:</strong> {{ fabricInspectionData.complain_reason }}</p>
+							<p><strong>{{translation ? 'অভিযোগের ধরণ' : 'Complain Type'}}:</strong> {{ translation ? complainTypeTranslations[fabricInspectionData.complain_type] : fabricInspectionData.complain_type }}</p>
+							<p><strong>{{translation ? 'অভিযোগের কারণ' : 'Reason'}}:</strong> {{ translation ? complainReasonTranslations[fabricInspectionData.complain_reason] : fabricInspectionData.complain_reason }}</p>
 							<p><strong>{{translation ? 'বিবরণ' : 'Description'}}:</strong> {{ fabricInspectionData.description }}</p>
 							<br />
 							<p>{{translation ? 'আমি এই বিষয়ে প্রয়োজনীয় পদক্ষেপ নিতে অনুরোধ করছি।' : 'I request to take necessary steps on this matter.'}}</p>
@@ -95,6 +95,25 @@ export default {
             translation: false,
             fields: {
                 name:""
+            },
+            complainTypeTranslations: {
+                'Working Condition': 'কাজের শর্ত',
+                'Workplace Safety': 'কর্মক্ষেত্রে নিরাপত্তা',
+                'Harassment': 'হয়রানি',
+                'Others': 'অন্যান্য',
+            },
+            complainReasonTranslations: {
+                'Physical': 'শারীরিক',
+                'Verbal': 'মৌখিক',
+                'Sexual': 'যৌন',
+                'Leave': 'ছুটি',
+                'Overtime Issue': 'অতিরিক্ত কাজের সমস্যা',
+                'Wash material': 'পরিষ্কারের সামগ্রী',
+                'Insufficient fire safety': 'অপর্যাপ্ত অগ্নি নিরাপত্তা',
+                'Breakage or damage': 'ভাঙা বা ক্ষতি',
+                'Faulty machine': 'ত্রুটিপূর্ণ মেশিন',
+                'Insufficient health safety': 'অপর্যাপ্ত স্বাস্থ্য নিরাপত্তা',
+                'Others': 'অন্যান্য',
             },
             dataUrl: "/hr/operation/complain-data",
             columns: [

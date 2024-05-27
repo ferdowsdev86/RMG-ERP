@@ -322,7 +322,7 @@ if(!function_exists('make_order_number')){
         $getCheck = OrderEntry::getCheckOrderExistCode($codeNo);
         if($getCheck == true){
             $sl = str_pad(($sl + 1), 3, "0", STR_PAD_LEFT);
-            return $this->checkOrderNumber($code, $sl);
+            return checkOrderNumber($code, $sl);
         }
         return $codeNo;
     }

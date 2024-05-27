@@ -29,7 +29,8 @@ class LeavesController extends Controller
                 END AS leave_status_name
             ")
         )
-        ->where("l.leave_ass_id", 'LIKE',"%".auth()->user()->employee->associate_id."%")
+        // ->where("l.leave_ass_id", 'LIKE',"%".auth()->user()->employee->associate_id."%")
+        ->whereNotIn('l.leave_status',[1,2])
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('bi.as_name', 'like', "%{$request->search}%")

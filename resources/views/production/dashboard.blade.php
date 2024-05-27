@@ -14,6 +14,7 @@
                 :date_wise_prod="{{ json_encode($oprWiseData) }}"
                 :current_month="{{ json_encode($current_month) }}"
                 :date="{{ json_encode($date) }}"
+                :previous_date="{{ json_encode($previousDate) }}"
             />
         </div>
     </div>

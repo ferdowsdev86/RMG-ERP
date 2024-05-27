@@ -1,7 +1,7 @@
 <template>
     <div>
         <div class="row">
-            <div class="col-sm-12 pi-list"> 
+            <div class="col-sm-12 pi-list">
                 <DataTable
                     :dataUrl="dataUrl"
                     :columns="columns"
@@ -75,7 +75,7 @@ import moment from 'moment';
 import DataTable from '../../DataTable.vue';
 
 export default {
-    name: "styleList",
+    name: "Complain",
     components: {
         DataTable
     },

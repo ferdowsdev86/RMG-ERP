@@ -109,10 +109,10 @@
                                     <h5 class="icon-btn-font">SHIPMENT</h5>
                                 </div>
                                 <div class="text-end">
-                                    <h2 class="mb-0"><span class="counter f-14 fwb">{{ resultData.order_ship_qty }}</span></h2>
+                                    <h2 class="mb-0" style="line-height: 10px; text-align: center;"><span class="counter f-14 fwb">{{ resultData.order_ship_qty }}</span></h2>
                                     
-                                    <!-- <h5 class="">Cut - {{ resultData.cut_to_ship_percent }}</h5>
-                                    <h5 class="">Order - {{ resultData.ord_to_ship_percent }}</h5> -->
+                                    <h5 class="f-12"><a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Based On Cut Qty">Cut - {{ resultData.cut_to_ship_percent }} %</a></h5>
+                                    <h5 class="f-12"><a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Based On Order Qty">Order - {{ resultData.ord_to_ship_percent }} %</a></h5>
                                 </div>
                               </div>
                            </div>

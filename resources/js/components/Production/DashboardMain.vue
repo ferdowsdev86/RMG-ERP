@@ -578,7 +578,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-6 mbm-erp">
+            <!-- <div class="col-md-6 mbm-erp">
                 <div class="panel iq-card-block iq-card-stretch iq-card-height" style="height: calc(100% - 10px);">
                     <div class="panel-heading d-flex justify-content-between">
                         <h6>Shipment</h6>
@@ -610,7 +610,7 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> -->
         </div>
         <div v-if="showModal" role="dialog" aria-labelledby="right_modal_item" id="right_modal_item"
             class="modal fade right show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">

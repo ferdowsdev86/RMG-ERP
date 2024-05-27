@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\User;
 use Auth;
+use DB;
 use Validator;
 
 class AuthController extends Controller
@@ -30,12 +31,16 @@ class AuthController extends Controller
                 $user->save();
             }
             
+            $dbUser = DB::table('users')->where('id', auth()->user()->id)->first();
+            $habi = DB::table('hr_as_basic_info')->where('associate_id', $dbUser->associate_id)->first();
+
             return response()->json([
                 'status' => true ,
                 'message' => "Success",
                 'access_token' => $token,
                 'user_id' => auth()->user()->id,
                 'user_name' => auth()->user()->name,
+                'as_ot' => $habi->as_ot ?? 0,
             ]);
 
         } else { 

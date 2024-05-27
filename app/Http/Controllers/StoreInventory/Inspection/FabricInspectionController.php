@@ -1260,14 +1260,32 @@ class FabricInspectionController extends Controller
             DB::rollback();
             $data['message'] = $e->getMessage();
         }
+
         return response()->json($data);
     }
     public function additional_info_get(Request $request)
     {
         $data['type'] = 'error';
         try {
-            $data['value'] = DB::table('mbm_store_inventory.st_inspection_fabric_additional_info')->where('gate_in_id', $request->gate_in_id ?? null)->where('ref_clr_name', $request->ref_clr_name ?? null)->where('reference_clr_id', $request->reference_clr_id ?? null)->where('reference_clr_code', $request->reference_clr_code ?? null)->where('stl_id', $request->stl_id ?? null)->first();
+            DB::enableQueryLog();
+            $query = DB::table('mbm_store_inventory.st_inspection_fabric_additional_info');
+            // if ($request->has('gate_in_id')) {
+                $query = $query->where('gate_in_id', $request->gate_in_id);
+            // }
+            // if ($request->has($request->ref_clr_name)) {
+                $query = $query->where('ref_clr_name', $request->ref_clr_name);
+            // }
+            if ($request->has($request->reference_clr_id)) {
+                $query = $query->where('reference_clr_id', $request->reference_clr_id);
+            }
+            if ($request->has($request->reference_clr_code)) {
+                $query = $query->where('reference_clr_code', $request->reference_clr_code);
+            }
+            $data['value'] = $query->where('stl_id', $request->stl_id)->first();
+
             $data['type'] = 'success';
+            // dump(DB::getQueryLog());
+            // dd($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
         }

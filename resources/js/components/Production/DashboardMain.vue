@@ -125,6 +125,7 @@
                                             <th class="text-center bg-custom text-white">SL</th>
                                             <th class="text-center bg-custom text-white">Buyer</th>
                                             <th class="text-center bg-custom text-white">Order Qty</th>
+                                            <th class="text-center bg-custom text-white">Plan</th>
                                             <th class="text-center bg-custom text-white">Cutting</th>
                                             <th class="text-center bg-custom text-white">Sewing</th>
                                             <th class="text-center bg-custom text-white">Washing</th>
@@ -137,7 +138,7 @@
                                     <tbody>
                                         <template  v-if="basedOnProductionLoader">
                                             <tr>
-                                                <td colspan="9" class="text-center">Loading...</td>
+                                                <td colspan="10" class="text-center">Loading...</td>
                                             </tr>
                                         </template>
                                         <template v-else>
@@ -146,6 +147,7 @@
                                                     <td class="text-center">{{ ++index }}</td>
                                                     <td class="nowrap text-center">{{ item.b_name }}</td>
                                                     <td class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,0, item.b_id)">{{ item.po_qty }}</td>
+                                                    <td class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,21, item.b_id)">{{ item.plan_qty }}</td>
                                                     <td class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,1, item.b_id)">{{ item.cutting }}</td>
                                                     <td class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,2, item.b_id)">{{ item.sewing }}</td>
                                                     <td class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,9, item.b_id)">{{ item.washing }}</td>
@@ -156,6 +158,7 @@
                                                 <tr>
                                                     <td colspan="2" class="font-weight-bold">Total</td>
                                                     <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,0, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.po_qty||0),0) }}</td>
+                                                    <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,21, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.plan_qty||0),0) }}</td>
                                                     <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,1, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.cutting||0),0) }}</td>
                                                     <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,2, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.sewing||0),0) }}</td>
                                                     <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,9, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.washing||0),0) }}</td>
@@ -165,7 +168,7 @@
                                                 </tr>
                                             </template>
                                             <template v-else>
-                                                <tr><td colspan="9"></td></tr>
+                                                <tr><td colspan="10"></td></tr>
                                             </template>
 
                                         </template>

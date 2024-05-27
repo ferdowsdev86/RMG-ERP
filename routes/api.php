@@ -60,6 +60,8 @@ Route::get('users', 'Api\AuthController@index');
     Route::post('line-change-update', 'Api\HRController@lineChangeUpdate');
     Route::get('floor-attendance', 'Api\HRController@floorAttendance');
     Route::get('complain', 'Api\HRController@complain');
+    Route::post('complain', 'Api\HRController@complainSubmit');
+    Route::get('complain-list', 'Api\HRController@complainList');
     Route::get('fetchUser/{unitId}/{deptId}', 'Api\HRController@fetchUser');
     Route::get('floor-attendance-data', 'ProductionTracking\DailyProductionStatusController@floorAttReport');
     Route::get('floorByUnit/{id}', 'Api\HRController@floorByUnit');

@@ -425,7 +425,7 @@
                             <tr v-if="input_field.data.length > 0" style="font-weight: 700; background: cornsilk; top: 32px;" class="body_part sticky-top sub_header">
                                 <th scope="row" style="width: 745px; display: inline-block; text-align: left;" class="t_body">Total</th>
                                 <!-- <td scope="row" class="t_head" style="width: 855px; display: inline-block;">Total</td> -->
-                                <td colspan="2">&nbsp;</td>
+                                <td colspan="3">&nbsp;</td>
                                 <td v-text="totalCostingSMV(input_field.data)"></td>
                                 <td v-text="totalSewingSMV(input_field.data)"></td>
                                 <td v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible" v-text="totalPlanManPower(input_field.data)"></td>

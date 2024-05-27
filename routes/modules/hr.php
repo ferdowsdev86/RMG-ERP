@@ -36,7 +36,7 @@ Route::group(['prefix' => 'hr','namespace' => 'Hr'], function(){
 		Route::get('user/add-permission/list', 'UserController@list');
 		Route::patch('user/add-permission/{id}', 'UserController@updatePermission');
 		Route::post('user/add-permission/excel_data_upload', 'UserController@excelDataUpload');
-		
+
 	});
 
 	// settings
@@ -62,7 +62,7 @@ Route::group(['prefix' => 'hr','namespace' => 'Hr'], function(){
 		Route::get('recruit-approval-list', 'RecruitApprovalProcessController@list');
 		Route::get('recruit-single-approval-view/{id}', 'RecruitApprovalProcessController@singleView');
 		Route::post('recruit-bulk-process-approval', 'RecruitApprovalProcessController@migrateBulkProcess');
-		
+
 	});
 
 	// common routes
@@ -401,7 +401,7 @@ Route::post('hr/timeattendance/leave-bulk-process-approval', 'Hr\TimeAttendance\
 Route::post('/hr/operation/shift_roster_assign_action', 'Hr\Operation\ShiftRosterController@assignMulti');
 Route::post('hr/operation/single-date-shift-change', 'Hr\Operation\ShiftRosterController@singleDateAssign');
 
-// holiday roster 
+// holiday roster
 Route::resource('hr/operation/holiday-roster', 'Hr\Operation\HolidayRosterController')->middleware(['permission:Holiday Roster']);
 Route::get('hr/operation/holiday-roster-list', 'Hr\Operation\HolidayRosterController@list')->middleware(['permission:Holiday Roster']);
 Route::get('hr/operation/holiday-roster-delete/{id}', 'Hr\Operation\HolidayRosterController@destroy')->middleware(['permission:Holiday Roster']);
@@ -554,7 +554,7 @@ Route::post('hr/operation/earn-leave-approval-process', 'Hr\Payroll\EarnleavePay
 // disburse
 Route::get('hr/payroll/earn-leave-disburse', 'Hr\Payroll\EarnleavePaymentController@disburse');
 Route::get('hr/payroll/earn-leave-disburse-sheet', 'Hr\Payroll\EarnleavePaymentController@disburseSheet');
-// report 
+// report
 Route::get('hr/payroll/earn-leave-report','Hr\Payroll\EarnleavePaymentController@report');
 
 Route::get('hr/reports/earn-leave', 'Hr\Payroll\EarnleavePaymentController@elIndex');
@@ -1289,7 +1289,7 @@ Route::get('hr/reports/bank-part-salary-report', 'Hr\Reports\SalaryReportControl
 Route::get('hr/reports/bill-announcement', 'Hr\Reports\BillReportController@index');
 Route::get('hr/reports/bill-announcement-report', 'Hr\Reports\BillReportController@report');
 Route::get('hr/reports/bill-single-report', 'Hr\Reports\BillReportController@singleReport');
-// incentive bonus 
+// incentive bonus
 Route::get('hr/reports/incentive-bonus', 'Hr\Reports\IncentiveReportController@index');
 Route::get('hr/reports/incentive-bonus-report', 'Hr\Reports\IncentiveReportController@report');
 // warning notice
@@ -1297,6 +1297,9 @@ Route::get('hr/operation/warning-notice', 'Hr\Operation\WarningNoticeController@
 Route::post('hr/operation/warning-notice-first', 'Hr\Operation\WarningNoticeController@firstStep');
 Route::post('hr/operation/warning-notice-second', 'Hr\Operation\WarningNoticeController@secondStep');
 Route::post('hr/operation/warning-notice-third', 'Hr\Operation\WarningNoticeController@thirdStep');
+
+Route::get('hr/operation/leaves', 'Hr\Operation\LeavesController@index');
+Route::get('hr/operation/leaves-data', 'Hr\Operation\LeavesController@list');
 
 Route::get('hr/operation/complain', 'Hr\Operation\ComplainController@index');
 Route::get('hr/operation/complain-data', 'Hr\Operation\ComplainController@list');
@@ -1815,19 +1818,19 @@ Route::group(['prefix' => 'hrm','namespace' => 'Hr\Buyer'], function(){
 	// maternity
 	// Route::get('reports/maternity-leave/list', 'BuyerMaternityLeaveController@index');
 	Route::get('/operation/maternity-leave/{id}', 'BuyerMaternityLeaveController@process');
-	
+
 });
 
 // Route::get('hr/setup/earn-leave','Hr\Setup\EanrLeaveConfigController@index');
 
-// payroll section 
+// payroll section
 Route::group(['prefix' => 'hr/payroll', 'namespace' => 'Hr\Payroll'], function(){
 	Route::resource('incentive-bonus', 'IncentiveBonusController');
 	Route::get('incentive-bonus-employee', 'IncentiveBonusController@employee');
 	Route::post('incentive-bonus-preview', 'IncentiveBonusController@preview');
 });
 
-// Approval process section 
+// Approval process section
 Route::group(['prefix' => 'hr/approval', 'namespace' => 'Hr'], function(){
 	Route::get('/', 'ApprovalController@index');
 	Route::get('/process/{type}', 'ApprovalController@process');

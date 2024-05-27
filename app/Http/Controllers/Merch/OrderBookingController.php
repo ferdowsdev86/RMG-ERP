@@ -6204,7 +6204,7 @@ class OrderBookingController extends Controller
             $stockQuery = StStocks::with('order')
                 ->where('item_id', $request->item_id)
                 ->where(function($q){
-                    $q->where('qty', '>', 0)
+                    $q->where('stock', '>', 0)
                     ->orWhere('leftover_qty', '>', 0);
                 })
                 ->whereHas('order', function($q)use($request){
@@ -6241,7 +6241,7 @@ class OrderBookingController extends Controller
                 $size_length = $q->size_length !=null?', #Length-'.$q->size_length:'';
                 $p->description = $p->clr_name.$size_name.$tape_name.$size_length.$shade_name.$tex_name;
                 $p->description = ltrim($p->description, ', #');
-                $p->qty = $q->qty;
+                $p->qty = $q->stock;
                 $p->leftover_qty = $q->leftover_qty;
                 $p->consumption = $q->pi_consumption;
                 return $p;

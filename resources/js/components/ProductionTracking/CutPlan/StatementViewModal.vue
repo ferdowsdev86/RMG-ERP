@@ -98,7 +98,22 @@
                                 </tbody>
                             </table>
                         </div>
-                        <div class="col-md-12 table-responsive" v-if="Object.values(item.sizes).length > 0">
+                        <div class="iq-card">
+                            <div class="iq-card-body pb-0 pt-0 hidden-print">
+                               
+                                <ul class="nav nav-tabs">
+                                    <li class="nav-item" role="presentation">
+                                        <a class="nav-link" :class="activeTab == 'all_size'?'active':''" @click="onChangeTag('all_size')" id="raw-material-tab" data-bs-toggle="tab" role="tab" aria-controls="raw-material" aria-selected="true"> <i class="las la-cash-register"></i> All Size</a>
+                                    </li>
+                                    
+                                    <li class="nav-item" role="presentation">
+                                        <a class="nav-link" :class="activeTab == 'custom_size'?'active':''" @click="onChangeTag('custom_size')" id="production-tab" data-bs-toggle="tab" role="tab" aria-controls="production" aria-selected="false" tabindex="0"> <i class="las la-cut"></i> Customize Size</a>
+                                    </li>
+                                </ul>
+                                
+                            </div>
+                        </div>
+                        <div v-if="activeTab == 'all_size' && Object.values(item.sizes).length > 0" class="col-md-12 table-responsive">
                             <table class="table table-bordered table-sm" style="width:100%;">
                                 <thead>
                                     <tr v-if="typeof item.size_category !== 'undefined' && Object.values(item.size_category).length > 1">
@@ -113,6 +128,7 @@
                                     </tr>
                                     <tr>
                                         <th colspan="2" class="text-right"><b><i style="font-size: 18px;margin-right: 40px;background:#ececec;" class="fa" @click="ord_po_expand = !ord_po_expand" :class="ord_po_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Size</b></th>
+                                        <!-- <th v-for="(size,i) in item.sizes" :key="i" class="text-center">{{ size.size_no }}{{ size.inseam != ''?'x'+size.inseam:''}}</th> -->
                                         <th v-for="(size,i) in item.sizes" :key="i" class="text-center">{{ size.size_no }}</th>
                                         <th colspan="2" class="text-center"><b>Total</b></th>
                                         <th>&nbsp;</th>
@@ -131,7 +147,7 @@
                                             <td class="text-center">{{ pitem.delivery_dt }}</td>
                                             <td class="text-center">{{ pitem.country }}</td>
                                         </tr>
-                                        <tr>
+                                        <tr v-if="ord_po_expand">
                                             <td colspan="2" class="text-right"><b><i style="font-size: 18px;margin-right: 5px;background:#ececec;" class="fa" @click="po_expand = !po_expand" :class="po_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Total Qty</b></td>
                                             <td v-for="(size,i) in item.sizes" :key="i" class="text-center" style="background:#ececec;font-weight:bold;">{{ size.size_order_qty }}</td>
                                             <td colspan="2" class="text-center" style="background:#ececec;font-weight:bold;">{{ item.total_order_size_qty }}</td>
@@ -149,18 +165,20 @@
                                                 <td class="text-center">{{ pitem.country }}</td>
                                             </tr>
                                         </template>
-                                        <tr>
+                                        <tr v-if="ord_po_expand">
                                             <td colspan="2" class="text-right" style="background:#dcf3dc;"><b>Total Excess Cut Qty</b></td>
                                             <td v-for="(size,i) in item.sizes" :key="i" class="text-center" style="background:#dcf3dc;font-weight:bold;">{{ size.size_exc_cut_qty }}</td>
                                             <td colspan="2" class="text-center" style="background:#dcf3dc;font-weight:bold;">{{ item.total_exc_cut_qty }}</td>
                                         </tr>
-                                        <tr>
+                                        <tr v-if="ord_po_expand">
                                             <td colspan="2" class="text-right" style="background:#ffd68b;"><b>Total Planned Cut Qty</b></td>
                                             <td v-for="(size,i) in item.sizes" :key="i" class="text-center" style="background:#ffd68b;color:darkred;font-weight:bold;">{{ size.size_plan_cut_qty }}</td>
                                             <td colspan="2" class="text-center" style="background:#ffd68b;font-weight:bold;color:darkred;">{{ item.total_plan_cut_qty }}</td>
                                         </tr>
-                                        <tr>
-                                            <td class="text-center"><b>Cut Marker</b></td>
+                                        <tr v-if="po_qty_expand">
+                                            <td class="text-center">
+                                                <b> Cut Marker</b>
+                                            </td>
                                             <td style="white-space: nowrap;" class="text-center"><b>PO</b></td>
                                             <td v-for="(size,i) in item.sizes" :key="i"></td>
                                             <td class="text-center"><b>Qty</b></td>
@@ -171,7 +189,7 @@
                                             <td class="text-center"><b>SG#</b></td>
                                             <td class="text-center"><b>Shade</b></td>
                                         </tr>
-                                        <template v-for="(item,i) in item.markers">
+                                        <template v-if="po_qty_expand" v-for="(item,i) in item.markers">
                                             <tr v-for="(p,pk) in (item.po)">
                                                 <td v-if="pk == 0" :rowspan="item.total_po">
                                                     <div class="form-check form-check-inline" v-if="item.statement_status === '0'">
@@ -205,14 +223,70 @@
                                             </tr>
                                         </template>
                                         <tr>
-                                            <td class="text-right" colspan="2"><b>Total Qty</b></td>
-                                            <td class="text-center" v-for="(size,i) in Object.values(item.sizes)" :key="i"><b>{{ size.cut_marker_qty }}</b></td>
+                                            <td class="text-right" colspan="2">
+                                                <b><i style="font-size: 18px;margin-right: 5px;background:#ececec;" class="fa" @click="po_qty_expand = !po_qty_expand" :class="po_qty_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Total Qty</b>
+                                            </td>
+                                            <td class="text-center" v-for="(size,i) in Object.values(item.sizes)" :key="i">
+                                                <b>{{ size.cut_marker_qty>0?size.cut_marker_qty:'' }}</b>
+                                            </td>
                                             <td class="text-center"><b>{{ item.total_cut_qty }}</b></td>
                                             <td class="text-center"><b>{{ item.total_cut_qty }}</b></td>
                                             <td class="text-center"><b>{{ item.total_plies }}</b></td>
                                             <!-- <td colspan="5" class="text-right">Per Unit Consumption</td> -->
                                             <!-- <td class="text-center">{{ item.consumption }}</td>
                                             <td colspan="7"></td> -->
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div v-if="activeTab == 'custom_size' && Object.values(item.sizes).length > 0" class="col-md-12 table-responsive mb-2 hidden-print">
+                            <div class="size_list">
+                                <div class="row">
+                                    <div class="col-sm-2">
+                                        <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
+                                            <input type="checkbox" class="custom-control-input bg-primary cnt" id="cnt-all" v-model="isCheckAll" @click='checkAll($event)'>
+                                            <label class="custom-control-label" for="cnt-all"> <p>All</p></label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-10">
+                                        <div class="row">
+                                            <div v-if="size.cut_marker_qty>0" class="col-2" v-for="(size,i) in item.sizes">
+                                              <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
+                                                <input type="checkbox" class="custom-control-input bg-primary cnt" :id="'cnt-'+i" v-model="selected_cnt" :value="size.id" @change='updateCheckall($event, cnt)'>
+                                                <label class="custom-control-label" > {{ size.size_no }}{{ size.inseam != ''?'x'+size.inseam:''}}</label>
+                                              </div>
+                                            </div>
+                                        </div>  
+                                    </div>
+                                </div>
+                            </div>
+
+                            <table class="table table-bordered table-sm" style="width:100%;">
+                                <thead>
+                                    
+                                    <tr>
+                                        <th colspan="2" class="text-right"><b> Size</b></th>
+                                        <th v-if="size.cut_marker_qty>0" v-for="(size,i) in item.sizes" :key="i" class="text-center">{{ size.size_no }}{{ size.inseam != ''?'x'+size.inseam:''}}</th>
+                                        <th class="text-center"><b>Total</b></th>
+                                        <th>Plies</th>
+                                        
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template v-if="Object.values(item.po_sizes).length > 0">
+                                        <tr>
+                                            <td class="text-right" colspan="2">
+                                                <b>Total Qty</b>
+                                            </td>
+                                            <td v-if="size.cut_marker_qty>0" class="text-center" v-for="(size,i) in Object.values(item.sizes)" :key="i">
+                                                <b>{{ size.cut_marker_qty>0?size.cut_marker_qty:'' }}</b>
+                                            </td>
+                                            
+                                            <td class="text-center"><b>{{ item.total_cut_qty }}</b></td>
+                                            <td class="text-center"><b>{{ item.total_plies }}</b></td>
+                                            
                                         </tr>
                                     </template>
                                 </tbody>
@@ -238,6 +312,9 @@
                 loading:false,
                 po_expand:false,
                 ord_po_expand:true,
+                po_qty_expand:true,
+                activeTab: 'all_size',
+                isCheckAll: true,
             }
       },
       created(){
@@ -299,6 +376,45 @@
             dateFormat(date)
             {
                 return moment(date).format('DD-MMM-YY');
+            },
+            onChangeTag(tabCategory){
+                this.activeTab = tabCategory;
+            },
+            checkAll(event){
+                if (event.target.checked) {
+                    this.isCheckAll = true;
+                    Object.values(this.item.sizes).forEach((item) => {
+                        item.show_status = true;
+                    });
+                }else{
+                    this.isCheckAll = false;
+                    Object.values(this.item.sizes).forEach((item) => {
+                        item.show_status = false;
+                    });
+                }
+            },
+            updateCheckall(event, value){
+                $('.app-loader').show();
+                if (event.target.checked) {
+                    let listA = this.countries.map((t) => t.cnt_id);
+                    let allIncluded = listA.every((listA) => this.selected_cnt.includes(listA));
+                    if(allIncluded){
+                        this.isCheckAll = true;
+                    }else{
+                        this.isCheckAll = false;
+                    }
+                } else {
+                    if (this.countries.length != this.selected_cnt.length){
+                        this.isCheckAll = false;
+                    }else{
+                        this.isCheckAll = true;
+                    }
+                    this.selectedData = this.selected_cnt.filter((v) => v !== value.cnt_id);
+                }
+
+                if(this.countries.length === 0) {
+                    this.isCheckAll = false;
+                }
             },
 
       },

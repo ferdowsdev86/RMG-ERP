@@ -532,11 +532,22 @@ function jobCard() {
     });
 }
 $(document).on("click", "#leave-list", function(e) {
+    showLeaveListModal();
+});
+
+$(document).ready(function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('list') === 'true') {
+        showLeaveListModal();
+    }
+});
+
+function showLeaveListModal() {
     $("#modal-title-common").html(' Leave History ');
     $('#right_modal_common').modal('show');
     $("#content-result-common").html(loaderContent);
     leaveList();
-});
+}
 $(document).on('click', '.leave-manual', function() {
     $('#right_modal_item_leave').modal('show');
     $('#modal-title-right-leave').html();

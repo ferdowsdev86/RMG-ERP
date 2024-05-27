@@ -431,16 +431,16 @@
                                                         </a>
                                                     </div>
                                                     <div class="col-sm-25 ml-4 mr-0">
-                                                    <a href="{{ url('commercial/management-reports/builder') }}">
-                                                        <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                                        <div class="feature-i-small iq-bg-primary d-block mauto">
-                                                            <i class="las la-file-invoice-dollar"></i>
-                                                        </div>
-                                                        <div class="feature-icon-small">
-                                                            <h5>Commercial Management Report</h5>
-                                                        </div>
-                                                        </div>
-                                                    </a>
+                                                        <a href="{{ url('commercial/management-reports/builder') }}">
+                                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                            <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                                <i class="las la-file-invoice-dollar"></i>
+                                                            </div>
+                                                            <div class="feature-icon-small">
+                                                                <h5>Commercial Management Report</h5>
+                                                            </div>
+                                                            </div>
+                                                        </a>
                                                     </div>
 
                                                     <div class="col-sm-25  ml-4 mr-0">
@@ -512,6 +512,30 @@
                                                               <div class="feature-icon-small">
                                                                   <h5>Bill Approve</h5>
                                                               </div>
+                                                          </div>
+                                                        </a>
+                                                    </div>
+                                                    <div class="col-sm-25 ml-4 mr-0">
+                                                        <a href='{{ url("hr/operation/complain") }}'>
+                                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                            <div class="feature-i-small iq-bg-warning d-block mauto">
+                                                              <i class="las la-comment"></i>
+                                                            </div>
+                                                            <div class="feature-icon-small">
+                                                                <h5>Complains</h5>
+                                                            </div>
+                                                          </div>
+                                                        </a>
+                                                      </div>
+                                                      <div class="col-sm-25 ml-4 mr-0">
+                                                        <a href='{{ url("ess/leave_application?list=true") }}'>
+                                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                            <div class="feature-i-small iq-bg-success d-block mauto">
+                                                              <i class="las la-calendar-alt"></i>
+                                                            </div>
+                                                            <div class="feature-icon-small">
+                                                                <h5>Leaves</h5>
+                                                            </div>
                                                           </div>
                                                         </a>
                                                       </div>

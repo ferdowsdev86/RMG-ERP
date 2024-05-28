@@ -1678,9 +1678,9 @@ export default {
                     if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
                         $.notify("Your session has expired. Redirect to login in 3 second.", "error");
 
-                        // setTimeout(() => {
-                        //     window.location.replace(`${window.location.origin}/login`);
-                        // }, 3000);
+                        setTimeout(() => {
+                            window.location.replace(`${window.location.origin}/login`);
+                        }, 3000);
                     }
                 });
         },
@@ -1865,9 +1865,9 @@ export default {
                         if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
                             $.notify("Your session has expired. Redirect to login in 3 second.", "error");
 
-                            // setTimeout(() => {
-                            //     window.location.replace(`${window.location.origin}/login`);
-                            // }, 3000);
+                            setTimeout(() => {
+                                window.location.replace(`${window.location.origin}/login`);
+                            }, 3000);
                         }
                     });
             } else {
@@ -1908,9 +1908,9 @@ export default {
                     if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
                         $.notify("Your session has expired. Redirect to login in 3 second.", "error");
 
-                        // setTimeout(() => {
-                        //     window.location.replace(`${window.location.origin}/login`);
-                        // }, 3000);
+                        setTimeout(() => {
+                            window.location.replace(`${window.location.origin}/login`);
+                        }, 3000);
                     }
                 });
         },
@@ -2153,9 +2153,9 @@ export default {
                     if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
                         $.notify("Your session has expired. Redirect to login in 3 second.", "error");
 
-                        // setTimeout(() => {
-                        //     window.location.replace(`${window.location.origin}/login`);
-                        // }, 3000);
+                        setTimeout(() => {
+                            window.location.replace(`${window.location.origin}/login`);
+                        }, 3000);
                     }
 
                     if (error && error.response && error.response.status == 422) {
@@ -2181,9 +2181,9 @@ export default {
                     if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
                         $.notify("Your session has expired. Redirect to login in 3 second.", "error");
 
-                        // setTimeout(() => {
-                        //     window.location.replace(`${window.location.origin}/login`);
-                        // }, 3000);
+                        setTimeout(() => {
+                            window.location.replace(`${window.location.origin}/login`);
+                        }, 3000);
                     }
 
                     if (error && error.response && error.response.status == 422) {
@@ -2291,9 +2291,9 @@ export default {
                         if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
                             $.notify("Your session has expired. Redirect to login in 3 second.", "error");
 
-                            // setTimeout(() => {
-                            //     window.location.replace(`${window.location.origin}/login`);
-                            // }, 3000);
+                            setTimeout(() => {
+                                window.location.replace(`${window.location.origin}/login`);
+                            }, 3000);
                         }
                     });
             }
@@ -2435,9 +2435,9 @@ export default {
                     if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
                         $.notify("Your session has expired. Redirect to login in 3 second.", "error");
 
-                        // setTimeout(() => {
-                        //     window.location.replace(`${window.location.origin}/login`);
-                        // }, 3000);
+                        setTimeout(() => {
+                            window.location.replace(`${window.location.origin}/login`);
+                        }, 3000);
                     }
                 });
         },
@@ -2503,9 +2503,9 @@ export default {
                     if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
                         $.notify("Your session has expired. Redirect to login in 3 second.", "error");
 
-                        // setTimeout(() => {
-                        //     window.location.replace(`${window.location.origin}/login`);
-                        // }, 3000);
+                        setTimeout(() => {
+                            window.location.replace(`${window.location.origin}/login`);
+                        }, 3000);
                     }
                 });
 
@@ -2607,9 +2607,9 @@ export default {
                     if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
                         $.notify("Your session has expired. Redirect to login in 3 second.", "error");
 
-                        // setTimeout(() => {
-                        //     window.location.replace(`${window.location.origin}/login`);
-                        // }, 3000);
+                        setTimeout(() => {
+                            window.location.replace(`${window.location.origin}/login`);
+                        }, 3000);
                     }
                 });
             }

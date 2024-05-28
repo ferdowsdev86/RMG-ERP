@@ -1488,7 +1488,11 @@ class DailyProductionController extends Controller
             }else{
                 $poJson = json_decode($cutData->po_info);
                 $poIds = array_column($poJson, 'po_id');
-                $poWiseQty = collect($poJson)->pluck('qty', 'po_id')->all();
+                
+                $poWiseQty = collect($poJson)->groupBy('po_id', true)->map(function($q){
+                    return $q->sum('qty')??0;
+                })->all();
+                // $poWiseQty = collect($poJson)->pluck('qty', 'po_id')->all();
             }
             // dd($poWiseQty);
             $getPurchase = DB::table('mr_purchase_order as p')
@@ -1496,7 +1500,7 @@ class DailyProductionController extends Controller
                 ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 ->whereIn('p.po_id', $poIds)->get();
-            if(count($getPurchase) != count($poIds)){
+            if(count($getPurchase) == 0){
                 $data['message'] = 'PO information not found!';
                 DB::rollback();
                 return $data;

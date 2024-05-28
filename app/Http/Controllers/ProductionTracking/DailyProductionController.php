@@ -100,7 +100,7 @@ class DailyProductionController extends Controller
 
                 }
 
-            }else{
+            } else {
                 $floor = floor_by_id();
                 $line = line_by_id();
                 $color = material_color_by_id();
@@ -114,7 +114,7 @@ class DailyProductionController extends Controller
                                         ->get();
 
                 $poIds = $todaysProduction->pluck('po_id')->toArray();
-                $lineIds = $todaysProduction->pluck('hr_line_id')->toArray();
+                $lineIds = array_unique($todaysProduction->pluck('hr_line_id')->toArray());
 
                 $getDailyProductionAllData = DB::table('daily_productions as p')
                                                 ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id', 't.id')
@@ -136,12 +136,12 @@ class DailyProductionController extends Controller
                         return $q->sum('prod_qty') ?? 0;
                     });
                 } else {
-                    $groupProdSum['In'] = collect($getDailyProductionAllData)->where('status', DailyProduction::STATUS_IN)->groupBy('group_key', true)->map(function($q) {
+                    $groupProdSum['In'] = collect($getDailyProductionAllData)->where('status', DailyProduction::STATUS_IN)->whereNotIn('hr_line_id', [641,642,643])->groupBy('group_key', true)->map(function($q) {
                         return $q->sum('prod_qty') ?? 0;
                     });
 
                     if($status == DailyProduction::STATUS_OUT) {
-                        $groupProdSum['Out'] = collect($getDailyProductionAllData)->where('status', DailyProduction::STATUS_OUT)->groupBy('group_key', true)->map(function($q) {
+                        $groupProdSum['Out'] = collect($getDailyProductionAllData)->where('status', DailyProduction::STATUS_OUT)->whereNotIn('hr_line_id', [641,642,643])->groupBy('group_key', true)->map(function($q) {
                             return $q->sum('prod_qty') ?? 0;
                         });
                     }
@@ -151,6 +151,7 @@ class DailyProductionController extends Controller
                                 ->select('id','hr_unit_id', 'hr_floor_id', 'hr_line_id', 'production_date', 'hour', 'target_qty')
                                 ->where(['hr_unit_id'=>$request->unit_id, 'production_date'=>$request->production_date])
                                 ->where('opr_id', $request->opr_id)
+                                ->whereNotIn('hr_line_id', ["641", "642", "643"])
                                 ->orderBy('id','asc')
                                 ->get();
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\ProductionTracking;
 
+use Exception;
 use Carbon\Carbon;
 use App\Models\Hr\Line;
 use Illuminate\Http\Request;
@@ -69,12 +70,10 @@ class DailyProductionController extends Controller
         try {
             $oprId = $request->opr_id;
             $status = $request->status;
-            if($status == 'outside_Out')
-            {
+            if($status == 'outside_Out') {
                 $data['value'] = [];
-                $hr_line = DB::table('hr_line')->where(['hr_line_unit_id' => $request->unit_id,'hr_line_name'=>'OUTSIDE LINE'])->first();
-                if($hr_line)
-                {
+                $hr_line = DB::table('hr_line')->where(['hr_line_unit_id' => $request->unit_id, 'hr_line_name' => Line::OUTSIDE_LINE])->first();
+                if($hr_line) {
                     $line_target = DB::table('pt_sewing_daily_line_targets')->where([
                         'hr_unit_id' => $request->unit_id,
                         'production_date' => $request->production_date,
@@ -82,8 +81,8 @@ class DailyProductionController extends Controller
                         'hr_line_id' => $hr_line->hr_line_id,
                         'hr_floor_id' => $hr_line->hr_line_floor_id
                     ])->first();
-                    if($line_target)
-                    {
+
+                    if($line_target) {
                         $todaysProduction = DB::table('daily_productions')
                         ->where([
                             'pt_daily_line_target_id' => $line_target->id,
@@ -92,7 +91,7 @@ class DailyProductionController extends Controller
                             'status' => 'Out',
                             'prod_date' => $request->production_date
                         ])
-                        ->selectRaw("stl_id,order_id,mr_operation_type_id,po_id,clr_id,clr_qty,prod_qty as out_qty,out_status,
+                        ->selectRaw("id as dp_id, stl_id,order_id,mr_operation_type_id,po_id,clr_id,clr_qty,prod_qty as out_qty,out_status,
                         e_stl_no as stl_no,e_order_code as order_code,e_po_no as po_no,e_clr_name as clr_name")
                         ->orderBy('id')
                         ->get();
@@ -400,6 +399,30 @@ class DailyProductionController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    public function deleteDailyProductions(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            if (!$request->has('daily_production_ids')) {
+                throw new UserDisplayableException("Invalid Request!");
+            }
+
+            $status = DailyProduction::whereIn('id', $request->daily_production_ids)->delete();
+
+            if (!$status) {
+                throw new UserDisplayableException("Something went wrong while performing delete operation.");
+            }
+
+            DB::commit();
+            
+            return response()->json(['stauts' => 'success', 'message' => "Delete Operation Successful!"], 200);
+        } catch (Exception $ex) {
+            DB::rollBack();
+
+            return response()->json(['status' => 'error', 'message' => $ex->getMessage()], 500);
+        }
     }
 
     public function getPo(Request $request)

@@ -237,7 +237,7 @@
                                                                 </td>
                                                                 <td :colspan="(fields.status == 'In' && fields.opr_id == 2) ? '11' : '10'"
                                                                     v-if="prd_data.value.length === 0" class="prod-relative1">
-                                                                    <button class="btn btn-xs add-new-line"
+                                                                    <button type="button" class="btn btn-xs add-new-line"
                                                                         @click="addNewPo(prd_data, fk, lk)"><i
                                                                             class="fa fa-circle f-8" aria-hidden="true"></i><i
                                                                             class="fa fa-circle f-7" aria-hidden="true"></i><i
@@ -281,7 +281,7 @@
 
                                                                     {{ pro.stl_no }}
                                                                     <a v-if="key === prd_data.value.length - 1">
-                                                                        <button class="btn btn-xs add-new-line"
+                                                                        <button type="button" class="btn btn-xs add-new-line"
                                                                             @click="addNewPo(prd_data, fk, lk)"><i
                                                                                 class="fa fa-circle f-8" aria-hidden="true"></i><i
                                                                                 class="fa fa-circle f-7" aria-hidden="true"></i><i
@@ -1137,7 +1137,7 @@
                             data-original-title="Back to Panel" class="view" @click="onBackPanel"><i
                                 class="las la-chevron-left"></i></a>
                         <a v-else> Purchase Order </a>
-                        <button v-if="panelFlag === 2" class="btn btn-md btn-success" onclick="printMe('print-po-scan')"
+                        <button type="button" v-if="panelFlag === 2" class="btn btn-md btn-success" onclick="printMe('print-po-scan')"
                             style="margin-right: 100px;"><i class="fa fa-print"></i> QR Code</button>
                         <!-- <h4 id="modal-title-right-extra" class="modal-title right-modal-title text-center"> Purchase Order</h4>  -->
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i
@@ -1678,9 +1678,9 @@ export default {
                     if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
                         $.notify("Your session has expired. Redirect to login in 3 second.", "error");
 
-                        setTimeout(() => {
-                            window.location.replace(`${window.location.origin}/login`);
-                        }, 3000);
+                        // setTimeout(() => {
+                        //     window.location.replace(`${window.location.origin}/login`);
+                        // }, 3000);
                     }
                 });
         },
@@ -1865,9 +1865,9 @@ export default {
                         if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
                             $.notify("Your session has expired. Redirect to login in 3 second.", "error");
 
-                            setTimeout(() => {
-                                window.location.replace(`${window.location.origin}/login`);
-                            }, 3000);
+                            // setTimeout(() => {
+                            //     window.location.replace(`${window.location.origin}/login`);
+                            // }, 3000);
                         }
                     });
             } else {
@@ -1908,9 +1908,9 @@ export default {
                     if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
                         $.notify("Your session has expired. Redirect to login in 3 second.", "error");
 
-                        setTimeout(() => {
-                            window.location.replace(`${window.location.origin}/login`);
-                        }, 3000);
+                        // setTimeout(() => {
+                        //     window.location.replace(`${window.location.origin}/login`);
+                        // }, 3000);
                     }
                 });
         },
@@ -2153,9 +2153,9 @@ export default {
                     if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
                         $.notify("Your session has expired. Redirect to login in 3 second.", "error");
 
-                        setTimeout(() => {
-                            window.location.replace(`${window.location.origin}/login`);
-                        }, 3000);
+                        // setTimeout(() => {
+                        //     window.location.replace(`${window.location.origin}/login`);
+                        // }, 3000);
                     }
 
                     if (error && error.response && error.response.status == 422) {
@@ -2181,9 +2181,9 @@ export default {
                     if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
                         $.notify("Your session has expired. Redirect to login in 3 second.", "error");
 
-                        setTimeout(() => {
-                            window.location.replace(`${window.location.origin}/login`);
-                        }, 3000);
+                        // setTimeout(() => {
+                        //     window.location.replace(`${window.location.origin}/login`);
+                        // }, 3000);
                     }
 
                     if (error && error.response && error.response.status == 422) {
@@ -2291,9 +2291,9 @@ export default {
                         if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
                             $.notify("Your session has expired. Redirect to login in 3 second.", "error");
 
-                            setTimeout(() => {
-                                window.location.replace(`${window.location.origin}/login`);
-                            }, 3000);
+                            // setTimeout(() => {
+                            //     window.location.replace(`${window.location.origin}/login`);
+                            // }, 3000);
                         }
                     });
             }
@@ -2435,9 +2435,9 @@ export default {
                     if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
                         $.notify("Your session has expired. Redirect to login in 3 second.", "error");
 
-                        setTimeout(() => {
-                            window.location.replace(`${window.location.origin}/login`);
-                        }, 3000);
+                        // setTimeout(() => {
+                        //     window.location.replace(`${window.location.origin}/login`);
+                        // }, 3000);
                     }
                 });
         },
@@ -2503,9 +2503,9 @@ export default {
                     if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
                         $.notify("Your session has expired. Redirect to login in 3 second.", "error");
 
-                        setTimeout(() => {
-                            window.location.replace(`${window.location.origin}/login`);
-                        }, 3000);
+                        // setTimeout(() => {
+                        //     window.location.replace(`${window.location.origin}/login`);
+                        // }, 3000);
                     }
                 });
 
@@ -2607,9 +2607,9 @@ export default {
                     if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
                         $.notify("Your session has expired. Redirect to login in 3 second.", "error");
 
-                        setTimeout(() => {
-                            window.location.replace(`${window.location.origin}/login`);
-                        }, 3000);
+                        // setTimeout(() => {
+                        //     window.location.replace(`${window.location.origin}/login`);
+                        // }, 3000);
                     }
                 });
             }

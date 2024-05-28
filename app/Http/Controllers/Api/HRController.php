@@ -525,7 +525,7 @@ class HRController extends Controller
     
         // Create a new complain record
         $complain = new Complain();
-        $complain->as_id = $user->as_id;
+        $complain->as_id = $user->as_id ?? '';
         $complain->department_id = $validatedData['deptId'] ?? '';
         $complain->complain_type = $validatedData['complainTypeValue'];
         $complain->complain_reason = $validatedData['complainReasonValue'];

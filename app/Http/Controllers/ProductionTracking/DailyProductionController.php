@@ -1494,7 +1494,7 @@ class DailyProductionController extends Controller
                 })->all();
                 // $poWiseQty = collect($poJson)->pluck('qty', 'po_id')->all();
             }
-            dd($poWiseQty);
+            // dd($poWiseQty);
             $getPurchase = DB::table('mr_purchase_order as p')
                 ->select('p.po_qty', 'p.clr_id', 'p.mr_order_entry_order_id as order_id','s.stl_no', 's.stl_id', 'p.po_no', 'p.po_id')
                 ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')

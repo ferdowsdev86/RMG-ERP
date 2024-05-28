@@ -6,11 +6,10 @@ use File;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use App\Services\Common\CommonService;
 use App\Models\MachineInventory\SkillMatrixDetail;
 use App\Models\MachineInventory\SkillMatrixMaster;
 use App\Http\Resources\MachineInventory\SkillMatrixResource;
-use App\Models\MachineInventory\OperationList;
+use Rap2hpoutre\FastExcel\FastExcel;
 
 class SkillMatrixController extends Controller
 {
@@ -60,7 +59,7 @@ class SkillMatrixController extends Controller
    //dd('succes');
 
     //    $employeesMinus = DB::table('mbm_ie.skill_matrix_master')->whereNotNull('temp_id')->pluck('temp_id');
-
+        $data['process_grade'] = DB::table('mbm_ie.skill_matrix_master')->whereNotNull('process_grade')->distinct()->pluck('process_grade');
         $data['employees'] = DB::table('hr_worker_recruitment as h')
                 ->leftJoin('hr_section as s','h.worker_section_id','s.hr_section_id')
                 ->leftJoin('hr_subsection as b','h.worker_subsection_id','b.hr_subsec_id')
@@ -110,6 +109,7 @@ class SkillMatrixController extends Controller
             $department_id = $request->has('department_id') && !empty($request->department_id) ? $request->department_id : '';
             $line_no = $request->has('line_no') && !empty($request->line_no) ? $request->line_no : '';
             $grade_id = $request->has('grade_id') && !empty($request->grade_id) ? $request->grade_id : '';
+            $process_grade = $request->has('process_grade') && !empty($request->process_grade) ? $request->process_grade : '';
 
             if($request->has('from_date') && $request->has('to_date'))
             {
@@ -161,6 +161,9 @@ class SkillMatrixController extends Controller
             })
             ->when($grade_id, function($q) use ( $grade_id){
                 $q->where('g.grade_name', $grade_id);
+            })
+            ->when($process_grade, function($q) use ($process_grade) {
+                $q->where('sm.process_grade', 'LIKE', "%{$process_grade}%");
             })
             ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
                 $q->whereBetween('sm.doj',[$from_date,$to_date]);
@@ -250,6 +253,32 @@ class SkillMatrixController extends Controller
                 })->filter()->values();
                 return $q;
             })->filter()->values();
+
+            if($request->excel == 'download')
+            {                
+                $filename = 'skill-matrix-list.xlsx';
+                $exportedFilePath = (new FastExcel($data))->export($filename, function($row) {
+                    return [
+                        'Unit' => $row->unit,
+                        'Employee ID' => $row->employee_id,
+                        'Contact No.' => $row->contact,
+                        'Grade' => $row->grade_name,
+                        'Process Grade' => $row->process_grade,
+                        'Designation' => $row->designation,
+                        'Section' => $row->section,
+                        'Sub Section' => $row->sub_section,
+                        'DOJ' => $row->doj,
+                        'Avg. Efficiency' => $row->average_efficiency,
+                        'No. Of Machine' => $row->noom,
+                        'No. Of Operation' => $row->noop,
+                        'Line No.' => $row->line_no,
+                        'Last Update Date' => $row->last_update_date,
+                    ];                
+                });
+                $explodedPath = explode('/', $exportedFilePath);
+                $fileName = $explodedPath[count($explodedPath) - 1];
+                return response()->json(['download' => config('app.url').'/'.$fileName]);
+            }
 
             return SkillMatrixResource::collection($query);
         }catch (\Throwable $th) {

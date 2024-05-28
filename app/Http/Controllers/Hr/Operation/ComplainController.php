@@ -24,13 +24,13 @@ class ComplainController extends Controller
     public function list(Request $request)
     {
     	$query = DB::table('complains as c')
-        ->select('habi.associate_id', 'habi.as_name', 'c.id','hu.hr_unit_short_name', 'c.unit_id','hd.hr_department_name', 'c.department_id','c.complain_type', 'c.complain_reason', 'c.description','c.created_at','cb.as_name as cb_name','u.associate_id as cb_as_id')
+        ->select('habi.associate_id', 'habi.as_name', 'c.id', 'c.emp_name','hu.hr_unit_short_name', 'c.unit_id','hd.hr_department_name', 'c.department_id','c.complain_type', 'c.complain_reason', 'c.description','c.created_at','cb.as_name as cb_name','u.associate_id as cb_as_id')
         ->leftJoin('hr_as_basic_info as habi', 'habi.as_id', '=', 'c.as_id')
         ->leftJoin('users as u', 'u.id', '=', 'c.created_by')
         ->leftJoin('hr_as_basic_info as cb', 'cb.associate_id', '=', 'u.associate_id')
         ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'c.unit_id')
         ->leftJoin('hr_department as hd', 'hd.hr_department_id', '=', 'c.department_id')
-        ->where('habi.as_status', 1)
+        // ->where('habi.as_status', 1)
         ->orderBy('c.id', 'desc')
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where('habi.as_name', 'like', "%{$request->search}%")

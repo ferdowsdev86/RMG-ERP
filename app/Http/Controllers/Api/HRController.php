@@ -480,13 +480,14 @@ class HRController extends Controller
         }
     }
     
-    public function fetchUser($unitId, $deptId) {
+    public function fetchUser($deptId) {
         $userList = DB::table('users as u')
                     ->select('u.id','u.name','bi.associate_id')
                     ->leftJoin('hr_as_basic_info as bi','bi.associate_id','=','u.associate_id')
                     ->where('bi.as_status', 1)
-                    ->where('bi.as_unit_id', $unitId)
-                    ->where('bi.as_department_id', $deptId)
+                    ->when($deptId != 0, function ($query) use ($deptId) {
+                        return $query->where('bi.as_department_id', $deptId);
+                    })
                     ->pluck('name', 'associate_id');
         if($userList){
             return response()->json(["userList" => $userList]);
@@ -513,9 +514,8 @@ class HRController extends Controller
         // return response()->json($request->all());
         // Validate the request data
         $validatedData = $request->validate([
-            'empIdValue' => 'required|string|max:11',
-            'unitId' => 'required|integer',
-            'deptId' => 'required|integer',
+            'empIdValue' => 'nullable|string|max:11',
+            'deptId' => 'nullable|integer',
             'complainTypeValue' => 'required|string|max:50',
             'complainReasonValue' => 'required|string|max:50',
             'description' => 'nullable|string',
@@ -525,9 +525,9 @@ class HRController extends Controller
     
         // Create a new complain record
         $complain = new Complain();
-        $complain->as_id = $user->as_id;
-        $complain->unit_id = $validatedData['unitId'];
-        $complain->department_id = $validatedData['deptId'];
+        $complain->as_id = $user->as_id ?? '';
+        $complain->emp_name = $request->empNameValue ?? '';
+        $complain->department_id = $validatedData['deptId'] ?? '';
         $complain->complain_type = $validatedData['complainTypeValue'];
         $complain->complain_reason = $validatedData['complainReasonValue'];
         $complain->description = $validatedData['description'] ?? '';
@@ -544,13 +544,12 @@ class HRController extends Controller
     
     public function complainList(){
         $data = DB::table('complains as c')
-                    ->select('habi.associate_id', 'habi.as_name', 'c.id','hu.hr_unit_short_name','hr_department_name','c.complain_type', 'c.complain_reason', 'c.description','c.created_at','cb.as_name as cb_name','u.associate_id as cb_as_id')
+                    ->select('habi.associate_id', 'habi.as_name', 'c.emp_name', 'c.id','hu.hr_unit_short_name','hr_department_name','c.complain_type', 'c.complain_reason', 'c.description','c.created_at','cb.as_name as cb_name','u.associate_id as cb_as_id')
                     ->leftJoin('hr_as_basic_info as habi', 'habi.as_id', '=', 'c.as_id')
                     ->leftJoin('users as u', 'u.id', '=', 'c.created_by')
                     ->leftJoin('hr_as_basic_info as cb', 'cb.associate_id', '=', 'u.associate_id')
                     ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'c.unit_id')
                     ->leftJoin('hr_department as hd', 'hd.hr_department_id', '=', 'c.department_id')
-                    ->where('habi.as_status', 1)
                     ->orderBy('c.id', 'desc')
                     ->get();
         return response()->json($data);

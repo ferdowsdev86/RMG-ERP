@@ -94,6 +94,16 @@
                                 <label for="to_date">To DOJ</label>
                             </div>
                         </div>
+                        <div class="col-sm-4 col-md-2 px-1">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                <v-select v-model="query.process_grade" :options="pgrades" label="process_grade" id="process_grade" placeholder="Type to search grade ...">
+                                                <template slot="no-options">
+                                                    Type to search Grade ...
+                                                </template>
+                                                </v-select>
+                                <label for="process_grade">Process Grade</label>
+                            </div>
+                        </div>
 
                         <div class="col-sm-4 col-md-6">
                             <div class="form-group m-0 text-center pull-right">
@@ -130,32 +140,19 @@
                             ></v-select>
                             <label for="po_id">Show</label>
                         </div> -->
-                    </div>
-                    <div class="col-md-6 pb-0" v-if="!loader">
-                        <!-- <button
-                            type="button"
-                            class="btn btn-md btn-primary hidden-print mr-3"
-                            @click="printReport"
-                            data-toggle="tooltip"
-                            data-placement="top"
-                            title=""
-                            data-original-title="Print Report"
-                            style="font-size: 14px;"
-                        >
-                            <i class="las la-print"></i>
-                        </button>
-
                         <a
-                            :href="urldata"
+                            @click.prevent="exportData()"
                             target="_blank"
-                            class="btn btn-md btn-info hidden-print mr-3"
+                            class="btn btn-md btn-primary hidden-print mr-3"
                             id="excel"
                             data-toggle="tooltip"
                             data-placement="top"
                             title=""
                             data-original-title="Excel Download"
                             ><i class="fa fa-file-excel-o"></i
-                        ></a> -->
+                        ></a>
+                    </div>
+                    <div class="col-md-6 pb-0" v-if="!loader">
                     </div>
                     <div class="col-md-4 pb-0 pr-4 text-right" v-if="!loader">
                         <button type="button" @click="addItem" class="btn btn-primary btn-sm text-white"><i class="las la-plus-circle"></i> Add New</button>
@@ -726,6 +723,7 @@ data() {
         limit:25,
         per_page_data:[5, 10, 15, 25, 50, 100, 1000, 10000, "All"],
         machines:[],
+        pgrades:[],
         operations:[],
         designations:[],
         proposedDesignations:[],
@@ -803,6 +801,7 @@ created() {
     this.proposedDesignations = this.attributes.hr_designation;
     this.hr_units = this.attributes.hr_units;
     this.point = this.attributes.point;
+    this.pgrades = this.attributes.process_grade;
     //console.log(this.point);
     this.getData();
 },
@@ -812,6 +811,20 @@ computed: {
 },
 methods: {
 
+    async exportData() {
+        const query = $.param(this.query);
+        const limit = this.limit ? this.limit : "All"
+        const dataUrl = "/skill-matrix-list-data?limit="+limit+"&"+ query+'&excel=download';
+        await axios
+            .get(dataUrl)
+            .then((res) => {
+                // console.log("res.data.download", res.data.download);
+                window.open(res.data.download, '_blank');
+            })
+            .catch((err) => {
+                console.log(err);
+            });
+        },
 
     getData() {
             this.loader = true;

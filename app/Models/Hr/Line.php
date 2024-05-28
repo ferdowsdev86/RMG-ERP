@@ -33,6 +33,8 @@ class Line extends Model
     const PROTECTED_LINE_ID = 480; // 21 line of MBM
     const PROTECTED_LINE_NAME = '21';
 
+    const OUTSIDE_LINE = 'OUTSIDE LINE';
+
     public static function getSelectedLineIdName($floor_id){
     	return Line::select(['hr_line_id','hr_line_name'])->where('hr_line_floor_id',$floor_id)->get();
     }

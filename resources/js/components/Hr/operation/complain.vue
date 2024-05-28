@@ -45,14 +45,16 @@
 							<p v-if="translation">আমি, {{ names[fabricInspectionData.cb_as_id] }}, কর্মকর্তা আইডি: {{ fabricInspectionData.cb_as_id }}, এই চিঠি লিখছি আমার অভিযোগ প্রকাশ করতে:</p>
 							<p v-else>I, {{ fabricInspectionData.cb_name }}, Employee ID: {{ fabricInspectionData.cb_as_id }}, am writing this letter to express my complain for this issue:</p>
 							<br />
-							<p><strong>{{translation ? 'আইডি' : 'ID'}}:</strong> {{ fabricInspectionData.associate_id }}</p>
-							<p><strong>{{translation ? 'নাম' : 'Name'}}:</strong> {{ translation ? names[fabricInspectionData.associate_id] : fabricInspectionData.as_name }}</p>
-							<p><strong>{{translation ? 'ইউনিট' : 'Unit'}}:</strong> {{ translation ? units[fabricInspectionData.unit_id] : fabricInspectionData.hr_unit_short_name }}</p>
-							<p><strong>{{translation ? 'বিভাগ' : 'Department'}}:</strong> {{ translation ? departments[fabricInspectionData.department_id] : fabricInspectionData.hr_department_name }}</p>
+							<p v-show="fabricInspectionData.associate_id"><strong>{{translation ? 'আইডি' : 'ID'}}:</strong> {{ fabricInspectionData.associate_id }}</p>
+							<p><strong>{{translation ? 'নাম' : 'Name'}}:</strong> {{ translation ? (names[fabricInspectionData.associate_id] || fabricInspectionData.emp_name) : (fabricInspectionData.as_name || fabricInspectionData.emp_name) }}</p>
+							<p v-show="fabricInspectionData.unit_id"><strong>{{translation ? 'ইউনিট' : 'Unit'}}:</strong> {{ translation ? units[fabricInspectionData.unit_id] : fabricInspectionData.hr_unit_short_name }}</p>
+							<p v-if="parseInt(fabricInspectionData.department_id) > 0">
+                                <strong>{{translation ? 'বিভাগ' : 'Department'}}:</strong> 
+                                {{ translation ? departments[fabricInspectionData.department_id] : fabricInspectionData.hr_department_name }}</p>
 							<br />
 							<p><strong>{{translation ? 'অভিযোগের ধরণ' : 'Complain Type'}}:</strong> {{ translation ? complainTypeTranslations[fabricInspectionData.complain_type] : fabricInspectionData.complain_type }}</p>
 							<p><strong>{{translation ? 'অভিযোগের কারণ' : 'Reason'}}:</strong> {{ translation ? complainReasonTranslations[fabricInspectionData.complain_reason] : fabricInspectionData.complain_reason }}</p>
-							<p><strong>{{translation ? 'বিবরণ' : 'Description'}}:</strong> {{ fabricInspectionData.description }}</p>
+							<p v-show="fabricInspectionData.description"><strong>{{translation ? 'বিবরণ' : 'Description'}}:</strong> {{ fabricInspectionData.description }}</p>
 							<br />
 							<p>{{translation ? 'আমি এই বিষয়ে প্রয়োজনীয় পদক্ষেপ নিতে অনুরোধ করছি।' : 'I request to take necessary steps on this matter.'}}</p>
 							<p>{{translation ? 'এই সমস্যার প্রতি আপনার মনোযোগের জন্য আপনাকে ধন্যবাদ।' : 'Thank you for your attention to this issue.'}}</p>
@@ -139,11 +141,12 @@ export default {
                 {
                     title: "Name",
                     type: "text",
-                    key: "as_name",
+                    key: "associate_id",
                     isVisible: true,
                     isFilter: false,
                     orderable: true,
                     textAlign: 'center',
+                    render: this.renderName,
                 },
                 {
                     title: "Unit",
@@ -209,6 +212,9 @@ export default {
     created() { },
     computed: { },
     methods: {
+        renderName(row, k) {
+			return row.as_name || row.emp_name;
+        },
         inspectionAction(item) {
 			console.log(item);
             this.fabricInspectionData = item;

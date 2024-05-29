@@ -1485,6 +1485,9 @@ methods: {
 </script>
 
 <style scoped>
+td.text-center {
+    text-wrap: nowrap;
+}
 .floating-title {
     position: absolute;
     top: -13px;

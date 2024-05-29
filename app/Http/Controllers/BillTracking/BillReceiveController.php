@@ -1294,6 +1294,7 @@ class BillReceiveController extends Controller
                 }
 
                 if ($request->hasFile("files")) {
+                    $bill_files = DB::table('mbm_bt.bill_receive_file')->where('bill_receive_id',$billReceive->id)->get();
                     foreach ($request->files as $files) {
                         $bill_receive_file = [];
                         foreach ($files as $file) {
@@ -1315,6 +1316,12 @@ class BillReceiveController extends Controller
                         if(DB::table('mbm_bt.bill_receive_file')->where('bill_receive_id',$billReceive->id)->count() > 0)
                         {
                             BillReceive::findOrFail($billReceive->id)->update(['file_path'=>1]);
+                        }
+                    }
+                    foreach ($bill_files as $key => $value) {
+                        if(!empty($value->file_path) && file_exists(public_path($value->file_path))){
+                            unlink(public_path($value->file_path));
+                            DB::table('mbm_bt.bill_receive_file')->where('id',$value->id)->delete();
                         }
                     }
                 }

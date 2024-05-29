@@ -126,7 +126,7 @@ class DashboardController extends Controller
                 $previousDate = date('Y-m-d',strtotime($dailyDate.' -1 day'));
                 $getPacking = $this->getPacking($productionUnits,$previousDate);
             }else{
-                $dailyProduction = $this->productionAchieved($productionUnits,date('Y-m-d',strtotime($dailyDate.' -2 day')));
+                $dailyProduction = $this->productionAchieved($productionUnits,date('Y-m-d',strtotime($dailyDate.' -1 day')));
                 $previousDate = date('Y-m-d',strtotime($dailyDate.' -1 day'));
                 $getPacking = $this->getPacking($productionUnits,$previousDate);
             }

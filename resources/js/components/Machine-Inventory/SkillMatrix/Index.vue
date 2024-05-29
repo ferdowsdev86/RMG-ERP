@@ -105,8 +105,8 @@
                             </div>
                         </div>
 
-                        <div class="col-sm-4 col-md-6">
-                            <div class="form-group m-0 text-center pull-right">
+                        <div class="col-sm-4 col-md-2">
+                            <div class="form-group m-0 text-center">
                                 <button
                                     type="button"
                                     class="btn btn-success btn-sm mr-3 text-white" title="Search"
@@ -210,7 +210,7 @@
                                     <tr v-for="(item,i) in tableData" :key="i">
                                         <td class="text-center">{{ i+1 }}</td>
                                         <td class="text-center">{{ item.unit }}</td>
-                                        <td class="text-center">{{ item.employee_id }}</td>
+                                        <td class="text-center">{{ item.employee_id || associates[item.id] || item.worker_id }}</td>
                                         <td class="text-center">{{ item.name }}</td>
                                         <td class="text-center">{{ item.contact }}</td>
                                         <td class="text-center">{{ item.grade_name}}</td>
@@ -724,6 +724,7 @@ data() {
         per_page_data:[5, 10, 15, 25, 50, 100, 1000, 10000, "All"],
         machines:[],
         pgrades:[],
+        associates:[],
         operations:[],
         designations:[],
         proposedDesignations:[],
@@ -802,7 +803,7 @@ created() {
     this.hr_units = this.attributes.hr_units;
     this.point = this.attributes.point;
     this.pgrades = this.attributes.process_grade;
-    //console.log(this.point);
+    this.associates = this.attributes.worker_associate;
     this.getData();
 },
 
@@ -1484,6 +1485,9 @@ methods: {
 </script>
 
 <style scoped>
+td.text-center {
+    text-wrap: nowrap;
+}
 .floating-title {
     position: absolute;
     top: -13px;

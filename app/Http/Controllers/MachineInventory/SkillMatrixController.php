@@ -59,7 +59,14 @@ class SkillMatrixController extends Controller
    //dd('succes');
 
     //    $employeesMinus = DB::table('mbm_ie.skill_matrix_master')->whereNotNull('temp_id')->pluck('temp_id');
+        
+        $data['worker_associate'] = DB::table('mbm_ie.skill_matrix_master as a')
+                                    ->leftJoin('hr_as_basic_info as b','a.temp_id','b.worker_id')
+                                    ->whereNotNull('a.temp_id')
+                                    ->pluck('b.associate_id','a.id');
+        // return $data['worker_associate'];
         $data['process_grade'] = DB::table('mbm_ie.skill_matrix_master')->whereNotNull('process_grade')->distinct()->pluck('process_grade');
+
         $data['employees'] = DB::table('hr_worker_recruitment as h')
                 ->leftJoin('hr_section as s','h.worker_section_id','s.hr_section_id')
                 ->leftJoin('hr_subsection as b','h.worker_subsection_id','b.hr_subsec_id')
@@ -169,6 +176,106 @@ class SkillMatrixController extends Controller
                 $q->whereBetween('sm.doj',[$from_date,$to_date]);
             })
             ->orderByDesc('sm.id');
+
+            if($request->excel == 'download')
+            {   
+                $associates = DB::table('mbm_ie.skill_matrix_master as a')
+                                    ->leftJoin('hr_as_basic_info as b','a.temp_id','b.worker_id')
+                                    ->whereNotNull('a.temp_id')
+                                    ->pluck('b.associate_id','a.id');
+                $filename = 'skill-matrix-list.xlsx';
+                $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($associates) {
+                    if($row->employee_id)
+                    {
+                        $data = DB::table('hr_as_basic_info as h')
+                        ->leftJoin('hr_designation as d','h.as_designation_id','d.hr_designation_id')
+                        ->leftJoin('hr_as_adv_info as a','h.associate_id','a.emp_adv_info_as_id')
+                        ->leftJoin('hr_section as s','h.as_section_id','s.hr_section_id')
+                        ->leftJoin('hr_subsection as ss','h.as_subsection_id','ss.hr_subsec_id')
+                        ->leftJoin('hr_grade as g','d.grade_id','g.id')
+                        ->leftJoin('hr_unit as u','h.as_unit_id','u.hr_unit_id')
+                        ->select('h.as_name as name', 'h.worker_id','d.hr_designation_name as designation','h.as_doj as doj',
+                        's.hr_section_name as section','ss.hr_subsec_name as sub_section','u.hr_unit_short_name as unit','h.as_contact as contact','g.grade_name')
+                        ->where('h.associate_id',$row->employee_id)
+                        ->first();
+
+                    }else{
+                        // dd('ok');
+                        $data = DB::table('hr_worker_recruitment as h')
+                        ->leftJoin('hr_section as s','h.worker_section_id','s.hr_section_id')
+                        ->leftJoin('hr_subsection as b','h.worker_subsection_id','b.hr_subsec_id')
+                        ->leftJoin('hr_designation as d','h.worker_designation_id','d.hr_designation_id')
+                        ->leftJoin('hr_grade as g','d.grade_id','g.id')
+                        ->leftJoin('hr_unit as u','h.worker_unit_id','u.hr_unit_id')
+                        ->select('h.worker_name as name', 'h.worker_id','h.worker_contact as contact',
+                        'd.hr_designation_name as designation','s.hr_section_name as section','b.hr_subsec_name as sub_section',
+                        'u.hr_unit_short_name as unit','h.worker_doj as doj','g.grade_name')
+                        ->where('h.worker_id',$row->temp_id)
+                        ->first();
+
+
+                    }
+
+
+
+                    if($data)
+                    {
+                        $row->name = $data->name ?? '';
+                        $row->worker_id = $data->worker_id ?? '';
+                        $row->designation = $data->designation ?? '';
+                        $row->doj = $data->doj ?? '';
+                        $row->contact = $data->contact ?? '';
+                        $row->section = $data->section ?? '';
+                        $row->sub_section = $data->sub_section ?? '';
+                        $row->grade_name = $data->grade_name ?? '';
+                        $row->unit = $data->unit ?? '';
+                    }
+                    else
+                    {
+                        $data = DB::table('hr_as_basic_info as h')
+                        ->leftJoin('hr_designation as d','h.as_designation_id','d.hr_designation_id')
+                        ->leftJoin('hr_as_adv_info as a','h.associate_id','a.emp_adv_info_as_id')
+                        ->leftJoin('hr_section as s','h.as_section_id','s.hr_section_id')
+                        ->leftJoin('hr_subsection as ss','h.as_subsection_id','ss.hr_subsec_id')
+                        ->leftJoin('hr_unit as u','h.as_unit_id','u.hr_unit_id')
+                        ->select('h.as_name as name', 'h.worker_id','d.hr_designation_name as designation','h.as_doj as doj',
+                        's.hr_section_name as section','ss.hr_subsec_name as sub_section','u.hr_unit_short_name as unit','h.as_contact as contact')
+                        ->where('h.worker_id',$row->temp_id)
+                        ->first();
+
+                        $row->name = $data->name ?? '';
+                        $row->worker_id = $data->worker_id ?? '';
+                        $row->designation = $data->designation ?? '';
+                        $row->doj = $data->doj ?? '';
+                        $row->contact = $data->contact ?? '';
+                        $row->section = $data->section ?? '';
+                        $row->sub_section = $data->sub_section ?? '';
+                        $row->grade_name = $data->grade_name ?? '';
+                        $row->unit = $data->unit ?? '';
+                    }
+                    return [
+                        'Unit' => $row->unit,
+                        'Employee ID' => $row->employee_id ?? $associates[$row->id] ?? $row->worker_id,
+                        'Name' => $row->name,
+                        'Contact No.' => $row->contact,
+                        'Grade' => $row->grade_name,
+                        'Process Grade' => $row->process_grade,
+                        'Designation' => $row->designation,
+                        'Section' => $row->section,
+                        'Sub Section' => $row->sub_section,
+                        'DOJ' => $row->doj,
+                        'Avg. Efficiency' => $row->average_efficiency,
+                        'No. Of Machine' => $row->noom,
+                        'No. Of Operation' => $row->noop,
+                        'Line No.' => $row->line_no,
+                        'Last Update Date' => $row->last_update_date,
+                    ];                
+                });
+                $explodedPath = explode('/', $exportedFilePath);
+                $fileName = $explodedPath[count($explodedPath) - 1];
+                return response()->json(['download' => config('app.url').'/'.$fileName]);
+            }
+            
             if($limit == -1)
             {
                 $limit = $query->count();
@@ -189,20 +296,20 @@ class SkillMatrixController extends Controller
                         ->leftJoin('hr_subsection as ss','h.as_subsection_id','ss.hr_subsec_id')
                         ->leftJoin('hr_grade as g','d.grade_id','g.id')
                         ->leftJoin('hr_unit as u','h.as_unit_id','u.hr_unit_id')
-                        ->select('h.as_name as name','d.hr_designation_name as designation','h.as_doj as doj',
+                        ->select('h.as_name as name', 'h.worker_id','d.hr_designation_name as designation','h.as_doj as doj',
                         's.hr_section_name as section','ss.hr_subsec_name as sub_section','u.hr_unit_short_name as unit','h.as_contact as contact','g.grade_name')
                         ->where('h.associate_id',$value->employee_id)
                         ->first();
 
                     }else{
-
+                        // dd('ok');
                         $data = DB::table('hr_worker_recruitment as h')
                         ->leftJoin('hr_section as s','h.worker_section_id','s.hr_section_id')
                         ->leftJoin('hr_subsection as b','h.worker_subsection_id','b.hr_subsec_id')
                         ->leftJoin('hr_designation as d','h.worker_designation_id','d.hr_designation_id')
                         ->leftJoin('hr_grade as g','d.grade_id','g.id')
                         ->leftJoin('hr_unit as u','h.worker_unit_id','u.hr_unit_id')
-                        ->select('h.worker_name as name','h.worker_contact as contact',
+                        ->select('h.worker_name as name', 'h.worker_id','h.worker_contact as contact',
                         'd.hr_designation_name as designation','s.hr_section_name as section','b.hr_subsec_name as sub_section',
                         'u.hr_unit_short_name as unit','h.worker_doj as doj','g.grade_name')
                         ->where('h.worker_id',$value->temp_id)
@@ -216,6 +323,7 @@ class SkillMatrixController extends Controller
                     if($data)
                     {
                         $value->name = $data->name ?? '';
+                        $value->worker_id = $data->worker_id ?? '';
                         $value->designation = $data->designation ?? '';
                         $value->doj = $data->doj ?? '';
                         $value->contact = $data->contact ?? '';
@@ -233,12 +341,13 @@ class SkillMatrixController extends Controller
                         ->leftJoin('hr_section as s','h.as_section_id','s.hr_section_id')
                         ->leftJoin('hr_subsection as ss','h.as_subsection_id','ss.hr_subsec_id')
                         ->leftJoin('hr_unit as u','h.as_unit_id','u.hr_unit_id')
-                        ->select('h.as_name as name','d.hr_designation_name as designation','h.as_doj as doj',
+                        ->select('h.as_name as name', 'h.worker_id','d.hr_designation_name as designation','h.as_doj as doj',
                         's.hr_section_name as section','ss.hr_subsec_name as sub_section','u.hr_unit_short_name as unit','h.as_contact as contact')
                         ->where('h.worker_id',$value->temp_id)
                         ->first();
 
                         $value->name = $data->name ?? '';
+                        $value->worker_id = $data->worker_id ?? '';
                         $value->designation = $data->designation ?? '';
                         $value->doj = $data->doj ?? '';
                         $value->contact = $data->contact ?? '';
@@ -253,32 +362,6 @@ class SkillMatrixController extends Controller
                 })->filter()->values();
                 return $q;
             })->filter()->values();
-
-            if($request->excel == 'download')
-            {                
-                $filename = 'skill-matrix-list.xlsx';
-                $exportedFilePath = (new FastExcel($data))->export($filename, function($row) {
-                    return [
-                        'Unit' => $row->unit,
-                        'Employee ID' => $row->employee_id,
-                        'Contact No.' => $row->contact,
-                        'Grade' => $row->grade_name,
-                        'Process Grade' => $row->process_grade,
-                        'Designation' => $row->designation,
-                        'Section' => $row->section,
-                        'Sub Section' => $row->sub_section,
-                        'DOJ' => $row->doj,
-                        'Avg. Efficiency' => $row->average_efficiency,
-                        'No. Of Machine' => $row->noom,
-                        'No. Of Operation' => $row->noop,
-                        'Line No.' => $row->line_no,
-                        'Last Update Date' => $row->last_update_date,
-                    ];                
-                });
-                $explodedPath = explode('/', $exportedFilePath);
-                $fileName = $explodedPath[count($explodedPath) - 1];
-                return response()->json(['download' => config('app.url').'/'.$fileName]);
-            }
 
             return SkillMatrixResource::collection($query);
         }catch (\Throwable $th) {

@@ -138,7 +138,7 @@
                                                         <td colspan="4"><b>OUTSIDE LINE</b></td>
                                                         <td colspan="3" class="text-right"><b>TOTAL</b></td>
                                                         <td colspan="2" class="text-center"><b>{{ outside_production.reduce((total,po) => parseInt(total) + parseInt(po.out_qty||0),0) }}</b></td>
-                                                        <td></td>
+                                                        <!-- <td></td> -->
                                                     </tr>
                                                     <tr v-for="(production,i) in outside_production" :key="i">
                                                         <td class="text-center">
@@ -159,11 +159,11 @@
                                                     </tr>
                                                 </tbody>
                                                 <tfoot class="sticky-footer">
-                                                    <td class="text-center" v-if="removedDp.length > 0">
-                                                        <button type="button" @click="removeDpAction()" class="btn btn-sm btn-danger"><i class="las la-trash-alt"></i> Delete</button>
+                                                    <td class="text-center">
+                                                        <button type="button"  v-if="removedDp.length > 0" @click="removeDpAction()" class="btn btn-sm btn-danger mr-3" title="Remove All Selected PO"><i class="las la-trash-alt"></i></button>
+                                                        <button type="button" @click="showPOList" class="btn btn-sm btn-success" title="Add More PO"><i class="fa fa-plus-square"></i></button>
                                                     </td>
-                                                    <td class="text-center"><button type="button" @click="showPOList" class="btn btn-sm btn-success"><i class="fa fa-plus-square"></i></button></td>
-                                                    <td colspan="8"></td>
+                                                    <td colspan="7"></td>
                                                 </tfoot>
                                             </table>
                                         </template>
@@ -1746,7 +1746,7 @@ export default {
                         $.notify(response.data.message, "success");
                         // this.result_data = response.data.value;
                         // // console.log(response.data.value);
-                        
+
                         // this.loadDisable();
                     // } else {
                         // $.notify(response.data.message, response.data.type);

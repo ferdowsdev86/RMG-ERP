@@ -18,6 +18,7 @@ class SkillMatrixResource extends JsonResource
             'id' => $this->id ?? null,
             'unit' => $this->unit ?? null,
             'employee_id' => $this->employee_id ?? null,
+            'worker_id' => $this->worker_id ?? null,
             'name' => $this->name ?? null,
             'designation' => $this->designation ?? null,
             'contact' => $this->contact ?? null,

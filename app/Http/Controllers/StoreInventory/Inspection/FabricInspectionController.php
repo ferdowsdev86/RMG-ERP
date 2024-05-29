@@ -1014,7 +1014,7 @@ class FabricInspectionController extends Controller
     {
         $data['type'] = 'error';
         try {
-            $data['inspection_data'] = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
+            $query = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
                                             ->select(
                                                 'f.*',
                                                 'o.order_code',
@@ -1053,15 +1053,22 @@ class FabricInspectionController extends Controller
                                             ->leftJoin('mr_material_color AS clr', 'f.clr_id', 'clr.clr_id')
                                             // ->leftJoin('mbm_store_inventory.po_roll as pr', 'f.id', 'pr.st_inspection_fabric_id')
                                             ->leftJoin('mr_article AS art', 'gid.art_id', 'art.id')
-                                            ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id')
+                                            ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id');
 
-                                            ->where([
-                                                ['inm.gi_id', $request->gate_in_id], ['f.after_clr_group_id', $request->reference_clr_id],
-                                                ['f.after_clr_group_code', $request->reference_clr_code],
-                                                // ['f.after_clr_group_name', $request->ref_clr_name],
-                                                ['f.stl_id', $request->stl_id]
-                                            ])
-                                            ->get();
+            if($request->has('gate_in_id')) {
+                $query = $query->where('inm.gi_id', $request->gate_in_id);
+            }
+            if($request->has('after_clr_group_id')) {
+                $query = $query->where('f.after_clr_group_id', $request->reference_clr_id);
+            }
+            
+            if($request->has('reference_clr_code') && !is_null($request->reference_clr_code) && $request->reference_clr_code !== "null") {
+                $query = $query->where('f.after_clr_group_code', $request->reference_clr_code);
+            }
+            if($request->has('stl_id') && !is_null($request->stl_id)) {
+                $query = $query->where('f.stl_id', $request->stl_id);
+            }
+            $data['inspection_data'] = $query->get();
 
             $st_inspection_fabric_child = DB::table('mbm_store_inventory.st_inspection_fabric_child')->whereIn('inspection_fabric_id', $data['inspection_data']->pluck('id'))->get();
 

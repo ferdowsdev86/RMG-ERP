@@ -570,28 +570,31 @@
                 }  
             },
             async openTimeLine(data) {
+                if (data.incomplete_stock_qty) {
+                    this.dialogOpenFor = data;
+
+                    data = {
+                        "inspection_id": data.inspection_id,
+                        "gi_child_id": data.gi_child_id,
+                        "after_clr_group_id": data.after_clr_group_id,
+                        "order_id": data.order_id,
+                        "art_id": data.art_id,
+                        "item_id": data.item_id,
+                        "stock": data.bin_qty ?? 0
+                    }
+
+                    this.dialog = true;
+                    this.dialogLoading = true;
+
+                    await http.get("/store_inventory/open-time-line", { params: data })
+                        .then(res => {
+                            this.dialogLoading = false;
+                            this.dialogData = res.data;
+                        })
+                }
                 // if (data.incomplete_stock_qty > 0) {
                     // if (data.inspection_id != undefined && data.gi_child_id != undefined) {
-                        this.dialogOpenFor = data;
-
-                        data = {
-                            "inspection_id": data.inspection_id,
-                            "gi_child_id": data.gi_child_id,
-                            "after_clr_group_id": data.after_clr_group_id,
-                            "order_id": data.order_id,
-                            "art_id": data.art_id,
-                            "item_id": data.item_id,
-                            "stock": data.bin_qty ?? 0
-                        }
-
-                        this.dialog = true;
-                        this.dialogLoading = true;
-
-                        await http.get("/store_inventory/open-time-line", { params: data })
-                            .then(res => {
-                                this.dialogLoading = false;
-                                this.dialogData = res.data;
-                            })
+                        
                     // } else {
                     //     $.notify("This record is directly inserted into stock", 'info');
                     // }

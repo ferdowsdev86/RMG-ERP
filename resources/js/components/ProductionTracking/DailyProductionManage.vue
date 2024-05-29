@@ -129,22 +129,22 @@
                                                         <th class="bg-primary text-white" style="text-align: center;">PO No</th>
                                                         <th class="bg-primary text-white" style="text-align: center;">Clr Code</th>
                                                         <th class="bg-primary text-white" style="text-align: center;">Clr Qty</th>
-                                                        <th class="bg-primary text-white" style="text-align: center;">Out Qty</th>
-                                                        <th class="bg-primary text-white" style="text-align: center;">Status</th>
+                                                        <th colspan="2" class="bg-primary text-white" style="text-align: center;">Out Qty</th>
+                                                        <!-- <th class="bg-primary text-white" style="text-align: center;">Status</th> -->
                                                     </tr>
                                                 </thead>
                                                 <tbody>
                                                     <tr class="sticky-head2">
                                                         <td colspan="4"><b>OUTSIDE LINE</b></td>
                                                         <td colspan="3" class="text-right"><b>TOTAL</b></td>
-                                                        <td class="text-center"><b>{{ outside_production.reduce((total,po) => parseInt(total) + parseInt(po.out_qty||0),0) }}</b></td>
+                                                        <td colspan="2" class="text-center"><b>{{ outside_production.reduce((total,po) => parseInt(total) + parseInt(po.out_qty||0),0) }}</b></td>
                                                         <td></td>
                                                     </tr>
                                                     <tr v-for="(production,i) in outside_production" :key="i">
                                                         <td class="text-center">
                                                             <div class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-left: 10px;">
-                                                                <input type="checkbox" class="custom-control-input" :id="`po_no_${production.po_id}`" v-model="removedPo"
-                                                                :value="production.po_id" />
+                                                                <input type="checkbox" class="custom-control-input" :id="`po_no_${production.po_id}`" v-model="removedDp"
+                                                                :value="production.dp_id" />
                                                                 <label class="custom-control-label" :for="`po_no_${production.po_id}`"></label>
                                                             </div>
                                                         </td>
@@ -154,13 +154,16 @@
                                                         <td class="text-center">{{ production.po_no }}</td>
                                                         <td class="text-center">{{ production.clr_name }}</td>
                                                         <td class="text-center">{{ production.clr_qty }}</td>
-                                                        <td><input type="text" v-model.trim="production.out_qty"  @keydown.enter="focusNext($event)" class="form-control text-center" /></td>
-                                                        <td><button type="button" class="btn btn-sm" :class="production.out_status === 1 ? 'btn-danger' : 'btn-success'">{{production.out_status === 1 ? 'Closed' : 'Open'}}</button></td>
+                                                        <td colspan="2"><input type="text" v-model.trim="production.out_qty"  @keydown.enter="focusNext($event)" class="form-control text-center" /></td>
+                                                        <!-- <td><button type="button" class="btn btn-sm" :class="production.out_status === 1 ? 'btn-danger' : 'btn-success'">{{production.out_status === 1 ? 'Closed' : 'Open'}}</button></td> -->
                                                     </tr>
                                                 </tbody>
                                                 <tfoot class="sticky-footer">
+                                                    <td class="text-center" v-if="removedDp.length > 0">
+                                                        <button type="button" @click="removeDpAction()" class="btn btn-sm btn-danger"><i class="las la-trash-alt"></i> Delete</button>
+                                                    </td>
                                                     <td class="text-center"><button type="button" @click="showPOList" class="btn btn-sm btn-success"><i class="fa fa-plus-square"></i></button></td>
-                                                    <td colspan="7"></td>
+                                                    <td colspan="8"></td>
                                                 </tfoot>
                                             </table>
                                         </template>
@@ -234,7 +237,7 @@
                                                                 </td>
                                                                 <td :colspan="(fields.status == 'In' && fields.opr_id == 2) ? '11' : '10'"
                                                                     v-if="prd_data.value.length === 0" class="prod-relative1">
-                                                                    <button class="btn btn-xs add-new-line"
+                                                                    <button type="button" class="btn btn-xs add-new-line"
                                                                         @click="addNewPo(prd_data, fk, lk)"><i
                                                                             class="fa fa-circle f-8" aria-hidden="true"></i><i
                                                                             class="fa fa-circle f-7" aria-hidden="true"></i><i
@@ -278,7 +281,7 @@
 
                                                                     {{ pro.stl_no }}
                                                                     <a v-if="key === prd_data.value.length - 1">
-                                                                        <button class="btn btn-xs add-new-line"
+                                                                        <button type="button" class="btn btn-xs add-new-line"
                                                                             @click="addNewPo(prd_data, fk, lk)"><i
                                                                                 class="fa fa-circle f-8" aria-hidden="true"></i><i
                                                                                 class="fa fa-circle f-7" aria-hidden="true"></i><i
@@ -763,6 +766,28 @@
             </div>
         </div>
 
+
+        <div class="modal fade" id="delete-daily-production-concent-modal" tabindex="-1" aria-labelledby="deleteDailyProductionConcentModal"
+            aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="deleteDailyProductionConcentModal">Delete Consent!</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <span>Are you sure you want to delete the selected POs.</span>
+                    </div>
+                    <div class="modal-footer" style="position: inherit;">
+                        <button type="button" class="btn btn-danger" data-dismiss="modal" @click="removeDpCancel()">No</button>
+                        <button type="button" class="btn btn-success" @click="removeDpConfirm()">Yes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- <div class="modal fade apps-modal" id="delete-concent-modal" tabindex="-1" role="dialog" aria-labelledby="deleteConcentModal"
             aria-hidden="true" data-backdrop="static" data-keyboard="false">
             <div class="modal-dialog modal-dialog-centered" role="document">
@@ -1112,7 +1137,7 @@
                             data-original-title="Back to Panel" class="view" @click="onBackPanel"><i
                                 class="las la-chevron-left"></i></a>
                         <a v-else> Purchase Order </a>
-                        <button v-if="panelFlag === 2" class="btn btn-md btn-success" onclick="printMe('print-po-scan')"
+                        <button type="button" v-if="panelFlag === 2" class="btn btn-md btn-success" onclick="printMe('print-po-scan')"
                             style="margin-right: 100px;"><i class="fa fa-print"></i> QR Code</button>
                         <!-- <h4 id="modal-title-right-extra" class="modal-title right-modal-title text-center"> Purchase Order</h4>  -->
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i
@@ -1582,6 +1607,7 @@ export default {
             outSidePoLoader:false,
             outSideSelectedPo:[],
             removedPo:[],
+            removedDp:[],
             searchParams:{
                 po:'',
                 order:'',
@@ -1693,6 +1719,44 @@ export default {
 
         deletePos() {
             $("#delete-concent-modal").modal('show');
+        },
+
+        removeDpAction() {
+            $("#delete-daily-production-concent-modal").modal('show');
+        },
+
+
+        removeDpCancel() {
+            $("#delete-daily-production-concent-modal").modal('hide');
+        },
+
+        removeDpConfirm() {
+            $("#delete-daily-production-concent-modal").modal('hide');
+
+            this.loading = true;
+            axios
+                .post(this.url + '/production-tracking/daily-production/dps', {
+                    daily_production_ids: this.removedDp
+                })
+                .then(response => {
+                    this.loading = false;
+                    // if (response.data.type === 'success') {
+                        this.removedDp = [];
+                        this.dailyProductionLoad();
+                        $.notify(response.data.message, "success");
+                        // this.result_data = response.data.value;
+                        // // console.log(response.data.value);
+                        
+                        // this.loadDisable();
+                    // } else {
+                        // $.notify(response.data.message, response.data.type);
+                    // }
+                })
+                .catch(error => {
+                    if (error.response && error.response.data && error.response.data.message) {
+                        $.notify(error.response.data.message, "error");
+                    }
+                });
         },
 
         cancelDelete() {

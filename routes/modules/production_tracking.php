@@ -32,6 +32,7 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     // daily production entry
     $router->resource('daily-production', 'DailyProductionController');
     $router->post('daily-production/delete-pos', 'DailyProductionController@deletePos');
+    $router->post('daily-production/dps', 'DailyProductionController@deleteDailyProductions');
     $router->post('daily-production-po', 'DailyProductionController@getPo');
     $router->post('daily-production-size-qty', 'DailyProductionListController@getDailyProductionSizeQty');
     $router->post('daily-outside-production', 'DailyProductionController@storeDailyOutsideProduction');

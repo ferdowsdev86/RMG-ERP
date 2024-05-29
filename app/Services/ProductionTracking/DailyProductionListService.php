@@ -232,7 +232,7 @@ class DailyProductionListService extends BaseService
 
                     foreach ($lineWise['value'] as $key => $value) {
                         $dpIds[] = $value['id'];
-                        if (!in_array($value['hr_line_id'], $ignoreLines)) {
+                        if (!isset($value['hr_line_id']) || !in_array($value['hr_line_id'], $ignoreLines)) {
                             $valueData[] = [
                                 'pt_daily_line_target_id' => $targetId,
                                 'hr_unit_id' => $value['hr_unit_id'],

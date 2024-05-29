@@ -56,7 +56,7 @@
                                             <h3 style="font-weight:bold;margin: 0;">{{ type == 1 ? 'This Week Production Details' : 'Next Week Production Details' }} </h3>
                                             <h5 style="font-weight:bold;margin: 0;">Date: {{ $parent.productionDetailsModalLoader ? '' : (production_data.from_date+' To '+production_data.to_date) }}</h5>
                                         </div>
-                                        <table class="table table-sm table-bordered w-100" border="1">
+                                        <table class="table table-sm table-bordered w-100 custom-table" border="1">
                                             <thead>
                                                 <tr>
                                                     <th class="text-center bg-primary text-white sticky-head">Sl</th>
@@ -64,8 +64,15 @@
                                                     <th class="text-center bg-primary text-white sticky-head">Style</th>
                                                     <th class="text-center bg-primary text-white sticky-head">Order No.</th>
                                                     <th class="text-center bg-primary text-white sticky-head">Delivery Date</th>
+
+                                                    <th class="text-center bg-primary text-white sticky-head"></th>
+                                                    <th class="text-center bg-primary text-white sticky-head">PO No.</th>
+                                                    <th class="text-center bg-primary text-white sticky-head">Color</th>
+                                                    <th class="text-center bg-primary text-white sticky-head">PO Ex-Fty</th>
+                                                    <th class="text-center bg-primary text-white sticky-head">PO Qty</th>
                                                     <th class="text-center bg-primary text-white sticky-head">Target Qty</th>
                                                     <th class="text-center bg-primary text-white sticky-head">Cutting</th>
+                                                    <th class="text-center bg-primary text-white sticky-head">Order Total <br>Cutting</th>
                                                     <th class="text-center bg-primary text-white sticky-head">Sewing</th>
                                                     <th class="text-center bg-primary text-white sticky-head">Wash</th>
                                                     <th class="text-center bg-primary text-white sticky-head">Finishing</th>
@@ -75,31 +82,39 @@
                                             <tbody>
                                                 <template v-if="production_data.items.length > 0">
                                                     <tr>
-                                                        <td class="sticky-header2" colspan="5" style="font-weight: bold;text-align: right;">Total</td>
+                                                        <td class="sticky-header2" colspan="10" style="font-weight: bold;text-align: right;">Total</td>
                                                         <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalTargetQty }}</td>
                                                         <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalCutting }}</td>
+                                                        <td class="sticky-header2"></td>
                                                         <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalSewing }}</td>
                                                         <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalWash }}</td>
                                                         <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalFinish }}</td>
                                                         <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalShipped }}</td>
                                                     </tr>
-                                                    <tr v-for="(po,i) in production_data.items" :key="i">
-                                                        <td style="text-align: center;">{{ i+1 }}</td>
-                                                        <td style="text-align: center;">{{ po.b_name }}</td>
-                                                        <td style="text-align: center;white-space: nowrap;">{{ po.style_no }}</td>
-                                                        <td style="text-align: center;">{{ po.order_no }}</td>
-                                                        <td style="text-align: center;">{{ dateFormat(po.order_delivery_date) }}</td>
-                                                        <td style="text-align: center;">{{ numberFormat(po.target_qty) }}</td>
-                                                        <td style="text-align: center;">{{ numberFormat(po.cutting) }}</td>
-                                                        <td style="text-align: center;">{{ numberFormat(po.sewing) }}</td>
-                                                        <td style="text-align: center;">{{ numberFormat(po.wash) }}</td>
-                                                        <td style="text-align: center;">{{ numberFormat(po.finishing) }}</td>
-                                                        <td style="text-align: center;">{{ numberFormat(po.shipped) }}</td>
-                                                    </tr>
-
+                                                    <template v-for="(order,i) in production_data.items">
+                                                        <tr v-for="(po,j) in order.po_list" :key="i+'_'+j">
+                                                            <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ i+1 }}</td>
+                                                            <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ order.b_name }}</td>
+                                                            <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;overflow: hidden;text-overflow: ellipsis;max-width: 150px;white-space: nowrap;vertical-align: top;">{{ order.style_no }}</td>
+                                                            <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ order.order_no }}</td>
+                                                            <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;white-space: nowrap;">{{ dateFormat(order.order_delivery_date) }}</td>
+                                                            <td style="text-align: center;vertical-align: top;">{{ j+1 }}</td>
+                                                            <td style="text-align: center;vertical-align: top;white-space: nowrap;">{{ po.po_no }}</td>
+                                                            <td style="text-align: center;vertical-align: top;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;">{{ po.clr_name }}</td>
+                                                            <td style="text-align: center;vertical-align: top;white-space: nowrap;">{{ dateFormat(po.po_ex_fty) }}</td>
+                                                            <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.po_qty) }}</td>
+                                                            <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ numberFormat(order.target_qty) }}</td>
+                                                            <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.cutting) }}</td>
+                                                            <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ numberFormat(order.cutting) }}</td>
+                                                            <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.sewing) }}</td>
+                                                            <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.wash) }}</td>
+                                                            <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.finishing) }}</td>
+                                                            <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.shipped) }}</td>
+                                                        </tr>
+                                                    </template>
                                                 </template>
                                                 <template v-else>
-                                                    <tr><td colspan="11" style="text-align: center;">No Data Available</td></tr>
+                                                    <tr><td colspan="16" style="text-align: center;">No Data Available</td></tr>
                                                 </template>
                                             </tbody>
                                         </table>
@@ -197,7 +212,7 @@ export default {
 }
 .sticky-header2{
     position: sticky;
-    top:87px;
+    top:135px;
     z-index: 999;
     background: #cdffe0;
 }

@@ -1058,10 +1058,13 @@ class FabricInspectionController extends Controller
             if($request->has('gate_in_id')) {
                 $query = $query->where('inm.gi_id', $request->gate_in_id);
             }
-            if($request->has('after_clr_group_id')) {
+            if($request->has('reference_clr_id')) {
                 $query = $query->where('f.after_clr_group_id', $request->reference_clr_id);
             }
             
+            if($request->has('ref_clr_name') && !is_null($request->ref_clr_name) && $request->ref_clr_name !== "null") {
+                $query = $query->where('f.after_clr_group_name', $request->ref_clr_name);
+            }
             if($request->has('reference_clr_code') && !is_null($request->reference_clr_code) && $request->reference_clr_code !== "null") {
                 $query = $query->where('f.after_clr_group_code', $request->reference_clr_code);
             }

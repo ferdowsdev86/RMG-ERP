@@ -213,7 +213,7 @@ export default {
 }
 .sticky-header2{
     position: sticky;
-    top:115px;
+    top:92px;
     z-index: 999;
     background: #cdffe0;
 }

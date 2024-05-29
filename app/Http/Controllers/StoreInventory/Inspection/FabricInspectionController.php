@@ -1014,7 +1014,6 @@ class FabricInspectionController extends Controller
     {
         $data['type'] = 'error';
         try {
-            DB::enableQueryLog();
             $query = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
                                             ->select(
                                                 'f.*',

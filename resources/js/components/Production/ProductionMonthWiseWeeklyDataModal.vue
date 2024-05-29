@@ -64,15 +64,15 @@
                                                     <th class="text-center bg-primary text-white sticky-head">Style</th>
                                                     <th class="text-center bg-primary text-white sticky-head">Order No.</th>
                                                     <th class="text-center bg-primary text-white sticky-head">Delivery Date</th>
+                                                    <th class="text-center bg-primary text-white sticky-head">Target Qty</th>
 
                                                     <th class="text-center bg-primary text-white sticky-head"></th>
                                                     <th class="text-center bg-primary text-white sticky-head">PO No.</th>
                                                     <th class="text-center bg-primary text-white sticky-head">Color</th>
                                                     <th class="text-center bg-primary text-white sticky-head">PO Ex-Fty</th>
                                                     <th class="text-center bg-primary text-white sticky-head">PO Qty</th>
-                                                    <th class="text-center bg-primary text-white sticky-head">Target Qty</th>
                                                     <th class="text-center bg-primary text-white sticky-head">Cutting</th>
-                                                    <th class="text-center bg-primary text-white sticky-head">Order Total <br>Cutting</th>
+                                                    <th class="text-center bg-primary text-white sticky-head">Cutting Sum</th>
                                                     <th class="text-center bg-primary text-white sticky-head">Sewing</th>
                                                     <th class="text-center bg-primary text-white sticky-head">Wash</th>
                                                     <th class="text-center bg-primary text-white sticky-head">Finishing</th>
@@ -82,8 +82,9 @@
                                             <tbody>
                                                 <template v-if="production_data.items.length > 0">
                                                     <tr>
-                                                        <td class="sticky-header2" colspan="10" style="font-weight: bold;text-align: right;">Total</td>
+                                                        <td class="sticky-header2" colspan="5" style="font-weight: bold;text-align: right;">Total</td>
                                                         <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalTargetQty }}</td>
+                                                        <td class="sticky-header2" colspan="5"></td>
                                                         <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalCutting }}</td>
                                                         <td class="sticky-header2"></td>
                                                         <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalSewing }}</td>
@@ -98,12 +99,12 @@
                                                             <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;overflow: hidden;text-overflow: ellipsis;max-width: 150px;white-space: nowrap;vertical-align: top;">{{ order.style_no }}</td>
                                                             <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ order.order_no }}</td>
                                                             <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;white-space: nowrap;">{{ dateFormat(order.order_delivery_date) }}</td>
+                                                            <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ numberFormat(order.target_qty) }}</td>
                                                             <td style="text-align: center;vertical-align: top;">{{ j+1 }}</td>
                                                             <td style="text-align: center;vertical-align: top;white-space: nowrap;">{{ po.po_no }}</td>
                                                             <td style="text-align: center;vertical-align: top;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;">{{ po.clr_name }}</td>
                                                             <td style="text-align: center;vertical-align: top;white-space: nowrap;">{{ dateFormat(po.po_ex_fty) }}</td>
                                                             <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.po_qty) }}</td>
-                                                            <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ numberFormat(order.target_qty) }}</td>
                                                             <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.cutting) }}</td>
                                                             <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ numberFormat(order.cutting) }}</td>
                                                             <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.sewing) }}</td>

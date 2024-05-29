@@ -222,7 +222,7 @@ class DailyProductionListService extends BaseService
             $dpIds = [];
 
 
-            $ignoreLines = [471, 480, 636];
+            $ignoreLines = [471, 480];
 
             foreach ($request['data'] as $key => $floorWise) {
                 foreach ($floorWise as $key => $lineWise) {

@@ -105,7 +105,7 @@ class DailyProductionController extends Controller
                 $line = line_by_id();
                 $color = material_color_by_id();
 
-                $ignoreLines = [471, 480, 636];
+                $ignoreLines = [471, 480];
 
                 $todaysProduction = DB::table('daily_productions as p')
                                         ->select('p.id', 'p.hr_unit_id', 't.hr_line_id', 'p.stl_id', 'p.order_id', 'p.mr_operation_type_id', 'p.po_id', 'p.clr_id', 'p.prod_qty', 'p.prod_qty as prev_qty', 'p.status', DB::raw("CONCAT_WS('-',t.hr_line_id, p.prod_unit_id, p.po_id, p.clr_id, p.mr_operation_type_id) as group_key"))
@@ -155,7 +155,7 @@ class DailyProductionController extends Controller
                                 ->select('id','hr_unit_id', 'hr_floor_id', 'hr_line_id', 'production_date', 'hour', 'target_qty')
                                 ->where(['hr_unit_id'=>$request->unit_id, 'production_date'=>$request->production_date])
                                 ->where('opr_id', $request->opr_id)
-                                ->whereNotIn('hr_line_id', ["641", "642", "643", "471", "480", "636"])
+                                ->whereNotIn('hr_line_id', ["641", "642", "643", "471", "480"])
                                 ->orderBy('id','asc')
                                 ->get();
 
@@ -187,7 +187,7 @@ class DailyProductionController extends Controller
                                 ->leftJoin('mr_order_entry as o', 'p.order_id', 'o.order_id')
                                 ->leftJoin('mr_purchase_order as po', 'p.po_id', 'po.po_id')
                                 ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id', 't.id')
-                                ->whereNotIn('hr_line_id', ["641", "642", "643", "471", "480", "636"])
+                                ->whereNotIn('hr_line_id', ["641", "642", "643", "471", "480"])
                                 ->whereIn('p.pt_daily_line_target_id', $targetId)
                                 ->where('p.mr_operation_type_id', $request->opr_id);
 
@@ -226,7 +226,7 @@ class DailyProductionController extends Controller
                         ->where('dp.mr_operation_type_id', $request->opr_id)
                         ->whereIn('dp.po_id', $pos)
                         ->whereIn('pt.hr_line_id', $lines)
-                        ->whereNotIn('hr_line_id', ["641", "642", "643", "471", "480", "636"])
+                        ->whereNotIn('hr_line_id', ["641", "642", "643", "471", "480"])
                         ->groupBy("group_key")->get()->keyBy('group_key');
                 }
 

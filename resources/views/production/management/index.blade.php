@@ -69,6 +69,18 @@
     .table thead th {
         vertical-align: inherit;
     }
+    .sticky-header{
+        position: sticky;
+        top: 0;
+    }
+    .sticky-footer{
+        position: sticky;
+        bottom: 0;
+    }
+    .sticky-sub-header{
+        position: sticky;
+        top: 30px;
+    }
 </style>
 
 @endpush

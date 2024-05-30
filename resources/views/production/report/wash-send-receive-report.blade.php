@@ -14,33 +14,34 @@
                     </tr>
                 </thead>
         </table>
-
-        <table class="table table-bordered" style="font-size:11px;width: 100% !important;">
+    </div>
+    <div class="col-sm-12 table-responsive py-0"  style="height: calc(100vh - 185px);overflow: scroll;">
+        <table class="table table-bordered table-sm" style="font-size:11px;width: 100% !important;">
             <thead>
-            <tr class="text-center">
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">BUYER <br> NAME</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">STYLE NAME</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">PO NO.</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">COLOR NAME</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">ITEM</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">COUNTRY <br> NAME</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">ORDER QTY</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">DELIVERY <br> DATE</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">CUT QTY</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">CUT QTY (%)</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" colspan="3">SEND STATUS</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">WASH SEND  <br> BALANCE</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" colspan="3">RCVD STATUS</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">WASH RCVD  <br> BALANCE</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; border-top: 1px solid black; vertical-align: middle;" rowspan="2">WASH WIP</th>
+            <tr class="text-center  sticky-header">
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;" rowspan="2">BUYER <br> NAME</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;" rowspan="2">STYLE NAME</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;" rowspan="2">PO NO.</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;" rowspan="2">COLOR NAME</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;" rowspan="2">ITEM</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;" rowspan="2">COUNTRY <br> NAME</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;" rowspan="2">ORDER QTY</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;" rowspan="2">DELIVERY <br> DATE</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;" rowspan="2">CUT QTY</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;" rowspan="2">CUT QTY (%)</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;" colspan="3">SEND STATUS</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;" rowspan="2">WASH SEND  <br> BALANCE</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;" colspan="3">RCVD STATUS</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;" rowspan="2">WASH RCVD  <br> BALANCE</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;" rowspan="2">WASH WIP</th>
             </tr>
-              <tr class="text-center">
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">Prev Day</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle; background: #fff6db;">DAY</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">TOTAL</th>
-               <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">Prev Day</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle; background: #fff6db;">DAY</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">TOTAL</th>
+              <tr class="text-center sticky-sub-header">
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;">Prev Day</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle; background: #fff6db;">DAY</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;">TOTAL</th>
+               <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;">Prev Day</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle; background: #fff6db;">DAY</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;">TOTAL</th>
             </tr>
             </thead>
             <tbody>
@@ -146,34 +147,34 @@
                                     @endphp
 
                                  @if($loop->parent->parent->parent->index == 0 && $loop->parent->parent->index == 0  && $loop->parent->index == 0 && $loop->index == 0)
-                                        <td style="white-space:nowrap;font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey]['buyerWiseColSpan']}}">{{$buyerWiseKey}}</td>
+                                        <td style="white-space:nowrap;font-size:11px; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey]['buyerWiseColSpan']}}">{{$buyerWiseKey}}</td>
                                     @endif
 
                                     @if($loop->parent->parent->index == 0  && $loop->parent->index == 0 && $loop->index == 0)
-                                        <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;white-space:nowrap;font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey]['styleWiseColSpan'] }}">{{ $styleWiseKey }}</td>
+                                        <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;white-space:nowrap;font-size:11px; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey]['styleWiseColSpan'] }}">{{ $styleWiseKey }}</td>
                                     @endif
                                     @if($loop->index == 0)
-                                        <td style="white-space:nowrap;font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center; background-color: {{ $color }}" rowspan="{{  $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey][$poWiseKey]['poWiseColSpan'] }}">{{ $poNo }}</td>
+                                        <td style="white-space:nowrap;font-size:11px; vertical-align: middle; text-align: center; background-color: {{ $color }}" rowspan="{{  $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey][$poWiseKey]['poWiseColSpan'] }}">{{ $poNo }}</td>
                                     @endif
-                                    <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $colorWiseKey ?? '' }}</td>
+                                    <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;font-size:11px; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $colorWiseKey ?? '' }}</td>
                                     @if($loop->parent->parent->index == 0  && $loop->parent->index == 0 && $loop->index == 0)
-                                        <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey]['styleWiseColSpan'] }}">{{ $itemName }}</td>
+                                        <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;font-size:11px; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey]['styleWiseColSpan'] }}">{{ $itemName }}</td>
                                     @endif
-                                    <td style="white-space:nowrap;font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $countryName }}</td>
-                                    <td style="white-space:nowrap;font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $orderQty }}</td>
-                                    <td style="white-space:nowrap;font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $deliveryDate }}</td>
-                                    <td style="white-space:nowrap;font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $cutQty }}</td>
-                                    <td style="white-space:nowrap;font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $cutQtyPercentage }} %</td>
-                                    <td style="white-space:nowrap;font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $sendPrevDay }}</td>
-                                    <td style="white-space:nowrap;font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}; background: #fff6db;">{{ $sendDay }}</td>
-                                    <td style="white-space:nowrap;font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $sendDayTotal }}</td>
-                                    <td style="white-space:nowrap;font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $washSendBalance }}</td>
-                                    <td style="white-space:nowrap;font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $receivePrevDay }}</td>
-                                    <td style="white-space:nowrap;font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}; background: #fff6db;">{{ $receiveDay }}</td>
-                                    <td style="white-space:nowrap;font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $receiveDayTotal }}</td>
-                                    <td style="white-space:nowrap;font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $washReceiveBalance }}</td>
+                                    <td style="white-space:nowrap;font-size:11px; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $countryName }}</td>
+                                    <td style="white-space:nowrap;font-size:11px; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $orderQty }}</td>
+                                    <td style="white-space:nowrap;font-size:11px; vertical-align: middle; text-align: center;white-space:nowrap;background-color: {{ $color }}">{{ $deliveryDate }}</td>
+                                    <td style="white-space:nowrap;font-size:11px; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $cutQty }}</td>
+                                    <td style="white-space:nowrap;font-size:11px; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $cutQtyPercentage }} %</td>
+                                    <td style="white-space:nowrap;font-size:11px; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $sendPrevDay }}</td>
+                                    <td style="white-space:nowrap;font-size:11px; vertical-align: middle; text-align: center;background-color: {{ $color }}; background: #fff6db;">{{ $sendDay }}</td>
+                                    <td style="white-space:nowrap;font-size:11px; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $sendDayTotal }}</td>
+                                    <td style="white-space:nowrap;font-size:11px; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $washSendBalance }}</td>
+                                    <td style="white-space:nowrap;font-size:11px; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $receivePrevDay }}</td>
+                                    <td style="white-space:nowrap;font-size:11px; vertical-align: middle; text-align: center;background-color: {{ $color }}; background: #fff6db;">{{ $receiveDay }}</td>
+                                    <td style="white-space:nowrap;font-size:11px; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $receiveDayTotal }}</td>
+                                    <td style="white-space:nowrap;font-size:11px; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ $washReceiveBalance }}</td>
 
-                                    <td style="white-space:nowrap;font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ intval($cutQty) - intval($receiveDayTotal)}}</td>
+                                    <td style="white-space:nowrap;font-size:11px; vertical-align: middle; text-align: center;background-color: {{ $color }}">{{ intval($cutQty) - intval($receiveDayTotal)}}</td>
                              </tr>
 
 
@@ -182,21 +183,21 @@
                     @endforeach
                 @endforeach
             @endforeach
-            <tr class="font-bold ">
-                <td colspan="6" style="font-size:11px;font-weight: bold; border: 1px solid black; vertical-align: middle; color:blue; text-transform:uppercase;">Grand Total ({{$headerData['floor_name']}})</td>
-                <td style="white-space:nowrap;font-size:11px;font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalOrderQty }}</td>
-                <td style="white-space:nowrap;font-size:11px;font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;"></td>
-                <td style="white-space:nowrap;font-size:11px;font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalPOQty }}</td>
-                <td style="white-space:nowrap;font-size:11px;font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;"></td>
-                <td style="white-space:nowrap;font-size:11px;font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalSendPrevDay }}</td>
-                <td style="white-space:nowrap;font-size:11px;font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center; background: #fff6db;">{{ $totalSendDay }}</td>
-                <td style="white-space:nowrap;font-size:11px;font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalSendDayTotal }}</td>
-                <td style="white-space:nowrap;font-size:11px;font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalWashSendBalance }}</td>
-                <td style="white-space:nowrap;font-size:11px;font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalReceivePrevDay }}</td>
-                <td style="white-space:nowrap;font-size:11px;font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center; background: #fff6db;">{{ $totalReceiveDay }}</td>
-                <td style="white-space:nowrap;font-size:11px;font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalReceiveDayTotal }}</td>
-                <td style="white-space:nowrap;font-size:11px;font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalWashReceiveBalance }}</td>
-                <td style="white-space:nowrap;font-size:11px;font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ intval($totalPOQty) - intval($totalReceiveDayTotal) }}</td>
+            <tr class="font-bold  sticky-footer">
+                <td class="bg-primary text-white" colspan="6" style="font-size:11px;font-weight: bold;  vertical-align: middle; text-transform:uppercase;">Grand Total ({{$headerData['floor_name']}})</td>
+                <td class="bg-primary text-white" style="white-space:nowrap;font-size:11px;font-weight: bold;  vertical-align: middle; text-align: center;">{{ $totalOrderQty }}</td>
+                <td class="bg-primary text-white" style="white-space:nowrap;font-size:11px;font-weight: bold;  vertical-align: middle; text-align: center;"></td>
+                <td class="bg-primary text-white" style="white-space:nowrap;font-size:11px;font-weight: bold;  vertical-align: middle; text-align: center;">{{ $totalPOQty }}</td>
+                <td class="bg-primary text-white" style="white-space:nowrap;font-size:11px;font-weight: bold;  vertical-align: middle; text-align: center;"></td>
+                <td class="bg-primary text-white" style="white-space:nowrap;font-size:11px;font-weight: bold;  vertical-align: middle; text-align: center;">{{ $totalSendPrevDay }}</td>
+                <td class="bg-primary text-white" style="white-space:nowrap;font-size:11px;font-weight: bold;  vertical-align: middle; text-align: center; background: #fff6db;">{{ $totalSendDay }}</td>
+                <td class="bg-primary text-white" style="white-space:nowrap;font-size:11px;font-weight: bold;  vertical-align: middle; text-align: center;">{{ $totalSendDayTotal }}</td>
+                <td class="bg-primary text-white" style="white-space:nowrap;font-size:11px;font-weight: bold;  vertical-align: middle; text-align: center;">{{ $totalWashSendBalance }}</td>
+                <td class="bg-primary text-white" style="white-space:nowrap;font-size:11px;font-weight: bold;  vertical-align: middle; text-align: center;">{{ $totalReceivePrevDay }}</td>
+                <td class="bg-primary text-white" style="white-space:nowrap;font-size:11px;font-weight: bold;  vertical-align: middle; text-align: center; background: #fff6db;">{{ $totalReceiveDay }}</td>
+                <td class="bg-primary text-white" style="white-space:nowrap;font-size:11px;font-weight: bold;  vertical-align: middle; text-align: center;">{{ $totalReceiveDayTotal }}</td>
+                <td class="bg-primary text-white" style="white-space:nowrap;font-size:11px;font-weight: bold;  vertical-align: middle; text-align: center;">{{ $totalWashReceiveBalance }}</td>
+                <td class="bg-primary text-white" style="white-space:nowrap;font-size:11px;font-weight: bold;  vertical-align: middle; text-align: center;">{{ intval($totalPOQty) - intval($totalReceiveDayTotal) }}</td>
             </tr>
             </tbody>
         </table>

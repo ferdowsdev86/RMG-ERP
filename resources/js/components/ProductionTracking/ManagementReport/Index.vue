@@ -683,4 +683,8 @@ export default {
 #cutting-report table{
     font-size: 10px !important;
 }
+.sticky-header{
+    position: sticky;
+    top: 0;
+}
 </style>

@@ -1,46 +1,44 @@
 
 <div class="row fs-10 m-0">
     <div class="col-sm-12 table-responsive">
-<table class="table table-bordered" style="width: 100% !important;">
-      <thead>
-             <tr class="text-center">
-                <th colspan="13" style="text-align: center; font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 22px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{{$headerData['unit_name']}}</th>
-            </tr>
-            <tr class="text-center">
-                <th colspan="13" style="text-align: center; font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 16px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">Cutting Production Report</th>
-            </tr>
-
-        </thead>
-
-</table>
-
-        <table class="table table-bordered" id="cutting-report" style="width: 100% !important;">
+        <table class="table table-bordered" style="width: 100% !important;">
+            <thead>
+                <tr class="text-center">
+                    <th colspan="13" style="text-align: center; font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 22px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{{$headerData['unit_name']}}</th>
+                </tr>
+                <tr class="text-center">
+                    <th colspan="13" style="text-align: center; font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 16px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">Cutting Production Report</th>
+                </tr>
+            </thead>
+        </table>
+    </div>
+    <div class="col-sm-12 table-responsive py-0"  style="height: calc(100vh - 185px);overflow: scroll;">
+        <table class="table table-bordered table-sm" id="cutting-report" style="width: 100% !important;">
             <thead>
              <tr class="text-center">
-                <th colspan="2" style="font-size:11px;text-align: left;font-weight: bold; border: 1px solid black; vertical-align: middle;">Date:&nbsp;&nbsp;{{$headerData['production_date']}}</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">{{$headerData['floor_name']}}</th>
-                <th colspan="15" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle; border-top: 1px solid white; border-right-color:white; border-bottom: 1px solid black;"></th>
-
+                <th colspan="2" style="font-size:11px;text-align: left;font-weight: bold; vertical-align: middle;">Date:&nbsp;&nbsp;{{$headerData['production_date']}}</th>
+                <th style="font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;">{{$headerData['floor_name']}}</th>
+                <th colspan="15" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;"></th>
             </tr>
-            <tr class="text-center">
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">BUYER</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">STYLE NO #</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">PO NO #</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">COLOR</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">DELIVERY DATE</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">MBM NO</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">ORDER QTY</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">CUT PLAN QTY</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">CUT PLAN %</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle; background: #fff6db;" class="cutting-bg">DAY CUT</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">TOTAL CUT</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">BALANCE TO CUT</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">CUT %</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle; background: #fff6db;" class="cutting-bg">DAY INPUT</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">TOTAL INPUT</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">INPUT BALANCE</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">EXPECTED DATE</th>
-                <th style="font-size:11px;text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">REMARKS</th>
+            <tr class="text-center sticky-header">
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;">BUYER</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;">STYLE NO #</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;">PO NO #</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;">COLOR</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;">DELIVERY DATE</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;">MBM NO</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;">ORDER QTY</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;">CUT PLAN QTY</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;">CUT PLAN %</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold; vertical-align: middle; background: #fff6db;" class="cutting-bg">DAY CUT</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;" class="cutting-bg">TOTAL CUT</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;" class="cutting-bg">BALANCE TO CUT</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;" class="cutting-bg">CUT %</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold; vertical-align: middle; background: #fff6db;" class="cutting-bg">DAY INPUT</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;" class="cutting-bg">TOTAL INPUT</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;" class="cutting-bg">INPUT BALANCE</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;" class="cutting-bg">EXPECTED DATE</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;" class="cutting-bg">REMARKS</th>
 
             </tr>
             </thead>
@@ -244,32 +242,32 @@
                                 @endphp
                                 <tr class="text-center">
                                     @if($loop->parent->parent->parent->index == 0 && $loop->parent->parent->index == 0  && $loop->parent->index == 0 && $loop->index == 0)
-                                        <td style="white-space:nowrap;font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey]['buyerWiseColSpan']}}">{{$buyerWiseKey}}</td>
+                                        <td style="white-space:nowrap;font-size:11px vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey]['buyerWiseColSpan']}}">{{$buyerWiseKey}}</td>
                                     @endif
                                     @if($loop->parent->parent->index == 0  && $loop->parent->index == 0 && $loop->index == 0)
-                                        <td style="white-space:nowrap;font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey]['styleWiseColSpan'] }}">{{ $styleWiseKey }}</td>
+                                        <td style="white-space:nowrap;font-size:11px vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey]['styleWiseColSpan'] }}">{{ $styleWiseKey }}</td>
                                     @endif
 
                                     @if($loop->index == 0)
-                                        <td style="white-space:nowrap;font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{  $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey][$poWiseKey]['poWiseColSpan'] }}">{{ $poNo }}</td>
+                                        <td style="white-space:nowrap;font-size:11px vertical-align: middle; text-align: center;" rowspan="{{  $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey][$poWiseKey]['poWiseColSpan'] }}">{{ $poNo }}</td>
                                     @endif
-                                    <td style="white-space:nowrap;font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;">{{ $colorWiseKey ?? '' }}</td>
-                                     <td style="font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;">{{$deliveryDate}}</td>
+                                    <td style="white-space:nowrap;font-size:11px vertical-align: middle; text-align: center;">{{ $colorWiseKey ?? '' }}</td>
+                                     <td style="font-size:11px vertical-align: middle; text-align: center;white-space:nowrap;">{{$deliveryDate}}</td>
                                     @if($loop->parent->index == 0 && $loop->index == 0)
-                                        <td style="font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey]['orderWiseColSpan'] }}">{{ $orderWiseDataKey }}</td>
+                                        <td style="font-size:11px vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey]['orderWiseColSpan'] }}">{{ $orderWiseDataKey }}</td>
                                     @endif
-                                    <td style="font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;">{{ $orderQty }}</td>
-                                    <td style="font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;">{{ $planQty  }}</td>
-                                    <td style="font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;">{{ $planPercent }}%</td>
-                                    <td style="font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center; background: #fff6db;">{{ $cuttingDay }}</td>
-                                    <td style="font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;">{{ $cuttingTotal }}</td>
-                                    <td style="font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;">{{ $cuttingTotalBalance }}</td>
-                                    <td style="white-space:nowrap;font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;">{{ $cuttingPercent }}%</td>
-                                    <td style="font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center; background: #fff6db;">{{ $dayInputSewing }}</td>
-                                    <td style="font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;">{{ $dayInputTotalSewing }}</td>
-                                    <td style="font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;">{{ $dayInputBalance }}</td>
-                                    <td style="font-size:11px;border: 1px solid black; vertical-align: middle; text-align: center;">{{ $expectedDate }}</td>
-                                    <td style="white-space:nowrap;font-size:11px;border: 1px solid black; vertical-align: middle;color:white; text-align: center;{{'background:'.$bg.';'}}" >{{$remarks}}</td>
+                                    <td style="font-size:11px vertical-align: middle; text-align: center;">{{ $orderQty }}</td>
+                                    <td style="font-size:11px vertical-align: middle; text-align: center;">{{ $planQty  }}</td>
+                                    <td style="font-size:11px vertical-align: middle; text-align: center;">{{ $planPercent }}%</td>
+                                    <td style="font-size:11px vertical-align: middle; text-align: center; background: #fff6db;">{{ $cuttingDay }}</td>
+                                    <td style="font-size:11px vertical-align: middle; text-align: center;">{{ $cuttingTotal }}</td>
+                                    <td style="font-size:11px vertical-align: middle; text-align: center;">{{ $cuttingTotalBalance }}</td>
+                                    <td style="white-space:nowrap;font-size:11px vertical-align: middle; text-align: center;">{{ $cuttingPercent }}%</td>
+                                    <td style="font-size:11px vertical-align: middle; text-align: center; background: #fff6db;">{{ $dayInputSewing }}</td>
+                                    <td style="font-size:11px vertical-align: middle; text-align: center;">{{ $dayInputTotalSewing }}</td>
+                                    <td style="font-size:11px vertical-align: middle; text-align: center;">{{ $dayInputBalance }}</td>
+                                    <td style="font-size:11px vertical-align: middle; text-align: center;white-space:nowrap;">{{ $expectedDate }}</td>
+                                    <td style="white-space:nowrap;font-size:11px vertical-align: middle;color:white; text-align: center;{{'background:'.$bg.';'}}" >{{$remarks}}</td>
                              </tr>
                             @endforeach
                         @endforeach
@@ -277,21 +275,21 @@
                 @endforeach
             @endforeach
 
-            <tr class="font-bold ">
-                <td colspan="6" style="font-size:11px;font-weight: bold; border: 1px solid black; vertical-align: middle; color:blue; text-transform:uppercase;">Grand Total ({{$headerData['floor_name']}})</td>
-                <td style="font-size:11px;font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalOrderQty }}</td>
-                <td style="font-size:11px;font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalPlanQty }}</td>
-                <td style="font-size:11px;font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $planPercent }}%</td>
-                <td style="font-size:11px;font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center; background: #fff6db;">{{ $totalCuttingDayQty }}</td>
-                <td style="font-size:11px;font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalCuttingQty }}</td>
-                <td style="font-size:11px;font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $totalCuttingTotalBalance }}</td>
-                <td style="font-size:11px;font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{$noOfItem!=0? number_format((float)($totalCuttingQtyPercent / $noOfItem), 2, '.', ''):0}}
+            <tr class="font-bold sticky-footer">
+                <td  class="bg-primary text-white" colspan="6" style="font-size:11px;font-weight: bold; vertical-align: middle;text-transform:uppercase;">Grand Total ({{$headerData['floor_name']}})</td>
+                <td  class="bg-primary text-white" style="font-size:11px;font-weight: bold; vertical-align: middle; text-align: center;">{{ $totalOrderQty }}</td>
+                <td  class="bg-primary text-white" style="font-size:11px;font-weight: bold; vertical-align: middle; text-align: center;">{{ $totalPlanQty }}</td>
+                <td  class="bg-primary text-white" style="font-size:11px;font-weight: bold; vertical-align: middle; text-align: center;">{{ $planPercent }}%</td>
+                <td  class="bg-primary text-white" style="font-size:11px;font-weight: bold; vertical-align: middle; text-align: center; background: #fff6db;">{{ $totalCuttingDayQty }}</td>
+                <td  class="bg-primary text-white" style="font-size:11px;font-weight: bold; vertical-align: middle; text-align: center;">{{ $totalCuttingQty }}</td>
+                <td  class="bg-primary text-white" style="font-size:11px;font-weight: bold; vertical-align: middle; text-align: center;">{{ $totalCuttingTotalBalance }}</td>
+                <td  class="bg-primary text-white" style="font-size:11px;font-weight: bold; vertical-align: middle; text-align: center;">{{$noOfItem!=0? number_format((float)($totalCuttingQtyPercent / $noOfItem), 2, '.', ''):0}}
                     %
                 </td>
-                <td style="font-size:11px;font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center; background: #fff6db;">{{$totalDayInputSewing}}</td>
-                <td style="font-size:11px;font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{$totalDayInputTotalSewing}}</td>
-                <td style="font-size:11px;font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{$totalDayInputBalance}}</td>
-                <td colspan="2" style="font-size:11px;border: 1px solid black;"></td>
+                <td  class="bg-primary text-white" style="font-size:11px;font-weight: bold; vertical-align: middle; text-align: center; background: #fff6db;">{{$totalDayInputSewing}}</td>
+                <td  class="bg-primary text-white" style="font-size:11px;font-weight: bold; vertical-align: middle; text-align: center;">{{$totalDayInputTotalSewing}}</td>
+                <td  class="bg-primary text-white" style="font-size:11px;font-weight: bold; vertical-align: middle; text-align: center;">{{$totalDayInputBalance}}</td>
+                <td  class="bg-primary text-white" colspan="2" style="font-size:11px"></td>
             </tr>
             </tbody>
         </table>

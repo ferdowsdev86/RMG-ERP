@@ -273,7 +273,11 @@ class OrderController extends Controller
             // order entry
             $input["order_code"] = make_order_number($input, $input["order_year"]);
             
-            $checkOrder = OrderEntry::getCheckOrderExists($input);
+            if($input["mr_buyer_b_id"] == '68'){
+                $checkOrder = OrderEntry::getCheckOrderExistsLevis($input);
+            }else{
+                $checkOrder = OrderEntry::getCheckOrderExists($input);
+            }
 
             // dd($checkOrder);
             if ($checkOrder == true) {

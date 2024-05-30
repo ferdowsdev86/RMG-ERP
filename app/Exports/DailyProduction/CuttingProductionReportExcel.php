@@ -14,7 +14,7 @@ class CuttingProductionReportExcel implements FromView, WithHeadingRow,ShouldAut
 {
     use Exportable;
     public function __construct($dailyProductionReportData,$headerData)
-    {   
+    {
         $this->data = $dailyProductionReportData;
         $this->headerData= $headerData;
     }
@@ -24,7 +24,7 @@ class CuttingProductionReportExcel implements FromView, WithHeadingRow,ShouldAut
         $dailyProductionReportData = $this->data;
         $headerData = $this->headerData;
 
-        return view('production.report.cutting-production-report', compact('dailyProductionReportData','headerData'));
+        return view('production.report.cutting-production-report-excel', compact('dailyProductionReportData','headerData'));
 
     }
 

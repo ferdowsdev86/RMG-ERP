@@ -7,6 +7,9 @@ Route::get('store_inventory/checking-info', 'Merch\ProformaInvoice\ProformaInvoi
 Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function () {
     Route::get('/', 'DashboardController@index');
 
+    Route::post('article-list', 'Reports\ReportBuilderController@articleList');
+    Route::post('color-list', 'Reports\ReportBuilderController@colorList');
+
     Route::resource('transfer-inventory', 'TransferInventoryController');
     Route::get('transfer-inventory-data', 'TransferInventoryController@dataTable');
     Route::post('challan-list', 'TransferInventoryController@challan_list');

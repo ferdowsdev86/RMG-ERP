@@ -81,7 +81,9 @@ class SalesContractController extends Controller
                 "mb.br_name",
                 "b.agent_fob",
                 "m.created_by",
-                "m.order_type"
+                "m.order_type",
+                "m.lsa_status",
+                "m.mr_buyer_b_id",
             )
             ->leftJoin(
                 "mr_order_bom_other_costing AS b",

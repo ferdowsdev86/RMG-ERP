@@ -116,8 +116,20 @@ $yearMonth = $order->order_year.'-'.$order->order_month;
 						</button>
 					</div>
 				</div>
+				@if($order->mr_buyer_b_id == '68')
+				<div class="col-sm-4">
+					<div class="form-group has-float-label has-required select-search-group">
+						<select name="lsa_status" id="lsa-status" class="form-control" required>
+							<option value="" @if($order->lsa_status == '') selected @endif>Select</option>
+							<option value="LSA" @if($order->lsa_status == 'LSA') selected @endif>LSA</option>
+							<option value="NON LSA" @if($order->lsa_status == 'NON LSA') selected @endif>NON LSA</option>
+						</select>
+						<label for="lsa-status">LSA Status</label>
+					</div>
+				</div>
+				@endif
 				<h5 id="pcd-nb" class="text-primary text-center"></h5>
-				<div class="col">
+				<div class="col-sm-8">
 					@if($order->unit_change_status != 1)
 					<div class="form-group">
 						<button class="btn btn-outline-success pull-right" type="button" id="itemBtn">

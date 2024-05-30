@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\User;
 use Auth;
 use DB;
+use Hash;
 use Validator;
 
 class AuthController extends Controller
@@ -21,9 +22,11 @@ class AuthController extends Controller
         if ($validator->fails()) { 
             return response()->json(['error'=>$validator->errors()], 401);
         }
-        
 
-        if(Auth::attempt(['email' => $request->email, 'password' => $request->password])){ 
+        // Determine if the input is an email or associate_id
+        $loginField = filter_var($request->email, FILTER_VALIDATE_EMAIL) ? 'email' : 'associate_id';
+
+        if(Auth::attempt([$loginField => $request->email, 'password' => $request->password])){ 
             $token = auth()->user()->createApiToken();
             $user = auth()->user();
             if ($request->has('device_token') && $user->device_token !== $request->device_token) {
@@ -57,6 +60,28 @@ class AuthController extends Controller
             return response()->json(['status' => 'false'], 401);
         }
     }  
+    
+    public function passwordReset(Request $request) {
+        $validator = Validator::make($request->all(), [
+            'oldPassword' => 'required|string|min:6',
+            'newPassword' => 'required|string|min:6|confirmed',
+        ]);
+    
+        if ($validator->fails()) {
+            return response()->json(['type' => 'error', 'msg' => 'Validation failed', 'errors' => $validator->errors()], 400);
+        }
+    
+        $user = auth()->user();
+    
+        if (!Hash::check($request->oldPassword, $user->password)) {
+            return response()->json(['type' => 'error', 'msg' => 'Old password is incorrect'], 400);
+        }
+    
+        $user->password = Hash::make($request->newPassword);
+        $user->save();
+    
+        return response()->json(['type' => 'success', 'msg' => 'Password updated successfully']);
+    }    
     
     public function profile() {
         $user = User::find(auth()->user()->id);

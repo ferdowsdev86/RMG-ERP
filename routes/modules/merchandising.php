@@ -55,7 +55,7 @@ Route::group(['prefix' => 'merch/style', 'namespace' => 'Merch\Style'], function
     Route::get("delete/{id}", "StyleController@styleDelete");
     Route::get('sample_garments', 'StyleController@garmentsList');
 
-    Route::post('style_list_data', 'StyleController@getData');
+    Route::post('style_list_data', 'StyleController@getData');  
     Route::get('style_new_edit/{stl_id}', 'StyleController@styleDevelopmentEditForm');
     Route::post('style_update', 'StyleController@styleUpdate');
 
@@ -153,12 +153,14 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch', 'middleware' => ['per
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('orders', 'OrderController');
     Route::get('orders/unlock-order/{order_id}', 'OrderController@unlockOrder');
+    Route::get('orders_new', 'OrderController@indexNew');
     Route::get('orders/costingView/{id}/{view_type}', 'OrderController@costingView');
     Route::get('orders/bom-generate/{id}/{view_type}', 'OrderController@bomView');
     Route::post('orders/sizeGroupAdd', 'OrderController@sizeGroupAdd');
     Route::get('monthReservatiionCheck', 'OrderController@monthReservatiionCheck');
     Route::post('/orders-list-data', 'OrderController@list');
-    Route::get('unit-wise-style', 'Orders\OrderController@unitWiseStyle'); 
+    Route::get('/orders-list-data-new', 'OrderController@listNew');
+    Route::get('unit-wise-style', 'Orders\OrderController@unitWiseStyle');
     Route::get('/orders-activity', 'OrderController@activityIndex');
     Route::get('/orders-activity-list', 'OrderController@activityList');
     Route::get('orders/approval-history/{order_id}/{type}', 'OrderController@approvalHistory');
@@ -573,7 +575,7 @@ Route::group(['prefix' => 'merch/setup', 'namespace' => 'Merch\Setup'], function
 
     // thread_tex_consumption
     Route::resource('thread_tex_consumption', 'ThreadTexConsumptionController');
-    Route::post('thread_tex_consumption_color_existence_check', 'ThreadTexConsumptionController@checkColorExistence');
+    Route::post('thread_tex_consumption_color_existence_check', 'ThreadTexConsumptionController@checkColorExistence'); 
     Route::get('get_supplier_by_id', 'ThreadTexConsumptionController@get_supplier_by_id');
 
     Route::get('thread_tex_consumption_get', 'ThreadTexConsumptionController@get_data');

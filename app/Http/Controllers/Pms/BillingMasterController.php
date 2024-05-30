@@ -312,13 +312,13 @@ class BillingMasterController extends BaseController
     public function edit(int $id)
     {
         $bill = $this->model->with(['bill_child','purchase_order','supplier'])->find($id);
-        $grn_list = GoodsReceivedNote::select('id as grn_id','reference_no','grn_reference_no','received_date','challan','challan_file','gross_price',DB::raw("'0' as is_checked"))->where([['purchase_order_id',$bill->po_id],['bill_status','<>',1]])->get();
+        $grn_list = DB::table('pms.goods_received_notes')->select('id as grn_id','reference_no','grn_reference_no','grn_date as received_date','challan','challan_file','total_price','vat','gross_price',DB::raw("'0' as is_checked"))->where([['purchase_order_id',$bill->po_id],['bill_status','<>',1]])->get();
         $bill->grn_list = collect($bill->bill_child)->map(function($q){
             return (Object)[
                 'grn_id' => $q->grn_id,
                 'reference_no' => $q->grn->reference_no,
                 'grn_reference_no' => $q->grn->grn_reference_no,
-                'received_date' => $q->grn->received_date,
+                'received_date' => $q->grn->grn_date,
                 'challan' => $q->grn->challan,
                 'challan_file' => $q->grn->challan_file,
                 'total_price' => $q->grn->total_price,

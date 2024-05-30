@@ -221,6 +221,9 @@ class DailyProductionListService extends BaseService
             $pts = []; // pt_sewing_daily_line_targets id
             $dpIds = [];
 
+
+            $ignoreLines = [471, 480];
+
             foreach ($request['data'] as $key => $floorWise) {
                 foreach ($floorWise as $key => $lineWise) {
                     $targetId = $lineWise['id'];
@@ -229,37 +232,39 @@ class DailyProductionListService extends BaseService
 
                     foreach ($lineWise['value'] as $key => $value) {
                         $dpIds[] = $value['id'];
-                        $valueData[] = [
-                            'pt_daily_line_target_id' => $targetId,
-                            'hr_unit_id' => $value['hr_unit_id'],
-                            'stl_id' => $value['stl_id'],
-                            'e_stl_no' => $value['stl_no'],
-                            'order_id' => $value['order_id'],
-                            'e_order_code' => $value['order_code'],
-                            'mr_operation_type_id' => $value['mr_operation_type_id'],
-                            'po_id' => $value['po_id'],
-                            'e_po_no' => $value['po_no'],
-                            'clr_id' => $value['clr_id'],
-                            'e_clr_name' => $value['clr_name'],
-                            'clr_qty' => $value['clr_qty'],
-                            'po_status' => $value['po_status'],
-                            'prod_qty' => $value[$qtyColum],
-                            'prev_qty' => $qtyColum == 'out_qty' && isset($value['prev_qty']) ? $value['prev_qty'] : 0,
-                            'status' => $request['input']['status'],
-                            'washing_status' => $value['washing_status'],
-                            'prod_date' => $lineWise['production_date'],
-                            'prod_unit_id' => $lineWise['hr_unit_id'],
-                            'out_status' => $value['out_status']??0,
-                            'id' => $value['id']??null,
-                            'po_size' => null,
-                            'line_loading_plan_target' => isset($value['line_loading_plan_target']) ? $value['line_loading_plan_target']:null,
-                            'total_plan_target' => isset($value['total_plan_target'])  ? $value['total_plan_target']:0,
-                        ];
-
-                        $poId[] = $value['po_id'];
-                        
-                        if(isset($value['line_loading_plan_target']) && is_array($value['line_loading_plan_target']) && count($value['line_loading_plan_target']) > 0){
-                            $line_loading_plan_target[]=$value['line_loading_plan_target'];
+                        if (!isset($value['hr_line_id']) || !in_array($value['hr_line_id'], $ignoreLines)) {
+                            $valueData[] = [
+                                'pt_daily_line_target_id' => $targetId,
+                                'hr_unit_id' => $value['hr_unit_id'],
+                                'stl_id' => $value['stl_id'],
+                                'e_stl_no' => $value['stl_no'],
+                                'order_id' => $value['order_id'],
+                                'e_order_code' => $value['order_code'],
+                                'mr_operation_type_id' => $value['mr_operation_type_id'],
+                                'po_id' => $value['po_id'],
+                                'e_po_no' => $value['po_no'],
+                                'clr_id' => $value['clr_id'],
+                                'e_clr_name' => $value['clr_name'],
+                                'clr_qty' => $value['clr_qty'],
+                                'po_status' => $value['po_status'],
+                                'prod_qty' => $value[$qtyColum],
+                                'prev_qty' => $qtyColum == 'out_qty' && isset($value['prev_qty']) ? $value['prev_qty'] : 0,
+                                'status' => $request['input']['status'],
+                                'washing_status' => $value['washing_status'],
+                                'prod_date' => $lineWise['production_date'],
+                                'prod_unit_id' => $lineWise['hr_unit_id'],
+                                'out_status' => $value['out_status']??0,
+                                'id' => $value['id']??null,
+                                'po_size' => null,
+                                'line_loading_plan_target' => isset($value['line_loading_plan_target']) ? $value['line_loading_plan_target']:null,
+                                'total_plan_target' => isset($value['total_plan_target'])  ? $value['total_plan_target']:0,
+                            ];
+    
+                            $poId[] = $value['po_id'];
+                            
+                            if(isset($value['line_loading_plan_target']) && is_array($value['line_loading_plan_target']) && count($value['line_loading_plan_target']) > 0){
+                                $line_loading_plan_target[]=$value['line_loading_plan_target'];
+                            }
                         }
                     }
                 }
@@ -394,7 +399,7 @@ class DailyProductionListService extends BaseService
 
                 $outGrpArr = array_keys($totalOutQtyTillDate->toArray());
                 $mergeGrnArr = array_unique(array_merge($inGrpArr,$outGrpArr));
-                
+
                 $errorKeys = [];
                 foreach($mergeGrnArr as $key) {
                     $out = ((int) isset($totalOutQtyTillDate[$key]) ? $totalOutQtyTillDate[$key]->total_prod_qty : 0) - 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Merch;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\Merch\BomCosting;
 use App\Models\Merch\BomOtherCosting;
 use App\Models\Merch\MrCommonApproval;
@@ -29,6 +30,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use PDF;
+use Rap2hpoutre\FastExcel\FastExcel;
 use Response;
 use Yajra\DataTables\DataTables;
 
@@ -48,7 +50,7 @@ class OrderController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function indexNew()
     {
         // $d = $this->orderOrcStore('1746','3044');
         // $d = $this->orderOrcMultiStore();
@@ -63,6 +65,63 @@ class OrderController extends Controller
 
         $brandList = brand_by_id();
         return view("merch.order.list",compact("unitList", "buyerList", "brandList"));
+    }
+    
+    public function index()
+    {
+        $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+        $brandList = collect(brand_by_id())->pluck('br_name', 'br_id');
+        $seasonList = collect(season_by_id())->pluck('se_name', 'se_id');
+        $productList = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
+        $orderFob = DB::table("mr_order_bom_other_costing")->pluck("agent_fob", "mr_order_entry_order_id");
+        $orderPoQty = PurchaseOrder::orderWisePoQty();
+        $booking = DB::table('mr_booking')
+                        ->select('order_id')
+                        ->get()
+                        ->keyBy('order_id');
+
+        $edit_order = auth()->user()->can("Edit Order");
+        $order_to_po = auth()->user()->can("Order to PO");
+        $bom_generate = auth()->user()->can("BOM Generate");
+        $order_view = auth()->user()->can("Order View");
+        $costing_view = auth()->user()->can("Costing View");
+        $order_copy = auth()->user()->can("Order Copy");
+        $unlock_order = auth()->user()->can("Unlock Order");
+        $order_quick_view = auth()->user()->can("Order Quick View");
+        $order_costing = auth()->user()->can("Order Costing");
+        $place_to_po = auth()->user()->can("Place To PO");
+        $order_bom_view = auth()->user()->can("Order BOM View");
+        $po_list = auth()->user()->can("PO List");
+        $buyerPermission = auth()->user()->buyer_permissions();
+        $booking_report = auth()->user()->can("Booking Report");
+        $lc_contract_no = DB::table('cm_sales_contract')->pluck('lc_contract_no','id');
+
+        return view("merch.order.list_new", compact(
+            "unitList",
+            "buyerList",
+            "brandList",
+            "seasonList",
+            "productList",
+            "orderFob",
+            "orderPoQty",
+            "booking",
+            "edit_order",
+            "order_to_po",
+            "bom_generate",
+            "order_view",
+            "costing_view",
+            "order_copy",
+            "unlock_order",
+            "order_quick_view",
+            "order_costing",
+            "place_to_po",
+            "order_bom_view",
+            "po_list",
+            "booking_report",
+            "buyerPermission",
+            "lc_contract_no"
+        ));
     }
 
     /**
@@ -111,7 +170,8 @@ class OrderController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
-    {
+    {   
+        // return $request->all();
         $input = $request->all();
 
         $data["type"] = "error";
@@ -256,7 +316,7 @@ class OrderController extends Controller
             $order_qty = $input['order_qty'];
             // Order BOM create
             $orderBOMCosting = collect($stlBomCosting)->map(function ($q) use (
-                $orderId, $order_qty
+                $orderId, $order_qty, $input
             ) {
                 $bomNCosting = collect($q)->toArray();
                 $bomNCosting["stl_bom_id"] = $bomNCosting["id"];
@@ -616,8 +676,9 @@ class OrderController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, $id)
-    {
+    {   
         $input = $request->all();
+        // return $input["lsa_status"];
         $data["type"] = "error";
         $yearMonth = explode("-", $input["ord_year_month"]);
         $input["order_month"] = $yearMonth[1];
@@ -665,6 +726,7 @@ class OrderController extends Controller
                 "unit_change_status" => $input["unit_change_status"],
                 "changed_unit_id" => $input["hr_unit_id"],
                 "order_type" => $input["order_type"],
+                "lsa_status" => $input["lsa_status"] ?? "",
                 "product_no" => $input["product_no"],
                 "updated_by" => auth()->user()->id,
             ]);
@@ -834,6 +896,7 @@ class OrderController extends Controller
                     $ordId->update([
                         "unit_change_status" => 2,
                         "unit_id" => $input["hr_unit_id"],
+                        "lsa_status" => $input["lsa_status"],
                         "changed_unit_id" => null,
                     ]);
                     $data["type"] = "success";
@@ -890,6 +953,189 @@ class OrderController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    public function listNew(Request $request)
+    {   
+        $lc_contract_no = DB::table('cm_sales_contract')->pluck('lc_contract_no','id');
+        $query = DB::table('mr_order_entry as moe')
+                    ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'moe.mr_style_stl_id')
+                    ->select(
+                        'moe.order_code',
+                        'moe.unit_id',
+                        'moe.mr_buyer_b_id',
+                        'moe.mr_brand_br_id',
+                        'moe.mr_season_se_id',
+                        'ms.prd_type_id',
+                        'ms.stl_no',
+                        'moe.order_qty',
+                        'moe.order_month',
+                        'moe.order_year',
+                        'moe.order_delivery_date',
+                        'moe.pcd',
+                        'moe.order_id',
+                        'moe.order_type',
+                        'moe.bom_status',
+                        'moe.costing_status',
+                        'moe.lsa_status',
+                        'moe.sales_contract_id'
+                    )
+                    ->whereNoTNull('moe.order_delivery_date')
+                    ->whereNoTNull('ms.stl_no')
+                    ->whereIn('moe.mr_buyer_b_id', auth()->user()->buyer_permissions())
+                    ->orderBy('order_delivery_date', 'DESC')
+                    ->when($request->filled('search'), function ($q) use ($request) {
+                        $q->where('moe.order_code', 'like', "%{$request->search}%")
+                        ->orWhere('ms.stl_no', 'like', "%{$request->search}%")
+                        ->orWhere('moe.order_qty', 'like', "%{$request->search}%");
+                    })
+                    ->when($request->filled('filter'), function ($q) use ($request, $lc_contract_no) {
+                        $filter = json_decode($request->filter, true);                
+                        if ($filter) {
+                            foreach ($filter as $name => $value) {
+                                $value = trim($value);
+                                if (!empty($value)) {
+                                    switch ($name) {
+                                        case 'unit_id':
+                                            $q->where('moe.unit_id', $value);
+                                            break;
+                                        case 'order_type':
+                                            $orderTypeMap = [
+                                                "Bulk" => "1",
+                                                "Sample" => "2",
+                                                "Combine" => "3",
+                                                "Chemical" => "4",
+                                                "SMS" => "5",
+                                            ];
+                                            $matchedOrderType = collect($orderTypeMap)->first(function ($code, $type) use ($value) {
+                                                return Str::startsWith(strtolower($type), strtolower($value));
+                                            });
+                    
+                                            if ($matchedOrderType !== null) {
+                                                $q->where('moe.order_type', $matchedOrderType);
+                                            }
+                                            break;
+                                        case 'order_code':
+                                            $q->where('moe.order_code', 'like', "%{$value}%");
+                                            break;
+                                        case 'mr_buyer_b_id':
+                                            $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+                                            $filteredBuyerIds = $buyerList->filter(function ($shortname) use ($value) {
+                                                return stripos($shortname, $value) !== false;
+                                            })->keys()->toArray();
+                                            $q->whereIn('moe.mr_buyer_b_id', $filteredBuyerIds);
+                                            break;
+                                        case 'mr_brand_br_id':
+                                            $brandList = collect(brand_by_id())->pluck('br_name', 'br_id');
+                                            $filteredBrandIds = $brandList->filter(function ($shortname) use ($value) {
+                                                return stripos($shortname, $value) !== false;
+                                            })->keys()->toArray();
+                                            $q->whereIn('moe.mr_brand_br_id', $filteredBrandIds);
+                                            break;
+                                        case 'mr_season_se_id':
+                                            $seasonList = collect(season_by_id())->pluck('se_name', 'se_id');
+                                            $filteredSeasonIds = $seasonList->filter(function ($shortname) use ($value) {
+                                                return stripos($shortname, $value) !== false;
+                                            })->keys()->toArray();
+                                            $q->whereIn('moe.mr_season_se_id', $filteredSeasonIds);
+                                            break;
+                                        case 'prd_type_id':
+                                            $productList = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
+                                            $filteredProductIds = $productList->filter(function ($shortname) use ($value) {
+                                                return stripos($shortname, $value) !== false;
+                                            })->keys()->toArray();
+                                            $q->whereIn('ms.prd_type_id', $filteredProductIds);
+                                            break;
+                                        case 'sales_contract_id':
+                                            $sales_contract_ids = $lc_contract_no->filter(function($item, $key) use ($value) {
+                                                return $item == $value;
+                                            })->keys();
+                                            $sales_contract_ids_array = $sales_contract_ids->all();
+                                            $q->whereIn('moe.sales_contract_id', $sales_contract_ids_array);
+                                            break;
+                                        default:
+                                            $q->where($name, 'like', "%{$value}%");
+                                            break;
+                                    }
+                                }
+                            }
+                        }                
+                    });
+
+        if ($request->export == 'excel') {
+            return $this->exportToExcel($query);
+        }
+
+        $perPage = $request->input('per_page', 20);
+        $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
+        return new QueryBuilderBaseDataTableCollection($results);
+    }
+
+    private function exportToExcel($query)
+    {
+        $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+        $brandList = collect(brand_by_id())->pluck('br_name', 'br_id');
+        $seasonList = collect(season_by_id())->pluck('se_name', 'se_id');
+        $productList = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
+        $orderFob = DB::table("mr_order_bom_other_costing")->pluck("agent_fob", "mr_order_entry_order_id");
+
+        $filename = 'Order-List.xlsx';
+
+        $orderTypeMap = [
+            "1" => "Bulk",
+            "2" => "Sample",
+            "3" => "Combine",
+            "4" => "Chemical",
+            "5" => "SMS"
+        ];
+        
+        $costingStatusMap = [
+            1 => [1 => "Costing Approved", 2 => "Costing On Process", 3 => "Costing Rejected"],
+            'default' => "Costing Incomplete"
+        ];
+
+        $orderPoQty = PurchaseOrder::orderWisePoQty();
+        
+        $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($buyerList, $unitList, $brandList, $seasonList, $productList, $orderFob, $orderTypeMap, $costingStatusMap, $orderPoQty) {
+            $monthName = date('M', mktime(0, 0, 0, $row->order_month, 10));
+            $monthYear = $monthName . ' ' . substr($row->order_year, -2);
+
+            $costingStatus = $costingStatusMap[$row->bom_status][$row->costing_status] ?? $costingStatusMap['default'];
+
+            $orderType = $orderTypeMap[$row->order_type] ?? 'Unknown';
+
+            $totalPoQty = $orderPoQty[$row->order_id] ?? 0;
+            if ($totalPoQty == 0) {
+                $poStatus = 'PO Not Entry';
+            } else if ($totalPoQty != $row->order_qty) {
+                $poStatus = 'Order & PO Qty Mismatched, PO won\'t be transferred to planning!';
+            } else {
+                $poStatus = 'PO Completed';
+            }
+
+            return [
+                'Order No' => $row->order_code,
+                'Unit' => $unitList[$row->unit_id] ?? "",
+                'Buyer' => $buyerList[$row->mr_buyer_b_id] ?? "",
+                'Brand' => $brandList[$row->mr_brand_br_id] ?? "",
+                'Season' => $seasonList[$row->mr_season_se_id] ?? "",
+                'Product' => $productList[$row->prd_type_id] ?? "",
+                'Style No' => $row->stl_no,
+                'Qty' => $row->order_qty,
+                'Month Year' => $monthYear,
+                'ODD' => $row->order_delivery_date,
+                'PCD' => $row->pcd,
+                'FOB' => $orderFob[$row->order_id] ?? "",
+                'Type' => $orderType,
+                'Cost' => $costingStatus,
+                'PO' => $poStatus,
+            ];
+        });
+        
+        $explodedPath = explode('/', $exportedFilePath);
+        $fileName = end($explodedPath);
+        return response()->json(['download' => config('app.url') . '/' . $fileName]);
     }
 
     public function list()

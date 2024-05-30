@@ -8,6 +8,8 @@
                             <div class="col-2 pb-0 pr-0">
                                 <span class="header-title"> Daily Production </span>
                             </div>
+                        </div>
+                        <div class="row">
                             <div class="col-2 pb-0">
                                 <div class="form-group has-float-label has-required select-search-group">
                                     <v-select v-model="fields.unit_id" label="hr_unit_short_name"
@@ -28,7 +30,7 @@
                                     <label for="operation-type"> Operation Type</label>
                                 </div>
                             </div>
-                            <div class="pb-0 pr-0" :class="fields.opr_id === '3' ? 'col-4' : 'col-3'">
+                            <div class="col-3 pb-0 pr-0">
                                 <div class="form-group my-auto pt-2">
                                     <!-- <label>Status : </label> -->
                                     <div class="ml-3 d-flex">
@@ -68,14 +70,26 @@
                                             <input v-model="fields.status" @input="onSearch" class="form-check-input"
                                                 type="radio" id="outside_Out" :value="'outside_Out'">
                                             <label class="form-check-label" for="outside_Out">
-                                                <strong>Outside Production</strong>
+                                                <strong>Outside</strong>
                                             </label>
                                         </div>
 
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-1 pb-0 pr-0">
+                            <div class="col-2 pb-0 pr-0">
+                                <div class="form-group has-float-label" v-if="fields.opr_id == '2' || fields.opr_id == '3'">
+                                    <v-select
+                                        v-model="fields.floors" multiple
+                                        :options="floors"
+                                        label="label"
+                                        :reduce="(item) => item.value"
+                                        placeholder="Choose Floor"
+                                    ></v-select>
+                                </div>
+                            </div>
+                            
+                            <div class="col-2 pb-0 pr-0">
                                 <div class="form-group has-float-label has-required">
                                     <input type="date" @input="onSearchDate" v-model="fields.production_date"
                                         class="form-control" id="incentive-date" required>
@@ -1555,8 +1569,10 @@ export default {
                 unit_id: null,
                 opr_id: null,
                 status: 'In',
-                production_date: ''
+                production_date: '',
+                floors: []
             },
+            floors: [],
             in_disable: false,
             out_disable: false,
             show_in: false,
@@ -1808,6 +1824,20 @@ export default {
                     // this.dailyProductionLoad();
                 }
             }, 800);
+            if (this.fields.unit_id != null && this.fields.opr_id == '2' || this.fields.opr_id == '3') {
+                axios.post('/xhr-get-lines-by-unit-n-operation', { unit_id: this.fields.unit_id, opr_id: this.fields.opr_id })
+                    .then(res => {
+                        let data = Object.values(res.data);
+                        data.unshift({'label': 'All Floor', 'value': 'all'})
+                        this.floors = data;
+                        if (this.fields.unit_id == 1 || this.fields.unit_id == 3) {
+                            this.fields.floors = ['all']
+                        }
+                    })
+                    .catch(err => {
+                        console.log(err)
+                    });
+            }
         },
         onSearchDate() {
             this.result_data = [];

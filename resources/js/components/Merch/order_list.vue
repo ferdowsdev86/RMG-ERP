@@ -62,6 +62,7 @@ export default {
         po_list: Boolean,
         booking_report: Boolean,
         buyer_permission: Array,
+        lc_contract_no: Object,
     },
     data() {
         return {
@@ -102,7 +103,7 @@ export default {
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
-                    width: '97px',
+                    width: '100px',
                     render: row => this.unit_list[row.unit_id]
                 },
                 {
@@ -169,6 +170,16 @@ export default {
                     width: '50px',
                 },
                 {
+                    title: "Sales Contract No",
+                    type: "text",
+                    key: "sales_contract_id",
+                    isVisible: false,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    render: row => this.lc_contract_no[row.sales_contract_id]
+                },
+                {
                     title: "Month Year",
                     type: "text",
                     key: "order_month",
@@ -183,19 +194,20 @@ export default {
                     type: "text",
                     key: "order_delivery_date",
                     isVisible: true,
-                    isFilter: false,
+                    isFilter: true,
                     orderable: true,
                     textAlign: 'center',
+                    width: '90px',
                 },
                 {
                     title: "PCD",
                     type: "text",
                     key: "pcd",
                     isVisible: true,
-                    isFilter: false,
+                    isFilter: true,
                     orderable: true,
                     textAlign: 'center',
-                    width: "70px"
+                    width: '90px',
                 },
                 {
                     title: "FOB",
@@ -213,10 +225,11 @@ export default {
                     type: "custom-html",
                     key: "order_type",
                     isVisible: true,
-                    isFilter: false,
+                    isFilter: true,
                     orderable: false,
                     textAlign: 'center',
                     render: this.renderOrderType,
+                    width: '60px',
                 },
                 {
                     title: "LSA",

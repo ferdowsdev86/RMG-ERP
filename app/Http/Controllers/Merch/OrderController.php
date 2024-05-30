@@ -95,6 +95,7 @@ class OrderController extends Controller
         $po_list = auth()->user()->can("PO List");
         $buyerPermission = auth()->user()->buyer_permissions();
         $booking_report = auth()->user()->can("Booking Report");
+        $lc_contract_no = DB::table('cm_sales_contract')->pluck('lc_contract_no','id');
 
         return view("merch.order.list_new", compact(
             "unitList",
@@ -118,7 +119,8 @@ class OrderController extends Controller
             "order_bom_view",
             "po_list",
             "booking_report",
-            "buyerPermission"
+            "buyerPermission",
+            "lc_contract_no"
         ));
     }
 
@@ -724,7 +726,7 @@ class OrderController extends Controller
                 "unit_change_status" => $input["unit_change_status"],
                 "changed_unit_id" => $input["hr_unit_id"],
                 "order_type" => $input["order_type"],
-                "lsa_status" => $input["lsa_status"],
+                "lsa_status" => $input["lsa_status"] ?? "",
                 "product_no" => $input["product_no"],
                 "updated_by" => auth()->user()->id,
             ]);
@@ -955,6 +957,7 @@ class OrderController extends Controller
 
     public function listNew(Request $request)
     {   
+        $lc_contract_no = DB::table('cm_sales_contract')->pluck('lc_contract_no','id');
         $query = DB::table('mr_order_entry as moe')
                     ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'moe.mr_style_stl_id')
                     ->select(
@@ -974,7 +977,8 @@ class OrderController extends Controller
                         'moe.order_type',
                         'moe.bom_status',
                         'moe.costing_status',
-                        'moe.lsa_status'
+                        'moe.lsa_status',
+                        'moe.sales_contract_id'
                     )
                     ->whereNoTNull('moe.order_delivery_date')
                     ->whereNoTNull('ms.stl_no')
@@ -985,7 +989,7 @@ class OrderController extends Controller
                         ->orWhere('ms.stl_no', 'like', "%{$request->search}%")
                         ->orWhere('moe.order_qty', 'like', "%{$request->search}%");
                     })
-                    ->when($request->filled('filter'), function ($q) use ($request) {
+                    ->when($request->filled('filter'), function ($q) use ($request, $lc_contract_no) {
                         $filter = json_decode($request->filter, true);                
                         if ($filter) {
                             foreach ($filter as $name => $value) {
@@ -994,6 +998,22 @@ class OrderController extends Controller
                                     switch ($name) {
                                         case 'unit_id':
                                             $q->where('moe.unit_id', $value);
+                                            break;
+                                        case 'order_type':
+                                            $orderTypeMap = [
+                                                "Bulk" => "1",
+                                                "Sample" => "2",
+                                                "Combine" => "3",
+                                                "Chemical" => "4",
+                                                "SMS" => "5",
+                                            ];
+                                            $matchedOrderType = collect($orderTypeMap)->first(function ($code, $type) use ($value) {
+                                                return Str::startsWith(strtolower($type), strtolower($value));
+                                            });
+                    
+                                            if ($matchedOrderType !== null) {
+                                                $q->where('moe.order_type', $matchedOrderType);
+                                            }
                                             break;
                                         case 'order_code':
                                             $q->where('moe.order_code', 'like', "%{$value}%");
@@ -1025,6 +1045,13 @@ class OrderController extends Controller
                                                 return stripos($shortname, $value) !== false;
                                             })->keys()->toArray();
                                             $q->whereIn('ms.prd_type_id', $filteredProductIds);
+                                            break;
+                                        case 'sales_contract_id':
+                                            $sales_contract_ids = $lc_contract_no->filter(function($item, $key) use ($value) {
+                                                return $item == $value;
+                                            })->keys();
+                                            $sales_contract_ids_array = $sales_contract_ids->all();
+                                            $q->whereIn('moe.sales_contract_id', $sales_contract_ids_array);
                                             break;
                                         default:
                                             $q->where($name, 'like', "%{$value}%");

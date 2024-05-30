@@ -1884,4 +1884,7 @@ color:#2fa360 ;
     border-radius: 6px;
     text-wrap: nowrap;
 }
+.datatable-custom-grid td, .datatable-custom-grid th {
+    text-wrap: nowrap;
+}
 

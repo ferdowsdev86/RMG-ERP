@@ -107,6 +107,7 @@
                         :po_list="{{ json_encode($po_list) }}"
                         :booking_report="{{ json_encode($booking_report) }}"
                         :buyer_permission="{{ json_encode($buyerPermission) }}"
+                        :lc_contract_no="{{ json_encode($lc_contract_no) }}"
                       />
                     </div>
                 </div>

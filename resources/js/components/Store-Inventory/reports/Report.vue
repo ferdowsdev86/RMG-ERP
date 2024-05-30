@@ -81,16 +81,16 @@
                                                     <div class="col hidden-print">
                                                         <input type="date" name="print_date" style="width: 150px;" class="form-control" v-model="getData.date" />
                                                     </div>
-                                                    
+
                                                     <div class="col hidden-print">
                                                         <label style="font-weight: 700; padding-top: 10px;" for="inspection_date">Inspection Date</label>
                                                     </div>
-                                                    
+
                                                     <div class="col hidden-print">
                                                         <input type="date" name="inspection_date" style="width: 150px;" class="form-control" v-model="getData.first_inspection_date" />
                                                     </div>
                                                 </div>
-                                                
+
                                                 </td>
                                                 <!-- <td width="50%" style="text-align:center;">
                                                     <h4 style="font-weight:bold;margin:0;">{{ resultData.hr_unit_name }}</h4>
@@ -153,7 +153,7 @@
                                                     <td>&nbsp;</td>
                                                     <td>&nbsp;</td>
                                                 </template>
-                                                
+
                                                 <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-left: 10px; padding-top: 0; padding-bottom: 0;">Sample Roll</b></td>
                                                 <td style="font-size: 7pt;"><b style="font-size: 7pt; white-space: nowrap; padding-top: 0; padding-bottom: 0;">: </b>{{ resultData.total_inspected_rolls }} Rolls {{ sampleLength }} Yds</td>
                                             </tr>
@@ -375,7 +375,7 @@
                                                             <ul style="list-style:none;margin-right:10px;">
                                                                 <li><strong>TTL Fab. Insp:</strong> mtr/{{ summary.total_col_grp }}</li>
                                                             </ul>
-                                                            
+
                                                             <ul style="list-style:none;margin-right:10px;" class="mb-0">
                                                                 <li style="text-align:center; font-size: 7pt;"><strong>Rolls:</strong> ({{ numberFormat(summary.total_yds, 2, '.', ',') }} yds) Found Fab.</li>
                                                             </ul>
@@ -397,7 +397,7 @@
                                                             <ul style="list-style:none;margin-right:10px;">
                                                                 <li><b>Action:</b></li>
                                                             </ul>
-                                                            
+
                                                             <ul style="list-style:none;margin-right:10px;" class="mb-0">
                                                                 <li style="border-bottom:1px solid black;text-align:center; font-size: 7pt;">Total Defect Point X 36 X 100 :</li>
                                                                 <li style="text-align:center; font-size: 7pt;">Sample Yds X Cuttable Width:</li>
@@ -429,7 +429,7 @@
                                                                         <span style="width:50px;height:20px;display:flex;justify-content:center;align-items:center;border:2px solid red;color:red; font-size: 7pt;">Fail</span>
                                                                     </li> -->
                                                                 </template>
-                                                                
+
                                                             </ul>
                                                         </div>
                                                     </td>
@@ -437,7 +437,7 @@
                                             </tbody>
                                         </table>
                                     </template>
-                                    
+
                                 </div>
 
                                 <!-- <div class="col-md-12 pt-0 pb-0">
@@ -558,12 +558,12 @@
                                     </table>
                                     <table class="table table-borderless footer-table pt-0 pb-0">
                                         <tbody>
-                                            
+
                                             <tr style="align-items: center;">
                                                 <template v-if="results.length > 1">
                                                     <td width="10%" style="font-size: 7pt;"><b style="font-size: 7pt;">Comment:</b></td>
                                                     <td width="25%" style="font-size: 7pt;">
-                                                        
+
                                                             <span>{{ resultData.comment }}</span>
                                                         <!-- <template v-if="results.length == 1">
                                                             <span>{{ results[0].notes }}</span>
@@ -642,7 +642,7 @@
                 ></DirectReceiveReport>
             </div>
             <!-- End :: Direct Received -->
-           
+
             <!-- Start :: fabric_inspection -->
             <div v-else-if="fields.report_type === 'fabric_inspection'">
                 <Fabric_inspection_Report
@@ -686,6 +686,16 @@
                 ></ChallanReceivedReport>
             </div>
             <!-- End :: challan_received -->
+
+            <!-- Start :: Updated Roll Details -->
+            <div v-else-if="fields.report_type === 'updated_roll_details'">
+                <UpdatedRollDetailsReport
+                    :items="getData.data"
+                    :fields="fields"
+                    :attributes="attributes"
+                ></UpdatedRollDetailsReport>
+            </div>
+            <!-- End :: Updated Roll Details -->
 
             <!-- Start :: Dynamic Report Builder (Arman)-->
             <div v-else>
@@ -937,6 +947,7 @@ import DirectIssueReport from "./DirectIssueReport";
 import DirectReceiveReport from "./DirectReceiveReport";
 import InitialInventoryReport from "./InitialInventoryReport";
 import ChallanReceivedReport from "./ChallanReceivedReport";
+import UpdatedRollDetailsReport from "./UpdatedRollDetailsReport";
 
 
 export default {
@@ -950,7 +961,8 @@ export default {
         DirectIssueReport,
         DirectReceiveReport,
         InitialInventoryReport,
-        ChallanReceivedReport
+        ChallanReceivedReport,
+        UpdatedRollDetailsReport
     },
     data() {
         return {
@@ -967,7 +979,8 @@ export default {
             },
             searchValue: "",
             urldata: "",
-            staticReports: ['four_point_inspection','fabric_inspection','accessories_status','erp_issue','erp_received','direct_issue','direct_received', 'initial_inventory','challan_received'],
+            staticReports: ['four_point_inspection','fabric_inspection','accessories_status','erp_issue','erp_received',
+            'direct_issue','direct_received', 'initial_inventory','challan_received','updated_roll_details'],
             passChallanLoading:false,
             resultData: {
                 fabric_inspection: [
@@ -1052,7 +1065,7 @@ export default {
 
         displayResultRenerateBtn() {
             let index = this.results.findIndex(result => result.id == null);
-            
+
             return index == -1 ? false : true;
             // return false;
         },
@@ -1110,7 +1123,7 @@ export default {
                     this.updating = false;
                 }
             }
-            
+
         },
         cancelEdit() {
             this.editing = false;
@@ -1207,7 +1220,7 @@ export default {
                                 console.log(self.attributes.input.report_type)
                                 self.editedRemarks = response.data.data.fabric_inspection[0][0].remarks ?? response.data.data.fabric_inspection[0][0].comment;
                             }
-                            
+
                             // this.editedRemarks = self.getData && self.getData.data && self.getData.data.fabric_inspection && self.getData.data.fabric_inspection.length > 0 && self.getData.data.fabric_inspection[0].length > 0 && self.getData.data.fabric_inspection[0][0] && self.getData.data.fabric_inspection[0][0].comment ? self.getData.data.fabric_inspection[0][0].comment : ""
 
                             if (self.staticReports.includes(self.getData.input.report_type)) {
@@ -1302,7 +1315,7 @@ export default {
                                 result.is_passed = res.data.data.results[0].is_passed;
                                 result.result = res.data.data.results[0].result;
                             }
-                             
+
                             return result;
                         });
                         // let index = this.results.findIndex(r => r.clr_id = res.data.data.results[0].clr_id);

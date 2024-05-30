@@ -44,10 +44,10 @@
                 </div>
             </div>
             <br />
-            <div class="cost_making">
-                <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick" id="reportTable">
+            <div class="cost_making" style="height: calc(100vh - 185px);overflow: scroll;">
+                <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick table-sm" id="reportTable">
                     <thead>
-                        <tr>
+                        <tr class="sticky-head">
                             <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;">LINE</th>
                             <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;">BUYER</th>
                             <th style="vertical-align: middle; text-align: center; background: linear-gradient(to right,#089bab 0,#0db5c8 100%); color: #ffffff;">STYLE</th>
@@ -93,7 +93,7 @@
 
                                 <template v-if="data.type == 'line_total'">
                                     <tr style="cursor: pointer;" @click="toggleDetails(data.line_id)" :class="{ opened: opened.includes(data.line_id) }">
-                                        <td style="font-weight: 700;"><i style="font-size: 14px;" :class="`fa fa-chevron-circle-${opened.includes(data.line_id) ? 'up text-danger' : 'right text-success'}`"></i> {{ data.type == 'line_total' ? 'Line: ' + data.line_name : data.type == 'floor_total' ? 'Floor Total' : 'Grand Total' }}</td>
+                                        <td style="font-weight: 700;white-space: nowrap;"><i style="font-size: 14px;" :class="`fa fa-chevron-circle-${opened.includes(data.line_id) ? 'up text-danger' : 'right text-success'}`"></i> {{ data.type == 'line_total' ? 'Line: ' + data.line_name : data.type == 'floor_total' ? 'Floor Total' : 'Grand Total' }}</td>
 
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-center">{{ data.total_buyer }}</td>
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-center">{{ data.total_style }}</td>
@@ -137,11 +137,11 @@
                                         <td class="text-center" :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.total_out }}</td>
                                         <td class="text-center" :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.wip }}</td>
                                         <td class="text-center" :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'" :data-tollarance-date="data.tolarance_date">{{ data.expected_date }}</td>
-                                        <td class="text-center" style="white-space: nowrap;" :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : `background-color: ${data.remarks_class};color:white;`">{{ data.remarks }}</td>
+                                        <td class="text-center" style="white-space: nowrap;" :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : `background-color: ${data.remarks_class};color:${data.remarks_class ? 'white':'black'};`">{{ data.remarks }}</td>
                                     </tr>
                                 </template>
                                 <template v-else>
-                                    <tr style="background: #fffbd7">
+                                    <tr style="background: #fffbd7" class="sticky-footer">
                                         <td style="font-weight: 700;" colspan="7">Grand Total</td>
 
                                         <td :style="data.type != 'regular' ? 'font-weight: 700' : ''" class="text-center">{{ data.in }}</td>
@@ -196,5 +196,10 @@ export default {
 }
 #reportTable{
     font-size: 11px !important;
+}
+.sticky-footer{
+    position: sticky;
+    bottom: 0;
+    background: rgb(255, 251, 215);
 }
 </style>

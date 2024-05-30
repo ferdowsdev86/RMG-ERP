@@ -14,7 +14,7 @@ class WashSendReceiveReportExcel implements FromView, WithHeadingRow,ShouldAutoS
 {
     use Exportable;
     public function __construct($dailyProductionReportData,$headerData)
-    {   
+    {
         $this->data = $dailyProductionReportData;
         $this->headerData= $headerData;
     }
@@ -24,7 +24,7 @@ class WashSendReceiveReportExcel implements FromView, WithHeadingRow,ShouldAutoS
         $dailyProductionReportData = $this->data;
         $headerData = $this->headerData;
 
-        return view('production.report.wash-send-receive-report', compact('dailyProductionReportData','headerData'));
+        return view('production.report.wash-send-receive-report-excel', compact('dailyProductionReportData','headerData'));
 
     }
 

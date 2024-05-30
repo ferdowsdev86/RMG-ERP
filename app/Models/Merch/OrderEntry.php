@@ -98,6 +98,16 @@ class OrderEntry extends Model
         ->where('order_delivery_date', $value['order_delivery_date'])
         ->exists();
     }
+    
+    public static function getCheckOrderExistsLevis($value)
+    {
+        return OrderEntry::where('mr_style_stl_id', $value['mr_style_stl_id'])
+        ->where('order_month', $value['order_month'])
+        ->where('order_year', $value['order_year'])
+        ->where('order_delivery_date', $value['order_delivery_date'])
+        ->where('lsa_status', $value['lsa_status'])
+        ->exists();
+    }
 
     public static function getOrderInfoIdWise($orderId)
     {

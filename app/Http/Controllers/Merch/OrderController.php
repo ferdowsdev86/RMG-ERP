@@ -900,7 +900,7 @@ class OrderController extends Controller
                     $ordId->update([
                         "unit_change_status" => 2,
                         "unit_id" => $input["hr_unit_id"],
-                        "lsa_status" => $input["lsa_status"],
+                        "lsa_status" => $input["lsa_status"]??'',
                         "changed_unit_id" => null,
                     ]);
                     $data["type"] = "success";

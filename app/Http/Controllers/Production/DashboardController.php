@@ -1579,14 +1579,14 @@ class DashboardController extends Controller
                 ->get();
 
             $lineLoadingHour = DB::table('line_loading_hour_plan as llhp')
-                ->select('unit_id', 'plan_date', 'target_hour', 'man_power', DB::raw('target_hour-8 * man_power as ot_hour'))
+                ->select('unit_id', 'plan_date', 'ot_hour')
                 ->leftJoin('line_loading_hour_target as llht', 'llhp.id', 'llht.line_loading_hour_plan_id')
                 ->whereIn('unit_id', [1, 2, 3])
                 ->whereBetween('llht.plan_date', [$startDate, $request->date])
                 // ->where('plan_month_year', $monthYear)
                 // ->whereIn('line_id', $lineIds)
                 ->get();
-            
+            // dd($lineLoadingHour);
             $todayLineHourUnit = collect($lineLoadingHour)->where('plan_date', $request->date)->groupBy('unit_id', true)->map(function($q){
                 return collect($q)->sum('ot_hour')??0;
             })->all();

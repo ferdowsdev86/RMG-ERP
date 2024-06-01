@@ -80,7 +80,7 @@ class TestXYZController extends Controller
 
         // return $this->_convert_acc_code();
 
-        // return $this->jobcardupdate();
+        return $this->billUpdate();
 
         // return $this->_convertPlanSMV2NewStyle();
 
@@ -1797,7 +1797,7 @@ class TestXYZController extends Controller
             $q->on('b.as_id', 't.as_id');
         })
         ->where('t.bill_type', 1)
-        ->whereBetween('t.bill_date', ['2024-04-01', '2024-04-30'])
+        ->whereBetween('t.bill_date', ['2024-05-01', '2024-05-31'])
         ->whereIn('b.as_unit_id', [2])
         //->where('b.as_ot', 1)
         ->whereIn('b.as_section_id', [127,171])

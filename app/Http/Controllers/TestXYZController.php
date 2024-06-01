@@ -80,7 +80,7 @@ class TestXYZController extends Controller
 
         // return $this->_convert_acc_code();
 
-        return $this->billUpdate();
+        // return $this->billUpdate();
 
         // return $this->_convertPlanSMV2NewStyle();
 
@@ -1807,9 +1807,9 @@ class TestXYZController extends Controller
         //->where('t.pay_status', 1)
         //->groupBy('as_id', true);
         ->whereIn('b.as_location', [7])
-        ->where('t.amount', 30)
+        ->where('t.amount', 20)
         //->get();
-        ->update(['amount' => 40]);
+        ->update(['amount' => 25]);
         return ($getBill);
 
     }

@@ -113,7 +113,7 @@
                                         <td class="text-center" :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.total_out }}</td>
                                         <td class="text-center" :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.wip }}</td>
                                         <td class="text-center" :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'" :data-tollarance-date="data.tolarance_date">{{ data.expected_date }}</td>
-                                        <td class="text-center" style="white-space: nowrap;" :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : `background-color: ${data.remarks_class};color:white;`">{{ data.remarks }}</td>
+                                        <td class="text-center" style="white-space: nowrap;" :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : `background-color: ${data.remarks_class};color:${data.remarks_class ? 'white':'black'};`">{{ data.remarks }}</td>
                                     </tr>
                                 </template>
 

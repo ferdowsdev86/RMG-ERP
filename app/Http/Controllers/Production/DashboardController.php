@@ -1002,7 +1002,7 @@ class DashboardController extends Controller
             $ceilData = $this->getAttendanceData('hr_attendance_ceil', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[2]);
             $aqlData = $this->getAttendanceData('hr_attendance_aql', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[3]);
             // absent
-            
+
             $absentUnit = [];
             $employeeOnroll = collect($getEmp)->groupBy('as_unit_id', true)->map(function ($q) {
                 return $q->count();
@@ -1030,12 +1030,12 @@ class DashboardController extends Controller
                 // ->where('prod_unit_id', 1)->where('prod_date', '2024-05-21')
                 ->whereBetween('d.prod_date', [$startDate, $request->date])
                 ->get();
-            
+
             $prodGrpByUnit = $productData->groupBy('d_prod_unit', true);
             $lineIds = array_values(array_unique(array_column($productData->toArray(), 'hr_line_id')));
-            
+
             $unit = collect(unit_by_id())->whereIn('hr_unit_id', [1,2,3])->pluck('hr_unit_id', 'hr_unit_short_name');
-            
+
             $prodSummary = collect($prodGrpByUnit)->map(function ($uProd) {
                 $p = (object)[];
                 $p->total = collect($uProd)->sum('prod_qty')??0;
@@ -1082,7 +1082,7 @@ class DashboardController extends Controller
                 ->where('plan_month_year', $monthYear)
                 ->whereIn('line_id', $lineIds)
                 ->get();
-            
+
             // dd($ordWiseCm);
             $prodPlanSummary = collect($lineLoadingPlan)->groupBy('unit_id', true)
                 ->map(function ($uPlan) {
@@ -1138,7 +1138,7 @@ class DashboardController extends Controller
                         $per->plan_fob = collect($r)->sum('selling_fob') ?? 0;
                         return $per;
                     });
-                    return $p;     
+                    return $p;
                 });
 
             $shipmentAchieve = DB::table("mbm_production.pr_challan_master as c")
@@ -1161,9 +1161,9 @@ class DashboardController extends Controller
                         $per->achieve_fob = collect($r)->sum('selling_fob') ?? 0;
                         return $per;
                     });
-                    return $p;     
+                    return $p;
                 });
-            
+
             // $productionInfo = collect($unit)->map(function ($u, $k) use ($date, $requirement, $lefty, $value, $getWeeks, $prodGrpByUnit, $prodSummary, $prodPlanSummary, $shipmentPlanData, $shipmentAchieveData) {
             $productionInfo = collect($unit)->map(function ($u, $k) use ($date, $requirement, $lefty, $value, $getWeeks, $prodGrpByUnit, $prodSummary, $prodPlanSummary, $shipmentPlanData, $shipmentAchieveData) {
                 $p = (object)[];
@@ -1439,7 +1439,7 @@ class DashboardController extends Controller
                     $p->lefty = 0;
                     $p->cumulative_lefty = 0;
                 }
-                
+
                 // hourly section
                 $hourPlan = 0;
                 $p->cumulative_hour_plan = (float)$hourPlan ?? 0;
@@ -1497,7 +1497,7 @@ class DashboardController extends Controller
             $ceilData = $this->getAttendanceData('hr_attendance_ceil', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[2]);
             $aqlData = $this->getAttendanceData('hr_attendance_aql', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[3]);
             // absent
-            
+
             $absentUnit = [];
             $employeeOnroll = collect($getEmp)->groupBy('as_unit_id', true)->map(function ($q) {
                 return $q->count();
@@ -1525,12 +1525,12 @@ class DashboardController extends Controller
                 // ->where('prod_unit_id', 1)->where('prod_date', '2024-05-21')
                 ->whereBetween('d.prod_date', [$startDate, $request->date])
                 ->get();
-            
+
             $prodGrpByUnit = $productData->groupBy('d_prod_unit', true);
             $lineIds = array_values(array_unique(array_column($productData->toArray(), 'hr_line_id')));
-            
+
             $unit = collect(unit_by_id())->whereIn('hr_unit_id', [1,2,3])->pluck('hr_unit_id', 'hr_unit_short_name');
-            
+
             $prodSummary = collect($prodGrpByUnit)->map(function ($uProd) {
                 $p = (object)[];
                 $p->total = collect($uProd)->sum('prod_qty')??0;
@@ -1593,7 +1593,7 @@ class DashboardController extends Controller
             $lineHourUnit = collect($lineLoadingHour)->groupBy('unit_id', true)->map(function($q){
                 return collect($q)->sum('ot_hour')??0;
             })->all();
-            
+
             // dd($ordWiseCm);
             $prodPlanSummary = collect($lineLoadingPlan)->groupBy('unit_id', true)
                 ->map(function ($uPlan) {
@@ -1676,7 +1676,7 @@ class DashboardController extends Controller
                     $prod['sah_achieve'] = $prodSummary[$u]->per_day[$date]->sah ?? 0;
                     $prod['eff_achieve'] = $prodSummary[$u]->per_day[$date]->efficiency ?? 0;
                     $prod['cm_achieve'] = $prodSummary[$u]->per_day[$date]->actual_cm ?? 0;
-                    
+
                     if (isset($prodPlanSummary[$u])) {
                         $prod['prod_plan'] = $prodPlanSummary[$u]->per_day[$date]->plan_qty ?? 0;
                         $prod['sah_plan'] = $prodPlanSummary[$u]->per_day[$date]->sah ?? 0;
@@ -1684,7 +1684,7 @@ class DashboardController extends Controller
                         $prod['cm_plan'] = $prodPlanSummary[$u]->per_day[$date]->plan_cm ?? 0;
                     }
 
-                
+
                     // Calculate today's production deviation and percentage
                     if ($prod['prod_achieve'] > 0 && $prod['prod_plan'] > 0) {
                         $prod['prod_divi'] = $prod['prod_achieve'] - $prod['prod_plan'];
@@ -1709,14 +1709,14 @@ class DashboardController extends Controller
                         $prod['cm_divi_per'] = number_format(($prod['cm_divi'] / $prod['cm_plan']) * 100, 2, '.', '');
                     }
 
-                    
+
 
                     // Set cumulative production achieve
                     $prod['cumulative_prod_achieve'] = $prodSummary[$u]->total ?? 0;
                     $prod['cumulative_sah_achieve'] = $prodSummary[$u]->sah_total ?? 0;
                     $prod['cumulative_eff_achieve'] = $prodSummary[$u]->eff_total ?? 0;
                     $prod['cumulative_cm_achieve'] = $prodSummary[$u]->cm_total ?? 0;
-                    
+
                 }
 
                 // Set cumulative production plan
@@ -1747,7 +1747,7 @@ class DashboardController extends Controller
                         $prod['cumulative_cm_divi_per'] = number_format(($prod['cumulative_cm_divi'] / $prod['cumulative_cm_plan']) * 100, 2, '.', '');
                     }
                 }
-                
+
                 // Calculate weekly production plan, achieve, and deviation
                 foreach ($getWeeks as $wkey => $wvalue) {
                     // production
@@ -1829,7 +1829,7 @@ class DashboardController extends Controller
                 }else{
                     $prod['hour_divi_per'] = 0;
                 }
-                
+
                 $p = (object)$prod;
 
                 // hourly section
@@ -1865,12 +1865,12 @@ class DashboardController extends Controller
                 ];
                 return $p;
             });
-            
+
             $value['shipment'] = $shipInfo;
             $value['production'] = $info;
             $value['weeks'] = $getWeeks;
             $data['value'] = $value;
-            
+
             return response()->json($data);
         } catch (\Exception $e) {
             $data['type'] = 'error';
@@ -1910,7 +1910,7 @@ class DashboardController extends Controller
                         $per->plan_fob = collect($r)->sum('selling_fob') ?? 0;
                         return $per;
                     });
-                    return $p;     
+                    return $p;
                 });
 
             $shipmentAchieve = DB::table("mbm_production.pr_challan_master as c")
@@ -1933,7 +1933,7 @@ class DashboardController extends Controller
                         $per->achieve_fob = collect($r)->sum('selling_fob') ?? 0;
                         return $per;
                     });
-                    return $p;     
+                    return $p;
                 });
             $unit = collect(unit_by_id())->whereIn('hr_unit_id', [1,2,3])->pluck('hr_unit_id', 'hr_unit_short_name');
             $productionInfo = collect($unit)->map(function ($u, $k) use ($getWeeks, $date, $shipmentPlanData, $shipmentAchieveData) {
@@ -2014,10 +2014,10 @@ class DashboardController extends Controller
                 }
 
                 $p = (object)$prod;
-                
+
                 return $p;
             });
-            
+
             $data['value'] = $productionInfo;
         } catch (\Exception $e) {
             $data['type'] = 'error';
@@ -2204,7 +2204,7 @@ class DashboardController extends Controller
         if(isset($prodSummary[$u]) && isset($prodSummary[$u]->per_day[$date])){
             $prod['prod_achieve'] = $prodSummary[$u]->per_day[$date]->prod_qty??0;
         }
-        
+
         // today production plan
         if(isset($prodPlanSummary[$u]) && isset($prodPlanSummary[$u]->per_day[$date])){
             $prod['prod_plan'] = $prodPlanSummary[$u]->per_day[$date]->plan_qty??0;
@@ -2214,8 +2214,8 @@ class DashboardController extends Controller
             $prod['prod_divi'] = $prod['prod_plan'] - $prod['prod_achieve'];
             $prod['prod_divi_per'] = number_format((float)($prod['prod_divi'] / $prod['prod_plan']) * 100 ?? 0, 2, '.', '');
         }else{
-            $prod['prod_divi'] = 0;    
-            $prod['prod_divi_per'] = 0;    
+            $prod['prod_divi'] = 0;
+            $prod['prod_divi_per'] = 0;
         }
         // cumulative production archive
         if(isset($prodSummary[$u])){
@@ -2230,8 +2230,8 @@ class DashboardController extends Controller
             $prod['cumulative_prod_divi'] = $prod['cumulative_prod_plan'] - $prod['cumulative_prod_achieve'];
             $prod['cumulative_prod_divi_per'] = number_format((float)($prod['cumulative_prod_divi'] / $prod['cumulative_prod_plan']) * 100 ?? 0, 2, '.', '');
         }else{
-            $prod['cumulative_prod_divi'] = 0;    
-            $prod['cumulative_prod_divi_per'] = 0;    
+            $prod['cumulative_prod_divi'] = 0;
+            $prod['cumulative_prod_divi_per'] = 0;
         }
         // weekly production
         $prod['week'] = [];
@@ -3475,9 +3475,9 @@ class DashboardController extends Controller
             // $buyer->order_pull_qty = isset($notDesiredMonthProduction[$b->b_id]) ? collect($notDesiredMonthProduction[$b->b_id])->sum('total_order_pull_qty') : 0;
             if($type == 1)
             {
-                return ($buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing + $buyer->shipment + $buyer->order_pull_qty + $buyer->plan_qty) > 0 ? $buyer : null;
+                return ($buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing + $buyer->shipment + $buyer->order_pull_qty + $buyer->plan_qty + $buyer->po_qty) > 0 ? $buyer : null;
             }else{
-                return ($buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing + $buyer->shipment) > 0 ? $buyer : null;
+                return ($buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing + $buyer->shipment + $buyer->po_qty) > 0 ? $buyer : null;
             }
 
         })->filter()->values();
@@ -3549,7 +3549,6 @@ class DashboardController extends Controller
             // ['o.order_year', (int) date('Y',strtotime($request->production_month))]])
             // ->when($request->b_id != 0,function($q) use ($request){
             //     $q->where('o.mr_buyer_b_id', $request->b_id);
-            // })
             // ->groupBy('dp.po_id')
             // ->get();
             // $notDesiredMonthPoIds = collect($notDesiredMonthPO)->pluck('po_id')->all();

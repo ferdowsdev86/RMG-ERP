@@ -63,6 +63,8 @@ class InitialInventoryController extends Controller
     {
         $query = DB::table('mbm_store_inventory.gate_in AS gi')
             ->select(
+                DB::raw("CASE WHEN receiver_unit_id = 1 THEN 'MBM' WHEN receiver_unit_id = 2 THEN 'CEIL' WHEN receiver_unit_id = 3 THEN 'AQL' ELSE '-' END as unit"),
+                DB::raw("CASE WHEN ref_gi_id IS NOT NULL THEN 'Transfered' ELSE '-' END as transfered"),
                 'im.id',
                 'gi.id as gate_in_id',
                 'gi.id as gate_in_id',
@@ -120,6 +122,7 @@ class InitialInventoryController extends Controller
                 }
             })
             ->orderBy('gi.id', 'DESC');
+            
             $filename = 'Initial-Inventory-List.xlsx';
                 $uom = collect(uom_by_id())->pluck('measurement_short_name', 'id');
                 $supplier = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');

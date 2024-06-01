@@ -1470,6 +1470,14 @@ export default {
                         orderable: false
                     },
                     {
+                        title: 'Unit',
+                        type: 'text',
+                        key: 'unit',
+                        isFilter: false,
+                        isVisible: true,
+                        orderable: false
+                    },
+                    {
                         title: 'Invoice No',
                         type: 'text',
                         key: 'inv_no',
@@ -1550,6 +1558,14 @@ export default {
                         isFilter: false,
                         orderable: false,
                         render: row => row.mr_cat_id == 1 ? this.data.received_by_gate_in_id[row.gate_in_id] : this.data.acc_received_by_gate_in_id[row.gate_in_id]
+                    },
+                    {
+                        title: 'Transfered',
+                        type: 'text',
+                        key: 'transfered',
+                        isFilter: false,
+                        isVisible: true,
+                        orderable: false
                     },
                     {
                         title: 'Action',

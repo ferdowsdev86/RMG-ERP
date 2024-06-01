@@ -202,7 +202,7 @@
                                         </tr>
                                     </tbody>
                                 </table>
-                                <table class="table table-striped table-sm table-bordered w-100">
+                                <table class="table table-sm table-bordered w-100">
                                     <thead>
                                         <tr>
                                             <th class="text-center bg-custom text-white">SL</th>
@@ -234,18 +234,31 @@
                                                     <td class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(2, 9, item.b_id)">{{ item.washing }}</td>
                                                     <td class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(2, 3, item.b_id)">{{ item.finishing }}</td>
                                                     <td class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(2, 5, item.b_id)">{{ item.shipment }}</td>
-                                                    <td class="text-center cursor-pointer">{{ item.po_qty - item.shipment }}</td>
+                                                    <td class="text-center cursor-pointer" :class="(item.po_qty - item.shipment) < 0 ? 'text-danger' : ''">{{ item.po_qty - item.shipment }}</td>
                                                 </tr>
                                                 <tr>
-                                                    <td colspan="2" class="font-weight-bold">Total</td>
-                                                    <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(2, 0, 0)">{{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.po_qty||0),0) }}</td>
-                                                    <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(2, 1, 0)">{{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.cutting||0),0) }}</td>
-                                                    <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(2, 2, 0)">{{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.sewing||0),0) }}</td>
-                                                    <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(2, 9, 0)">{{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.washing||0),0) }}</td>
-                                                    <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(2, 3, 0)">{{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.finishing||0),0) }}</td>
-                                                    <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(2, 5, 0)">{{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.shipment||0),0) }}</td>
-                                                    <td class="text-center cursor-pointer font-weight-bold">
-                                                        {{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.po_qty||0),0) - basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.shipment||0),0) }}
+                                                    <td style="vertical-align: bottom;" colspan="2" class="font-weight-bold">Total</td>
+                                                    <td style="vertical-align: bottom;" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(2, 0, 0)">{{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.po_qty||0),0) }}</td>
+                                                    <td style="vertical-align: bottom;" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(2, 1, 0)">{{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.cutting||0),0) }}</td>
+                                                    <td style="vertical-align: bottom;" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(2, 2, 0)">{{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.sewing||0),0) }}</td>
+                                                    <td style="vertical-align: bottom;" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(2, 9, 0)">{{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.washing||0),0) }}</td>
+                                                    <td style="vertical-align: bottom;" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(2, 3, 0)">{{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.finishing||0),0) }}</td>
+                                                    <td style="vertical-align: bottom;padding: 0;" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(2, 5, 0)">
+                                                        <template v-if="basedOnShipmentDateData.filter(item => parseInt(item.check_production) > 0).reduce((total,b) => parseInt(total)+parseInt(b.shipment||0),0) > 0 && basedOnShipmentDateData.filter(item => parseInt(item.check_production) === 0).reduce((total,b) => parseInt(total)+parseInt(b.shipment||0),0) > 0">
+                                                            <table class="table table-borderless m-0">
+                                                                <tr v-if="basedOnShipmentDateData.filter(item => parseInt(item.check_production) > 0).reduce((total,b) => parseInt(total)+parseInt(b.shipment||0),0) > 0"><td class="text-center" style="font-size:9px;">{{ basedOnShipmentDateData.filter(item => parseInt(item.check_production) > 0).reduce((total,b) => parseInt(total)+parseInt(b.shipment||0),0) }}</td></tr>
+                                                                <tr v-if="basedOnShipmentDateData.filter(item => parseInt(item.check_production) === 0).reduce((total,b) => parseInt(total)+parseInt(b.shipment||0),0) > 0"><td class="text-center" style="font-size:9px;">{{ basedOnShipmentDateData.filter(item => parseInt(item.check_production) === 0).reduce((total,b) => parseInt(total)+parseInt(b.shipment||0),0) }} (OS)</td></tr>
+                                                                <tr><td class="text-center">{{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.shipment||0),0) }}</td></tr>
+                                                            </table>
+                                                        </template>
+                                                        <template v-else>
+                                                            {{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.shipment||0),0) }}
+                                                        </template>
+
+                                                    </td>
+                                                    <td style="vertical-align: bottom;" class="text-center cursor-pointer font-weight-bold">
+                                                        {{ basedOnShipmentDateData.map(item => parseInt(item.po_qty||0) - parseInt(item.shipment||0)).filter(item => parseFloat(item) > 0).reduce((total,value) => parseInt(total)+parseInt(value||0),0) }}
+                                                        <!-- {{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.po_qty||0),0) - basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.shipment||0),0) }} -->
                                                     </td>
                                                 </tr>
                                             </template>

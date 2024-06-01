@@ -5,7 +5,7 @@
                 <div class="row">
                     <!-- Left Side Start:: Search Input Fileds -->
                     <div class="col-sm-8 report-top-section">
-                        <div class="row"  v-if="fields.report_type !== 'accessories_status'">
+                        <div class="row"  v-if="!['accessories_status','updated_roll_details'].includes(fields.report_type)">
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p" :class="fields.unit.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('unit', 'click')" @mouseover="openNav('unit', 'mouseover')" @mouseleave="openNav('unit', 'mouseleave')">Unit</button>
                             </div>
@@ -107,7 +107,7 @@
                                 <label for="category">Category</label>
                             </div>
                             <!-- <template v-if="fields.searchBy == 'challan'"> -->
-                                <div  v-if="!['erp_issue','erp_received','order_status','direct_issue','direct_received'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize " :class="(fields.report_type != 'initial_inventory' && fields.report_type != 'challan_received')?'has-required':''">
+                                <div  v-if="!['erp_issue','erp_received','order_status','direct_issue','direct_received','updated_roll_details'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize " :class="(fields.report_type != 'initial_inventory' && fields.report_type != 'challan_received')?'has-required':''">
                                     <v-select v-model="fields.challans"
                                         :options="challans"
                                         :filterable="false"
@@ -141,35 +141,9 @@
                                 </div>
                             </template> -->
 
-                            <div v-if="fields.report_type === 'four_point_inspection'" class="form-group has-float-label select-search-group capitalize">
-                                <v-select v-model="fields.clr_id"
-                                    :options="clrs"
-                                    :filterable="false"
-                                    label="label"
-                                    @input="getArticle()"
-                                    :reduce="(clr) => clr.value"
-                                    id="clr_no"
-                                    placeholder="Type To Search Color">
-                                    <template slot="no-options"
-                                        >Type to Search Color</template>
-                                </v-select>
-                                <label for="clr_no">Color no.</label>
-                            </div>
-                            <div v-if="fields.report_type === 'four_point_inspection'" class="form-group has-float-label select-search-group capitalize">
-                                <v-select v-model="fields.art_id"
-                                    :options="articles"
-                                    :filterable="false"
-                                    label="label"
-                                    :reduce="(art) => art.value"
-                                    id="art_no"
-                                    placeholder="Type To Search Article">
-                                    <template slot="no-options"
-                                        >Type to Search Article</template>
-                                </v-select>
-                                <label for="art_no">Article no.</label>
-                            </div>
 
-                            <div v-if="fields.report_type === 'order_status'" class="form-group has-float-label select-search-group capitalize has-required">
+
+                            <div v-if="['order_status'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize has-required">
                                 <v-select v-model="fields.order_id"
                                     :options="order_list"
                                     :filterable="false"
@@ -186,7 +160,7 @@
 
                             <div
                                 class="form-group has-float-label select-search-group"
-                                v-if="['erp_issue','erp_received','direct_issue','direct_received'].includes(fields.report_type)"
+                                v-if="['erp_issue','erp_received','direct_issue','direct_received','updated_roll_details'].includes(fields.report_type)"
                             >
                                 <v-select
                                     v-model="fields.styles"
@@ -203,7 +177,7 @@
                             <!-- Start :: Multiple Order Select Box -->
                             <div
                                 class="form-group has-float-label select-search-group"
-                                v-if="['erp_issue','erp_received','direct_issue','direct_received'].includes(fields.report_type)"
+                                v-if="['erp_issue','erp_received','direct_issue','direct_received','updated_roll_details'].includes(fields.report_type)"
                             >
                                 <v-select
                                     v-model="fields.orders"
@@ -214,10 +188,62 @@
                                 ></v-select>
                                 <label for="order">Order</label>
                             </div>
-                            <div
-                                class="form-group has-float-label select-search-group"
-                                v-if="['erp_issue','erp_received','direct_issue','direct_received'].includes(fields.report_type)"
-                            >
+                            <div v-if="['four_point_inspection'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize">
+                                <v-select v-model="fields.clr_id"
+                                    :options="clrs"
+                                    :filterable="false"
+                                    label="label"
+                                    @input="getArticle()"
+                                    :reduce="(clr) => clr.value"
+                                    id="clr_no"
+                                    placeholder="Type To Search Color">
+                                    <template slot="no-options"
+                                        >Type to Search Color</template>
+                                </v-select>
+                                <label for="clr_no">Color no.</label>
+                            </div>
+                            <div v-if="['four_point_inspection'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize">
+                                <v-select v-model="fields.art_id"
+                                    :options="articles"
+                                    :filterable="false"
+                                    label="label"
+                                    :reduce="(art) => art.value"
+                                    id="art_no"
+                                    placeholder="Type To Search Article">
+                                    <template slot="no-options"
+                                        >Type to Search Article</template>
+                                </v-select>
+                                <label for="art_no">Article no.</label>
+                            </div>
+
+
+                            <div v-if="['updated_roll_details'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize">
+                                <v-select v-model="fields.clr_name"
+                                    :options="color_list"
+                                    :filterable="false" @search="onSearchColor"
+                                    label="clr_name"
+                                    :reduce="(clr) => clr.clr_name"
+                                    id="clr_id"
+                                    placeholder="Type To Search Color">
+                                    <template slot="no-options">Type to Search Color</template>
+                                </v-select>
+                                <label for="clr_id">Color</label>
+                            </div>
+
+
+                            <div v-if="['updated_roll_details'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize">
+                                <v-select v-model="fields.art_name"
+                                    :options="article_list"
+                                    :filterable="false" @search="onSearchArticle"
+                                    label="art_name"
+                                    :reduce="(art) => art.art_name"
+                                    id="article_id"
+                                    placeholder="Type To Search Article">
+                                    <template slot="no-options">Type to Search Article</template>
+                                </v-select>
+                                <label for="article_id">Article no.</label>
+                            </div>
+                            <div class="form-group has-float-label select-search-group" v-if="['erp_issue','erp_received','direct_issue','direct_received'].includes(fields.report_type)">
                                 <v-select
                                     v-model="fields.items"
                                     :options="items"
@@ -226,6 +252,14 @@
                                     placeholder="Choose Order..."
                                 ></v-select>
                                 <label for="item">Item</label>
+                            </div>
+                            <div class="form-group has-float-label" v-if="fields.report_type === 'updated_roll_details'">
+                                <input class="form-control" id="shrinkage_group" v-model="fields.shrinkage_group" placeholder="Choose Order..." />
+                                <label for="shrinkage_group">Shrinkage Group</label>
+                            </div>
+                            <div class="form-group has-float-label" v-if="fields.report_type === 'updated_roll_details'">
+                                <input class="form-control" id="shade" v-model="fields.shade" placeholder="Choose Order..." />
+                                <label for="shade">Shade</label>
                             </div>
                             <!-- End :: Order Select Box -->
                             <!-- <div v-if="fields.report_type === 'order_status'" class="form-group has-float-label select-search-group capitalize has-required">
@@ -243,7 +277,7 @@
                                 <label for="challan_no">PO No.</label>
                             </div> -->
 
-                            <div class="row mt-2" id="range-form" v-if="fields.report_type !== 'order_status' && fields.report_type !== 'accessories_status'">
+                            <div class="row mt-2" id="range-form" v-if="!['order_status','accessories_status'].includes(fields.report_type)">
                                 <div class="col">
                                     <div class="form-group has-float-label" :class="fields.report_type == 'initial_inventory'?'has-required':''">
                                         <input
@@ -255,9 +289,8 @@
                                             placeholder="Y-m-d"
                                             autocomplete="off"
                                         />
-                                        <label for="from_bill_date"
-                                            >From Date</label
-                                        >
+                                        <label for="from_bill_date" v-if="fields.report_type === 'updated_roll_details'">From Delivery Date</label>
+                                        <label for="from_bill_date" v-else>From Date</label>
                                     </div>
                                 </div>
                                 <div class="col">
@@ -271,9 +304,8 @@
                                             placeholder="Y-m-d"
                                             autocomplete="off"
                                         />
-                                        <label for="to_bill_date"
-                                            >To Date</label
-                                        >
+                                        <label for="to_bill_date" v-if="fields.report_type === 'updated_roll_details'">To Delivery Date</label>
+                                        <label for="to_bill_date" v-else>To Date</label>
                                     </div>
                                 </div>
                             </div>
@@ -395,10 +427,13 @@ export default {
                 from_date: "",
                 order_id: "",
                 clr_id: "",
+                clr_name: "",
                 art_id: "",
+                art_name: "",
                 po_id: "",
                 to_date: "",
-                // comment:"",
+                shrinkage_group:"",
+                shade:"",
                 columns: [
 
                 ],
@@ -407,6 +442,8 @@ export default {
                 orders:[],
                 items:[]
             },
+            color_list:[],
+            article_list:[],
             availableColumn: [
 
             ],
@@ -417,14 +454,8 @@ export default {
             ],
             getType: [
                 { key: "Fabric Inventory & Inspection Status", value: "fabric_inspection" },
-                {
-                    key: "Four Point Inspection",
-                    value: "four_point_inspection",
-                },
-                {
-                    key: "Order Status",
-                    value: "order_status",
-                },
+                { key: "Four Point Inspection",value: "four_point_inspection"},
+                { key: "Order Status",value: "order_status",},
                 { key: "Accessories Status", value: "accessories_status" },
                 { key: "ERP Issue", value: "erp_issue" },
                 { key: "ERP Received", value: "erp_received" },
@@ -432,6 +463,7 @@ export default {
                 { key: "Direct Received", value: "direct_received" },
                 { key: "Initial Inventory", value: "initial_inventory" },
                 { key: "Challan Received", value: "challan_received" },
+                { key: "Updated Roll Details", value: "updated_roll_details" },
 
             ],
             items:[],
@@ -568,11 +600,21 @@ export default {
             let flag = true;
             let message = '';
 
-            if(!['erp_issue','erp_received','order_status','direct_issue','direct_received','challan_received', 'initial_inventory'].includes(this.fields.report_type) && !this.fields.challans){
+            if(!['erp_issue','erp_received','order_status','direct_issue','direct_received','challan_received', 'initial_inventory','updated_roll_details'].includes(this.fields.report_type) && !this.fields.challans){
                 flag = false;
                 message = "Challan No required!";
             }
+            if(this.fields.report_type == 'updated_roll_details')
+            {
+                if(this.fields.orders.length > 0 || this.fields.styles.length > 0)
+                {
+                    flag = true;
+                }else{
+                    flag = false;
+                    message = "Please select style or order!";
+                }
 
+            }
             if(['initial_inventory'].includes(this.fields.report_type) && !this.fields.from_date && !this.fields.to_date){
                 flag = false;
                 message = "Date fields required!";
@@ -763,6 +805,40 @@ export default {
                 .finally(() => {
                     loading(false);
                 });
+        },
+        onSearchArticle(search, loading){
+            if(search.length) {
+                this.article_list = [];
+                loading(true);
+                axios.post(`/store_inventory/article-list`,{search_text:search})
+                .then(response => {
+                    this.article_list = response.data;
+                })
+                .catch(error => {
+                    console.log(error)
+                    this.errors = true
+                })
+                .finally(() => {
+                    loading(false);
+                })
+            }
+        },
+        onSearchColor(search, loading){
+            if(search.length) {
+                this.color_list = [];
+                loading(true);
+                axios.post(`/store_inventory/color-list`,{search_text:search})
+                .then(response => {
+                    this.color_list = response.data;
+                })
+                .catch(error => {
+                    console.log(error)
+                    this.errors = true
+                })
+                .finally(() => {
+                    loading(false);
+                })
+            }
         },
         // onSearchInvoice(search, loading) {
         //     loading(true);

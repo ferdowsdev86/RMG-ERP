@@ -2339,7 +2339,7 @@
                                             </table>
                                         </td>
                                     </tr>
-                                    <template v-if="parseInt(item.mr_buyer_b_id) === 68 && [10,30].includes(parseInt(item.country_id))">
+                                    <template v-if="parseInt(item.mr_buyer_b_id) === 68 && [10,30,233].includes(parseInt(item.country_id))">
                                         <tr>
                                             <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                 <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">CONSIGNEE:</b></p>
@@ -2361,6 +2361,19 @@
                                                             Account No.: 1459027976<br>
                                                             ABA: 0260-0959-3<br>
                                                             Swift code BOFAUS3N
+                                                        </b>
+                                                    </p>
+                                                </template>
+                                                <template v-else-if="parseInt(item.country_id) === 233">
+                                                    <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;text-transform:uppercase;">Leuru S.A. remit payment to:</b></p>
+                                                    <p style="margin:0;">
+                                                        <b>
+                                                            Martex s.a. remit payment to:<br>
+                                                            Beneficiary: Levi Strauss de México S.A. de C.V.<br>
+                                                            Bank: Bank of America<br>
+                                                            Account #: 1459027976<br>
+                                                            Swift code: BOFAUS3N<br>
+                                                            ABA: 026009593
                                                         </b>
                                                     </p>
                                                 </template>

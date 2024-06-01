@@ -15,12 +15,12 @@ class OrderEntry extends Model
     use LogsActivity;
     protected $table= 'mr_order_entry';
     protected $primaryKey = 'order_id';
-    protected $fillable = ['order_code', 'res_id', 'unit_id', 'mr_buyer_b_id', 'mr_brand_br_id', 'order_month', 'order_year', 'mr_season_se_id', 'mr_style_stl_id', 'order_ref_no', 'order_qty', 'order_delivery_date', 'order_status', 'order_entry_source', 'pcd', 'bom_status', 'costing_status', 'created_by', 'updated_by','unit_change_status','changed_unit_id','tna_status','mr_team_id', 'order_type','product_no'];
+    protected $fillable = ['order_code', 'res_id', 'unit_id', 'mr_buyer_b_id', 'mr_brand_br_id', 'order_month', 'order_year', 'mr_season_se_id', 'mr_style_stl_id', 'order_ref_no', 'order_qty', 'order_delivery_date', 'order_status', 'order_entry_source', 'pcd', 'bom_status', 'costing_status', 'created_by', 'updated_by','unit_change_status','changed_unit_id','tna_status','mr_team_id', 'order_type','product_no','lsa_status'];
     public $timestamps= false;
     protected static $process = ['module'=>'Merchandising', 'name'=>'Order Unit Change Approval'];
     protected static $costing_process = ['module'=>'Merchandising', 'name'=>'Order Costing Approval'];
 
-    protected static $logAttributes = ['res_id', 'unit_id', 'order_month', 'order_year', 'order_qty','order_delivery_date','pcd', 'unit_change_status','changed_unit_id','costing_status'];
+    protected static $logAttributes = ['res_id', 'unit_id', 'order_month', 'order_year', 'order_qty','order_delivery_date','pcd', 'unit_change_status','changed_unit_id','costing_status','lsa_status'];
     protected static $logName = 'order';
     protected static $logOnlyDirty = true;
 
@@ -98,6 +98,16 @@ class OrderEntry extends Model
         ->where('order_delivery_date', $value['order_delivery_date'])
         ->exists();
     }
+    
+    public static function getCheckOrderExistsLevis($value)
+    {
+        return OrderEntry::where('mr_style_stl_id', $value['mr_style_stl_id'])
+        ->where('order_month', $value['order_month'])
+        ->where('order_year', $value['order_year'])
+        ->where('order_delivery_date', $value['order_delivery_date'])
+        ->where('lsa_status', $value['lsa_status'])
+        ->exists();
+    }
 
     public static function getOrderInfoIdWise($orderId)
     {
@@ -161,7 +171,7 @@ class OrderEntry extends Model
         if($resId != null){
             $query->where('res_id', $resId);
         }
-        $data = $query->whereNoTNull('order_delivery_date')->orderBy('order_delivery_date', 'DESC')->get();
+        $data = $query->whereNoTNull('order_delivery_date')->orderBy('order_delivery_date', 'DESC')->toSQL();
         return $data;
     }
 

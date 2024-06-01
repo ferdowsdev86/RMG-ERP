@@ -180,6 +180,7 @@ Route::group(['middleware' => 'auth'], function(){
 	Route::post('xhr-get-shades', 'XHRController@getShades');
 	Route::post('xhr-get-styles', 'XHRController@getStyles');
 	Route::post('xhr-get-styles/{style}', 'XHRController@getSingleStyle');
+	Route::post('xhr-get-lines-by-unit-n-operation', 'XHRController@linesByUnitNOperation');
 });
 
 Route::group(['middleware' => 'auth'], function(){

@@ -208,7 +208,16 @@
 														autocomplete="off" />
 													<label for="reference-no"> Order Reference No </label>
 												</div>
-												
+												@if($style->mr_buyer_b_id == '68')
+												<div class="form-group has-float-label has-required select-search-group">
+													<select name="lsa_status" id="lsa-status" class="form-control" required>
+														<option value="" selected>Select</option>
+														<option value="LSA">LSA</option>
+														<option value="NON LSA">NON LSA</option>
+													</select>
+													<label for="lsa-status">LSA Status</label>
+												</div>
+												@endif
 											</div>
 											<div class="col">
 												<div class="form-group has-required has-float-label">

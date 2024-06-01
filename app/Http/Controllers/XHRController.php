@@ -167,4 +167,33 @@ class XHRController extends Controller
 
         return response()->json($style);
     }
+
+    public function linesByUnitNOperation(Request $request)
+    {
+        if (!$request->has('unit_id')) {
+            throw new UserDisplayableException('Unit information required');
+        }
+
+        if (!$request->has('opr_id')) {
+            throw new UserDisplayableException('Operation information required');
+        }
+
+        $floors = DB::table("hr_floor as f")
+                    ->distinct()
+                    ->select("f.hr_floor_id as value", "f.hr_floor_name as label")
+                    ->leftJoin("hr_line as l", "l.hr_line_floor_id", "f.hr_floor_id")
+                    ->where("l.opr_id", $request->opr_id)
+                    ->where("l.hr_line_unit_id", $request->unit_id)
+                    ->get();
+
+        // $floors = floor_by_id();
+        // // dd(collect($floors));
+
+        // $floors = collect($floors)->where('hr_floor_unit_id', $request->unit_id)->where('hr_floor_status', 1)->map(function ($floor) {
+        //     // dd($floor);
+        //     return (object)['value' => $floor['hr_floor_id'],  'label' => $floor['hr_floor_name']];
+        // });
+
+        return response()->json($floors, 200);
+    }
 }

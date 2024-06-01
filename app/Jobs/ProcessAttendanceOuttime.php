@@ -7,6 +7,7 @@ use App\Jobs\ProcessUnitWiseSalary;
 use App\Models\Employee;
 use App\Models\Hr\HolidayRoaster;
 use App\Models\Hr\HrLateCount;
+use App\Models\Hr\hrLateCountCustomize;
 use App\Models\Hr\Shift;
 use App\Repository\Hr\OvertimeRepository;
 use App\Repository\Hr\ShiftRepository;
@@ -84,7 +85,15 @@ class ProcessAttendanceOuttime implements ShouldQueue
                 // $cBreak = $shiftBreak*60;
 
                 //late count
-                $getLateCount = HrLateCount::getUnitShiftIdWiseCheckExists($getEmployee->as_unit_id, $getEmployee->shift['hr_shift_name']);
+                $getLateCount = HrLateCount::getUnitShiftIdWiseDateCheckExists($getEmployee->as_unit_id, $getEmployee->shift['hr_shift_name'], $getEmpAtt->in_date);
+                // dd($getLateCount);
+                if($getLateCount == null){
+                    $getLateCount = hrLateCountCustomize::getUnitShiftWiseDateCheckExists($getEmployee->as_unit_id, $getEmployee->shift['hr_shift_name'], $getEmpAtt->in_date);
+                    if($getLateCount != null){
+                        $getLateCount->value = $getLateCount->time;
+                    }
+                }
+                
                 if($getLateCount != null){
                     if($today >= $getLateCount->date_from && $today <= $getLateCount->date_to){
                         $lateTime = $getLateCount->value;
@@ -94,6 +103,7 @@ class ProcessAttendanceOuttime implements ShouldQueue
                 }else{
                     $lateTime = 2;
                 }
+
                 
                 $addMin = '+'.$lateTime.' minute';
                 $cInTime = strtotime(date('Y-m-d H:i:s', strtotime($getEmpAtt->in_time)));

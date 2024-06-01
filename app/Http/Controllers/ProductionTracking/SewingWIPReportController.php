@@ -367,7 +367,6 @@ class SewingWIPReportController extends Controller
                     }elseif ($x['wip'] > 0) {
                         $o[] = $x;
                     }
-                    // $o[] = $x;
                 }
 
             } else {
@@ -431,11 +430,11 @@ class SewingWIPReportController extends Controller
                     }
 
                     if($x['out'] > 0)
-                        {
-                            $o[] = $x;
-                        }elseif ($x['wip'] > 0) {
-                            $o[] = $x;
-                        }
+                    {
+                        $o[] = $x;
+                    }elseif ($x['wip'] > 0) {
+                        $o[] = $x;
+                    }
                 }
             }
         });

@@ -80,7 +80,7 @@ class TestXYZController extends Controller
 
         // return $this->_convert_acc_code();
 
-        return $this->jobcardupdate();
+        // return $this->jobcardupdate();
 
         // return $this->_convertPlanSMV2NewStyle();
 
@@ -2660,7 +2660,7 @@ class TestXYZController extends Controller
             // ->whereIn('hr_shift_code', ['U1M'])
             // ->where('ot_hour', '>', 0)
             // ->whereNoTNull('o_time')
-            // ->take(2000)
+            // ->take(1)
             ->get();
         // dd($data);
         foreach ($data as $key => $v) {

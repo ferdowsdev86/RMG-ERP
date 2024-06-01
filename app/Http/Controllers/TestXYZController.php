@@ -80,7 +80,7 @@ class TestXYZController extends Controller
 
         // return $this->_convert_acc_code();
 
-        // return $this->stockQtyUpdate();
+        return $this->ceilBill();
 
         // return $this->_convertPlanSMV2NewStyle();
 
@@ -1517,17 +1517,17 @@ class TestXYZController extends Controller
         
     }
     public function ceilBill(){
-        $date = '2024-04-';
+        $date = '2024-05-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2024-04-01', '2024-04-30'])
+            ->whereBetween('bill_date', ['2024-05-01', '2024-05-31'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        for ($i=16; $i <= 30; $i++) { 
+        for ($i=01; $i <= 31; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_ceil AS m')
@@ -1539,13 +1539,13 @@ class TestXYZController extends Controller
             //     $q->on('s.hr_shift_code', 'm.hr_shift_code');
             // })
             ->where('m.in_date', $day)
-            // ->where('m.out_time', '>', $addEndDate.' 04:44:59') //04:44:59, 02:44:59
-            ->where('m.out_time', '>', $addEndDate.' 03:59:59')
+            // ->where('m.out_time', '>', $addEndDate.' 02:44:59') //04:44:59, 02:44:59
+            ->where('m.out_time', '>', $addEndDate.' 05:59:59')
             // ->where('m.out_time', '<=', $addEndDate .' 05:59:59')
             // ->where('m.out_time', '>', $day.' 23:59:59')
-            // ->where('m.out_time', '<=', $day.' 22:59:59')
+            // ->where('m.out_time', '<=', $day.' 20:59:59')
             ->where('m.shift_start', '=', $day.' 11:00:00')
-            // ->where('m.shift_start', '=', $day.' 20:00:00')
+            // ->where('m.shift_start', '=', $day.' 18:00:00')
             // ->where('m.shift_start', '<=', $day.' 06:30:00')
             // ->where('m.in_time', '<', $day.' 10:00:00')
             ->where('m.night_flag', 0)
@@ -1568,7 +1568,7 @@ class TestXYZController extends Controller
                         'as_id' => $att->as_id,
                         'bill_date' => $att->in_date,
                         'bill_type' => 1,
-                        'amount' => 50,
+                        'amount' => 70,
                         'pay_status' => 0
                     ];
                 
@@ -2650,14 +2650,15 @@ class TestXYZController extends Controller
         $data = DB::table($tb)
             ->select('id', 'in_time', 'out_time', 'ot_hour')
             // ->where('in_date', 'like', '2023-06-%')
-            ->whereIn('in_date', ['2024-04-19'])
+            ->whereIn('in_date', ['2024-05-27'])
             // ->whereDate('in_date', '>=', '2024-03-12')
             // ->where('remarks', '!=', 'DSI')
             ->whereNotNull('in_time')
             ->whereNotNull('out_time')
+            ->where('late_status', 1)
             // ->where('remarks', 'BM')
             // ->whereIn('hr_shift_code', ['U1M'])
-            ->where('ot_hour', '>', 0)
+            // ->where('ot_hour', '>', 0)
             // ->whereNoTNull('o_time')
             // ->take(2000)
             ->get();
@@ -4901,16 +4902,36 @@ class TestXYZController extends Controller
     public function outTimeUpdate($value = '')
     {
         $data = [];
-
-        $getEmployee = Employee::whereIn('as_unit_id', [1, 4, 5])->where('as_ot', 0)->pluck('as_id', 'associate_id');
+        $tb = 'hr_attendance_ceil';
+        $empIds = array_column($data, 'associate');
+        $getEmployee = Employee::whereIn('as_unit_id', [2])->whereIn('associate_id', $empIds)->pluck('as_id', 'associate_id');
+        // dd($getEmployee);
         $d = [];
+        $x = [];
         foreach ($data as $key => $value) {
-            $employee = $getEmployee[$key] ?? '';
+            $employee = $getEmployee[$value['associate']] ?? '';
             if ($employee == '') {
                 $d[] = $key;
             } else {
-                $date = date('Y-m-d', strtotime($value['date']));
-                if ($value['out_time'] == 'NULL') {
+                $date = date('Y-m-d', strtotime($value['in_date']));
+                $getAtt = DB::table($tb)->select('id', 'as_id', 'in_date', 'in_time', 'out_time', 'hr_shift_code')->where('as_id', $employee)->where('in_date', $date)->first();
+                if($getAtt != null){
+                    $inTime = date('Y-m-d H:i:s', strtotime('- 6 Hour', strtotime($getAtt->in_time)));
+                    $outTime = date('Y-m-d H:i:s', strtotime('- 6 Hour', strtotime($getAtt->out_time)));
+                    $shiftCode = 'C1';
+                    $p = [
+                        'in_time' => $inTime,
+                        'out_time' => $outTime,
+                        'hr_shift_code' => $shiftCode,
+                    ];
+                    $x[] =
+                    [
+                        'data' => $p,
+                        'keyval' => $getAtt->id
+                    ];
+                }
+                
+                /*if ($value['out_time'] == 'NULL') {
                     $outTime = null;
                 } else {
                     $outTime = date('Y-m-d H:i:s', strtotime($value['out_time']));
@@ -4923,11 +4944,23 @@ class TestXYZController extends Controller
                         ->update(['out_time' => $outTime]);
                 } else {
                     $d[] = $key;
-                }
+                }*/
 
                 // dd($outTime);
             }
         }
+        
+        $chunked = array_chunk($x, 50);
+                // dd($chunked);
+            foreach ($chunked as $key => $update) {
+                if(count($update) > 0){
+                    (new QueryExtra)
+                    ->table($tb)
+                    ->whereKey('id')
+                    ->bulkup($update);
+                }
+            }
+        dd($d, $x);
         return ($d);
     }
 

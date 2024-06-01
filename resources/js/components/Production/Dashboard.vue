@@ -81,7 +81,7 @@
                                 </tr>
                                 <tr>
                                     <td>Working Hour</td>
-                                    <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">{{ resultData[unit].working_hour }}, (Avg OT - {{ resultData[unit].avgOt }} )</td>
+                                    <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">{{ numberFormat(resultData[unit].working_hour) }} (Avg OT - {{ resultData[unit].avgOt }} )</td>
                                     <td colspan="2" class="text-center"><b>{{ summary.working_hour }}</b></td>
                                 </tr>
                                 
@@ -352,17 +352,17 @@
                                 <tr>
                                     <td>Variation</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center" :class="resultData.production[unit].hour_divi < 0?'table-danger':'table-success'">{{ numberFormat(resultData.production[unit].hour_divi) }}</td>
-                                        <td class="text-center" :class="resultData.production[unit].cumulative_hour_divi < 0?'table-danger':'table-success'">{{ numberFormat(resultData.production[unit].cumulative_hour_divi) }}</td>
+                                        <td class="text-center" :class="resultData.production[unit].hour_divi < 0?'table-danger':'table-success'">{{ numberFormat(Math.abs(resultData.production[unit].hour_divi)) }}</td>
+                                        <td class="text-center" :class="resultData.production[unit].cumulative_hour_divi < 0?'table-danger':'table-success'">{{ numberFormat(Math.abs(resultData.production[unit].cumulative_hour_divi)) }}</td>
                                     </template>
-                                    <td class="text-center" :class="summary.hour_divi < 0 ? 'table-danger' : 'table-success'" ><b>{{ numberFormat(summary.hour_divi) }}</b></td>
-                                    <td class="text-center" :class="summary.cumulative_hour_divi < 0 ? 'table-danger' : 'table-success'" ><b>{{ numberFormat(summary.cumulative_hour_divi) }}</b></td>
+                                    <td class="text-center fwb" :class="summary.hour_divi < 0 ? 'table-danger' : 'table-success'" ><b>{{ numberFormat(Math.abs(summary.hour_divi)) }}</b></td>
+                                    <td class="text-center fwb" :class="summary.cumulative_hour_divi < 0 ? 'table-danger' : 'table-success'" ><b>{{ numberFormat(Math.abs(summary.cumulative_hour_divi)) }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation %</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center">{{ resultData.production[unit].hour_divi_per }} %</td>
-                                        <td class="text-center">{{ resultData.production[unit].cumulative_hour_divi_per }} %</td>
+                                        <td class="text-center fwb" :class="resultData.production[unit].hour_divi_per < 0 ? 'table-danger' : 'table-success'">{{ resultData.production[unit].hour_divi_per }} %</td>
+                                        <td class="text-center fwb" :class="resultData.production[unit].cumulative_hour_divi_per < 0 ? 'table-danger' : 'table-success'">{{ resultData.production[unit].cumulative_hour_divi_per }} %</td>
                                     </template>
                                 </tr>
                             </tbody>
@@ -949,6 +949,7 @@ export default {
             }
         }
         this.summaryProcess()
+        this.summaryShipmentProcess()
   	},
   	dateChange(){
   		this.loadProduction()
@@ -1046,10 +1047,10 @@ export default {
     },
     typeWiseSummary(cat, type){
         let data = this.resultData;
-        this.summary[cat+'_plan'] = parseInt(this.column.MBM?data.production.MBM[cat+'_plan']:0) + parseInt(this.column.CEIL?data.production.CEIL[cat+'_plan']:0) + parseInt(this.column.AQL?data.production.AQL[cat+'_plan']:0);
-        this.summary['cumulative_'+cat+'_plan'] = parseInt(this.column.MBM?data.production.MBM['cumulative_'+cat+'_plan']:0) + parseInt(this.column.CEIL?data.production.CEIL['cumulative_'+cat+'_plan']:0) + parseInt(this.column.AQL?data.production.AQL['cumulative_'+cat+'_plan']:0);
-        this.summary[cat+'_achieve'] = parseInt(this.column.MBM?data.production.MBM[cat+'_achieve']:0) + parseInt(this.column.CEIL?data.production.CEIL[cat+'_achieve']:0) + parseInt(this.column.AQL?data.production.AQL[cat+'_achieve']:0);
-        this.summary['cumulative_'+cat+'_achieve'] = parseInt(this.column.MBM?data.production.MBM['cumulative_'+cat+'_achieve']:0) + parseInt(this.column.CEIL?data.production.CEIL['cumulative_'+cat+'_achieve']:0) + parseInt(this.column.AQL?data.production.AQL['cumulative_'+cat+'_achieve']:0);
+        this.summary[cat+'_plan'] = parseFloat(this.column.MBM?data.production.MBM[cat+'_plan']:0) + parseFloat(this.column.CEIL?data.production.CEIL[cat+'_plan']:0) + parseFloat(this.column.AQL?data.production.AQL[cat+'_plan']:0);
+        this.summary['cumulative_'+cat+'_plan'] = parseFloat(this.column.MBM?data.production.MBM['cumulative_'+cat+'_plan']:0) + parseFloat(this.column.CEIL?data.production.CEIL['cumulative_'+cat+'_plan']:0) + parseFloat(this.column.AQL?data.production.AQL['cumulative_'+cat+'_plan']:0);
+        this.summary[cat+'_achieve'] = parseFloat(this.column.MBM?data.production.MBM[cat+'_achieve']:0) + parseFloat(this.column.CEIL?data.production.CEIL[cat+'_achieve']:0) + parseFloat(this.column.AQL?data.production.AQL[cat+'_achieve']:0);
+        this.summary['cumulative_'+cat+'_achieve'] = parseFloat(this.column.MBM?data.production.MBM['cumulative_'+cat+'_achieve']:0) + parseFloat(this.column.CEIL?data.production.CEIL['cumulative_'+cat+'_achieve']:0) + parseFloat(this.column.AQL?data.production.AQL['cumulative_'+cat+'_achieve']:0);
         if(type === 'positive'){
             this.summary[cat+'_divi'] = this.summary[cat+'_achieve'] - this.summary[cat+'_plan'];
             this.summary['cumulative_'+cat+'_divi'] = this.summary['cumulative_'+cat+'_achieve'] - this.summary['cumulative_'+cat+'_plan'];
@@ -1057,7 +1058,7 @@ export default {
             this.summary[cat+'_divi'] = this.summary[cat+'_plan'] - this.summary[cat+'_achieve'];
             this.summary['cumulative_'+cat+'_divi'] = this.summary['cumulative_'+cat+'_plan'] - this.summary['cumulative_'+cat+'_achieve'];
         }
-        // console.log(this.summary)
+        console.log(this.summary)
     },
     differenceValue(val1, val2){
         return parseFloat(val1 - val2);

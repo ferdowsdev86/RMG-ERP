@@ -1783,13 +1783,13 @@ class DashboardController extends Controller
                     $effWeekPlan = isset($prodPlanSummary[$u])
                         ? $prodPlanSummary[$u]->per_day->filter(function($day) use ($wvalue) {
                             return $day->plan_date >= $wvalue['start_date'] && $day->plan_date <= $wvalue['end_date'];
-                        })->sum('eff')
+                        })->avg('efficiency')
                         : 0;
 
                     $effWeekAchieve = isset($prodSummary[$u])
                         ? $prodSummary[$u]->per_day->filter(function($day) use ($wvalue) {
                             return $day->prod_date >= $wvalue['start_date'] && $day->prod_date <= $wvalue['end_date'];
-                        })->sum('eff')
+                        })->avg('efficiency')
                         : 0;
 
                     $effWeekDivi = $effWeekAchieve - $effWeekPlan;

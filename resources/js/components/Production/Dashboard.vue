@@ -111,26 +111,26 @@
                                 <tr>
                                     <td>Plan</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center">{{ numberFormat(resultData.production[unit].sah_plan, 2, '.', ',') }}</td>
-                                        <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_sah_plan, 2, '.', ',') }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.production[unit].sah_plan) }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_sah_plan) }}</td>
                                     </template>
-                                    <td class="text-center"><b>{{ numberFormat(summary.sah_plan, 2, '.', ',') }}</b></td>
-                                    <td class="text-center"><b>{{ numberFormat(summary.cumulative_sah_plan, 2, '.', ',') }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(summary.sah_plan) }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(summary.cumulative_sah_plan) }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Actual</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center">{{ numberFormat(resultData.production[unit].sah_achieve, 2, '.', ',') }}</td>
-                                        <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_sah_achieve, 2, '.', ',') }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.production[unit].sah_achieve) }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_sah_achieve) }}</td>
                                     </template>
-                                    <td class="text-center"><b>{{ numberFormat(summary.sah_achieve, 2, '.', ',') }}</b></td>
-                                    <td class="text-center"><b>{{ numberFormat(summary.cumulative_sah_achieve, 2, '.', ',') }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(summary.sah_achieve) }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(summary.cumulative_sah_achieve) }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center fwb" :class="resultData.production[unit].sah_divi < 0?'table-danger':'table-success'">{{ numberFormat(Math.abs(resultData.production[unit].sah_divi), 2, '.', ',') }}</td>
-                                        <td class="text-center fwb" :class="resultData.production[unit].cumulative_sah_divi < 0?'table-danger':'table-success'">{{ numberFormat(Math.abs(resultData.production[unit].cumulative_sah_divi), 2, '.', ',') }}</td>
+                                        <td class="text-center fwb" :class="resultData.production[unit].sah_divi < 0?'table-danger':'table-success'">{{ numberFormat(Math.abs(resultData.production[unit].sah_divi)) }}</td>
+                                        <td class="text-center fwb" :class="resultData.production[unit].cumulative_sah_divi < 0?'table-danger':'table-success'">{{ numberFormat(Math.abs(resultData.production[unit].cumulative_sah_divi)) }}</td>
                                     </template>
                                 </tr>
                                 <tr>
@@ -241,26 +241,26 @@
                                 <tr>
                                     <td>Plan</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center">{{ numberFormat(resultData.production[unit].cm_plan, 2, '.', ',') }}</td>
-                                        <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_cm_plan, 2, '.', ',') }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.production[unit].cm_plan) }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_cm_plan) }}</td>
                                     </template>
-                                    <td class="text-center"><b>{{ numberFormat(summary.cm_plan, 2, '.', ',') }}</b></td>
-                                    <td class="text-center"><b>{{ numberFormat(summary.cumulative_cm_plan, 2, '.', ',') }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(summary.cm_plan) }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(summary.cumulative_cm_plan) }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Actual</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center">{{ numberFormat(resultData.production[unit].cm_achieve, 2, '.', ',') }}</td>
-                                        <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_cm_achieve, 2, '.', ',') }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.production[unit].cm_achieve) }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_cm_achieve) }}</td>
                                     </template>
-                                    <td class="text-center"><b>{{ numberFormat(summary.cm_achieve, 2, '.', ',') }}</b></td>
-                                    <td class="text-center"><b>{{ numberFormat(summary.cumulative_cm_achieve, 2, '.', ',') }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(summary.cm_achieve) }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(summary.cumulative_cm_achieve) }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center fwb" :class="resultData.production[unit].cm_divi < 0?'table-danger':'table-success'">{{ numberFormat(Math.abs(resultData.production[unit].cm_divi), 2, '.', ',') }}</td>
-                                        <td class="text-center fwb" :class="resultData.production[unit].cumulative_cm_divi < 0?'table-danger':'table-success'">{{ numberFormat(Math.abs(resultData.production[unit].cumulative_cm_divi), 2, '.', ',') }}</td>
+                                        <td class="text-center fwb" :class="resultData.production[unit].cm_divi < 0?'table-danger':'table-success'">{{ numberFormat(Math.abs(resultData.production[unit].cm_divi)) }}</td>
+                                        <td class="text-center fwb" :class="resultData.production[unit].cumulative_cm_divi < 0?'table-danger':'table-success'">{{ numberFormat(Math.abs(resultData.production[unit].cumulative_cm_divi)) }}</td>
                                     </template>
                                     <td class="text-center"><b></b></td>
                                     <td class="text-center" ><b></b></td>
@@ -290,8 +290,8 @@
                                         <td class="text-center">{{ shipInfo[unit].ship_plan }} (${{ numberFormat(shipInfo[unit].ship_plan_value, 2, '.', ',') }})</td>
                                         <td class="text-center">{{ shipInfo[unit].cumulative_ship_plan }} (${{ numberFormat(shipInfo[unit].cumulative_ship_plan_value, 2, '.', ',') }})</td>
                                     </template>
-                                    <td class="text-center"><b>{{ numberFormat(summary.ship_plan, 2, '.', ',') }}</b></td>
-                                    <td class="text-center"><b>{{ numberFormat(summary.cumulative_cm_plan, 2, '.', ',') }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(summary.ship_plan) }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(summary.cumulative_cm_plan) }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Actual</td>
@@ -299,8 +299,8 @@
                                         <td class="text-center">{{ shipInfo[unit].ship_achieve }} (${{ numberFormat(shipInfo[unit].ship_achieve_value, 2, '.', ',') }})</td>
                                         <td class="text-center">{{ shipInfo[unit].cumulative_ship_achieve }} (${{ numberFormat(shipInfo[unit].cumulative_ship_achieve_value, 2, '.', ',') }})</td>
                                     </template>
-                                    <td class="text-center"><b>{{ numberFormat(summary.ship_achieve, 2, '.', ',') }}</b></td>
-                                    <td class="text-center"><b>{{ numberFormat(summary.cumulative_ship_achieve, 2, '.', ',') }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(summary.ship_achieve) }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(summary.cumulative_ship_achieve) }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation</td>
@@ -343,20 +343,20 @@
                                 <tr>
                                     <td>Actual</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center">{{ resultData.production[unit].hour_achieve }}</td>
-                                        <td class="text-center">{{ resultData.production[unit].cumulative_hour_achieve }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.production[unit].hour_achieve) }}</td>
+                                        <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_hour_achieve) }}</td>
                                     </template>
-                                    <td class="text-center"><b>{{ summary.hour_achieve }}</b></td>
-                                    <td class="text-center"><b>{{ summary.cumulative_hour_achieve }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(summary.hour_achieve) }}</b></td>
+                                    <td class="text-center"><b>{{ numberFormat(summary.cumulative_hour_achieve) }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center" :class="resultData.production[unit].hour_divi < 0?'table-danger':'table-success'">{{ resultData.production[unit].hour_divi }}</td>
-                                        <td class="text-center" :class="resultData.production[unit].cumulative_hour_divi < 0?'table-danger':'table-success'">{{ resultData.production[unit].cumulative_hour_divi }}</td>
+                                        <td class="text-center" :class="resultData.production[unit].hour_divi < 0?'table-danger':'table-success'">{{ numberFormat(resultData.production[unit].hour_divi) }}</td>
+                                        <td class="text-center" :class="resultData.production[unit].cumulative_hour_divi < 0?'table-danger':'table-success'">{{ numberFormat(resultData.production[unit].cumulative_hour_divi) }}</td>
                                     </template>
-                                    <td class="text-center" :class="summary.hour_divi < 0 ? 'table-danger' : 'table-success'" ><b>{{ summary.hour_divi }}</b></td>
-                                    <td class="text-center" :class="summary.cumulative_hour_divi < 0 ? 'table-danger' : 'table-success'" ><b>{{ summary.cumulative_hour_divi }}</b></td>
+                                    <td class="text-center" :class="summary.hour_divi < 0 ? 'table-danger' : 'table-success'" ><b>{{ numberFormat(summary.hour_divi) }}</b></td>
+                                    <td class="text-center" :class="summary.cumulative_hour_divi < 0 ? 'table-danger' : 'table-success'" ><b>{{ numberFormat(summary.cumulative_hour_divi) }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation %</td>
@@ -532,8 +532,8 @@
                                             <td class="text-center">{{ resultData.production[unit].prod_plan }}</td>
                                             <td class="text-center">{{ resultData.production[unit].cumulative_prod_plan }}</td>
                                         </template>
-                                        <td class="text-center"><b></b></td>
-                                        <td class="text-center"><b></b></td>
+                                        <td class="text-center"><b>{{ numberFormat(summary.prod_plan) }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(summary.cumulative_prod_plan) }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Actual</td>
@@ -541,53 +541,47 @@
                                             <td class="text-center">{{ resultData.production[unit].prod_achieve }}</td>
                                             <td class="text-center">{{ resultData.production[unit].cumulative_prod_achieve }}</td>
                                         </template>
-                                        <td class="text-center"><b></b></td>
-                                        <td class="text-center"><b></b></td>
+                                        <td class="text-center"><b>{{ numberFormat(summary.prod_achieve) }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(summary.cumulative_prod_achieve) }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Variation</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" >{{ resultData.production[unit].prod_divi }}</td>
-                                            <td class="text-center">{{ resultData.production[unit].cumulative_prod_divi }}</td>
+                                            <td class="text-center fwb" :class="resultData.production[unit].prod_divi < 0?'table-danger':'table-success'">{{ Math.abs(resultData.production[unit].prod_divi) }}</td>
+                                            <td class="text-center fwb" :class="resultData.production[unit].cumulative_prod_divi < 0?'table-danger':'table-success'">{{ Math.abs(resultData.production[unit].cumulative_prod_divi) }}</td>
                                         </template>
-                                        <td class="text-center"><b></b></td>
-                                        <td class="text-center"><b></b></td>
+                                        <td class="text-center fwb" :class="summary.prod_divi < 0?'table-danger':'table-success'"><b>{{ numberFormat(Math.abs(summary.prod_divi)) }}</b></td>
+                                        <td class="text-center fwb" :class="summary.cumulative_prod_divi < 0?'table-danger':'table-success'"><b>{{ numberFormat(Math.abs(summary.cumulative_prod_divi)) }}</b></td>
                                     </tr>
-                                    <!-- <tr>
-                                        <td>Variation %</td>
-                                        <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ numberFormat(resultData.production[unit].prod_divi_per, 2, '.', ',') }}%</td>
-                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_prod_divi_per, 2, '.', ',') }}%</td>
-                                        </template>
-                                    </tr> -->
                                     <tr>
                                         <td>Planned CM</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cm_plan, 2, '.', ',') }}</td>
-                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_cm_plan, 2, '.', ',') }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cm_plan) }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_cm_plan) }}</td>
                                         </template>
-                                        <td class="text-center"><b></b></td>
-                                        <td class="text-center"><b></b></td>
+                                        <td class="text-center"><b>{{ numberFormat(summary.cm_plan) }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(summary.cumulative_cm_plan) }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Actual CM</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cm_achieve, 2, '.', ',') }}</td>
-                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_cm_achieve, 2, '.', ',') }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cm_achieve) }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_cm_achieve) }}</td>
                                         </template>
-                                        <td class="text-center"><b></b></td>
-                                        <td class="text-center"><b></b></td>
+                                        <td class="text-center"><b>{{ numberFormat(summary.cm_achieve) }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(summary.cumulative_cm_achieve) }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Variation CM</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cm_divi, 2, '.', ',') }}</td>
-                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_cm_divi, 2, '.', ',') }}</td>
+                                            <td class="text-center fwb" :class="resultData.production[unit].cm_divi < 0?'table-danger':'table-success'">{{ numberFormat(Math.abs(resultData.production[unit].cm_divi)) }}</td>
+                                            <td class="text-center fwb" :class="resultData.production[unit].cumulative_cm_divi < 0?'table-danger':'table-success'">{{ numberFormat(Math.abs(resultData.production[unit].cumulative_cm_divi)) }}</td>
                                         </template>
                                         <td class="text-center"><b></b></td>
                                         <td class="text-center" ><b></b></td>
                                     </tr>
                                 </tbody>
+                                
                                 <tbody v-for="(week, i) in resultData.weeks">
                                     <tr>
                                         <td rowspan="6"><h4 class="text-center">Week {{ 1+i }}</h4></td>
@@ -611,8 +605,8 @@
                                     <tr>
                                         <td>Difference </td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" colspan="2" >
-                                                {{ numberFormat(resultData.production[unit].prod_week[i].divi, 0, '.', ',') }}  
+                                            <td class="text-center fwb" :class="resultData.production[unit].prod_week[i].divi < 0?'table-danger':'table-success'" colspan="2" >
+                                                {{ numberFormat(Math.abs(resultData.production[unit].prod_week[i].divi), 0, '.', ',') }}  
                                             </td>
                                         </template>
                                         <td colspan="2" class="text-center"><b></b></td>
@@ -636,38 +630,37 @@
                                     <tr>
                                         <td>Plan</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ numberFormat(resultData.production[unit].sah_plan, 2, '.', ',') }}</td>
-                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_sah_plan, 2, '.', ',') }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.production[unit].sah_plan) }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_sah_plan) }}</td>
                                         </template>
-                                        <td class="text-center"><b></b></td>
-                                        <td class="text-center"><b></b></td>
+                                        <td class="text-center"><b>{{ numberFormat(summary.sah_plan) }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(summary.cumulative_sah_plan) }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Actual</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ numberFormat(resultData.production[unit].sah_achieve, 2, '.', ',') }}</td>
-                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_sah_achieve, 2, '.', ',') }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.production[unit].sah_achieve) }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_sah_achieve) }}</td>
                                         </template>
-                                        <td class="text-center"><b></b></td>
-                                        <td class="text-center"><b></b></td>
+                                        <td class="text-center"><b>{{ numberFormat(summary.sah_achieve) }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(summary.cumulative_sah_achieve) }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Variation</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" >{{ numberFormat(resultData.production[unit].sah_divi, 2, '.', ',') }}</td>
-                                            <td class="text-center" >{{ numberFormat(resultData.production[unit].cumulative_sah_divi, 2, '.', ',') }}</td>
+                                            <td class="text-center fwb" :class="resultData.production[unit].sah_divi < 0?'table-danger':'table-success'">{{ numberFormat(Math.abs(resultData.production[unit].sah_divi)) }}</td>
+                                            <td class="text-center fwb" :class="resultData.production[unit].cumulative_sah_divi < 0?'table-danger':'table-success'">{{ numberFormat(Math.abs(resultData.production[unit].cumulative_sah_divi)) }}</td>
                                         </template>
-                                        <!-- <td class="text-center" :class="Object.values(resultData.sah['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ numberFormat(Object.values(resultData.sah['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</b></td>
-                                        <td class="text-center" :class="Object.values(resultData.cumulative_sah['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0) < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ numberFormat(Object.values(resultData.cumulative_sah['variation']).reduce((accumulator, currentValue) => accumulator + currentValue, 0), 2, '.', ',') }}</b></td> -->
                                     </tr>
                                     <tr>
                                         <td>Variation %</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ numberFormat(resultData.production[unit].sah_divi_per, 2, '.', ',') }}%</td>
-                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_sah_divi_per, 2, '.', ',') }}%</td>
+                                            <td class="text-center fwb" :class="resultData.production[unit].sah_divi_per < 0?'table-danger':'table-success'">{{ numberFormat(Math.abs(resultData.production[unit].sah_divi_per), 2, '.', ',') }}%</td>
+                                            <td class="text-center fwb" :class="resultData.production[unit].cumulative_sah_divi_per < 0?'table-danger':'table-success'">{{ numberFormat(Math.abs(resultData.production[unit].cumulative_sah_divi_per), 2, '.', ',') }}%</td>
                                         </template>
                                     </tr>
                                 </tbody>
+                                
                                 <tbody v-for="(week, i) in resultData.weeks">
                                     <tr>
                                         <td rowspan="6"><h4 class="text-center">Week {{ 1+i }}</h4></td>
@@ -691,8 +684,8 @@
                                     <tr>
                                         <td>Difference </td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" colspan="2" >
-                                                {{ numberFormat(resultData.production[unit].sah_week[i].divi, 0, '.', ',') }}  
+                                            <td class="text-center fwb" :class="resultData.production[unit].sah_week[i].divi < 0?'table-danger':'table-success'" colspan="2" >
+                                                {{ numberFormat(Math.abs(resultData.production[unit].sah_week[i].divi), 0, '.', ',') }}  
                                             </td>
                                         </template>
                                         <td colspan="2" class="text-center"><b></b></td>
@@ -719,8 +712,8 @@
                                             <td class="text-center">{{ numberFormat(resultData.production[unit].eff_plan, 2, '.', ',') }}</td>
                                             <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_eff_plan, 2, '.', ',') }}</td>
                                         </template>
-                                        <td class="text-center"><b></b></td>
-                                        <td class="text-center"><b></b></td>
+                                        <!-- <td class="text-center"><b>{{ numberFormat(summary.eff_plan, 2, '.', ',') }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(summary.cumulative_eff_plan, 2, '.', ',') }}</b></td> -->
                                         
                                     </tr>
                                     <tr>
@@ -729,15 +722,15 @@
                                             <td class="text-center">{{ numberFormat(resultData.production[unit].eff_achieve, 2, '.', ',') }}</td>
                                             <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_eff_achieve, 2, '.', ',') }}</td>
                                         </template>
-                                        <td class="text-center"><b></b></td>
-                                        <td class="text-center"><b></b></td>
+                                        <!-- <td class="text-center"><b>{{ numberFormat(summary.eff_achieve, 2, '.', ',') }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(summary.cumulative_eff_achieve, 2, '.', ',') }}</b></td> -->
                                         
                                     </tr>
                                     <tr>
                                         <td>Variation %</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" >{{ numberFormat(resultData.production[unit].eff_divi, 2, '.', ',') }}</td>
-                                            <td class="text-center" >{{ numberFormat(resultData.production[unit].cumulative_eff_divi, 2, '.', ',') }}</td>
+                                            <td class="text-center fwb" :class="resultData.production[unit].eff_divi < 0?'table-danger':'table-success'">{{ numberFormat(Math.abs(resultData.production[unit].eff_divi), 2, '.', ',') }}</td>
+                                            <td class="text-center fwb" :class="resultData.production[unit].cumulative_eff_divi < 0?'table-danger':'table-success'">{{ numberFormat(Math.abs(resultData.production[unit].cumulative_eff_divi), 2, '.', ',') }}</td>
                                         </template>
                                         
                                     </tr>
@@ -745,7 +738,7 @@
                                 <tbody v-for="(week, i) in resultData.weeks">
                                     <tr>
                                         <td rowspan="6"><h4 class="text-center">Week {{ 1+i }}</h4></td>
-                                        <td>Weekly Plan </td>
+                                        <td>Weekly Plan %</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
                                             <td class="text-center" colspan="2">
                                                 {{ numberFormat(resultData.production[unit].eff_week[i].plan, 0, '.', ',') }}
@@ -754,7 +747,7 @@
                                         <td colspan="2" class="text-center"><b></b></td>
                                     </tr>
                                     <tr>
-                                        <td>Weekly Achieved</td>
+                                        <td>Weekly Achieved %</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
                                             <td class="text-center" colspan="2">
                                                 {{ numberFormat(resultData.production[unit].eff_week[i].achieve, 0, '.', ',') }}
@@ -763,10 +756,10 @@
                                         <td colspan="2" class="text-center"><b></b></td>
                                     </tr>
                                     <tr>
-                                        <td>Difference </td>
+                                        <td>Difference %</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" colspan="2" >
-                                                {{ numberFormat(resultData.production[unit].eff_week[i].divi, 0, '.', ',') }}  
+                                            <td class="text-center fwb" :class="resultData.production[unit].eff_week[i].divi < 0?'table-danger':'table-success'" colspan="2" >
+                                                {{ numberFormat(Math.abs(resultData.production[unit].eff_week[i].divi), 0, '.', ',') }}  
                                             </td>
                                         </template>
                                         <td colspan="2" class="text-center"><b></b></td>
@@ -790,65 +783,57 @@
                                     <tr>
                                         <td>Plan</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ shipInfo[unit].ship_plan }}</td>
-                                            <td class="text-center">{{ shipInfo[unit].cumulative_ship_plan }}</td>
+                                            <td class="text-center">{{ shipInfo[unit].ship_plan }} (${{ numberFormat(shipInfo[unit].ship_plan_value, 2, '.', ',') }})</td>
+                                            <td class="text-center">{{ shipInfo[unit].cumulative_ship_plan }} (${{ numberFormat(shipInfo[unit].cumulative_ship_plan_value, 2, '.', ',') }})</td>
                                         </template>
-                                        <td class="text-center"><b></b></td>
-                                        <td class="text-center"><b></b></td>
+                                        <td class="text-center"><b>{{ numberFormat(summary.ship_plan) }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(summary.cumulative_cm_plan) }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Actual</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ shipInfo[unit].ship_achieve }}</td>
-                                            <td class="text-center">{{ shipInfo[unit].cumulative_ship_achieve }}</td>
+                                            <td class="text-center">{{ shipInfo[unit].ship_achieve }} (${{ numberFormat(shipInfo[unit].ship_achieve_value, 2, '.', ',') }})</td>
+                                            <td class="text-center">{{ shipInfo[unit].cumulative_ship_achieve }} (${{ numberFormat(shipInfo[unit].cumulative_ship_achieve_value, 2, '.', ',') }})</td>
                                         </template>
-                                        <td class="text-center"><b></b></td>
-                                        <td class="text-center"><b></b></td>
+                                        <td class="text-center"><b>{{ numberFormat(summary.ship_achieve) }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(summary.cumulative_ship_achieve) }}</b></td>
                                     </tr>
                                     <tr>
-                                        <td>Variation</td>
-                                        <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ shipInfo[unit].ship_divi }}</td>
-                                            <td class="text-center" >{{ shipInfo[unit].cumulative_ship_divi }}</td>
-                                        </template>
-                                        <td class="text-center"></td>
-                                        <td class="text-center" ></td>
-                                    </tr>
-                                    <!-- <tr>
                                         <td>Variation %</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ numberFormat(shipInfo[unit].ship_divi_per, 2, '.', ',') }}</td>
-                                            <td class="text-center">{{ numberFormat(shipInfo[unit].cumulative_ship_divi_per, 2, '.', ',') }}</td>
+                                            <td class="text-center fwb" :class="shipInfo[unit].ship_divi_per < 0?'table-danger':'table-success'">{{ numberFormat(Math.abs(shipInfo[unit].ship_divi_per), 2, '.', ',') }}</td>
+                                            <td class="text-center fwb" :class="shipInfo[unit].cumulative_ship_divi_per < 0?'table-danger':'table-success'">{{ numberFormat(Math.abs(shipInfo[unit].cumulative_ship_divi_per), 2, '.', ',') }}</td>
                                         </template>
-                                    </tr> -->
+                                    </tr>
                                     <tr>
                                         <td>Planned CM</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cm_plan, 2, '.', ',') }}</td>
-                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_cm_plan, 2, '.', ',') }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cm_plan) }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_cm_plan) }}</td>
                                         </template>
-                                        <td class="text-center"><b></b></td>
-                                        <td class="text-center"><b></b></td>
+                                        <td class="text-center"><b>{{ numberFormat(summary.cm_plan) }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(summary.cumulative_cm_plan) }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Actual CM</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cm_achieve, 2, '.', ',') }}</td>
-                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_cm_achieve, 2, '.', ',') }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cm_achieve) }}</td>
+                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_cm_achieve) }}</td>
                                         </template>
-                                        <td class="text-center"><b></b></td>
-                                        <td class="text-center"><b></b></td>
+                                        <td class="text-center"><b>{{ numberFormat(summary.cm_achieve) }}</b></td>
+                                        <td class="text-center"><b>{{ numberFormat(summary.cumulative_cm_achieve) }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Variation CM</td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cm_divi, 2, '.', ',') }}</td>
-                                            <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_cm_divi, 2, '.', ',') }}</td>
+                                            <td class="text-center fwb" :class="resultData.production[unit].cm_divi < 0?'table-danger':'table-success'">{{ numberFormat(Math.abs(resultData.production[unit].cm_divi)) }}</td>
+                                            <td class="text-center fwb" :class="resultData.production[unit].cumulative_cm_divi < 0?'table-danger':'table-success'">{{ numberFormat(Math.abs(resultData.production[unit].cumulative_cm_divi)) }}</td>
                                         </template>
                                         <td class="text-center"><b></b></td>
                                         <td class="text-center" ><b></b></td>
                                     </tr>
                                 </tbody>
+                                
                                 <tbody v-for="(week, i) in resultData.weeks">
                                     <tr>
                                         <td rowspan="6"><h4 class="text-center">Week {{ 1+i }}</h4></td>
@@ -872,8 +857,8 @@
                                     <tr>
                                         <td>Difference </td>
                                         <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" colspan="2" >
-                                                {{ numberFormat(shipInfo[unit].ship_week[i].divi, 0, '.', ',') }}  
+                                            <td class="text-center fwb" :class="shipInfo[unit].ship_week[i].divi < 0?'table-danger':'table-success'" colspan="2" >
+                                                {{ numberFormat(Math.abs(shipInfo[unit].ship_week[i].divi), 0, '.', ',') }}  
                                             </td>
                                         </template>
                                         <td colspan="2" class="text-center"><b></b></td>

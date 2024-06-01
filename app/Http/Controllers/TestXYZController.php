@@ -80,7 +80,7 @@ class TestXYZController extends Controller
 
         // return $this->_convert_acc_code();
 
-        return $this->ceilBill();
+        return $this->jobcardupdate();
 
         // return $this->_convertPlanSMV2NewStyle();
 
@@ -2650,7 +2650,7 @@ class TestXYZController extends Controller
         $data = DB::table($tb)
             ->select('id', 'in_time', 'out_time', 'ot_hour')
             // ->where('in_date', 'like', '2023-06-%')
-            ->whereIn('in_date', ['2024-05-27'])
+            ->whereIn('in_date', ['2024-05-11'])
             // ->whereDate('in_date', '>=', '2024-03-12')
             // ->where('remarks', '!=', 'DSI')
             ->whereNotNull('in_time')

@@ -11,6 +11,7 @@ use App\Models\Hr\Absent;
 use App\Models\Hr\AttendanceHistory;
 use App\Models\Hr\HolidayRoaster;
 use App\Models\Hr\HrLateCount;
+use App\Models\Hr\hrLateCountCustomize;
 use App\Models\Hr\ShiftRoaster;
 use App\Models\Hr\YearlyHolyDay;
 use App\Repository\Hr\AttDataProcessRepository;
@@ -140,6 +141,7 @@ class JobCardController extends Controller
                     $value['out_time'] = null;
                 }
                 $value['late_start'] = $this->getLateStartTime($info['as_unit_id'], $shift['hr_shift_name'], $date, $intime, $shift['hr_shift_start_time']);
+                
                 // late status
                 if($checkDay == 'OT'){
                     $value['late_status'] = 0;
@@ -204,6 +206,7 @@ class JobCardController extends Controller
                 $data['type'] = 'success';
                 $data['message'] = 'Successfully store';
             }
+            
             DB::commit();
             $data['ot'] = $value['ot_hour'];
             $data['late'] = $value['late_status'];
@@ -249,7 +252,14 @@ class JobCardController extends Controller
 
     public function getLateStartTime($unit,$shift_name,$date,$intime,$shift_start)
     {
-        $getLateCount = HrLateCount::getUnitShiftIdWiseCheckExists($unit, $shift_name);
+        $getLateCount = HrLateCount::getUnitShiftIdWiseDateCheckExists($unit, $shift_name, $date);
+        // dd($getLateCount);
+        if($getLateCount == null){
+            $getLateCount = hrLateCountCustomize::getUnitShiftWiseDateCheckExists($unit, $shift_name, $date);
+            if($getLateCount != null){
+                $getLateCount->value = $getLateCount->time;
+            }
+        }
         
         if($getLateCount != null){
             if(date('Y-m-d', strtotime($date))>= $getLateCount->date_from && date('Y-m-d', strtotime($date)) <= $getLateCount->date_to){
@@ -258,6 +268,8 @@ class JobCardController extends Controller
                 $lateTime = $getLateCount->default_value;
             }
         }else{
+            // get date wise custom late count
+            $getLateCount = HrLateCount::getUnitShiftIdWiseCheckExists($unit, $shift_name);
             $lateTime = 2;
         }
 

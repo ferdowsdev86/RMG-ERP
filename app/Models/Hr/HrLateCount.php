@@ -46,6 +46,11 @@ class HrLateCount extends Model
         return HrLateCount::where('hr_unit_id', $unitId)->where('hr_shift_name', $shiftName)->latest()->first();
     }
 
+    public static function getUnitShiftIdWiseDateCheckExists($unitId, $shiftName, $date)
+    {
+        return HrLateCount::where('hr_unit_id', $unitId)->where('hr_shift_name', $shiftName)->where('date_from', '>=', $date)->where('date_to', '<=', $date)->first();
+    }
+
     public static function getUnitShiftWiseCheckExists($unitId, $shiftId)
     {
         return HrLateCount::where(['hr_unit_id' => $unitId, 'hr_shift_name' => $shiftId])->first();

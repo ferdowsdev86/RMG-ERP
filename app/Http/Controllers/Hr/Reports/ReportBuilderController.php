@@ -34,7 +34,7 @@ class ReportBuilderController extends Controller
         $data['yearMonth'] = $yearMonth;
         $data['date'] = date('Y-m-d');
         $data['salaryMin'] = 0;
-        $data['salaryMax'] = Benefits::getSalaryRangeMax();
+        $data['salaryMax'] = null;// Benefits::getSalaryRangeMax();
         $data['unitList']  = collect(unit_by_id())->whereIn('hr_unit_id', auth()->user()->unit_permissions())->pluck('hr_unit_short_name', 'hr_unit_id');
         $data['locationList']  = collect(location_by_id())->whereIn('hr_location_id', auth()->user()->location_permissions())->pluck('hr_location_short_name', 'hr_location_id');
         $data['areaList']  = collect(area_by_id())->pluck('hr_area_name', 'hr_area_id');
@@ -216,6 +216,7 @@ class ReportBuilderController extends Controller
             }
             $accessIds = [183, 84, 18];
             $secondAccessIds = [85,183, 84, 18];
+
             $employees = collect($getEmployees)->map(function($q) use ($getGrade, $getDesignation, $getDepartment, $getSection, $getUnit, $getBenefit, $getLocation, $getSubSection, $getLine, $getFloor, $getEmpType, $advData, $medicalData, $educationDegree, $educations, $getDist, $getUpa, $accessIds, $secondAccessIds) {
 
                 $benefit = $getBenefit[$q->id]??'';
@@ -512,7 +513,7 @@ class ReportBuilderController extends Controller
             $collection = collect($collection)->where('as_id', 'LIKE', '%'.$input['employee'] .'%');
         }
 
-        if(isset($input['min_sal']) && $input['min_sal'] != null){
+        if(isset($input['min_sal']) && isset($input['max_sal']) && $input['min_sal'] != null && $input['max_sal'] != null){
             $collection = collect($collection)->whereBetween('salary', [$input['min_sal'], $input['max_sal']]);
         }
 

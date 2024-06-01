@@ -2173,7 +2173,7 @@ class CutPlanController extends Controller
                                         foreach ($bundles as $key => $value) {
                                             if ($value['shade_no'] !== $lastShade) {
                                                 $s++;
-                                                $lastShade = $value['shade_no'];
+                                                $lastShade = $value['shade_no'].$value['shade_remarks'];
                                             }
                                             $shadeWiseMerge[$s][] = $value;
                                         }

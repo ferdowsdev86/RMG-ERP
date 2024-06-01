@@ -269,7 +269,6 @@ class JobCardController extends Controller
             }
         }else{
             // get date wise custom late count
-            $getLateCount = HrLateCount::getUnitShiftIdWiseCheckExists($unit, $shift_name);
             $lateTime = 2;
         }
 

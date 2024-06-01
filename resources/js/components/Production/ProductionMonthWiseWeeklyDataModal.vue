@@ -191,7 +191,7 @@ export default {
             var a = document.createElement("a");
             document.body.appendChild(a);
             a.href = url;
-            a.download = "import-payment-monitoring.xls";
+            a.download = "month-wise-weekly-report.xls";
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },

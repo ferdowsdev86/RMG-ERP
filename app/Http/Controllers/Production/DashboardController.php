@@ -1569,14 +1569,30 @@ class DashboardController extends Controller
             $lineLoadingPlan = DB::table('line_loading_plan as llp')
                 ->select('llt.plan_date', 'llt.plan_target', 'llp.unit_id', 'llp.line_id', 'llp.po_no', 'llp.plan_eff', 'llp.cm',DB::raw('(llt.plan_target * llp.cm) as total_cm'),DB::raw('(llt.plan_target * s.stl_smv)/60 as plan_sah'))
                 ->leftJoin('line_loading_target as llt', 'llt.line_loading_id', 'llp.id')
-                // ->leftJoin('mr_order_entry as o', 'llp.order_no', 'o.order_code')
-                // ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-                ->leftJoin('mr_style as s', 'llp.style_no', 's.stl_no')
+                ->leftJoin('mr_order_entry as o', 'llp.order_no', 'o.order_code')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                // ->leftJoin('mr_style as s', 'llp.style_no', 's.stl_no')
                 ->whereBetween('llt.plan_date', [$startDate, $request->date])
                 ->whereIn('llp.unit_id', [1, 2, 3])
                 ->where('plan_month_year', $monthYear)
                 ->whereIn('line_id', $lineIds)
                 ->get();
+
+            $lineLoadingHour = DB::table('line_loading_hour_plan as llhp')
+                ->select('unit_id', 'plan_date', 'target_hour', 'man_power', DB::raw('target_hour-8 * man_power as ot_hour'))
+                ->leftJoin('line_loading_hour_target as llht', 'llhp.id', 'llht.line_loading_hour_plan_id')
+                ->whereIn('unit_id', [1, 2, 3])
+                ->whereBetween('llht.plan_date', [$startDate, $request->date])
+                // ->where('plan_month_year', $monthYear)
+                // ->whereIn('line_id', $lineIds)
+                ->get();
+            
+            $todayLineHourUnit = collect($lineLoadingHour)->where('plan_date', $request->date)->groupBy('unit_id', true)->map(function($q){
+                return collect($q)->sum('ot_hour')??0;
+            })->all();
+            $lineHourUnit = collect($lineLoadingHour)->groupBy('unit_id', true)->map(function($q){
+                return collect($q)->sum('ot_hour')??0;
+            })->all();
             
             // dd($ordWiseCm);
             $prodPlanSummary = collect($lineLoadingPlan)->groupBy('unit_id', true)
@@ -1614,7 +1630,7 @@ class DashboardController extends Controller
                 return $p;
             })->all();
 
-            $info = collect($unit)->map(function ($u, $k) use ($date, $value, $getWeeks, $prodGrpByUnit, $prodSummary, $prodPlanSummary) {
+            $info = collect($unit)->map(function ($u, $k) use ($date, $value, $getWeeks, $prodGrpByUnit, $prodSummary, $prodPlanSummary, $todayLineHourUnit, $lineHourUnit) {
                 $p = (object)[];
                 $prod = [
                     'prod_plan' => 0,
@@ -1671,25 +1687,25 @@ class DashboardController extends Controller
                 
                     // Calculate today's production deviation and percentage
                     if ($prod['prod_achieve'] > 0 && $prod['prod_plan'] > 0) {
-                        $prod['prod_divi'] = $prod['prod_plan'] - $prod['prod_achieve'];
+                        $prod['prod_divi'] = $prod['prod_achieve'] - $prod['prod_plan'];
                         $prod['prod_divi_per'] = number_format(($prod['prod_divi'] / $prod['prod_plan']) * 100, 2, '.', '');
                     }
 
                     // Calculate today's sah deviation and percentage
                     if ($prod['sah_achieve'] > 0 && $prod['sah_plan'] > 0) {
-                        $prod['sah_divi'] = $prod['sah_plan'] - $prod['sah_achieve'];
+                        $prod['sah_divi'] = $prod['sah_achieve'] - $prod['sah_plan'];
                         $prod['sah_divi_per'] = number_format(($prod['sah_divi'] / $prod['sah_plan']) * 100, 2, '.', '');
                     }
 
                     // Calculate today's eff deviation and percentage
                     if ($prod['eff_achieve'] > 0 && $prod['eff_plan'] > 0) {
-                        $prod['eff_divi'] = $prod['eff_plan'] - $prod['eff_achieve'];
+                        $prod['eff_divi'] = $prod['eff_achieve'] - $prod['eff_plan'];
                         $prod['eff_divi_per'] = number_format(($prod['eff_divi'] / $prod['eff_plan']) * 100, 2, '.', '');
                     }
 
                     // Calculate today's cm deviation and percentage
                     if ($prod['cm_achieve'] > 0 && $prod['cm_plan'] > 0) {
-                        $prod['cm_divi'] = $prod['cm_plan'] - $prod['cm_achieve'];
+                        $prod['cm_divi'] = $prod['cm_achieve'] - $prod['cm_plan'];
                         $prod['cm_divi_per'] = number_format(($prod['cm_divi'] / $prod['cm_plan']) * 100, 2, '.', '');
                     }
 
@@ -1712,22 +1728,22 @@ class DashboardController extends Controller
 
                     // Calculate cumulative production deviation and percentage
                     if ($prod['cumulative_prod_achieve'] > 0 && $prod['cumulative_prod_plan'] > 0) {
-                        $prod['cumulative_prod_divi'] = $prod['cumulative_prod_plan'] - $prod['cumulative_prod_achieve'];
+                        $prod['cumulative_prod_divi'] = $prod['cumulative_prod_achieve'] - $prod['cumulative_prod_plan'];
                         $prod['cumulative_prod_divi_per'] = number_format(($prod['cumulative_prod_divi'] / $prod['cumulative_prod_plan']) * 100, 2, '.', '');
                     }
                     // Calculate cumulative sah deviation and percentage
                     if ($prod['cumulative_sah_achieve'] > 0 && $prod['cumulative_sah_plan'] > 0) {
-                        $prod['cumulative_sah_divi'] = $prod['cumulative_sah_plan'] - $prod['cumulative_sah_achieve'];
+                        $prod['cumulative_sah_divi'] = $prod['cumulative_sah_achieve'] - $prod['cumulative_sah_plan'];
                         $prod['cumulative_sah_divi_per'] = number_format(($prod['cumulative_sah_divi'] / $prod['cumulative_sah_plan']) * 100, 2, '.', '');
                     }
                     // Calculate cumulative eff deviation and percentage
                     if ($prod['cumulative_eff_achieve'] > 0 && $prod['cumulative_eff_plan'] > 0) {
-                        $prod['cumulative_eff_divi'] = $prod['cumulative_eff_plan'] - $prod['cumulative_eff_achieve'];
+                        $prod['cumulative_eff_divi'] = $prod['cumulative_eff_achieve'] - $prod['cumulative_eff_plan'];
                         $prod['cumulative_eff_divi_per'] = number_format(($prod['cumulative_eff_divi'] / $prod['cumulative_eff_plan']) * 100, 2, '.', '');
                     }
                     // Calculate cumulative cm deviation and percentage
                     if ($prod['cumulative_cm_achieve'] > 0 && $prod['cumulative_cm_plan'] > 0) {
-                        $prod['cumulative_cm_divi'] = $prod['cumulative_cm_plan'] - $prod['cumulative_cm_achieve'];
+                        $prod['cumulative_cm_divi'] = $prod['cumulative_cm_achieve'] - $prod['cumulative_cm_plan'];
                         $prod['cumulative_cm_divi_per'] = number_format(($prod['cumulative_cm_divi'] / $prod['cumulative_cm_plan']) * 100, 2, '.', '');
                     }
                 }
@@ -1804,19 +1820,20 @@ class DashboardController extends Controller
 
                 }
 
+                $prod['hour_plan'] = $todayLineHourUnit[$u]??0;
+
                 $prod['hour_achieve'] = $value[$k]['ot_hour'] ?? 0;
-                $prod['hour_divi'] = 0;
-                $prod['hour_plan'] = 0;
-                $prod['hour_divi_per'] = 0;
-                if ($prod['hour_divi'] != 0 && $prod['hour_plan'] != 0) {
+                $prod['hour_divi'] = $prod['hour_plan'] - $prod['hour_achieve'];
+                if($prod['hour_divi'] > 0 && $prod['hour_plan'] > 0){
                     $prod['hour_divi_per'] = number_format((float)($prod['hour_divi'] / $prod['hour_plan']) * 100 ?? 0, 2, '.', '');
-                } elseif ($prod['hour_plan'] != 0) {
-                    $prod['hour_divi_per'] = -100.00;
+                }else{
+                    $prod['hour_divi_per'] = 0;
                 }
+                
                 $p = (object)$prod;
 
                 // hourly section
-                $hourPlan = 0;
+                $hourPlan = $lineHourUnit[$u]??0;
                 $p->cumulative_hour_plan = (float)$hourPlan ?? 0;
                 $p->cumulative_hour_achieve = $value[$k]['cumulaOtHour'] ?? 0;
                 $p->cumulative_hour_divi = number_format((float)$p->cumulative_hour_plan - (float)$p->cumulative_hour_achieve, 2, '.', '');
@@ -1824,7 +1841,7 @@ class DashboardController extends Controller
                 if ($p->cumulative_hour_divi != 0 && $p->cumulative_hour_plan != 0) {
                     $p->cumulative_hour_divi_per = number_format((float)($p->cumulative_hour_divi / $p->cumulative_hour_plan) * 100 ?? 0, 2, '.', '');
                 } elseif ($p->cumulative_hour_plan == 0) {
-                    $p->cumulative_hour_divi_per = -100.00;
+                    $p->cumulative_hour_divi_per = 0;
                 }
                 return $p;
             });
@@ -1950,7 +1967,7 @@ class DashboardController extends Controller
 
                     // Calculate today's ship deviation and percentage
                     if ($prod['ship_achieve'] > 0 && $prod['ship_plan'] > 0) {
-                        $prod['ship_divi'] = $prod['ship_plan'] - $prod['ship_achieve'];
+                        $prod['ship_divi'] = $prod['ship_achieve'] - $prod['ship_plan'];
                         $prod['ship_divi_per'] = number_format(($prod['ship_divi'] / $prod['ship_plan']) * 100, 2, '.', '');
                     }
 
@@ -1964,7 +1981,7 @@ class DashboardController extends Controller
 
                     // Calculate cumulative ship deviation and percentage
                     if ($prod['cumulative_ship_achieve'] > 0 && $prod['cumulative_ship_plan'] > 0) {
-                        $prod['cumulative_ship_divi'] = $prod['cumulative_ship_plan'] - $prod['cumulative_ship_achieve'];
+                        $prod['cumulative_ship_divi'] = $prod['cumulative_ship_achieve'] - $prod['cumulative_ship_plan'];
                         $prod['cumulative_ship_divi_per'] = number_format(($prod['cumulative_ship_divi'] / $prod['cumulative_ship_plan']) * 100, 2, '.', '');
                     }
                 }

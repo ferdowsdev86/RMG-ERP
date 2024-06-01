@@ -42,6 +42,9 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     // check line loading
     $router->get('production-line-loading-check', 'DailyProductionController@lineLoadCheck');
 
+    // hourly production entry
+    $router->resource('hourly-production', 'HourlyProductionEntryController');
+
     // hourly production
     $router->post('hourly-production-outputs/increment', 'HourlyProductionController@increment');
     $router->post('hourly-production-outputs/decrement', 'HourlyProductionController@decrement');

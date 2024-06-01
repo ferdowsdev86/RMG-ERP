@@ -28,6 +28,11 @@
                     <CutToShip :fields="fields" :result_data="resultData"></CutToShip>
                 </div>
                 <!-- End :: Shipment Plan Report -->
+               <!-- Start :: Shipment Plan Report ()-->
+                <div v-if="fields.report_type === 'color_wise'">
+                    <ColorWiseReport :fields="fields" :result_data="resultData"></ColorWiseReport>
+                </div>
+                <!-- End :: Shipment Plan Report -->
 
                 <!-- Start :: Dynamic Report Builder (Arman)-->
                 <div v-else>
@@ -290,7 +295,7 @@
                 <!-- End :: Dynamic Report Builder-->
             </div>
         </div>
-            
+
 
     </div>
 
@@ -298,11 +303,12 @@
 <script>
 import moment from "moment";
 import CutToShip from "./CutToShip";
+import ColorWiseReport from "./ColorWiseReport";
 
 export default {
     name: "filterProductionManagementReport",
     components: {
-        CutToShip
+        CutToShip,ColorWiseReport
     },
     data() {
         return {

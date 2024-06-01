@@ -214,8 +214,10 @@ class ReportBuilderController extends Controller
                 $educationDegree = [];
                 $medicalData = [];
             }
+            $accessIds = [183, 84, 18];
+            $secondAccessIds = [85,183, 84, 18];
+            $employees = collect($getEmployees)->map(function($q) use ($getGrade, $getDesignation, $getDepartment, $getSection, $getUnit, $getBenefit, $getLocation, $getSubSection, $getLine, $getFloor, $getEmpType, $advData, $medicalData, $educationDegree, $educations, $getDist, $getUpa, $accessIds, $secondAccessIds) {
 
-            $employees = collect($getEmployees)->map(function($q) use ($getGrade, $getDesignation, $getDepartment, $getSection, $getUnit, $getBenefit, $getLocation, $getSubSection, $getLine, $getFloor, $getEmpType, $advData, $medicalData, $educationDegree, $educations, $getDist, $getUpa) {
                 $benefit = $getBenefit[$q->id]??'';
                 if($benefit != ''){
                     $designationGrade = $getDesignation[$q->as_designation_id]['grade_id']??'';
@@ -273,6 +275,15 @@ class ReportBuilderController extends Controller
                     $q->cash_payable = $benefit->ben_cash_amount??0;
                     $q->bank_payable = $benefit->ben_bank_amount??0;
                     $q->salary = $benefit->ben_current_salary??0;
+                    if(in_array($q->id, ['96F010023B', '15G999901Q'])){
+                        if(in_array(auth()->user()->id, $accessIds) && $q->id == '96F010023B'){
+                            $q->salary = 700000;
+                        }elseif(in_array(auth()->user()->id, $secondAccessIds) && $q->id == '15G999901Q'){
+                            $q->salary = 600000;
+                        }else{
+                            $q->salary = 0;
+                        }
+                    }
 
                     $q->nid = $advData[$q->id]->emp_adv_info_nid??'';
                     $edu = $educations[$q->id]??'';

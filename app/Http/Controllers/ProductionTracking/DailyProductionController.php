@@ -1262,6 +1262,10 @@ class DailyProductionController extends Controller
                     'clr_id' => $resultData['clr_id'],
                     'clr_qty' => $resultData['po_qty'],
                     'prod_unit_id' => $resultData['hr_unit_id'],
+                    'e_stl_no' => $resultData['stl_no'],
+                    'e_order_code' => $resultData['order_code'],
+                    'e_po_no' => $resultData['po_no'],
+                    'e_clr_name' => $resultData['color_name'],
                 ]
             );
             // washing info // 2 = 628, 1 = 334
@@ -1316,6 +1320,10 @@ class DailyProductionController extends Controller
                         'clr_id' => $resultData['clr_id'],
                         'clr_qty' => $resultData['po_qty'],
                         'prod_unit_id' => $resultData['hr_unit_id'],
+                        'e_stl_no' => $resultData['stl_no'],
+                        'e_order_code' => $resultData['order_code'],
+                        'e_po_no' => $resultData['po_no'],
+                        'e_clr_name' => $resultData['color_name'],
                     ]
                 );
                 $resultData['wash_production_id'] = $washProd->id;
@@ -1496,7 +1504,7 @@ class DailyProductionController extends Controller
             }
             // dd($poWiseQty);
             $getPurchase = DB::table('mr_purchase_order as p')
-                ->select('p.po_qty', 'p.clr_id', 'p.mr_order_entry_order_id as order_id','s.stl_no', 's.stl_id', 'p.po_no', 'p.po_id')
+                ->select('p.po_qty', 'p.clr_id', 'p.mr_order_entry_order_id as order_id','s.stl_no', 's.stl_id', 'p.po_no', 'p.po_id', 'o.order_code')
                 ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 ->whereIn('p.po_id', $poIds)->get();
@@ -1538,6 +1546,10 @@ class DailyProductionController extends Controller
                         'clr_id' => $value['clr_id'],
                         'clr_qty' => $value['po_qty'],
                         'prod_unit_id' => $ptSewing->hr_unit_id,
+                        'e_stl_no' => $value['stl_no'],
+                        'e_order_code' => $value['order_code'],
+                        'e_po_no' => $value['po_no'],
+                        'e_clr_name' => $value['clr_name'],
                     ]
                 );
                 $checkAction = DB::table('production_output_actions')

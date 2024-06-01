@@ -216,6 +216,7 @@ class ReportBuilderController extends Controller
             }
             $accessIds = [183, 84, 18];
             $secondAccessIds = [85,183, 84, 18];
+            $input['max_sal'] = 700000;
             $employees = collect($getEmployees)->map(function($q) use ($getGrade, $getDesignation, $getDepartment, $getSection, $getUnit, $getBenefit, $getLocation, $getSubSection, $getLine, $getFloor, $getEmpType, $advData, $medicalData, $educationDegree, $educations, $getDist, $getUpa, $accessIds, $secondAccessIds) {
 
                 $benefit = $getBenefit[$q->id]??'';

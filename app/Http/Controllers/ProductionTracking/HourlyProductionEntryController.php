@@ -40,13 +40,15 @@ class HourlyProductionEntryController extends Controller
         }else{
             $saveFlag = 0;
         }
+        
         $data = [
             'units' => collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,9,16])->sortByDesc('hr_unit_name')->values(),
             // 'operation_types' => Operation::query()->select('opr_id', 'opr_name')->whereIn('opr_id', [1,2,3,9])->orderBy('opr_id', 'asc')->get(),
             // 'status' => ['in'=>'In', 'out'=>'Out'],
             'current_date' => now()->format('Y-m-d'),
             'floors' => collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id'),
-            'save_flag' => $saveFlag
+            'save_flag' => $saveFlag,
+            'nth_hour' => (int)Carbon::now()->subHours(7)->format('H')
         ];
         if($saveFlag == 1){
             $data['operation_types'] = Operation::query()->select('opr_id', 'opr_name')->whereIn('opr_id', [2])->orderBy('opr_id', 'asc')->get();
@@ -72,7 +74,7 @@ class HourlyProductionEntryController extends Controller
 
         $targets = DB::table("pt_sewing_daily_line_targets")
                         ->where(['hr_unit_id'=>$request->unit_id, 'production_date'=>$request->production_date])
-                        ->whereNotIn('hr_line_id', [458, 471]);
+                        ->whereNotIn('hr_line_id', [480, 471]);
         
         if (request()->floors && count(request()->floors) > 0 && !in_array('all', request()->floors)) {
             $targets = $targets->whereIn('hr_floor_id', request()->floors);
@@ -97,10 +99,12 @@ class HourlyProductionEntryController extends Controller
 
         $floors = floor_by_id();
         $lines = line_by_id();
+        $data = [];
         // dd($lines);
-        $targets = $targets->map(function($target) use ($floors, $lines, $productions, $request) {
+        $targets = $targets->map(function($target) use ($floors, $lines, $productions, $request, &$data) {
             $target->floor_name = $floors[$target->hr_floor_id]['hr_floor_name'];
             $target->line_name = $lines[$target->hr_line_id]['hr_line_name'];
+            $target->serial = (int)$lines[$target->hr_line_id]['serial'];
             $target->hour_input = isset($productions[$target->hr_line_id]) 
                                     ? $productions[$target->hr_line_id]
                                     : [
@@ -112,9 +116,13 @@ class HourlyProductionEntryController extends Controller
                                         'nth_hour' => $request->hour,
                                         'prod_qty' => 0
                                     ];
+
+            $data[$target->serial] = $target;
             
             return $target;
-        })->groupBy('hr_floor_id');
+        })->sortBy('serial')->groupBy('hr_floor_id');
+
+        // $targets = collect($data)->groupBy('hr_floor_id', true);
 
         return response()->json($targets->toArray(), 200);
     }

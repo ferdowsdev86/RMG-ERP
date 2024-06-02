@@ -74,7 +74,7 @@ class HourlyProductionEntryController extends Controller
 
         $targets = DB::table("pt_sewing_daily_line_targets")
                         ->where(['hr_unit_id'=>$request->unit_id, 'production_date'=>$request->production_date])
-                        ->whereNotIn('hr_line_id', [458, 471]);
+                        ->whereNotIn('hr_line_id', [480, 471]);
         
         if (request()->floors && count(request()->floors) > 0 && !in_array('all', request()->floors)) {
             $targets = $targets->whereIn('hr_floor_id', request()->floors);

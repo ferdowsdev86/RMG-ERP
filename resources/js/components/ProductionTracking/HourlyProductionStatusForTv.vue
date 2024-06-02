@@ -119,8 +119,8 @@
                                         <tbody>
                                             <tr>
                                                 <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center table-success">>= 100%</td>
-                                                <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-warning text-danger font-weight-bold">>80%</td>
-                                                <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-danger text-default font-weight-bold"><80%</td>
+                                                <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-warning text-danger font-weight-bold">>90%</td>
+                                                <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-danger text-default font-weight-bold"><90%</td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -354,9 +354,9 @@ export default {
                                     
                                     let percentageMeet = Math.round((100/avgTrg) * parseFloat(item[hKey]));
                                                             
-                                    if (percentageMeet < 80) {
+                                    if (percentageMeet < 90) {
                                         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
-                                    } else if (percentageMeet >= 80 && percentageMeet < 100) {
+                                    } else if (percentageMeet >= 90 && percentageMeet < 100) {
                                         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
                                     } else if (percentageMeet >= 100) {
                                         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
@@ -666,9 +666,9 @@ export default {
 
                 this.nthClass[index][_nthHr] = 'table-light'; // default
                 if (curHrOut > 0) {
-                    if (percentageMeet < 80) {
+                    if (percentageMeet < 90) {
                         this.nthClass[index][_nthHr] = 'bg-danger text-default font-weight-bold';
-                    } else if (percentageMeet >= 80 && percentageMeet < 100) {
+                    } else if (percentageMeet >= 90 && percentageMeet < 100) {
                         this.nthClass[index][_nthHr] = 'bg-warning text-danger font-weight-bold';
                     } else {
                         this.nthClass[index][_nthHr] = 'table-success';

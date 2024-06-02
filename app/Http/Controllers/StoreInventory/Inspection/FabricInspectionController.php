@@ -1196,7 +1196,7 @@ class FabricInspectionController extends Controller
             $data['gate']->art_name = $data['inspection_data']->first()->art_name ?? null;
             $data['gate']->color = $request->ref_clr_name ?? null;
             $data['exp_type'] = $request->type;
-            $filename = 'Ins_PKG_' . $data['gate']->package . '_' . $data['gate']->color;
+            $filename = 'Ins_PKG_' . $data['gate']->package . '_' . str_replace('/', '-', $data['gate']->color);
 
             $data['additional_info'] = DB::table('mbm_store_inventory.st_inspection_fabric_additional_info')->where('gate_in_id', $request->gate_in_id ?? null)->where('ref_clr_name', $request->ref_clr_name ?? null)->where('reference_clr_id', $request->reference_clr_id ?? null)->where('reference_clr_code', $request->reference_clr_code ?? null)->where('stl_id', $request->stl_id ?? null)->first();
             

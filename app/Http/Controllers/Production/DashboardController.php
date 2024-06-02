@@ -3375,7 +3375,7 @@ class DashboardController extends Controller
             ->when($buyer_id != 0,function($q) use ($buyer_id){
                 $q->where('o.mr_buyer_b_id',$buyer_id);
             })
-            ->select('po.po_id','po.po_no','o.mr_buyer_b_id','po.po_qty')
+            ->select('po.po_id','po.po_no','o.mr_buyer_b_id','po.po_qty','o.order_id','o.order_qty')
             ->get();
         }
         return ['from_date'=>$from_date,'to_date'=>$to_date,'purchase_orders'=>$purchase_orders];
@@ -3402,7 +3402,12 @@ class DashboardController extends Controller
             ->get()
             ->pluck('ship_qty', 'mr_buyer_b_id');
         // dd($getPacking);
-        $getProduction = DB::table('daily_productions as dp')
+
+        $planData = [];
+        $orderPullPoData  = [];
+        if($type == 1)
+        {
+            $getProduction = DB::table('daily_productions as dp')
             ->selectRaw("SUM(dp.prod_qty) as total_prod_qty, o.mr_buyer_b_id,dp.po_id,
              CONCAT_WS('_', o.mr_buyer_b_id, dp.mr_operation_type_id) as buyer_opr")
             ->leftJoin('mr_order_entry as o', 'dp.order_id', 'o.order_id')
@@ -3413,10 +3418,6 @@ class DashboardController extends Controller
             ->groupBy('o.mr_buyer_b_id', 'dp.mr_operation_type_id')
             ->get()
             ->keyBy('buyer_opr');
-        $planData = [];
-        $orderPullPoData  = [];
-        if($type == 1)
-        {
             $planData = DB::table('line_loading_plan as llp')
             ->join('mr_order_entry as o','llp.order_no','o.order_code')
             ->join('line_loading_target as llt','llp.id','llt.line_loading_id')
@@ -3451,6 +3452,18 @@ class DashboardController extends Controller
             $planData = collect($planData)->groupBy('b_id')->map(function($q){
                 return $q->sum('plan_target');
             });
+        }else{
+            $getProduction = DB::table('daily_productions as dp')
+            ->selectRaw("SUM(dp.prod_qty) as total_prod_qty, o.mr_buyer_b_id,dp.po_id,
+             CONCAT_WS('_', o.mr_buyer_b_id, dp.mr_operation_type_id) as buyer_opr")
+            ->leftJoin('mr_order_entry as o', 'dp.order_id', 'o.order_id')
+            // ->whereBetween('dp.prod_date', [$from_date, $to_date])
+            ->where('dp.status', 'Out')
+            ->where('dp.prod_unit_id', $unit_id)
+            ->whereIn('dp.po_id',$poIds)
+            ->groupBy('o.mr_buyer_b_id', 'dp.mr_operation_type_id')
+            ->get()
+            ->keyBy('buyer_opr');
         }
 
         $buyer = buyer_by_id();
@@ -3644,11 +3657,18 @@ class DashboardController extends Controller
                 ->where('dp.status', 'Out')
                 ->where('dp.prod_unit_id', $unit_id)
                 ->where('dp.mr_operation_type_id', $request->opr_id)
-                ->whereBetween('dp.prod_date', [$from_date, $to_date])
+
                 ->when($buyer_id != 0,function($q) use ($buyer_id){
                     $q->where('o.mr_buyer_b_id',$buyer_id);
+                })
+                ->when($type == 1,function($q) use ($from_date, $to_date){
+                    $q->whereBetween('dp.prod_date', [$from_date, $to_date]);
+                })
+                ->when($type == 2,function($q) use ($poIds){
+                    $q->whereIn('dp.po_id',$poIds);
                 });
-                // ->whereIn('dp.po_id',$poIds);
+
+
             $operation = [
                 1 => 'Cutting',
                 2 => 'Sewing',

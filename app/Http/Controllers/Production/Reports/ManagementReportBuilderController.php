@@ -1,10 +1,11 @@
 <?php
 namespace App\Http\Controllers\Production\Reports;
 
+use Str;
 use App\Models\Hr\Unit;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use DB, Str;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
 
 class ManagementReportBuilderController extends Controller
 {
@@ -51,6 +52,18 @@ class ManagementReportBuilderController extends Controller
                     $filename .= '.xlsx';
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
+                return response()->json($result);
+            }else if ($input['report_type'] == 'color_wise') {
+                $data = $this->colorWiseReport($input);
+                $result['input'] = $input;
+                $result['data'] = $data;
+                $urldata = http_build_query($input) . "\n";
+                $result['url_data'] = url("/merch/reports/builder?$urldata&export=excel");
+                // if (isset($input['export']) && $input['export'] == 'excel') {
+                //     $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                //     $filename .= '.xlsx';
+                //     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                // }
                 return response()->json($result);
             }
         } catch (\Exception $e) {
@@ -267,6 +280,253 @@ class ManagementReportBuilderController extends Controller
         $data['from_date'] = $from_date;
         $data['master_data'] = $prodPo;
         $data['to_date'] = $to_date;
+        return $data;
+    }
+
+    public function colorWiseReport($input)
+    {
+        $unit_id = $input['unit_id'];
+        $date = $input['production_date'];
+        $stl_id = isset($input['stl_id']) ? $input['stl_id']  : null;
+        $order_id = isset($input['order_id']) ? $input['order_id'] : null;
+        $po_no = isset($input['po_no']) ? $input['po_no'] : null;
+        $buyers = DB::table('mr_buyer')->select('b_shortname','b_id')->orderBy('b_id','asc')->get();
+        $purchaseOrders = DB::table('mr_purchase_order as po')
+        ->leftJoin('mr_order_entry as o', 'o.order_id', 'po.mr_order_entry_order_id')
+        ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+        ->leftJoin('mr_material_color as c', 'po.clr_id', 'c.clr_id')
+        ->where('po.po_ex_fty','>=',date('Y-m-d',strtotime($date.' -7 days')))
+        ->when($stl_id,function($q) use ($stl_id){
+            $q->where('s.stl_id',$stl_id);
+        })
+        ->when($order_id,function($q) use ($order_id){
+            $q->where('o.order_id',$order_id);
+        })
+        ->when($unit_id,function($q) use ($unit_id){
+            $q->where('o.unit_id',$unit_id);
+        })
+        ->when($po_no,function($q) use ($po_no){
+            $q->where('po.po_no','LIKE',"%{$po_no}%");
+        })
+        ->selectRaw("po.po_id,po.po_no,po.po_qty,po.po_ex_fty,o.order_id,o.order_code,s.stl_id,s.stl_no,
+        c.clr_id,c.clr_name,c.clr_code,c.clr_addt_name,o.mr_buyer_b_id as b_id")
+        ->get();
+
+        $productions =  DB::table('daily_productions as dp')
+        ->selectRaw("po_id,status,prod_qty,prod_date,mr_operation_type_id,CONCAT_WS('_',po_id,mr_operation_type_id,status) as gkey")
+        ->whereIn('po_id',collect($purchaseOrders)->pluck('po_id')->all())
+        ->when($unit_id,function($q) use ($unit_id){
+            $q->where('dp.prod_unit_id',$unit_id);
+        })
+        ->orderByDesc('prod_date')
+        ->get()->groupBy('gkey');
+
+        $getPacking = DB::table('mbm_production.pr_challan_child as pc')
+        ->join('mbm_production.pr_challan_master as pm','pc.pr_challan_master_id','pm.id')
+        ->where([['pm.unit_id', $unit_id],['pm.challan_type',0]])
+        ->whereIn('pc.po_id',collect($purchaseOrders)->pluck('po_id')->all())
+        ->selectRaw("pc.po_id,SUM(pc.shift_qty) as ship_qty")
+        ->groupBy('pc.po_id')
+        ->get()
+        ->pluck('ship_qty', 'po_id');
+
+
+        $buyers = $buyers->whereIn('b_id',collect($purchaseOrders)->pluck('b_id')->unique()->all());
+
+        $data = [];
+        $buyerPurchseOrders = $purchaseOrders->groupBy('b_id');
+        $buyer_total = [
+            'order_qty' => 0,
+            'plan_qty' => 0,
+            'cutting_out' => 0,
+            'total_cutting_out' => 0,
+            'sewing_in' => 0,
+            'total_sewing_in' => 0,
+            'sewing_in_wip' => 0,
+            'sewing_out' => 0,
+            'total_sewing_out' => 0,
+            'sewing_out_wip' => 0,
+            'wash_in' => 0,
+            'total_wash_in' => 0,
+            'wash_in_wip' => 0,
+            'wash_out' => 0,
+            'total_wash_out' => 0,
+            'wash_out_wip' => 0,
+            'finish_out' => 0,
+            'total_finish' => 0,
+            'finish_wip'   => 0
+        ];
+        foreach ($buyers as $key => $buyer) {
+            $styles = isset($buyerPurchseOrders[$buyer->b_id]) ? collect($buyerPurchseOrders[$buyer->b_id])->groupBy('stl_id') : [];
+            $style_total = (Object)[
+                'order_qty' => 0,
+                'plan_qty' => 0,
+                'cutting_out' => 0,
+                'total_cutting_out' => 0,
+                'sewing_in' => 0,
+                'total_sewing_in' => 0,
+                'sewing_in_wip' => 0,
+                'sewing_out' => 0,
+                'total_sewing_out' => 0,
+                'sewing_out_wip' => 0,
+                'wash_in' => 0,
+                'total_wash_in' => 0,
+                'wash_in_wip' => 0,
+                'wash_out' => 0,
+                'total_wash_out' => 0,
+                'wash_out_wip' => 0,
+                'finish_out' => 0,
+                'total_finish' => 0,
+                'finish_wip'   => 0
+            ];
+            $buyer->styles = collect($styles)->map(function($s) use ($productions,$getPacking,&$buyer_total,&$style_total,$date){
+                $stl = $s->first();
+                $style = (Object)[];
+                $style->stl_id = $stl->stl_id;
+                $style->stl_no = $stl->stl_no;
+                $order_total = (Object)[
+                    'order_qty' => 0,
+                    'plan_qty' => 0,
+                    'cutting_out' => 0,
+                    'total_cutting_out' => 0,
+                    'sewing_in' => 0,
+                    'total_sewing_in' => 0,
+                    'sewing_in_wip' => 0,
+                    'sewing_out' => 0,
+                    'total_sewing_out' => 0,
+                    'sewing_out_wip' => 0,
+                    'wash_in' => 0,
+                    'total_wash_in' => 0,
+                    'wash_in_wip' => 0,
+                    'wash_out' => 0,
+                    'total_wash_out' => 0,
+                    'wash_out_wip' => 0,
+                    'finish_out' => 0,
+                    'total_finish' => 0,
+                    'finish_wip'   => 0
+                ];
+                $style->orders = collect($s)->groupBy('order_id')->map(function($o) use ($productions,$getPacking,&$buyer_total,&$style_total,&$order_total,$date){
+                    $ord = $o->first();
+                    $order = (Object)[];
+                    $order->order_id = $ord->order_id;
+                    $order->order_no = $ord->order_code;
+                    $order->po_list = [];
+                    foreach ($o as $okey => $po) {
+                        $flag = false;
+                        $poData                       = (Object)[];
+                        $poData->po_id                = $po->po_id;
+                        $poData->po_no                = $po->po_no;
+                        $poData->po_ex_fty            = $po->po_ex_fty;
+                        $poData->po_qty               = $po->po_qty;
+                        $poData->shipped_qty          = $getPacking[$po->po_id] ?? 0;
+                        if($poData->shipped_qty > 0)
+                        {
+                            if(round(($poData->shipped_qty/$poData->po_qty) * 100) < 98)
+                            {
+                                $flag = true;
+                            }
+                        }else{
+                            $flag = true;
+                        }
+                        if($flag)
+                        {
+                            $poCuttOutKey   = $po->po_id.'_1_Out';
+                            $poSewingInKey  = $po->po_id.'_2_In';
+                            $poSewingOutKey = $po->po_id.'_2_Out';
+                            $poWashInKey    = $po->po_id.'_9_In';
+                            $poWashOutKey   = $po->po_id.'_9_Out';
+                            $poFinishOutKey = $po->po_id.'_3_Out';
+
+                            $poPoructionCuttingOut    = $productions[$poCuttOutKey] ?? collect([]);
+                            $poPoructionSewingIn      = $productions[$poSewingInKey] ?? collect([]);
+                            $poPoructionSewingOut     = $productions[$poSewingOutKey] ?? collect([]);
+                            $poPoructionWashIn        = $productions[$poWashInKey] ?? collect([]);
+                            $poPoructionWashOut       = $productions[$poWashOutKey] ?? collect([]);
+                            $poPoructionFinishOut     = $productions[$poFinishOutKey] ?? collect([]);
+
+                            $poData->plan_pct             = (int) 103;
+                            $poData->plan_qty             = (int) ceil($poData->po_qty * ($poData->plan_pct/100));
+                            $poData->cutting_out          = $poPoructionCuttingOut->where('prod_date',$date)->sum('prod_qty') ?? 0;
+                            $poData->total_cutting_out    = $poPoructionCuttingOut->sum('prod_qty') ?? 0;
+                            $poData->cutting_pct          = ($poData->total_cutting_out > 0 && $poData->po_qty > 0) ? number_format((($poData->total_cutting_out/$poData->po_qty)*100),2,'.','') : 0;
+                            $poData->sewing_in            = $poPoructionSewingIn->where('prod_date',$date)->sum('prod_qty') ?? 0;
+                            $poData->total_sewing_in      = $poPoructionSewingIn->sum('prod_qty') ?? 0;
+                            $poData->sewing_in_wip        = $poData->total_cutting_out - $poData->total_sewing_in;
+                            $poData->sewing_out           = $poPoructionSewingOut->where('prod_date',$date)->sum('prod_qty') ?? 0;
+                            $poData->total_sewing_out     = $poPoructionSewingOut->sum('prod_qty') ?? 0;
+                            $poData->sewing_out_wip       = $poData->total_sewing_in  - $poData->total_sewing_out;
+                            $poData->wash_in              = $poPoructionWashIn->where('prod_date',$date)->sum('prod_qty') ?? 0;
+                            $poData->total_wash_in        = $poPoructionWashIn->sum('prod_qty') ?? 0;
+                            $poData->wash_in_wip          = $poData->total_sewing_out - $poData->total_wash_in;
+                            $poData->wash_out             = $poPoructionWashOut->where('prod_date',$date)->sum('prod_qty') ?? 0;
+                            $poData->total_wash_out       = $poPoructionWashOut->sum('prod_qty') ?? 0;
+                            $poData->wash_out_wip         = $poData->total_wash_in - $poData->total_wash_out;
+                            $poData->finish_out           = $poPoructionFinishOut->where('prod_date',$date)->sum('prod_qty') ?? 0;
+                            $poData->total_finish         = $poPoructionFinishOut->sum('prod_qty') ?? 0;
+                            $poData->finish_wip           = $poData->total_wash_out - $poData->total_finish;
+
+                            $order->po_list[] = $poData;
+
+                            $order_total->order_qty += $poData->po_qty;
+                            $order_total->plan_qty += $poData->plan_qty;
+                            $order_total->cutting_out += $poData->cutting_out;
+                            $order_total->total_cutting_out += $poData->total_cutting_out;
+                            $order_total->sewing_in += $poData->sewing_in;
+                            $order_total->total_sewing_in += $poData->total_sewing_in;
+                            $order_total->sewing_in_wip += $poData->sewing_in_wip;
+                            $order_total->sewing_out += $poData->sewing_out;
+                            $order_total->total_sewing_out += $poData->total_sewing_out;
+                            $order_total->sewing_out_wip += $poData->sewing_out_wip ;
+                            $order_total->wash_in += $poData->wash_in;
+                            $order_total->total_wash_in += $poData->total_wash_in;
+                            $order_total->wash_in_wip += $poData->wash_in_wip;
+                            $order_total->wash_out += $poData->wash_out;
+                            $order_total->total_wash_out += $poData->total_wash_out;
+                            $order_total->wash_out_wip += $poData->wash_out_wip;
+                            $order_total->finish_out += $poData->finish_out;
+                            $order_total->total_finish += $poData->total_finish;
+                            $order_total->finish_wip   += $poData->finish_wip;
+
+                            $style_total->order_qty += $poData->po_qty;
+                            $style_total->plan_qty += $poData->plan_qty;
+                            $style_total->cutting_out += $poData->cutting_out;
+                            $style_total->total_cutting_out += $poData->total_cutting_out;
+                            $style_total->sewing_in += $poData->sewing_in;
+                            $style_total->total_sewing_in += $poData->total_sewing_in;
+                            $style_total->sewing_in_wip += $poData->sewing_in_wip;
+                            $style_total->sewing_out += $poData->sewing_out;
+                            $style_total->total_sewing_out += $poData->total_sewing_out;
+                            $style_total->sewing_out_wip += $poData->sewing_out_wip ;
+                            $style_total->wash_in += $poData->wash_in;
+                            $style_total->total_wash_in += $poData->total_wash_in;
+                            $style_total->wash_in_wip += $poData->wash_in_wip;
+                            $style_total->wash_out += $poData->wash_out;
+                            $style_total->total_wash_out += $poData->total_wash_out;
+                            $style_total->wash_out_wip += $poData->wash_out_wip;
+                            $style_total->finish_out += $poData->finish_out;
+                            $style_total->total_finish += $poData->total_finish;
+                            $style_total->finish_wip   += $poData->finish_wip;
+                        }
+
+                    }
+                    $order->total_row = count($order->po_list);
+                    return $order->total_row > 0 ? $order : null;
+                })->filter()->values();
+                $style->total = $order_total;
+                $style->total_row = collect($style->orders)->sum('total_row');
+                $style->total_order = collect($style->orders)->count();
+                return $style->total_row > 0 ? $style : null;
+            })->filter()->values();
+            $buyer->total = $style_total;
+            $buyer->total_row = collect($buyer->styles)->sum('total_row');
+            $buyer->total_style = collect($buyer->styles)->count();
+            // dd($buyer->total_row);
+            if($buyer->total_row > 0)
+            {
+                $data[] = $buyer;
+            }
+        }
+
         return $data;
     }
 }

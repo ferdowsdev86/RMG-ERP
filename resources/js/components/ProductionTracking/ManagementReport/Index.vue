@@ -131,11 +131,12 @@
                     <div v-else >
                         <div class="row" id="printArea">
                             <div class="col-md-12 pl-5"  v-if="renderHtml">
-                                <a :href="urldata" target="_blank" class="btn btn-xs btn-success hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                                <!-- <a :href="urldata" target="_blank" class="btn btn-xs btn-success hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                                     <i class="fa fa-file-excel-o"></i>
-                                </a>
+                                </a> -->
+                                <button type="button" @click="excelDownload()"  class="btn btn-xs btn-success hidden-print"><i class="fa fa-file-excel-o"></i></button>
                             </div>
-                            <div class="col-md-12" v-html="renderHtml"></div>
+                            <div class="col-md-12" v-html="renderHtml" style="font-family: Poppins, sans-serif;"></div>
                         </div>
                     </div>
                 </template>
@@ -146,7 +147,8 @@
                     <FinishingWIPReport :tableData="tableData" :headerData="headerData" :by_qr="by_qr" :fields="fields" />
                 </template>
                 <template v-else>
-                    <router-view
+                    <div class="report-section" id="report-section-container">
+                        <router-view
                         :key="$route.path"
                         :attributes="attributes"
                         :fields="fields"
@@ -154,6 +156,8 @@
                         :static_reports="static_layout_reports"
                         v-if="reportShow">
                     </router-view>
+                    </div>
+
                 </template>
 
             </div>
@@ -218,8 +222,9 @@ export default {
                 { key: "Finishing Line Wise Report", value: "finishing_line_wise"},
                 { key: "Wash Send & Receive Report", value: "wash_send_receive"},
                 { key: "Cut to Ship Report", value: "cut_to_ship"},
+                { key: "Color Wise Report", value: "color_wise"},
             ],
-            static_layout_reports:['cutting_daily_production','sewing_line_wise','finishing_line_wise','wash_send_receive','cut_to_ship'],
+            static_layout_reports:['cutting_daily_production','sewing_line_wise','finishing_line_wise','wash_send_receive','cut_to_ship','color_wise'],
             dynamic_layout_reports:[],
             floorSection:true,
             styleSection:true,
@@ -415,6 +420,14 @@ export default {
                 this.orderSection=true;
                 this.fields.production_date = this.attributes.today;
                 this.filter();
+            }else if(['color_wise'].includes(this.fields.report_type))
+            {
+                this.floorSection=false;
+                this.indStyleSection=true;
+                this.poInputSection=true;
+                this.orderSection=true;
+                this.fields.production_date = this.attributes.current_date;
+                this.filter();
             }else{
                 this.styleSection=true;
                 this.poSection=true;
@@ -587,6 +600,16 @@ export default {
                     });
             }
         },
+        excelDownload(type) {
+            var myBlob =  new Blob( [$("#excelArea").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = this.fields.report_type+"-report.xls";
+            a.click();
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+        },
     },
 
     mounted() {
@@ -611,6 +634,9 @@ export default {
 };
 </script>
 <style scoped>
+body {
+    font-family: Poppins, sans-serif;
+        }
 .custom-control-label {
     min-width: 45px;
 }

@@ -71,12 +71,15 @@ class HourlyProductionEntryController extends Controller
         // dd(request()->all());
 
         $targets = DB::table("pt_sewing_daily_line_targets")
-            ->where(['hr_unit_id'=>$request->unit_id, 'production_date'=>$request->production_date])
-            ->where('opr_id', $request->opr_id)->get();
+                        ->where(['hr_unit_id'=>$request->unit_id, 'production_date'=>$request->production_date])
+                        ->whereNotIn('hr_line_id', [458, 471])
+                        ->where('opr_id', $request->opr_id)->get();
 
         // dd($targets, $targets->pluck('hr_line_id'));
 
-        $lines = $targets->pluck('hr_line_id')->toArray();
+        $lines = $targets->pluck('hr_line_id')->filter(function($line) {
+            return !in_array($line, [458, 471]);
+        })->toArray();
 
         $productions = DB::table("hourly_production_outputs")
                             ->where('nth_hour', $request->hour)

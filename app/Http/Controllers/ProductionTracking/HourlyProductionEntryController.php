@@ -70,12 +70,15 @@ class HourlyProductionEntryController extends Controller
 
         $turnOfSize = false;
 
-        // dd(request()->all());
-
         $targets = DB::table("pt_sewing_daily_line_targets")
                         ->where(['hr_unit_id'=>$request->unit_id, 'production_date'=>$request->production_date])
-                        ->whereNotIn('hr_line_id', [458, 471])
-                        ->where('opr_id', $request->opr_id)->get();
+                        ->whereNotIn('hr_line_id', [458, 471]);
+        
+        if (request()->floors && count(request()->floors) > 0 && !in_array('all', request()->floors)) {
+            $targets = $targets->whereIn('hr_floor_id', request()->floors);
+        }
+
+        $targets = $targets->where('opr_id', $request->opr_id)->get();
 
         // dd($targets, $targets->pluck('hr_line_id'));
 

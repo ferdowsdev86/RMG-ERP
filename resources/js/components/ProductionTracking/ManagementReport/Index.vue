@@ -134,9 +134,9 @@
                                 <!-- <a :href="urldata" target="_blank" class="btn btn-xs btn-success hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                                     <i class="fa fa-file-excel-o"></i>
                                 </a> -->
-                                <button type="button" @click="excelDownload(1)"  class="btn btn-xs btn-success hidden-print"><i class="fa fa-file-excel-o"></i></button>
+                                <button type="button" @click="excelDownload()"  class="btn btn-xs btn-success hidden-print"><i class="fa fa-file-excel-o"></i></button>
                             </div>
-                            <div class="col-md-12" v-html="renderHtml"></div>
+                            <div class="col-md-12" v-html="renderHtml" style="font-family: Poppins, sans-serif;"></div>
                         </div>
                     </div>
                 </template>
@@ -606,7 +606,7 @@ export default {
             var a = document.createElement("a");
             document.body.appendChild(a);
             a.href = url;
-            a.download = (type == 1 ? "cutting-production" : "")+"-report.xls";
+            a.download = this.fields.report_type+"-report.xls";
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },
@@ -634,6 +634,9 @@ export default {
 };
 </script>
 <style scoped>
+body {
+    font-family: Poppins, sans-serif;
+        }
 .custom-control-label {
     min-width: 45px;
 }

@@ -15,10 +15,10 @@
                 </thead>
         </table>
     </div>
-    <div class="col-sm-12 table-responsive py-0"  style="height: calc(100vh - 185px);overflow: scroll;">
-        <table class="table table-bordered table-sm" style="font-size:11px;width: 100% !important;">
+    <div class="col-sm-12 table-responsive py-0"  id="excelArea" style="height: calc(100vh - 185px);overflow: scroll;">
+        <table class="table table-bordered table-sm" style="font-size:11px;width: 100% !important;"  border="1">
             <thead>
-            <tr class="text-center  sticky-header">
+            <tr class="text-center  top-header">
                 <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;" rowspan="2">BUYER <br> NAME</th>
                 <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;" rowspan="2">STYLE NAME</th>
                 <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;" rowspan="2">PO NO.</th>

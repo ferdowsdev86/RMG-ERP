@@ -255,7 +255,7 @@ export default {
                                 
                                 // let timekey = today.getMonth()+1 + '' +today.getDate() + '' +today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
                                 
-                                let timekey = row.ssid + '' +today.getDate() + '' + today.getMinutes();
+                                let timekey = row.ssid + '' +today.getDate() + ''+ today.getHours()+'' + today.getMinutes();
                                 
                                 var data = '';
                                 for (let i = 0; i < noRange.length; i++) {
@@ -272,7 +272,7 @@ export default {
                                     d['size'] = row.size;
                                     d['shade'] = row.shade;
                                     d['shrinkage'] = row.shrinkage;
-                                    let random = Math.floor(1000 + Math.random() * 9000);
+                                    let random = Math.floor(100 + Math.random() * 999);
                                     data = 'ID%3A'+po.po_id+'%0Asl%3A'+timekey+''+i+''+autoInc+''+random+'%0Ass%3A'+today.getDate();
                                     autoInc++;
                                     // console.log(autoInc);
@@ -291,7 +291,7 @@ export default {
                             let po_info = [];
                             let noRange = _.range(parseInt(row.qty));
                             const today = new Date();
-                            let timekey = row.ssid + '' +today.getDate() + '' + today.getMinutes();
+                            let timekey = row.ssid + '' +today.getDate() + ''+ today.getHours()+'' + today.getMinutes();
                             var data = '';
                             for (let i = 0; i < noRange.length; i++) {
                                 let d = [];
@@ -307,8 +307,8 @@ export default {
                                 d['size'] = row.size;
                                 d['shade'] = row.shade;
                                 d['shrinkage'] = row.shrinkage;
-                                let random = Math.floor(1000 + Math.random() * 9000);
-                                data = 'ID%3A'+po.po_id+'%0Asl%3A'+timekey+''+i+''+autoInc+''+random+'%0Ass%3A'+today.getDate();
+                                let random = Math.floor(100 + Math.random() * 999);
+                                data = 'ID%3A'+row.po_id+'%0Asl%3A'+timekey+''+i+''+autoInc+''+random+'%0Ass%3A'+today.getDate();
                                 autoInc++;
                                 // d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
                                 d['url'] = "https://api.qrserver.com/v1/create-qr-code/?size=60x60&data="+data;
@@ -408,7 +408,7 @@ export default {
                     // console.log(noRange);
                     const today = new Date();
                     // let timekey = today.getHours()+''+today.getMinutes()+''+today.getSeconds();
-                    let timekey = row.ssid + '' +today.getDate() + '' + today.getMinutes();
+                    let timekey = row.ssid + '' +today.getDate() + '' + today.getHours()+''+today.getMinutes();
                     var data = '';
                     for (let i = 0; i < noRange.length; i++) {
                         let d = [];
@@ -425,7 +425,7 @@ export default {
                         d['shade'] = row.shade;
                         d['shrinkage'] = row.shrinkage;
                         // data = 'ID%3A'+po.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+row.ssid;
-                        let random = Math.floor(1000 + Math.random() * 9000);
+                        let random = Math.floor(100 + Math.random() * 999);
                         data = 'ID%3A'+po.po_id+'%0Asl%3A'+timekey+''+i+''+autoInc+''+random+'%0Ass%3A'+today.getDate();
                         autoInc++;
                         // d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
@@ -438,7 +438,7 @@ export default {
                 // console.log(noRange);
                 const today = new Date();
                 // let timekey = today.getHours()+''+today.getMinutes()+''+today.getSeconds();
-                let timekey = row.ssid + '' +today.getDate() + '' + today.getMinutes();
+                let timekey = row.ssid + '' +today.getDate() + '' + today.getHours()+''+ today.getMinutes();
                 var data = '';
                 for (let i = 0; i < noRange.length; i++) {
                     let d = [];
@@ -455,8 +455,8 @@ export default {
                     d['shade'] = row.shade;
                     d['shrinkage'] = row.shrinkage;
                     // data = 'ID%3A'+row.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+row.ssid;
-                    let random = Math.floor(1000 + Math.random() * 9000);
-                    data = 'ID%3A'+po.po_id+'%0Asl%3A'+timekey+''+i+''+autoInc+''+random+'%0Ass%3A'+today.getDate();
+                    let random = Math.floor(100 + Math.random() * 999);
+                    data = 'ID%3A'+row.po_id+'%0Asl%3A'+timekey+''+i+''+autoInc+''+random+'%0Ass%3A'+today.getDate();
                     autoInc++;
                     // d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
                     d['url'] = "https://api.qrserver.com/v1/create-qr-code/?size=60x60&data="+data;

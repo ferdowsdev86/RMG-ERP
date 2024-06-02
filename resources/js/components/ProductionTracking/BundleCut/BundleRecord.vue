@@ -237,6 +237,7 @@ export default {
             this.isBlukPoProcess = true;
             this.isGrpPoProcess = true;
             this.po_info = [];
+            let autoInc = 1;
             const records = Object.values(item.records);
             records.map(size => {
                 let _size = Object.values(size);
@@ -250,10 +251,12 @@ export default {
                             let po_size = Object.values(row.po_info);
                             po_size.map(po => {
                                 let noRange = _.range(parseInt(po.qty));
-                                // console.log(noRange);
                                 const today = new Date();
-                                // let timekey = today.getHours()+''+today.getMinutes()+''+today.getSeconds();
-                                let timekey = today.getMonth()+1 + '' +today.getDate() + '' +today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
+                                
+                                // let timekey = today.getMonth()+1 + '' +today.getDate() + '' +today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
+                                
+                                let timekey = row.ssid + '' +today.getDate() + '' + today.getMinutes();
+                                
                                 var data = '';
                                 for (let i = 0; i < noRange.length; i++) {
                                     let d = [];
@@ -269,7 +272,10 @@ export default {
                                     d['size'] = row.size;
                                     d['shade'] = row.shade;
                                     d['shrinkage'] = row.shrinkage;
-                                    data = 'ID%3A'+po.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+row.ssid;
+                                    let random = Math.floor(1000 + Math.random() * 9000);
+                                    data = 'ID%3A'+po.po_id+'%0Asl%3A'+timekey+''+i+''+autoInc+''+random+'%0Ass%3A'+today.getDate();
+                                    autoInc++;
+                                    // console.log(autoInc);
                                     // d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
                                     d['url'] = "https://api.qrserver.com/v1/create-qr-code/?size=60x60&data="+data;
                                     this.po_info.push(d)
@@ -285,7 +291,7 @@ export default {
                             let po_info = [];
                             let noRange = _.range(parseInt(row.qty));
                             const today = new Date();
-                            let timekey = today.getMonth()+1 + '' +today.getDate() + '' +today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
+                            let timekey = row.ssid + '' +today.getDate() + '' + today.getMinutes();
                             var data = '';
                             for (let i = 0; i < noRange.length; i++) {
                                 let d = [];
@@ -301,7 +307,9 @@ export default {
                                 d['size'] = row.size;
                                 d['shade'] = row.shade;
                                 d['shrinkage'] = row.shrinkage;
-                                data = 'ID%3A'+row.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+row.ssid;
+                                let random = Math.floor(1000 + Math.random() * 9000);
+                                data = 'ID%3A'+po.po_id+'%0Asl%3A'+timekey+''+i+''+autoInc+''+random+'%0Ass%3A'+today.getDate();
+                                autoInc++;
                                 // d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
                                 d['url'] = "https://api.qrserver.com/v1/create-qr-code/?size=60x60&data="+data;
                                 this.po_info.push(d)
@@ -329,6 +337,7 @@ export default {
             }
         },
         async printGrpPo (item, _row) {
+            // it's off
             // this.isBlukPoProcess = false;
             this.isGrpPoProcess = true;
             let _r = Object.values(_row);
@@ -388,7 +397,7 @@ export default {
             //     $.notify('In Quantity less than 1!', 'error');
             //     return ;
             // }
-
+            let autoInc = 1;
             this.print_po = item;
 
             this.po_info = [];
@@ -399,7 +408,7 @@ export default {
                     // console.log(noRange);
                     const today = new Date();
                     // let timekey = today.getHours()+''+today.getMinutes()+''+today.getSeconds();
-                    let timekey = today.getMonth()+1 + '' +today.getDate() + '' +today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
+                    let timekey = row.ssid + '' +today.getDate() + '' + today.getMinutes();
                     var data = '';
                     for (let i = 0; i < noRange.length; i++) {
                         let d = [];
@@ -415,7 +424,10 @@ export default {
                         d['size'] = row.size;
                         d['shade'] = row.shade;
                         d['shrinkage'] = row.shrinkage;
-                        data = 'ID%3A'+po.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+row.ssid;
+                        // data = 'ID%3A'+po.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+row.ssid;
+                        let random = Math.floor(1000 + Math.random() * 9000);
+                        data = 'ID%3A'+po.po_id+'%0Asl%3A'+timekey+''+i+''+autoInc+''+random+'%0Ass%3A'+today.getDate();
+                        autoInc++;
                         // d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
                         d['url'] = "https://api.qrserver.com/v1/create-qr-code/?size=60x60&data="+data;
                         this.po_info.push(d)
@@ -426,7 +438,7 @@ export default {
                 // console.log(noRange);
                 const today = new Date();
                 // let timekey = today.getHours()+''+today.getMinutes()+''+today.getSeconds();
-                let timekey = today.getMonth()+1 + '' +today.getDate() + '' +today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
+                let timekey = row.ssid + '' +today.getDate() + '' + today.getMinutes();
                 var data = '';
                 for (let i = 0; i < noRange.length; i++) {
                     let d = [];
@@ -442,34 +454,16 @@ export default {
                     d['size'] = row.size;
                     d['shade'] = row.shade;
                     d['shrinkage'] = row.shrinkage;
-                    data = 'ID%3A'+row.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+row.ssid;
+                    // data = 'ID%3A'+row.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+row.ssid;
+                    let random = Math.floor(1000 + Math.random() * 9000);
+                    data = 'ID%3A'+po.po_id+'%0Asl%3A'+timekey+''+i+''+autoInc+''+random+'%0Ass%3A'+today.getDate();
+                    autoInc++;
                     // d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
                     d['url'] = "https://api.qrserver.com/v1/create-qr-code/?size=60x60&data="+data;
                     this.po_info.push(d)
                 }
             }
-            // console.log(this.po_info)
             
-
-
-            /*noRange.forEach(i=>{
-                let d = [];
-                d['master_id'] = item.id;
-                d['ssid'] = item.ssid;
-                d['po_no'] = row.po_no; //po.po_no;
-                d['code'] = item.code;
-                d['clr_name'] = row.po_remarks; //item.clr_name;
-                d['stl_no'] = row.stl_no;
-                d['cut_no'] = item.cut_no;
-                d['bundle_no'] = row.bundle_no;
-                d['line_name'] = row.line_name;
-                d['size'] = row.size;
-                d['shade'] = row.shade;
-                d['shrinkage'] = row.shrinkage;
-                data = 'ID%3A'+item.po_id+'%0Asl%3A'+timekey+''+i+'%0Ass%3A'+item.ssid;
-                d['url'] = "https://chart.googleapis.com/chart?cht=qr&chl="+data+"&chs=70x70&choe=UTF-8&chld=L|2";
-                this.po_info.push(d)
-            });*/
             row.printed = 'bg-printed';
             // console.log(this.po_info)
             if(this.po_info.length > 0){

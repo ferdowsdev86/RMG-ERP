@@ -169,7 +169,7 @@ $(function () {
 import HoulyOutputTable from './components/HourlyOutputTable.vue';
 
 export default {
-    name: "DailyProductionManage",
+    name: "HourlyProductionManage",
     props: ['attributes'],
     components: { HoulyOutputTable },
     data() {

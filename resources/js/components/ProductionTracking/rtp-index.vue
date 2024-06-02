@@ -30,6 +30,12 @@
                                 <label for="unit"> Unit</label>
                             </div>
                         </div>
+                        <div class="col pb-0">
+                            <div class="custom-control custom-switch">
+                                <input type="checkbox" class="custom-control-input" id="new_method" v-model="fields.new" checked="">
+                                <label class="custom-control-label" for="new_method">New Method</label>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -76,6 +82,7 @@ export default {
                     unit_id: null,
                     floor_id: null,
                     production_date: "",
+                    new: true
                 }
             }
         },
@@ -87,7 +94,7 @@ export default {
                 this.floors = this.attributes.floors[this.fields.unit_id]
             },
             openScreen(floor) {
-                let url = `${window.location.href}-details?date=${this.fields.production_date}&unit_id=${this.fields.unit_id}&floor=${floor}`
+                let url = `${window.location.href}-details?date=${this.fields.production_date}&unit_id=${this.fields.unit_id}&floor=${floor}&new=${this.fields.new}`
                 console.log(url);
                 window.open(url, '_blank');
             }

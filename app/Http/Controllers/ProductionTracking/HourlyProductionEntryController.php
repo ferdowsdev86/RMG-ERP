@@ -12,11 +12,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Response;
+use App\Events\HourlyProductionUpdateEvent;
 use App\Exceptions\UserDisplayableException;
 use App\Models\ProductionTracking\ProductionOutputAction;
 use App\Models\ProductionTracking\Sewing\DailyLineTarget;
 use App\Models\ProductionTracking\Sewing\DailyProduction;
 use App\Services\ProductionTracking\DailyProductionListService;
+use App\Services\ProductionTracking\HourlyProductionOutputService;
 
 class HourlyProductionEntryController extends Controller
 {
@@ -71,12 +73,15 @@ class HourlyProductionEntryController extends Controller
         // dd(request()->all());
 
         $targets = DB::table("pt_sewing_daily_line_targets")
-            ->where(['hr_unit_id'=>$request->unit_id, 'production_date'=>$request->production_date])
-            ->where('opr_id', $request->opr_id)->get();
+                        ->where(['hr_unit_id'=>$request->unit_id, 'production_date'=>$request->production_date])
+                        ->whereNotIn('hr_line_id', [458, 471])
+                        ->where('opr_id', $request->opr_id)->get();
 
         // dd($targets, $targets->pluck('hr_line_id'));
 
-        $lines = $targets->pluck('hr_line_id')->toArray();
+        $lines = $targets->pluck('hr_line_id')->filter(function($line) {
+            return !in_array($line, [458, 471]);
+        })->toArray();
 
         $productions = DB::table("hourly_production_outputs")
                             ->where('nth_hour', $request->hour)
@@ -120,11 +125,24 @@ class HourlyProductionEntryController extends Controller
     public function store(Request $request)
     {
         DB::beginTransaction();
+        $data = [];
         try {
-            collect($request['data'])->map(function ($d) use ($request) {
-                collect($d)->map(function($x) use ($request) {
+            collect($request['data'])->map(function ($d) use ($request, &$data) {
+                collect($d)->map(function($x) use ($request, &$data) {
+                    $data[] = [
+                        'production_date' => $x['hour_input']['production_date'],
+                        'hr_floor_id' => $x['hr_floor_id'],
+                        'hr_line_id' => $x['hour_input']['hr_line_id'],
+                        'production_hrs' => $x['hour'],
+                        'target_qty' => $x['target_qty'],
+                        'daily_production_id' => $x['hour_input']['daily_production_id'],
+                        'nth_hour' => $x['hour_input']['nth_hour'],
+                        'prod_qty' => $x['hour_input']['prod_qty'],
+                        'daily_total' => 0
+                    ];
+
                     if ($x['hour_input']['id'] == null && (int)$x['hour_input']['prod_qty'] > 0) {
-                        DB::table('hourly_production_outputs')->insert([
+                        $inserted = DB::table('hourly_production_outputs')->insert([
                             'production_date' => $x['hour_input']['production_date'],
                             'hr_line_id' => $x['hour_input']['hr_line_id'],
                             'daily_production_id' => $x['hour_input']['daily_production_id'],
@@ -133,6 +151,7 @@ class HourlyProductionEntryController extends Controller
                             'created_at' => Carbon::now(),
                             'created_by' => auth()->user()->id
                         ]);
+
                     }
     
                     if (!is_null($x['hour_input']['id'])) {
@@ -150,6 +169,10 @@ class HourlyProductionEntryController extends Controller
             });
     
             DB::commit();
+
+            foreach ($data as $d) {
+                event(new HourlyProductionUpdateEvent($d));
+            }
 
             return response()->json(['message' => 'Data has been saved successuflly!'], 200);
         } catch (Exception $exception) {

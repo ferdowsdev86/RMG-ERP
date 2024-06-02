@@ -380,11 +380,14 @@ class LineLoadingPlanController extends Controller
                                     $details = [];
                                     foreach ($dates as $pkey => $dData) {
                                         $hour = (int)$row[$pkey]??0;
+                                        $manPower = (int)$row[$manPowerKey]??0;
                                         if(is_numeric($hour) && $hour > 0) {
                                             $targetHrsDate[] = $dData;
                                             $details[] = [
                                                 'plan_date' => $dData,
                                                 'target_hour' => $hour,
+                                                'working_hour' => $hour * $manPower,
+                                                'ot_hour' => $hour - 8 >= 0 ? ($hour - 8) * $manPower : 0
                                             ];
                                         }
                                     }
@@ -414,6 +417,7 @@ class LineLoadingPlanController extends Controller
                                     $targetHrs[] = [
                                         'unit_id' => $request->unit,
                                         'line' => $row[$lineKey] ?? '',
+                                        'man_power' => $row[$manPowerKey]??0,
                                         'plan_month_year' => $planMonYear,
                                         'line_id' => $lineId,
                                         'details' => $details
@@ -426,6 +430,7 @@ class LineLoadingPlanController extends Controller
             }
              
             if (count($targetHrs) > 0) {
+                // dd($targetHrs);
                 $targetHrsDetails = array_column($targetHrs, 'details');
 
                 $targetHrsMonthYearDate = array_values(array_unique($targetHrsDate))[0];

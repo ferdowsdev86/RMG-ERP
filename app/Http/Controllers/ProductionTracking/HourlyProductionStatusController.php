@@ -349,9 +349,7 @@ class HourlyProductionStatusController extends Controller
                     $prodData = [];
     
                     // dump(collect($dailyLineTarget)->pluck('hr_line_id'));
-                    $lineId = collect($dailyLineTarget)->pluck('hr_line_id')->filter(function ($line) {
-                        return !in_array($line, [458, 471]);
-                    });
+                    $lineId = collect($dailyLineTarget)->pluck('hr_line_id');
                     // dd($lineId);
                     $hourData = DB::table('hourly_production_outputs as h')
                                     ->select('h.production_date', 'pt.hr_unit_id as prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', 
@@ -436,9 +434,7 @@ class HourlyProductionStatusController extends Controller
                     $data['daily_target'] = $queryDailyLine->get()->keyBy('hr_line_id')->groupBy('hr_floor_id', true);
                     
                     // $lineId = collect($dailyLineTarget)->pluck('hr_line_id');
-                    $lineId = collect($dailyLineTarget)->pluck('hr_line_id')->filter(function ($line) {
-                        return !in_array($line, [458, 471]);
-                    });
+                    $lineId = collect($dailyLineTarget)->pluck('hr_line_id');
                     $hourData = DB::table('hourly_production_outputs as h')
                                     ->select('h.production_date', 'pt.hr_unit_id as prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', 
                                     DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), 

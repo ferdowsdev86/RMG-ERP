@@ -22,9 +22,9 @@
                             </div>
                             <div class="col-2 pb-0 pr-0">
                                 <div class="form-group has-float-label has-required select-search-group">
-                                    <v-select v-model="fields.opr_id" label="opr_name"
-                                        :reduce="opr_name => opr_name.opr_id" :filterable="false"
-                                        :options="attributes.operation_types" @input="onSearch" id="operation-type"
+                                    <v-select v-model="fields.opr_id" label="label"
+                                        :reduce="item => item.value" :filterable="false"
+                                        :options="[{'label': 'Sewing', 'value': 2}]" @input="onSearch" id="operation-type"
                                         placeholder="Type to search operation ...">
                                     </v-select>
                                     <label for="operation-type"> Operation Type</label>
@@ -47,8 +47,12 @@
                             </div>
                             <div class="col-1 pb-0 pr-0">
                                 <div class="form-group has-float-label">
-                                   <input type="text" id="hour" class="form-control" v-model="fields.hour">
-                                   <label for="hour">Hour</label>
+                                    <v-select v-model="fields.hour" label="label"
+                                        :reduce="item => item.value" :filterable="false"
+                                        :options="hours" id="nth_hour"
+                                        placeholder="Type to search operation ...">
+                                    </v-select>
+                                    <label for="nth_hour"> Nth Hour</label>
                                 </div>
                             </div>
                             <div class="col-2 pb-0 pr-0">
@@ -123,7 +127,7 @@
 
                                                 <template v-for="(tar_data, fk) in result_data">
                                                     <tbody class="auto_fixed_sec">
-                                                        <tr class="type-active">
+                                                        <tr class="type-active" style="background: #e8e6d3;">
                                                             <td colspan="2">&nbsp;</td>
                                                             <td colspan="3">
                                                                 <h4 class="capilize">Floor: {{ tar_data[0].floor_name }}</h4>
@@ -190,6 +194,23 @@ export default {
                 production_date: '',
                 floors: []
             },
+            hours: [
+                {'label': '1st', 'value': 1},
+                {'label': '2nd', 'value': 2},
+                {'label': '3rd', 'value': 3},
+                {'label': '4th', 'value': 4},
+                {'label': '5th', 'value': 5},
+                {'label': '6th', 'value': 6},
+                {'label': '7th', 'value': 7},
+                {'label': '8th', 'value': 8},
+                {'label': '9th', 'value': 9},
+                {'label': '10th', 'value': 10},
+                {'label': '11th', 'value': 11},
+                {'label': '12th', 'value': 12},
+                {'label': '13th', 'value': 13},
+                {'label': '14th', 'value': 14},
+                {'label': '15th', 'value': 15},
+            ],
             floors: [],
             in_disable: false,
             out_disable: false,
@@ -274,6 +295,9 @@ export default {
     },
     created() {
         this.fields.production_date = this.attributes.current_date;
+    },
+    mounted() {
+        this.fields.hour = this.attributes.nth_hour;
     },
     methods: {
         save() {
@@ -509,8 +533,7 @@ export default {
                     .then(response => {
                         // if (response.data.type === 'success') {
                             
-                            this.result_data = Object.values(response.data);
-                            console.log(Object.values(response.data));
+                            this.result_data = Object.values(response.data).reverse();
                             
                             // console.log(response.data.value);
                             this.loading = false;

@@ -12,7 +12,7 @@
             </thead>
         </table>
     </div>
-    <div class="col-sm-12 table-responsive py-0" id="excelArea"  style="height: calc(100vh - 185px);overflow: scroll;">
+    <div class="col-sm-12 table-responsive py-0" id="excelArea"  style="height: calc(100vh - 185px);overflow: scroll;font-family: Poppins, sans-serif;">
         <table class="table table-bordered table-sm" id="cutting-report" style="width: 100% !important;" border="1">
             <thead>
              <tr class="text-center top-header">

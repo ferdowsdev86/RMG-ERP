@@ -106,6 +106,7 @@ class WashSendReceiveStatusController extends Controller
                                         })
                                         // ->whereIn('p.po_id',$po_ids)
                                         ->where('pt.opr_id', 9)
+                                        ->where('po.po_ex_fty','>=',date('Y-m-d',strtotime($request->production_date.' -7 days')))
                                         ->groupBy('group_key');
 
             $dailyProductionAllData = DB::table('daily_productions as d')
@@ -117,8 +118,17 @@ class WashSendReceiveStatusController extends Controller
             $dailyProductionGrp = $dailyProductionAllData->groupBy('grp_key')->toArray();
 
             unset($dailyProductionAllData);
+            $dailyProductionReport = $dailyProductionReport->get();
+            $getPacking = DB::table('mbm_production.pr_challan_child as pc')
+            ->join('mbm_production.pr_challan_master as pm','pc.pr_challan_master_id','pm.id')
+            ->where([['pm.unit_id', $request->unit_id],['pm.challan_type',0]])
+            ->whereIn('pc.po_id',collect($dailyProductionReport)->pluck('po_id')->all())
+            ->selectRaw("pc.po_id,SUM(pc.shift_qty) as ship_qty")
+            ->groupBy('pc.po_id')
+            ->get()
+            ->pluck('ship_qty', 'po_id');
 
-            $dailyProductionReportData = $dailyProductionReport->get()->map(function ($dailyProduction) use ($productionDate, $dailyProductionGrp,$operations) {
+            $dailyProductionReportData = $dailyProductionReport->map(function ($dailyProduction) use ($productionDate, $dailyProductionGrp,$operations,$getPacking) {
 
                 $dailyProductionQtyWash = collect($dailyProductionGrp[$dailyProduction->stl_id.'-'.$dailyProduction->order_id.'-'.$dailyProduction->po_id.'-'.$dailyProduction->clr_id]);
 
@@ -145,8 +155,15 @@ class WashSendReceiveStatusController extends Controller
                 // $dailyProduction->po_ex_fty = isset($purchase_orders[$dailyProduction->po_id]) ? $purchase_orders[$dailyProduction->po_id]->po_ex_fty : null;
                 // $dailyProduction->po_qty = isset($purchase_orders[$dailyProduction->po_id]) ? $purchase_orders[$dailyProduction->po_id]->po_qty : null;
                 // $dailyProduction->cnt_name = isset($purchase_orders[$dailyProduction->po_id]) ? $purchase_orders[$dailyProduction->po_id]->cnt_name : null;
-                return $dailyProduction;
-            })
+                $dailyProduction->shipped_qty = isset($getPacking[$dailyProduction->po_id]) ? $getPacking[$dailyProduction->po_id] : 0;
+                if($dailyProduction->shipped_qty > 0)
+                {
+                    return (($dailyProduction->shipped_qty/$dailyProduction->clr_qty) * 100) < 98 ? $dailyProduction : null;
+                }else{
+                    return $dailyProduction;
+                }
+                // return $dailyProduction;
+            })->filter()->values()
                 ->groupBy('b_shortname')
                 ->map(function ($style) {
                     return $style->groupBy('stl_no')

@@ -504,9 +504,9 @@ export default {
                                     
                                     let percentageMeet = Math.round((100/avgTrg) * parseFloat(item[hKey]));
                                                             
-                                    if (percentageMeet < 80) {
+                                    if (percentageMeet < 90) {
                                         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
-                                    } else if (percentageMeet >= 80 && percentageMeet < 100) {
+                                    } else if (percentageMeet >= 90 && percentageMeet < 100) {
                                         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
                                     } else if (percentageMeet >= 100) {
                                         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';

@@ -24,7 +24,7 @@ class ComplainController extends Controller
     public function list(Request $request)
     {
     	$query = DB::table('complains as c')
-        ->select('habi.associate_id', 'habi.as_name', 'c.id', 'c.emp_name','hu.hr_unit_short_name', 'c.unit_id','hd.hr_department_name', 'c.department_id','c.complain_type', 'c.complain_reason', 'c.publish_personal_info', 'c.description','c.created_at','cb.as_name as cb_name','u.associate_id as cb_as_id')
+        ->select('habi.associate_id', 'habi.as_name', 'c.id', 'c.emp_name','hu.hr_unit_short_name', 'c.unit_id','hd.hr_department_name', 'c.department_id','c.complain_type', 'c.complain_reason', 'c.publish_personal_info', 'c.description', 'c.designation','c.created_at','cb.as_name as cb_name','u.associate_id as cb_as_id')
         ->leftJoin('hr_as_basic_info as habi', 'habi.as_id', '=', 'c.as_id')
         ->leftJoin('users as u', 'u.id', '=', 'c.created_by')
         ->leftJoin('hr_as_basic_info as cb', 'cb.associate_id', '=', 'u.associate_id')

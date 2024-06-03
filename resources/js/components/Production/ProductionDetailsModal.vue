@@ -9,7 +9,7 @@
                                 data-placement="top" title="" data-original-title="Back to List">
                                 <i class="las la-chevron-left"></i>
                             </a>
-                            <h5 class="ml-3 font-weight-bold">{{ type == 1 ? 'Based On Production Month Details' : 'Based On Shipment Details' }}</h5>
+                            <h5 class="ml-3 font-weight-bold">{{ type == 1 ? 'Based On Production Month Details' : 'Based On Shipment Details' }} {{ !$parent.productionDetailsModalLoader ? '('+production_data.operation+')' : '' }}</h5>
                         </div>
                         <div class="col text-right">
                             <button type="button" class="btn btn-sm btn-warning hidden-print"
@@ -48,9 +48,64 @@
                     </div>
                     <div class="row px-3" v-else>
                         <div class="col-sm-12 p-0">
+                            <!-- <div class="row pt-2">
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input type="text" v-model="search.b_name" id="buyer" class="form-control" />
+                                        <label for="buyer">Buyer</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input type="text" v-model="search.style_no" id="style" class="form-control" />
+                                        <label for="style">Style</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input type="text" v-model="search.order_no" id="order" class="form-control" />
+                                        <label for="order">Order</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input type="text" v-model="search.po_no" id="po" class="form-control" />
+                                        <label for="po">PO NO</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input type="text" v-model="search.clr_name" id="color" class="form-control" />
+                                        <label for="color">Color</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input type="date" v-model="search.order_from_delivery_date" id="color" class="form-control" />
+                                        <label for="color">From Delivery Date</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input type="date" v-model="search.order_to_delivery_date" id="color" class="form-control" />
+                                        <label for="color">To Delivery Date</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input type="date" v-model="search.po_from_ex_fty" id="color" class="form-control" />
+                                        <label for="color">From Ex-Fty</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input type="date" v-model="search.po_to_ex_fty" id="color" class="form-control" />
+                                        <label for="color">To Ex-Fty</label>
+                                    </div>
+                                </div>
+                            </div> -->
                             <div class="panel">
                                 <div class="panel-body p-0" id="report-section">
-
                                     <div class="col-md-12 px-2 py-0" id="report-section-fixed">
                                         <template v-if="production_data.operation == 'Order Pull'">
                                             <table class="table table-sm table-bordered w-100" border="1">
@@ -100,6 +155,71 @@
                                                             <td class="text-center">{{ numberFormat(item.shipped) }}</td>
                                                         </tr>
 
+                                                    </template>
+                                                </tbody>
+                                            </table>
+                                        </template>
+                                        <template v-if="production_data.operation == 'Plan'">
+                                            <table class="table table-sm table-bordered w-100 custom-table" border="1">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="text-center bg-primary text-white sticky-head">Sl</th>
+                                                        <th class="text-center bg-primary text-white sticky-head">Buyer</th>
+                                                        <th class="text-center bg-primary text-white sticky-head">Style</th>
+                                                        <th class="text-center bg-primary text-white sticky-head">Order No.</th>
+                                                        <th class="text-center bg-primary text-white sticky-head">Delivery Date</th>
+                                                        <th class="text-center bg-primary text-white sticky-head">Target Qty</th>
+
+                                                        <th class="text-center bg-primary text-white sticky-head"></th>
+                                                        <th class="text-center bg-primary text-white sticky-head">PO No.</th>
+                                                        <th class="text-center bg-primary text-white sticky-head">Color</th>
+                                                        <th class="text-center bg-primary text-white sticky-head">PO Ex-Fty</th>
+                                                        <th class="text-center bg-primary text-white sticky-head">PO Qty</th>
+                                                        <th class="text-center bg-primary text-white sticky-head">Cutting</th>
+                                                        <th class="text-center bg-primary text-white sticky-head">Cutting Sum</th>
+                                                        <th class="text-center bg-primary text-white sticky-head">Sewing</th>
+                                                        <th class="text-center bg-primary text-white sticky-head">Wash</th>
+                                                        <th class="text-center bg-primary text-white sticky-head">Finishing</th>
+                                                        <th class="text-center bg-primary text-white sticky-head">Shipped</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <template v-if="productionPlanData.length > 0">
+                                                        <tr>
+                                                            <td class="sticky-header2" colspan="5" style="font-weight: bold;text-align: right;">Total</td>
+                                                            <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalTargetQty }}</td>
+                                                            <td class="sticky-header2" colspan="5"></td>
+                                                            <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalCutting }}</td>
+                                                            <td class="sticky-header2"></td>
+                                                            <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalSewing }}</td>
+                                                            <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalWash }}</td>
+                                                            <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalFinish }}</td>
+                                                            <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalShipped }}</td>
+                                                        </tr>
+                                                        <template v-for="(order,i) in productionPlanData">
+                                                            <tr v-for="(po,j) in order.po_list" :key="i+'_'+j">
+                                                                <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ i+1 }}</td>
+                                                                <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ order.b_name }}</td>
+                                                                <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;overflow: hidden;text-overflow: ellipsis;max-width: 150px;white-space: nowrap;vertical-align: top;">{{ order.style_no }}</td>
+                                                                <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ order.order_no }}</td>
+                                                                <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;white-space: nowrap;">{{ dateFormat(order.order_delivery_date) }}</td>
+                                                                <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ numberFormat(order.target_qty) }}</td>
+                                                                <td style="text-align: center;vertical-align: top;">{{ j+1 }}</td>
+                                                                <td style="text-align: center;vertical-align: top;white-space: nowrap;">{{ po.po_no }}</td>
+                                                                <td style="text-align: center;vertical-align: top;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;">{{ po.clr_name }}</td>
+                                                                <td style="text-align: center;vertical-align: top;white-space: nowrap;">{{ dateFormat(po.po_ex_fty) }}</td>
+                                                                <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.po_qty) }}</td>
+                                                                <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.cutting) }}</td>
+                                                                <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ numberFormat(order.cutting) }}</td>
+                                                                <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.sewing) }}</td>
+                                                                <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.wash) }}</td>
+                                                                <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.finishing) }}</td>
+                                                                <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.shipped) }}</td>
+                                                            </tr>
+                                                        </template>
+                                                    </template>
+                                                    <template v-else>
+                                                        <tr><td colspan="16" style="text-align: center;">No Data Available</td></tr>
                                                     </template>
                                                 </tbody>
                                             </table>
@@ -170,11 +290,124 @@ export default {
     props:['production_data','type'],
     data() {
         return {
-            months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+            months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+            search:{
+                b_name:'',
+                style_no:'',
+                order_no:'',
+                po_no:'',
+                clr_name:'',
+                order_from_delivery_date:'',
+                order_to_delivery_date:'',
+                po_from_ex_fty:'',
+                po_to_ex_fty:''
+            }
         }
     },
+    computed:{
+        productionPlanData()
+        {
+            let planData = JSON.parse(JSON.stringify(this.production_data.items));
+            if(planData.length > 0)
+            {
+                if(this.search.b_name || this.search.style_no || this.search.order_no ||
+                    this.search.po_no || this.search.clr_name || this.search.order_from_delivery_date ||
+                    this.search.order_to_delivery_date || this.search.po_from_ex_fty || this.search.po_to_ex_fty
+                )
+                {
+                    return  Object.values(planData).filter(order => {
+                        const matchesOrderFields = (
+                        (!this.search.b_name || order.b_name.includes(this.search.b_name)) &&
+                        (!this.search.style_no || order.style_no.includes(this.search.style_no)) &&
+                        (!this.search.order_no || order.order_no.includes(this.search.order_no)) &&
+                        (!this.search.order_from_delivery_date || new Date(order.order_delivery_date) >= new Date(this.search.order_from_delivery_date)) &&
+                        (!this.search.order_to_delivery_date || new Date(order.order_delivery_date) <= new Date(this.search.order_to_delivery_date))
+                        );
 
+                        if (!matchesOrderFields) {
+                            return false;
+                        }
+                        if(this.search.po_no || this.search.clr_name || this.search.po_from_ex_fty || this.search.po_to_ex_fty)
+                        {
+                            order.po_list =  Object.values(order.po_list).filter(po => (
+                                (!this.search.po_no || po.po_no.includes(this.search.po_no)) &&
+                                (!this.search.clr_name || po.clr_name.includes(this.search.clr_name)) &&
+                                (!this.search.po_from_ex_fty || new Date(po.po_ex_fty) >= new Date(this.search.po_from_ex_fty)) &&
+                                (!this.search.po_to_ex_fty || new Date(po.po_ex_fty) <= new Date(this.search.po_to_ex_fty))
+                            ));
+                            return order.po_list.length > 0;
+                        }
+                        return true;
+                    });
+                }else{
+                    console.log(Object.values(planData));
+                    return Object.values(planData);
+                }
+
+            }else{
+                return [];
+            }
+        },
+        totalTargetQty()
+        {
+            if(this.production_data.operation == 'Plan')
+            {
+                return this.productionPlanData.length > 0 ? this.numberFormat(this.productionPlanData.reduce((total,b) => parseInt(total) + parseInt(b.target_qty||0),0)) : 0;
+            }else{
+                return 0;
+            }
+
+        },
+        totalCutting()
+        {
+            if(this.production_data.operation == 'Plan')
+            {
+                return this.productionPlanData.length > 0 ? this.numberFormat(this.productionPlanData.reduce((total,b) => parseInt(total) + parseInt(b.cutting||0),0)) : 0;
+            }else{
+                return 0;
+            }
+        },
+        totalSewing()
+        {
+            if(this.production_data.operation == 'Plan')
+            {
+                return this.productionPlanData.length > 0 ? this.numberFormat(this.productionPlanData.reduce((total,b) => parseInt(total) + parseInt(b.sewing||0),0)) : 0;
+            }else{
+                return 0;
+            }
+        },
+        totalWash()
+        {
+            if(this.production_data.operation == 'Plan')
+            {
+                return this.productionPlanData.length > 0 ? this.numberFormat(this.productionPlanData.reduce((total,b) => parseInt(total) + parseInt(b.wash||0),0)) : 0;
+            }else{
+                return 0;
+            }
+        },
+        totalFinish()
+        {
+            if(this.production_data.operation == 'Plan')
+            {
+                return this.productionPlanData.length > 0 ? this.numberFormat(this.productionPlanData.reduce((total,b) => parseInt(total) + parseInt(b.finishing||0),0)) : 0;
+            }else{
+                return 0;
+            }
+        },
+        totalShipped()
+        {
+            if(this.production_data.operation == 'Plan')
+            {
+                return this.productionPlanData.length > 0 ? this.numberFormat(this.productionPlanData.reduce((total,b) => parseInt(total) + parseInt(b.shipped||0),0)) : 0;
+            }else{
+                return 0;
+            }
+        },
+    },
     methods: {
+        dateFormat(value){
+            return moment(value).format('DD-MMM-YYYY');
+        },
         numberFormat(value)
         {
             return new Intl.NumberFormat('en-IN').format(value);

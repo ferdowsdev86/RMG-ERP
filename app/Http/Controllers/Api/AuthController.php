@@ -37,6 +37,9 @@ class AuthController extends Controller
             $dbUser = DB::table('users')->where('id', auth()->user()->id)->first();
             $habi = DB::table('hr_as_basic_info')->where('associate_id', $dbUser->associate_id)->first();
 
+            $menuPermissions = auth()->user()->getAllPermissions();
+            $menuPermissionNames = $menuPermissions->pluck('name')->all();
+
             return response()->json([
                 'status' => true ,
                 'message' => "Success",
@@ -46,6 +49,7 @@ class AuthController extends Controller
                 'as_ot' => $habi->as_ot ?? 0,
                 'as_pic' => $habi->as_pic ?? '',
                 'as_gender' => $habi->as_gender ?? '',
+                'menu_permission' => $menuPermissionNames,
             ]);
 
         } else { 

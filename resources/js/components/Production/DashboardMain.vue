@@ -109,12 +109,11 @@
                                     <tbody>
                                         <tr>
                                             <td style="height:38px;text-align: left;"><b style="font-size: 11px;">Based On Production</b><span style="font-size: 10px;font-weight: bold;">{{ basedOnProductionMonthData.length > 0 ? '(Target Qty : '+numberFormat(basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.po_qty||0),0))+')' : '' }}</span></td>
-                                            <td style="height:38px;text-align: right;">
-                                            <input type="month" v-model="production_month" @change.prevent="getBasedOnProductionMonthData" class="form-control" style="    width: 125px;float: right;height: 30px;" />
-                                            </td>
+
                                             <td style="height:42px;text-align: right;display: flex;justify-content: end;">
-                                            <button type="button" class="btn btn-sm btn-outline-primary" @click="getProductionMonthWiseWeeklyData(1)" style="font-size: 10px;font-weight: bold;"><i class="fa fa-calendar-o" aria-hidden="true"></i> This Week</button>
-                                            <button type="button" class="btn btn-sm btn-outline-primary ml-3"  @click="getProductionMonthWiseWeeklyData(2)" style="font-size: 10px;font-weight: bold;"><i class="fa fa-calendar" aria-hidden="true"></i> Next Week</button>
+                                                <input type="month" v-model="production_month" @change.prevent="getBasedOnProductionMonthData" class="form-control mr-3" style="    width: 125px;float: right;height: 30px;" />
+                                                <button type="button" class="btn btn-sm btn-outline-primary" @click="getProductionMonthWiseWeeklyData(1)" style="font-size: 10px;font-weight: bold;"><i class="fa fa-calendar-o" aria-hidden="true"></i> This Week</button>
+                                                <button type="button" class="btn btn-sm btn-outline-primary ml-3"  @click="getProductionMonthWiseWeeklyData(2)" style="font-size: 10px;font-weight: bold;"><i class="fa fa-calendar" aria-hidden="true"></i> Next Week</button>
                                             </td>
                                         </tr>
                                     </tbody>
@@ -699,31 +698,93 @@
             <div class="modal-dialog modal-lg right-modal-width" role="document">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <a class="view prev_btn-job" @click="showEmpModal = false" data-toggle="tooltip" data-dismiss="modal"
-                            data-placement="top" title="" data-original-title="Back to List">
-                            <i class="las la-chevron-left"></i>
-                        </a>
-                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Summary Details</h5>
+                        <div class="col-md-6 d-flex py-0">
+                            <a class="view prev_btn-job" @click="showEmpModal = false" data-toggle="tooltip" data-dismiss="modal"
+                                data-placement="top" title="" data-original-title="Back to List">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Daily Production Details ({{ opr_type ? operation[opr_type] : ''}})</h5>
 
+                        </div>
+                        <div class="col-md-6 text-right py-0">
+                            <button type="button" class="btn btn-sm btn-success hidden-print pull-right"
+                                @click="excelDownload(`daily_production_${opr_type ? operation[opr_type] : ''}`)" data-toggle="tooltip" data-placement="top" title="Download Details"
+                                data-original-title="Excel Download">
+                                <i class="fa fa-file-excel-o"></i>
+                            </button>
+                        </div>
                     </div>
                     <div class="modal-body p-3">
-                        <table class="table table-striped table-sm table-bordered w-100 custom-modal-table mb-0">
+                        <div class="row pt-2">
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <v-select v-model="po_search.b_name" :options="buyers"
+                                            label="b_shortname" :reduce="(buyer) => buyer.b_shortname" id="buyer" placeholder="Choose Buyer...">
+                                        </v-select>
+                                        <label for="buyer">Buyer</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input type="text" v-model="po_search.style_no" id="style" class="form-control" />
+                                        <label for="style">Style</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input type="text" v-model="po_search.order_no" id="order" class="form-control" />
+                                        <label for="order">Order</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input type="text" v-model="po_search.po_no" id="po" class="form-control" />
+                                        <label for="po">PO NO</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input type="text" v-model="po_search.clr_name" id="color" class="form-control" />
+                                        <label for="color">Color</label>
+                                    </div>
+                                </div>
+
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input type="date" v-model="po_search.po_from_ex_fty" id="color" class="form-control" />
+                                        <label for="color">From Ex-Fty</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input type="date" v-model="po_search.po_to_ex_fty" id="color" class="form-control" />
+                                        <label for="color">To Ex-Fty</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <button type="button" class="btn btn-sm btn-outline-danger" title="Reset All" @click="resetAllPoSearch"><i class="fa fa-refresh"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        <table class="table table-striped table-sm table-bordered w-100 custom-modal-table mb-0" :id="`daily_production_${opr_type ? operation[opr_type] : ''}`">
                             <thead>
                                 <tr>
                                     <th class="text-center bg-custom text-white sticky-head">SL</th>
                                     <th class="text-center bg-custom text-white  sticky-head">Line No</th>
+                                    <th class="text-center bg-custom text-white  sticky-head">Buyer</th>
                                     <th class="text-center bg-custom text-white  sticky-head">Style</th>
-                                    <th class="text-center bg-custom text-white  sticky-head">Color</th>
                                     <th class="text-center bg-custom text-white  sticky-head">Order</th>
                                     <th class="text-center bg-custom text-white  sticky-head">PO</th>
+                                    <th class="text-center bg-custom text-white  sticky-head">Color</th>
                                     <th class="text-center bg-custom text-white  sticky-head">PO Qty</th>
-                                    <th class="text-center bg-custom text-white  sticky-head">{{ modalTitle }} Qty</th>
+                                    <th class="text-center bg-custom text-white  sticky-head">{{ opr_type ? operation[opr_type] : ''}} Qty</th>
                                     <th class="text-center bg-custom text-white  sticky-head">Ex-fty</th>
                                 </tr>
                             </thead>
                             <tbody v-if="modalLoading">
                                 <tr>
-                                    <td colspan="9">
+                                    <td colspan="10">
                                         <center>
                                             <div class="spinner-border text-primary" role="status">
                                                 <span class="sr-only">Loading...</span>
@@ -733,22 +794,24 @@
                                 </tr>
                             </tbody>
                             <tbody v-else>
-                                <tr v-for="(item, i) in modalData.get" :key="i">
+                                <tr class="sticky-header2 bg-white">
+                                    <td colspan="7" class="text-right"><b>Total:</b></td>
+                                    <td class="text-center"><b>{{ dailyProductionData.reduce((total,item) => parseInt(total) + parseInt(item.qty),0) }}</b></td>
+                                    <td></td>
+                                </tr>
+                                <tr v-for="(item, i) in dailyProductionData" :key="i">
                                     <td class="text-center">{{ i + 1 }}</td>
                                     <td class="text-center">{{ item.hr_line_name }}</td>
+                                    <td class="text-center">{{ item.b_shortname }}</td>
                                     <td class="text-center">{{ item.stl_no || '-' }}</td>
-                                    <td class="text-center">{{ item.clr_name || '-' }}</td>
                                     <td class="text-right">{{ item.order_code || '-'   }}</td>
                                     <td class="text-center">{{ item.po_no || '-' }}</td>
+                                    <td class="text-center">{{ item.clr_name || '-' }}</td>
                                     <td class="text-center">{{ item.po_qty || '-' }}</td>
                                     <td class="text-center">{{ item.qty }}</td>
                                     <td class="text-center">{{ item.po_ex_fty || '-' }}</td>
                                 </tr>
-                                <tr>
-                                    <td colspan="6"></td>
-                                    <td class="text-center"><strong>Total:</strong></td>
-                                    <td class="text-center">{{ modalData.sum }}</td>
-                                </tr>
+
                             </tbody>
                         </table>
                     </div>
@@ -1008,7 +1071,7 @@ import ProductionMonthWiseWeeklyDataModal from './ProductionMonthWiseWeeklyDataM
 export default {
     name: "ProductionMain",
     props: ['daily_block', 'weekly_data', 'monthly_effi_data', 'cunit', 'unit_wise_daily_production_target',
-    'unit_wise_daily_production_achieved','units_shipment', 'date_wise_prod','current_month','date','previous_date'],
+    'unit_wise_daily_production_achieved','units_shipment', 'date_wise_prod','current_month','date','previous_date','buyers'],
     components:{
         BuyerWeeklyDataModal,ProductionDetailsModal,ProductionMonthWiseWeeklyDataModal
     },
@@ -1151,7 +1214,26 @@ export default {
             productionDetailsType:'',
             productionMonthWeeklyDetailsModal:false,
             productionMonthWeeklyDetails:[],
-            productionMonthWeeklyDetailsType:''
+            productionMonthWeeklyDetailsType:'',
+            po_search:{
+                b_name:'',
+                style_no:'',
+                order_no:'',
+                po_no:'',
+                clr_name:'',
+                po_from_ex_fty:'',
+                po_to_ex_fty:''
+            },
+            dailyProductionDetails:[],
+            opr_type:'',
+            operation: {
+                1: 'Cutting',
+                2: 'Sewing',
+                3: 'Finishing',
+                5: 'Shipping',
+                9: 'Wash'
+            }
+
         };
     },
     created() {
@@ -1185,10 +1267,24 @@ export default {
         this.lineChartMonthlyEffi(this.lineChartDataMonthlyEffi);
     },
     methods: {
+        resetAllPoSearch()
+        {
+            this.po_search = {
+                b_name:'',
+                style_no:'',
+                order_no:'',
+                po_no:'',
+                clr_name:'',
+                po_from_ex_fty:'',
+                po_to_ex_fty:''
+            };
+        },
         getDailyProdDetails(opr_id, b_id, value){
             if(value > 0){
                 this.modalLoading = true;
                 this.showEmpModal = true;
+                this.dailyProductionDetails = [];
+                this.opr_type = opr_id;
                 axios.get('/production/attnProdDetails', {
                     params: {
                         opr_id: opr_id,
@@ -1199,7 +1295,7 @@ export default {
                     }
                 })
                 .then(response => {
-                    this.modalData = response.data;
+                    this.dailyProductionDetails = response.data;
                     this.modalLoading = false;
                 })
                 .catch(error => {
@@ -2370,8 +2466,47 @@ export default {
         dateFormat(value)
         {
             return moment(value).format('DD-MMM-YYYY');
-        }
+        },
+        excelDownload(section) {
+            var myBlob =  new Blob( [$(`#${section}`).html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = `${section}.xls`;
+            a.click();
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+        },
     },
+
+    computed:{
+        dailyProductionData()
+        {
+            let detailsData = JSON.parse(JSON.stringify(this.dailyProductionDetails.get));
+            console.log(detailsData);
+            if(detailsData.length > 0)
+            {
+                return  Object.values(detailsData).filter(order => {
+                    const matchesOrderFields = (
+                    (!this.po_search.b_name || order.b_shortname.includes(this.po_search.b_name)) &&
+                    (!this.po_search.style_no || order.stl_no.includes(this.po_search.style_no)) &&
+                    (!this.po_search.order_no || order.order_code.includes(this.po_search.order_no)) &&
+                    (!this.po_search.po_no || order.po_no.includes(this.po_search.po_no)) &&
+                    (!this.po_search.clr_name || order.clr_name.includes(this.po_search.clr_name)) &&
+                    (!this.po_search.po_from_ex_fty || new Date(order.po_ex_fty) >= new Date(this.po_search.po_from_ex_fty)) &&
+                    (!this.po_search.po_to_ex_fty || new Date(order.po_ex_fty) <= new Date(this.po_search.po_to_ex_fty))
+                    );
+                    if (!matchesOrderFields) {
+                        return false;
+                    }
+                    return true;
+                });
+            }
+
+            return [];
+
+        }
+    }
 };
 </script>
 <style scoped>
@@ -2494,5 +2629,11 @@ div#floor-wise-modal .sticky-head {
 }
 .font-bold {
     font-weight: 500;
+}
+.sticky-header2{
+    position: sticky;
+    top:95px;
+    z-index: 999;
+    background: white;
 }
 </style>

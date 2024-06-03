@@ -15,6 +15,7 @@
                 :current_month="{{ json_encode($current_month) }}"
                 :date="{{ json_encode($date) }}"
                 :previous_date="{{ json_encode($previousDate) }}"
+                :buyers="{{ json_encode($buyers) }}"
             />
         </div>
     </div>

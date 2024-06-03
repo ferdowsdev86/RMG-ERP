@@ -46,6 +46,12 @@
                             </div>
                         </div>
                         <div class="col pb-0">
+                            <div class="custom-control custom-switch">
+                                <input type="checkbox" class="custom-control-input" id="new_method" v-model="fields.new" checked="">
+                                <label class="custom-control-label" for="new_method">New Method</label>
+                            </div>
+                        </div>
+                        <div class="col pb-0">
                             <div class="form-group text-center pull-right">
                                 <button type="button" class="btn btn-success" @click="filter()"><i class="fa fa-search"></i> Generate</button>
                             </div>
@@ -113,8 +119,8 @@
                                         <tbody>
                                             <tr>
                                                 <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center table-success">>= 100%</td>
-                                                <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-warning text-danger font-weight-bold">>80%</td>
-                                                <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-danger text-default font-weight-bold"><80%</td>
+                                                <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-warning text-danger font-weight-bold">>90%</td>
+                                                <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-danger text-default font-weight-bold"><90%</td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -189,6 +195,8 @@
 </template>
 
 <script>
+import { times } from 'lodash';
+
 
 export default {
         name: "HourlyProductionStatusForTv",
@@ -205,6 +213,7 @@ export default {
                     columns:[
                         {'sl':1,'name':'line_no'},{'sl':2,'name':'daily_target'},{'sl':3,'name':'average_target'},{'sl':4,'name':'current_target'},{'sl':29,'name':'total_prod'},{'sl':10,'name':'balance_prod'}
                     ],
+                    new: true
                 },
                 
                 floors: [],
@@ -268,6 +277,7 @@ export default {
                 totalTotalProduction: 0,
                 totalBalanceProduction: 0,
                 totalTargetQty: 0,
+                sync: false,
             };
         },
         computed: {
@@ -344,9 +354,9 @@ export default {
                                     
                                     let percentageMeet = Math.round((100/avgTrg) * parseFloat(item[hKey]));
                                                             
-                                    if (percentageMeet < 80) {
+                                    if (percentageMeet < 90) {
                                         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
-                                    } else if (percentageMeet >= 80 && percentageMeet < 100) {
+                                    } else if (percentageMeet >= 90 && percentageMeet < 100) {
                                         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
                                     } else if (percentageMeet >= 100) {
                                         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
@@ -494,9 +504,9 @@ export default {
                                     
                                     let percentageMeet = Math.round((100/avgTrg) * parseFloat(item[hKey]));
                                                             
-                                    if (percentageMeet < 80) {
+                                    if (percentageMeet < 90) {
                                         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
-                                    } else if (percentageMeet >= 80 && percentageMeet < 100) {
+                                    } else if (percentageMeet >= 90 && percentageMeet < 100) {
                                         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
                                     } else if (percentageMeet >= 100) {
                                         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
@@ -537,8 +547,28 @@ export default {
                 this.fields.unit_id = parseInt(this.attributes.unit_id);
                 this.getFloors();
             }
+
+            
+        },
+        mounted() {
+            if (this.tableData == undefined) {
+                this.tableData = [];
+            }
+            this.syncWithServer();
         },
         methods: {
+            syncWithServer() {
+                const intervalID = setInterval(syncWithServer, 2000);
+
+                function syncWithServer() {
+                    console.log(this.tableData);
+                    if (this.tableData != undefined && this.tableData.length > 0) {
+                        console.log("111");
+                        this.filter();
+                    }
+                    console.log('syncing...');
+                }
+            },
             updateOnSocketResponse(e) {
                 if (e.hr_line_id == undefined) return;
 
@@ -636,9 +666,9 @@ export default {
 
                 this.nthClass[index][_nthHr] = 'table-light'; // default
                 if (curHrOut > 0) {
-                    if (percentageMeet < 80) {
+                    if (percentageMeet < 90) {
                         this.nthClass[index][_nthHr] = 'bg-danger text-default font-weight-bold';
-                    } else if (percentageMeet >= 80 && percentageMeet < 100) {
+                    } else if (percentageMeet >= 90 && percentageMeet < 100) {
                         this.nthClass[index][_nthHr] = 'bg-warning text-danger font-weight-bold';
                     } else {
                         this.nthClass[index][_nthHr] = 'table-success';
@@ -715,6 +745,7 @@ export default {
                 return i + "th";
             },
             filter() {
+
                 this.isAllReport = null;
                 this.displayBackFlag = false;
                 if(!this.backgroundFetch){
@@ -730,6 +761,7 @@ export default {
                     axios
                     .post(this.url + "/production-tracking/hourly-production-status", this.fields)
                         .then((response) => {
+                            this.sync = true;
                             this.isAllReport = this.fields.floor_id == 'all' ? true : false;
                             this.hourSummary = response.data.summary && response.data.summary.hours ? response.data.summary.hours : [];
                             

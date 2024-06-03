@@ -80,7 +80,7 @@ class TestXYZController extends Controller
 
         // return $this->_convert_acc_code();
 
-        // return $this->billUpdate();
+        return $this->bonusArea();
 
         // return $this->_convertPlanSMV2NewStyle();
 
@@ -4454,15 +4454,24 @@ class TestXYZController extends Controller
 
     public function bonusArea()
     {
-        $month = '12';
-        $year = '2023';
-        // $data = array(
-        //     '16F075016L' => array('amount' => '11424'), // 19E000134A-mbm, 08E010046B- ceil
-        // );
-        $ruleId = 29;
-        $flag = 1;
+        $month = '05';
+        $year = '2024';
+        
+        $ruleId = 38;
+        $flag = 0;
         $associateId = [
-            '18B055006J','21B110458N','18A075043L','19B075049L','21C501361O','18C102537N','11B000287A','18B102555N','19L500828O'
+            '16C045013I',
+            '18A045012I',
+            '15C010026B',
+            '18C010029B',
+            '18C090032M',
+            '18C102117N',
+            '23J124294N',
+            '18C102537N',
+            '21C501361O',
+            '18C102397N',
+            '13C102534N',
+            '21C065193K',
         ];
         // dd($associateId);
         $data = DB::table('hr_bonus_sheet')
@@ -4502,7 +4511,7 @@ class TestXYZController extends Controller
                 $master->save();
                 $insert[] = [
                     'salary_adjust_master_id' => $master->id,
-                    'date' => '2023-12-01',
+                    'date' => '2024-05-01',
                     'type' => 4,
                     'amount' => number_format((float) $remaining, 2, '.', ''),
                     'comment' => 'Bonus Area',

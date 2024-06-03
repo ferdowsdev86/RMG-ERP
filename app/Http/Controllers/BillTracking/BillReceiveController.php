@@ -171,7 +171,7 @@ class BillReceiveController extends Controller
             $q->whereBetween('amount',[$request->min_amount,$request->max_amount]);
         })
         ->when(isset($request->user_id) && !empty($request->user_id),function($q) use ($request){
-            $q->where('created_by',$request->user_id);
+            $q->where('author_id',$request->user_id);
         })
         ->when(isset($request->reference_no) && !empty($request->reference_no),function($q) use ($request){
             $q->whereHas('com_invoice',function($query) use ($request) {

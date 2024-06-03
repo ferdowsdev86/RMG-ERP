@@ -530,6 +530,7 @@ class HRController extends Controller
         $complain = new Complain();
         $complain->as_id = $user->as_id ?? '';
         $complain->emp_name = $request->empNameValue ?? '';
+        $complain->designation = $request->empDesignationValue ?? '';
         $complain->department_id = $validatedData['deptId'] ?? '';
         $complain->complain_type = $validatedData['complainTypeValue'];
         $complain->complain_reason = $validatedData['complainReasonValue'];

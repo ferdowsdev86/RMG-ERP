@@ -446,9 +446,10 @@ export default {
                 }
                 this.inputField.rolls = this.selected_rolls;
                 this.inputField.saveOrTransfer = save_or_transfer;
+                
                 axios
                     .post("/store_inventory/transfer-inventory", this.inputField)
-                    .then(function (response) {
+                    .then((response) => {
                         if(save_or_transfer == 1){
                             this.btnLoader = false;
                             this.btnDisable = false;

@@ -1084,6 +1084,7 @@ class ChallanController extends Controller
                 })
                 ->where('a.challan_type',  $input->challan_type)
                 ->select('a.*', 'b.b_shortname', 'c.shipping_mode_name')
+                ->orderBy('a.challan_date','asc')
                 ->get();
 
             $challan_master_ids = $challan_master->pluck('id')->all();

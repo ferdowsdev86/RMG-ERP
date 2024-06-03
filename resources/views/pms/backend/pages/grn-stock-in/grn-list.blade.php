@@ -53,6 +53,31 @@
     </div>
 </div>
 
+<div class="modal" id="challanFileUpload">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Challan File</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <form id="challanUploadForm" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="col-md-12">
+                        <input type="hidden" name="grn_id" id="grn_id">
+                        <div class="form-group has-float-label">
+                            <input type="file" name="challan_file" id="challan_file" class="form-control">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-success" id="saveBtn" onclick="submitChallanFile()"><i class="fa fa-floppy-o"></i>Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 @endsection
 @section('page-script')
 @include('yajra.js')
@@ -96,21 +121,61 @@ function getGrnItem(grn_id)
         }else{
             $.notify(response.message,response.status);
         }
-        
+
     })
     .fail(function(response){
         notify('Something went wrong!','error');
     });
 }
+
 function ShowTransactionSource(id) {
-        $.dialog({
-            title: 'Transaction Source',
-            content: 'url:{{ url('accounting/entries') }}/'+id+'?source',
-            animation: 'scale',
-            columnClass: 'medium',
-            closeAnimation: 'scale',
-            backgroundDismiss: true,
-        });
-    }
+    $.dialog({
+        title: 'Transaction Source',
+        content: 'url:{{ url('accounting/entries') }}/'+id+'?source',
+        animation: 'scale',
+        columnClass: 'medium',
+        closeAnimation: 'scale',
+        backgroundDismiss: true,
+    });
+}
+function uploadChallan(id){
+    $('#challanFileUpload').modal({
+        keyboard: false,
+        backdrop: 'static',
+    });
+    $('#grn_id').val(id);
+}
+function submitChallanFile()
+{
+    let form = document.getElementById('challanUploadForm');
+    let formData = new FormData(form);
+    $.ajax({
+        url: "{{url('pms/grn/challan-upload')}}",
+        type: "POST",
+        data: formData,
+        dataType: "JSON",
+        contentType: false,
+        processData: false,
+        cache: false,
+        beforeSend: function(){
+            $('#saveBtn i').removeClass('fa-floppy-o');
+            $('#saveBtn i').addClass('fa-spinner fa-spin');
+        },
+        complete: function(){
+            $('#saveBtn i').removeClass('fa-spinner fa-spin');
+            $('#saveBtn i').addClass('fa-floppy-o');
+        },
+        success: function (data) {
+            $.notify(data.message,data.status);
+            $('#challanFileUpload').modal('hide');
+            window.location.reload();
+
+        },
+        error: function (xhr, ajaxOption, thrownError) {
+            console.log(thrownError + '\r\n' + xhr.statusText + '\r\n' + xhr.responseText);
+        }
+    });
+}
+
 </script>
 @endsection

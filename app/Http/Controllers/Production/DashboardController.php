@@ -202,8 +202,9 @@ class DashboardController extends Controller
             ];
             $current_month = date('Y-m');
             $date = ['monthStartDate' => date('Y-m-01'),'monthEndDate' => date('Y-m-t')];
+            $buyers = DB::table('mr_buyer')->select('b_id','b_shortname')->get();
             return view('production.dashboard', compact('dailyBlock', 'weeklyData', 'monthlyEffiData', 'unitPermission', 'unitWiseDailyProductionTarget',
-             'unitWiseDailyProductionAchieved', 'unitsShipment', 'oprWiseData','current_month','date','previousDate'));
+             'unitWiseDailyProductionAchieved', 'unitsShipment', 'oprWiseData','current_month','date','previousDate','buyers'));
         }
     }
 
@@ -3658,7 +3659,7 @@ class DashboardController extends Controller
             ->get();
             $poIds = $purchaseOrders->pluck('po_id')->all();
             $purchaseOrders = $purchaseOrders->groupBy('order_id');
-      
+
             $buyers = DB::table('mr_buyer')->pluck('b_shortname','b_id')->toArray();
             $productionData = DB::table('daily_productions as dp')
             ->select('dp.po_id', 'dp.mr_operation_type_id as opr_id')

@@ -2,6 +2,9 @@
 @section('title', 'Search')
 @push('css')
 <style type="text/css">
+body {
+    font-family: Poppins, sans-serif;
+        }
     .single-employee-search {
       margin-top: 82px !important;
     }

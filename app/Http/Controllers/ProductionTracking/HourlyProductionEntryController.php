@@ -85,7 +85,7 @@ class HourlyProductionEntryController extends Controller
         // dd($targets, $targets->pluck('hr_line_id'));
 
         $lines = $targets->pluck('hr_line_id')->filter(function($line) {
-            return !in_array($line, [458, 471]);
+            return !in_array($line, [480, 471]);
         })->toArray();
 
         $productions = DB::table("hourly_production_outputs")

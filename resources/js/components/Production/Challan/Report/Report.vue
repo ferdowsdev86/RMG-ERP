@@ -33,11 +33,11 @@
                         style="font-size: 14px">
                         <i class="fa fa-file-excel-o"></i>
                     </button>
-                    <!-- <button type="button" class="btn btn-sm btn-warning hidden-print" @click="excelDownloadTwo()"
+                    <button type="button" class="btn btn-sm btn-warning hidden-print" @click="excelDownloadTwo()"
                         data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download"
                         style="font-size: 14px">
                         <i class="fa fa-file-excel-o"></i>
-                    </button> -->
+                    </button>
                 </div>
             </div>
         </div>
@@ -462,57 +462,45 @@ export default {
             window.location = link;
         },
         excelDownloadTwo() {
-            // step-1
-            // var result =
-            //     "data:application/vnd.ms-excel," +
-            //     encodeURIComponent($("#printArea").html());
-            // var link = document.createElement("a");
-            // document.body.appendChild(link);
-            // link.download = "download.xls"; //You need to change file_name here.
-            // link.href = result;
-            // link.click();
-            // step-2
-            // var myWindow = window.open(
-            //     "data:application/vnd.ms-excel," + $("#printArea").html()
-            // );
-            // myWindow.document.title = "mywindow";
-            // e.preventDefault();
-            // step-3
-            // var url =
-            //     "data:application/vnd.ms-excel," +
-            //     encodeURIComponent($("#printArea").html());
-            // location.href = url;
-            // return false;
-            // step-4
-            var tab_text =
-                '<html xmlns:x="urn:schemas-microsoft-com:office:excel">';
-            tab_text =
-                tab_text +
-                "<head><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>";
-            tab_text = tab_text + "<x:Name>Test Sheet</x:Name>";
-            tab_text =
-                tab_text +
-                "<x:WorksheetOptions><x:Panes></x:Panes></x:WorksheetOptions></x:ExcelWorksheet>";
-            tab_text =
-                tab_text +
-                "</x:ExcelWorksheets></x:ExcelWorkbook></xml></head><body>";
-            tab_text = tab_text + "<table border='1px'>";
-            var exportTable = $("#printExcelWithoutSpan").clone();
-            exportTable.find("input").each(function (index, elem) {
-                $(elem).remove();
-            });
-            tab_text = tab_text + exportTable.html();
-            tab_text = tab_text + "</table></body></html>";
-            var fileName =
-                name + "_" + parseInt(Math.random() * 10000000000) + ".xlsx";
 
-            //Save the file
-            var blob = new Blob([tab_text], {
-                type: "application/vnd.ms-excel;charset=utf-8",
-            });
+            // var tab_text =
+            //     '<html xmlns:x="urn:schemas-microsoft-com:office:excel">';
+            // tab_text =
+            //     tab_text +
+            //     "<head><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>";
+            // tab_text = tab_text + "<x:Name>Test Sheet</x:Name>";
+            // tab_text =
+            //     tab_text +
+            //     "<x:WorksheetOptions><x:Panes></x:Panes></x:WorksheetOptions></x:ExcelWorksheet>";
+            // tab_text =
+            //     tab_text +
+            //     "</x:ExcelWorksheets></x:ExcelWorkbook></xml></head><body>";
+            // tab_text = tab_text + "<table border='1px'>";
+            // var exportTable = $("#printExcelWithoutSpan").clone();
+            // exportTable.find("input").each(function (index, elem) {
+            //     $(elem).remove();
+            // });
+            // tab_text = tab_text + exportTable.html();
+            // tab_text = tab_text + "</table></body></html>";
+            // var fileName =
+            //     name + "_" + parseInt(Math.random() * 10000000000) + ".xlsx";
 
-            var link = window.URL.createObjectURL(blob);
-            window.location = link;
+            // //Save the file
+            // var blob = new Blob([tab_text], {
+            //     type: "application/vnd.ms-excel;charset=utf-8",
+            // });
+
+            // var link = window.URL.createObjectURL(blob);
+            // window.location = link;
+
+            var myBlob =  new Blob( [$("#printExcelWithoutSpan").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = "export-chllan-report.xls";
+            a.click();
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },
         dateFormat(value)
         {

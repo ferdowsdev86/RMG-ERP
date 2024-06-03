@@ -641,6 +641,7 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
 
     //GRN Route
     Route::prefix('grn')->as('grn.')->group(function (){
+        Route::post('challan-upload','Grn\GRNStockInController@uploadChallan');
         Route::get('po-list',[
             'middleware'=>'permission:grn-po-list',
             'as'=>'po.list',

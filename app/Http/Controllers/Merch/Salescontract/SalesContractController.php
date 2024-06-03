@@ -226,7 +226,9 @@ class SalesContractController extends Controller
                     "mb.br_name",
                     "b.agent_fob",
                     "m.created_by",
-                    "m.order_type"
+                    "m.order_type",
+                    "m.mr_buyer_b_id",
+                    "m.lsa_status",
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -278,7 +280,9 @@ class SalesContractController extends Controller
                     "mb.br_name",
                     "b.agent_fob",
                     "m.created_by",
-                    "m.order_type"
+                    "m.order_type",
+                    "m.mr_buyer_b_id",
+                    "m.lsa_status",
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -417,7 +421,9 @@ class SalesContractController extends Controller
                     "mb.br_name",
                     "b.agent_fob",
                     "m.created_by",
-                    "m.order_type"
+                    "m.order_type",
+                    "m.mr_buyer_b_id",
+                    "m.lsa_status",
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",
@@ -470,7 +476,9 @@ class SalesContractController extends Controller
                     "mb.br_name",
                     "b.agent_fob",
                     "m.created_by",
-                    "m.order_type"
+                    "m.order_type",
+                    "m.mr_buyer_b_id",
+                    "m.lsa_status",
                 )
                 ->leftJoin(
                     "mr_order_bom_other_costing AS b",

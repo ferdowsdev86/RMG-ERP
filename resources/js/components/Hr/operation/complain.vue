@@ -184,6 +184,16 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                 },
+                {
+                    title: "Publish Personal Info",
+                    type: "text",
+                    key: "publish_personal_info",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                    render: row => row.publish_personal_info == 'Yes' ? 'Agree' : 'Disagree',
+                },
 				{
                     title: "Action",
                     type: "custom-link",

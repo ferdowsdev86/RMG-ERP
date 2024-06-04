@@ -89,7 +89,16 @@
                                         <td><b>Fabric Supplier</b></td>
                                         <td><b>:</b> {{ item.sup_name }}</td>
                                         <td><b>Line</b></td>
-                                        <td><b>:</b> {{ item.master.line_name }}</td>
+                                        <td>
+                                            <div class="row">
+                                                <div class="col hidden-print">
+                                                    <input type="text" v-model="item.line_name" class="form-control">
+                                                </div>
+                                                <div class="col">
+                                                    <b>:</b> {{ item.line_name }}
+                                                </div>
+                                            </div>
+                                        </td>
                                         <td><b>Input Date</b></td>
                                         <td><b>:</b> {{ item.master.input_date }}</td>
                                         <td><b>Excess Cut %</b></td>
@@ -241,21 +250,21 @@
                             </table>
                         </div>
 
-                        <div v-if="activeTab == 'custom_size' && Object.values(item.sizes).length > 0" class="col-md-12 table-responsive mb-2 hidden-print">
-                            <div class="size_list">
+                        <div v-if="activeTab == 'custom_size' && Object.values(item.sizes).length > 0" class="col-md-12 table-responsive mb-2">
+                            <div class="size_list hidden-print" style="margin-bottom:15px">
                                 <div class="row">
                                     <div class="col-sm-2">
                                         <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
-                                            <input type="checkbox" class="custom-control-input bg-primary cnt" id="cnt-all" v-model="isCheckAll" @click='checkAll($event)'>
-                                            <label class="custom-control-label" for="cnt-all"> <p>All</p></label>
+                                            <input type="checkbox" class="custom-control-input bg-primary size" id="size-all" v-model="isCheckAll" @click='checkAll($event)'>
+                                            <label class="custom-control-label" for="size-all"> <p>All</p></label>
                                         </div>
                                     </div>
                                     <div class="col-sm-10">
                                         <div class="row">
-                                            <div v-if="size.cut_marker_qty>0" class="col-2" v-for="(size,i) in item.sizes">
+                                            <div v-if="size.cut_marker_qty>0" class="col-2 p-0" v-for="(size,i) in item.sizes">
                                               <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
-                                                <input type="checkbox" class="custom-control-input bg-primary cnt" :id="'cnt-'+i" v-model="selected_cnt" :value="size.id" @change='updateCheckall($event, cnt)'>
-                                                <label class="custom-control-label" > {{ size.size_no }}{{ size.inseam != ''?'x'+size.inseam:''}}</label>
+                                                <input type="checkbox" class="custom-control-input bg-primary size" :id="'size-'+i" v-model="size.size_flag" @change='updateCheckall($event, size)'>
+                                                <label class="custom-control-label" :for="'size-'+i"> {{ size.size_no }}{{ size.inseam != ''?'x'+size.inseam:''}}</label>
                                               </div>
                                             </div>
                                         </div>  
@@ -268,7 +277,7 @@
                                     
                                     <tr>
                                         <th colspan="2" class="text-right"><b> Size</b></th>
-                                        <th v-if="size.cut_marker_qty>0" v-for="(size,i) in item.sizes" :key="i" class="text-center">{{ size.size_no }}{{ size.inseam != ''?'x'+size.inseam:''}}</th>
+                                        <th v-if="size.cut_marker_qty>0 && size.size_flag" v-for="(size,i) in item.sizes" :key="i" class="text-center">{{ size.size_no }}{{ size.inseam != ''?'x'+size.inseam:''}}</th>
                                         <th class="text-center"><b>Total</b></th>
                                         <th>Plies</th>
                                         
@@ -280,7 +289,7 @@
                                             <td class="text-right" colspan="2">
                                                 <b>Total Qty</b>
                                             </td>
-                                            <td v-if="size.cut_marker_qty>0" class="text-center" v-for="(size,i) in Object.values(item.sizes)" :key="i">
+                                            <td v-if="size.cut_marker_qty>0 && size.size_flag" class="text-center" v-for="(size,i) in Object.values(item.sizes)" :key="i">
                                                 <b>{{ size.cut_marker_qty>0?size.cut_marker_qty:'' }}</b>
                                             </td>
                                             
@@ -315,6 +324,7 @@
                 po_qty_expand:true,
                 activeTab: 'all_size',
                 isCheckAll: true,
+                selected_size: false
             }
       },
       created(){
@@ -384,39 +394,38 @@
                 if (event.target.checked) {
                     this.isCheckAll = true;
                     Object.values(this.item.sizes).forEach((item) => {
-                        item.show_status = true;
+                        item.size_flag = 1;
                     });
                 }else{
                     this.isCheckAll = false;
                     Object.values(this.item.sizes).forEach((item) => {
-                        item.show_status = false;
+                        item.size_flag = 0;
                     });
                 }
+                this.changeSummary();
             },
             updateCheckall(event, value){
-                $('.app-loader').show();
+                
                 if (event.target.checked) {
-                    let listA = this.countries.map((t) => t.cnt_id);
-                    let allIncluded = listA.every((listA) => this.selected_cnt.includes(listA));
-                    if(allIncluded){
-                        this.isCheckAll = true;
-                    }else{
-                        this.isCheckAll = false;
-                    }
+                    value.size_flag = 1
                 } else {
-                    if (this.countries.length != this.selected_cnt.length){
-                        this.isCheckAll = false;
-                    }else{
-                        this.isCheckAll = true;
-                    }
-                    this.selectedData = this.selected_cnt.filter((v) => v !== value.cnt_id);
+                    value.size_flag = 0
                 }
 
-                if(this.countries.length === 0) {
+                if(this.item.sizes.length === 0) {
                     this.isCheckAll = false;
                 }
+                this.changeSummary();
             },
-
+            changeSummary(){
+                let total = 0;
+                $.map(this.item.sizes, function(value) {
+                    if(value.size_flag){
+                        total += value.cut_marker_qty !== ''?parseInt(value.cut_marker_qty):0;
+                    }
+                });
+                this.item.total_cut_qty = parseInt(total);
+            }
       },
       mounted() {
         $('[data-toggle="tooltip"]').tooltip();

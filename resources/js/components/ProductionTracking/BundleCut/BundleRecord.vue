@@ -255,7 +255,7 @@ export default {
                                 
                                 // let timekey = today.getMonth()+1 + '' +today.getDate() + '' +today.getHours() + '' + today.getMinutes() + '' + today.getSeconds();
                                 
-                                let timekey = row.ssid + '' +today.getDate() + ''+ today.getHours()+'' + today.getMinutes();
+                                let timekey = row.ssid + '' +today.getDate() + ''+ today.getHours()+'' + today.getMinutes() + '' + today.getSeconds();
                                 
                                 var data = '';
                                 for (let i = 0; i < noRange.length; i++) {
@@ -291,7 +291,7 @@ export default {
                             let po_info = [];
                             let noRange = _.range(parseInt(row.qty));
                             const today = new Date();
-                            let timekey = row.ssid + '' +today.getDate() + ''+ today.getHours()+'' + today.getMinutes();
+                            let timekey = row.ssid + '' +today.getDate() + ''+ today.getHours()+'' + today.getMinutes() + '' + today.getSeconds();
                             var data = '';
                             for (let i = 0; i < noRange.length; i++) {
                                 let d = [];
@@ -408,7 +408,7 @@ export default {
                     // console.log(noRange);
                     const today = new Date();
                     // let timekey = today.getHours()+''+today.getMinutes()+''+today.getSeconds();
-                    let timekey = row.ssid + '' +today.getDate() + '' + today.getHours()+''+today.getMinutes();
+                    let timekey = row.ssid + '' +today.getDate() + '' + today.getHours()+''+today.getMinutes() + '' + today.getSeconds();
                     var data = '';
                     for (let i = 0; i < noRange.length; i++) {
                         let d = [];
@@ -438,7 +438,7 @@ export default {
                 // console.log(noRange);
                 const today = new Date();
                 // let timekey = today.getHours()+''+today.getMinutes()+''+today.getSeconds();
-                let timekey = row.ssid + '' +today.getDate() + '' + today.getHours()+''+ today.getMinutes();
+                let timekey = row.ssid + '' +today.getDate() + '' + today.getHours()+''+ today.getMinutes() + '' + today.getSeconds();
                 var data = '';
                 for (let i = 0; i < noRange.length; i++) {
                     let d = [];

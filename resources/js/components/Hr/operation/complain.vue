@@ -47,6 +47,7 @@
 							<br />
 							<p v-show="fabricInspectionData.associate_id"><strong>{{translation ? 'আইডি' : 'ID'}}:</strong> {{ fabricInspectionData.associate_id }}</p>
 							<p><strong>{{translation ? 'নাম' : 'Name'}}:</strong> {{ translation ? (names[fabricInspectionData.associate_id] || fabricInspectionData.emp_name) : (fabricInspectionData.as_name || fabricInspectionData.emp_name) }}</p>
+							<p><strong>{{translation ? 'পদবি' : 'Designation'}}:</strong> {{ fabricInspectionData.designation }}</p>
 							<p v-show="fabricInspectionData.unit_id"><strong>{{translation ? 'ইউনিট' : 'Unit'}}:</strong> {{ translation ? units[fabricInspectionData.unit_id] : fabricInspectionData.hr_unit_short_name }}</p>
 							<p v-if="parseInt(fabricInspectionData.department_id) > 0">
                                 <strong>{{translation ? 'বিভাগ' : 'Department'}}:</strong> 
@@ -183,6 +184,16 @@ export default {
                     isFilter: false,
                     orderable: true,
                     textAlign: 'center',
+                },
+                {
+                    title: "Publish Personal Info",
+                    type: "text",
+                    key: "publish_personal_info",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                    render: row => row.publish_personal_info == 'Yes' ? 'Agree' : 'Disagree',
                 },
 				{
                     title: "Action",

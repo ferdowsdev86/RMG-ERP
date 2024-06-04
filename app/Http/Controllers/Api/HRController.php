@@ -18,14 +18,16 @@ use App\Models\Hr\Leave;
 use App\Repository\Hr\AttendanceRepository;
 use App\User;
 use Illuminate\Support\Facades\Validator;
+use App\Repository\Hr\JobCardRepository;
 
 class HRController extends Controller
 {   
     protected $leaveRepository;
-
+    protected $jobCard;
     public function __construct(LeaveRepository $leaveRepository)
     {
         $this->leaveRepository = $leaveRepository;
+        $this->jobCard = new JobCardRepository;
     }
     
     public function lineChange(Request $request) {
@@ -519,6 +521,7 @@ class HRController extends Controller
             'complainTypeValue' => 'required|string|max:50',
             'complainReasonValue' => 'required|string|max:50',
             'description' => 'nullable|string',
+            'supporting_file' => 'nullable|mimes:docx,doc,pdf,jpg,png,jpeg|max:1024'
         ]);
 
         $user = DB::table('hr_as_basic_info')->where('associate_id', $validatedData['empIdValue'])->first();
@@ -527,12 +530,37 @@ class HRController extends Controller
         $complain = new Complain();
         $complain->as_id = $user->as_id ?? '';
         $complain->emp_name = $request->empNameValue ?? '';
+        $complain->designation = $request->empDesignationValue ?? '';
         $complain->department_id = $validatedData['deptId'] ?? '';
         $complain->complain_type = $validatedData['complainTypeValue'];
         $complain->complain_reason = $validatedData['complainReasonValue'];
         $complain->description = $validatedData['description'] ?? '';
+        $complain->publish_personal_info = $request->personalInfoPublished ?? '';
         $complain->created_by = auth()->user()->id;
         $complain->save();
+
+        // File upload
+        $supporting_file = '';
+        if ($request->hasFile('supporting_file')) {
+            $filename = time() . "-" . $request->supporting_file->getClientOriginalName();
+            // dump($filename);
+            $directory = 'assets/files/complains/' . date("Y") . '/' . date("m") . '/' . date("d") . '/';
+            if (!is_dir($directory)) {
+                mkdir($directory, 0755, true);
+            }
+            $directory = '/' . $directory;
+            $request->supporting_file->move(public_path($directory), $filename);
+
+            $supporting_file = $directory . $filename;
+            // dump($supporting_file);
+        }
+
+        $file =  DB::table('hr_file')->insert([
+            'name' => 'complains',
+            'subject_id' => $complain->id,
+            'subject_type' => 'App\Models\Complain',
+            'file' => $supporting_file,
+        ]);
     
         // Return a JSON response
         if ($complain) {
@@ -553,5 +581,12 @@ class HRController extends Controller
                     ->orderBy('c.id', 'desc')
                     ->get();
         return response()->json($data);
+    }
+    
+    public function attendance(Request $request){
+        // return response()->json(auth()->user()->associate_id);
+        $request['associate'] = auth()->user()->associate_id;
+        $result = $this->jobCard->jobCardByMonth($request);
+        return response()->json($result);
     }
 }

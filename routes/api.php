@@ -46,6 +46,7 @@ Route::middleware(['auth:api'])->group(function () {
 Route::get('users', 'Api\AuthController@index');
     Route::post('password-reset', 'Api\AuthController@passwordReset');
     Route::get('profile', 'Api\AuthController@profile');
+    Route::get('notification/{page}', 'Api\AuthController@notification');
     Route::get('approvals/{user_agent}', 'Merch\ApprovalSectionController@index');
     Route::get('approvals/{user_agent}/{approval_name}', 'Merch\ApprovalSectionController@index');
     Route::get('order_costing_approval/{approval_id}', 'Api\ApprovalController@orderCosting');
@@ -62,6 +63,7 @@ Route::get('users', 'Api\AuthController@index');
     Route::get('floor-attendance', 'Api\HRController@floorAttendance');
     Route::get('complain', 'Api\HRController@complain');
     Route::post('complain', 'Api\HRController@complainSubmit');
+    Route::post('attendance', 'Api\HRController@attendance');
     Route::get('complain-list', 'Api\HRController@complainList');
     Route::get('fetchUser/{deptId}', 'Api\HRController@fetchUser');
     Route::get('floor-attendance-data', 'ProductionTracking\DailyProductionStatusController@floorAttReport');

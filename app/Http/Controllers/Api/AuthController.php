@@ -37,6 +37,9 @@ class AuthController extends Controller
             $dbUser = DB::table('users')->where('id', auth()->user()->id)->first();
             $habi = DB::table('hr_as_basic_info')->where('associate_id', $dbUser->associate_id)->first();
 
+            $menuPermissions = auth()->user()->getAllPermissions();
+            $menuPermissionNames = $menuPermissions->pluck('name')->all();
+
             return response()->json([
                 'status' => true ,
                 'message' => "Success",
@@ -44,6 +47,9 @@ class AuthController extends Controller
                 'user_id' => auth()->user()->id,
                 'user_name' => auth()->user()->name,
                 'as_ot' => $habi->as_ot ?? 0,
+                'as_pic' => $habi->as_pic ?? '',
+                'as_gender' => $habi->as_gender ?? '',
+                'menu_permission' => $menuPermissionNames,
             ]);
 
         } else { 
@@ -84,12 +90,30 @@ class AuthController extends Controller
     }    
     
     public function profile() {
-        $user = User::find(auth()->user()->id);
+        $user = DB::table('hr_as_basic_info')
+                    ->select('as_pic','as_name','associate_id','as_gender')
+                    ->where('associate_id', auth()->user()->associate_id)
+                    ->first();
 
         if($user) {
             return response()->json(['status' => 200 ,'data' => $user], 200);
         } else{ 
             return response()->json(['status' => 'false'], 401);
         }
-    }  
+    }
+
+    public function notification($page)
+    {      
+        $limit = 20;
+        $data = Auth::user()->unreadNotifications()->paginate($limit);
+        $totalCount = $data->count();
+        $response = [
+            'data' => $data,
+            'page' => $page,
+            'limit' => $limit,
+            'total_count' => $totalCount,
+        ];
+        return response()->json($response);
+    }
+
 }

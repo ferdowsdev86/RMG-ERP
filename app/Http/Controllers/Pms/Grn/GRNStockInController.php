@@ -168,7 +168,9 @@ class GRNStockInController extends Controller
             ['replace_qty', 'replace_qty', 'text-right'],
             ['received_status', 'received_status', 'text-center'],
             ['slip', 'slip','text-center'],
-            ['journal', 'journal','text-center']
+            ['challan_file', 'challan_file','text-center'],
+            ['journal', 'journal','text-center'],
+            ['action', 'action', 'text-center']
         ];
 
     }
@@ -276,7 +278,21 @@ class GRNStockInController extends Controller
                         }
                         return null;
                     })
-                    ->rawColumns(['PO_reference', 'GRN_reference', 'gate_in_reference', 'received_status', 'slip','journal'])
+                    ->addColumn('action', function($grn){
+                        if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer'))
+                        {
+                            return '<a class="btn btn-warning btn-xs" href="javascript:void(0);" onclick="uploadChallan('.$grn->id.')" ><i class="fa fa-cloud-upload"></i></a>';
+                        }
+                        return null;
+                    })
+                    ->addColumn('challan_file', function($grn){
+                        if($grn->challan_file)
+                        {
+                            return '<a class="btn btn-success btn-xs" target="_blank" href="'.asset($grn->challan_file).'" ><i class="fa fa-file-o"></i></a>';
+                        }
+                        return null;
+                    })
+                    ->rawColumns(['PO_reference', 'GRN_reference', 'gate_in_reference', 'received_status', 'slip','journal','action','challan_file'])
                     ->make(true);
             }
 
@@ -644,5 +660,29 @@ class GRNStockInController extends Controller
         } catch (\Throwable $th) {
             return $this->backWithError($th->getMessage());
         }
+    }
+
+    public function uploadChallan(Request $request)
+    {
+        $data['status'] = 'error';
+        try {
+            $grn = GoodsReceivedNote::findOrFail($request->grn_id);
+            if ($request->hasFile('challan_file')) {
+                if (!empty($grn->challan_file)) {
+                    unlink(public_path($grn->challan_file));
+                }
+                $grn->challan_file = $this->fileUpload($request->file('challan_file'), 'upload/grn/challan-file');
+                if($grn->update())
+                {
+                    $data['status'] = 'success';
+                    $data['message'] = 'Challan File Uploaded';
+                }else{
+                    $data['message'] = 'Failed To Upload Challan File';
+                }
+            }
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
     }
 }

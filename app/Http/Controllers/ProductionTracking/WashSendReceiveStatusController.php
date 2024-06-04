@@ -106,7 +106,7 @@ class WashSendReceiveStatusController extends Controller
                                         })
                                         // ->whereIn('p.po_id',$po_ids)
                                         ->where('pt.opr_id', 9)
-                                        ->where('po.po_ex_fty','>=',date('Y-m-d',strtotime($request->production_date.' -7 days')))
+                                        // ->where('po.po_ex_fty','>=',date('Y-m-d',strtotime($request->production_date.' -7 days')))
                                         ->groupBy('group_key');
 
             $dailyProductionAllData = DB::table('daily_productions as d')
@@ -156,12 +156,12 @@ class WashSendReceiveStatusController extends Controller
                 // $dailyProduction->po_qty = isset($purchase_orders[$dailyProduction->po_id]) ? $purchase_orders[$dailyProduction->po_id]->po_qty : null;
                 // $dailyProduction->cnt_name = isset($purchase_orders[$dailyProduction->po_id]) ? $purchase_orders[$dailyProduction->po_id]->cnt_name : null;
                 $dailyProduction->shipped_qty = isset($getPacking[$dailyProduction->po_id]) ? $getPacking[$dailyProduction->po_id] : 0;
-                if($dailyProduction->shipped_qty > 0)
-                {
-                    return (($dailyProduction->shipped_qty/$dailyProduction->clr_qty) * 100) < 98 ? $dailyProduction : null;
-                }else{
+                // if($dailyProduction->shipped_qty > 0)
+                // {
+                //     return (($dailyProduction->shipped_qty/$dailyProduction->clr_qty) * 100) < 98 ? $dailyProduction : null;
+                // }else{
                     return $dailyProduction;
-                }
+                // }
                 // return $dailyProduction;
             })->filter()->values()
                 ->groupBy('b_shortname')

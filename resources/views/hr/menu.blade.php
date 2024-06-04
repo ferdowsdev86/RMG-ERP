@@ -445,8 +445,12 @@
               <li class="@if($segment3 == 'attendance-form') active @endif"><a href="{{ url('hr/operation/attendance-form') }}"><i class="las la-calendar-alt"></i>Attendance Form</a></li>
             @endif
             
-            @if($user->can('Job Card'))
+            @if($user->can('Complain'))
               <li class="@if($segment3 == 'complain') active @endif"><a href="{{ url('hr/operation/complain') }}"><i class="las la-comment-alt"></i>Complain</a></li>
+            @endif
+            
+            @if($user->can('Announcement'))
+              <li class="@if($segment3 == 'announcement') active @endif"><a href="{{ url('hr/operation/announcement') }}"><i class="las la-comment-alt"></i>Announcement</a></li>
             @endif
          </ul>
       </li>

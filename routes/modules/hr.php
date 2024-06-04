@@ -1304,6 +1304,10 @@ Route::get('hr/operation/leaves-data', 'Hr\Operation\LeavesController@list');
 Route::get('hr/operation/complain', 'Hr\Operation\ComplainController@index');
 Route::get('hr/operation/complain-data', 'Hr\Operation\ComplainController@list');
 
+Route::get('hr/operation/announcement', 'Hr\Operation\announcementController@index');
+Route::post('hr/operation/announcement', 'Hr\Operation\announcementController@store');
+Route::get('hr/operation/announcement-data', 'Hr\Operation\announcementController@list');
+
 Route::get('hr/reports/warning-notices', 'Hr\Operation\WarningNoticeController@list');
 Route::get('hr/reports/warning-notice-data', 'Hr\Operation\WarningNoticeController@listData');
 

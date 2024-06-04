@@ -133,7 +133,7 @@
 
       methods: {
         async getCategories() {
-            await axios.get('/bill_tracking/bill_receive/get-export-categories')
+            await axios.get('/accounting/bill_tracking/bill_receive/get-export-categories')
                 .then(response => {
                     this.groups = response.data;
                     this.calculateTotal();

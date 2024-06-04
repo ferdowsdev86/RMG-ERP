@@ -110,11 +110,14 @@ class BillTrackingService
 
                 if(!$iou_list->isEmpty())
                 {
+                    $tax_amount = $billReceive->vat_amount;
+                    $vat_amount = $billReceive->tax_amount;
+
                     $payable_amount = $billReceive->payable_amount > 0 ? ($bill_amount + $billReceive->payable_amount) : 0;
                     $billAmount = $bill_amount + ($billReceive->receivable_amount ? $billReceive->receivable_amount : 0);
                     $iouAmount = collect($iou_list)->map(function($i){
                         return $i->total_amount - ($i->total_rcvd_amount ?? 0);
-                    })->sum();
+                    })->sum();// - $tax_amount - $vat_amount;
                     if(($iouAmount + $payable_amount) >= $billAmount)
                     {
                         foreach ($iou_list as $key => $iou) {
@@ -131,7 +134,7 @@ class BillTrackingService
                                 $iou_data->aj_status = $iou_data->total_rcvd_amount == $iou_data->total_amount ? 2 : 1;//1=Partial,2=Full
                                 $iou_data->update();
                                 $iouData[] = $iou_data->iou_code;
-                                DB::table('mbm_bt.bill_receive_iou')->insert(['bill_recieve_id'=>$billReceive->id,'iou_id'=>$iou_data->id,'amount'=>$iou_total_aj_amount,'created_by'=>auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')]);
+                                //DB::table('mbm_bt.bill_receive_iou')->insert(['bill_recieve_id'=>$billReceive->id,'iou_id'=>$iou_data->id,'amount'=>$iou_total_aj_amount,'created_by'=>auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')]);
                             }
                             $bill_rcv_credit_account = 'IOU No. '.rtrim(implode(', ',$iouData),', ').' Adjustment '.$employee_name.' ['.$employee_id.']'." for bill settlement :: [Invoice No. ".$billReceive->invoice_no."]";
                         }
@@ -146,6 +149,8 @@ class BillTrackingService
                 }
 
             }
+
+            return;
 
             if ($billReceive->bill_receive_type == 13) {
 

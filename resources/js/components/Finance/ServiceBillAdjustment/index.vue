@@ -213,7 +213,7 @@
                                                         </template>
                                                         <a @click="viewBillRecieve(row,  options.responseData.indexOf(row))" class="btn btn-xs text-white article-update btn-info"><i class="ace-icon fa fa-eye bigger-120"></i></a>
                                                         <a  v-if="row.subject.file_path" type="button" class="btn btn-xs text-white article-update btn-success hidden-print"
-                                                            target="_blank" :href="row.subject.file_path ? '/billReceive/zipDownload/' +row.subject.id : '#'">
+                                                            target="_blank" :href="row.subject.file_path ? '/accounting/billReceive/zipDownload/' +row.subject.id : '#'">
                                                             <i class="ace-icon fa fa-download bigger-120"></i>
                                                         </a>
                                                         <a v-else type="button" class="btn btn-xs text-white article-update btn-secondary hidden-print" disabled><i class="ace-icon fa fa-download bigger-120"></i></a>
@@ -307,8 +307,8 @@
                                     </template>
                                     <template v-if="attributes.finance_user">
                                         <div class="col-lg-12 pt-2 pb-0">
-                                            <label class="font-weight-bold"><input type="checkbox" name="vat_amount_check" v-model="vat_apply_checked"> VAT</label>
-                                            <label class="font-weight-bold"><input type="checkbox" name="tax_amount_check" v-model="tax_apply_checked"> TAX</label>
+                                            <label class="font-weight-bold"><input type="checkbox" name="vat_amount_check" @change="calculateTotalBill" v-model="vat_apply_checked"> VAT</label>
+                                            <label class="font-weight-bold"><input type="checkbox" name="tax_amount_check" @change="calculateTotalBill" v-model="tax_apply_checked"> TAX</label>
                                         </div>
                                         <div class="col-12">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
@@ -388,7 +388,7 @@
                                                         <td>
                                                             <div style="display: flex;align-items: center;">
                                                                 <b class="mr-3">{{ fieldsConfirm.currency.currency_name }}</b>
-                                                                <input type="number" v-model="vat_amount" name="vat_amount" class="form-control text-right" placeholder="VAT">
+                                                                <input type="number" name="vat_amount" @input="calculateTotalBill" class="form-control text-right" placeholder="VAT" v-model="fieldsConfirm.vat_amount">
                                                             </div>
                                                         </td>
                                                     </tr>
@@ -397,16 +397,16 @@
                                                         <td>
                                                             <div style="display: flex;align-items: center;">
                                                                 <b class="mr-3">{{ fieldsConfirm.currency.currency_name }}</b>
-                                                                <input type="number" v-model="tax_percentage" name="tax_pct" class="form-control text-right" placeholder="TAX">
+                                                                <input type="number" name="tax_pct" @input="calculateTotalBill" class="form-control text-right" placeholder="TAX" v-model="fieldsConfirm.tax_percentage">
                                                             </div>
                                                         </td>
                                                     </tr>
-                                                    <tr v-show="tax_apply_checked" v-if="tax_percentage">
+                                                    <tr v-show="tax_apply_checked" v-if="fieldsConfirm.tax_percentage">
                                                         <td class="text-right font-weight-bold">TAX (Amount)</td>
                                                         <td>
                                                             <div style="display: flex;align-items: center;">
                                                                 <b class="mr-3">{{ fieldsConfirm.currency.currency_name }}</b>
-                                                                <input type="number" name="tax_amount" id="tax_amount" :value="net_payable_amount" class="form-control text-right" placeholder="TAX Amount">
+                                                                <input type="number" name="tax_amount" class="form-control text-right" placeholder="TAX Amount" v-model="fieldsConfirm.tax_amount">
                                                             </div>
                                                         </td>
                                                     </tr>
@@ -620,9 +620,6 @@ import Journal from "./../../Bill-Booking/Journal.vue";
         components: {InsuranceSubmissionReport,CNFChargeExportReport,CNFChargeImportReport,Journal,PaymentJournal},
         data() {
             return {
-                vat_amount: '',
-                tax_percentage: '',
-                tax_amount: 0,
                 vat_apply_checked: false,
                 tax_apply_checked: false,
                 confirmButton: false,
@@ -692,6 +689,9 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     unit_id:'',
                     iou_adjust:'',
                     iou_manual_auto:'',
+                    vat_amount: '',
+                    tax_percentage: '',
+                    tax_amount: 0,
                 },
                 search_params: {
                     unit: [],
@@ -708,7 +708,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 checkPerPage: "",
                 oldRowIndex: "",
                 showPerPage: [10, 15, 25, 50, 100, "All"],
-                dataUrl: window.location.origin + "/bill-finance-list",
+                dataUrl: window.location.origin + "/accounting/bill-finance-list",
                 options: {
                     loader: false,
                     title: "Custom Datatable",
@@ -844,12 +844,12 @@ import Journal from "./../../Bill-Booking/Journal.vue";
             this.billTypeViewList = this.attributes.billTypeView;
             this.transportNameViewList = this.attributes.transportNameView;
 
-            this.vat_amount = '';
-            this.tax_percentage = '';
-            this.tax_amount = 0;
+            this.fieldsConfirm.vat_amount = '';
+            this.fieldsConfirm.tax_percentage = '';
+            this.fieldsConfirm.tax_amount = 0;
             this.vat_apply_checked = false;
             this.tax_apply_checked = false;
-
+            console.log(window.location.origin);
         },
         mounted() {
             this.getListData();
@@ -948,15 +948,36 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                         }, 500);
                     }
                 }
-            },
-
-            net_payable_amount() {
-                let gross_amount = this.fieldsConfirm.amount - this.vat_amount;
-                this.tax_amount = gross_amount * (this.tax_percentage / 100);
-                return Math.round(this.tax_amount);
             }
         },
         methods: {
+            calculateTotalBill(){
+
+                if(this.vat_apply_checked === false){
+                    this.fieldsConfirm.vat_amount = 0;
+                }
+                
+                if(this.tax_apply_checked === false){
+                    this.fieldsConfirm.tax_percentage = 0;
+                    this.fieldsConfirm.tax_amount = 0;
+                }
+
+                let after_vat_amount = parseFloat(this.fieldsConfirm.amount) - parseFloat(this.fieldsConfirm.vat_amount);
+                let tax_amount = this.fieldsConfirm.tax_percentage > 0 ? after_vat_amount * (this.fieldsConfirm.tax_percentage / 100) : 0;                
+                this.fieldsConfirm.tax_amount = parseFloat(tax_amount);
+
+                let cash_amount = ((parseFloat(this.fieldsConfirm.total_iou_amount || 0) - (parseFloat(this.fieldsConfirm.vat_amount || 0) + parseFloat(tax_amount || 0))) - parseFloat(this.fieldsConfirm.amount)).toFixed(2);
+                console.log(this.fieldsConfirm.tax_percentage+', '+this.fieldsConfirm.tax_amount+', '+cash_amount);
+                //console.log(tax_amount+', '+cash_amount);
+                if(parseFloat(cash_amount) > 0){
+                    this.fieldsConfirm.payable_amount = parseFloat(cash_amount).toFixed(2);
+                } else if(parseFloat(cash_amount) < 0){
+                    this.fieldsConfirm.receivable_amount = parseFloat(cash_amount.replace(/-/g, '')).toFixed(2);
+                } else {
+                    this.fieldsConfirm.payable_amount = this.fieldsConfirm.receivable_amount = "";
+                }
+            },
+
             //Start::DataTable
             async getListData(url) {
                 this.options.loader = true;
@@ -1054,9 +1075,9 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 this.expenseDialog = false;
                 this.reportDialog = false;
 
-                this.vat_amount = '';
-                this.tax_percentage = '';
-                this.tax_amount = 0;
+                this.fieldsConfirm.vat_amount = '';
+                this.fieldsConfirm.tax_percentage = '';
+                this.fieldsConfirm.tax_amount = 0;
                 this.vat_apply_checked = false;
                 this.tax_apply_checked = false;
             },
@@ -1084,14 +1105,14 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 if(parseInt(data.subject.bill_receive_type) == 22){
 
                     axios
-                        .get("/commercial/import/cf_import_bill_show/" + data.subject.subject_id)
+                        .get("/accounting/cf_import_bill_show/" + data.subject.subject_id)
                         .then((response) => {
                             this.viewData.billData = response.data.bill;
                             this.CNFChargeImportView = true;
                         });
                 }else if(parseInt(data.subject.bill_receive_type) == 23){
                     axios
-                        .get("/commercial/export/cf_export_bill_show/" + data.subject.subject_id)
+                        .get("/accounting/cf_export_bill_show/" + data.subject.subject_id)
                         .then((response) => {
                             this.viewData.billData = response.data.bill;
                             this.CNFChargeExportView = true;
@@ -1155,23 +1176,18 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 this.fieldsConfirm.total_iou_amount = '';
 
                 const iou = this.iou_list.find(item => parseInt(item.id) === parseInt(this.fieldsConfirm.iou_id));
-                console.log(iou);
                 if(iou)
                 {
                     this.fieldsConfirm.total_iou_amount = parseFloat(iou.total_amount) - (parseFloat(iou.total_rcvd_amount) ? parseFloat(iou.total_rcvd_amount) : 0);
-                    let cash_amount = (parseFloat(this.fieldsConfirm.amount) - parseFloat(this.vat_amount) - parseFloat(this.tax_amount) - parseFloat(this.fieldsConfirm.total_iou_amount)).toFixed(2);
-                    
-                    console.log(this.fieldsConfirm.amount+', '+cash_amount+', '+this.net_payable_amount+', '+this.fieldsConfirm.total_iou_amount);
-
-                    if(parseFloat(cash_amount) > 0){
-                        this.fieldsConfirm.payable_amount = parseFloat(cash_amount).toFixed(2);
-                    } else if(parseFloat(cash_amount) < 0){
-                        this.fieldsConfirm.receivable_amount = parseFloat(cash_amount.replace(/-/g, '')).toFixed(2);
-                    }
-
-                    //this.fieldsConfirm.total_iou_amount = cash_amount;
+                    // let cash_amount = (parseFloat(this.fieldsConfirm.amount) - (parseFloat(this.fieldsConfirm.total_iou_amount) - (parseFloat(this.fieldsConfirm.vat_amount||0) + parseFloat(this.fieldsConfirm.tax_amount||0)))).toFixed(2);
+                    // if(parseFloat(cash_amount) > 0){
+                    //    this.fieldsConfirm.payable_amount = parseFloat(cash_amount).toFixed(2);
+                    // } else if(parseFloat(cash_amount) < 0){
+                    //    this.fieldsConfirm.receivable_amount = parseFloat(cash_amount.replace(/-/g, '')).toFixed(2);
+                    // }
+                    this.calculateTotalBill();
                 }
-            },
+            },            
             journalView(item){
                 this.viewData = item;
                 this.journalModal = true;
@@ -1213,7 +1229,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     }
                     this.btnDisable = true;
                     this.btnLoader = true;
-                    axios.patch("/bill-finance/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
+                    axios.patch("/accounting/bill-finance/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
                         this.btnLoader = false;
                         this.btnDisable = false;
                         $.notify(response.data.message,response.data.type);
@@ -1234,7 +1250,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
             {
                 return new Promise((resolve, reject) => {
                     if (this.fieldsConfirm.created_by) {
-                        axios.get("/employee-iou-list/" + this.fieldsConfirm.created_by)
+                        axios.get("/accounting/employee-iou-list/" + this.fieldsConfirm.created_by)
                             .then(response => {
                                 this.iou_list = response.data;
                                 console.log(this.iou_list);

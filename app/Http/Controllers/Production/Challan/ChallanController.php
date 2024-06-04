@@ -78,7 +78,7 @@ class ChallanController extends Controller
             ->leftJoin('hr_unit as u','pcm.unit_id','u.hr_unit_id')
             ->leftJoin('mr_buyer as b','pcm.mr_buyer_b_id','b.b_id')
             ->select('pcm.*','u.hr_unit_short_name as hr_unit_short_name','b.b_name as b_name','ssm.shipping_mode_name as shipping_mode_name')
-            ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Commercial Admin'),function($q) use ($includeUsers){
+            ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Commercial Admin') && !auth()->user()->canany(['Export Challan']),function($q) use ($includeUsers){
                 $q->whereIn('pcm.created_by',$includeUsers);
             })
             ->when($request->filled('challan_no'), function ($q) use ($request) {

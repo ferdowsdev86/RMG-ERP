@@ -57,6 +57,7 @@ class CuttingProductionReportController extends Controller
     {
         $data['type'] = 'error';
         try {
+// dd($request->all());
             $x = time();
             $unitName = DB::table('hr_unit')
                             ->where('hr_unit_id',$request->unit_id)
@@ -73,14 +74,7 @@ class CuttingProductionReportController extends Controller
 
             $headerData =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-y", strtotime($request->production_date)),'floor_name'=>$floorName];
 
-            // $purchase_orders = DB::table('mr_purchase_order')
-            // ->where('po_ex_fty','>=',date('Y-m-d',strtotime($request->production_date. ' -7 days')))
-            // ->select('po_id','po_ex_fty','po_no')
-            // ->when(isset($request->po_ids) && count($request->po_ids) > 0,function($q) use ($request){
-            //     $q->whereIn('po_id',$request->po_ids);
-            // })
-            // ->get()->keyBy('po_id');
-            // $po_ids = collect($purchase_orders)->pluck('po_id')->all();
+
             $operations = DB::table('mr_operation')->pluck('opr_name','opr_id');
             // dd($purchase_orders);
             $dailyProductionReport = DB::table('daily_productions as p')
@@ -101,11 +95,23 @@ class CuttingProductionReportController extends Controller
                                         ->when($request->unit_id, function($q) use ($request){
                                             $q->where('p.prod_unit_id',$request->unit_id);
                                         })
+                                        ->when($request->buyer_id, function($q) use ($request){
+                                            $q->where('oe.mr_buyer_b_id',$request->buyer_id);
+                                        })
+                                        ->when($request->stl_id, function($q) use ($request){
+                                            $q->where('p.stl_id',$request->stl_id);
+                                        })
+                                        ->when($request->po_no, function($q) use ($request){
+                                            $q->where('po.po_no','LIKE',"%{$request->po_no}%");
+                                        })
                                         ->when($request->production_date, function($q) use ($request){
                                             $q->where('pt.production_date',$request->production_date);
                                         })
                                         ->when($request->floor_id, function($q) use ($request){
                                             $q->where('pt.hr_floor_id',$request->floor_id);
+                                        })
+                                        ->when($request->from_delivery_date && $request->to_delivery_date, function($q) use ($request){
+                                            $q->where('po.po_ex_fty',[$request->from_delivery_date,$request->to_delivery_date]);
                                         })
                                         // ->whereIn('p.po_id',$po_ids)
                                         ->when(count($request->stl_ids) > 0, function($q) use ($request){
@@ -113,10 +119,10 @@ class CuttingProductionReportController extends Controller
                                         })
                                         ->where('p.mr_operation_type_id',1)
                                         ->where('p.status','Out')
-                                        ->where('po.po_ex_fty','>=',date('Y-m-d',strtotime($request->production_date.' -7 days')))
+                                        // ->where('po.po_ex_fty','>=',date('Y-m-d',strtotime($request->production_date.' -7 days')))
                                         ->groupBy('group_key');
 
-            $dailyProductionSewingReport = DB::table('daily_productions as p')
+                                        $dailyProductionSewingReport = DB::table('daily_productions as p')
                                                 ->leftJoin('pt_sewing_daily_line_targets as pt','p.pt_daily_line_target_id', 'pt.id')
                                                 // ->leftJoin('hr_unit as u','p.prod_unit_id', 'u.hr_unit_id')
                                                 // ->leftJoin('hr_line as l','pt.hr_line_id', 'l.hr_line_id')
@@ -133,6 +139,18 @@ class CuttingProductionReportController extends Controller
                                                 DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id,p.clr_qty) as group_key"))
                                                 ->when($request->unit_id, function($q) use ($request){
                                                     $q->where('p.prod_unit_id',$request->unit_id);
+                                                })
+                                                ->when($request->buyer_id, function($q) use ($request){
+                                                    $q->where('oe.mr_buyer_b_id',$request->buyer_id);
+                                                })
+                                                ->when($request->stl_id, function($q) use ($request){
+                                                    $q->where('p.stl_id',$request->stl_id);
+                                                })
+                                                ->when($request->po_no, function($q) use ($request){
+                                                    $q->where('po.po_no','LIKE',"%{$request->po_no}%");
+                                                })
+                                                ->when($request->from_delivery_date && $request->to_delivery_date, function($q) use ($request){
+                                                    $q->where('po.po_ex_fty',[$request->from_delivery_date,$request->to_delivery_date]);
                                                 })
                                                 ->when($request->production_date, function($q) use ($request){
                                                     $q->where('pt.production_date',$request->production_date);
@@ -193,12 +211,12 @@ class CuttingProductionReportController extends Controller
                 // $dailyProduction->po_no = isset($purchase_orders[$dailyProduction->po_id]) ? $purchase_orders[$dailyProduction->po_id]->po_no : null;
                 // $dailyProduction->po_ex_fty = isset($purchase_orders[$dailyProduction->po_id]) ? $purchase_orders[$dailyProduction->po_id]->po_ex_fty : null;
                 $dailyProduction->shipped_qty = isset($getPacking[$dailyProduction->po_id]) ? $getPacking[$dailyProduction->po_id] : 0;
-                if($dailyProduction->shipped_qty > 0)
-                {
-                    return (($dailyProduction->shipped_qty/$dailyProduction->clr_qty) * 100) < 98 ? $dailyProduction : null;
-                }else{
+                // if($dailyProduction->shipped_qty > 0)
+                // {
+                //     return (($dailyProduction->shipped_qty/$dailyProduction->clr_qty) * 100) < 98 ? $dailyProduction : null;
+                // }else{
                     return $dailyProduction;
-                }
+                // }
 
             })->filter()->values()
                 ->groupBy('b_shortname')

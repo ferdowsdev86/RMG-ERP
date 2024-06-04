@@ -129,8 +129,8 @@ class FinishingWIPReportController extends Controller
                                     ->leftJoin('mr_material_color as c', 'c.clr_id', 'dp.clr_id')
                                     ->where('prod_date', '<=', $productionDate)
                                     ->where('mr_operation_type_id', $oprId)
-                                    ->where('prod_unit_id', $unitId)
-                                    ->where('p.po_ex_fty','>=',date('Y-m-d',strtotime($productionDate.' -7 days')));
+                                    ->where('prod_unit_id', $unitId);
+                                    // ->where('p.po_ex_fty','>=',date('Y-m-d',strtotime($productionDate.' -7 days')));
                                     // ->whereIn('dp.po_id',$po_ids);
 
         if ($floorId != 0) {
@@ -165,17 +165,25 @@ class FinishingWIPReportController extends Controller
         ->groupBy('pc.po_id')
         ->get()
         ->pluck('ship_qty', 'po_id');
+        $getCutting = DB::table('daily_productions')
+
+        ->where([['prod_unit_id', $unitId],['mr_operation_type_id',1],['status','Out']])
+        ->whereIn('po_id',collect($allTillYesterday)->pluck('po_id')->all())
+        ->selectRaw("po_id,SUM(prod_qty) as cutting_qty")
+        ->groupBy('po_id')
+        ->get()
+        ->pluck('cutting_qty', 'po_id');
         unset($lockPo);
 
         $allTillYesterday = $allTillYesterday->groupBy(['hr_floor_id', 'hr_line_id','po_id','clr_id','status']);
 
         $data = [];
 
-        $allTillYesterday->map(function($floor, $floorKey) use (&$data, $todaysProduction,$getPacking) {
-            $floor->map(function($line, $lineKey) use (&$data, $floorKey, $todaysProduction,$getPacking) {
-                $line->map(function($po, $poKey) use (&$data, $floorKey, $lineKey, $todaysProduction,$getPacking) {
-                    $po->map(function($color, $colorKey) use (&$data, $floorKey, $lineKey, $poKey, $todaysProduction,$getPacking) {
-                        $color->map(function($status, $statusKey) use (&$data, $floorKey, $lineKey, $poKey, $colorKey, $todaysProduction,$getPacking) {
+        $allTillYesterday->map(function($floor, $floorKey) use (&$data, $todaysProduction,$getPacking,$getCutting) {
+            $floor->map(function($line, $lineKey) use (&$data, $floorKey, $todaysProduction,$getPacking,$getCutting) {
+                $line->map(function($po, $poKey) use (&$data, $floorKey, $lineKey, $todaysProduction,$getPacking,$getCutting) {
+                    $po->map(function($color, $colorKey) use (&$data, $floorKey, $lineKey, $poKey, $todaysProduction,$getPacking,$getCutting) {
+                        $color->map(function($status, $statusKey) use (&$data, $floorKey, $lineKey, $poKey, $colorKey, $todaysProduction,$getPacking,$getCutting) {
                             $total = $status->map(function($dp) {
                                 $dp->prod_qty = intval($dp->prod_qty);
 
@@ -208,7 +216,8 @@ class FinishingWIPReportController extends Controller
                                 'out' => 0,
                                 'total_in' => 0,
                                 'total_out' => 0,
-                                'shipped_qty' => $getPacking[$po_id] ?? 0
+                                'cutting_qty' => $$getCutting[$po_id] ?? 0,
+                                'shipped_qty' => $getPacking[$po_id] ?? 0,
                             ];
 
                             if (isset($todaysProduction->toArray()[$status->first()->group_key])) {
@@ -226,7 +235,7 @@ class FinishingWIPReportController extends Controller
         unset($allTillYesterday);
 
         $o = [];
-        collect($data)->groupBy('group_key_l')->map(function($v, $k) use(&$o) {
+        collect($data)->groupBy('group_key_l')->map(function($v, $k) use(&$o,$productionDate) {
             if (count($v->toArray()) > 1) {
                 $x = $v->toArray()[0];
                 if ($x['in'] < $v->toArray()[1]['in']) {
@@ -273,32 +282,50 @@ class FinishingWIPReportController extends Controller
                     $x['remarks'] = '';
                     $x['remarks_class'] = '#fff';
                 }
-                if($x['shipped_qty'] > 0)
-                {
-                    if(round($x['shipped_qty']/$x['clr_qty'] * 100) < 98)
-                    {
-                        if($x['out'] > 0)
-                        {
-                            $o[] = $x;
-                        }elseif ($x['wip'] > 0) {
-                            $o[] = $x;
-                        }
+                // if($x['po_ex_fty'] <= date('Y-m-d',strtotime($productionDate.' -7 days')))
+                // if($x['shipped_qty'] > 0)
+                // {
+                //     if(round($x['shipped_qty']/$x['clr_qty'] * 100) < 98)
+                //     {
+                //         if($x['out'] > 0)
+                //         {
+                //             $o[] = $x;
+                //         }elseif ($x['wip'] > 0) {
+                //             $o[] = $x;
+                //         }
 
-                    }
-                }else{
+                //     }
+                // }else{
 
-                    if(empty($x['remarks']))
-                    {
-                        $x['remarks'] =  'Not Shipped Yet';
-                        $x['remarks_class'] = '';
-                    }
+                //     if(empty($x['remarks']))
+                //     {
+                //         $x['remarks'] =  'Not Shipped Yet';
+                //         $x['remarks_class'] = '';
+                //     }
                     if($x['out'] > 0)
                     {
                         $o[] = $x;
                     }elseif ($x['wip'] > 0) {
-                        $o[] = $x;
+                        if(date('Y-m-d',strtotime($x['po_ex_fty'])) >= date('Y-m-d',strtotime($productionDate.' -7 days')))
+                        {
+                            if($x['cutting_qty'] > 0)
+                            {
+                                if(round($x['shipped_qty']/$x['cutting_qty'] * 100) < 98)
+                                {
+                                    $o[] = $x;
+                                }else{
+                                    $o[] = $x;
+                                    $x['remarks'] =  'Not Shipped Yet';
+                                    $x['remarks_class'] = '';
+                                }
+                            }
+
+
+                        }
+
                     }
-                }
+                // }
+                // $o[] = $x;
             } else {
                 $x = $v->toArray()[0];
                 if (intval($x['total_in']) == 0) {
@@ -336,33 +363,46 @@ class FinishingWIPReportController extends Controller
                     $x['remarks'] = '';
                     $x['remarks_class'] = '#fff';
                 }
-                if($x['shipped_qty'] > 0)
-                {
-                    if(round($x['shipped_qty']/$x['clr_qty'] * 100) < 98)
-                    {
-                        // $o[] = $x;
-                        if($x['out'] > 0)
-                        {
-                            $o[] = $x;
-                        }elseif ($x['wip'] > 0) {
-                            $o[] = $x;
-                        }
-                    }
-                }else{
-                    // $o[] = $x;
-                    if(empty($x['remarks']))
-                    {
-                        $x['remarks'] =  'Not Shipped Yet';
-                        $x['remarks_class'] = '';
-                    }
+                // if($x['shipped_qty'] > 0)
+                // {
+                //     if(round($x['shipped_qty']/$x['clr_qty'] * 100) < 98)
+                //     {
+                //         if($x['out'] > 0)
+                //         {
+                //             $o[] = $x;
+                //         }elseif ($x['wip'] > 0) {
+                //             $o[] = $x;
+                //         }
+                //     }
+                // }else{
+                //     if(empty($x['remarks']))
+                //     {
+                //         $x['remarks'] =  'Not Shipped Yet';
+                //         $x['remarks_class'] = '';
+                //     }
 
                     if($x['out'] > 0)
                     {
                         $o[] = $x;
                     }elseif ($x['wip'] > 0) {
-                        $o[] = $x;
+                        if(date('Y-m-d',strtotime($x['po_ex_fty'])) >= date('Y-m-d',strtotime($productionDate.' -7 days')))
+                        {
+                            if($x['cutting_qty'] > 0)
+                            {
+                                if(round($x['shipped_qty']/$x['cutting_qty'] * 100) < 98)
+                                {
+                                    $o[] = $x;
+                                }else{
+                                    $o[] = $x;
+                                    $x['remarks'] =  'Not Shipped Yet';
+                                    $x['remarks_class'] = '';
+                                }
+                            }
+
+                        }
                     }
-                }
+                // }
+                // $o[] = $x;
             }
         });
 

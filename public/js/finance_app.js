@@ -6908,14 +6908,14 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
       var after_vat_amount = parseFloat(this.fieldsConfirm.amount) - parseFloat(this.fieldsConfirm.vat_amount);
       var tax_amount = this.fieldsConfirm.tax_percentage > 0 ? after_vat_amount * (this.fieldsConfirm.tax_percentage / 100) : 0;
-      this.fieldsConfirm.tax_amount = parseFloat(tax_amount);
-      var cash_amount = (parseFloat(this.fieldsConfirm.total_iou_amount || 0) - (parseFloat(this.fieldsConfirm.vat_amount || 0) + parseFloat(tax_amount || 0)) - parseFloat(this.fieldsConfirm.amount)).toFixed(2);
+      this.fieldsConfirm.tax_amount = Math.ceil(tax_amount);
+      var cash_amount = (parseFloat(this.fieldsConfirm.total_iou_amount || 0) - (parseFloat(this.fieldsConfirm.amount) - (parseFloat(this.fieldsConfirm.vat_amount || 0) + parseFloat(tax_amount || 0)))).toFixed(2);
       console.log(this.fieldsConfirm.tax_percentage + ', ' + this.fieldsConfirm.tax_amount + ', ' + cash_amount);
       //console.log(tax_amount+', '+cash_amount);
-      if (parseFloat(cash_amount) > 0) {
-        this.fieldsConfirm.payable_amount = parseFloat(cash_amount).toFixed(2);
-      } else if (parseFloat(cash_amount) < 0) {
-        this.fieldsConfirm.receivable_amount = parseFloat(cash_amount.replace(/-/g, '')).toFixed(2);
+      if (parseFloat(cash_amount) < 0) {
+        this.fieldsConfirm.payable_amount = parseFloat(cash_amount.replace(/-/g, '')).toFixed(2);
+      } else if (parseFloat(cash_amount) > 0) {
+        this.fieldsConfirm.receivable_amount = parseFloat(cash_amount).toFixed(2);
       } else {
         this.fieldsConfirm.payable_amount = this.fieldsConfirm.receivable_amount = "";
       }
@@ -7194,6 +7194,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
             _this8.commentBox = false;
             _this8.confirmButton = false;
             _this8.confirmDialog = false;
+            _this8.closeButton();
           }
         });
       }
@@ -18908,7 +18909,7 @@ var render = function render() {
         return _vm.$set(_vm.fieldsConfirm, "iou_adjust", "2");
       }
     }
-  }), _vm._v(" Manually\n                                                "), _c("input", {
+  }), _vm._v(" Manually\n                                                "), _c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
@@ -18930,7 +18931,7 @@ var render = function render() {
         return _vm.$set(_vm.fieldsConfirm, "iou_adjust", "1");
       }
     }
-  }), _vm._v(" Automatically\n                                            ")])])]), _vm._v(" "), parseInt(_vm.fieldsConfirm.iou_adjust) === 2 ? _c("div", {
+  }), _vm._v(" Automatically\n                                            ")])])]), _vm._v(" "), parseInt(_vm.fieldsConfirm.iou_adjust) === 2 ? _c("div", {
     staticClass: "col-12 pb-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",

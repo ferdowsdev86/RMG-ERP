@@ -230,6 +230,6 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('billReceive/zipDownload/{id}', 'Myaccounting\ServiceBillingAdjustmentController@downloadZipFile');
 
     Route::get('payment-journal/{id}',[
-        'uses'=>'Accounts\SupplierPaymentController@paymentJournal'
+        'uses'=>'Pms\Accounts\SupplierPaymentController@paymentJournal'
     ]);
 });

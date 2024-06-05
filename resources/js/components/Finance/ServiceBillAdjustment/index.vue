@@ -343,8 +343,8 @@
                                                 <div class="form-group has-float-label has-required">
                                                 <label>IOU Adjustment Type</label>
                                                 <div style="padding: 5px 10px;border: 1px solid #ced4da;border-radius: 5px;display: flex;">
-                                                    <input type="radio" name="iou_manual_auto" id="iou_manual" v-model="fieldsConfirm.iou_adjust" value="2" :checked="parseInt(fieldsConfirm.iou_adjust) === 2"> Manually
-                                                    <input type="radio" name="iou_manual_auto" class="ml-3" id="iou_auto" v-model="fieldsConfirm.iou_adjust" value="1" :checked="parseInt(fieldsConfirm.iou_adjust) === 1"> Automatically
+                                                    <input type="radio" name="iou_manual_auto" id="iou_manual" v-model="fieldsConfirm.iou_adjust" value="2" :checked="parseInt(fieldsConfirm.iou_adjust) === 2">&nbsp;Manually
+                                                    <input type="radio" name="iou_manual_auto" class="ml-3" id="iou_auto" v-model="fieldsConfirm.iou_adjust" value="1" :checked="parseInt(fieldsConfirm.iou_adjust) === 1">&nbsp;Automatically
                                                 </div>
                                             </div>
                                             </div>
@@ -964,15 +964,15 @@ import Journal from "./../../Bill-Booking/Journal.vue";
 
                 let after_vat_amount = parseFloat(this.fieldsConfirm.amount) - parseFloat(this.fieldsConfirm.vat_amount);
                 let tax_amount = this.fieldsConfirm.tax_percentage > 0 ? after_vat_amount * (this.fieldsConfirm.tax_percentage / 100) : 0;                
-                this.fieldsConfirm.tax_amount = parseFloat(tax_amount);
+                this.fieldsConfirm.tax_amount = Math.ceil(tax_amount);
 
-                let cash_amount = ((parseFloat(this.fieldsConfirm.total_iou_amount || 0) - (parseFloat(this.fieldsConfirm.vat_amount || 0) + parseFloat(tax_amount || 0))) - parseFloat(this.fieldsConfirm.amount)).toFixed(2);
+                let cash_amount = (parseFloat(this.fieldsConfirm.total_iou_amount || 0) - (parseFloat(this.fieldsConfirm.amount) - (parseFloat(this.fieldsConfirm.vat_amount || 0) + parseFloat(tax_amount || 0)))).toFixed(2);
                 console.log(this.fieldsConfirm.tax_percentage+', '+this.fieldsConfirm.tax_amount+', '+cash_amount);
                 //console.log(tax_amount+', '+cash_amount);
-                if(parseFloat(cash_amount) > 0){
-                    this.fieldsConfirm.payable_amount = parseFloat(cash_amount).toFixed(2);
-                } else if(parseFloat(cash_amount) < 0){
-                    this.fieldsConfirm.receivable_amount = parseFloat(cash_amount.replace(/-/g, '')).toFixed(2);
+                if(parseFloat(cash_amount) < 0){
+                    this.fieldsConfirm.payable_amount = parseFloat(cash_amount.replace(/-/g, '')).toFixed(2) ;
+                } else if(parseFloat(cash_amount) > 0){
+                    this.fieldsConfirm.receivable_amount = parseFloat(cash_amount).toFixed(2);
                 } else {
                     this.fieldsConfirm.payable_amount = this.fieldsConfirm.receivable_amount = "";
                 }
@@ -1240,6 +1240,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                             this.commentBox = false;
                             this.confirmButton = false;
                             this.confirmDialog = false;
+                            this.closeButton();
                         }
 
                     });

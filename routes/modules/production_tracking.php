@@ -80,6 +80,9 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->get('sewing_wip_report_download', 'SewingWIPReportController@download');
     $router->get('sewing_wip_report/report-data-excel', 'SewingWIPReportController@sewingWIPReportExcel');
 
+    $router->get('sewing_wip_report_prod', 'SewingWIPReportController@getDailyProductionDataProd');
+    $router->post('sewing_wip_report_prod', 'SewingWIPReportController@getDailyProductionDataProd');
+
     //color wise report
     $router->get('color_wise_report', 'DailyProductionListController@colorWiseReport');
 
@@ -103,8 +106,10 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     // finishing wip report
     $router->get('finishing_wip_report', 'FinishingWIPReportController@index');
     $router->get('finishing_wip_report_excel', 'FinishingWIPReportController@report');
+    $router->get('finishing_wip_report_excel2', 'FinishingWIPReportController@report2');
     $router->get('finishing_wip_projection_report_excel', 'FinishingWIPReportController@projectionReport');
     $router->post('finishing_wip_report', 'FinishingWIPReportController@report');
+    $router->post('finishing_wip_report2', 'FinishingWIPReportController@report2');
     $router->get('finishing_wip_report_download', 'FinishingWIPReportController@download');
 
     // line loading plan

@@ -44305,10 +44305,10 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "vsl_berth"
         }, {
           sl: 28,
-          name: "container_unshift_date"
+          name: "container_unload_date"
         }, {
           sl: 29,
-          name: "goods_unshift_date"
+          name: "goods_unstuff_date"
         }, {
           sl: 30,
           name: "noting_date"
@@ -44446,10 +44446,10 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "vsl_berth"
         }, {
           sl: 28,
-          name: "container_unshift_date"
+          name: "container_unload_date"
         }, {
           sl: 29,
-          name: "goods_unshift_date"
+          name: "goods_unstuff_date"
         }, {
           sl: 30,
           name: "noting_date"
@@ -44470,33 +44470,30 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "bank_sub_date"
         }, {
           sl: 36,
-          name: "outer_vsl"
-        }, {
-          sl: 37,
           name: "doc_date"
         }, {
-          sl: 38,
+          sl: 37,
           name: "invoice_date"
         }, {
-          sl: 39,
+          sl: 38,
           name: "invoice_no"
         }, {
-          sl: 40,
+          sl: 39,
           name: "feeder_voyage_no"
         }, {
-          sl: 41,
+          sl: 40,
           name: "mother_voyage_no"
         }, {
-          sl: 42,
+          sl: 41,
           name: "epz"
         }, {
-          sl: 43,
+          sl: 42,
           name: "loading_port"
         }, {
-          sl: 44,
+          sl: 43,
           name: "currency"
         }, {
-          sl: 45,
+          sl: 44,
           name: "delivery_point"
         }];
         if (this.fields.monitoring_type === 'air_wise_report') {
@@ -44537,7 +44534,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
             return item.name === 'bl_date';
           })].name = "challan_date";
           this.fields.focColumns = this.focColumn.filter(function (column) {
-            return ![6, 13, 14, 17, 18, 19, 21, 22, 24, 25, 26, 27, 28, 29, 34, 35, 36, 37, 38, 39, 40, 41, 43, 44].includes(column.sl);
+            return ![6, 13, 14, 17, 18, 19, 21, 22, 24, 25, 26, 27, 28, 29, 34, 35, 36, 37, 38, 39, 40, 41, 43].includes(column.sl);
           });
         } else if (this.fields.monitoring_type === "buyer_wise_report") {
           this.availableColumn = [{

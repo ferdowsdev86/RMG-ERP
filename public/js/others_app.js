@@ -12635,17 +12635,20 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
+                $(".app-loader").show();
                 query = $.param(_this.query);
                 limit = _this.limit ? _this.limit : "All";
                 dataUrl = "/skill-matrix-list-data?limit=" + limit + "&" + query + '&excel=download';
-                _context.next = 5;
+                _context.next = 6;
                 return axios.get(dataUrl).then(function (res) {
                   // console.log("res.data.download", res.data.download);
                   window.open(res.data.download, '_blank');
+                  $(".app-loader").hide();
                 })["catch"](function (err) {
                   console.log(err);
+                  $(".app-loader").hide();
                 });
-              case 5:
+              case 6:
               case "end":
                 return _context.stop();
             }
@@ -40429,6 +40432,8 @@ var render = function render() {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.avg_efficiency) + "%")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.total_earn_point))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
     }, [_vm._v(_vm._s(item.noom))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.noop))]), _vm._v(" "), _c("td", {
@@ -41906,6 +41911,8 @@ var staticRenderFns = [function () {
   }, [_vm._v("DOJ")]), _vm._v(" "), _c("td", {
     staticClass: "sticky_head text-center bg-primary"
   }, [_vm._v("Avg. Efficiency")]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center bg-primary"
+  }, [_vm._v("Total Earn Point")]), _vm._v(" "), _c("td", {
     staticClass: "sticky_head text-center bg-primary"
   }, [_vm._v("No. Of Machine")]), _vm._v(" "), _c("td", {
     staticClass: "sticky_head text-center bg-primary"

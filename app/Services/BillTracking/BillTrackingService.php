@@ -164,7 +164,7 @@ class BillTrackingService
             //             'Bill Amount With Receivable = '.$billAmount,
             //             'Tax = '.$tax_amount,
             //             'Vat = '.$vat_amount,
-            //         'IOU = '.$iouAmount,$total_aj_amount);
+            //         'IOU = '.$iouAmount,$total_aj_amount,$iouData);
 
             if ($billReceive->bill_receive_type == 13) {
 
@@ -580,9 +580,9 @@ class BillTrackingService
                             'subject_id' => $billReceive->id,
                             'subject_type' => 'Bill Vat & Tax',
                         ];
-                        $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax', $vat_tax_item,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
+                        $vat_tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax', $vat_tax_item,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
                     }
-
+// dd($item_data,$vat_tax_item);
                     if($billReceive->supplier_id)
                     {
                         $bill_type_text = $billReceive->bill->bill_type.( $billReceive->tr_bill_type != null ? ' ('.$billReceive->tr_bill_type->name.')' : '');

@@ -6666,7 +6666,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       iou_manual_auto: '',
       vat_amount: '',
       tax_percentage: '',
-      tax_amount: 0
+      tax_amount: 0,
+      total_auto_iou_amount: 0,
+      iou_ids: []
     }), _defineProperty(_ref, "search_params", {
       unit: [],
       items: []
@@ -6909,8 +6911,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       var after_vat_amount = parseFloat(this.fieldsConfirm.amount) - parseFloat(this.fieldsConfirm.vat_amount);
       var tax_amount = this.fieldsConfirm.tax_percentage > 0 ? after_vat_amount * (this.fieldsConfirm.tax_percentage / 100) : 0;
       this.fieldsConfirm.tax_amount = Math.ceil(tax_amount);
-      var cash_amount = (parseFloat(this.fieldsConfirm.total_iou_amount || 0) - (parseFloat(this.fieldsConfirm.amount) - (parseFloat(this.fieldsConfirm.vat_amount || 0) + parseFloat(tax_amount || 0)))).toFixed(2);
-      console.log(this.fieldsConfirm.tax_percentage + ', ' + this.fieldsConfirm.tax_amount + ', ' + cash_amount);
+      var cash_amount = parseFloat(this.fieldsConfirm.total_iou_amount) > 0 ? (parseFloat(this.fieldsConfirm.total_iou_amount) - (parseFloat(this.fieldsConfirm.amount) - (parseFloat(this.fieldsConfirm.vat_amount || 0) + parseFloat(tax_amount || 0)))).toFixed(2) : 0;
+
       //console.log(tax_amount+', '+cash_amount);
       if (parseFloat(cash_amount) < 0) {
         this.fieldsConfirm.payable_amount = parseFloat(cash_amount.replace(/-/g, '')).toFixed(2);
@@ -7140,7 +7142,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         return parseInt(item.id) === parseInt(_this7.fieldsConfirm.iou_id);
       });
       if (iou) {
-        this.fieldsConfirm.total_iou_amount = parseFloat(iou.total_amount) - (parseFloat(iou.total_rcvd_amount) ? parseFloat(iou.total_rcvd_amount) : 0);
+        this.fieldsConfirm.total_iou_amount = parseFloat(iou.paid_amount) - (parseFloat(iou.total_rcvd_amount) ? parseFloat(iou.total_rcvd_amount) : 0);
         // let cash_amount = (parseFloat(this.fieldsConfirm.amount) - (parseFloat(this.fieldsConfirm.total_iou_amount) - (parseFloat(this.fieldsConfirm.vat_amount||0) + parseFloat(this.fieldsConfirm.tax_amount||0)))).toFixed(2);
         // if(parseFloat(cash_amount) > 0){
         //    this.fieldsConfirm.payable_amount = parseFloat(cash_amount).toFixed(2);
@@ -7201,11 +7203,21 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     },
     getIOUList: function getIOUList() {
       var _this9 = this;
+      this.fieldsConfirm.iou_ids = [];
+      this.fieldsConfirm.total_iou_amount = 0;
       return new Promise(function (resolve, reject) {
         if (_this9.fieldsConfirm.created_by) {
           axios.get("/accounting/employee-iou-list/" + _this9.fieldsConfirm.created_by).then(function (response) {
             _this9.iou_list = response.data;
-            console.log(_this9.iou_list);
+            if (parseInt(_this9.fieldsConfirm.iou_adjust) === 1) {
+              var total_auto_iou_amount = 0;
+              _this9.iou_list.map(function (value) {
+                total_auto_iou_amount += parseFloat(value.paid_amount) - parseFloat(value.total_rcvd_amount);
+                _this9.fieldsConfirm.iou_ids.push(value.id);
+              });
+              _this9.fieldsConfirm.total_iou_amount = total_auto_iou_amount;
+            }
+            _this9.calculateTotalBill();
             resolve(); // Resolve the promise after successful fetch
           })["catch"](function (error) {
             console.error('Error fetching IOU list:', error);
@@ -18905,9 +18917,9 @@ var render = function render() {
       checked: parseInt(_vm.fieldsConfirm.iou_adjust) === 2
     }, "checked", _vm._q(_vm.fieldsConfirm.iou_adjust, "2")),
     on: {
-      change: function change($event) {
+      change: [function ($event) {
         return _vm.$set(_vm.fieldsConfirm, "iou_adjust", "2");
-      }
+      }, _vm.getIOUList]
     }
   }), _vm._v(" Manually\n                                                "), _c("input", {
     directives: [{
@@ -18927,9 +18939,9 @@ var render = function render() {
       checked: parseInt(_vm.fieldsConfirm.iou_adjust) === 1
     }, "checked", _vm._q(_vm.fieldsConfirm.iou_adjust, "1")),
     on: {
-      change: function change($event) {
+      change: [function ($event) {
         return _vm.$set(_vm.fieldsConfirm, "iou_adjust", "1");
-      }
+      }, _vm.getIOUList]
     }
   }), _vm._v(" Automatically\n                                            ")])])]), _vm._v(" "), parseInt(_vm.fieldsConfirm.iou_adjust) === 2 ? _c("div", {
     staticClass: "col-12 pb-0"

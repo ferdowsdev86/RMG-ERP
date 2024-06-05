@@ -343,8 +343,8 @@
                                                 <div class="form-group has-float-label has-required">
                                                 <label>IOU Adjustment Type</label>
                                                 <div style="padding: 5px 10px;border: 1px solid #ced4da;border-radius: 5px;display: flex;">
-                                                    <input type="radio" name="iou_manual_auto" id="iou_manual" v-model="fieldsConfirm.iou_adjust" value="2" :checked="parseInt(fieldsConfirm.iou_adjust) === 2">&nbsp;Manually
-                                                    <input type="radio" name="iou_manual_auto" class="ml-3" id="iou_auto" v-model="fieldsConfirm.iou_adjust" value="1" :checked="parseInt(fieldsConfirm.iou_adjust) === 1">&nbsp;Automatically
+                                                    <input type="radio" name="iou_manual_auto" id="iou_manual" @change="getIOUList" v-model="fieldsConfirm.iou_adjust" value="2" :checked="parseInt(fieldsConfirm.iou_adjust) === 2">&nbsp;Manually
+                                                    <input type="radio" name="iou_manual_auto" class="ml-3" id="iou_auto" @change="getIOUList" v-model="fieldsConfirm.iou_adjust" value="1" :checked="parseInt(fieldsConfirm.iou_adjust) === 1">&nbsp;Automatically
                                                 </div>
                                             </div>
                                             </div>
@@ -692,6 +692,8 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     vat_amount: '',
                     tax_percentage: '',
                     tax_amount: 0,
+                    total_auto_iou_amount: 0,
+                    iou_ids: [],
                 },
                 search_params: {
                     unit: [],
@@ -966,8 +968,9 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 let tax_amount = this.fieldsConfirm.tax_percentage > 0 ? after_vat_amount * (this.fieldsConfirm.tax_percentage / 100) : 0;                
                 this.fieldsConfirm.tax_amount = Math.ceil(tax_amount);
 
-                let cash_amount = (parseFloat(this.fieldsConfirm.total_iou_amount || 0) - (parseFloat(this.fieldsConfirm.amount) - (parseFloat(this.fieldsConfirm.vat_amount || 0) + parseFloat(tax_amount || 0)))).toFixed(2);
-                console.log(this.fieldsConfirm.tax_percentage+', '+this.fieldsConfirm.tax_amount+', '+cash_amount);
+                let cash_amount = parseFloat(this.fieldsConfirm.total_iou_amount) > 0 ? (parseFloat(this.fieldsConfirm.total_iou_amount) - (parseFloat(this.fieldsConfirm.amount) - (parseFloat(this.fieldsConfirm.vat_amount || 0) + parseFloat(tax_amount || 0)))).toFixed(2) : 0;
+                
+
                 //console.log(tax_amount+', '+cash_amount);
                 if(parseFloat(cash_amount) < 0){
                     this.fieldsConfirm.payable_amount = parseFloat(cash_amount.replace(/-/g, '')).toFixed(2) ;
@@ -1178,7 +1181,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 const iou = this.iou_list.find(item => parseInt(item.id) === parseInt(this.fieldsConfirm.iou_id));
                 if(iou)
                 {
-                    this.fieldsConfirm.total_iou_amount = parseFloat(iou.total_amount) - (parseFloat(iou.total_rcvd_amount) ? parseFloat(iou.total_rcvd_amount) : 0);
+                    this.fieldsConfirm.total_iou_amount = parseFloat(iou.paid_amount) - (parseFloat(iou.total_rcvd_amount) ? parseFloat(iou.total_rcvd_amount) : 0);
                     // let cash_amount = (parseFloat(this.fieldsConfirm.amount) - (parseFloat(this.fieldsConfirm.total_iou_amount) - (parseFloat(this.fieldsConfirm.vat_amount||0) + parseFloat(this.fieldsConfirm.tax_amount||0)))).toFixed(2);
                     // if(parseFloat(cash_amount) > 0){
                     //    this.fieldsConfirm.payable_amount = parseFloat(cash_amount).toFixed(2);
@@ -1249,12 +1252,26 @@ import Journal from "./../../Bill-Booking/Journal.vue";
             },
             getIOUList()
             {
+                this.fieldsConfirm.iou_ids = [];
+                this.fieldsConfirm.total_iou_amount = 0;
                 return new Promise((resolve, reject) => {
                     if (this.fieldsConfirm.created_by) {
                         axios.get("/accounting/employee-iou-list/" + this.fieldsConfirm.created_by)
                             .then(response => {
                                 this.iou_list = response.data;
-                                console.log(this.iou_list);
+                               
+                                if(parseInt(this.fieldsConfirm.iou_adjust) === 1)
+                                {
+                                    let total_auto_iou_amount = 0;
+                                    this.iou_list.map((value) => {
+                                        total_auto_iou_amount += parseFloat(value.paid_amount) - parseFloat(value.total_rcvd_amount);
+                                        this.fieldsConfirm.iou_ids.push(value.id);
+                                    });
+                                    this.fieldsConfirm.total_iou_amount = total_auto_iou_amount;
+                                }
+                                
+                                this.calculateTotalBill();
+
                                 resolve(); // Resolve the promise after successful fetch
                             })
                             .catch(error => {

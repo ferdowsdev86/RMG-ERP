@@ -13036,7 +13036,7 @@ var render = function render() {
     on: {
       click: _vm.translate
     }
-  }, [_vm._v("\n\t\t\t\t\t\t\t" + _vm._s(_vm.translation ? "Engligh" : "বাংলা") + "\n\t\t\t\t\t\t")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                " + _vm._s(_vm.translation ? "Engligh" : "বাংলা") + "\n                            ")])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-body"
   }, [_c("div", {
     staticClass: "modal-content-result",
@@ -13057,7 +13057,7 @@ var render = function render() {
       value: _vm.fabricInspectionData.unit_id,
       expression: "fabricInspectionData.unit_id"
     }]
-  }, [_c("strong", [_vm._v(_vm._s(_vm.translation ? "ইউনিট" : "Unit") + ":")]), _vm._v(" " + _vm._s(_vm.translation ? _vm.units[_vm.fabricInspectionData.unit_id] : _vm.fabricInspectionData.hr_unit_short_name))]), _vm._v(" "), parseInt(_vm.fabricInspectionData.department_id) > 0 ? _c("p", [_c("strong", [_vm._v(_vm._s(_vm.translation ? "বিভাগ" : "Department") + ":")]), _vm._v(" \n                                " + _vm._s(_vm.translation ? _vm.departments[_vm.fabricInspectionData.department_id] : _vm.fabricInspectionData.hr_department_name))]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_c("strong", [_vm._v(_vm._s(_vm.translation ? "অভিযোগের ধরণ" : "Complain Type") + ":")]), _vm._v(" " + _vm._s(_vm.translation ? _vm.complainTypeTranslations[_vm.fabricInspectionData.complain_type] : _vm.fabricInspectionData.complain_type))]), _vm._v(" "), _c("p", [_c("strong", [_vm._v(_vm._s(_vm.translation ? "অভিযোগের কারণ" : "Reason") + ":")]), _vm._v(" " + _vm._s(_vm.translation ? _vm.complainReasonTranslations[_vm.fabricInspectionData.complain_reason] : _vm.fabricInspectionData.complain_reason))]), _vm._v(" "), _c("p", {
+  }, [_c("strong", [_vm._v(_vm._s(_vm.translation ? "ইউনিট" : "Unit") + ":")]), _vm._v(" " + _vm._s(_vm.translation ? _vm.units[_vm.fabricInspectionData.unit_id] : _vm.fabricInspectionData.hr_unit_short_name))]), _vm._v(" "), parseInt(_vm.fabricInspectionData.department_id) > 0 ? _c("p", [_c("strong", [_vm._v(_vm._s(_vm.translation ? "বিভাগ" : "Department") + ":")]), _vm._v(" \n                                    " + _vm._s(_vm.translation ? _vm.departments[_vm.fabricInspectionData.department_id] : _vm.fabricInspectionData.hr_department_name))]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_c("strong", [_vm._v(_vm._s(_vm.translation ? "অভিযোগের ধরণ" : "Complain Type") + ":")]), _vm._v(" " + _vm._s(_vm.translation ? _vm.complainTypeTranslations[_vm.fabricInspectionData.complain_type] : _vm.fabricInspectionData.complain_type))]), _vm._v(" "), _c("p", [_c("strong", [_vm._v(_vm._s(_vm.translation ? "অভিযোগের কারণ" : "Reason") + ":")]), _vm._v(" " + _vm._s(_vm.translation ? _vm.complainReasonTranslations[_vm.fabricInspectionData.complain_reason] : _vm.fabricInspectionData.complain_reason))]), _vm._v(" "), _c("p", {
     directives: [{
       name: "show",
       rawName: "v-show",

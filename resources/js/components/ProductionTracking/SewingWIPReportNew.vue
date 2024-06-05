@@ -259,7 +259,7 @@
                     this.fields.action = 'web';
 
                     axios
-                        .post(this.url + "/production-tracking/sewing_wip_report_new", this.fields)
+                        .post(this.url + "/production-tracking/sewing_wip_report_prod", this.fields)
                         .then((response) => {
                             // console.table(response.data.value)
                             if (response.data.type === "success") {
@@ -303,7 +303,7 @@
             },
             downloadExcel() {
                 this.fields.action = 'excel';
-                window.open(location.origin + '/production-tracking/sewing_wip_report_new?' + $.param(this.fields), '_blank');
+                window.open(location.origin + '/production-tracking/sewing_wip_report_prod?' + $.param(this.fields), '_blank');
             },
             getFloors() {
                 this.floors = [];

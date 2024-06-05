@@ -241,7 +241,7 @@
                     this.fields.action = 'web';
 
                     axios
-                        .post(this.url + "/production-tracking/finishing_wip_report", this.fields)
+                        .post(this.url + "/production-tracking/finishing_wip_report2", this.fields)
                         .then((response) => {
                             // console.table(response.data.value)
                             if (response.data.type === "success") {
@@ -281,7 +281,7 @@
             },
             downloadExcel() {
                 this.fields.action = 'excel';
-                window.open(location.origin + '/production-tracking/finishing_wip_report_excel?' + $.param(this.fields), '_blank');
+                window.open(location.origin + '/production-tracking/finishing_wip_report_excel2?' + $.param(this.fields), '_blank');
             },
             getFloors() {
                 this.floors = [];

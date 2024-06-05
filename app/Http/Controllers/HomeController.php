@@ -49,7 +49,6 @@ class HomeController extends Controller
         }else{
             $announcements = [];
         }
-        return $announcements;
         return view('user.index', compact('leaves','announcements'));
     }
 

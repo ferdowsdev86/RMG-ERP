@@ -26,6 +26,7 @@ class SkillMatrixResource extends JsonResource
             'sub_section' => $this->sub_section ?? null,
             'doj' => $this->doj ?? null,
             'avg_efficiency' => $this->average_efficiency ?? null,
+            'total_earn_point' => $this->total_earn_point ?? null,
             'noom' => $this->noom ?? null,
             'noop' => $this->noop ?? null,
             'line_no' => $this->line_no ?? null,

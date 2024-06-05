@@ -104,6 +104,21 @@ class WashSendReceiveStatusController extends Controller
                                         ->when($request->floor_id, function($q) use ($request){
                                             $q->where('pt.hr_floor_id', $request->floor_id);
                                         })
+                                        ->when($request->buyer_id, function($q) use ($request){
+                                            $q->where('oe.mr_buyer_b_id',$request->buyer_id);
+                                        })
+                                        ->when($request->stl_id, function($q) use ($request){
+                                            $q->where('p.stl_id',$request->stl_id);
+                                        })
+                                        ->when($request->order_id, function($q) use ($request){
+                                            $q->where('p.order_id',$request->order_id);
+                                        })
+                                        ->when($request->po_no, function($q) use ($request){
+                                            $q->where('po.po_no','LIKE',"%{$request->po_no}%");
+                                        })
+                                        ->when($request->from_delivery_date && $request->to_delivery_date, function($q) use ($request){
+                                            $q->where('po.po_ex_fty',[$request->from_delivery_date,$request->to_delivery_date]);
+                                        })
                                         // ->whereIn('p.po_id',$po_ids)
                                         ->where('pt.opr_id', 9)
                                         // ->where('po.po_ex_fty','>=',date('Y-m-d',strtotime($request->production_date.' -7 days')))

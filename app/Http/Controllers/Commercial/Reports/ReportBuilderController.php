@@ -1251,24 +1251,24 @@ class ReportBuilderController extends Controller
                             'fvn.vessel_name as feeder_vessel',
                             'mvn.vessel_name as mother_vessel',
                             'imfc.doc_dispatch_date',
-                            'imfc.eta_ctg as eta',
+                            'imfc.fac_arrive_date as eta',
                             'imfc.fac_arrive_date as arriving_date',
-                            'imfc.vsl_berth',
-                            'imfc.container_unstuff_date as container_unshift_date',
-                            'imfc.goods_unstuff_date as goods_unshift_date',
+                            // 'imfc.vsl_berth',
+                            'imfc.container_unstuff_date as container_unload_date',
+                            'imfc.goods_unstuff_date',
                             'imfc.noting_date',
                             'imfc.assesment_date',
                             'imfc.examine_date',
                             'imfc.delivery_date',
                             'imfc.quantity',
                             'imfc.bank_sub_date',
-                            'imfc.outer_vsl',
+                            'imfc.outer_vsl as outer',
                             'imfc.doc_date',
                             'imfc.invoice_date',
                             'imfc.invoice_no',
                             'imfc.feeder_voyage_no',
                             'imfc.mother_voyage_no',
-                            'imfc.fcl','imfc.epz_id','imfc.ship_mode_id','imfc.fac_arrive_date','imfc.berth_date',
+                            'imfc.fcl','imfc.epz_id','imfc.ship_mode_id','imfc.fac_arrive_date','imfc.berth_date as vsl_berth',
                             'port.port_name as loading_port',
                             'cur.currency_name as currency',
                             'sm.shipping_mode_name','imfc.unit_id');
@@ -1323,7 +1323,7 @@ class ReportBuilderController extends Controller
         $foc_lists = $foc_lists->map(function($foc) use ($now,$epzs,$units,$containers) {
             $foc->age = 0;
             $foc->fcl_lcl = $foc->fcl == 1 ? 'FCl' : 'LCL';
-            $foc->outer = '';
+            // $foc->outer = '';
             $foc->container = isset($containers[$foc->id]) ? implode(', ',collect($containers[$foc->id])->pluck('name')->all()) : null;
             $foc->delivery_point = $foc->unit_id ? (isset($units[$foc->unit_id]) ? $units[$foc->unit_id] : null) : null;
             $foc->epz = $foc->epz_id ? (isset($epzs[$foc->epz_id]) ? $epzs[$foc->epz_id]->name : '') : '';
@@ -1334,8 +1334,8 @@ class ReportBuilderController extends Controller
                 }
             }
             if ($foc->ship_mode_id == 2) { // ship: now - berth_date
-                if (!is_null($foc->berth_date)) {
-                    $date = Carbon::createFromFormat('Y-m-d', $foc->berth_date);
+                if (!is_null($foc->vsl_berth)) {
+                    $date = Carbon::createFromFormat('Y-m-d', $foc->vsl_berth);
                     $foc->age = $now->diffInDays($date);
                 }
             }
@@ -1681,8 +1681,8 @@ class ReportBuilderController extends Controller
                     'outer' => $item->outer_vsl,
                     'vsl_berth' => $item->vsl_berth,
                     'bl_date' => $item->transp_doc_date,
-                    'container_unshift_date' => $item->container_unstaff_date,
-                    'goods_unshift_date' => $item->goods_unstaff_date,
+                    'container_unload_date' => $item->container_unstaff_date,
+                    'goods_unstuff_date' => $item->goods_unstaff_date,
                     'age' => $age,
                     'noting_date' => $item->noting,
                     'assesment_date' => $item->assessment,
@@ -1858,8 +1858,8 @@ class ReportBuilderController extends Controller
                     'outer' => $import_data->outer_vsl,
                     'vsl_berth' => $import_data->vsl_berth,
                     'challan_date' => $import_data->transp_doc_date,
-                    'container_unshift_date' => $import_data->container_unstaff_date,
-                    'goods_unshift_date' => $import_data->goods_unstaff_date,
+                    'container_unload_date' => $import_data->container_unstaff_date,
+                    'goods_unstuff_date' => $import_data->goods_unstaff_date,
                     'age' => $age,
                     'noting_date' => $import_data->noting,
                     'assesment_date' => $import_data->assessment,
@@ -1940,8 +1940,8 @@ class ReportBuilderController extends Controller
                     'outer' => $import_data->outer_vsl,
                     'vsl_berth' => $import_data->vsl_berth,
                     'bl_date' => $import_data->transp_doc_date,
-                    'container_unshift_date' => $import_data->container_unstaff_date,
-                    'goods_unshift_date' => $import_data->goods_unstaff_date,
+                    'container_unload_date' => $import_data->container_unstaff_date,
+                    'goods_unstuff_date' => $import_data->goods_unstaff_date,
                     'age' => $age,
                     'noting_date' => $import_data->noting,
                     'assesment_date' => $import_data->assessment,
@@ -1978,9 +1978,9 @@ class ReportBuilderController extends Controller
         if($mr_cat_id == 1)
         {
             $item = 'Fabric';
-        }elseif (in_array($mr_cat_id,[2,3])) {
+        }elseif (in_array($mr_cat_id,[2,3]) || in_array($mr_cat_id,[3,2]) ) {
             $item = 'Accessories';
-        }elseif (in_array($mr_cat_id,[1,2,3]) || in_array($mr_cat_id,[1,2]) || in_array($mr_cat_id,[1,3])) {
+        }elseif (in_array($mr_cat_id,[1,2,3]) || in_array($mr_cat_id,[1,2]) || in_array($mr_cat_id,[1,3]) || in_array($mr_cat_id,[2,1]) || in_array($mr_cat_id,[3,1]) ) {
             $item = 'Fabric &amp; Accessories';
         }elseif ($mr_cat_id == 4) {
             $item = 'Machine';

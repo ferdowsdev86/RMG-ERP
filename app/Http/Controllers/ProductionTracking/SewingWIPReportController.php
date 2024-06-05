@@ -156,7 +156,22 @@ class SewingWIPReportController extends Controller
                                 ->leftJoin('mr_material_color as c', 'c.clr_id', 'dp.clr_id')
                                 ->where('prod_date', $productionDate)
                                 ->where('mr_operation_type_id', $oprId)
-                                ->where('prod_unit_id', $unitId);
+                                ->where('prod_unit_id', $unitId)
+                                ->when($request->buyer_id, function($q) use ($request){
+                                    $q->where('o.mr_buyer_b_id',$request->buyer_id);
+                                })
+                                ->when($request->stl_id, function($q) use ($request){
+                                    $q->where('dp.stl_id',$request->stl_id);
+                                })
+                                ->when($request->order_id, function($q) use ($request){
+                                    $q->where('dp.order_id',$request->order_id);
+                                })
+                                ->when($request->po_no, function($q) use ($request){
+                                    $q->where('po.po_no','LIKE',"%{$request->po_no}%");
+                                })
+                                ->when($request->from_delivery_date && $request->to_delivery_date, function($q) use ($request){
+                                    $q->where('po.po_ex_fty',[$request->from_delivery_date,$request->to_delivery_date]);
+                                });
                                 // ->whereIn('dp.po_id',$po_ids);
 
         if ($floorId != 0) {
@@ -191,7 +206,22 @@ class SewingWIPReportController extends Controller
                                     ->leftJoin('mr_material_color as c', 'c.clr_id', 'dp.clr_id')
                                     ->where('prod_date', '<=', $productionDate)
                                     ->where('mr_operation_type_id', $oprId)
-                                    ->where('prod_unit_id', $unitId);
+                                    ->where('prod_unit_id', $unitId)
+                                    ->when($request->buyer_id, function($q) use ($request){
+                                        $q->where('o.mr_buyer_b_id',$request->buyer_id);
+                                    })
+                                    ->when($request->stl_id, function($q) use ($request){
+                                        $q->where('dp.stl_id',$request->stl_id);
+                                    })
+                                    ->when($request->order_id, function($q) use ($request){
+                                        $q->where('dp.order_id',$request->order_id);
+                                    })
+                                    ->when($request->po_no, function($q) use ($request){
+                                        $q->where('po.po_no','LIKE',"%{$request->po_no}%");
+                                    })
+                                    ->when($request->from_delivery_date && $request->to_delivery_date, function($q) use ($request){
+                                        $q->where('po.po_ex_fty',[$request->from_delivery_date,$request->to_delivery_date]);
+                                    });
                                     // ->where('p.po_ex_fty','>=',date('Y-m-d',strtotime($productionDate.' -7 days')));
 
         if ($floorId != 0) {

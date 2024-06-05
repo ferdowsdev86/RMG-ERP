@@ -19,7 +19,7 @@ class BillIOUAdjustment extends BaseModel
 
     public function ijo()
     {
-        return $this->belongsTo(PurchaseOrder::class,'po_id','id')->where('reference_no','LIKE',"IJO%")->where('is_service','<>',1);
+        return $this->belongsTo(PurchaseOrder::class,'po_id','id')->where('is_service','<>',1);
     }
     public function creator()
     {
@@ -144,10 +144,12 @@ class BillIOUAdjustment extends BaseModel
     {
         $this->column_order = ['id',null,null, null];
 
-        $query = self::whereHas('ijo')->with(['ijo.Unit','ijo.iou','creator','auditor','auditor_head'])->where('status','2');
+        $query = self::with(['ijo.Unit','ijo.iou','creator','auditor','auditor_head'])->where('status','2');
         if(!auth()->user()->hasRole('Super Admin') && !auth()->user()->canany(['Bill Approval Finance']))
         {
-            $query->where('finance_status',1);
+            $query->whereHas('ijo',function($q){
+                $q->where('reference_no','LIKE',"IJO%");
+            })->where('finance_status',1);
         }
         //search query
         if (!empty($this->_po_no)) {
@@ -245,7 +247,9 @@ class BillIOUAdjustment extends BaseModel
         $query = self::whereHas('ijo')->where('status','2');
         if(!auth()->user()->hasRole('Super Admin') && !auth()->user()->canany(['Bill Approval Finance']))
         {
-            $query->where('finance_status',1);
+            $query->whereHas('ijo',function($q){
+                $q->where('reference_no','LIKE',"IJO%");
+            })->where('finance_status',1);
         }
         return $query->get()->count();
     }

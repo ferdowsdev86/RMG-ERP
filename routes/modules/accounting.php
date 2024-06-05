@@ -214,7 +214,23 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::resource('bill-adjustment', 'Myaccounting\BillingAdjustmentController');
     Route::post('bill-adjustment-data', 'Myaccounting\BillingAdjustmentController@dataTable');
-    Route::get('service-bill-adjustment', 'Myaccounting\ServiceBillingAdjustmentController@index');
     Route::post('bill-finance-status', 'Myaccounting\BillingAdjustmentController@updateFinanceStatus');
     Route::post('bill-info', 'Myaccounting\BillingAdjustmentController@bill_info');
+
+    Route::get('service-bill-adjustment', 'Myaccounting\ServiceBillingAdjustmentController@index');
+    Route::get('bill-finance-list', 'Myaccounting\ServiceBillingAdjustmentController@dataTable');
+    Route::patch('bill-finance/statusChange/{id}', 'Myaccounting\ServiceBillingAdjustmentController@billRecieve');
+    Route::get('employee-iou-list/{id}', 'Myaccounting\ServiceBillingAdjustmentController@employee_iou_list');
+    Route::get('bill-finance-journals/{id}', 'Myaccounting\ServiceBillingAdjustmentController@bill_journals');
+
+    Route::get('cf_import_bill_show/{id}', 'Myaccounting\ServiceBillingAdjustmentController@cf_import_bill_show');
+    Route::get('cf_export_bill_show/{id}', 'Myaccounting\ServiceBillingAdjustmentController@cf_export_bill_show');
+    Route::get('bill_tracking/bill_receive/get-export-categories', 'Myaccounting\ServiceBillingAdjustmentController@getExportCategories');
+    Route::get('bill_tracking/bill_receive/getCategories', 'Myaccounting\ServiceBillingAdjustmentController@getCategories');
+    Route::get('billReceive/zipDownload/{id}', 'Myaccounting\ServiceBillingAdjustmentController@downloadZipFile');
+
+    Route::post('payment-journal',[
+        'uses'=>'Pms\Accounts\SupplierPaymentController@paymentJournal'
+    ]);
+    Route::post('service-bill-adjustment/change-approval-status','Myaccounting\ServiceBillingAdjustmentController@changeBillApprovalStatus');
 });

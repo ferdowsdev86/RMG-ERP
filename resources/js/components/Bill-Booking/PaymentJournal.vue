@@ -188,7 +188,7 @@ export default {
             this.jsonDataModal = true;
         },
         async getJournal() {
-            await axios.get(`/pms/accounts/payment-journal/${this.item.id}`)
+            await axios.get(`/accounting/payment-journal/${this.item.id}`)
                 .then(response => {
                     this.entry = response.data;
                     this.loader = false;

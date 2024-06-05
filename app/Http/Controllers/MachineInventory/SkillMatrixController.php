@@ -265,6 +265,7 @@ class SkillMatrixController extends Controller
                         'Sub Section' => $row->sub_section,
                         'DOJ' => $row->doj,
                         'Avg. Efficiency' => $row->average_efficiency,
+                        'Total Earn Point' => $row->total_earn_point,
                         'No. Of Machine' => $row->noom,
                         'No. Of Operation' => $row->noop,
                         'Line No.' => $row->line_no,

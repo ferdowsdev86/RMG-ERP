@@ -149,8 +149,8 @@
                             data-placement="top"
                             title=""
                             data-original-title="Excel Download"
-                            ><i class="fa fa-file-excel-o"></i
-                        ></a>
+                            ><i class="fa fa-file-excel-o"></i>
+                        </a>
                     </div>
                     <div class="col-md-6 pb-0" v-if="!loader">
                     </div>
@@ -195,6 +195,7 @@
                                     <td class="sticky_head text-center bg-primary">Sub Section</td>
                                     <td class="sticky_head text-center bg-primary">DOJ</td>
                                     <td class="sticky_head text-center bg-primary">Avg. Efficiency</td>
+                                    <td class="sticky_head text-center bg-primary">Total Earn Point</td>
                                     <td class="sticky_head text-center bg-primary">No. Of Machine</td>
                                     <td class="sticky_head text-center bg-primary">No. Of Operation</td>
                                     <td class="sticky_head text-center bg-primary">Line No.</td>
@@ -220,6 +221,7 @@
                                         <td class="text-center">{{ item.sub_section }}</td>
                                         <td class="text-center">{{ item.doj }}</td>
                                         <td class="text-center">{{ item.avg_efficiency }}%</td>
+                                        <td class="text-center">{{ item.total_earn_point }}</td>
                                          <td class="text-center">{{ item.noom }}</td>
                                         <td class="text-center">{{ item.noop }}</td>
                                         <td class="text-center">{{ item.line_no }}</td>
@@ -811,8 +813,8 @@ computed: {
 
 },
 methods: {
-
     async exportData() {
+        $(".app-loader").show();
         const query = $.param(this.query);
         const limit = this.limit ? this.limit : "All"
         const dataUrl = "/skill-matrix-list-data?limit="+limit+"&"+ query+'&excel=download';
@@ -821,9 +823,11 @@ methods: {
             .then((res) => {
                 // console.log("res.data.download", res.data.download);
                 window.open(res.data.download, '_blank');
+                $(".app-loader").hide();
             })
             .catch((err) => {
                 console.log(err);
+                $(".app-loader").hide();
             });
         },
 

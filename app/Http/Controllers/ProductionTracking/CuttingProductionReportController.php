@@ -101,6 +101,9 @@ class CuttingProductionReportController extends Controller
                                         ->when($request->stl_id, function($q) use ($request){
                                             $q->where('p.stl_id',$request->stl_id);
                                         })
+                                        ->when($request->order_id, function($q) use ($request){
+                                            $q->where('p.order_id',$request->order_id);
+                                        })
                                         ->when($request->po_no, function($q) use ($request){
                                             $q->where('po.po_no','LIKE',"%{$request->po_no}%");
                                         })
@@ -145,6 +148,9 @@ class CuttingProductionReportController extends Controller
                                                 })
                                                 ->when($request->stl_id, function($q) use ($request){
                                                     $q->where('p.stl_id',$request->stl_id);
+                                                })
+                                                ->when($request->order_id, function($q) use ($request){
+                                                    $q->where('p.order_id',$request->order_id);
                                                 })
                                                 ->when($request->po_no, function($q) use ($request){
                                                     $q->where('po.po_no','LIKE',"%{$request->po_no}%");

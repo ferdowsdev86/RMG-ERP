@@ -81,30 +81,25 @@
                                         <label for="color">Color</label>
                                     </div>
                                 </div>
-                                <div class="col" v-if="production_data.operation == 'Plan'">
-                                    <div class="form-group has-float-label">
-                                        <input type="date" v-model="search.order_from_delivery_date" id="color" class="form-control" />
-                                        <label for="color">From Del. Date</label>
+                                <div class="col pb-0">
+                                    <div class="form-group has-required has-float-label">
+                                        <label>Order Delivery Date</label>
+                                        <div class="custom-input-div">
+                                            <input class="form-control float-right" id="from_date" type="date" placeholder="From..." v-model="search.order_from_delivery_date" style="width:115px;height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                            <input class="form-control float-right" id="to_date" type="date" placeholder="To..." v-model="search.order_to_delivery_date" style="width:115px;height: 28px !important;margin-top: 5px;"  />
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="col" v-if="production_data.operation == 'Plan'">
-                                    <div class="form-group has-float-label">
-                                        <input type="date" v-model="search.order_to_delivery_date" id="color" class="form-control" />
-                                        <label for="color">To Del. Date</label>
+                                <div class="col pb-0">
+                                    <div class="form-group has-required has-float-label">
+                                        <label>Ex-Fty Date</label>
+                                        <div class="custom-input-div">
+                                            <input class="form-control float-right" id="po_from_ex_fty" type="date" placeholder="From..." v-model="search.po_from_ex_fty" style="width:115px;height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                            <input class="form-control float-right" id="po_to_ex_fty" type="date" placeholder="To..." v-model="search.po_to_ex_fty" style="width:115px;height: 28px !important;margin-top: 5px;"  />
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="col">
-                                    <div class="form-group has-float-label">
-                                        <input type="date" v-model="search.po_from_ex_fty" id="color" class="form-control" />
-                                        <label for="color">From Ex-Fty</label>
-                                    </div>
-                                </div>
-                                <div class="col">
-                                    <div class="form-group has-float-label">
-                                        <input type="date" v-model="search.po_to_ex_fty" id="color" class="form-control" />
-                                        <label for="color">To Ex-Fty</label>
-                                    </div>
-                                </div>
+
                                 <div class="col">
                                     <div class="form-group has-float-label">
                                         <button type="button" class="btn btn-sm btn-outline-danger" title="Reset All" @click="resetAll"><i class="fa fa-refresh"></i></button>
@@ -504,4 +499,12 @@ export default {
     height: calc(100vh - 190px);
     overflow: auto;
 }
+.custom-input-div {
+        border: 1px solid #d7dbda;
+        border-radius: 5px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 5px;
+    }
 </style>

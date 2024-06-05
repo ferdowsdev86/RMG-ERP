@@ -48,10 +48,12 @@
                     </div>
                     <div class="row px-3" v-else>
                         <div class="col-sm-12 p-0">
-                            <!-- <div class="row pt-2">
+                            <div class="row pt-2">
                                 <div class="col">
                                     <div class="form-group has-float-label">
-                                        <input type="text" v-model="search.b_name" id="buyer" class="form-control" />
+                                        <v-select v-model="search.b_name" :options="$parent.buyers"
+                                            label="b_shortname" :reduce="(buyer) => buyer.b_shortname" id="buyer" placeholder="Choose Buyer...">
+                                        </v-select>
                                         <label for="buyer">Buyer</label>
                                     </div>
                                 </div>
@@ -79,31 +81,31 @@
                                         <label for="color">Color</label>
                                     </div>
                                 </div>
-                                <div class="col">
-                                    <div class="form-group has-float-label">
-                                        <input type="date" v-model="search.order_from_delivery_date" id="color" class="form-control" />
-                                        <label for="color">From Delivery Date</label>
+                                <div class="col pb-0">
+                                    <div class="form-group has-required has-float-label">
+                                        <label>Order Delivery Date</label>
+                                        <div class="custom-input-div">
+                                            <input class="form-control float-right" id="from_date" type="date" placeholder="From..." v-model="search.order_from_delivery_date" style="width:115px;height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                            <input class="form-control float-right" id="to_date" type="date" placeholder="To..." v-model="search.order_to_delivery_date" style="width:115px;height: 28px !important;margin-top: 5px;"  />
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="col">
-                                    <div class="form-group has-float-label">
-                                        <input type="date" v-model="search.order_to_delivery_date" id="color" class="form-control" />
-                                        <label for="color">To Delivery Date</label>
+                                <div class="col pb-0">
+                                    <div class="form-group has-required has-float-label">
+                                        <label>Ex-Fty Date</label>
+                                        <div class="custom-input-div">
+                                            <input class="form-control float-right" id="po_from_ex_fty" type="date" placeholder="From..." v-model="search.po_from_ex_fty" style="width:115px;height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                            <input class="form-control float-right" id="po_to_ex_fty" type="date" placeholder="To..." v-model="search.po_to_ex_fty" style="width:115px;height: 28px !important;margin-top: 5px;"  />
+                                        </div>
                                     </div>
                                 </div>
+
                                 <div class="col">
                                     <div class="form-group has-float-label">
-                                        <input type="date" v-model="search.po_from_ex_fty" id="color" class="form-control" />
-                                        <label for="color">From Ex-Fty</label>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" title="Reset All" @click="resetAll"><i class="fa fa-refresh"></i></button>
                                     </div>
                                 </div>
-                                <div class="col">
-                                    <div class="form-group has-float-label">
-                                        <input type="date" v-model="search.po_to_ex_fty" id="color" class="form-control" />
-                                        <label for="color">To Ex-Fty</label>
-                                    </div>
-                                </div>
-                            </div> -->
+                            </div>
                             <div class="panel">
                                 <div class="panel-body p-0" id="report-section">
                                     <div class="col-md-12 px-2 py-0" id="report-section-fixed">
@@ -128,17 +130,17 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <template v-if="production_data.items.length > 0">
+                                                    <template v-if="productionPlanData.length > 0">
                                                         <tr>
                                                             <td class="text-right sticky-header2" colspan="8"><b>Total:</b></td>
-                                                            <td class="text-center sticky-header2"><b>{{ numberFormat(production_data.items.reduce((total,po) => parseInt(total) + parseInt(po.po_qty||0),0)) }}</b></td>
-                                                            <td class="text-center sticky-header2"><b>{{ numberFormat(production_data.items.reduce((total,po) => parseInt(total) + parseInt(po.cutting||0),0)) }}</b></td>
-                                                            <td class="text-center sticky-header2"><b>{{ numberFormat(production_data.items.reduce((total,po) => parseInt(total) + parseInt(po.sewing||0),0)) }}</b></td>
-                                                            <td class="text-center sticky-header2"><b>{{ numberFormat(production_data.items.reduce((total,po) => parseInt(total) + parseInt(po.wash||0),0)) }}</b></td>
-                                                            <td class="text-center sticky-header2"><b>{{ numberFormat(production_data.items.reduce((total,po) => parseInt(total) + parseInt(po.finishing||0),0)) }}</b></td>
-                                                            <td class="text-center sticky-header2"><b>{{ numberFormat(production_data.items.reduce((total,po) => parseInt(total) + parseInt(po.shipped||0),0)) }}</b></td>
+                                                            <td class="text-center sticky-header2"><b>{{ numberFormat(productionPlanData.reduce((total,po) => parseInt(total) + parseInt(po.po_qty||0),0)) }}</b></td>
+                                                            <td class="text-center sticky-header2"><b>{{ numberFormat(productionPlanData.reduce((total,po) => parseInt(total) + parseInt(po.cutting||0),0)) }}</b></td>
+                                                            <td class="text-center sticky-header2"><b>{{ numberFormat(productionPlanData.reduce((total,po) => parseInt(total) + parseInt(po.sewing||0),0)) }}</b></td>
+                                                            <td class="text-center sticky-header2"><b>{{ numberFormat(productionPlanData.reduce((total,po) => parseInt(total) + parseInt(po.wash||0),0)) }}</b></td>
+                                                            <td class="text-center sticky-header2"><b>{{ numberFormat(productionPlanData.reduce((total,po) => parseInt(total) + parseInt(po.finishing||0),0)) }}</b></td>
+                                                            <td class="text-center sticky-header2"><b>{{ numberFormat(productionPlanData.reduce((total,po) => parseInt(total) + parseInt(po.shipped||0),0)) }}</b></td>
                                                         </tr>
-                                                        <tr v-for="(item, i) in production_data.items" :key="i">
+                                                        <tr v-for="(item, i) in productionPlanData" :key="i">
                                                             <td class="text-center">{{ i+1 }}</td>
                                                             <td class="text-center">{{ item.b_shortname }}</td>
                                                             <td class="text-center">{{ item.stl_no }}</td>
@@ -159,7 +161,7 @@
                                                 </tbody>
                                             </table>
                                         </template>
-                                        <template v-if="production_data.operation == 'Plan'">
+                                        <template v-else-if="production_data.operation == 'Plan'">
                                             <table class="table table-sm table-bordered w-100 custom-table" border="1">
                                                 <thead>
                                                     <tr>
@@ -241,27 +243,28 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <template v-if="Object.values(production_data.items).length > 0">
-                                                        <tr v-for="(item, i) in Object.values(production_data.items)" :key="i">
+                                                    <template v-if="productionPlanData.length > 0">
+                                                        <tr>
+                                                            <td class="text-right sticky-header2" v-if="production_data.operation == 'Shipment'" colspan="6"><b>Total:</b></td>
+                                                            <td class="text-right sticky-header2" v-else-if="production_data.operation == 'PO'" colspan="6"><b>Total:</b></td>
+                                                            <td class="text-right sticky-header2" v-else colspan="7"><b>Total:</b></td>
+                                                            <td class="text-center sticky-header2" v-if="production_data.operation !== 'PO'"><b>{{ numberFormat(productionPlanData.reduce((total,po) => parseInt(total) + parseInt(po.po_qty||0),0)) }}</b></td>
+                                                            <td class="text-center sticky-header2"><b>{{ numberFormat(production_data.total_qty) }}</b></td>
+                                                            <td class="text-center sticky-header2"></td>
+                                                        </tr>
+                                                        <tr v-for="(item, i) in productionPlanData" :key="i">
                                                             <td class="text-center">{{ i+1 }}</td>
                                                             <td class="text-center" v-if="!(['Shipment','PO']).includes(production_data.operation)">{{ item.hr_line_name }}</td>
                                                             <td class="text-center">{{ item.b_shortname }}</td>
                                                             <td class="text-center">{{ item.stl_no }}</td>
-                                                            <td class="text-center">{{ item.clr_name }}</td>
                                                             <td class="text-right">{{ item.order_code   }}</td>
                                                             <td class="text-center">{{ item.po_no }}</td>
+                                                            <td class="text-center">{{ item.clr_name }}</td>
                                                             <td class="text-center">{{ numberFormat(item.po_qty) }}</td>
                                                             <td class="text-center" v-if="production_data.operation !== 'PO'">{{ numberFormat(item.qty) }}</td>
                                                             <td class="text-center">{{ item.po_ex_fty }}</td>
                                                         </tr>
-                                                        <tr>
-                                                            <td class="text-right sticky-footer" v-if="production_data.operation == 'Shipment'" colspan="6"><b>Total:</b></td>
-                                                            <td class="text-right sticky-footer" v-else-if="production_data.operation == 'PO'" colspan="6"><b>Total:</b></td>
-                                                            <td class="text-right sticky-footer" v-else colspan="7"><b>Total:</b></td>
-                                                            <td class="text-center sticky-footer" v-if="production_data.operation !== 'PO'"><b>{{ numberFormat(Object.values(production_data.items).reduce((total,po) => parseInt(total) + parseInt(po.po_qty||0),0)) }}</b></td>
-                                                            <td class="text-center sticky-footer"><b>{{ numberFormat(production_data.total_qty) }}</b></td>
-                                                            <td class="text-center sticky-footer"></td>
-                                                        </tr>
+
                                                     </template>
                                                     <template v-else>
                                                         <tr>
@@ -310,40 +313,58 @@ export default {
             let planData = JSON.parse(JSON.stringify(this.production_data.items));
             if(planData.length > 0)
             {
-                if(this.search.b_name || this.search.style_no || this.search.order_no ||
-                    this.search.po_no || this.search.clr_name || this.search.order_from_delivery_date ||
-                    this.search.order_to_delivery_date || this.search.po_from_ex_fty || this.search.po_to_ex_fty
-                )
+                if(this.production_data.operation == 'Plan')
                 {
-                    return  Object.values(planData).filter(order => {
-                        const matchesOrderFields = (
-                        (!this.search.b_name || order.b_name.includes(this.search.b_name)) &&
-                        (!this.search.style_no || order.style_no.includes(this.search.style_no)) &&
-                        (!this.search.order_no || order.order_no.includes(this.search.order_no)) &&
-                        (!this.search.order_from_delivery_date || new Date(order.order_delivery_date) >= new Date(this.search.order_from_delivery_date)) &&
-                        (!this.search.order_to_delivery_date || new Date(order.order_delivery_date) <= new Date(this.search.order_to_delivery_date))
-                        );
+                    if(this.search.b_name || this.search.style_no || this.search.order_no ||
+                        this.search.po_no || this.search.clr_name || this.search.order_from_delivery_date ||
+                        this.search.order_to_delivery_date || this.search.po_from_ex_fty || this.search.po_to_ex_fty
+                    )
+                    {
+                        return  Object.values(planData).filter(order => {
+                            const matchesOrderFields = (
+                            (!this.search.b_name || order.b_name.includes(this.search.b_name)) &&
+                            (!this.search.style_no || order.style_no.includes(this.search.style_no)) &&
+                            (!this.search.order_no || order.order_no.includes(this.search.order_no)) &&
+                            (!this.search.order_from_delivery_date || new Date(order.order_delivery_date) >= new Date(this.search.order_from_delivery_date)) &&
+                            (!this.search.order_to_delivery_date || new Date(order.order_delivery_date) <= new Date(this.search.order_to_delivery_date))
+                            );
 
-                        if (!matchesOrderFields) {
-                            return false;
-                        }
-                        if(this.search.po_no || this.search.clr_name || this.search.po_from_ex_fty || this.search.po_to_ex_fty)
-                        {
-                            order.po_list =  Object.values(order.po_list).filter(po => (
-                                (!this.search.po_no || po.po_no.includes(this.search.po_no)) &&
-                                (!this.search.clr_name || po.clr_name.includes(this.search.clr_name)) &&
-                                (!this.search.po_from_ex_fty || new Date(po.po_ex_fty) >= new Date(this.search.po_from_ex_fty)) &&
-                                (!this.search.po_to_ex_fty || new Date(po.po_ex_fty) <= new Date(this.search.po_to_ex_fty))
-                            ));
-                            return order.po_list.length > 0;
-                        }
-                        return true;
-                    });
+                            if (!matchesOrderFields) {
+                                return false;
+                            }
+                            if(this.search.po_no || this.search.clr_name || this.search.po_from_ex_fty || this.search.po_to_ex_fty)
+                            {
+                                order.po_list =  Object.values(order.po_list).filter(po => (
+                                    (!this.search.po_no || po.po_no.includes(this.search.po_no)) &&
+                                    (!this.search.clr_name || po.clr_name.includes(this.search.clr_name)) &&
+                                    (!this.search.po_from_ex_fty || new Date(po.po_ex_fty) >= new Date(this.search.po_from_ex_fty)) &&
+                                    (!this.search.po_to_ex_fty || new Date(po.po_ex_fty) <= new Date(this.search.po_to_ex_fty))
+                                ));
+                                return order.po_list.length > 0;
+                            }
+                            return true;
+                        });
+                    }else{
+                        return Object.values(planData);
+                    }
                 }else{
-                    console.log(Object.values(planData));
-                    return Object.values(planData);
-                }
+                    return  Object.values(planData).filter(order => {
+                            const matchesOrderFields = (
+                            (!this.search.b_name || order.b_shortname.includes(this.search.b_name)) &&
+                            (!this.search.style_no || order.stl_no.includes(this.search.style_no)) &&
+                            (!this.search.order_no || order.order_code.includes(this.search.order_no)) &&
+                            (!this.search.po_no || order.po_no.includes(this.search.po_no)) &&
+                            (!this.search.clr_name || order.clr_name.includes(this.search.clr_name)) &&
+                            (!this.search.po_from_ex_fty || new Date(order.po_ex_fty) >= new Date(this.search.po_from_ex_fty)) &&
+                            (!this.search.po_to_ex_fty || new Date(order.po_ex_fty) <= new Date(this.search.po_to_ex_fty))
+                            );
 
+                            if (!matchesOrderFields) {
+                                return false;
+                            }
+                            return true;
+                        });
+                }
             }else{
                 return [];
             }
@@ -405,6 +426,19 @@ export default {
         },
     },
     methods: {
+        resetAll(){
+            this.search={
+                b_name:'',
+                style_no:'',
+                order_no:'',
+                po_no:'',
+                clr_name:'',
+                order_from_delivery_date:'',
+                order_to_delivery_date:'',
+                po_from_ex_fty:'',
+                po_to_ex_fty:''
+            };
+        },
         dateFormat(value){
             return moment(value).format('DD-MMM-YYYY');
         },
@@ -429,7 +463,7 @@ export default {
             var a = document.createElement("a");
             document.body.appendChild(a);
             a.href = url;
-            a.download = "import-payment-monitoring.xls";
+            a.download = "production-details.xls";
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },
@@ -465,4 +499,12 @@ export default {
     height: calc(100vh - 190px);
     overflow: auto;
 }
+.custom-input-div {
+        border: 1px solid #d7dbda;
+        border-radius: 5px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 5px;
+    }
 </style>

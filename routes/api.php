@@ -59,9 +59,12 @@ Route::get('users', 'Api\AuthController@index');
     Route::get('internal-job-order/{id}', 'Api\PMSController@IJOEdit');
     Route::post('internal-job-order-update', 'Api\PMSController@IJOUpdate');
     Route::get('line-change', 'Api\HRController@lineChange');
+    Route::get('line-change-data', 'Api\HRController@lineChangeData');
     Route::post('line-change-update', 'Api\HRController@lineChangeUpdate');
     Route::get('floor-attendance', 'Api\HRController@floorAttendance');
     Route::get('complain', 'Api\HRController@complain');
+    Route::get('announcements', 'Api\HRController@announcements');
+    Route::get('menus', 'Api\HRController@menus');
     Route::post('complain', 'Api\HRController@complainSubmit');
     Route::post('attendance', 'Api\HRController@attendance');
     Route::get('complain-list', 'Api\HRController@complainList');
@@ -73,4 +76,5 @@ Route::get('users', 'Api\AuthController@index');
     Route::get('leave-check/{leaveType}', 'Api\HRController@leaveCheck');
     Route::post('leave-length-check', 'Api\HRController@leaveLengthCheck');
 });
+
 

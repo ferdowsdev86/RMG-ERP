@@ -106,6 +106,19 @@
                             <a href="#" class="iq-waves-effect" id="btnFullscreen"><i class="ri-fullscreen-line"></i></a>
                          </div>
                          <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                           @if (!empty($announcements)) 
+                           <marquee class="p-0">
+                              @foreach($announcements as $value) 
+                                 {{$loop->iteration}}.
+                                 {{$value}} 
+                                 @if(!$loop->last)
+                                 ,
+                                 @else
+                                 .   
+                                 @endif 
+                              @endforeach
+                           </marquee>
+                           @endif
                            @if(auth()->user()->employee)
                             @include('common.notification-icon')
                            @endif

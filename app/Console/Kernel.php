@@ -128,7 +128,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('oracle:export-payment')->dailyAt('22:00');//Transfer Export Bank Advice Data To Oracle Server
         $schedule->command('oracle:import-payment')->dailyAt('22:15');//Transfer Import Bank Payment Data To Oracle Server
         $schedule->command('oracle:import-tt-payment')->dailyAt('22:30');//Transfer Import TT Payment Data To Oracle Server
-        $schedule->command('oracle:oracle:bank-rmg')->dailyAt('22:40');//Transfer Import TT Payment Data To Oracle Server
+        $schedule->command('oracle:bank-rmg')->dailyAt('22:40');//Transfer Import TT Payment Data To Oracle Server
         $schedule->command('oracle:bank-tax')->dailyAt('22:50');//Transfer Import TT Payment Data To Oracle Server
         $schedule->command('oracle:dad')->dailyAt('23:00');//Transfer Import TT Payment Data To Oracle Server
 

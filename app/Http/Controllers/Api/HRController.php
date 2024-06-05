@@ -40,6 +40,7 @@ class HRController extends Controller
             ->leftJoin('hr_as_basic_info AS b', 'b.as_id', 'm.as_id')
             ->leftJoin('hr_line AS l', 'l.hr_line_id', '=', 'b.as_line_id')
             ->where('m.in_date', $request->date)
+            ->where('b.as_unit_id', $request->unit)
             ->whereNull('m.out_time');
     
         $totalCount = $query->count();
@@ -442,6 +443,20 @@ class HRController extends Controller
         return $statement;
     }
     
+    public function lineChangeData() {
+        $unitList = DB::table('hr_unit')->where('hr_unit_status', '1')
+                    ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+                    ->whereNotIn('hr_unit_id', [4,5])
+                    ->orderBy('hr_unit_name', 'desc')
+                    ->pluck('hr_unit_short_name', 'hr_unit_id');
+
+        if($unitList){
+            return response()->json(["unitList" => $unitList]);
+        }else{
+            return response()->json([]);
+        }
+    }
+    
     public function floorAttendance() {
         $unitList = DB::table('hr_unit')->where('hr_unit_status', '1')
                     ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
@@ -584,9 +599,25 @@ class HRController extends Controller
     }
     
     public function attendance(Request $request){
-        // return response()->json(auth()->user()->associate_id);
         $request['associate'] = auth()->user()->associate_id;
         $result = $this->jobCard->jobCardByMonth($request);
         return response()->json($result);
+    }
+    
+    public function announcements(){
+        $habi = DB::table('hr_as_basic_info')->where('associate_id', auth()->user()->associate_id)->first();
+        $query = DB::table('announcements as a')
+                    ->orderBy('a.id', 'desc')
+                    ->where([['status', 'Active'], ['unit_id', $habi->as_unit_id]])
+                    ->orwhere([['status', 'Active'], ['unit_id', null]]);
+        $dataEn = $query->pluck('title')->toArray();
+        $dataBn = $query->pluck('title_bn')->toArray();
+        return response()->json(['en' => $dataEn, 'bn' => $dataBn]);
+    }
+    
+    public function menus(){
+        $menuPermissions = auth()->user()->getAllPermissions();
+        $menuPermissionNames = $menuPermissions->pluck('name')->all();
+        return response()->json($menuPermissionNames);
     }
 }

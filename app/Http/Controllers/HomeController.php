@@ -38,8 +38,15 @@ class HomeController extends Controller
                         ->get();
 
         }
-        
-        return view('user.index', compact('leaves'));
+        $habi = DB::table('hr_as_basic_info')->where('associate_id', auth()->user()->associate_id)->first();
+        $announcements = DB::table('announcements as a')
+                    ->orderBy('a.id', 'desc')
+                    ->where([['status', 'Active'], ['unit_id', $habi->as_unit_id]])
+                    ->orwhere([['status', 'Active'], ['unit_id', null]])
+                    ->pluck('title')
+                    ->toArray();
+                    // return  $announcements;
+        return view('user.index', compact('leaves','announcements'));
     }
 
 

@@ -5515,7 +5515,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             switch (_context.prev = _context.next) {
               case 0:
                 _context.next = 2;
-                return axios.get('/bill_tracking/bill_receive/get-export-categories').then(function (response) {
+                return axios.get('/accounting/bill_tracking/bill_receive/get-export-categories').then(function (response) {
                   _this.groups = response.data;
                   _this.calculateTotal();
                 })["catch"](function (error) {
@@ -5999,7 +5999,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             switch (_context.prev = _context.next) {
               case 0:
                 _context.next = 2;
-                return axios.get('/bill_tracking/bill_receive/getCategories').then(function (response) {
+                return axios.get('/accounting/bill_tracking/bill_receive/getCategories').then(function (response) {
                   _this.groups = _this.item.billData.type === 'Internal' ? response.data.internal_categories : _this.sortExternalCategories(response.data.external_categories);
                   _this.calculateTotal();
                 })["catch"](function (error) {
@@ -6718,7 +6718,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             switch (_context.prev = _context.next) {
               case 0:
                 _context.next = 2;
-                return axios.get("/bill-finance-journals/".concat(_this.item.subject_id)).then(function (response) {
+                return axios.get("/accounting/bill-finance-journals/".concat(_this.item.subject_id)).then(function (response) {
                   if (response.data.status == 'success') {
                     _this.journal = Object.values(response.data.entries);
                   } else {
@@ -6980,7 +6980,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             switch (_context.prev = _context.next) {
               case 0:
                 _context.next = 2;
-                return axios.get("/pms/accounts/payment-journal/".concat(_this.item.id)).then(function (response) {
+                return axios.get("/accounting/payment-journal/".concat(_this.item.id)).then(function (response) {
                   _this.entry = response.data;
                   _this.loader = false;
                 })["catch"](function (error) {

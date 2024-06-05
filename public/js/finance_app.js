@@ -2215,7 +2215,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             switch (_context.prev = _context.next) {
               case 0:
                 _context.next = 2;
-                return axios.get('/bill_tracking/bill_receive/get-export-categories').then(function (response) {
+                return axios.get('/accounting/bill_tracking/bill_receive/get-export-categories').then(function (response) {
                   _this.groups = response.data;
                   _this.calculateTotal();
                 })["catch"](function (error) {
@@ -2348,7 +2348,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             switch (_context.prev = _context.next) {
               case 0:
                 _context.next = 2;
-                return axios.get('/bill_tracking/bill_receive/getCategories').then(function (response) {
+                return axios.get('/accounting/bill_tracking/bill_receive/getCategories').then(function (response) {
                   _this.groups = _this.item.billData.type === 'Internal' ? response.data.internal_categories : _this.sortExternalCategories(response.data.external_categories);
                   _this.calculateTotal();
                 })["catch"](function (error) {
@@ -2532,7 +2532,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             switch (_context.prev = _context.next) {
               case 0:
                 _context.next = 2;
-                return axios.get("/bill-finance-journals/".concat(_this.item.subject_id)).then(function (response) {
+                return axios.get("/accounting/bill-finance-journals/".concat(_this.item.subject_id)).then(function (response) {
                   if (response.data.status == 'success') {
                     _this.journal = Object.values(response.data.entries);
                   } else {
@@ -2794,7 +2794,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             switch (_context.prev = _context.next) {
               case 0:
                 _context.next = 2;
-                return axios.get("/pms/accounts/payment-journal/".concat(_this.item.id)).then(function (response) {
+                return axios.get("/accounting/payment-journal/".concat(_this.item.id)).then(function (response) {
                   _this.entry = response.data;
                   _this.loader = false;
                 })["catch"](function (error) {
@@ -6602,9 +6602,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
   data: function data() {
     var _ref;
     return _ref = {
-      vat_amount: '',
-      tax_percentage: '',
-      tax_amount: 0,
       vat_apply_checked: false,
       tax_apply_checked: false,
       confirmButton: false,
@@ -6666,11 +6663,14 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       comment: '',
       unit_id: '',
       iou_adjust: '',
-      iou_manual_auto: ''
+      iou_manual_auto: '',
+      vat_amount: '',
+      tax_percentage: '',
+      tax_amount: 0
     }), _defineProperty(_ref, "search_params", {
       unit: [],
       items: []
-    }), _defineProperty(_ref, "viewData", {}), _defineProperty(_ref, "unitList", []), _defineProperty(_ref, "errors", {}), _defineProperty(_ref, "delayTimeout", null), _defineProperty(_ref, "debounceTimer", null), _defineProperty(_ref, "top", "0px"), _defineProperty(_ref, "left", "0px"), _defineProperty(_ref, "defaultOrder", ""), _defineProperty(_ref, "checkPerPage", ""), _defineProperty(_ref, "oldRowIndex", ""), _defineProperty(_ref, "showPerPage", [10, 15, 25, 50, 100, "All"]), _defineProperty(_ref, "dataUrl", window.location.origin + "/bill-finance-list"), _defineProperty(_ref, "options", {
+    }), _defineProperty(_ref, "viewData", {}), _defineProperty(_ref, "unitList", []), _defineProperty(_ref, "errors", {}), _defineProperty(_ref, "delayTimeout", null), _defineProperty(_ref, "debounceTimer", null), _defineProperty(_ref, "top", "0px"), _defineProperty(_ref, "left", "0px"), _defineProperty(_ref, "defaultOrder", ""), _defineProperty(_ref, "checkPerPage", ""), _defineProperty(_ref, "oldRowIndex", ""), _defineProperty(_ref, "showPerPage", [10, 15, 25, 50, 100, "All"]), _defineProperty(_ref, "dataUrl", window.location.origin + "/accounting/bill-finance-list"), _defineProperty(_ref, "options", {
       loader: false,
       title: "Custom Datatable",
       responseData: [],
@@ -6790,11 +6790,12 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
     this.billTypeViewList = this.attributes.billTypeView;
     this.transportNameViewList = this.attributes.transportNameView;
-    this.vat_amount = '';
-    this.tax_percentage = '';
-    this.tax_amount = 0;
+    this.fieldsConfirm.vat_amount = '';
+    this.fieldsConfirm.tax_percentage = '';
+    this.fieldsConfirm.tax_amount = 0;
     this.vat_apply_checked = false;
     this.tax_apply_checked = false;
+    console.log(window.location.origin);
   },
   mounted: function mounted() {
     this.getListData();
@@ -6894,14 +6895,31 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           }, 500);
         }
       }
-    },
-    net_payable_amount: function net_payable_amount() {
-      var gross_amount = this.fieldsConfirm.amount - this.vat_amount;
-      this.tax_amount = gross_amount * (this.tax_percentage / 100);
-      return Math.round(this.tax_amount);
     }
   },
   methods: {
+    calculateTotalBill: function calculateTotalBill() {
+      if (this.vat_apply_checked === false) {
+        this.fieldsConfirm.vat_amount = 0;
+      }
+      if (this.tax_apply_checked === false) {
+        this.fieldsConfirm.tax_percentage = 0;
+        this.fieldsConfirm.tax_amount = 0;
+      }
+      var after_vat_amount = parseFloat(this.fieldsConfirm.amount) - parseFloat(this.fieldsConfirm.vat_amount);
+      var tax_amount = this.fieldsConfirm.tax_percentage > 0 ? after_vat_amount * (this.fieldsConfirm.tax_percentage / 100) : 0;
+      this.fieldsConfirm.tax_amount = parseFloat(tax_amount);
+      var cash_amount = (parseFloat(this.fieldsConfirm.total_iou_amount || 0) - (parseFloat(this.fieldsConfirm.vat_amount || 0) + parseFloat(tax_amount || 0)) - parseFloat(this.fieldsConfirm.amount)).toFixed(2);
+      console.log(this.fieldsConfirm.tax_percentage + ', ' + this.fieldsConfirm.tax_amount + ', ' + cash_amount);
+      //console.log(tax_amount+', '+cash_amount);
+      if (parseFloat(cash_amount) > 0) {
+        this.fieldsConfirm.payable_amount = parseFloat(cash_amount).toFixed(2);
+      } else if (parseFloat(cash_amount) < 0) {
+        this.fieldsConfirm.receivable_amount = parseFloat(cash_amount.replace(/-/g, '')).toFixed(2);
+      } else {
+        this.fieldsConfirm.payable_amount = this.fieldsConfirm.receivable_amount = "";
+      }
+    },
     //Start::DataTable
     getListData: function getListData(url) {
       var _this3 = this;
@@ -7025,9 +7043,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.confirmDialog = false;
       this.expenseDialog = false;
       this.reportDialog = false;
-      this.vat_amount = '';
-      this.tax_percentage = '';
-      this.tax_amount = 0;
+      this.fieldsConfirm.vat_amount = '';
+      this.fieldsConfirm.tax_percentage = '';
+      this.fieldsConfirm.tax_amount = 0;
       this.vat_apply_checked = false;
       this.tax_apply_checked = false;
     },
@@ -7054,12 +7072,12 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         billData: {}
       });
       if (parseInt(data.subject.bill_receive_type) == 22) {
-        axios.get("/commercial/import/cf_import_bill_show/" + data.subject.subject_id).then(function (response) {
+        axios.get("/accounting/cf_import_bill_show/" + data.subject.subject_id).then(function (response) {
           _this5.viewData.billData = response.data.bill;
           _this5.CNFChargeImportView = true;
         });
       } else if (parseInt(data.subject.bill_receive_type) == 23) {
-        axios.get("/commercial/export/cf_export_bill_show/" + data.subject.subject_id).then(function (response) {
+        axios.get("/accounting/cf_export_bill_show/" + data.subject.subject_id).then(function (response) {
           _this5.viewData.billData = response.data.bill;
           _this5.CNFChargeExportView = true;
         });
@@ -7121,18 +7139,15 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       var iou = this.iou_list.find(function (item) {
         return parseInt(item.id) === parseInt(_this7.fieldsConfirm.iou_id);
       });
-      console.log(iou);
       if (iou) {
         this.fieldsConfirm.total_iou_amount = parseFloat(iou.total_amount) - (parseFloat(iou.total_rcvd_amount) ? parseFloat(iou.total_rcvd_amount) : 0);
-        var cash_amount = (parseFloat(this.fieldsConfirm.amount) - parseFloat(this.vat_amount) - parseFloat(this.tax_amount) - parseFloat(this.fieldsConfirm.total_iou_amount)).toFixed(2);
-        console.log(this.fieldsConfirm.amount + ', ' + cash_amount + ', ' + this.net_payable_amount + ', ' + this.fieldsConfirm.total_iou_amount);
-        if (parseFloat(cash_amount) > 0) {
-          this.fieldsConfirm.payable_amount = parseFloat(cash_amount).toFixed(2);
-        } else if (parseFloat(cash_amount) < 0) {
-          this.fieldsConfirm.receivable_amount = parseFloat(cash_amount.replace(/-/g, '')).toFixed(2);
-        }
-
-        //this.fieldsConfirm.total_iou_amount = cash_amount;
+        // let cash_amount = (parseFloat(this.fieldsConfirm.amount) - (parseFloat(this.fieldsConfirm.total_iou_amount) - (parseFloat(this.fieldsConfirm.vat_amount||0) + parseFloat(this.fieldsConfirm.tax_amount||0)))).toFixed(2);
+        // if(parseFloat(cash_amount) > 0){
+        //    this.fieldsConfirm.payable_amount = parseFloat(cash_amount).toFixed(2);
+        // } else if(parseFloat(cash_amount) < 0){
+        //    this.fieldsConfirm.receivable_amount = parseFloat(cash_amount.replace(/-/g, '')).toFixed(2);
+        // }
+        this.calculateTotalBill();
       }
     },
     journalView: function journalView(item) {
@@ -7168,7 +7183,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         }
         this.btnDisable = true;
         this.btnLoader = true;
-        axios.patch("/bill-finance/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then(function (response) {
+        axios.patch("/accounting/bill-finance/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then(function (response) {
           _this8.btnLoader = false;
           _this8.btnDisable = false;
           $.notify(response.data.message, response.data.type);
@@ -7187,7 +7202,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       var _this9 = this;
       return new Promise(function (resolve, reject) {
         if (_this9.fieldsConfirm.created_by) {
-          axios.get("/employee-iou-list/" + _this9.fieldsConfirm.created_by).then(function (response) {
+          axios.get("/accounting/employee-iou-list/" + _this9.fieldsConfirm.created_by).then(function (response) {
             _this9.iou_list = response.data;
             console.log(_this9.iou_list);
             resolve(); // Resolve the promise after successful fetch
@@ -18534,7 +18549,7 @@ var render = function render() {
         attrs: {
           type: "button",
           target: "_blank",
-          href: row.subject.file_path ? "/billReceive/zipDownload/" + row.subject.id : "#"
+          href: row.subject.file_path ? "/accounting/billReceive/zipDownload/" + row.subject.id : "#"
         }
       }, [_c("i", {
         staticClass: "ace-icon fa fa-download bigger-120"
@@ -18723,7 +18738,7 @@ var render = function render() {
       checked: Array.isArray(_vm.vat_apply_checked) ? _vm._i(_vm.vat_apply_checked, null) > -1 : _vm.vat_apply_checked
     },
     on: {
-      change: function change($event) {
+      change: [function ($event) {
         var $$a = _vm.vat_apply_checked,
           $$el = $event.target,
           $$c = $$el.checked ? true : false;
@@ -18738,7 +18753,7 @@ var render = function render() {
         } else {
           _vm.vat_apply_checked = $$c;
         }
-      }
+      }, _vm.calculateTotalBill]
     }
   }), _vm._v(" VAT")]), _vm._v(" "), _c("label", {
     staticClass: "font-weight-bold"
@@ -18757,7 +18772,7 @@ var render = function render() {
       checked: Array.isArray(_vm.tax_apply_checked) ? _vm._i(_vm.tax_apply_checked, null) > -1 : _vm.tax_apply_checked
     },
     on: {
-      change: function change($event) {
+      change: [function ($event) {
         var $$a = _vm.tax_apply_checked,
           $$el = $event.target,
           $$c = $$el.checked ? true : false;
@@ -18772,7 +18787,7 @@ var render = function render() {
         } else {
           _vm.tax_apply_checked = $$c;
         }
-      }
+      }, _vm.calculateTotalBill]
     }
   }), _vm._v(" TAX")])]), _vm._v(" "), _c("div", {
     staticClass: "col-12"
@@ -19035,8 +19050,8 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.vat_amount,
-      expression: "vat_amount"
+      value: _vm.fieldsConfirm.vat_amount,
+      expression: "fieldsConfirm.vat_amount"
     }],
     staticClass: "form-control text-right",
     attrs: {
@@ -19045,13 +19060,13 @@ var render = function render() {
       placeholder: "VAT"
     },
     domProps: {
-      value: _vm.vat_amount
+      value: _vm.fieldsConfirm.vat_amount
     },
     on: {
-      input: function input($event) {
+      input: [function ($event) {
         if ($event.target.composing) return;
-        _vm.vat_amount = $event.target.value;
-      }
+        _vm.$set(_vm.fieldsConfirm, "vat_amount", $event.target.value);
+      }, _vm.calculateTotalBill]
     }
   })])])]), _vm._v(" "), _c("tr", {
     directives: [{
@@ -19073,8 +19088,8 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.tax_percentage,
-      expression: "tax_percentage"
+      value: _vm.fieldsConfirm.tax_percentage,
+      expression: "fieldsConfirm.tax_percentage"
     }],
     staticClass: "form-control text-right",
     attrs: {
@@ -19083,15 +19098,15 @@ var render = function render() {
       placeholder: "TAX"
     },
     domProps: {
-      value: _vm.tax_percentage
+      value: _vm.fieldsConfirm.tax_percentage
     },
     on: {
-      input: function input($event) {
+      input: [function ($event) {
         if ($event.target.composing) return;
-        _vm.tax_percentage = $event.target.value;
-      }
+        _vm.$set(_vm.fieldsConfirm, "tax_percentage", $event.target.value);
+      }, _vm.calculateTotalBill]
     }
-  })])])]), _vm._v(" "), _vm.tax_percentage ? _c("tr", {
+  })])])]), _vm._v(" "), _vm.fieldsConfirm.tax_percentage ? _c("tr", {
     directives: [{
       name: "show",
       rawName: "v-show",
@@ -19108,15 +19123,26 @@ var render = function render() {
   }, [_c("b", {
     staticClass: "mr-3"
   }, [_vm._v(_vm._s(_vm.fieldsConfirm.currency.currency_name))]), _vm._v(" "), _c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fieldsConfirm.tax_amount,
+      expression: "fieldsConfirm.tax_amount"
+    }],
     staticClass: "form-control text-right",
     attrs: {
       type: "number",
       name: "tax_amount",
-      id: "tax_amount",
       placeholder: "TAX Amount"
     },
     domProps: {
-      value: _vm.net_payable_amount
+      value: _vm.fieldsConfirm.tax_amount
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fieldsConfirm, "tax_amount", $event.target.value);
+      }
     }
   })])])]) : _vm._e(), _vm._v(" "), parseFloat(_vm.fieldsConfirm.payable_amount) >= 0 ? _c("tr", [_vm._m(6), _vm._v(" "), _c("td", {
     staticClass: "text-right"

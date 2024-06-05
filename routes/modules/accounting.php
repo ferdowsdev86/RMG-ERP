@@ -229,7 +229,8 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('bill_tracking/bill_receive/getCategories', 'Myaccounting\ServiceBillingAdjustmentController@getCategories');
     Route::get('billReceive/zipDownload/{id}', 'Myaccounting\ServiceBillingAdjustmentController@downloadZipFile');
 
-    Route::get('payment-journal/{id}',[
+    Route::post('payment-journal',[
         'uses'=>'Pms\Accounts\SupplierPaymentController@paymentJournal'
     ]);
+    Route::post('service-bill-adjustment/change-approval-status','Myaccounting\ServiceBillingAdjustmentController@changeBillApprovalStatus');
 });

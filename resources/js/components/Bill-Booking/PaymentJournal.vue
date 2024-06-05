@@ -8,7 +8,7 @@
                         data-placement="top" title="" data-original-title="Back">
                         <i class="las la-chevron-right"></i>
                     </a>
-                    <h5 class="modal-title right-modal-title text-center capitalize float-left" id="modal-title-right">Voucher # {{item.code}}</h5>
+                    <h5 class="modal-title right-modal-title text-center capitalize float-left" id="modal-title-right">Voucher # {{item.code}} {{ vat_tax ? ' & '+vat_tax.code : '' }}</h5>
                     <button class="btn btn-outline-warning btn-sm mr-2 float-right"
                         @click="printVoucher"><i class="las la-print"></i> Print
                     </button>
@@ -39,96 +39,96 @@
                             </div>
                             <div class="row" v-else>
                                 <div class="col-md-12 pt-3 table-responsive" id="printArea">
-
-
-                                    <table class="table table-borderless table-sm" style="width: 100%;">
-                                        <tbody>
-                                            <tr>
-                                                <td style="text-align: center;padding-bottom:15px;">
-                                                    <span style="border: 2px solid black;border-radius:5px;padding:5px 10px;font-weight:bold;">Voucher</span>
-                                                </td>
-                                            </tr>
-                                            <tr><td style="border-bottom: 1px dashed black;"></td></tr>
-                                        </tbody>
-                                    </table>
-                                    <table class="table table-borderless" style="width:100%;">
-                                        <tbody>
-                                            <tr>
-                                                <td style="width: 15%;border-top: none !important;font-weight:bold;">Code:</td>
-                                                <td style="width: 10%;border-top: none !important;font-weight:bold;">Date:</td>
-                                                <td style="width: 15%;border-top: none !important;font-weight:bold;">Unit:</td>
-                                                <td style="width: 30%;border-top: none !important;font-weight:bold;">Fiscal Year:</td>
-                                            </tr>
-                                            <tr>
-                                                <td style="width: 15%;border-top: none !important;">{{ entry.code }}</td>
-                                                <td style="width: 10%;border-top: none !important;">{{ dateFormat(entry.date) }} </td>
-                                                <td style="width: 15%;border-top: none !important;">{{ entry.items[0].cost_centre.unit.hr_unit_name }}</td>
-                                                <td style="width: 30%;border-top: none !important;">
-                                                   {{ entry.fiscal_year.title ? entry.fiscal_year.title : '' }}&nbsp;|&nbsp;{{ dateFormat(entry.fiscal_year.start)+' To '+dateFormat(entry.fiscal_year.end) }}
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                    <table class="table table-bordered" style="width:100%;margin-top:20px;">
-                                        <thead>
-                                            <tr>
-                                                <th style="text-align: center;">Cost Centre</th>
-                                                <th style="text-align: center;">Group</th>
-                                                <th style="text-align: center;">Ledger</th>
-                                                <th style="text-align: center;">Debit (BDT)</th>
-                                                <th style="text-align: center;">Credit (BDT)</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <template v-if="entry.items.length > 0">
-                                                <tr v-for="(entry_item,j) in entry.items" :key="j">
-                                                    <td>{{ entry_item.cost_centre ? '['+entry_item.cost_centre.code+'] '+entry_item.cost_centre.name : '' }}</td>
-                                                    <td>{{ entry_item.chart_of_account ? '['+entry_item.chart_of_account.account_group.code+'] '+entry_item.chart_of_account.account_group.name : '' }}</td>
-                                                    <td>
-                                                        <a :class="entry.show_json_data == 1 ? 'text-primary' : ''" :style="entry.show_json_data == 1 ?  'cursor: pointer;' : ''" @click="entry.show_json_data == 1 ? showJsonData()  : null">
-                                                            {{ entry_item.chart_of_account ? '['+entry_item.chart_of_account.code+'] '+entry_item.chart_of_account.name : '' }}
-                                                        </a>
-                                                        <br>{{entry_item.narration}}
+                                    <div v-for="(entry,i) in entries" :key="i" style="width: 100%;">
+                                        <table class="table table-borderless table-sm" style="width: 100%;">
+                                            <tbody>
+                                                <tr>
+                                                    <td style="text-align: center;padding-bottom:15px;">
+                                                        <span style="border: 2px solid black;border-radius:5px;padding:5px 10px;font-weight:bold;">{{ entry.notes }} Voucher</span>
                                                     </td>
-                                                    <td class="text-right" style="text-align:right;">{{ entry_item.debit_credit == "D" ? new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(entry_item.amount) : '' }}</td>
-                                                    <td class="text-right" style="text-align:right;">{{ entry_item.debit_credit == "C" ? new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(entry_item.amount) : '' }}</td>
                                                 </tr>
-                                            </template>
+                                                <tr><td style="border-bottom: 1px dashed black;"></td></tr>
+                                            </tbody>
+                                        </table>
+                                        <table class="table table-borderless" style="width:100%;">
+                                            <tbody>
+                                                <tr>
+                                                    <td style="width: 15%;border-top: none !important;font-weight:bold;">Code:</td>
+                                                    <td style="width: 10%;border-top: none !important;font-weight:bold;">Date:</td>
+                                                    <td style="width: 15%;border-top: none !important;font-weight:bold;">Unit:</td>
+                                                    <td style="width: 30%;border-top: none !important;font-weight:bold;">Fiscal Year:</td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width: 15%;border-top: none !important;">{{ entry.code }}</td>
+                                                    <td style="width: 10%;border-top: none !important;">{{ dateFormat(entry.date) }} </td>
+                                                    <td style="width: 15%;border-top: none !important;">{{ entry.items[0].cost_centre.unit.hr_unit_name }}</td>
+                                                    <td style="width: 30%;border-top: none !important;">
+                                                    {{ entry.fiscal_year.title ? entry.fiscal_year.title : '' }}&nbsp;|&nbsp;{{ dateFormat(entry.fiscal_year.start)+' To '+dateFormat(entry.fiscal_year.end) }}
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                        <table class="table table-bordered" style="width:100%;margin-top:20px;">
+                                            <thead>
+                                                <tr>
+                                                    <th style="text-align: center;">Cost Centre</th>
+                                                    <th style="text-align: center;">Group</th>
+                                                    <th style="text-align: center;">Ledger</th>
+                                                    <th style="text-align: center;">Debit (BDT)</th>
+                                                    <th style="text-align: center;">Credit (BDT)</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template v-if="entry.items.length > 0">
+                                                    <tr v-for="(entry_item,j) in entry.items" :key="j">
+                                                        <td>{{ entry_item.cost_centre ? '['+entry_item.cost_centre.code+'] '+entry_item.cost_centre.name : '' }}</td>
+                                                        <td>{{ entry_item.chart_of_account ? '['+entry_item.chart_of_account.account_group.code+'] '+entry_item.chart_of_account.account_group.name : '' }}</td>
+                                                        <td>
+                                                            <a :class="entry.show_json_data == 1 ? 'text-primary' : ''" :style="entry.show_json_data == 1 ?  'cursor: pointer;' : ''" @click="entry.show_json_data == 1 ? showJsonData()  : null">
+                                                                {{ entry_item.chart_of_account ? '['+entry_item.chart_of_account.code+'] '+entry_item.chart_of_account.name : '' }}
+                                                            </a>
+                                                            <br>{{entry_item.narration}}
+                                                        </td>
+                                                        <td class="text-right" style="text-align:right;">{{ entry_item.debit_credit == "D" ? new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(entry_item.amount) : '' }}</td>
+                                                        <td class="text-right" style="text-align:right;">{{ entry_item.debit_credit == "C" ? new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(entry_item.amount) : '' }}</td>
+                                                    </tr>
+                                                </template>
 
-                                        </tbody>
-                                        <tfoot>
-                                            <tr>
-                                                <td colspan="3" style="text-align:right;">
-                                                    <b>Total</b>
-                                                </td>
-                                                <td style="font-weight: bold;text-align:right;" class="text-right total-debit" :class="diffCheck(entry) == true ? 'bg-danger' : 'bg-success'">
-                                                    {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(entry.items.filter(item =>
-                                                    item.debit_credit == "D").reduce((total,item)=> parseFloat(total) + parseFloat(item.amount||0),0)) }}
-                                                </td>
-                                                <td style="font-weight: bold;text-align:right;" class="text-right total-credit" :class="diffCheck(entry) == true ? 'bg-danger' : 'bg-success'">
-                                                    {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(entry.items.filter(item =>
-                                                    item.debit_credit == "C").reduce((total,item)=> parseFloat(total) + parseFloat(item.amount||0),0)) }}
-                                                </td>
-                                            </tr>
+                                            </tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <td colspan="3" style="text-align:right;">
+                                                        <b>Total</b>
+                                                    </td>
+                                                    <td style="font-weight: bold;text-align:right;" class="text-right total-debit" :class="diffCheck(entry) == true ? 'bg-danger' : 'bg-success'">
+                                                        {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(entry.items.filter(item =>
+                                                        item.debit_credit == "D").reduce((total,item)=> parseFloat(total) + parseFloat(item.amount||0),0)) }}
+                                                    </td>
+                                                    <td style="font-weight: bold;text-align:right;" class="text-right total-credit" :class="diffCheck(entry) == true ? 'bg-danger' : 'bg-success'">
+                                                        {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(entry.items.filter(item =>
+                                                        item.debit_credit == "C").reduce((total,item)=> parseFloat(total) + parseFloat(item.amount||0),0)) }}
+                                                    </td>
+                                                </tr>
 
-                                            <tr v-if="diffCheck(entry) == true">
-                                                <td colspan="3" style="text-align:right;">
-                                                    <b>Difference</b>
-                                                </td>
+                                                <tr v-if="diffCheck(entry) == true">
+                                                    <td colspan="3" style="text-align:right;">
+                                                        <b>Difference</b>
+                                                    </td>
 
-                                                <td style="font-weight: bold;text-align:right;" class="text-right debit-difference">
-                                                    {{ diffAmount(entry,'D') }}
-                                                </td>
-                                                <td style="font-weight: bold;text-align:right;" class="text-right credit-difference">
-                                                    {{ diffAmount(entry,'C') }}
-                                                </td>
-                                            </tr>
-                                        </tfoot>
-                                    </table>
+                                                    <td style="font-weight: bold;text-align:right;" class="text-right debit-difference">
+                                                        {{ diffAmount(entry,'D') }}
+                                                    </td>
+                                                    <td style="font-weight: bold;text-align:right;" class="text-right credit-difference">
+                                                        {{ diffAmount(entry,'C') }}
+                                                    </td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
 
-                                    <h6 class="mb-2" style="text-transform:capitalize;margin:0 0 5px 0;font-weight:bold;">In words (BDT): {{ convertNumberToWords(entry.debit,'BDT') }} only.</h6>
-                                    <h5 style="font-weight:bold;margin:0;">Narration:</h5>
-                                    <h6 style="font-weight:normal;">{{ entry.notes }}</h6>
+                                        <h6 class="mb-2" style="text-transform:capitalize;margin:0 0 5px 0;font-weight:bold;">In words (BDT): {{ convertNumberToWords(entry.debit,'BDT') }} only.</h6>
+                                        <h5 style="font-weight:bold;margin:0;">Narration:</h5>
+                                        <h6 style="font-weight:normal;">{{ entry.notes }}</h6>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -173,11 +173,11 @@ export default {
     data() {
         return {
             loader:false,
-            entry:{},
+            entries:[],
             jsonDataModal:false,
         };
     },
-    props: ["item"],
+    props: ["item","vat_tax"],
     created() {
         this.loader = true;
         this.getJournal();
@@ -188,9 +188,15 @@ export default {
             this.jsonDataModal = true;
         },
         async getJournal() {
-            await axios.get(`/accounting/payment-journal/${this.item.id}`)
+            let ids = [];
+            ids.push(this.item.id);
+            if(this.vat_tax)
+            {
+                ids.push(this.vat_tax.id);
+            }
+            await axios.post(`/accounting/payment-journal`,{entry_ids:ids})
                 .then(response => {
-                    this.entry = response.data;
+                    this.entries = response.data;
                     this.loader = false;
                 })
                 .catch(error => {

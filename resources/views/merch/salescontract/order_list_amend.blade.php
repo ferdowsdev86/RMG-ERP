@@ -36,6 +36,14 @@
         <label for="orderTypeSearch" >Search Order Type: </label>
       </div>
     </td>
+    @if($orderList[0]->mr_buyer_b_id == '68')
+    <td>
+      <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+        <input id="lsa_status" type="text" class="text form-control" placeholder="Search Order Type">
+        <label for="lsa_status" >LSA Status: </label>
+      </div>
+    </td>
+    @endif
     <td>
       <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
         <input id="createdBySearch" type="text" class="text form-control" placeholder="Search Created By">
@@ -72,6 +80,9 @@
       <th width=10%" class="">
         Order Type
         </th>
+      @if($orderList[0]->mr_buyer_b_id == '68')
+      <th width="10%" class="">LSA Status</th>
+      @endif
       <th width=10%" class="">
         Created By
         </th>
@@ -122,6 +133,11 @@
               <td>
                 <span class="lbl">{{$value->order_type_text}}  </span>
              </td>
+             @if($orderList[0]->mr_buyer_b_id == '68')
+             <td>
+                <span class="lbl">{{$value->lsa_status}}  </span>
+             </td>
+             @endif
               <td>
                 <span class="lbl">{{$value->creator_name}}  </span>
              </td>

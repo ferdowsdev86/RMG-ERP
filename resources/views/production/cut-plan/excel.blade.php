@@ -55,7 +55,7 @@
         </td></tr>
 
 
-        @if (count($data['inseams']) > 0)
+        @if (count($data['inseams']) > 0 && $data['excelCategory'] == 0)
         <tr>
             <th colspan="2" style="text-align: right;border:1px solid black;"><b>Inseam</b></th>
             @foreach ($data['inseams'] as $inseam)
@@ -121,6 +121,7 @@
             @endforeach
             <td style="text-align: center;background:#ffd993;color:red;border:1px solid black;"><b>{{ $data['master']->total_plan_cut_qty }}</b></td>
         </tr>
+        @if($data['excelCategory'] == 0)
         <tr>
             <td  style="background: #cacaca;text-align:center;border:1px solid black;"><b>Marker ID</b></td>
             <td  style="background: #cacaca;text-align:center;border:1px solid black;"><b>Cut No</b></td>
@@ -202,6 +203,7 @@
             <td style="text-align: center;border:1px solid black;"><b>{{ $data['master']->total_marker_cut_qty }}</b></td>
             <td colspan="13" style="border:1px solid black;"></td>
         </tr>
+        @endif
     </tbody>
 </table>
 

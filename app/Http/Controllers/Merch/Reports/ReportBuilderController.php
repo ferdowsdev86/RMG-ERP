@@ -3376,7 +3376,6 @@ class ReportBuilderController extends Controller
 
     public function bomMonitoringDetailReport($input)
     {
-
         $data = [];
         $buyer = buyer_by_id();
         $item = item_by_id();
@@ -3426,7 +3425,7 @@ class ReportBuilderController extends Controller
         // Fetching pi_details and related data
         $pi_dtl = DB::table('cm_pi_details as cd')
             ->leftJoin('cm_pi_master as cm', 'cd.pi_id', 'cm.id')
-            ->select('cd.pi_id', 'cd.mr_order_bom_costing_booking_id as bom_cost_bk_id', 'cd.consumption as pi_consumption', 'cd.pi_qty', 'cd.pi_value', 'cm.btb_status', 'cd.pi_unit_price', 'cd.id as pi_details_id', 'cm.contract_id', 'cm.mr_supplier_sup_id', 'cm.pi_no')
+            ->select('cd.pi_id', 'cd.mr_order_bom_costing_booking_id as bom_cost_bk_id', 'cd.consumption as pi_consumption', 'cd.pi_qty', 'cd.pi_value', 'cm.btb_status', 'cd.pi_unit_price', 'cd.id as pi_details_id', 'cm.contract_id', 'cm.mr_supplier_sup_id', 'cm.pi_no', 'cm.pi_date')
             ->whereIn('cd.order_id', $ordIds)
             ->get();
 
@@ -3445,13 +3444,20 @@ class ReportBuilderController extends Controller
 
         // Fetching consignment data
         $consignment = DB::table('mbmcomm.import_child as ic')
-            ->select('ic.cm_pi_master_id', 'bm.lc_number', 'bm.total_amend_amount', 'im.transp_doc_no1 as bl_no')
+            ->select('ic.cm_pi_master_id', 'bm.lc_number', 'bm.lc_date', 'bm.total_amend_amount', 'im.transp_doc_no1 as bl_no')
             ->leftJoin('mbmcomm.import_master as im', 'ic.import_id', 'im.id')
             ->leftJoin('mbmcomm.btb_master as bm', 'im.btb_master_id', 'bm.id')
             ->whereIn('ic.cm_pi_master_id', $piIds)
             ->get()
             ->keyBy('cm_pi_master_id');
-
+        $exportInfo = DB::table('mbmcomm.export_child_po_info as ecpi')
+            ->select('ecpi.mr_order_entry_order_id', 'em.etd_hub_date as etd_date', 'em.eta_destination_date as eta_date')
+            ->leftJoin('mbmcomm.export_master as em', 'ecpi.export_master_id', 'em.id')
+            ->whereIn('ecpi.mr_order_entry_order_id', $ordIds)
+            ->groupBy('ecpi.mr_order_entry_order_id')
+            ->get()
+            ->keyBy('mr_order_entry_order_id');
+        
         // Fetching consignment item-wise data
         $consingItemWise = DB::table('mbmcomm.import_child_item_details as icid')
             ->select('icid.cm_pi_master_id', 'icid.cm_pi_details_id', DB::raw('SUM(icid.qty) AS qty'), DB::raw('SUM(icid.imp_value) AS value'))
@@ -3462,7 +3468,7 @@ class ReportBuilderController extends Controller
 
         // Fetching st_inventory data
         $st_inventory_records = DB::table('mbm_store_inventory.st_stocks')
-            ->select('order_id', 'item_id', DB::raw('SUM(receive_qty) as receive_qty'), DB::raw('SUM(qty) as stock_qty'), DB::raw('SUM(receive_qty-qty) as issue_qty'))
+            ->select('order_id', 'item_id', DB::raw('SUM(receive_qty) as receive_qty'), DB::raw('SUM(qty) as inventory_qty'), DB::raw('SUM(stock) as stock_qty'), DB::raw('SUM(leftover_qty) as leftover_stock'), DB::raw('SUM(issued_qty) as issue_qty'), 'approved_consumption as issue_consumption')
             ->whereIn('order_id', $ordIds)
             ->groupBy('order_id', 'item_id')
             ->get();
@@ -3477,6 +3483,9 @@ class ReportBuilderController extends Controller
                 'item_id' => $record->item_id,
                 'receive_qty' => $record->receive_qty,
                 'stock_qty' => $record->stock_qty,
+                'leftover_qty' => $record->leftover_stock,
+                'inventory_qty' => $record->inventory_qty,
+                'issue_consumption' => $record->issue_consumption,
                 'issue_qty' => $record->issue_qty,
             ];
         }
@@ -3510,6 +3519,7 @@ class ReportBuilderController extends Controller
         $buyer = buyer_by_id();
         $item = item_by_id();
         $supplier = supplier_by_id();
+        // dd($pi_details);
         // Processing each order
         collect($order)->each(function ($q) use ($buyer, $item, $ord_bom_cost_bk, $booking_details, $pi_details, $consignment, $consingItemWise, $st_inventory, $sales_contract, $supplier, $fabInv, $trimsInv, $trimsDetails) {
             // Adding buyer information to the order

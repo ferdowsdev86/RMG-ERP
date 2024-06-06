@@ -292,7 +292,20 @@ class CutPlanController extends Controller
         ->orderBy('cps.id','asc')
         ->get();
         // dd($po_sizes);
-        $po = collect($po_sizes)->groupBy('po_id')->map(function($q) use ($po_sizes){
+        $excelCategory = 0;
+        if($request->has('excel') && $request->excel == 'download' && isset($request->category) && $request->category == 'size'){
+            $excelCategory = 1;
+            $sizes = collect($sizes)->groupBy('size_no', true)->map(function($sn){
+                $s = (object)[];
+                $s = $sn->first();
+                $s->size_order_qty = collect($sn)->sum('size_order_qty')??0;
+                $s->size_exc_cut_qty = collect($sn)->sum('size_exc_cut_qty')??0;
+                $s->size_plan_cut_qty = collect($sn)->sum('size_plan_cut_qty')??0;
+                return $s;
+            });
+        }
+        
+        $po = collect($po_sizes)->groupBy('po_id')->map(function($q) use ($po_sizes, $excelCategory){
             $po_data = collect($q)->first();
             $po = (Object)[];
             $po->po_id = $po_data->po_id;
@@ -303,21 +316,39 @@ class CutPlanController extends Controller
             $po->delivery_dt = $po_data->delivery_dt;
             $po->country = $po_data->country;
             $po->total_extra_qty = collect($q)->sum('size_extra_qty');
-            $po->sizes = collect($q)->map(function($s){
-                return (Object)[
-                    'id' => $s->id,
-                    'size_index'=>$s->size_index,
-                    'size_id'=>$s->size_id,
-                    'size_no'=>$s->size_no,
-                    'size_qty'=> $s->size_qty,
-                    'size_extra_qty'=> $s->size_extra_qty,
-                    'actual_size'=> $s->actual_size,
-                    'inseam'=> $s->inseam,
-                ];
-            })->values()->all();
+            if($excelCategory == 1){
+                $po->sizes = collect($q)->groupBy('size_no', true)->map(function($sn){
+                    $s = (object)[];
+                    $s = $sn->first();
+                    return (Object)[
+                        'id' => $s->id,
+                        'size_index'=>$s->size_index,
+                        'size_id'=>$s->size_id,
+                        'size_no'=>$s->size_no,
+                        'size_qty'=> collect($sn)->sum('size_qty')??0,
+                        'size_extra_qty'=> collect($sn)->sum('size_extra_qty')??0,
+                        'actual_size'=> $s->actual_size,
+                        'inseam'=> $s->inseam,
+                    ];
+                })->values()->all();
+            }else{
+                $po->sizes = collect($q)->map(function($s){
+                    return (Object)[
+                        'id' => $s->id,
+                        'size_index'=>$s->size_index,
+                        'size_id'=>$s->size_id,
+                        'size_no'=>$s->size_no,
+                        'size_qty'=> $s->size_qty,
+                        'size_extra_qty'=> $s->size_extra_qty,
+                        'actual_size'=> $s->actual_size,
+                        'inseam'=> $s->inseam,
+                    ];
+                })->values()->all();
+            }
+            
             return $po;
         })->values()->all();
-
+        
         $markers = collect(CutPlanMarker::with(['sizes','statements'])->where('cpm_id',$id)->orderBy('id','asc')->get())->map(function($q){
             $marker = (Object)[];
             $marker->old_plies = $q->total_plies - (!$q->statements->isEmpty() ? collect($q->statements)->sum('st_total_plies') : 0);
@@ -415,6 +446,7 @@ class CutPlanController extends Controller
         })->filter();
         // dd($markerStatus);
         $data['master'] = $master_data;
+        $data['excelCategory'] = $excelCategory;
         $data['inseams'] = $inseam;
         $data['sizes'] = $sizes;
         $data['cut_sizes'] = $cut_sizes;
@@ -1518,6 +1550,7 @@ class CutPlanController extends Controller
                 ->whereIn('m.id', $cutMarkerIds)
                 ->orderBy('m.cp_marker_id', 'asc')
                 ->get();
+
             /*$makerStatement = DB::table('mbm_production.cut_plan_marker_statement as m')
                 ->select('m.id', 'c.cut_no', 'm.cut_marker_no', 'm.cpm_id', 'm.cp_marker_id', 'm.st_marker_no', 'm.shades', 'm.st_total_plies', 'm.lock_status', 'm.statement_status', 'm.shrinkage')
                 ->leftJoin('mbm_production.cut_plan_marker as c', 'm.cp_marker_id', 'c.id')
@@ -1528,7 +1561,7 @@ class CutPlanController extends Controller
             $markerIds = array_unique(array_column($makerStatement->toArray(), 'cp_marker_id'));
             $sizes = collect(DB::table('mbm_production.cut_plan_size')->where('cpm_id',$id)->select(
                 "id","cpm_id", "inseam","size_index","size_no","size_order_qty","size_exc_cut_qty",
-                "size_plan_cut_qty","size_balance_qty","size_actual_cut_qty","size_cut_prctg", 'ins_group', 'size_category', DB::raw('0 as cut_marker_qty')
+                "size_plan_cut_qty","size_balance_qty","size_actual_cut_qty","size_cut_prctg", 'ins_group', 'size_category', DB::raw('0 as cut_marker_qty'), DB::raw('1 as size_flag')
             )->orderBy('id','asc')->get())->values()->all();
 
             /*$inseam = collect($sizes)->whereNotNull('inseam')->groupBy('inseam')->map(function($q,$inseam){
@@ -1801,6 +1834,7 @@ class CutPlanController extends Controller
                     return $q->sum('colspan')??1;
                 });
             }
+            
             $data['total_cut_qty'] = collect($sizes)->sum('cut_marker_qty')??0;
             $data['total_plies'] = collect($markerRecode)->sum('st_total_plies')??0;
             $data['master'] = $master_data;

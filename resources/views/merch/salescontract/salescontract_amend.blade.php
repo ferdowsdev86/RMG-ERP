@@ -731,7 +731,7 @@ function check_all() {
             var delivery = $.trim($('#deliverySearch').val().toLowerCase());
             var createdBy = $.trim($('#createdBySearch').val().toLowerCase());
             var orderType = $.trim($('#orderTypeSearch').val().toLowerCase());
-            var lsa_status = $.trim($('#lsa_status').val()?.toLowerCase());
+            var lsa_status = $.trim($('#lsa_status').val().toLowerCase());
             $('#orderListTable tr').removeAttr('class');
             $("#orderListTable #order_info tr").filter(function() {
                 var buyer = $("#buyer").val();
@@ -754,7 +754,7 @@ function check_all() {
                         rowDelivery.indexOf(delivery) > -1 &&
                         rowCreatedBy.indexOf(createdBy) > -1 &&
                         rowOrderType.indexOf(orderType) > -1 &&
-                        rowLsaStatus.indexOf(lsa_status) > -1;
+                        $.trim(rowLsaStatus) == $.trim(lsa_status);
                 }else{
                     var rowCreatedBy = $(this).find("td:eq(7)").text().toLowerCase();
                     var matches = rowOrder.indexOf(order) > -1 &&

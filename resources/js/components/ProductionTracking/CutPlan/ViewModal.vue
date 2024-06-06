@@ -5,7 +5,7 @@
                       <div class="modal-header">
                           <div class="row">
                               <div class="col-md-8 text-left d-flex">
-                                  <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
+                                  <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to List">
                                       <i class="las la-chevron-left"></i>
                                   </a>
                                   <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{ item.code }} - Cut Plan</h5>
@@ -35,6 +35,18 @@
                                       style="font-size: 14px;margin-left: 10px;margin-right: 10px;"
                                   >
                                   <i class="las la-file-excel"></i>
+                                  </a>
+                                  <a
+                                      :href="`/production/cut-plan/${item.id}?excel=download&category=size`"
+                                      class="btn btn-sm btn-success hidden-print"
+                                      target="_blank"
+                                      data-toggle="tooltip"
+                                      data-placement="top"
+                                      title=""
+                                      data-original-title="Excel Report for only size"
+                                      style="font-size: 14px;margin-left: 10px;margin-right: 10px;"
+                                  >
+                                  <i class="las la-table"></i>
                                   </a>
 
                               </div>
@@ -299,7 +311,9 @@
                 return moment(date).format('DD-MMM-YY');
             },
       },
-
+      mounted() {
+        $('[data-toggle="tooltip"]').tooltip();
+      },
 
   }
   </script>

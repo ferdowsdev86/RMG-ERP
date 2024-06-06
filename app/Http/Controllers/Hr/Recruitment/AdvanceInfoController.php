@@ -374,7 +374,7 @@ class AdvanceInfoController extends Controller
             return back()
                     ->withErrors($validator)
                     ->withInput()
-                    ->with('error', 'Please fillup all required fileds correctly!.');
+                    ->with('error', 'Please fill up all required fields correctly!.');
         }
         DB::beginTransaction();
         try {
@@ -392,6 +392,17 @@ class AdvanceInfoController extends Controller
                 $emp_adv_info_birth_cer = $check->emp_adv_info_birth_cer;
             }
 
+            if(!empty($request->emp_adv_info_nid_cer)){
+                $emp_adv_info_nid_cer = $request->emp_adv_info_nid_cer;
+                if($request->hasFile('emp_adv_info_nid_cer')){
+                    $file = $request->file('emp_adv_info_nid_cer');
+                    $emp_adv_info_nid_cer = $this->saveResizedFile($file);
+                }
+            }
+            else{
+                $emp_adv_info_nid_cer = $check->emp_adv_info_nid_cer;
+            }
+            
             if(!empty($request->emp_adv_info_city_corp_cer)){
                 $emp_adv_info_city_corp_cer = $request->emp_adv_info_city_corp_cer;
                 if($request->hasFile('emp_adv_info_city_corp_cer')){
@@ -472,11 +483,12 @@ class AdvanceInfoController extends Controller
             }
 
 
-// DD($request->ALL());
+            // DD($request->ALL());
             DB::table('hr_as_adv_info')->where('hr_as_adv_info.emp_adv_info_as_id', '=', $request->emp_adv_info_as_id)
             ->update([
                 'emp_adv_info_stat'          =>  $request->emp_adv_info_stat,
                 'emp_adv_info_birth_cer'     => $emp_adv_info_birth_cer,
+                'emp_adv_info_nid_cer'       => $emp_adv_info_nid_cer,
                 'emp_adv_info_city_corp_cer' => $emp_adv_info_city_corp_cer ,
                 'emp_adv_info_police_veri'   => $emp_adv_info_police_veri ,
                 'emp_adv_info_nid'           => $request->emp_adv_info_nid ,
@@ -545,8 +557,6 @@ class AdvanceInfoController extends Controller
 
     public function educationInfoStore(Request $request){
 
-    
-
         $validator= Validator::make($request->all(),[
             'education_as_id'   => 'required|max:10|min:10',
             'education_level_id'=> 'required|max:11',
@@ -561,11 +571,10 @@ class AdvanceInfoController extends Controller
             'education_passing_year'=> 'max:11'
         ]);
 
-
         if($validator->fails()){
             return back()
                     ->withInput()
-                    ->with('error', "Incorrrect input!!");
+                    ->with('error', "Incorrect input!!");
         }
         else{
             $education= new Education();
@@ -581,7 +590,6 @@ class AdvanceInfoController extends Controller
             $education->education_result_marks = $request->education_result_marks;
             $education->education_passing_year = $request->education_passing_year;
 
-
         if($education->save()){
             $this->logFileWrite("Education Information Saved", $education->id);
             return redirect('hr/recruitment/operation/advance_info_edit/'.$request->education_as_id.'#education')
@@ -596,8 +604,6 @@ class AdvanceInfoController extends Controller
 
     public function educationInfoUpdate(Request $request)
     {
-
-    
 
         $validator= Validator::make($request->all(),[
             'education_id'   => 'required',

@@ -479,7 +479,7 @@
                                                                         </template>
                                                                         <template v-else>
                                                                             <template v-if="parseInt(size.cut_qty) >= 0">
-                                                                                <input type="number" @focus="selectAll" v-model="size.cut_qty" :disabled="i !== (fields.markers.length - 1)" @input="callSummedMarker" min="0" :id="`marker_cut_qty_${i+'_'+j}`" class="text-center custom-input" :style="parseInt(size.cut_qty) >= 0 ? 'background:#cde4cd;' : 'background:white;'" />
+                                                                                <input type="number" @focus="selectAll" v-model="size.cut_qty" @input="callSummedMarker" min="0" :id="`marker_cut_qty_${i+'_'+j}`" class="text-center custom-input" :style="parseInt(size.cut_qty) >= 0 ? 'background:#cde4cd;' : 'background:white;'" />
                                                                             </template>
                                                                         </template>
                                                                     </td>

@@ -163,12 +163,17 @@
                                                 <template v-if="d.floor_balance_prod">
                                                     <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_balance_prod }}</td>
                                                 </template>
+                                                <template v-if="d.floor_lags_prod">
+                                                    <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_lags_prod }}</td>
+                                                </template>
                                             </template>
                                            
                                             <template v-else>
                                                 <td v-for="(col, k) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="k">
                                                   
-                                                    <span class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
+                                                    <!-- <span class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span> -->
+                                                    <span v-if="col.name == 'lags_behind_the_target'" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" :class="d[col.name] > 0?'text-red':''"  :title="d[col.name]" v-html="d[col.name]"></span>
+                                                    <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
                                                 </td>
                                             </template>
                                         </tr>
@@ -176,7 +181,8 @@
                                     <template v-else>
                                         <tr v-for="(d, i) in sortedData" :key="i">
                                             <td v-for="(col, c) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="c">
-                                                <span class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
+                                                <span v-if="col.name == 'lags_behind_the_target'" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" :class="d[col.name] > 0?'text-red':''"  :title="d[col.name]" v-html="d[col.name]"></span>
+                                                <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
                                             </td>
                                         </tr>
                                     </template>
@@ -211,7 +217,7 @@ export default {
                     floor_id: null,
                     production_date: "",
                     columns:[
-                        {'sl':1,'name':'line_no'},{'sl':2,'name':'daily_target'},{'sl':3,'name':'average_target'},{'sl':4,'name':'current_target'},{'sl':29,'name':'total_prod'},{'sl':10,'name':'balance_prod'}
+                        {'sl':1,'name':'line_no'},{'sl':2,'name':'daily_target','label':'daily_target'},{'sl':3,'name':'production_hours','label':'working_hour'},{'sl':4,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':5,'name':'current_target','label':'required_target'},{'sl':29,'name':'total_prod','label':'total_prod'},{'sl':30,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':31,'name':'balance_prod','label':'balance_prod'}
                     ],
                     new: true
                 },
@@ -242,6 +248,8 @@ export default {
                     current_target:{'show':false},
                     current_prod:{'show':false},
                     balance_prod:{'show':false},
+                    lags_behind_the_target:{'show':false},
+                    production_hours:{'show':false},
                     
                     desigConShow: true,
                     designationToShow: false,
@@ -534,12 +542,14 @@ export default {
             this.fields.production_date = this.attributes.current_date;
 
             this.availableColumn = [
-                {'sl':1,'name':'line_no'},
-                {'sl':2,'name':'daily_target'},
-                {'sl':3,'name':'average_target'},
-                {'sl':4,'name':'current_target'},
-                {'sl':29,'name':'total_prod'},
-                {'sl':30,'name':'balance_prod'}
+                {'sl':1,'name':'line_no','label':'line_no'},
+                {'sl':2,'name':'daily_target','label':'daily_target'},
+                {'sl':3,'name':'production_hours','label':'working_hour'},
+                {'sl':4,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},
+                {'sl':5,'name':'current_target','label':'required_target'},
+                {'sl':29,'name':'total_prod','label':'total_prod'},
+                {'sl':30,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},
+                {'sl':31,'name':'balance_prod','label':'balance_prod'}
             ];
 
             this.availcolumn = this.availableColumn;
@@ -561,12 +571,12 @@ export default {
                 const intervalID = setInterval(syncWithServer, 2000);
 
                 function syncWithServer() {
-                    console.log(this.tableData);
+                    // console.log(this.tableData);
                     if (this.tableData != undefined && this.tableData.length > 0) {
-                        console.log("111");
+                        // console.log("111");
                         this.filter();
                     }
-                    console.log('syncing...');
+                    // console.log('syncing...');
                 }
             },
             updateOnSocketResponse(e) {
@@ -595,7 +605,7 @@ export default {
                 let largestNthHour = parseInt(e.production_hrs);
                 
                 let suffix = 'th';
-
+                let currentHour = this.getCurrentHour(tableRow.production_hours);
                 let hKey = `${i}${suffix}`;
                 let totalProdQty = 0;
                 for(var i = 1; i <= largestNthHour; i++) {
@@ -628,6 +638,8 @@ export default {
                     this.resultData[lastRowKey].total_prod = (isNaN(parseInt(this.resultData[lastRowKey].total_prod)) ? 0 : parseInt(this.resultData[lastRowKey].total_prod)) - preQty + (isNaN(parseInt(this.resultData[index][key])) ? 0 : parseInt(this.resultData[index][key]));
                     this.resultData[lastRowKey].balance_prod = (isNaN(parseInt(this.resultData[lastRowKey].daily_target)) ? 0 : parseInt(this.resultData[lastRowKey].daily_target)) - (isNaN(parseInt(this.resultData[lastRowKey].total_prod)) ? 0 : parseInt(this.resultData[lastRowKey].total_prod));
                     
+                    this.resultData[index].lags_behind_the_target = (this.resultData[index].average_target * currentHour) - this.resultData[lastRowKey].total_prod;
+                    
                 }
                 
                 if (this.isAllReport) {
@@ -648,6 +660,7 @@ export default {
                     this.resultData[lastRowKey][key] = onlyFloorTotal.reduce((sum,k)=>sum+parseFloat(k[key]??0),0)
                     this.resultData[lastRowKey].total_prod = onlyFloorTotal.reduce((sum,k)=>sum+parseFloat(k.total_prod??0),0)
                     this.resultData[lastRowKey].balance_prod = onlyFloorTotal.reduce((sum,k)=>sum+parseFloat(k.balance_prod??0),0)
+                    this.resultData[index].lags_behind_the_target = (this.resultData[index].average_target * currentHour) - this.resultData[lastRowKey].total_prod;
                 }
 
 
@@ -715,7 +728,11 @@ export default {
             },
 
             columnName(text){
-                return text.name.replace(/(?:_)/g, ' ');
+                if(typeof text.label !== 'undefined'){
+                    return text.label.replace(/(?:_)/g, ' ');
+                }else{
+                    return text.name.replace(/(?:_)/g, ' ');
+                }
             },
 
             onScroll: function (event){
@@ -782,13 +799,13 @@ export default {
                                     // do the following operation in case of initial request and ignore in case of background fetch
                                     // this.largestNthHour = response.data.largest_nth_hour;
                                     this.largestNthHour = 23;
-                                    let pushAt = 5;
+                                    let pushAt = 6;
                                     let columns = [
-                                        {'sl':1,'name':'line_no'},{'sl':2,'name':'daily_target'},{'sl':3,'name':'average_target'},{'sl':4,'name':'current_target'},{'sl':29,'name':'total_prod'},{'sl':30,'name':'balance_prod'}
+                                        {'sl':1,'name':'line_no','label':'line_no'},{'sl':2,'name':'daily_target','label':'daily_target'},{'sl':3,'name':'production_hours','label':'working_hour'},{'sl':4,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':5,'name':'current_target','label':'required_target'},{'sl':29,'name':'total_prod','label':'total_prod'},{'sl':30,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':31,'name':'balance_prod','label':'balance_prod'}
                                     ];
 
                                     let columnsForFields = [
-                                        {'sl':1,'name':'line_no'},{'sl':2,'name':'daily_target'},{'sl':3,'name':'average_target'},{'sl':4,'name':'current_target'},{'sl':29,'name':'total_prod'},{'sl':30,'name':'balance_prod'}
+                                        {'sl':1,'name':'line_no','label':'line_no'},{'sl':2,'name':'daily_target','label':'daily_target'},{'sl':3,'name':'production_hours','label':'working_hour'},{'sl':4,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':5,'name':'current_target','label':'required_target'},{'sl':29,'name':'total_prod','label':'total_prod'},{'sl':30,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':31,'name':'balance_prod','label':'balance_prod'}
                                     ];
 
                                     this.nthColumns = [];
@@ -840,6 +857,7 @@ export default {
                                     this.totalTargetQty = response.data.summary.total_target_qty;
 
                                     let total_daily_target = 0;
+                                    let total_lags_behind_the_target = 0;
                                     responseDataValues.map((floor, floorK) => {
                                         let floorKey = responseDataKeys[floorK];
                                         this.hourData[floorKey] = [];
@@ -848,6 +866,7 @@ export default {
                                         let floorKeys = Object.keys(floor);
                                         let newNthClass = [];
                                         let daily_target = 0;
+                                        let lags_behind_the_target = 0;
                                         floorValues.map((line, lineK) => {
                                             let lineKey = floorKeys[lineK];
                                         
@@ -858,6 +877,7 @@ export default {
                                             tableRow.daily_target = line.target_quantity;
                                             daily_target += line.target_quantity;
                                             tableRow.average_target = line.average_target;
+                                            tableRow.production_hours = line.production_hours;
                                             tableRow.current_target = line.current_target;
                                             tableRow.total_prod = line.total_production;
                                             tableRow.balance_prod = line.balance_production;
@@ -895,7 +915,9 @@ export default {
                                             }
 
                                             // this.nthClass.push(_newNthClass);
-
+                                            let currentHour = this.getCurrentHour(tableRow.production_hours);
+                                            tableRow.lags_behind_the_target = (tableRow.average_target * currentHour) - tableRow.total_prod;
+                                            lags_behind_the_target += tableRow.lags_behind_the_target;
                                             this.resultData.push(tableRow);
                                         });
 
@@ -930,7 +952,8 @@ export default {
                                         
                                         tableRow.total_prod = this.totalProductionSummary[floorKey];
                                         tableRow.balance_prod = this.balanceProductionSummary[floorKey];
-                                            
+                                        tableRow.lags_behind_the_target = lags_behind_the_target;
+                                        total_lags_behind_the_target += lags_behind_the_target;
                                         this.resultData.push(tableRow);
                                     });
 
@@ -940,6 +963,7 @@ export default {
                                     tableRow.daily_target = total_daily_target;// this.totalTargetQty;
                                     tableRow.total_prod = this.totalTotalProduction;
                                     tableRow.balance_prod = this.totalBalanceProduction;
+                                    tableRow.lags_behind_the_target = total_lags_behind_the_target;
                                     for (let i = 1; i <= this.largestNthHour; i++) {
                                         tableRow[this.ordinal_suffix_of(parseInt(i))] = this.totalHourSummary[i];
                                     }
@@ -953,6 +977,7 @@ export default {
                                     // this.nthClass.push(newClass);
                                 } else {
                                     let daily_target = 0;
+                                    let lags_behind_the_target = 0;
                                     responseDataValues.map((line, lineK) => {
                                         let key = responseDataKeys[lineK];
                                         
@@ -963,6 +988,7 @@ export default {
                                         tableRow.daily_target = line.target_quantity;
                                         daily_target += parseInt(line.target_quantity); // sum all target quantity to display on total row
                                         tableRow.average_target = line.average_target;
+                                        tableRow.production_hours = line.production_hours;
                                         tableRow.current_target = line.current_target;
                                         tableRow.total_prod = line.total_production;
                                         tableRow.balance_prod = line.balance_production;
@@ -974,8 +1000,7 @@ export default {
                                         
                                         for (let i = 1; i <= this.largestNthHour; i++) {
                                             this.hourData[key][i] = line.hours[i] ? line.hours[i] : 0;
-                                            tableRow[this.ordinal_suffix_of(parseInt(i))] = line.hours[i] ? line.hours[i] : '-';   
-                                            
+                                            tableRow[this.ordinal_suffix_of(parseInt(i))] = line.hours[i] ? line.hours[i] : '-';
                                             // styling part start
                                             // if (line.hours[i]) {
                                             //     let avgTrg = parseFloat(line.average_target);
@@ -993,9 +1018,10 @@ export default {
                                             // }
                                             // styling part end
                                         }
-                                        
+                                        let currentHour = this.getCurrentHour(tableRow.production_hours);
                                         // this.nthClass.push(newNthClass);
-
+                                        tableRow.lags_behind_the_target = (tableRow.average_target * currentHour) - tableRow.total_prod;
+                                        lags_behind_the_target += tableRow.lags_behind_the_target;
                                         this.resultData.push(tableRow);
                                     });
                                     
@@ -1011,7 +1037,7 @@ export default {
 
                                     tableRow.total_prod = Object.keys(this.tableData).reduce((sum,key)=>sum+parseFloat(this.tableData[key]['total_production']||0),0);
                                     tableRow.balance_prod = Object.keys(this.tableData).reduce((sum,key)=>sum+parseFloat(this.tableData[key]['balance_production']||0),0);
-                                    
+                                    tableRow.lags_behind_the_target = lags_behind_the_target;
                                     this.resultData.push(tableRow);
 
                                     // let newNthClass = [];
@@ -1043,7 +1069,11 @@ export default {
                         });      
                 }
             },
+            getCurrentHour(hour) {
+                let calHour = (moment().hour() - 8) + 1;
+                return calHour > hour?hour:calHour;
 
+            },
             getFloors() {
                 this.floors = [];
                 this.fields.floor_id = null;

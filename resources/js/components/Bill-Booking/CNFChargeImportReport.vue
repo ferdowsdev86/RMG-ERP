@@ -248,7 +248,7 @@
             });
         },
         async getCategories() {
-            await axios.get('/bill_tracking/bill_receive/getCategories')
+            await axios.get('/accounting/bill_tracking/bill_receive/getCategories')
                 .then(response => {
                     this.groups = this.item.billData.type === 'Internal' ? response.data.internal_categories : this.sortExternalCategories(response.data.external_categories);
                     this.calculateTotal();

@@ -23095,6 +23095,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       }, 0) : 0;
     },
     save: function save(save_or_transfer) {
+      var _this7 = this;
       if (this.btnDisable) {
         return;
       }
@@ -23120,16 +23121,16 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
         this.inputField.saveOrTransfer = save_or_transfer;
         axios.post("/store_inventory/transfer-inventory", this.inputField).then(function (response) {
           if (save_or_transfer == 1) {
-            this.btnLoader = false;
-            this.btnDisable = false;
+            _this7.btnLoader = false;
+            _this7.btnDisable = false;
           } else {
-            this.btnLoaderTransfer = false;
-            this.btnDisableTransfer = false;
+            _this7.btnLoaderTransfer = false;
+            _this7.btnDisableTransfer = false;
           }
           $.notify(response.data.message, response.data.status);
           if (response.data.status === "success") {
-            this.$parent.getListData();
-            this.$emit('hideModal');
+            _this7.$parent.getListData();
+            _this7.$emit('hideModal');
           }
         });
       }

@@ -71,7 +71,7 @@
                                             <v-select v-model="inputField.epz_id" :options="epzs" id="epz_id"
                                                     label="name" :reduce="(epz) => parseInt(epz.id)"
                                                     placeholder="Select Please..."></v-select>
-                                            <label for="epz_id">EPZ</label>
+                                            <label for="epz_id">EPZ/Port</label>
                                         </div>
                                     </div>
                                     <div class="col-2 pb-0" v-if="inputField.type == 'External'">

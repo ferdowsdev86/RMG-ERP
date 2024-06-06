@@ -5515,7 +5515,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             switch (_context.prev = _context.next) {
               case 0:
                 _context.next = 2;
-                return axios.get('/bill_tracking/bill_receive/get-export-categories').then(function (response) {
+                return axios.get('/accounting/bill_tracking/bill_receive/get-export-categories').then(function (response) {
                   _this.groups = response.data;
                   _this.calculateTotal();
                 })["catch"](function (error) {
@@ -5999,7 +5999,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             switch (_context.prev = _context.next) {
               case 0:
                 _context.next = 2;
-                return axios.get('/bill_tracking/bill_receive/getCategories').then(function (response) {
+                return axios.get('/accounting/bill_tracking/bill_receive/getCategories').then(function (response) {
                   _this.groups = _this.item.billData.type === 'Internal' ? response.data.internal_categories : _this.sortExternalCategories(response.data.external_categories);
                   _this.calculateTotal();
                 })["catch"](function (error) {
@@ -6718,7 +6718,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             switch (_context.prev = _context.next) {
               case 0:
                 _context.next = 2;
-                return axios.get("/bill-finance-journals/".concat(_this.item.subject_id)).then(function (response) {
+                return axios.get("/accounting/bill-finance-journals/".concat(_this.item.subject_id)).then(function (response) {
                   if (response.data.status == 'success') {
                     _this.journal = Object.values(response.data.entries);
                   } else {
@@ -6959,11 +6959,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   data: function data() {
     return {
       loader: false,
-      entry: {},
+      entries: [],
       jsonDataModal: false
     };
   },
-  props: ["item"],
+  props: ["item", "vat_tax"],
   created: function created() {
     this.loader = true;
     this.getJournal();
@@ -6975,19 +6975,27 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     getJournal: function getJournal() {
       var _this = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
+        var ids;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
-                _context.next = 2;
-                return axios.get("/pms/accounts/payment-journal/".concat(_this.item.id)).then(function (response) {
-                  _this.entry = response.data;
+                ids = [];
+                ids.push(_this.item.id);
+                if (_this.vat_tax) {
+                  ids.push(_this.vat_tax.id);
+                }
+                _context.next = 5;
+                return axios.post("/accounting/payment-journal", {
+                  entry_ids: ids
+                }).then(function (response) {
+                  _this.entries = response.data;
                   _this.loader = false;
                 })["catch"](function (error) {
                   console.log(error);
                   _this.errors = true;
                 });
-              case 2:
+              case 5:
               case "end":
                 return _context.stop();
             }
@@ -12635,17 +12643,20 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
+                $(".app-loader").show();
                 query = $.param(_this.query);
                 limit = _this.limit ? _this.limit : "All";
                 dataUrl = "/skill-matrix-list-data?limit=" + limit + "&" + query + '&excel=download';
-                _context.next = 5;
+                _context.next = 6;
                 return axios.get(dataUrl).then(function (res) {
                   // console.log("res.data.download", res.data.download);
                   window.open(res.data.download, '_blank');
+                  $(".app-loader").hide();
                 })["catch"](function (err) {
                   console.log(err);
+                  $(".app-loader").hide();
                 });
-              case 5:
+              case 6:
               case "end":
                 return _context.stop();
             }
@@ -24951,7 +24962,7 @@ var render = function render() {
     attrs: {
       "for": "epz_id"
     }
-  }, [_vm._v("EPZ")])], 1)]) : _vm._e(), _vm._v(" "), _vm.inputField.type == "External" ? _c("div", {
+  }, [_vm._v("EPZ/Port")])], 1)]) : _vm._e(), _vm._v(" "), _vm.inputField.type == "External" ? _c("div", {
     staticClass: "col-2 pb-0"
   }, [_c("div", {
     staticClass: "form-group mb-0 pb-0 has-float-label has-required"
@@ -28713,7 +28724,7 @@ var render = function render() {
     attrs: {
       id: "modal-title-right"
     }
-  }, [_vm._v("Voucher # " + _vm._s(_vm.item.code))]), _vm._v(" "), _c("button", {
+  }, [_vm._v("Voucher # " + _vm._s(_vm.item.code) + " " + _vm._s(_vm.vat_tax ? " & " + _vm.vat_tax.code : ""))]), _vm._v(" "), _c("button", {
     staticClass: "btn btn-outline-warning btn-sm mr-2 float-right",
     on: {
       click: _vm.printVoucher
@@ -28740,118 +28751,142 @@ var render = function render() {
     attrs: {
       id: "printArea"
     }
-  }, [_vm._m(1), _vm._v(" "), _c("table", {
-    staticClass: "table table-borderless",
-    staticStyle: {
-      width: "100%"
-    }
-  }, [_c("tbody", [_vm._m(2), _vm._v(" "), _c("tr", [_c("td", {
-    staticStyle: {
-      width: "15%",
-      "border-top": "none !important"
-    }
-  }, [_vm._v(_vm._s(_vm.entry.code))]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      width: "10%",
-      "border-top": "none !important"
-    }
-  }, [_vm._v(_vm._s(_vm.dateFormat(_vm.entry.date)) + " ")]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      width: "15%",
-      "border-top": "none !important"
-    }
-  }, [_vm._v(_vm._s(_vm.entry.items[0].cost_centre.unit.hr_unit_name))]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      width: "30%",
-      "border-top": "none !important"
-    }
-  }, [_vm._v("\n                                               " + _vm._s(_vm.entry.fiscal_year.title ? _vm.entry.fiscal_year.title : "") + " | " + _vm._s(_vm.dateFormat(_vm.entry.fiscal_year.start) + " To " + _vm.dateFormat(_vm.entry.fiscal_year.end)) + "\n                                            ")])])])]), _vm._v(" "), _c("table", {
-    staticClass: "table table-bordered",
-    staticStyle: {
-      width: "100%",
-      "margin-top": "20px"
-    }
-  }, [_vm._m(3), _vm._v(" "), _c("tbody", [_vm.entry.items.length > 0 ? _vm._l(_vm.entry.items, function (entry_item, j) {
-    return _c("tr", {
-      key: j
-    }, [_c("td", [_vm._v(_vm._s(entry_item.cost_centre ? "[" + entry_item.cost_centre.code + "] " + entry_item.cost_centre.name : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(entry_item.chart_of_account ? "[" + entry_item.chart_of_account.account_group.code + "] " + entry_item.chart_of_account.account_group.name : ""))]), _vm._v(" "), _c("td", [_c("a", {
-      "class": _vm.entry.show_json_data == 1 ? "text-primary" : "",
-      style: _vm.entry.show_json_data == 1 ? "cursor: pointer;" : "",
-      on: {
-        click: function click($event) {
-          _vm.entry.show_json_data == 1 ? _vm.showJsonData() : null;
+  }, _vm._l(_vm.entries, function (entry, i) {
+    return _c("div", {
+      key: i,
+      staticStyle: {
+        width: "100%"
+      }
+    }, [_c("table", {
+      staticClass: "table table-borderless table-sm",
+      staticStyle: {
+        width: "100%"
+      }
+    }, [_c("tbody", [_c("tr", [_c("td", {
+      staticStyle: {
+        "text-align": "center",
+        "padding-bottom": "15px"
+      }
+    }, [_c("span", {
+      staticStyle: {
+        border: "2px solid black",
+        "border-radius": "5px",
+        padding: "5px 10px",
+        "font-weight": "bold"
+      }
+    }, [_vm._v(_vm._s(entry.notes) + " Voucher")])])]), _vm._v(" "), _vm._m(1, true)])]), _vm._v(" "), _c("table", {
+      staticClass: "table table-borderless",
+      staticStyle: {
+        width: "100%"
+      }
+    }, [_c("tbody", [_vm._m(2, true), _vm._v(" "), _c("tr", [_c("td", {
+      staticStyle: {
+        width: "15%",
+        "border-top": "none !important"
+      }
+    }, [_vm._v(_vm._s(entry.code))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        width: "10%",
+        "border-top": "none !important"
+      }
+    }, [_vm._v(_vm._s(_vm.dateFormat(entry.date)) + " ")]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        width: "15%",
+        "border-top": "none !important"
+      }
+    }, [_vm._v(_vm._s(entry.items[0].cost_centre.unit.hr_unit_name))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        width: "30%",
+        "border-top": "none !important"
+      }
+    }, [_vm._v("\n                                                " + _vm._s(entry.fiscal_year.title ? entry.fiscal_year.title : "") + " | " + _vm._s(_vm.dateFormat(entry.fiscal_year.start) + " To " + _vm.dateFormat(entry.fiscal_year.end)) + "\n                                                ")])])])]), _vm._v(" "), _c("table", {
+      staticClass: "table table-bordered",
+      staticStyle: {
+        width: "100%",
+        "margin-top": "20px"
+      }
+    }, [_vm._m(3, true), _vm._v(" "), _c("tbody", [entry.items.length > 0 ? _vm._l(entry.items, function (entry_item, j) {
+      return _c("tr", {
+        key: j
+      }, [_c("td", [_vm._v(_vm._s(entry_item.cost_centre ? "[" + entry_item.cost_centre.code + "] " + entry_item.cost_centre.name : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(entry_item.chart_of_account ? "[" + entry_item.chart_of_account.account_group.code + "] " + entry_item.chart_of_account.account_group.name : ""))]), _vm._v(" "), _c("td", [_c("a", {
+        "class": entry.show_json_data == 1 ? "text-primary" : "",
+        style: entry.show_json_data == 1 ? "cursor: pointer;" : "",
+        on: {
+          click: function click($event) {
+            entry.show_json_data == 1 ? _vm.showJsonData() : null;
+          }
         }
-      }
-    }, [_vm._v("\n                                                        " + _vm._s(entry_item.chart_of_account ? "[" + entry_item.chart_of_account.code + "] " + entry_item.chart_of_account.name : "") + "\n                                                    ")]), _vm._v(" "), _c("br"), _vm._v(_vm._s(entry_item.narration) + "\n                                                ")]), _vm._v(" "), _c("td", {
-      staticClass: "text-right",
+      }, [_vm._v("\n                                                            " + _vm._s(entry_item.chart_of_account ? "[" + entry_item.chart_of_account.code + "] " + entry_item.chart_of_account.name : "") + "\n                                                        ")]), _vm._v(" "), _c("br"), _vm._v(_vm._s(entry_item.narration) + "\n                                                    ")]), _vm._v(" "), _c("td", {
+        staticClass: "text-right",
+        staticStyle: {
+          "text-align": "right"
+        }
+      }, [_vm._v(_vm._s(entry_item.debit_credit == "D" ? new Intl.NumberFormat("en-IN", {
+        minimumFractionDigits: 2
+      }).format(entry_item.amount) : ""))]), _vm._v(" "), _c("td", {
+        staticClass: "text-right",
+        staticStyle: {
+          "text-align": "right"
+        }
+      }, [_vm._v(_vm._s(entry_item.debit_credit == "C" ? new Intl.NumberFormat("en-IN", {
+        minimumFractionDigits: 2
+      }).format(entry_item.amount) : ""))])]);
+    }) : _vm._e()], 2), _vm._v(" "), _c("tfoot", [_c("tr", [_vm._m(4, true), _vm._v(" "), _c("td", {
+      staticClass: "text-right total-debit",
+      "class": _vm.diffCheck(entry) == true ? "bg-danger" : "bg-success",
       staticStyle: {
+        "font-weight": "bold",
         "text-align": "right"
       }
-    }, [_vm._v(_vm._s(entry_item.debit_credit == "D" ? new Intl.NumberFormat("en-IN", {
+    }, [_vm._v("\n                                                    " + _vm._s(new Intl.NumberFormat("en-IN", {
       minimumFractionDigits: 2
-    }).format(entry_item.amount) : ""))]), _vm._v(" "), _c("td", {
-      staticClass: "text-right",
+    }).format(entry.items.filter(function (item) {
+      return item.debit_credit == "D";
+    }).reduce(function (total, item) {
+      return parseFloat(total) + parseFloat(item.amount || 0);
+    }, 0))) + "\n                                                ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-right total-credit",
+      "class": _vm.diffCheck(entry) == true ? "bg-danger" : "bg-success",
       staticStyle: {
+        "font-weight": "bold",
         "text-align": "right"
       }
-    }, [_vm._v(_vm._s(entry_item.debit_credit == "C" ? new Intl.NumberFormat("en-IN", {
+    }, [_vm._v("\n                                                    " + _vm._s(new Intl.NumberFormat("en-IN", {
       minimumFractionDigits: 2
-    }).format(entry_item.amount) : ""))])]);
-  }) : _vm._e()], 2), _vm._v(" "), _c("tfoot", [_c("tr", [_vm._m(4), _vm._v(" "), _c("td", {
-    staticClass: "text-right total-debit",
-    "class": _vm.diffCheck(_vm.entry) == true ? "bg-danger" : "bg-success",
-    staticStyle: {
-      "font-weight": "bold",
-      "text-align": "right"
-    }
-  }, [_vm._v("\n                                                " + _vm._s(new Intl.NumberFormat("en-IN", {
-    minimumFractionDigits: 2
-  }).format(_vm.entry.items.filter(function (item) {
-    return item.debit_credit == "D";
-  }).reduce(function (total, item) {
-    return parseFloat(total) + parseFloat(item.amount || 0);
-  }, 0))) + "\n                                            ")]), _vm._v(" "), _c("td", {
-    staticClass: "text-right total-credit",
-    "class": _vm.diffCheck(_vm.entry) == true ? "bg-danger" : "bg-success",
-    staticStyle: {
-      "font-weight": "bold",
-      "text-align": "right"
-    }
-  }, [_vm._v("\n                                                " + _vm._s(new Intl.NumberFormat("en-IN", {
-    minimumFractionDigits: 2
-  }).format(_vm.entry.items.filter(function (item) {
-    return item.debit_credit == "C";
-  }).reduce(function (total, item) {
-    return parseFloat(total) + parseFloat(item.amount || 0);
-  }, 0))) + "\n                                            ")])]), _vm._v(" "), _vm.diffCheck(_vm.entry) == true ? _c("tr", [_vm._m(5), _vm._v(" "), _c("td", {
-    staticClass: "text-right debit-difference",
-    staticStyle: {
-      "font-weight": "bold",
-      "text-align": "right"
-    }
-  }, [_vm._v("\n                                                " + _vm._s(_vm.diffAmount(_vm.entry, "D")) + "\n                                            ")]), _vm._v(" "), _c("td", {
-    staticClass: "text-right credit-difference",
-    staticStyle: {
-      "font-weight": "bold",
-      "text-align": "right"
-    }
-  }, [_vm._v("\n                                                " + _vm._s(_vm.diffAmount(_vm.entry, "C")) + "\n                                            ")])]) : _vm._e()])]), _vm._v(" "), _c("h6", {
-    staticClass: "mb-2",
-    staticStyle: {
-      "text-transform": "capitalize",
-      margin: "0 0 5px 0",
-      "font-weight": "bold"
-    }
-  }, [_vm._v("In words (BDT): " + _vm._s(_vm.convertNumberToWords(_vm.entry.debit, "BDT")) + " only.")]), _vm._v(" "), _c("h5", {
-    staticStyle: {
-      "font-weight": "bold",
-      margin: "0"
-    }
-  }, [_vm._v("Narration:")]), _vm._v(" "), _c("h6", {
-    staticStyle: {
-      "font-weight": "normal"
-    }
-  }, [_vm._v(_vm._s(_vm.entry.notes))])])])])])])])]), _vm._v(" "), _vm.jsonDataModal ? _c("div", {
+    }).format(entry.items.filter(function (item) {
+      return item.debit_credit == "C";
+    }).reduce(function (total, item) {
+      return parseFloat(total) + parseFloat(item.amount || 0);
+    }, 0))) + "\n                                                ")])]), _vm._v(" "), _vm.diffCheck(entry) == true ? _c("tr", [_vm._m(5, true), _vm._v(" "), _c("td", {
+      staticClass: "text-right debit-difference",
+      staticStyle: {
+        "font-weight": "bold",
+        "text-align": "right"
+      }
+    }, [_vm._v("\n                                                    " + _vm._s(_vm.diffAmount(entry, "D")) + "\n                                                ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-right credit-difference",
+      staticStyle: {
+        "font-weight": "bold",
+        "text-align": "right"
+      }
+    }, [_vm._v("\n                                                    " + _vm._s(_vm.diffAmount(entry, "C")) + "\n                                                ")])]) : _vm._e()])]), _vm._v(" "), _c("h6", {
+      staticClass: "mb-2",
+      staticStyle: {
+        "text-transform": "capitalize",
+        margin: "0 0 5px 0",
+        "font-weight": "bold"
+      }
+    }, [_vm._v("In words (BDT): " + _vm._s(_vm.convertNumberToWords(entry.debit, "BDT")) + " only.")]), _vm._v(" "), _c("h5", {
+      staticStyle: {
+        "font-weight": "bold",
+        margin: "0"
+      }
+    }, [_vm._v("Narration:")]), _vm._v(" "), _c("h6", {
+      staticStyle: {
+        "font-weight": "normal"
+      }
+    }, [_vm._v(_vm._s(entry.notes))])]);
+  }), 0)])])])])])]), _vm._v(" "), _vm.jsonDataModal ? _c("div", {
     staticClass: "modal fade show",
     staticStyle: {
       display: "block",
@@ -28977,28 +29012,11 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("table", {
-    staticClass: "table table-borderless table-sm",
-    staticStyle: {
-      width: "100%"
-    }
-  }, [_c("tbody", [_c("tr", [_c("td", {
-    staticStyle: {
-      "text-align": "center",
-      "padding-bottom": "15px"
-    }
-  }, [_c("span", {
-    staticStyle: {
-      border: "2px solid black",
-      "border-radius": "5px",
-      padding: "5px 10px",
-      "font-weight": "bold"
-    }
-  }, [_vm._v("Voucher")])])]), _vm._v(" "), _c("tr", [_c("td", {
+  return _c("tr", [_c("td", {
     staticStyle: {
       "border-bottom": "1px dashed black"
     }
-  })])])]);
+  })]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -40429,6 +40447,8 @@ var render = function render() {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.avg_efficiency) + "%")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.total_earn_point))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
     }, [_vm._v(_vm._s(item.noom))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.noop))]), _vm._v(" "), _c("td", {
@@ -41906,6 +41926,8 @@ var staticRenderFns = [function () {
   }, [_vm._v("DOJ")]), _vm._v(" "), _c("td", {
     staticClass: "sticky_head text-center bg-primary"
   }, [_vm._v("Avg. Efficiency")]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center bg-primary"
+  }, [_vm._v("Total Earn Point")]), _vm._v(" "), _c("td", {
     staticClass: "sticky_head text-center bg-primary"
   }, [_vm._v("No. Of Machine")]), _vm._v(" "), _c("td", {
     staticClass: "sticky_head text-center bg-primary"

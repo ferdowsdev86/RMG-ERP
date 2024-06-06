@@ -15,7 +15,8 @@
         </div>
 
         <div class="report-section bg-white" id="report-section-container" style="min-height: 500px;">
-            <div class="row px-3">
+            <div class="row px-3" style="display: grid;
+    grid-template-columns: repeat(6, 1fr);">
                 <div class="col pb-0">
                     <div class="form-group has-float-label has-required">
                         <input type="date" v-model="fields.production_date" @input="getFloorsData" class="form-control" id="incentive-date" required />
@@ -50,7 +51,13 @@
                         <label for="unit_floor">Unit Floors <span class="text-danger">*</span></label>
                     </div>
                 </div>
-
+                <div class="col pb-0">
+                    <div class="form-group m-0 has-float-label select-search-group">
+                        <v-select  v-model="fields.buyer_id" :options="attributes.buyers" label="b_shortname" :reduce="b=>b.b_id" id="b_id" placeholder="Type to search buyer ...">
+                        </v-select>
+                        <label for="b_id">Buyer</label>
+                    </div>
+                </div>
                 <div class="col pb-0" v-if="styleSection">
                     <div class="form-group m-0 has-float-label select-search-group">
                         <v-select v-model="fields.stl_ids" :options="styleList" multiple label="stl_no" :reduce="style=>style.stl_id" id="style_id" placeholder="Type to search style ...">
@@ -95,7 +102,19 @@
                         <label for="input_po_id">PO</label>
                     </div>
                 </div>
-                <div class="col pb-0">
+                <div class="col pb-0" v-if="dateSection">
+                    <div class="form-group has-float-label">
+                        <input type="date" v-model="fields.from_delivery_date" class="form-control" id="from_delivery_date" autocomplete="off" />
+                        <label for="from_delivery_date">From Delivery Date</label>
+                    </div>
+                </div>
+                <div class="col pb-0" v-if="dateSection">
+                    <div class="form-group has-float-label">
+                        <input type="date" v-model="fields.to_delivery_date" class="form-control" id="to_delivery_date" autocomplete="off" />
+                        <label for="to_delivery_date">To Delivery Date</label>
+                    </div>
+                </div>
+                <div class="col pb-0" style="grid-column: 6/6;">
                     <div class="form-group text-center pull-right">
                         <button
                             type="button"
@@ -205,7 +224,12 @@ export default {
                 stl_ids:[],
                 po_ids:[],
                 action:'web',
-                stl_id:''
+                stl_id:'',
+                order_id:'',
+                buyer_id:'',
+                po_no:'',
+                from_delivery_date:'',
+                to_delivery_date:''
             },
             floors: [],
             styleList:[],
@@ -227,11 +251,12 @@ export default {
             static_layout_reports:['cutting_daily_production','sewing_line_wise','finishing_line_wise','wash_send_receive','cut_to_ship','color_wise'],
             dynamic_layout_reports:[],
             floorSection:true,
-            styleSection:true,
+            styleSection:false,
             indStyleSection:false,
             orderSection:false,
             poInputSection:false,
-            poSection:true,
+            poSection:false,
+            dateSection:false,
         };
     },
     props: ["attributes"],
@@ -261,7 +286,10 @@ export default {
     created() {
         this.fields.production_date = this.attributes.current_date;
         this.fields.unit_id = this.attributes.unit_id;
-
+        this.indStyleSection=true;
+        this.orderSection=true;
+        this.poInputSection=true;
+        this.dateSection=true;
         this.getFloors();
     },
     methods: {
@@ -389,6 +417,8 @@ export default {
             this.fields.unit_id =   null;
             this.fields.production_date =  "";
             this.fields.floor_id =  null;
+            this.fields.buyer_id =  null;
+            this.fields.po_no =  null;
             this.fields.stl_ids = [];
             this.fields.po_ids = [];
             this.floors = [];
@@ -400,6 +430,7 @@ export default {
             this.poSection=false;
             this.poInputSection=false;
             this.orderSection=false;
+            this.dateSection=false;
             this.renderHtml = null;
             this.tableData= [];
             this.headerData= [];
@@ -407,9 +438,17 @@ export default {
             this.fields.unit_id = this.attributes.unit_id;
 
 
-            if(['sewing_line_wise','finishing_line_wise','wash_send_receive'].includes(this.fields.report_type))
+            if(['cutting_daily_production','sewing_line_wise','finishing_line_wise','wash_send_receive'].includes(this.fields.report_type))
             {
                 this.fields.production_date = this.attributes.current_date;
+                this.indStyleSection=true;
+                this.poInputSection=true;
+                this.dateSection=true;
+                if(this.fields.report_type === 'cutting_daily_production')
+                {
+                    this.orderSection=true;
+                }
+
                 this.getFloors();
                 this.filter();
             }else if(['cut_to_ship'].includes(this.fields.report_type))

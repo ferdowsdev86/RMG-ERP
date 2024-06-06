@@ -201,6 +201,9 @@ class BillFinanceController extends Controller
                             $billReceive->iou_id = $request->iou_id;
                             $billReceive->coa_id = $request->coa_id;
                             $billReceive->iou_adjust = $request->iou_adjust;
+                            $billReceive->vat_amount = $request->vat_amount;
+                            $billReceive->tax_pct = $request->tax_pct;
+                            $billReceive->tax_amount = $request->tax_amount;
                             $billReceive->payable_amount = $request->payable_amount > 0 ? $request->payable_amount : 0;
                             $billReceive->receivable_amount = $request->receivable_amount > 0 ? $request->receivable_amount : 0;
                             $billReceive->total_iou_amount = $request->total_iou_amount > 0 ? $request->total_iou_amount : 0;

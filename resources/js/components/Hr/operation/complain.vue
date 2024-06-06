@@ -12,64 +12,64 @@
         </div>
         <!-- Right Modal -->
 		<div class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog" aria-labelledby="right_modal_item">
-		<div class="modal-dialog modal-lg right-modal-width" role="document">
-			<div class="modal-content">
-				<div class="modal-header">
-					<div class="d-flex">
-						<!-- Back Button -->
-						<a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
-							<i class="las la-chevron-left"></i>
-						</a>
-						<!-- Modal Title -->
-						<h5 class="modal-title right-modal-title text-center" id="modal-title-right">{{translation ? 'অভিযোগ' : 'Complain Application'}}</h5>
-					</div>
-					<div>
-						<!-- Close Button -->
-						<button type="button" class="close" data-dismiss="modal" aria-label="Close">
-							<span aria-hidden="true">&times;</span>
-						</button>
-						<!-- Close Button -->
-						<button type="button" class="btn btn-primary btn-sm" @click="translate">
-							{{translation ? 'Engligh' : 'বাংলা'}}
-						</button>
-					</div>
-				</div>
-				<!-- Modal Body -->
-				<div class="modal-body">
-					<!-- Details Data Content -->
-					<div class="modal-content-result" id="content-result">
-						<!-- Display Details Data Here -->
-						<div v-if="fabricInspectionData">
-							<p>{{ translation ? "তারিখ": "Date" }}: {{ translation ? translateDateToBengali(fabricInspectionData.created_at) : dateFormat(fabricInspectionData.created_at) }}</p>
-							<p>{{ translation ? "প্রিয় স্যার/ম্যাডাম,": "Dear Sir/Madam," }}</p>
-							<p v-if="translation">আমি, {{ names[fabricInspectionData.cb_as_id] }}, কর্মকর্তা আইডি: {{ fabricInspectionData.cb_as_id }}, এই চিঠি লিখছি আমার অভিযোগ প্রকাশ করতে:</p>
-							<p v-else>I, {{ fabricInspectionData.cb_name }}, Employee ID: {{ fabricInspectionData.cb_as_id }}, am writing this letter to express my complain for this issue:</p>
-							<br />
-							<p v-show="fabricInspectionData.associate_id"><strong>{{translation ? 'আইডি' : 'ID'}}:</strong> {{ fabricInspectionData.associate_id }}</p>
-							<p><strong>{{translation ? 'নাম' : 'Name'}}:</strong> {{ translation ? (names[fabricInspectionData.associate_id] || fabricInspectionData.emp_name) : (fabricInspectionData.as_name || fabricInspectionData.emp_name) }}</p>
-							<p><strong>{{translation ? 'পদবি' : 'Designation'}}:</strong> {{ fabricInspectionData.designation }}</p>
-							<p v-show="fabricInspectionData.unit_id"><strong>{{translation ? 'ইউনিট' : 'Unit'}}:</strong> {{ translation ? units[fabricInspectionData.unit_id] : fabricInspectionData.hr_unit_short_name }}</p>
-							<p v-if="parseInt(fabricInspectionData.department_id) > 0">
-                                <strong>{{translation ? 'বিভাগ' : 'Department'}}:</strong> 
-                                {{ translation ? departments[fabricInspectionData.department_id] : fabricInspectionData.hr_department_name }}</p>
-							<br />
-							<p><strong>{{translation ? 'অভিযোগের ধরণ' : 'Complain Type'}}:</strong> {{ translation ? complainTypeTranslations[fabricInspectionData.complain_type] : fabricInspectionData.complain_type }}</p>
-							<p><strong>{{translation ? 'অভিযোগের কারণ' : 'Reason'}}:</strong> {{ translation ? complainReasonTranslations[fabricInspectionData.complain_reason] : fabricInspectionData.complain_reason }}</p>
-							<p v-show="fabricInspectionData.description"><strong>{{translation ? 'বিবরণ' : 'Description'}}:</strong> {{ fabricInspectionData.description }}</p>
-							<br />
-							<p>{{translation ? 'আমি এই বিষয়ে প্রয়োজনীয় পদক্ষেপ নিতে অনুরোধ করছি।' : 'I request to take necessary steps on this matter.'}}</p>
-							<p>{{translation ? 'এই সমস্যার প্রতি আপনার মনোযোগের জন্য আপনাকে ধন্যবাদ।' : 'Thank you for your attention to this issue.'}}</p>
-							<br />
-							<p>{{translation ? 'বিনম্রভাবে' : 'Sincerely'}},</p>
-							<p>{{ translation ? names[fabricInspectionData.cb_as_id] : fabricInspectionData.cb_name }}</p>
-						</div>
-						<div v-else>
-							<p>No data available</p>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
+            <div class="modal-dialog modal-lg right-modal-width" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="d-flex">
+                            <!-- Back Button -->
+                            <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <!-- Modal Title -->
+                            <h5 class="modal-title right-modal-title text-center" id="modal-title-right">{{translation ? 'অভিযোগ' : 'Complain Application'}}</h5>
+                        </div>
+                        <div>
+                            <!-- Close Button -->
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                            <!-- Close Button -->
+                            <button type="button" class="btn btn-primary btn-sm" @click="translate">
+                                {{translation ? 'Engligh' : 'বাংলা'}}
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Modal Body -->
+                    <div class="modal-body">
+                        <!-- Details Data Content -->
+                        <div class="modal-content-result" id="content-result">
+                            <!-- Display Details Data Here -->
+                            <div v-if="fabricInspectionData">
+                                <p>{{ translation ? "তারিখ": "Date" }}: {{ translation ? translateDateToBengali(fabricInspectionData.created_at) : dateFormat(fabricInspectionData.created_at) }}</p>
+                                <p>{{ translation ? "প্রিয় স্যার/ম্যাডাম,": "Dear Sir/Madam," }}</p>
+                                <p v-if="translation">আমি, {{ names[fabricInspectionData.cb_as_id] }}, কর্মকর্তা আইডি: {{ fabricInspectionData.cb_as_id }}, এই চিঠি লিখছি আমার অভিযোগ প্রকাশ করতে:</p>
+                                <p v-else>I, {{ fabricInspectionData.cb_name }}, Employee ID: {{ fabricInspectionData.cb_as_id }}, am writing this letter to express my complain for this issue:</p>
+                                <br />
+                                <p v-show="fabricInspectionData.associate_id"><strong>{{translation ? 'আইডি' : 'ID'}}:</strong> {{ fabricInspectionData.associate_id }}</p>
+                                <p><strong>{{translation ? 'নাম' : 'Name'}}:</strong> {{ translation ? (names[fabricInspectionData.associate_id] || fabricInspectionData.emp_name) : (fabricInspectionData.as_name || fabricInspectionData.emp_name) }}</p>
+                                <p><strong>{{translation ? 'পদবি' : 'Designation'}}:</strong> {{ fabricInspectionData.designation }}</p>
+                                <p v-show="fabricInspectionData.unit_id"><strong>{{translation ? 'ইউনিট' : 'Unit'}}:</strong> {{ translation ? units[fabricInspectionData.unit_id] : fabricInspectionData.hr_unit_short_name }}</p>
+                                <p v-if="parseInt(fabricInspectionData.department_id) > 0">
+                                    <strong>{{translation ? 'বিভাগ' : 'Department'}}:</strong> 
+                                    {{ translation ? departments[fabricInspectionData.department_id] : fabricInspectionData.hr_department_name }}</p>
+                                <br />
+                                <p><strong>{{translation ? 'অভিযোগের ধরণ' : 'Complain Type'}}:</strong> {{ translation ? complainTypeTranslations[fabricInspectionData.complain_type] : fabricInspectionData.complain_type }}</p>
+                                <p><strong>{{translation ? 'অভিযোগের কারণ' : 'Reason'}}:</strong> {{ translation ? complainReasonTranslations[fabricInspectionData.complain_reason] : fabricInspectionData.complain_reason }}</p>
+                                <p v-show="fabricInspectionData.description"><strong>{{translation ? 'বিবরণ' : 'Description'}}:</strong> {{ fabricInspectionData.description }}</p>
+                                <br />
+                                <p>{{translation ? 'আমি এই বিষয়ে প্রয়োজনীয় পদক্ষেপ নিতে অনুরোধ করছি।' : 'I request to take necessary steps on this matter.'}}</p>
+                                <p>{{translation ? 'এই সমস্যার প্রতি আপনার মনোযোগের জন্য আপনাকে ধন্যবাদ।' : 'Thank you for your attention to this issue.'}}</p>
+                                <br />
+                                <p>{{translation ? 'বিনম্রভাবে' : 'Sincerely'}},</p>
+                                <p>{{ translation ? names[fabricInspectionData.cb_as_id] : fabricInspectionData.cb_name }}</p>
+                            </div>
+                            <div v-else>
+                                <p>No data available</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
 		</div>
     </div>
 </template>

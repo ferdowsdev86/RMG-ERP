@@ -1800,11 +1800,11 @@ function ledgerHeads()
 
 if (!function_exists('pms_currencies')) {
 	function pms_currencies() {
-		// return Cache::remember('pms_currencies', Carbon::now()->addHour(12), function () {
+		return Cache::remember('pms_currencies', Carbon::now()->addHour(12), function () {
 			return DB::table("pms.currencies")
 					->select("id", "code", "symbol")
 					->where("deleted_at", NULL)
 					->get()->keyBy('id');
-		// });
+		});
 	}
 }

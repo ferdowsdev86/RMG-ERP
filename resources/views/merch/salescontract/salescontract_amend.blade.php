@@ -731,32 +731,49 @@ function check_all() {
             var delivery = $.trim($('#deliverySearch').val().toLowerCase());
             var createdBy = $.trim($('#createdBySearch').val().toLowerCase());
             var orderType = $.trim($('#orderTypeSearch').val().toLowerCase());
+            var lsa_status = $.trim($('#lsa_status').val()?.toLowerCase());
             $('#orderListTable tr').removeAttr('class');
             $("#orderListTable #order_info tr").filter(function() {
-                $(this).toggle($(this).find("td:eq(0)").text().toLowerCase().indexOf(order) > -1 && $(this).find("td:eq(1)").text().toLowerCase().indexOf(style) > -1 && $(this).find("td:eq(2)").text().toLowerCase().indexOf(brand) > -1 && $(this).find("td:eq(3)").text().toLowerCase().indexOf(season) > -1 && $(this).find("td:eq(5)").text().toLowerCase().indexOf(delivery) > -1 && $(this).find("td:eq(7)").text().toLowerCase().indexOf(createdBy) > -1 && $(this).find("td:eq(6)").text().toLowerCase().indexOf(orderType) > -1);
+                var buyer = $("#buyer").val();
 
-                // if($(this).text().toLowerCase().indexOf(orderNo) > -1) {
-                //     $(this).attr('class','add');
-                //     var numberOfChecked = $('#orderListTable tr.add input:checkbox:checked').length;
-                //     var numberOfCheckBox = $('#orderListTable tr.add input:checkbox').length;
-                //     if(numberOfChecked == numberOfCheckBox) {
-                //         $('#checkAll').prop('checked', true);
-                //     } else {
-                //         $('#checkAll').prop('checked', false);
-                //     }
-                // }
-                if($(this).find("td:eq(0)").text().toLowerCase().indexOf(order) > -1 && $(this).find("td:eq(1)").text().toLowerCase().indexOf(style) > -1 && $(this).find("td:eq(2)").text().toLowerCase().indexOf(brand) > -1 && $(this).find("td:eq(3)").text().toLowerCase().indexOf(season) > -1 && $(this).find("td:eq(5)").text().toLowerCase().indexOf(delivery) > -1  && $(this).find("td:eq(7)").text().toLowerCase().indexOf(createdBy) > -1 && $(this).find("td:eq(6)").text().toLowerCase().indexOf(orderType) > -1) {
+                var rowOrder = $(this).find("td:eq(0)").text().toLowerCase();
+                var rowStyle = $(this).find("td:eq(1)").text().toLowerCase();
+                var rowBrand = $(this).find("td:eq(2)").text().toLowerCase();
+                var rowSeason = $(this).find("td:eq(3)").text().toLowerCase();
+                var rowDelivery = $(this).find("td:eq(5)").text().toLowerCase();
+                var rowOrderType = $(this).find("td:eq(6)").text().toLowerCase();
 
-                    $(this).attr('class','add');
-                    var numberOfChecked = $('#orderListTable tr.add input:checkbox:checked').length;
-                    var numberOfCheckBox = $('#orderListTable tr.add input:checkbox').length;
-                    if(numberOfChecked == numberOfCheckBox) {
-                        $('#checkAll').prop('checked', true);
-                    } else {
-                        $('#checkAll').prop('checked', false);
-                    }
+                if(buyer == '68'){
+                    var rowLsaStatus = $(this).find("td:eq(7)").text().toLowerCase();
+                    var rowCreatedBy = $(this).find("td:eq(8)").text().toLowerCase();
+
+                    var matches = rowOrder.indexOf(order) > -1 &&
+                        rowStyle.indexOf(style) > -1 &&
+                        rowBrand.indexOf(brand) > -1 &&
+                        rowSeason.indexOf(season) > -1 &&
+                        rowDelivery.indexOf(delivery) > -1 &&
+                        rowCreatedBy.indexOf(createdBy) > -1 &&
+                        rowOrderType.indexOf(orderType) > -1 &&
+                        rowLsaStatus.indexOf(lsa_status) > -1;
+                }else{
+                    var rowCreatedBy = $(this).find("td:eq(7)").text().toLowerCase();
+                    var matches = rowOrder.indexOf(order) > -1 &&
+                        rowStyle.indexOf(style) > -1 &&
+                        rowBrand.indexOf(brand) > -1 &&
+                        rowSeason.indexOf(season) > -1 &&
+                        rowDelivery.indexOf(delivery) > -1 &&
+                        rowCreatedBy.indexOf(createdBy) > -1 &&
+                        rowOrderType.indexOf(orderType) > -1;
                 }
 
+                $(this).toggle(matches);
+
+                if (matches) {
+                    $(this).attr('class', 'add');
+                    var numberOfChecked = $('#orderListTable tr.add input:checkbox:checked').length;
+                    var numberOfCheckBox = $('#orderListTable tr.add input:checkbox').length;
+                    $('#checkAll').prop('checked', numberOfChecked == numberOfCheckBox);
+                }
             });
         });
 

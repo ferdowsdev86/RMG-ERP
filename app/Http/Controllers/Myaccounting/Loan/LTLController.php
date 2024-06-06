@@ -73,22 +73,19 @@ class LTLController extends Controller
                     $installment->is_edited = true;
                     $installment->updated_at = Carbon::now();
                     $installment->updated_by = auth()->user()->id;
-                    // dump('i am dirty: ' . $item['id']);
+                    
                     $installment->save();
                 }
 
                 if ($installment->wasChanged('interest')) {
-                    Log::info("interest changed " . $installment->wasChanged('interest'));
                     $installment->is_interest_edited = true;
                 }
 
                 if ($installment->wasChanged('installment_date')) {
-                    Log::info("date changed " . $installment->wasChanged('interest'));
                     $installment->is_date_edited = true;
                 }
 
                 if ($installment->isDirty()) {
-                    Log::info("dirty true");
                     $installment->save();
                 }
             }

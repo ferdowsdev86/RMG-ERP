@@ -2017,7 +2017,7 @@ class ReportBuilderController extends Controller
         ->select('f.file_no','im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','btb.lc_number as ilc_number',
         'sm.shipping_mode_name as ship_mode','sup.sup_name as supplier_name','im.inv_no as invoice_no','im.inv_date as invoice_date',
         'im.package as pkg','im.pkg_value as value','im.fab_qty as fabric_qty','sc.ship_company_name as company','be.entry_no as ben',
-        'be.entry_date as bed',DB::raw("COALESCE(im.hscode,be.hs_code) as hs_code"),'im.assessment as assesment_date','bnk.short_code as bank',DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
+        'be.entry_date as bed',DB::raw("CASE WHEN im.assessment IS NULL THEN im.hscode ELSE be.hs_code END as hs_code"),'im.assessment as assesment_date','bnk.short_code as bank',DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
         WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' WHEN btb.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"),
         DB::raw("(SELECT b.b_shortname FROM cm_sales_contract as s LEFT JOIN mr_buyer as b ON s.mr_buyer_b_id=b.b_id
         WHERE s.file_no_id = btb.file_id LIMIT 1) as buyer"))

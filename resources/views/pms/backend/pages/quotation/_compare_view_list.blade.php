@@ -142,7 +142,7 @@
                                         <tr>
                                             <td class="text-right">{{$key+1}}</td>
                                             <td>{{isset($item->relProduct->category->name)?$item->relProduct->category->name:''}}</td>
-                                            <td>{{isset($item->relProduct->name)?$item->relProduct->name:''}} {{isset($item->relProduct->id)? getProductAttributesFaster($item->relProduct):''}}</td>
+                                            <td>{{isset($item->relProduct->name)?$item->relProduct->name:''}} {{isset($item->relProduct->id)? read_more(getProductAttributesFaster($item->relProduct),100):''}}</td>
                                             <td>{{isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:''
                                             }}</td>
                                             <td class="text-center">{{$item->qty}}</td>

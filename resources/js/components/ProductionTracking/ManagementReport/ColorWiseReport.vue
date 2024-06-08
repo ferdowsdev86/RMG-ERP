@@ -1,12 +1,12 @@
 <template>
     <div>
         <div class="row">
-            <div class="col-sm-12" id="printarea">
+            <div class="col-sm-12 pt-0" id="printarea">
                 <div class="panel">
-                    <div class="panel-body" id="report-section">
+                    <div class="panel-body" id="report-section pt-0">
                         <div class="headline">
                             <div class="row" style="width: 100%;">
-                                <div class="col-sm-3" style="width: 25%; float: left">
+                                <div class="col-sm-3 pt-0" style="width: 25%; float: left">
                                     <button type="button" class="btn btn-sm btn-primary"  @click="$parent.$parent.filterSectionToggle()"><i class="fa" :class="!$parent.$parent.filterSection ? 'fa-filter' : 'fa-times'" aria-hidden="true"></i></button>
                                     <button type="button" class="btn btn-sm btn-warning hidden-print"
                                         @click="printReport()" data-toggle="tooltip" data-placement="top" title=""
@@ -20,18 +20,16 @@
                                         <i class="fa fa-file-excel-o"></i>
                                     </button>
                                 </div>
-                                <div class="col-sm-6" style="width: 50%; float: left;text-align:center;">
-                                    <h4 style="
-                                            margin: 4px 10px;
-                                            font-weight: bold;
-                                            text-align: center;
-                                            text-transform: capitalize;
-                                        ">
+                                <div class="col-sm-6 pt-0" style="width: 50%; float: left;text-align:center;">
+                                    <h3 style="font-weight: bold; text-align: center;text-transform: capitalize;margin:0">
+                                        {{ $parent.$parent.attributes.units.find(item => parseInt(item.hr_unit_id) === parseInt(fields.unit_id))?.hr_unit_name }}
+                                    </h3>
+                                    <h4 style="font-weight: bold; text-align: center;text-transform: capitalize;margin:0;">
                                         Color Wise Report
                                     </h4>
-                                    <p style="font-weight: bold;">Date: {{ dateFormat(fields.production_date) }}</p>
+                                    <p style="font-weight: bold;margin:0;">Date: {{ dateFormat(fields.production_date) }}</p>
                                 </div>
-                                <div class="col-sm-3" style="width: 25%; float: left;"></div>
+                                <div class="col-sm-3 pt-0" style="width: 25%; float: left;"></div>
                             </div>
                         </div>
                         <div class="table-responsive report-section-fixed" id="excelSection">

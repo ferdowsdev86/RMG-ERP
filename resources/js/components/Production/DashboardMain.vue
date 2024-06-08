@@ -56,7 +56,8 @@
                                     <tbody>
                                         <tr>
                                             <td style="height:38px;text-align: left;"><b style="font-size: 11px;">Buyer Wise Daily Production</b></td>
-                                            <td style="height:38px;text-align: right;"><b style="font-size: 11px;">Date: {{ dateFormat(previous_date) }}</b></td>
+                                            <td style="height:38px;text-align: right;"><b style="font-size: 11px;"><input type="date" v-model="previous_date"
+                                        @change.prevent="dailyProductionReport" /></b></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -1247,7 +1248,7 @@ export default {
         this.production_month = this.current_month;
         this.shipmentFromDate = this.date.monthStartDate;
         this.shipmentToDate = this.date.monthEndDate;
-        this.previous_date = this.dailyDate;
+        this.previous_date = this.previous_date;
         this.getBasedOnProductionMonthData();
         this.getBasedOnShipmentDateData();
 
@@ -2232,6 +2233,30 @@ export default {
             axios.get('/production', {
                 params: {
                     dailyDate: this.dailyDate,
+                    unit_id: this.selectedUnit
+                }
+            })
+                .then(response => {
+                    this.pieChartData[0].value = response.data.target || "0";
+                    this.pieChartData[1].value = response.data.achieved || "0";
+                    this.pieChartData[2].value = response.data.plan || "0";
+                    this.pieChart();
+                    this.modalData = response.data;
+                    this.firstLoading = false;
+                    this.date_wise_prod = response.data.prod_data // develop
+                    this.previous_date = response.data.previousDate;
+                })
+                .catch(error => {
+                    console.error('API error:', error);
+                    this.firstLoading = false;
+                });
+        },
+        dailyProductionReport()
+        {
+            this.firstLoading = true;
+            axios.get('/production', {
+                params: {
+                    dailyDate: this.previous_date,
                     unit_id: this.selectedUnit
                 }
             })

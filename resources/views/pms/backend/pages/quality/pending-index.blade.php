@@ -138,7 +138,7 @@
                                                 <td class="text-center">{{$item->challan_qty}}</td>
                                                 <td class="text-center p-0">
                                                     <input type="number" class="text-center product_qty" style="width:100%;border:0;" onfocus="this.classList.add('bg-primary')"
-                                                    onblur="this.classList.remove('bg-primary')" data-kid="{{$key+1}}"  name="products[{{$key+1}}][qty]" id="products_{{$key+1}}_qty" min="0" max="{{$item->challan_qty}}" value="{{$item->qty}}">
+                                                    onblur="this.classList.remove('bg-primary')" data-kid="{{$key+1}}"  name="products[{{$key+1}}][qty]" id="products_{{$key+1}}_qty" min="0" max="{{$item->challan_qty}}" value="{{$item->qty}}" oninput="if (this.value > this.max) this.value = this.max; if (this.value < this.min) this.value = this.min;">
                                                     <input type="hidden" name="products[{{$key+1}}][is_material]" id="products_{{$key+1}}_is_material" value="{{$is_material}}">
                                                 </td>
                                                 {{-- <td class="text-right">{{number_format($item->sub_total,2)}}</td> --}}

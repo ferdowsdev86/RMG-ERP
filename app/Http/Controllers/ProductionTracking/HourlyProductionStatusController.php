@@ -644,7 +644,7 @@ class HourlyProductionStatusController extends Controller
                     // dd($e->getMessage());
                     Log::debug($e->getMessage());
         
-                    $data['message'] = "Something went worng while generating report. Please try later. Thank you.";
+                    $data['message'] = "Something went wrong while generating report. Please try later. Thank you.";
                 }
             } else {
                 try {

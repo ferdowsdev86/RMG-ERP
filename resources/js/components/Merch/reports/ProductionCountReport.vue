@@ -216,28 +216,64 @@
                                         <td>{{ po.po_qty }}</td>
                                         <td>{{ po.po_cutting }}</td>
                                         <td>{{ po.cutting_wip }}</td>
-                                        <td>{{ po.po_sewing }}</td>
+                                        <td>
+                                            <a v-if="po.po_sewing > po.po_cutting" class="text-red fwb" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" :data-original-title="'Sewing Qty('+po.po_sewing+') is more than Cutting Qty('+po.po_cutting+')'">
+                                                {{ po.po_sewing }}
+                                            </a>
+                                            <p v-else>
+                                                {{ po.po_sewing }}
+                                            </p>
+                                            
+                                        </td>
                                         <td>{{ po.sewing_wip }}</td>
-                                        <td>{{ po.po_wash }}</td>
+                                        <td>
+                                            <a v-if="po.po_wash > po.po_sewing" class="text-red fwb" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" :data-original-title="'Wash Qty('+po.po_wash+') is more than Sewing Qty('+po.po_sewing+')'">
+                                                {{ po.po_wash }}
+                                            </a>
+                                            <p v-else>
+                                                {{ po.po_wash }}
+                                            </p>
+                                        </td>
                                         <td>{{ po.wash_wip }}</td>
-                                        <td>{{ po.po_finishing }}</td>
+                                        <td>
+                                            <a v-if="po.po_finishing > po.po_wash" class="text-red fwb" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" :data-original-title="'Finishing Qty('+po.po_finishing+') is more than Wash Qty ('+po.po_wash+')'">
+                                                {{ po.po_finishing }}
+                                            </a>
+                                            <p v-else>
+                                                {{ po.po_finishing }}
+                                            </p>
+                                        </td>
                                         <td>{{ po.finishing_wip }}</td>
-                                        <td>{{ po.po_packing }}</td>
-                                        <td>{{ po.po_ship_qty }}</td>
+                                        <td>
+                                            <a v-if="po.po_packing > po.po_finishing" class="text-red fwb" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" :data-original-title="'Packing Qty('+po.po_packing+') is more than Finishing Qty ('+po.po_finishing+')'">
+                                                {{ po.po_packing }}
+                                            </a>
+                                            <p v-else>
+                                                {{ po.po_packing }}
+                                            </p>
+                                        </td>
+                                        <td>
+                                            <a v-if="po.po_ship_qty > po.po_packing" class="text-red fwb" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" :data-original-title="'Shipment Qty('+po.po_ship_qty+') is more than Packing Qty ('+po.po_packing+')'">
+                                                {{ po.po_ship_qty }}
+                                            </a>
+                                            <p v-else>
+                                                {{ po.po_ship_qty }}
+                                            </p>
+                                        </td>
                                      </tr>
                                      <tr v-if="resultData.po_list.length > 0">
                                         <td colspan="4"><h4 class="text-center">Total</h4></td>
                                         <td><h4>{{ resultData.po_qty }}</h4></td>
-                                        <td><h4>{{ resultData.order_cutting }}</h4></td>
-                                        <td><h4>{{ resultData.cutting_wip }}</h4></td>
-                                        <td><h4>{{ resultData.order_sewing }}</h4></td>
-                                        <td><h4>{{ resultData.sewing_wip }}</h4></td>
-                                        <td><h4>{{ resultData.order_wash }}</h4></td>
-                                        <td><h4>{{ resultData.wash_wip }}</h4></td>
-                                        <td><h4>{{ resultData.order_finishing }}</h4></td>
-                                        <td><h4>{{ resultData.finishing_wip }}</h4></td>
-                                        <td><h4>{{ resultData.order_packing }}</h4></td>
-                                        <td><h4>{{ resultData.order_ship_qty }}</h4></td>
+                                        <td><h4 class="">{{ resultData.order_cutting }}</h4></td>
+                                        <td><h4 class="">{{ resultData.cutting_wip }}</h4></td>
+                                        <td><h4 :class="resultData.order_sewing > resultData.order_cutting?'text-red fwb':''">{{ resultData.order_sewing }}</h4></td>
+                                        <td><h4 class="">{{ resultData.sewing_wip }}</h4></td>
+                                        <td><h4 :class="resultData.order_wash > resultData.order_sewing?'text-red fwb':''">{{ resultData.order_wash }}</h4></td>
+                                        <td><h4 class="">{{ resultData.wash_wip }}</h4></td>
+                                        <td><h4 :class="resultData.order_finishing > resultData.order_wash?'text-red fwb':''">{{ resultData.order_finishing }}</h4></td>
+                                        <td><h4 class="">{{ resultData.finishing_wip }}</h4></td>
+                                        <td><h4 :class="resultData.order_packing > resultData.order_finishing?'text-red fwb':''">{{ resultData.order_packing }}</h4></td>
+                                        <td><h4 :class="resultData.order_ship_qty > resultData.order_packing?'text-red fwb':''">{{ resultData.order_ship_qty }}</h4></td>
                                      </tr>
                                      <tr v-if="resultData.po_list.length == 0">
                                         <td colspan="15" class="text-center">No data found!</td>

@@ -231,8 +231,17 @@
                                         <div class="col-md-3 mb-3">
                                             <div class="form-group has-float-label has-required">
                                                 <input type="number" v-model="fields.principal" class="form-control text-right" min="1" id="principal">
-                                                <label for="principal">Principal</label>
+                                                <label for="principal">Loan Amount</label>
                                                 <small v-if="errors.principal" class="text-danger">{{ errors.principal[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="form-group has-float-label has-required">
+                                                <v-select v-model="fields.currency_id" :options="Object.values(currencies)" label="label"
+                                                    :reduce="(currency) => currency.value" id="currency" placeholder="Select Please">
+                                                </v-select>
+                                                <label for="currency">Currency</label>
+                                                <small v-if="errors.currency_id" class="text-danger">{{ errors.currency_id[0] }}</small>
                                             </div>
                                         </div>
                                         <div class="col-md-3 mb-3">
@@ -287,20 +296,20 @@
                                             <tr>
                                                 <th colspan="1" class="text-left">Bank Name</th>
                                                 <td colspan="2">HSBC</td>
-                                                <th colspan="1" class="text-left">Principal Amount</th>
-                                                <td colspan="2">{{ fields.principal }} BDT</td>
+                                                <th colspan="1" class="text-left">Loan Amount</th>
+                                                <td colspan="2">{{ currencyFormat(fields.principal, currencyCode, 'en-US') }}</td>
                                             </tr>
                                             <tr>
                                                 <th colspan="1" class="text-left">Loan Period</th>
                                                 <td colspan="2">{{ fields.loan_periods }} Years</td>
                                                 <th colspan="1" class="text-left">Interest Rate</th>
-                                                <td colspan="2">{{ fields.interest_rate }}</td>
+                                                <td colspan="2">{{ fields.interest_rate }}%</td>
                                             </tr>
                                             <tr>
                                                 <th colspan="1" class="text-left">Grace Period</th>
                                                 <td colspan="2">{{ fields.grace_period }} Years</td>
                                                 <th colspan="1" class="text-left">Interest Amount</th>
-                                                <td colspan="2">{{ numberFormat(this.totalInterestAmount, 2, '.', ',') }} BDT</td>
+                                                <td colspan="2">{{ currencyFormat(this.totalInterestAmount, currencyCode, 'en-US') }}</td>
                                             </tr>
                                             <tr>
                                                 <th colspan="1" class="text-left">Only Interest Payable Quarter</th>
@@ -328,14 +337,14 @@
                                                 <tr v-for="(payment, p) in paymentTable">
                                                     <td class="text-right">{{ payment.serial }}</td>
                                                     <td class="text-right">{{ payment.date }}</td>
-                                                    <td class="text-right">{{ numberFormat(payment.interest_amount, 2, '.', ',') }}</td>
-                                                    <td class="text-right">{{ numberFormat(payment.principal, 2, '.', ',') }}</td>
-                                                    <td class="text-right">{{ numberFormat(payment.outstanding_amount, 2, '.', ',') }}</td>
+                                                    <td class="text-right">{{ currencyFormat(payment.interest_amount, currencyCode, 'en-US') }}</td>
+                                                    <td class="text-right">{{ currencyFormat(payment.principal, currencyCode, 'en-US') }}</td>
+                                                    <td class="text-right">{{ currencyFormat(payment.outstanding_amount, currencyCode, 'en-US') }}</td>
                                                 </tr>
                                                 <tr>
                                                     <td colspan="2">&nbsp;</td>
-                                                    <th class="text-right text-bold" style="padding-right: 10px;">{{ numberFormat(this.totalInterestAmount, 2, '.', ',') }}</th>
-                                                    <th class="text-right text-bold" style="padding-right: 10px;">{{ numberFormat(this.totalPrincipalAmount, 2, '.', ',') }}</th>
+                                                    <th class="text-right text-bold" style="padding-right: 10px;">{{ currencyFormat(this.totalInterestAmount, currencyCode, 'en-US') }}</th>
+                                                    <th class="text-right text-bold" style="padding-right: 10px;">{{ currencyFormat(this.totalPrincipalAmount, currencyCode, 'en-US') }}</th>
                                                     <td>&nbsp;</td>
                                                 </tr>
                                                 <template v-if="principalRoundingDiff > 0">
@@ -343,13 +352,13 @@
                                                         <td>&nbsp;</td>
                                                         <th class="text-right" style="padding-right: 10px;">Adjustment:</th>
                                                         <td>&nbsp;</td>
-                                                        <th class="text-right text-bold" style="padding-right: 10px;">{{ numberFormat(this.principalRoundingDiff, 2, '.', ',') }}</th>
+                                                        <th class="text-right text-bold" style="padding-right: 10px;">{{ currencyFormat(this.principalRoundingDiff, currencyCode, 'en-US') }}</th>
                                                         <td>&nbsp;</td>
                                                     </tr>
                                                     <tr>
                                                         <td colspan="2">&nbsp;</td>
                                                         <td>&nbsp;</td>
-                                                        <th class="text-right text-bold" style="padding-right: 10px;">{{ numberFormat(this.adjustedPrincipal, 2, '.', ',') }}</th>
+                                                        <th class="text-right text-bold" style="padding-right: 10px;">{{ currencyFormat(this.adjustedPrincipal, currencyCode, 'en-US') }}</th>
                                                         <td>&nbsp;</td>
                                                     </tr>
                                                 </template>
@@ -358,7 +367,7 @@
                                                     <td>&nbsp;</td>
                                                     <th class="text-right" style="padding-right: 10px;">Total:</th>
                                                         <td>&nbsp;</td>
-                                                    <th class="text-right text-bold" style="padding-right: 10px;">{{ numberFormat(totalInterestWithTotalPrincipal, 2, '.', ',') }}</th>
+                                                    <th class="text-right text-bold" style="padding-right: 10px;">{{ currencyFormat(totalInterestWithTotalPrincipal, currencyCode, 'en-US') }}</th>
                                                     <td></td>
                                                 </tr>
                                             </template>
@@ -407,8 +416,8 @@
                                             <tr>
                                                 <th colspan="1" class="text-left">Bank Name</th>
                                                 <td colspan="2">{{ viewData.bank_name }}</td>
-                                                <th colspan="1" class="text-left">Principal Amount</th>
-                                                <td colspan="2">{{ viewData.principal }} BDT</td>
+                                                <th colspan="1" class="text-left">Loan Amount</th>
+                                                <td colspan="2">{{ currencyFormat(viewData.principal, viewData.currency, 'en-US') }}</td>
                                             </tr>
                                             <tr>
                                                 <th colspan="1" class="text-left">Loan Period</th>
@@ -420,7 +429,7 @@
                                                 <th colspan="1" class="text-left">Grace Period</th>
                                                 <td colspan="2">{{ viewData.grace_period }} Years</td>
                                                 <th colspan="1" class="text-left">Interest Amount</th>
-                                                <td colspan="2">{{ numberFormat(viewData.interest_amount, 2, '.', ',') }} BDT</td>
+                                                <td colspan="2">{{ currencyFormat(viewData.interest_amount, viewData.currency, 'en-US') }}</td>
                                             </tr>
                                             <tr>
                                                 <th colspan="1" class="text-left">Only Interest Payable Quarter</th>
@@ -444,27 +453,27 @@
                                             <tr v-for="(payment, p) in viewData.installments">
                                                 <td class="text-right">{{ payment.installment_no }}</td>
                                                 <td class="text-right">{{ payment.installment_date }}</td>
-                                                <td class="text-right">{{ numberFormat(payment.interest, 2, '.', ',') }}</td>
-                                                <td class="text-right">{{ numberFormat(payment.principal, 2, '.', ',') }}</td>
-                                                <td class="text-right">{{ numberFormat(payment.outstanding, 2, '.', ',') }}</td>
+                                                <td class="text-right">{{ currencyFormat(payment.interest, viewData.currency, 'en-US') }}</td>
+                                                <td class="text-right">{{ currencyFormat(payment.principal, viewData.currency, 'en-US') }}</td>
+                                                <td class="text-right">{{ currencyFormat(payment.outstanding, viewData.currency, 'en-US') }}</td>
                                             </tr>
                                             <tr>
                                                 <td colspan="2">&nbsp;</td>
-                                                <th class="text-right text-bold" style="padding-right: 10px;">{{ numberFormat(viewData.interest_amount, 2, '.', ',') }}</th>
-                                                <th class="text-right text-bold" style="padding-right: 10px;">{{ numberFormat(viewData.principal - viewData.adjustment, 2, '.', ',') }}</th>
+                                                <th class="text-right text-bold" style="padding-right: 10px;">{{ currencyFormat(viewData.interest_amount, viewData.currency, 'en-US') }}</th>
+                                                <th class="text-right text-bold" style="padding-right: 10px;">{{ currencyFormat(viewData.principal - viewData.adjustment, viewData.currency, 'en-US') }}</th>
                                                 <td>&nbsp;</td>
                                             </tr>
                                             <tr >
                                                 <td>&nbsp;</td>
                                                 <th class="text-right" style="padding-right: 10px;">Adjustment:</th>
                                                 <td>&nbsp;</td>
-                                                <th class="text-right text-bold" style="padding-right: 10px;">{{ numberFormat(viewData.adjustment, 2, '.', ',') }}</th>
+                                                <th class="text-right text-bold" style="padding-right: 10px;">{{ currencyFormat(viewData.adjustment, viewData.currency, 'en-US') }}</th>
                                                 <td>&nbsp;</td>
                                             </tr>
                                             <tr>
                                                 <td colspan="2">&nbsp;</td>
                                                 <td>&nbsp;</td>
-                                                <th class="text-right text-bold" style="padding-right: 10px;">{{ numberFormat(viewData.principal, 2, '.', ',') }}</th>
+                                                <th class="text-right text-bold" style="padding-right: 10px;">{{ currencyFormat(viewData.principal, viewData.currency, 'en-US') }}</th>
                                                 <td>&nbsp;</td>
                                             </tr>
                                             <!--<template v-if="principalRoundingDiff > 0">
@@ -474,7 +483,7 @@
                                                 <td>&nbsp;</td>
                                                 <th class="text-right" style="padding-right: 10px;">Total:</th>
                                                     <td>&nbsp;</td>
-                                                <th class="text-right text-bold" style="padding-right: 10px;">{{ numberFormat(parseFloat(viewData.principal) + parseFloat(viewData.interest_amount), 2, '.', ',') }}</th>
+                                                <th class="text-right text-bold" style="padding-right: 10px;">{{ currencyFormat(parseFloat(viewData.principal) + parseFloat(viewData.interest_amount), viewData.currency, 'en-US') }}</th>
                                                 <td></td>
                                             </tr>
                                             
@@ -493,7 +502,7 @@
             </div>
         </div>
         
-        <div id="view-modal" v-if="editModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+        <div id="edit-modal" v-if="editModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
             class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
             <div class="modal-dialog modal-xl right-modal-width" role="document" >
                 <div class="modal-content">
@@ -508,38 +517,38 @@
                                     <table class="table table-bordered table-sm">
                                         <tbody>
                                             <tr>
-                                                <th colspan="1" class="text-left">Loan Code</th>
-                                                <td colspan="2">{{ editData.code }}</td>
+                                                <th colspan="2" class="text-left">Loan Code</th>
+                                                <td colspan="1">{{ editData.code }}</td>
                                                 <th colspan="1" class="text-left">Start Date</th>
                                                 <td colspan="2">{{ editData.start_date }}</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="1" class="text-left">Unit</th>
-                                                <td colspan="2">{{ editData.unit_name }}</td>
+                                                <th colspan="2" class="text-left">Unit</th>
+                                                <td colspan="1">{{ editData.unit_name }}</td>
                                                 <th colspan="1" class="text-left">End Date</th>
                                                 <td colspan="2">{{ editData.end_date }}</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="1" class="text-left">Bank Name</th>
-                                                <td colspan="2">{{ editData.bank_name }}</td>
-                                                <th colspan="1" class="text-left">Principal Amount</th>
-                                                <td colspan="2">{{ editData.principal }} BDT</td>
+                                                <th colspan="2" class="text-left">Bank Name</th>
+                                                <td colspan="1">{{ editData.bank_name }}</td>
+                                                <th colspan="1" class="text-left">Loan Amount</th>
+                                                <td colspan="2">{{ currencyFormat(editData.principal, editData.currency, 'en-US') }}</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="1" class="text-left">Loan Period</th>
-                                                <td colspan="2">{{ editData.loan_period }} Years</td>
+                                                <th colspan="2" class="text-left">Loan Period</th>
+                                                <td colspan="1">{{ editData.loan_period }} Years</td>
                                                 <th colspan="1" class="text-left">Interest Rate</th>
                                                 <td colspan="2">{{ editData.interest_rate }}</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="1" class="text-left">Grace Period</th>
-                                                <td colspan="2">{{ editData.grace_period }} Years</td>
+                                                <th colspan="2" class="text-left">Grace Period</th>
+                                                <td colspan="1">{{ editData.grace_period }} Years</td>
                                                 <th colspan="1" class="text-left">Interest Amount</th>
-                                                <td colspan="2">{{ numberFormat(editData.interest_amount, 2, '.', ',') }} BDT</td>
+                                                <td colspan="2">{{ currencyFormat(editData.interest_amount, editData.currency, 'en-US') }}</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="1" class="text-left">Only Interest Payable Quarter</th>
-                                                <td colspan="2">{{ editData.grace_period_quarter }}</td>
+                                                <th colspan="2" class="text-left">Only Interest Payable Quarter</th>
+                                                <td colspan="1">{{ editData.grace_period_quarter }}</td>
                                                 <th colspan="1" class="text-left">Total Number of Quarter</th>
                                                 <td colspan="2">{{ editData.total_quarter }}</td>
                                             </tr>
@@ -548,31 +557,51 @@
                                     <table class="table table-bordered table-sm">
                                         <thead>
                                             <tr>
+                                                <th colspan="6">
+                                                    <h4 class="text-center">Installments</h4>
+                                                </th>
+                                            </tr>
+                                            <tr>
                                                 <th class="text-right table-title">Quarter No.</th>
                                                 <th class="text-right table-title">Date</th>
                                                 <th class="text-right table-title">Interest</th>
                                                 <th class="text-right table-title">Principal</th>
                                                 <th class="text-right table-title">Out Standing</th>
+                                                <th class="text-right table-title">Action</th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr v-for="(payment, p) in editData.installments">
+                                            <tr v-for="(payment, p) in editData.installments" :style="`background-color: ${payment.is_edited == 1 || payment.is_changed ? 'beige' : 'inherit'}`">
                                                 <td class="text-right">{{ payment.installment_no }}</td>
                                                 <td class="text-right">
-                                                    <input type="date" v-model="editData.installments[p].installment_date" class="form-control" :id="`installment_date_${p}`">
+                                                    <template v-if="!payment.edit_mode">
+                                                        <span :class="{'text-red': editData.installments[p].is_date_edited == 1 || editData.installments[p].installment_date != editData.installments[p].backup.installment_date}">{{ editData.installments[p].installment_date }}</span>
+                                                    </template>
+                                                    <input v-else :disabled="!payment.edit_mode" type="date" v-model="editData.installments[p].installment_date" class="form-control" :id="`installment_date_${p}`">
                                                 </td>
                                                 <td class="text-right">
-                                                    <input style="text-align: right;" type="number" v-model="editData.installments[p].interest" class="form-control" :id="`interest_${p}`">
+                                                    <template v-if="!payment.edit_mode">
+                                                        <span :class="{'text-red': editData.installments[p].is_interest_edited == 1 || editData.installments[p].interest != editData.installments[p].backup.interest}">{{ currencyFormat(editData.installments[p].interest, editData.currency, 'en-US') }}</span>
+                                                    </template>
+                                                    <input v-else :disabled="!payment.edit_mode" style="text-align: right;" type="number" v-model="editData.installments[p].interest" class="form-control" :id="`interest_${p}`">
                                                 </td>
                                                 <td class="text-right">
-                                                    <input style="text-align: right;" :readonly="editData.grace_period_quarter - 1 >= p" type="number" v-model="editData.installments[p].principal" class="form-control" :id="`principal_${p}`">
+                                                    {{ currencyFormat(editData.installments[p].principal, editData.currency, 'en-US') }}
+                                                    
                                                 </td>
-                                                <td class="text-right">{{ numberFormat(payment.outstanding, 2, '.', ',') }}</td>
+                                                <td class="text-right">{{ currencyFormat(payment.outstanding, editData.currency, 'en-US') }}</td>
+                                                <td>
+                                                    <button type="button" class="btn btn-sm btn-info" v-if="!payment.edit_mode" @click="editAction(p)">Edit</button>
+                                                    <template v-else>
+                                                        <button type="button" class="btn btn-sm btn-warning" @click="cancelAction(p)">Cancel</button>
+                                                        <button type="button" class="btn btn-sm btn-success" @click="saveAction(p)">Save</button>
+                                                    </template>
+                                                </td>
                                             </tr>
                                             <tr>
                                                 <td colspan="2">&nbsp;</td>
-                                                <th class="text-right text-bold" style="padding-right: 35px;">{{ numberFormat(editData.interest_amount, 2, '.', ',') }}</th>
-                                                <th class="text-right text-bold" style="padding-right: 35px;">{{ numberFormat(parseFloat(editData.principal) - parseFloat(editData.adjustment), 2, '.', ',') }}</th>
+                                                <th class="text-right text-bold" style="padding-right: 10px;">{{ currencyFormat(totalInterest, editData.currency, 'en-US') }}</th>
+                                                <th class="text-right text-bold" style="padding-right: 10px;">{{ currencyFormat(parseFloat(editData.principal) - parseFloat(editData.adjustment), editData.currency, 'en-US') }}</th>
                                                 <td>&nbsp;</td>
                                             </tr>
                                             <tr >
@@ -587,17 +616,15 @@
                                             <tr>
                                                 <td colspan="2">&nbsp;</td>
                                                 <td>&nbsp;</td>
-                                                <th class="text-right text-bold" style="padding-right: 35px;">{{ numberFormat(editData.principal, 2, '.', ',') }}</th>
+                                                <th class="text-right text-bold" style="padding-right: 10px;">{{ currencyFormat(editData.principal, editData.currency, 'en-US') }}</th>
                                                 <td>&nbsp;</td>
                                             </tr>
-                                            <!--<template v-if="principalRoundingDiff > 0">
-                                            </template> -->
                                             
                                             <tr>
                                                 <td>&nbsp;</td>
                                                 <th class="text-right" style="padding-right: 10px;">Total:</th>
                                                     <td>&nbsp;</td>
-                                                <th class="text-right text-bold" style="padding-right: 35px;">{{ numberFormat(parseFloat(editData.principal) + parseFloat(editData.interest_amount), 2, '.', ',') }}</th>
+                                                <th class="text-right text-bold" style="padding-right: 10px;">{{ currencyFormat(parseFloat(editData.principal) + parseFloat(editData.interest_amount), editData.currency, 'en-US') }}</th>
                                                 <td></td>
                                             </tr>
                                             
@@ -682,7 +709,8 @@ export default {
                 interest_rate: '',
                 grace_period: 1.5,
                 only_interest_payable_quarter: '',
-                interest_amount: ''
+                interest_amount: '',
+                currency_id: ''
             },
             viewData: {},
             editData: {},
@@ -756,14 +784,6 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "Sattlement Date",
-                        type: "text",
-                        key: "sattlement_date",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign:'right'
-                    },
-                    {
                         title: "Loan Period",
                         type: "text",
                         key: "loan_period",
@@ -788,6 +808,14 @@ export default {
                         textAlign:'right'
                     },
                     {
+                        title: "Currency",
+                        type: "text",
+                        key: "currency",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'right'
+                    },
+                    {
                         title: "Interest Rate",
                         type: "text",
                         key: "interest_rate",
@@ -796,7 +824,7 @@ export default {
                         textAlign:'right'
                     },
                     {
-                        title: "Interest Amount (BDT)",
+                        title: "Interest Amount",
                         type: "text",
                         key: "interest_amount",
                         isVisible: true,
@@ -860,6 +888,23 @@ export default {
 
     },
     computed: {
+        currencyCode() {
+            let currencies = Object.values(this.currencies);
+            let index = currencies.findIndex(i => {
+                return i.value == this.fields.currency_id
+            })
+
+            if (index != -1) {
+                return currencies[index].label
+            }
+
+            return Object.values(this.currencies)[0].label;
+        },
+        currencies() {
+            let currencies = Object.values(this.attributes.currencies)
+
+            return currencies;
+        },
         banks() {
             let bank = Object.values(this.attributes.banks)
 
@@ -902,6 +947,24 @@ export default {
 
             return 0;
         },
+        totalInterest() {
+            if (this.editData && this.editData.installments && this.editData.installments.length > 0) {
+                this.editData.interest_amount = this.editData.installments.reduce((a, b) => a + parseFloat(b.interest), 0);
+
+                return this.editData.interest_amount;
+            }
+            
+            this.editData.interest_amount = 0;
+
+            return 0;
+        },
+        // totalPrincipal() {
+        //     if (this.editData && this.editData.installments && this.editData.installments.length > 0) {
+        //         this.editData.interest_amount = this.numberFormat(this.editData.installments.reduce((a, b) => a + parseFloat(b.principal), 0), 2, '.', ',');
+        //     }
+
+        //     return 0;
+        // }
     },
     mounted() {
         this.getListData();
@@ -931,6 +994,87 @@ export default {
     },
 
     methods: {
+        editAction(key) {
+            this.editData.installments[key].edit_mode = true;
+        },
+        cancelAction(key) {
+            this.editData.installments[key].edit_mode = false;
+            this.editData.installments[key].installment_date = this.editData.installments[key].backup.installment_date;
+            this.editData.installments[key].interest = this.editData.installments[key].backup.interest;
+
+            let installments = this.editData.installments;
+            this.editData.installments[key].is_changed = false;
+
+            let lastKey = installments.length - 1
+            for(let x = key + 1; x <= lastKey; x++) {
+                let prevKey = x - 1;
+                console.log(prevKey)
+                let previousQuarter = installments[prevKey];
+                let previousQuarterDate = previousQuarter.installment_date;
+                let momentifyPreviousQuarterDate = moment(previousQuarterDate);
+
+                this.editData.installments[x].installment_date = momentifyPreviousQuarterDate.add(90, 'days').format('YYYY-MM-DD');
+                this.editData.installments[x].is_changed = false;
+            }
+        },
+        saveAction(key) {
+            this.editData.installments[key].edit_mode = false;
+
+            let data = Object.values(this.editData);
+            let installments = this.editData.installments;
+
+            this.editData.installments[key].is_changed = true;
+
+            let lastKey = installments.length - 1
+            for(let x = key + 1; x <= lastKey; x++) {
+                let prevKey = x - 1;
+                let previousQuarter = installments[prevKey];
+                let previousQuarterDate = previousQuarter.installment_date;
+                let momentifyPreviousQuarterDate = moment(previousQuarterDate);
+
+                this.editData.installments[x].installment_date = momentifyPreviousQuarterDate.add(90, 'days').format('YYYY-MM-DD');
+                this.editData.installments[x].is_changed = true;
+            }
+        },
+        // installmentDateChange(key) {
+        //     let data = Object.values(this.editData);
+        //     let prevKey = key - 1;
+        //     let installments = this.editData.installments;
+
+        //     let previousQuarter = installments[prevKey];
+        //     let previousQuarterDate = previousQuarter.installment_date;
+        //     let momentifyPreviousQuarterDate = moment(previousQuarterDate);
+
+        //     let currentQuarter = installments[key];
+        //     let currentQuarterDate = currentQuarter.installment_date;
+        //     let momentifyCurrentQuarterDate = moment(currentQuarterDate);
+
+        //     let currentQuarterDays = momentifyCurrentQuarterDate.diff(momentifyPreviousQuarterDate, 'days') 
+
+        //     let interestAmount = (parseFloat(previousQuarter.outstanding) * parseFloat(this.editData.interest_rate) / 100) / 360 * currentQuarterDays
+
+        //     this.editData.installments[key].installment_date = currentQuarterDate;
+        //     this.editData.installments[key].interest = this.floating2Point(interestAmount);
+        //     this.editData.installments[key].is_changed = true;
+            
+        //     let lastKey = installments.length - 1
+        //     for(let x = key + 1; x <= lastKey; x++) {
+        //         let prevKey = x - 1;
+        //         let previousQuarter = installments[prevKey];
+        //         let previousQuarterDate = previousQuarter.installment_date;
+        //         let momentifyPreviousQuarterDate = moment(previousQuarterDate);
+
+        //         let currentQuarter = installments[x];
+        //         let currentQuarterDate = currentQuarter.installment_date;
+        //         let momentifyCurrentQuarterDate = moment(currentQuarterDate);
+
+        //         let interestAmount = (parseFloat(previousQuarter.outstanding) * parseFloat(this.editData.interest_rate) / 100) / 360 * 90
+
+        //         this.editData.installments[x].installment_date = momentifyCurrentQuarterDate.add(90, 'days').format('YYYY-MM-DD');
+        //         this.editData.installments[x].interest = this.floating2Point(interestAmount);
+        //         this.editData.installments[x].is_changed = true;
+        //     }
+        // },
         validateForm() {
             let error = 0;
 
@@ -975,7 +1119,6 @@ export default {
                 error++;
             }
 
-            console.log(error)
             return error == 0;
         },
         generate() {
@@ -1150,13 +1293,13 @@ export default {
         },
         async save()
         {
-            console.log("i am hit");
+            // console.log("i am hit");
             // if(this.btnDisable)
             // {
             //     return;
             // }
-            console.log(this.validateForm())
-            console.log({...this.fields, ...{payment_table: this.paymentTable}})
+            // console.log(this.validateForm())
+            // console.log({...this.fields, ...{payment_table: this.paymentTable}})
             // if (this.validateForm()) {
                 this.errors = {};
                 this.btnDisable = true;
@@ -1196,7 +1339,6 @@ export default {
             this.modalTitle = `FDR ${data.code} Edit`;
         },
         viewItem(data) {
-            console.log(data)
             this.viewData = {};
             this.modalType = 'Details';
             this.modalTitle = `LTL ${data.code} Details`;
@@ -1211,14 +1353,14 @@ export default {
                 })
         },
         editItem(data) {
-            console.log(data)
             this.editData = {};
             this.modalType = 'Edit';
             this.modalTitle = `LTL ${data.code} Edit`;
 
             axios.get(`ltl/${data.id}`)
                 .then(res => {
-                    this.editData = res.data
+                    console.log(res.data);
+                    this.editData = res.data;
                     this.editModal = true;
                 })
                 .catch(err => {

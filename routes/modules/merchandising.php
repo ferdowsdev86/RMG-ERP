@@ -312,6 +312,7 @@ Route::group(['prefix' => 'merch/search', 'namespace' => 'Merch\Search'], functi
     Route::get('ajax-season-wise-style-search', 'AjaxSearchController@seasonWiseStyle');
     Route::get('ajax-style-wise-info', 'AjaxSearchController@styleInfo');
     Route::get('mbm-order-no', 'AjaxSearchController@orderNo');
+    Route::get('get-order-search', 'AjaxSearchController@orderSearch');
     Route::get('order-wise-po-color/{ord_id}', 'AjaxSearchController@poColorList');
     Route::get('po-no', 'AjaxSearchController@poNo');
     Route::get('group-po-no', 'AjaxSearchController@groupPoNo');
@@ -986,6 +987,7 @@ Route::get('merch/report/order_po_details', "Merch\Report\LoadVsCapacity@orderPo
 Route::get('merch/report/buyerwisereservation', "Merch\Report\ReservationSummaryController@buyerReservation")->middleware(['permission:Manage Report|Capacity Utilization']);
 
 //Reports
+Route::get('merch/reports/item-wise-issue', 'Merch\Reports\ReportBuilderController@itemIssue');
 Route::get('merch/reports/builder', 'Merch\Reports\ReportBuilderController@index');
 Route::get('merch/reports/builder/data', 'Merch\Reports\ReportBuilderController@report_data');
 Route::get('merch/reports/builder/tna_style_order_templates_data', 'Merch\Reports\ReportBuilderController@tna_style_order_templates_data');

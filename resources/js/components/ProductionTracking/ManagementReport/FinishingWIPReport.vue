@@ -25,7 +25,8 @@
             <div class="headline">
                 <div class="row">
                     <div class="col-sm-3" style="width: 25%; float: left;">
-                        <button @click="downloadExcel" class="btn btn-xs btn-success hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                        <button type="button" class="btn btn-sm btn-primary ml-3 mt-3"  @click="$parent.filterSectionToggle()"><i class="fa" :class="!$parent.filterSection ? 'fa-filter' : 'fa-times'" aria-hidden="true"></i></button>
+                        <button @click="downloadExcel" class="btn btn-xs btn-success hidden-print ml-2 mt-3" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                             <i class="fa fa-file-excel-o"></i>
                         </button>
                     </div>

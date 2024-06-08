@@ -427,12 +427,16 @@ class ManagementReportBuilderController extends Controller
                     $order->order_no = $ord->order_code;
                     $order->po_list = [];
                     foreach ($o as $okey => $po) {
+
                         $flag = false;
                         $poData                       = (Object)[];
                         $poData->po_id                = $po->po_id;
                         $poData->po_no                = $po->po_no;
                         $poData->po_ex_fty            = $po->po_ex_fty;
                         $poData->po_qty               = $po->po_qty;
+                        $poData->clr_name             = $po->clr_name;
+                        $poData->clr_code             = $po->clr_code;
+                        $poData->clr_addt_name        = $po->clr_addt_name;
                         $poData->shipped_qty          = $getPacking[$po->po_id] ?? 0;
                         if($poData->shipped_qty > 0)
                         {

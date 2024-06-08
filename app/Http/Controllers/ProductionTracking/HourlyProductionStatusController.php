@@ -988,9 +988,7 @@ class HourlyProductionStatusController extends Controller
                 
             }
         }
-        
-        
-
+        // dd($data);
         return response()->json($data, $statusCode);
     }
 }

@@ -100,7 +100,7 @@
                                                 <label  for="emp_adv_info_nid"> National ID </label>
                                             </div>
                                             <div class="form-group has-float-label">
-                                                <input type="text" name="emp_adv_info_passport" placeholder="Passport No" class="form-control" value="{{ $advance->emp_adv_info_passport }}" />
+                                                <input type="text" id="emp_adv_info_passport" name="emp_adv_info_passport" placeholder="Passport No" class="form-control" value="{{ $advance->emp_adv_info_passport }}" />
                                                 <label  for="emp_adv_info_passport"> Passport No </label>
                                             </div>
                                              <div class="form-group has-float-label hide">
@@ -114,7 +114,7 @@
                                             </div>
 
                                             <div class="form-group has-float-label">
-                                                <input name="emp_adv_info_tin" type="text" id="tin_etin" placeholder="TIN/ETIN" class="form-control" value="{{$advance->emp_adv_info_tin}}" />
+                                                <input name="emp_adv_info_tin" type="text" id="emp_adv_info_tin" placeholder="TIN/ETIN" class="form-control" value="{{$advance->emp_adv_info_tin}}" />
                                                 <label  for="emp_adv_info_tin">TIN/ETIN</label>
                                             </div>
 
@@ -305,7 +305,20 @@
                                                         <strong class="text-danger">No file found!</strong>
                                                     @endif
                                                     <div class="file-zone-emp">
-                                                        <input type="file" class="file-type-validation" name="emp_adv_info_birth_cer" id="emp_adv_info_birth_cer"  required-allowing="docx,doc,pdf,jpeg,png,jpg">
+                                                        <input type="file" class="file-type-validation" name="emp_adv_info_birth_cer" id="emp_adv_info_birth_cer"  required-allowing="docx,doc,pdf,jpeg,png,jpg"  data-file-allow='["docx", "doc", "pdf", "jpeg", "png", "jpg"]'>
+                                                        <span id="file_upload_error1" class="red" style="display: none; font-size: 13px;">Only <strong>docx, doc, pdf, jpeg, jpg or png </strong>type file supported(<1MB).</span>
+                                                    </div>
+                                            </div>
+                                            <div class="form-group ">
+                                                <label  for="emp_adv_info_nid_cer">NID Certificate<br><span class="text-danger">(pdf|doc|docx|jpg|jpeg|png)</span></label>
+                                                    @if(!empty($advance->emp_adv_info_nid_cer))
+                                                    <a href="{{ url($advance->emp_adv_info_nid_cer) }}" class="btn btn-xs btn-primary" target="_blank" title="View"><i class="fa fa-eye"></i> View</a>
+                                                    <a href="{{ url($advance->emp_adv_info_nid_cer) }}" class="btn btn-xs btn-success" target="_blank" download title="Download"><i class="fa fa-download"></i> Download</a>
+                                                    @else
+                                                        <strong class="text-danger">No file found!</strong>
+                                                    @endif
+                                                    <div class="file-zone-emp">
+                                                        <input type="file" class="file-type-validation" name="emp_adv_info_nid_cer" id="emp_adv_info_nid_cer"  data-file-allow='["docx", "doc", "pdf", "jpeg", "png", "jpg"]' required-allowing="docx,doc,pdf,jpeg,png,jpg">
                                                         <span id="file_upload_error1" class="red" style="display: none; font-size: 13px;">Only <strong>docx, doc, pdf, jpeg, jpg or png </strong>type file supported(<1MB).</span>
                                                     </div>
                                             </div>
@@ -325,7 +338,7 @@
                                                         <strong class="text-danger">No file found!</strong>
                                                     @endif
                                                     <div class="file-zone-emp">
-                                                        <input type="file" class="file-type-validation" name="emp_adv_info_city_corp_cer" id="emp_adv_info_city_corp_cer"  required-allowing="docx,doc,pdf,jpeg,png,jpg" data-validat required-error-msg-mime="You can only upload docx, doc, pdf, jpeg, jpg or png type file">
+                                                        <input type="file" class="file-type-validation" name="emp_adv_info_city_corp_cer" id="emp_adv_info_city_corp_cer"  required-allowing="docx,doc,pdf,jpeg,png,jpg"  data-file-allow='["docx", "doc", "pdf", "jpeg", "png", "jpg"]' data-validat required-error-msg-mime="You can only upload docx, doc, pdf, jpeg, jpg or png type file">
                                                         <span id="file_upload_error2" class="red" style="display: none; font-size: 13px;">Only <strong>docx, doc, pdf, jpeg, jpg or png </strong>type file supported(<1MB).</span>
 
                                                     </div>
@@ -346,7 +359,7 @@
                                                         <strong class="text-danger">No file found!</strong>
                                                     @endif
                                                     <div class="file-zone-emp">
-                                                        <input type="file" class="file-type-validation" name="emp_adv_info_police_veri" id="emp_adv_info_police_veri"  required-allowing="docx,doc,pdf,jpeg,png,jpg" data-validat required-error-msg-mime="You can only upload docx, doc, pdf, jpeg, jpg or png type file">
+                                                        <input type="file" class="file-type-validation" name="emp_adv_info_police_veri" id="emp_adv_info_police_veri"  required-allowing="docx,doc,pdf,jpeg,png,jpg"  data-file-allow='["docx", "doc", "pdf", "jpeg", "png", "jpg"]' data-validat required-error-msg-mime="You can only upload docx, doc, pdf, jpeg, jpg or png type file">
                                                         <span id="file_upload_error3" class="red" style="display: none; font-size: 13px;">Only <strong>docx, doc, pdf, jpeg, jpg or png </strong>type file supported(<1MB).</span>
                                                     </div>
                                             </div>
@@ -366,7 +379,7 @@
                                                         <strong class="text-danger">No file found!</strong>
                                                     @endif
                                                     <div class="file-zone-emp">
-                                                        <input name="emp_adv_info_job_app" type="file" class="file-type-validation" id="as_job_appl"
+                                                        <input name="emp_adv_info_job_app" type="file" class="file-type-validation"  data-file-allow='["docx", "doc", "pdf", "jpeg", "png", "jpg"]' id="as_job_appl"
                                                         required-allowing="docx,doc,pdf,jpeg,png,jpg">
                                                         <span id="file_upload_error4" class="red" style="display: none; font-size: 13px;">Only <strong>docx, doc, pdf, jpeg, jpg or png </strong>type file supported(<1MB).</span>
                                                     </div>
@@ -387,8 +400,7 @@
                                                         <strong class="text-danger">No file found!</strong>
                                                     @endif
                                                     <div class="file-zone-emp">
-                                                        <input name="emp_adv_info_cv" type="file" class="file-type-validation" id="as_cv"
-                                                        required-allowing="docx,doc,pdf,jpeg,png,jpg">
+                                                        <input name="emp_adv_info_cv" type="file" class="file-type-validation" id="as_cv"  data-file-allow='["docx", "doc", "pdf", "jpeg", "png", "jpg"]'required-allowing="docx,doc,pdf,jpeg,png,jpg">
                                                         <span id="file_upload_error5" class="red" style="display: none; font-size: 13px;">Only <strong>docx, doc, pdf, jpeg, jpg or png </strong>type file supported(<1MB).</span>
                                                     </div>
                                             </div>
@@ -410,9 +422,7 @@
                                                         <strong class="text-danger">No file found!</strong>
                                                     @endif
                                                     <div class="file-zone-emp mb-0">  
-                                                        <input name="emp_adv_info_finger_print" type="file" class="file-type-validation" id="finger_print"
-                                                        
-                                                        data-file-allow="jpeg,png,jpg" >
+                                                        <input name="emp_adv_info_finger_print" type="file" class="file-type-validation" id="finger_print" data-file-allow="jpeg,png,jpg" >
                                                         <span id="file_upload_error6" class="red" style="display: none; font-size: 13px;">Only <strong>jpeg, jpg or png </strong>type file supported(<512kb).</span>
                                                     </div>
                                             </div>
@@ -433,8 +443,7 @@
                                                     @endif
                                                     <div class="file-zone-emp">
                                                         <input name="emp_adv_info_signature" type="file" class="file-type-validation" id="Signature"
-                                                        required-allowing="jpeg,png,jpg"
-                                                        required-error-msg-mime="You can only upload jpeg, jpg or png images">
+                                                        required-allowing="jpeg,png,jpg" data-file-allow='["docx", "doc", "pdf", "jpeg", "png", "jpg"]' required-error-msg-mime="You can only upload jpeg, jpg or png images">
                                                         <span id="file_upload_error7" class="red" style="display: none; font-size: 13px;">Only <strong>jpeg, jpg or png </strong>type file supported(<512kb).</span>
                                                     </div>
                                             </div>
@@ -455,7 +464,7 @@
                                                     @endif
                                                     <div class="file-zone-emp">
                                                         <input name="emp_adv_info_auth_sig" type="file" class="file-type-validation" id="authority_signature" 
-                                                        required-allowing="jpeg,png,jpg">
+                                                        required-allowing="jpeg,png,jpg"  data-file-allow='["docx", "doc", "pdf", "jpeg", "png", "jpg"]'>
                                                         <span id="file_upload_error8" class="red" style="display: none; font-size: 13px;">Only <strong>jpeg, jpg or png </strong>type file supported(<512kb).</span>
                                                     </div>
                                             </div>
@@ -1251,7 +1260,7 @@ function educationHistory(associate_id)
 
    
     //file upload validation....
-    $("#emp_adv_info_birth_cer, #emp_adv_info_city_corp_cer, #emp_adv_info_police_veri, #as_job_appl, #as_cv").change(function(){
+    $("#emp_adv_info_birth_cer, #emp_adv_info_nid_cer, #emp_adv_info_city_corp_cer, #emp_adv_info_police_veri, #as_job_appl, #as_cv").change(function(){
         
         var fileExtension1 = ['docx','doc','pdf','jpeg','png','jpg'];
         var ext = $(this).val().split('.').pop().toLowerCase();

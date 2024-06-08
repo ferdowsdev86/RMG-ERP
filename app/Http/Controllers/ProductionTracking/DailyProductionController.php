@@ -1195,7 +1195,11 @@ class DailyProductionController extends Controller
                     $info['po_id'] = $this->dataExtractInfo($input, 'ID:', 'sl:');
                 }
                 if(strpos($input, 'sl:') !== false){
-                    $info['sl'] = $this->dataExtractInfo($input, 'sl:', 'ss:');
+                    if(strpos($input, 'ss:') !== false){
+                        $info['sl'] = $this->dataExtractInfo($input, 'sl:', 'ss:');
+                    }else{
+                        $info['sl'] = $this->dataExtractInfo($input, 'sl:');
+                    }
                 }
                 if(strpos($input, 'ss:') !== false){
                     $info['ss_id'] = $this->dataExtractInfo($input, 'ss:');

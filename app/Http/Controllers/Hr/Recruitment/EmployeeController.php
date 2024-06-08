@@ -1688,7 +1688,7 @@ class EmployeeController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             $bug = $e->getMessage();
-            return $bug;
+            return response(['type' => 'error', 'msg' => $bug]);
         }
     }
 

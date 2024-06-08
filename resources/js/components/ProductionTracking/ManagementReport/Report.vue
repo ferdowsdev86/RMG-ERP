@@ -29,7 +29,7 @@
                 </div>
                 <!-- End :: Shipment Plan Report -->
                <!-- Start :: Shipment Plan Report ()-->
-                <div v-if="fields.report_type === 'color_wise'">
+                <div v-else-if="fields.report_type === 'color_wise'">
                     <ColorWiseReport :fields="fields" :result_data="resultData"></ColorWiseReport>
                 </div>
                 <!-- End :: Shipment Plan Report -->

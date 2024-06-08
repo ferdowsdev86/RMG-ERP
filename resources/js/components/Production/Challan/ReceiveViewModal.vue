@@ -79,7 +79,7 @@
                                         border-left: 1px solid;
                                         padding-left: 35px;
                                     ">
-                                    <template v-if="resultData.master_data.challan_type == 2">
+                                    <template v-if="[2,4].includes(parseInt(resultData.master_data.challan_type))">
                                         To Address : <br />
                                         {{
                                             resultData.master_data.destination_unit
@@ -109,7 +109,7 @@
                                 font-weight: 800;
                                 font-size: large;
                             ">
-                            Received Challan
+                            {{ parseInt(resultData.master_data.challan_type) === 2 ? 'Wash Received Challan' : 'Rewash Received Challan' }}
                         </p>
 
                         <table class="w-100 border-none" style="display: table; line-height: 19px" :border="view_type=='excel' ? 1 : 0 ">
@@ -184,6 +184,7 @@
                                     <th scope="col" style="text-align: center;">Color</th>
                                     <th scope="col" style="text-align: center;">PO Qty</th>
                                     <th scope="col" style="text-align: center;">Challan Qty</th>
+                                    <th scope="col" style="text-align: center;" v-if="[8,17].includes(parseInt(resultData.master_data.unit_id))">Reject Qty</th>
                                     <th scope="col" style="text-align: center;">Received Qty</th>
                                     <th scope="col" style="text-align: center;">Remarks</th>
                                 </tr>
@@ -221,6 +222,9 @@
                                     <td style="text-align: center;">
                                         {{ order_item.shift_qty }}
                                     </td>
+                                    <td style="text-align: center;"  v-if="[8,17].includes(parseInt(resultData.master_data.unit_id))">
+                                        {{ order_item.reject_qty || 0 }}
+                                    </td>
                                     <td style="text-align: center;">
                                         {{ order_item.received_qty || 0 }}
                                     </td>
@@ -232,6 +236,7 @@
                                     <td style="font-weight: 600 !important;text-align: right;" colspan="7">Total</td>
                                     <td style="font-weight: 600 !important;text-align: center;">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.po_qty||0),0) }}</td>
                                     <td style="font-weight: 600 !important;text-align: center;">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.shift_qty||0),0) }}</td>
+                                    <td style="font-weight: 600 !important;text-align: center;" v-if="[8,17].includes(parseInt(resultData.master_data.unit_id))">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.reject_qty||0),0) }}</td>
                                     <td style="font-weight: 600 !important;text-align: center;">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.received_qty||0),0) }}</td>
                                     <td></td>
                                 </tr>

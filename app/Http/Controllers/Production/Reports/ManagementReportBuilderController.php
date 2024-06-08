@@ -17,11 +17,10 @@ class ManagementReportBuilderController extends Controller
     public function index()
     {
         $data = [
-            'units' => Unit::where('hr_unit_id','<>',5)->select('hr_unit_id','hr_unit_short_name')->get(),
+            'units' => Unit::where('hr_unit_id','<>',5)->select('hr_unit_id','hr_unit_short_name','hr_unit_name')->get(),
             'current_date' => date('Y-m-d', strtotime('-1 day')),
             'today' => date('Y-m-d'),
             'floors' => collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id'),
-
         ];
         $accessUnits = [1, 2, 3, 8];
         $accessUnit = null;

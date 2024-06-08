@@ -1,6 +1,6 @@
 <template>
     <div>
-        <div class="panel m-0" v-if="filterSection">
+        <div class="panel m-0 border-bottom" v-if="filterSection">
             <div class="panel-body py-1">
                 <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
                     <li v-for="(item, k) in getType" :key="k" class="nav-item" style="position:relative;margin-right: 20px;margin-bottom: 10px;">
@@ -12,16 +12,16 @@
                 </ul>
             </div>
 
-            <div class="row px-3" style="display: grid; grid-template-columns: repeat(6, 1fr);">
+            <div class="row px-3 pb-4" style="display: grid; grid-template-columns: repeat(6, 1fr);">
                 <div class="col pb-0">
-                    <div class="form-group has-float-label has-required">
+                    <div class="form-group mb-0 has-float-label has-required">
                         <input type="date" v-model="fields.production_date" @input="getFloorsData" class="form-control" id="incentive-date" required />
                         <label for="incentive-date">Production Date</label>
                     </div>
                 </div>
 
                 <div class="col pb-0">
-                    <div class="form-group has-float-label has-required select-search-group">
+                    <div class="form-group mb-0 has-float-label has-required select-search-group">
                         <v-select
                             v-model="fields.unit_id"
                             label="hr_unit_short_name"
@@ -38,7 +38,7 @@
                 </div>
 
                 <div class="col pb-0" v-if="floorSection">
-                    <div class="form-group m-0 has-float-label select-search-group">
+                    <div class="form-group mb-0 m-0 has-float-label select-search-group">
                         <v-select required v-model="fields.floor_id" :options="floors" label="hr_floor_name" :reduce="floor=>floor.hr_floor_id" id="unit_floor" placeholder="Type to search unit floor ..."  @input="getStylePo">
                             <template slot="no-options">
                                 Type to search unit floor ...
@@ -48,14 +48,14 @@
                     </div>
                 </div>
                 <div class="col pb-0">
-                    <div class="form-group m-0 has-float-label select-search-group">
+                    <div class="form-group mb-0 m-0 has-float-label select-search-group">
                         <v-select  v-model="fields.buyer_id" :options="attributes.buyers" label="b_shortname" :reduce="b=>b.b_id" id="b_id" placeholder="Type to search buyer ...">
                         </v-select>
                         <label for="b_id">Buyer</label>
                     </div>
                 </div>
                 <div class="col pb-0" v-if="styleSection">
-                    <div class="form-group m-0 has-float-label select-search-group">
+                    <div class="form-group mb-0 m-0 has-float-label select-search-group">
                         <v-select v-model="fields.stl_ids" :options="styleList" multiple label="stl_no" :reduce="style=>style.stl_id" id="style_id" placeholder="Type to search style ...">
                             <template slot="no-options">
                                 Type to search style ...
@@ -65,7 +65,7 @@
                     </div>
                 </div>
                 <div class="col pb-0" v-if="indStyleSection">
-                    <div class="form-group m-0 has-float-label select-search-group">
+                    <div class="form-group mb-0 m-0 has-float-label select-search-group">
                         <v-select v-model="fields.stl_id" @search="onStyleSearch" :filterable="true" :options="styleList" label="stl_no" :reduce="style=>style.stl_id" id="ind_style_id" placeholder="Type to search style ...">
                             <template slot="no-options">
                                 Type to search style ...
@@ -75,7 +75,7 @@
                     </div>
                 </div>
                 <div class="col pb-0" v-if="orderSection">
-                    <div class="form-group has-float-label">
+                    <div class="form-group mb-0 has-float-label">
                         <v-select v-model="fields.order_id" :filterable="true" :options="order_list" label="order_code" :reduce="(order) =>order.order_id" id="order_id" @search="onOrderSearch" placeholder="Search order No. ...">
                             <template slot="no-options">
                                 Type to search Order No. ...
@@ -86,32 +86,32 @@
                     </div>
                 </div>
                 <div class="col pb-0" v-if="poSection">
-                    <div class="form-group m-0 has-float-label select-search-group">
+                    <div class="form-group mb-0 m-0 has-float-label select-search-group">
                         <v-select  v-model="fields.po_ids" :options="poList" multiple label="full_name" :reduce="po=>po.po_id" id="po_id" placeholder="Type to search po ...">
                         </v-select>
                         <label for="po_id">PO</label>
                     </div>
                 </div>
                 <div class="col pb-0" v-if="poInputSection">
-                    <div class="form-group has-float-label">
+                    <div class="form-group mb-0 has-float-label">
                         <input type="text" v-model="fields.po_no" class="form-control" id="input_po_id" placeholder="Search PO" autocomplete="off" />
                         <label for="input_po_id">PO</label>
                     </div>
                 </div>
                 <div class="col pb-0" v-if="dateSection">
-                    <div class="form-group has-float-label">
+                    <div class="form-group mb-0 has-float-label">
                         <input type="date" v-model="fields.from_delivery_date" class="form-control" id="from_delivery_date" autocomplete="off" />
                         <label for="from_delivery_date">From Delivery Date</label>
                     </div>
                 </div>
                 <div class="col pb-0" v-if="dateSection">
-                    <div class="form-group has-float-label">
+                    <div class="form-group mb-0 has-float-label">
                         <input type="date" v-model="fields.to_delivery_date" class="form-control" id="to_delivery_date" autocomplete="off" />
                         <label for="to_delivery_date">To Delivery Date</label>
                     </div>
                 </div>
                 <div class="col pb-0" style="grid-column: 6/6;">
-                    <div class="form-group text-center pull-right">
+                    <div class="form-group mb-0 text-center pull-right">
                         <button type="button" class="btn btn-primary" @click="filter()">
                             <i class="fa fa-search"></i> Generate
                         </button>
@@ -121,7 +121,7 @@
         </div>
 
         <div class="report-section bg-white" id="report-section-container">
-            <div class="section">
+            <div class="section border-top mt-1 pt-3">
                 <template v-if="['cutting_daily_production','wash_send_receive'].includes(fields.report_type)">
                     <div v-if="loading" class="animationLoading w-100" id="report">
                         <div id="container-loader">
@@ -135,7 +135,7 @@
                         <div id="seven"></div>
                     </div>
                     <div v-else >
-                        <div class="row" id="printArea" style="position: relative;">
+                        <div class="row" id="printArea" style="position: relative;" v-if="renderHtml">
                             <button type="button" class="btn btn-sm btn-primary"  style="position: absolute;top: 30px;left: 30px;z-index: 999;"  @click="filterSectionToggle()"><i class="fa" :class="!filterSection ? 'fa-filter' : 'fa-times'" aria-hidden="true"></i></button>
                             <button type="button" @click="excelDownload()"  class="btn btn-sm btn-success hidden-print" style="position: absolute;top: 30px;left: 70px;z-index: 999;"><i class="fa fa-file-excel-o"></i></button>
 
@@ -275,7 +275,7 @@ export default {
         this.orderSection=true;
         this.poInputSection=true;
         this.dateSection=true;
-        this.filterSection = false;
+        this.filterSection = true;
         this.getFloors();
     },
     methods: {
@@ -420,14 +420,14 @@ export default {
             this.loading=false;
             this.reportShow = false;
             this.fields.report_type = report_type;
-            this.fields.unit_id =   null;
-            this.fields.production_date =  "";
-            this.fields.floor_id =  null;
+            // this.fields.unit_id =   null;
+            // this.fields.production_date =  "";
+            // this.fields.floor_id =  null;
             this.fields.buyer_id =  null;
             this.fields.po_no =  null;
             this.fields.stl_ids = [];
             this.fields.po_ids = [];
-            this.floors = [];
+            // this.floors = [];
             this.styleList = [];
             this.poList = [];
             this.floorSection=true;
@@ -441,12 +441,12 @@ export default {
             this.tableData= [];
             this.headerData= [];
             this.by_qr= [];
-            this.fields.unit_id = this.attributes.unit_id;
+            // this.fields.unit_id = this.attributes.unit_id;
 
 
             if(['cutting_daily_production','sewing_line_wise','finishing_line_wise','wash_send_receive'].includes(this.fields.report_type))
             {
-                this.fields.production_date = this.attributes.current_date;
+                // this.fields.production_date = this.attributes.current_date;
                 this.indStyleSection=true;
                 this.poInputSection=true;
                 this.dateSection=true;
@@ -455,28 +455,28 @@ export default {
                     this.orderSection=true;
                 }
 
-                this.getFloors();
-                this.filter();
+                // this.getFloors();
+                // this.filter();
             }else if(['cut_to_ship'].includes(this.fields.report_type))
             {
                 this.floorSection=false;
                 this.indStyleSection=true;
                 this.poInputSection=true;
                 this.orderSection=true;
-                this.fields.production_date = this.attributes.today;
-                this.filter();
+                // this.fields.production_date = this.attributes.today;
+                // this.filter();
             }else if(['color_wise'].includes(this.fields.report_type))
             {
                 this.floorSection=false;
                 this.indStyleSection=true;
                 this.poInputSection=true;
                 this.orderSection=true;
-                this.fields.production_date = this.attributes.current_date;
-                this.filter();
+                // this.fields.production_date = this.attributes.current_date;
+                // this.filter();
             }else{
                 this.styleSection=true;
                 this.poSection=true;
-                this.getFloors();
+                // this.getFloors();
             }
             if(this.static_layout_reports.includes(this.fields.report_type))
             {
@@ -485,7 +485,7 @@ export default {
 
             if(this.fields.report_type !== 'cut_to_ship')
             {
-                this.fields.production_date = this.attributes.current_date;
+                // this.fields.production_date = this.attributes.current_date;
             }
 
             // if((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped','import_payment_history']).includes(this.fields.report_type))
@@ -658,11 +658,13 @@ export default {
     },
 
     mounted() {
-        if(this.fields.report_type !== 'cut_to_ship')
-        {
+
+        // if(this.fields.report_type !== 'cut_to_ship')
+        // {
             this.fields.production_date = this.attributes.current_date;
-            this.filter();
-        }
+            // this.filter();
+            this.filterSection = true;
+        // }
         // this.fields.month = this.attributes.current_month;
         // if (this.attributes.input.report_type !== undefined && this.attributes.input.report_type !== "") {
         //     this.fields.report_type = this.attributes.input.report_type;

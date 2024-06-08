@@ -23,7 +23,7 @@
                                         </div>
                                     </center>
                                 </div>
-                                <p class="text-center">Daily - <input type="date" v-model="dailyDate"
+                                <p class="text-center">Daily - <input type="date" v-model="previous_date"
                                         @change.prevent="handleDateChange" /></p>
                             </div>
                             <div class="col-md-5 extra-45">
@@ -56,8 +56,7 @@
                                     <tbody>
                                         <tr>
                                             <td style="height:38px;text-align: left;"><b style="font-size: 11px;">Buyer Wise Daily Production</b></td>
-                                            <td style="height:38px;text-align: right;"><b style="font-size: 11px;"><input type="date" v-model="previous_date"
-                                        @change.prevent="dailyProductionReport" /></b></td>
+                                            <td style="height:38px;text-align: right;"><input type="date" class="form-control float-right" style="width:120px;" v-model="previous_date"  @change.prevent="dailyProductionReport" /></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -1530,7 +1529,7 @@ export default {
         },
         getDeptAttnData() {
             this.deptAttnLoading = true;
-            axios.get('production/dept-attn-data', {
+            axios.get('/production/dept-attn-data', {
                 params: {
                     unit_id: this.selectedUnit,
                     production_date: this.dailyDateDept
@@ -1557,7 +1556,7 @@ export default {
         },
         getOTData() {
             this.deptAttnOTLoading = true;
-            axios.get('production/dept-ot-data', {
+            axios.get('/production/dept-ot-data', {
                 params: {
                     unit_id: this.selectedUnit,
                     production_date: this.dailyDateOT
@@ -1592,7 +1591,7 @@ export default {
         },
         getManpowerData() {
             this.manPLoading = true;
-            axios.get('production/daily-manpower-data', {
+            axios.get('/production/daily-manpower-data', {
                 params: {
                     unit_id: this.selectedUnit,
                     production_date: this.dailyDateMp
@@ -1622,7 +1621,7 @@ export default {
         },
         getMonthlyEfficiency() {
             this.fourthLoading = true;
-            axios.get('production/monthly-efficiency-data', {
+            axios.get('/production/monthly-efficiency-data', {
                 params: {
                     unit_id: this.selectedUnit,
                     selectedMonth: this.monthlyDate
@@ -1650,7 +1649,7 @@ export default {
         },
         getDailyEfficiency() {
             this.thirdLoading = true;
-            axios.get('production/daily-efficiency-data', {
+            axios.get('/production/daily-efficiency-data', {
                 params: {
                     unit_id: this.selectedUnit,
                     production_date: this.dailyDate
@@ -2148,7 +2147,7 @@ export default {
             };
             chart.on('click', params => {
                 this.firstLoading = true;
-                this.getSummaryData(this.dailyDate, params.name, 'production');
+                this.getSummaryData(this.previous_date, params.name, 'production');
                 return false;
             });
             chart.setOption(options);
@@ -2232,8 +2231,9 @@ export default {
             this.firstLoading = true;
             axios.get('/production', {
                 params: {
-                    dailyDate: this.dailyDate,
-                    unit_id: this.selectedUnit
+                    dailyDate: this.previous_date,
+                    unit_id: this.selectedUnit,
+                    changed_date_status:'no'
                 }
             })
                 .then(response => {
@@ -2245,6 +2245,7 @@ export default {
                     this.firstLoading = false;
                     this.date_wise_prod = response.data.prod_data // develop
                     this.previous_date = response.data.previousDate;
+                    this.dailyDate = response.data.previousDate;
                 })
                 .catch(error => {
                     console.error('API error:', error);
@@ -2257,7 +2258,8 @@ export default {
             axios.get('/production', {
                 params: {
                     dailyDate: this.previous_date,
-                    unit_id: this.selectedUnit
+                    unit_id: this.selectedUnit,
+                    changed_date_status:'yes'
                 }
             })
                 .then(response => {
@@ -2268,6 +2270,7 @@ export default {
                     this.modalData = response.data;
                     this.firstLoading = false;
                     this.date_wise_prod = response.data.prod_data // develop
+                    this.dailyDate = response.data.previousDate;
                     this.previous_date = response.data.previousDate;
                 })
                 .catch(error => {
@@ -2312,7 +2315,7 @@ export default {
         },
         getSummaryData(param1, param2, summaryType) {
             if(summaryType == 'efficiency'){
-                axios.get('production/daily-efficiency-data', {
+                axios.get('/production/daily-efficiency-data', {
                     params: {
                         unit_id: this.selectedUnit,
                         production_date: param1

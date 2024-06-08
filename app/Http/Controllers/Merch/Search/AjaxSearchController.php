@@ -246,6 +246,23 @@ class AjaxSearchController extends Controller
         return response()->json($data);
     }
 
+    public function orderSearch(Request $request)
+    {
+        $data = [];
+        if ($request->has('keyword')) {
+            $search = $request->keyword;
+            $data = DB::table('mr_order_entry')
+                ->select("order_id", 'order_code')
+                ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
+                ->where(function ($q) use ($search) {
+                    $q->where("order_code", "LIKE", "%{$search}%");
+                })
+                ->take(30)
+                ->get();
+        }
+        return response()->json($data);
+    }
+
     public function poNo(Request $request)
     {
         $data = [];

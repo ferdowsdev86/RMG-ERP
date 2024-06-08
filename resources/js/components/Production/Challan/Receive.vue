@@ -159,15 +159,33 @@
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 4">
                                                             <v-select
-                                                :options="attributes.units"
-                                                label="hr_unit_short_name"
-                                                :placeholder="column.title"
-                                                class="table-select text-custom"
-                                                            :reduce="(unit) => unit.hr_unit_id"
-                                                :style="{ width: column.width || '100%' }"
-                                                v-model="options.filter.to_unit"
-                                            ></v-select>
+                                                                :options="attributes.units"
+                                                                label="hr_unit_short_name"
+                                                                :placeholder="column.title"
+                                                                class="table-select text-custom"
+                                                                            :reduce="(unit) => unit.hr_unit_id"
+                                                                :style="{ width: column.width || '100%' }"
+                                                                v-model="options.filter.to_unit"
+                                                            ></v-select>
                                                             <!-- <input type="text" name="filter" id="filter_category" v-model="options.filter.to_unit" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" /> -->
+                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8595;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8593;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                                &#8593; &#8595;
+                                                            </span>
+                                                        </template>
+                                                        <template v-else-if="column.orderable && index == 6">
+                                                            <v-select v-model="options.filter.challan_type_name"
+                                                                :options="challan_types"
+                                                                label="key"
+                                                                :reduce="(ct) => ct.value" id="challan_type_name"
+                                                                placeholder="Select Challan Type"
+                                                                style="font-weight: normal;color: #758489;width: 150px;height: 39px;padding: 0;">
+                                                            </v-select>
                                                             <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>
@@ -194,6 +212,9 @@
                                                         <template v-else-if="column.type === 'text'">
                                                             <template v-if="column.key === 'challan_no'">
                                                                 <span :style="attributes.edit && parseInt(row.receive_status) !== 1 ? 'cursor:pointer;' : ''" :class="attributes.edit && parseInt(row.receive_status) !== 1 ? 'text-primary' : ''" @click="attributes.edit && parseInt(row.receive_status) !== 1 ? edit(row.id) : null">{{ row[column.key] }}</span>
+                                                            </template>
+                                                            <template v-else-if="column.key === 'challan_type_name'">
+                                                                {{ challan_types.find(item => parseInt(item.value) === parseInt(row.challan_type))?.key }}
                                                             </template>
                                                             <template v-else>
                                                                 {{ row[column.key] }}
@@ -308,7 +329,7 @@
                 defaultOrder: "",
                 checkPerPage: "",
                 oldRowIndex: "",
-                challan_types:[{key:'Export', value:0},{key:'General',value:1}],
+                challan_types:[{key:'Wash',value:2},{key:'Rewash',value:4}],
                 showPerPage: [10, 20, 30, 50, 100, "All"],
                 dataUrl: window.location.origin + "/production/challan/receive-list-data",
 
@@ -366,6 +387,14 @@
                             textAlign: "center",
                         },
                         {
+                            title: "Challan Type",
+                            type: "text",
+                            key: "challan_type_name",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
                             title: "Send By",
                             type: "text",
                             key: "sender",
@@ -403,6 +432,7 @@
                         to_date: "",
                         from_unit: "",
                         to_unit: "",
+                        challan_type_name:""
                     },
                 },
                 tableData: [],
@@ -435,15 +465,18 @@
             },
             "options.filter.to_unit": function () {
                 this.getListData();
+            },
+            "options.filter.challan_type_name": function () {
+                this.getListData();
             }
         },
 
         created() {},
         computed: {},
         methods: {
-            challanTypeChange(){
-                this.getListData();
-            },
+            // challanTypeChange(){
+            //     this.getListData();
+            // },
             //Start::DataTable
             async getListData(url) {
                 this.options.loader = true;

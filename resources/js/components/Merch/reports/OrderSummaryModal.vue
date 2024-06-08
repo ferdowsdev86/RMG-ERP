@@ -47,7 +47,7 @@
                                         <th class="border-right py-1 fwn"> {{ item.brand }}</th>
 
                                         <td  class="border-0 py-1 table-active font-weight-bold">Order Quantity </td>
-                                        <th class="border-right py-1 fwn"> {{ item.order_qty }}</th>
+                                        <th class="border-right py-1 fwb"> {{ item.order_qty }}</th>
                                     </tr>
                                     <tr class="border">
                                         <td  class="border-0 py-1 table-active font-weight-bold">Item </td>
@@ -117,7 +117,7 @@
                                     <a class="nav-link" id="stock-tab" data-bs-toggle="tab" role="tab" aria-controls="stock" aria-selected="false" tabindex="0"> <i class="fa fa-list-alt"></i> Stock</a>
                                 </li> -->
                                 <li class="nav-item" role="presentation">
-                                    <a class="nav-link" :class="activeTab == 'production_count'?'active':''" @click="onChangeTag('production_count')" id="production-tab" data-bs-toggle="tab" role="tab" aria-controls="production" aria-selected="false" tabindex="0"> <i class="fa fa-list-alt"></i> Production</a>
+                                    <a class="nav-link" :class="activeTab == 'production_count'?'active':''" @click="onChangeTag('production_count')" id="production-tab" data-bs-toggle="tab" role="tab" aria-controls="production" aria-selected="false" tabindex="0"> <i class="fa fa-product-hunt" aria-hidden="true"></i> Production</a>
                                 </li>
                                 <!-- <li class="nav-item" role="presentation">
                                     <a class="nav-link" :class="activeTab == 'defect_product'?'active':''" @click="onChangeTag('defect_product')" id="defect-tab" data-bs-toggle="tab" role="tab" aria-controls="defect" aria-selected="false" tabindex="0"> <i class="fa fa-list-alt"></i> Defect</a>

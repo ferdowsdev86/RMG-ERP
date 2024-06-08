@@ -69,7 +69,7 @@
                                         border-left: 1px solid;
                                         padding-left: 35px;
                                     ">
-                                    <template v-if="resultData.master_data.challan_type == 2">
+                                    <template v-if="[2,4].includes(parseInt(resultData.master_data.challan_type))">
                                         To Address : <br />
                                         {{
                                             resultData.master_data.destination_unit
@@ -99,9 +99,66 @@
                                 font-weight: 800;
                                 font-size: large;
                             ">
-                            Received Challan
+                            {{ parseInt(resultData.master_data.challan_type) === 2 ? 'Wash Received Challan' : 'Rewash Received Challan' }}
                         </p>
+                        <table class="w-100 border-none" style="display: table; line-height: 19px" :border="view_type=='excel' ? 1 : 0 ">
+                            <tr>
+                                <td style="font-weight: 800;">
+                                    Challan No :
+                                    {{ resultData.master_data.challan_no }}
+                                </td>
+                                <td>
+                                    Driver Name :
+                                    {{ resultData.master_data.driver_name }}
+                                </td>
+                                <td>
+                                    Shiping Mode :
+                                    {{
+                                            resultData.master_data
+                                                .shipping_mode_name
+                                    }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    Transport Name :
+                                    {{ resultData.master_data.transport_name }}
+                                </td>
+                                <td>
+                                    Drever Licence No :
+                                    {{ resultData.master_data.licence_no }}
+                                </td>
+                                <td>
+                                    Challan Date :
+                                {{ resultData.master_data.challan_date }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    Lock No :
+                                    {{ resultData.master_data.lock_no }}
+                                </td>
+                                <td>
+                                    Driver Contact No :
+                                    {{ resultData.master_data.contact }}
+                                </td>
+                                <td>
+                                    Transport In Date :
+                                    {{ resultData.master_data.transport_in_date }}
+                                </td>
 
+                            </tr>
+                            <tr>
+                                <td colspan="2">
+                                    Destination :
+                                    {{ resultData.master_data.destination }}
+                                </td>
+                                <td>
+                                    Vechicle No :
+                                    {{ resultData.master_data.vehicle_no }}
+                                </td>
+                            </tr>
+                        </table>
                         <table
                             class="table table-sm table-bordered table-hover mt-2" style="display: table" >
                             <thead>
@@ -115,6 +172,7 @@
                                     <th scope="col" style="text-align: center;">Color</th>
                                     <th scope="col" style="text-align: center;">PO Qty</th>
                                     <th scope="col" style="text-align: center;">Challan Qty</th>
+                                    <th scope="col" style="text-align: center;" v-if="[8,17].includes(parseInt(resultData.master_data.unit_id))">Reject Qty</th>
                                     <th scope="col" style="text-align: center;">Received Qty <button class="btn btn-sm btn-warning" @click="copyShiftQty" title="Received All Challan Qty"><i class="fa fa-copy"></i></button></th>
                                 </tr>
                             </thead>
@@ -151,6 +209,9 @@
                                     <td style="text-align: center;">
                                         {{ order_item.shift_qty }}
                                     </td>
+                                    <td style="text-align: center;"  v-if="[8,17].includes(parseInt(resultData.master_data.unit_id))">
+                                        {{ order_item.reject_qty || 0 }}
+                                    </td>
                                     <td style="text-align: center;">
                                        <input type="text" v-model="order_item.received_qty" class="form-control text-center">
                                     </td>
@@ -159,6 +220,7 @@
                                     <td style="font-weight: 600 !important;text-align: right;" colspan="7">Total</td>
                                     <td style="font-weight: 600 !important;text-align: center;">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.po_qty||0),0) }}</td>
                                     <td style="font-weight: 600 !important;text-align: center;">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.shift_qty||0),0) }}</td>
+                                    <td style="font-weight: 600 !important;text-align: center;" v-if="[8,17].includes(parseInt(resultData.master_data.unit_id))">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.reject_qty||0),0) }}</td>
                                     <td style="font-weight: 600 !important;text-align: center;">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.received_qty||0),0) }}</td>
                                 </tr>
                             </tbody>

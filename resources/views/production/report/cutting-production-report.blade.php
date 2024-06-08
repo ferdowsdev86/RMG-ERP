@@ -1,13 +1,13 @@
 
 <div class="row fs-10 m-0">
-    <div class="col-sm-12 table-responsive">
-        <table class="table table-bordered" style="width: 100% !important;">
+    <div class="col-sm-12 table-responsive pt-0">
+        <table class="table table-borderless table-sm m-0" style="width: 100% !important;">
             <thead>
                 <tr class="text-center">
-                    <th colspan="13" style="text-align: center; font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 22px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{{$headerData['unit_name']}}</th>
+                    <th colspan="18" style="text-align: center; font-weight: bold;vertical-align: middle; font-size: 22px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{{$headerData['unit_name']}}</th>
                 </tr>
                 <tr class="text-center">
-                    <th colspan="13" style="text-align: center; font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 16px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">Cutting Production Report</th>
+                    <th colspan="18" style="text-align: center; font-weight: bold;vertical-align: middle; font-size: 16px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">Cutting Production Report</th>
                 </tr>
             </thead>
         </table>

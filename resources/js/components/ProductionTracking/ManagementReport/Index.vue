@@ -1,22 +1,18 @@
 <template>
     <div>
-        <div class="panel">
+        <div class="panel m-0" v-if="filterSection">
             <div class="panel-body py-1">
                 <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
                     <li v-for="(item, k) in getType" :key="k" class="nav-item" style="position:relative;margin-right: 20px;margin-bottom: 10px;">
                         <a @click="reportChange(item.value)" data-toggle="tab" class="amend-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true"
                             :href="'#tab_' + item.value" :class="item.value === fields.report_type ? 'active' : ''">
                            {{ item.key }}
-
                         </a>
                     </li>
                 </ul>
             </div>
-        </div>
 
-        <div class="report-section bg-white" id="report-section-container" style="min-height: 500px;">
-            <div class="row px-3" style="display: grid;
-    grid-template-columns: repeat(6, 1fr);">
+            <div class="row px-3" style="display: grid; grid-template-columns: repeat(6, 1fr);">
                 <div class="col pb-0">
                     <div class="form-group has-float-label has-required">
                         <input type="date" v-model="fields.production_date" @input="getFloorsData" class="form-control" id="incentive-date" required />
@@ -116,24 +112,15 @@
                 </div>
                 <div class="col pb-0" style="grid-column: 6/6;">
                     <div class="form-group text-center pull-right">
-                        <button
-                            type="button"
-                            class="btn btn-primary"
-                            @click="filter()"
-                        >
+                        <button type="button" class="btn btn-primary" @click="filter()">
                             <i class="fa fa-search"></i> Generate
                         </button>
                     </div>
                 </div>
             </div>
-            <!-- <router-view
-                :key="$route.path"
-                :attributes="attributes"
-                :fields="fields"
-                :availcolumn="availableColumn"
-                :static_reports="static_layout_reports"
-                v-if="reportShow">
-            </router-view> -->
+        </div>
+
+        <div class="report-section bg-white" id="report-section-container">
             <div class="section">
                 <template v-if="['cutting_daily_production','wash_send_receive'].includes(fields.report_type)">
                     <div v-if="loading" class="animationLoading w-100" id="report">
@@ -148,14 +135,11 @@
                         <div id="seven"></div>
                     </div>
                     <div v-else >
-                        <div class="row" id="printArea">
-                            <div class="col-md-12 pl-5"  v-if="renderHtml">
-                                <!-- <a :href="urldata" target="_blank" class="btn btn-xs btn-success hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
-                                    <i class="fa fa-file-excel-o"></i>
-                                </a> -->
-                                <button type="button" @click="excelDownload()"  class="btn btn-xs btn-success hidden-print"><i class="fa fa-file-excel-o"></i></button>
-                            </div>
-                            <div class="col-md-12" v-html="renderHtml" style="font-family: Poppins, sans-serif;"></div>
+                        <div class="row" id="printArea" style="position: relative;">
+                            <button type="button" class="btn btn-sm btn-primary"  style="position: absolute;top: 30px;left: 30px;z-index: 999;"  @click="filterSectionToggle()"><i class="fa" :class="!filterSection ? 'fa-filter' : 'fa-times'" aria-hidden="true"></i></button>
+                            <button type="button" @click="excelDownload()"  class="btn btn-sm btn-success hidden-print" style="position: absolute;top: 30px;left: 70px;z-index: 999;"><i class="fa fa-file-excel-o"></i></button>
+
+                            <div class="col-md-12 pt-0" v-html="renderHtml" style="font-family: Poppins, sans-serif;"></div>
                         </div>
                     </div>
                 </template>
@@ -257,6 +241,7 @@ export default {
             poInputSection:false,
             poSection:false,
             dateSection:false,
+            filterSection:false
         };
     },
     props: ["attributes"],
@@ -290,9 +275,21 @@ export default {
         this.orderSection=true;
         this.poInputSection=true;
         this.dateSection=true;
+        this.filterSection = false;
         this.getFloors();
     },
     methods: {
+        filterSectionToggle()
+        {
+            this.filterSection=!this.filterSection;
+            if(this.filterSection)
+            {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            }
+        },
         openNav(type, category) {
             let flag = 0;
             let set = 0;
@@ -333,6 +330,7 @@ export default {
         },
 
         filter() {
+            this.filterSection = false;
             this.fields.action = 'web';
             var query = $.param(this.fields);
             if(['cutting_daily_production','wash_send_receive'].includes(this.fields.report_type))
@@ -355,6 +353,10 @@ export default {
                         if (response.data.type === "success") {
                             this.renderHtml = response.data.value;
                             this.urldata = excel_url + query;
+                            window.scrollTo({
+                                top: 200,
+                                behavior: 'smooth'
+                            });
                         }
                     }).catch((error) => {
                         console.log(error);
@@ -370,6 +372,10 @@ export default {
                             this.headerData = response.data.heading;
                             this.by_qr = response.data.by_qr;
                             this.loading = false;
+                            window.scrollTo({
+                                top: 300,
+                                behavior: 'smooth'
+                            });
                         } else {
                             $.notify(response.data.message, response.data.type);
                         }
@@ -751,5 +757,21 @@ body {
 .sticky-header{
     position: sticky;
     top: 0;
+}
+.filter-div{
+    position: fixed;
+    top: 80px;
+    right: 0px;
+    width: 30px;
+    height: 30px;
+    background: #2fa360;
+    box-shadow: 0 0px 1px rgba(0, 0, 0, 0.5);
+    text-align: center;
+    padding-top: 0px;
+    box-sizing: border-box;
+    font-size: 18px;
+    color: white;
+    border-radius: 3px;
+    z-index: 9999;
 }
 </style>

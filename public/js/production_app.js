@@ -22098,7 +22098,7 @@ __webpack_require__.r(__webpack_exports__);
         this.loading = true;
         this.po_loading = false;
         this.fields.action = 'web';
-        axios.post(this.url + "/production-tracking/finishing_wip_report", this.fields).then(function (response) {
+        axios.post(this.url + "/production-tracking/finishing_wip_report2", this.fields).then(function (response) {
           // console.table(response.data.value)
           if (response.data.type === "success") {
             _this.tableData = response.data.value;
@@ -22135,7 +22135,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     downloadExcel: function downloadExcel() {
       this.fields.action = 'excel';
-      window.open(location.origin + '/production-tracking/finishing_wip_report_excel?' + $.param(this.fields), '_blank');
+      window.open(location.origin + '/production-tracking/finishing_wip_report_excel2?' + $.param(this.fields), '_blank');
     },
     getFloors: function getFloors() {
       var _this2 = this;
@@ -28490,7 +28490,7 @@ __webpack_require__.r(__webpack_exports__);
         this.loading = true;
         this.po_loading = false;
         this.fields.action = 'web';
-        axios.post(this.url + "/production-tracking/sewing_wip_report_new", this.fields).then(function (response) {
+        axios.post(this.url + "/production-tracking/sewing_wip_report_prod", this.fields).then(function (response) {
           // console.table(response.data.value)
           if (response.data.type === "success") {
             _this.tableData = response.data.value;
@@ -28531,7 +28531,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     downloadExcel: function downloadExcel() {
       this.fields.action = 'excel';
-      window.open(location.origin + '/production-tracking/sewing_wip_report_new?' + $.param(this.fields), '_blank');
+      window.open(location.origin + '/production-tracking/sewing_wip_report_prod?' + $.param(this.fields), '_blank');
     },
     getFloors: function getFloors() {
       var _this2 = this;

@@ -1,7 +1,7 @@
 
 <div class="row fs-10 m-0">
-    <div class="col-sm-12 table-responsive pt-0">
-        <table class="table table-bordered" style="width: 100% !important;">
+    <div class="col-sm-12 table-responsive pt-0 pb-0">
+        <table class="table table-bordered mb-0" style="width: 100% !important;">
             <thead>
                     <tr class="text-center">
                         <th colspan="18" style="text-align: center; font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 22px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{{$headerData['unit_name']}}</th>

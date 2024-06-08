@@ -439,7 +439,10 @@ class GRNController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
-    {
+    {   
+        if(DB::table('pms.goods_received_notes')->where('purchase_order_id', $request->purchase_order_id)->where('challan', $request->challan)->exists()){
+            return $this->backWithWarning('Challan no already in use for this order, try again with different challan no.');
+        }
         $this->validate($request, [
             // 'received_date' => 'required|date',
             // 'reference_no'  => "required|unique:pms.goods_received_notes|max:100",
@@ -458,6 +461,7 @@ class GRNController extends Controller
             ]);
         }
         $purchaseOrder=PurchaseOrder::findOrFail($request->purchase_order_id);
+        // return $purchaseOrder;
         DB::beginTransaction();
         try{
             $prefix = $request->prefix;

@@ -29,13 +29,20 @@ class LTLService
                     ->leftJoin('hr_unit as u','b.unit_id','u.hr_unit_id')
                     ->selectRaw("b.id, b.unit_id, CONCAT(CONCAT(b.bank_name,' (',b.number),')') as bank")
                     ->get();
+        
+        $currencies = pms_currencies()->map(function ($currency) {
+            return [
+                'value' => $currency->id,
+                'label' => $currency->code,
+                'symbol' => $currency->symbol
+            ];
+        })->toArray();
 
         return [
             'banks' => collect($banks)->keyBy('id'),
-            'units' => collect(unit_by_id())->where('hr_unit_id', '<>', 5)->all()
+            'units' => collect(unit_by_id())->where('hr_unit_id', '<>', 5)->all(),
+            'currencies' => $currencies,
         ];
-
-        // return [];
     }
 
     public function dataTable($request)
@@ -65,6 +72,7 @@ class LTLService
             $ltl = LTL::create([
                 'unit_id' => $request->unit_id,
                 'bank_id' => (int)$request->bank_id,
+                'currency_id' => (int)$request->currency_id,
                 'start_date' => $request->start_date,
                 'end_date' => $request->end_date,
                 'sattlement_date' => null,
@@ -85,7 +93,10 @@ class LTLService
                     'interest' => $payment['interest_amount'],
                     'principal' => $payment['principal'],
                     'outstanding' => $payment['outstanding_amount'],
-                    'status' => LTLInstallment::STATUS_PROVISIONED
+                    'status' => LTLInstallment::STATUS_PROVISIONED,
+                    'is_edited' => false,
+                    'created_at' => Carbon::now(),
+                    'created_by' => auth()->user()->id,
                 ]);
 
                 $ltl->installmentBackup()->create([

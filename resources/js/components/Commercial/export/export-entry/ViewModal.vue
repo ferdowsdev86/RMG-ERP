@@ -2365,10 +2365,9 @@
                                                     </p>
                                                 </template>
                                                 <template v-else-if="parseInt(item.country_id) === 233">
-                                                    <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;text-transform:uppercase;">Leuru S.A. remit payment to:</b></p>
+                                                    <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;text-transform:uppercase;">Martex S.A. remit payment to:</b></p>
                                                     <p style="margin:0;">
                                                         <b>
-                                                            Martex s.a. remit payment to:<br>
                                                             Beneficiary: Levi Strauss de México S.A. de C.V.<br>
                                                             Bank: Bank of America<br>
                                                             Account #: 1459027976<br>

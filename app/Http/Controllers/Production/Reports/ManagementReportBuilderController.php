@@ -32,7 +32,7 @@ class ManagementReportBuilderController extends Controller
             }
         }
         $data['unit_id'] = $accessUnit ?? auth()->user()->unit_permissions()[0];
-
+        $data['buyers']  = DB::table('mr_buyer')->select('b_id','b_shortname')->get();
         return view('production.management.index', compact('data'));
     }
 
@@ -119,6 +119,9 @@ class ManagementReportBuilderController extends Controller
             ->when(isset($input['stl_id']), function ($q) use ($input) {
                 $q->where('b.mr_style_stl_id', $input['stl_id']);
             })
+            ->when(isset($input['buyer_id']), function ($q) use ($input) {
+                $q->where('b.mr_buyer_b_id', $input['buyer_id']);
+            })
             ->when(isset($input['order_id']) && $input['order_id'] != '', function ($q) use ($input) {
                 $q->where('b.order_id', $input['order_id']);
             })
@@ -159,6 +162,9 @@ class ManagementReportBuilderController extends Controller
             ->where('dp.prod_unit_id', $input['unit_id'])
             ->when(isset($input['stl_id']), function ($q) use ($input) {
                 $q->where('b.mr_style_stl_id', $input['stl_id']);
+            })
+            ->when(isset($input['buyer_id']), function ($q) use ($input) {
+                $q->where('b.mr_buyer_b_id', $input['buyer_id']);
             })
             ->when(isset($input['order_id']) && $input['order_id'] != '', function ($q) use ($input) {
                 $q->where('b.order_id', $input['order_id']);
@@ -290,6 +296,9 @@ class ManagementReportBuilderController extends Controller
         $stl_id = isset($input['stl_id']) ? $input['stl_id']  : null;
         $order_id = isset($input['order_id']) ? $input['order_id'] : null;
         $po_no = isset($input['po_no']) ? $input['po_no'] : null;
+        $buyer_id = isset($input['buyer_id']) ? $input['buyer_id'] : null;
+        $from_date = isset($input['from_delivery_date']) ? $input['from_delivery_date'] : null;
+        $to_date = isset($input['to_delivery_date']) ? $input['to_delivery_date'] : null;
         $buyers = DB::table('mr_buyer')->select('b_shortname','b_id')->orderBy('b_id','asc')->get();
         $purchaseOrders = DB::table('mr_purchase_order as po')
         ->leftJoin('mr_order_entry as o', 'o.order_id', 'po.mr_order_entry_order_id')
@@ -301,6 +310,12 @@ class ManagementReportBuilderController extends Controller
         })
         ->when($order_id,function($q) use ($order_id){
             $q->where('o.order_id',$order_id);
+        })
+        ->when($buyer_id,function($q) use ($buyer_id){
+            $q->where('o.mr_buyer_b_id',$buyer_id);
+        })
+        ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
+            $q->where('po.po_ex_fty',[$from_date,$to_date]);
         })
         ->when($unit_id,function($q) use ($unit_id){
             $q->where('o.unit_id',$unit_id);
@@ -412,12 +427,16 @@ class ManagementReportBuilderController extends Controller
                     $order->order_no = $ord->order_code;
                     $order->po_list = [];
                     foreach ($o as $okey => $po) {
+
                         $flag = false;
                         $poData                       = (Object)[];
                         $poData->po_id                = $po->po_id;
                         $poData->po_no                = $po->po_no;
                         $poData->po_ex_fty            = $po->po_ex_fty;
                         $poData->po_qty               = $po->po_qty;
+                        $poData->clr_name             = $po->clr_name;
+                        $poData->clr_code             = $po->clr_code;
+                        $poData->clr_addt_name        = $po->clr_addt_name;
                         $poData->shipped_qty          = $getPacking[$po->po_id] ?? 0;
                         if($poData->shipped_qty > 0)
                         {

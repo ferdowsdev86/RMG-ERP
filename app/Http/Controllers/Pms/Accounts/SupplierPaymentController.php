@@ -34,9 +34,9 @@ class SupplierPaymentController extends Controller
         return response()->json($this->supplier_payment->store($request));
     }
 
-    public function paymentJournal(int $id)
+    public function paymentJournal(Request $request)
     {
-        return response()->json($this->supplier_payment->paymentJournal($id));
+        return response()->json($this->supplier_payment->paymentJournal($request));
     }
 
 }

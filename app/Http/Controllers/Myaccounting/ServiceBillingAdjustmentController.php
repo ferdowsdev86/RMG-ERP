@@ -66,6 +66,7 @@ class ServiceBillingAdjustmentController extends BaseController{
         $query = MrCommonApproval::with(['subject','approver','creator'])
         ->whereIn('approval_name',['cf_bill','bill_approval'])
         ->whereIn('permission',['Cost and Freight Bill Finance Reviewer','Bill Approval Finance Reviewer','Cost and Freight Bill Finance','Bill Approval Finance','Cost and Freight Bill Settlement','Bill Approval Settlement'])
+        ->whereHasMorph('subject', '*')
         ->when(!auth()->user()->hasRole('Super Admin'),function($q){
             $q->where('status',0)->where('notified_id','LIKE',"%".auth()->user()->id."%");
         })
@@ -136,6 +137,115 @@ class ServiceBillingAdjustmentController extends BaseController{
         return new QueryBuilderBaseDataTableCollection($query);
     }
 
+    public function changeBillApprovalStatus(Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $approvalStatus = $request->status;
+            $user = auth()->user();
+
+            if ($user->hasRole('Bill Tracking Finance Head')) {
+                $billStatus = $approvalStatus == 1 ? 9 : 8;
+            } elseif ($user->canany(['Cost and Freight Bill Finance Reviewer', 'Bill Approval Finance Reviewer'])) {
+                $billStatus = $approvalStatus == 1 ? 14 : 15;
+            }
+
+            $comment = $request->comment;
+            $approvalIds = $request->ids;
+
+            $approvals = DB::table('mr_common_approval as mca')
+                ->join('mbm_bt.bill_receive as br', 'mca.subject_id', 'br.id')
+                ->join('mbm_bt.bill_type as bt', 'br.bill_receive_type', 'bt.id')
+                ->select('mca.id as approval_id', 'br.id as bill_id', 'bt.approval_process_id', 'mca.permission')
+                ->whereIn('mca.id', $approvalIds)
+                ->where('mca.status', 0)
+                ->groupBy('mca.subject_id')
+                ->get();
+
+            $approvalProcessIds = $approvals->pluck('approval_process_id')->unique()->values();
+            $approvalProcessWiseBills = $approvals->groupBy('approval_process_id');
+            $newApprovalProcess = [];
+
+            foreach ($approvalProcessIds as $processId) {
+                $getProcess = $processId == 12 ? BillReceive::getBillProcess() : BillReceive::getCFBillProcess();
+                $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
+                $approvalProcessKeys = array_keys($approvalProcess->toArray());
+
+                if ($user->hasRole('Bill Tracking Finance Head')) {
+                    $nextPermission = end($approvalProcessKeys);
+                } else {
+                    $nextPermission = $approvalProcessKeys[array_search($processId == 12 ? 'Bill Approval Finance Reviewer' : 'Cost and Freight Bill Finance Reviewer', $approvalProcessKeys) + 1];
+                }
+
+                $nextProcess = $approvalProcess[$nextPermission];
+                $notifiedUsers = User::permission($nextProcess['permission'])->pluck('id')->toArray();
+                $bills = $approvalProcessWiseBills[$processId] ?? [];
+
+                if (count($notifiedUsers) > 0 && $bills->count() > 0) {
+                    foreach ($bills as $bill) {
+                        $newApprovalProcess[] = [
+                            'notified_id' => implode(",", $notifiedUsers),
+                            'process_id' => $nextProcess['id'],
+                            'approval_name' => 'bill_approval',
+                            'description' => 'Bill',
+                            'subject_type' => 'App\Models\BillTracking\BillReceive',
+                            'subject_id' => $bill->bill_id,
+                            'causer_type' => 'App\User',
+                            'status' => 0,
+                            'position' => $nextPermission,
+                            'stage_status' => $nextProcess['serial'],
+                            'permission' => $nextProcess['permission'],
+                            'created_by' => $user->id,
+                            'created_at' => now(),
+                        ];
+                    }
+                }
+            }
+
+            if ($approvals->count() == count($newApprovalProcess)) {
+                $causerId = $user->id;
+
+                $allApprovalsUpdated = MrCommonApproval::whereIn('id', $approvalIds)
+                    ->where('status', 0)
+                    ->update([
+                        'comment' => $comment,
+                        'status' => $approvalStatus,
+                        'causer_id' => $causerId,
+                        'updated_by' => $causerId,
+                        'updated_at' => now()
+                    ]);
+
+                $allBillStatusUpdated = BillReceive::whereIn('id', collect($newApprovalProcess)->pluck('subject_id'))
+                    ->update([
+                        'status' => $billStatus,
+                        'finance_approved_by' => $billStatus == 9 ? $causerId : null,
+                        'finance_approved_dt' => $billStatus == 9 ? now() : null,
+                    ]);
+
+                $newApprovalCreated = MrCommonApproval::insert($newApprovalProcess);
+
+                if ($allApprovalsUpdated && $allBillStatusUpdated && $newApprovalCreated) {
+                    DB::commit();
+                    $data['status'] = 'success';
+                    $data['message'] = 'Bill status updated successfully';
+                } else {
+                    DB::rollback();
+                    $data['message'] = 'Failed to update status';
+                }
+            } else {
+                DB::rollback();
+                $data['message'] = 'System Error!';
+            }
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+
+        return response()->json($data);
+
+    }
+
     public function billRecieve(Request $request, $id)
     {
         $data['type'] = 'error';
@@ -185,14 +295,14 @@ class ServiceBillingAdjustmentController extends BaseController{
                                 $nextPermission = end($approvalProcessKeys);
                                 $nextProcess = $approvalProcess[$nextPermission];
                                 $billReceive->status = 9;
-                                $notification_data['url'] = url('/bill-finance');
+                                $notification_data['url'] = url('/accounting/service-bill-adjustment');
                                 $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for settlement. Bill Invoice No. $billReceive->invoice_no";
                                 $comment = 'Fiance Approved And Sent For Settlement';
                             }else{
                                 $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
                                 $nextProcess = $approvalProcess[$nextPermission];
                                 $billReceive->status = 14;
-                                $notification_data['url'] = url('/bill-finance');
+                                $notification_data['url'] = url('/accounting/service-bill-adjustment');
                                 $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for approval. Bill Invoice No. $billReceive->invoice_no";
                                 $comment = 'Fiance Reviewed And Sent For Approval';
                             }
@@ -201,7 +311,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                             $nextPermission = end($approvalProcessKeys);
                             $nextProcess = $approvalProcess[$nextPermission];
                             $billReceive->status = 9;
-                            $notification_data['url'] = url('/bill-finance');
+                            $notification_data['url'] = url('/accounting/service-bill-adjustment');
                             $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for settlement. Bill Invoice No. $billReceive->invoice_no";
                             $comment = 'Fiance Approved And Sent For Settlement';
                         }elseif (auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement'])){
@@ -327,6 +437,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                             return response()->json($data);
                         }else{
                             $data['entry'] = $journal['entry'];
+                            $data['vat_tax_entry'] = $journal['vat_tax_entry'] ?? null;
                         }
                     }elseif (in_array($billReceive->status,[8,15])) {
                         $remove_journal = $this->billTrackingService->remove_previous_journal($billReceive);

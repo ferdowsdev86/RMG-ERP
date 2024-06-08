@@ -554,12 +554,17 @@ $(document).ready(function()
             var dt = $(this).serializeArray();
             console.log(dt);
             $.ajax({
-                url: '{{ url('hr/recruitment/employee/update_employee') }}',
+                url: "{{ url('hr/recruitment/employee/update_employee') }}",
                 type: "POST",
                 data : dt,
                 success: function(response){
                     $('.app-loader').hide();
-                    $.notify('Information updated successfully!','success');
+                    if(response.type && response.type == 'error'){
+                        $.notify(response.msg,'error');
+                    }else{
+                        $.notify('Information updated successfully!','success');
+                    }
+                    
                 }
             });
         });

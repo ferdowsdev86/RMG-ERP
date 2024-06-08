@@ -443,8 +443,9 @@ class SupplierPaymentService
         return $data;
     }
 
-    public function paymentJournal(int $id)
+    public function paymentJournal($request)
     {
-        return Entry::with(['items.costCentre','items.chartOfAccount.accountGroup','fiscalYear','exchangeRate'])->findOrFail($id);
+        return Entry::with(['items.costCentre','items.chartOfAccount.accountGroup','fiscalYear','exchangeRate'])
+        ->whereIn('id',$request->entry_ids)->get();
     }
 }

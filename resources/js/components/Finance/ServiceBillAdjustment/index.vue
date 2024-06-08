@@ -80,7 +80,7 @@
 
                     </div>
                     <div class="row">
-                        <div class="col-sm-12 col-md-10">
+                        <div class="col-sm-12 col-md-6">
                             <div class="btn-group" role="group">
                                 <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
@@ -92,13 +92,15 @@
                             <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh </a>
                         </div>
 
-                        <!-- <div class="col-sm-12 col-md-2">
-                            <div class="form-group has-search">
+                        <div class="col-sm-12 col-md-6 text-right">
+                            <button type="button" class="btn btn-sm btn-success mr-3 text-white" v-if="approvalData.ids.length" @click="changeApprovalStatus(1)"><i class="fa fa-check-circle"></i> Approve All <span class="badge badge-light">{{ approvalData.ids.length }}</span></button>
+                            <button type="button" class="btn btn-sm btn-danger text-white" v-if="approvalData.ids.length" @click="changeApprovalStatus(2)"><i class="fa fa-times-circle"></i> Reject All <span class="badge badge-light">{{ approvalData.ids.length }}</span></button>
+                            <!-- <div class="form-group has-search">
                                 <span class="fa fa-search form-control-feedback"></span>
                                 <input type="search" class="form-control border-primary search-input" v-model.trim="options.request.search" autofocus placeholder="Type here to search..." />
 
-                            </div>
-                        </div> -->
+                            </div> -->
+                        </div>
                     </div>
                     <br/>
                     <template>
@@ -108,6 +110,12 @@
                                     <table class="table table-bordered table-sm" id="app-table">
                                         <thead>
                                             <tr>
+                                                <th v-if="attributes.finance_reviewer || attributes.finance_admin" class="text-center">
+                                                    <div class="custom-control custom-checkbox">
+                                                        <input type="checkbox" class="custom-control-input" id="select_all" v-model="selectAll" @click="select_all()">
+                                                        <label class="custom-control-label" for="select_all"></label>
+                                                    </div>
+                                                </th>
                                                 <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
                                                     {{ column.title }}
 
@@ -128,6 +136,12 @@
                                         <tbody>
                                             <loader v-if="options.loader" :columns="options.columns" />
                                             <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index">
+                                                <td v-if="attributes.finance_reviewer || attributes.finance_admin" :key="row_index+'_checkbox'" class="text-center">
+                                                    <div class="custom-control custom-checkbox">
+                                                        <input type="checkbox" class="custom-control-input" :id="`select_all_${row.id}`" @change="select_single_item()" v-model="approvalData.ids" :value="row.id">
+                                                        <label class="custom-control-label" :for="`select_all_${row.id}`"></label>
+                                                    </div>
+                                                </td>
                                                 <td :style="`text-align:${column.textAlign};white-space:${['action'].includes(column.type) || ['sent_date','approved_date'].includes(column.key) ? 'nowrap' : 'normal'}`" v-for="(column, column_index) in options.columns" :key="column_index">
                                                     <template v-if="column.type === 'sl'">
                                                         {{ (parseInt(options.meta.from) + (parseInt(row_index)+1)) }}
@@ -461,6 +475,38 @@
         </div>
         <!-- End :: confirm Dialog Modal -->
 
+        <!-- Start :: All Approval/Reject Modal -->
+        <div id="splTrack-modal" v-if="approvalStatusChangeModal" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+            <div role="document" class="modal-dialog modal-md">
+                <div class="modal-content">
+                    <div class="modal-body" style="padding: 0px 15px;">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-12 text-center">
+                                    <h4 class="m-0 text-dark font-weight-bold">Are you sure to {{ approvalData.status == 1 ? 'approve' : 'reject' }} {{ approvalData.ids.length }} bills?</h4>
+                                    <h5 class="text-dark font-weight-bold">You won't be able to revert this!</h5>
+                                </div>
+                                <div class="col-12" v-if="approvalData.status == 2">
+                                    <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                        <textarea class="form-control" rows="2" v-model="approvalData.comment" id="comment"></textarea>
+                                        <label for="comment">Comment</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer d-flex justify-content-between">
+                        <button type="button"
+                        class="btn btn-danger btn-sm text-white" @click="approvalStatusChangeModal = false"><i class="fa fa-times"></i> Close</button>
+                        <button type="button" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back"
+                        class="btn btn-success btn-sm text-white" :disabled="approvalStatusBtnDisable" @click="changeSelectedBillApprovalStatus">
+                        <i v-if="approvalStatusBtnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> Yes, Proceed</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End :: All Approval/Reject Modal -->
+
 
         <!-- Start :: Expense Dialog Modal -->
         <div id="splTrack-modal" v-if="expenseDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
@@ -606,7 +652,7 @@
         <CNFChargeExportReport v-if="CNFChargeExportView" :item="viewData" @hideModal="CNFChargeExportView = false" />
         <CNFChargeImportReport v-if="CNFChargeImportView" :item="viewData" @hideModal="CNFChargeImportView = false" />
         <Journal v-if="journalModal" :item="viewData" :units="attributes.units" @hideModal="journalModal = false" />
-        <PaymentJournal v-if="paymentJournalModal" :item="journal_data" @hideModal="paymentJournalModal = false" />
+        <PaymentJournal v-if="paymentJournalModal" :item="journal_data" :vat_tax="vat_tax_journal_data" @hideModal="paymentJournalModal = false" />
     </div>
 </template>
 <script>
@@ -638,6 +684,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 loading: true,
                 ledger_selection: false,
                 journal_data:{},
+                vat_tax_journal_data:{},
                 journalModal:false,
                 totalDesserts: 0,
                 options: {},
@@ -667,7 +714,15 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     truck_no: "",
                     truck: "",
                 },
-
+                selectAll:false,
+                approvalStatusBtnDisable:false,
+                approvalStatusBtnLoader:false,
+                approvalStatusChangeModal:false,
+                approvalData:{
+                    ids:[],
+                    status:'',
+                    comment:''
+                },
                 fieldsConfirm: {
                     id: "",
                     receive_status: "",
@@ -953,23 +1008,68 @@ import Journal from "./../../Bill-Booking/Journal.vue";
             }
         },
         methods: {
+            changeApprovalStatus(status)
+            {
+                this.approvalData.status = status;
+                this.approvalStatusChangeModal = true;
+            },
+            select_all()
+            {
+                this.selectAll = !this.selectAll;
+                this.approvalData.ids = [];
+                if(this.selectAll && this.options.responseData.length > 0)
+                {
+                    this.approvalData.ids = this.options.responseData.map(item => item.id);
+                }
+            },
+            select_single_item()
+            {
+                this.selectAll = this.approvalData.ids.length === this.options.responseData.length ? true : false;
+            },
+            changeSelectedBillApprovalStatus()
+            {
+                if(this.approvalStatusBtnDisable)
+                {
+                    return;
+                }
+                this.approvalStatusBtnDisable = true;
+                this.approvalStatusBtnLoader = true;
+                axios.post("/accounting/service-bill-adjustment/change-approval-status",this.approvalData)
+                .then((response) => {
+                    this.approvalStatusBtnLoader = false;
+                    this.approvalStatusBtnDisable = false;
+                    $.notify(response.data.message,response.data.status);
+                    if (response.data.status === 'success') {
+                        this.getListData();
+                        this.selectAll = false;
+                        this.approvalStatusChangeModal = false;
+                        this.approvalData={
+                            ids:[],
+                            status:'',
+                            comment:''
+                        };
+
+                    }
+
+                });
+            },
             calculateTotalBill(){
 
                 if(this.vat_apply_checked === false){
                     this.fieldsConfirm.vat_amount = 0;
                 }
-                
+
                 if(this.tax_apply_checked === false){
                     this.fieldsConfirm.tax_percentage = 0;
                     this.fieldsConfirm.tax_amount = 0;
                 }
 
                 let after_vat_amount = parseFloat(this.fieldsConfirm.amount) - parseFloat(this.fieldsConfirm.vat_amount);
-                let tax_amount = this.fieldsConfirm.tax_percentage > 0 ? after_vat_amount * (this.fieldsConfirm.tax_percentage / 100) : 0;                
+                let tax_amount = this.fieldsConfirm.tax_percentage > 0 ? after_vat_amount * (this.fieldsConfirm.tax_percentage / 100) : 0;
                 this.fieldsConfirm.tax_amount = Math.ceil(tax_amount);
 
                 let cash_amount = parseFloat(this.fieldsConfirm.total_iou_amount) > 0 ? (parseFloat(this.fieldsConfirm.total_iou_amount) - (parseFloat(this.fieldsConfirm.amount) - (parseFloat(this.fieldsConfirm.vat_amount || 0) + parseFloat(tax_amount || 0)))).toFixed(2) : 0;
-                
+
 
                 //console.log(tax_amount+', '+cash_amount);
                 if(parseFloat(cash_amount) < 0){
@@ -1006,7 +1106,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
             },
             loadPerPageData(value) {
                 this.checkPerPage = value;
-                this.options.request.per_page = value === "All" ? this.options.meta.total : value;
+                this.options.request.per_page = value === "All" ? "All" : value;
             },
             resetColumnHide() {
                 this.options.columns.map((item) => {
@@ -1190,7 +1290,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     // }
                     this.calculateTotalBill();
                 }
-            },            
+            },
             journalView(item){
                 this.viewData = item;
                 this.journalModal = true;
@@ -1238,6 +1338,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                         $.notify(response.data.message,response.data.type);
                         if (response.data.type === 'success') {
                             this.journal_data = response.data.entry;
+                            this.vat_tax_journal_data = response.data.vat_tax_entry;
                             this.paymentJournalModal = true;
                             this.getListData();
                             this.commentBox = false;
@@ -1259,7 +1360,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                         axios.get("/accounting/employee-iou-list/" + this.fieldsConfirm.created_by)
                             .then(response => {
                                 this.iou_list = response.data;
-                               
+
                                 if(parseInt(this.fieldsConfirm.iou_adjust) === 1)
                                 {
                                     let total_auto_iou_amount = 0;
@@ -1269,7 +1370,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                                     });
                                     this.fieldsConfirm.total_iou_amount = total_auto_iou_amount;
                                 }
-                                
+
                                 this.calculateTotalBill();
 
                                 resolve(); // Resolve the promise after successful fetch

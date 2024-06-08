@@ -336,14 +336,24 @@
                     var rowLsaStatus = $(this).find("td:eq(7)").text().toLowerCase();
                     var rowCreatedBy = $(this).find("td:eq(8)").text().toLowerCase();
 
-                    var matches = rowOrder.indexOf(order) > -1 &&
+                    if(lsa_status.length > 0){
+                        var matches = rowOrder.indexOf(order) > -1 &&
                         rowStyle.indexOf(style) > -1 &&
                         rowBrand.indexOf(brand) > -1 &&
                         rowSeason.indexOf(season) > -1 &&
                         rowDelivery.indexOf(delivery) > -1 &&
                         rowCreatedBy.indexOf(createdBy) > -1 &&
                         rowOrderType.indexOf(orderType) > -1 &&
-                        rowLsaStatus.indexOf(lsa_status) > -1;
+                        $.trim(rowLsaStatus) == $.trim(lsa_status);
+                    }else{
+                        var matches = rowOrder.indexOf(order) > -1 &&
+                        rowStyle.indexOf(style) > -1 &&
+                        rowBrand.indexOf(brand) > -1 &&
+                        rowSeason.indexOf(season) > -1 &&
+                        rowDelivery.indexOf(delivery) > -1 &&
+                        rowCreatedBy.indexOf(createdBy) > -1 &&
+                        rowOrderType.indexOf(orderType) > -1;
+                    }
                 }else{
                     var rowCreatedBy = $(this).find("td:eq(7)").text().toLowerCase();
                     var matches = rowOrder.indexOf(order) > -1 &&

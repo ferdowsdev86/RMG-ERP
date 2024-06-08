@@ -93,6 +93,7 @@ class LedgerStatementController extends Controller
                     return $query->where('hr_unit_id', $hr_unit_id);
                 });
             })
+            ->orderBy('date','asc')
             ->get();
         }
 

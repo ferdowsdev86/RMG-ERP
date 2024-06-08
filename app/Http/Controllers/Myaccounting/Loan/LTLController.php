@@ -3,15 +3,17 @@
 namespace App\Http\Controllers\Myaccounting\Loan;
 
 use Exception;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use App\Services\Finance\LTLService;
 use App\Models\PmsModels\Accounts\LTL;
 use App\Http\Requests\Finance\FDRFormRequest;
 use App\Http\Requests\Finance\LTLFormRequest;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\PmsModels\Accounts\LTLInstallment;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class LTLController extends Controller
 {
@@ -66,9 +68,32 @@ class LTLController extends Controller
                 $installment->interest = $item['interest'];
                 $installment->principal = $item['principal'];
                 $installment->outstanding = $item['outstanding'];
-                $installment->save();
+
+                if ($installment->isDirty()) {
+                    $installment->is_edited = true;
+                    $installment->updated_at = Carbon::now();
+                    $installment->updated_by = auth()->user()->id;
+                    
+                    $installment->save();
+                }
+
+                if ($installment->wasChanged('interest')) {
+                    $installment->is_interest_edited = true;
+                }
+
+                if ($installment->wasChanged('installment_date')) {
+                    $installment->is_date_edited = true;
+                }
+
+                if ($installment->isDirty()) {
+                    $installment->save();
+                }
             }
 
+            $ltl->updated_at = Carbon::now();
+            $ltl->updated_by = auth()->user()->id;
+            $ltl->save();
+            // DB::rollBack();
             DB::commit();
 
             return response()->json(['status' => 'success', 'message' => 'Update operation successful!']);

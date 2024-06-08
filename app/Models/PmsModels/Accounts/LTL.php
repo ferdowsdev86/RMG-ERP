@@ -18,6 +18,8 @@ class LTL extends Model
         'bank_account_id',
         'code',
         'unit_id',
+        'bank_id',
+        'currency_id',
         'start_date',
         'end_date',
         'sattlement_date',
@@ -34,7 +36,7 @@ class LTL extends Model
         'created_at', 'updated_at'
     ];
 
-    protected $appends = ['unit_name', 'bank_name'];
+    protected $appends = ['unit_name', 'bank_name', 'currency'];
 
 
     /**
@@ -51,6 +53,10 @@ class LTL extends Model
     public function getBankNameAttribute()
     {
         return $this->bank->bank_name;
+    }
+    public function getCurrencyAttribute()
+    {
+        return pms_currencies()[$this->currency_id]->code;
     }
 
     /**

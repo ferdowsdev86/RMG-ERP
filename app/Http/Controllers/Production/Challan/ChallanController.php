@@ -1383,7 +1383,7 @@ class ChallanController extends Controller
             if(in_array($unit_id,[8,17]))
             {
                 $query = DB::table('daily_productions as dp')
-                ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 9],['dp.status', 'In'],['dp.prod_qty','>',0]])
+                ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 9],['dp.status', 'In'],['dp.rewash_qty','>',0]])
                 // ->where([['dp.mr_operation_type_id', 9],['dp.status', 'In'],['dp.prod_qty','>',0]])
                 ->whereIn('dp.po_id',collect($purchase_orders)->pluck('po_id')->unique()->all())
                 ->selectRaw("dp.po_id,dp.pt_daily_line_target_id,dp.hr_unit_id,dp.prod_unit_id,SUM(dp.prod_qty) as prod_qty,
@@ -1393,7 +1393,7 @@ class ChallanController extends Controller
                 if(!$po_data->isEmpty())
                 {
                     $po_wash = DB::table('daily_productions')
-                        ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'Out'],['prod_qty','>',0]])
+                        ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'Out'],['rewash_qty','>',0]])
                         ->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
                         ->selectRaw("po_id,SUM(prod_qty) as prod_qty")
                         ->groupBy('po_id')
@@ -1454,7 +1454,7 @@ class ChallanController extends Controller
                     'reject_qty' => '',
                     'remarks' => ''
                 ];
-            });
+            })->where('wash_qty','>',0)->values();
         }
 
         return response()->json($data);

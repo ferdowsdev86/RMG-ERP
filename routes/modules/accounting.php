@@ -76,6 +76,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('trial-balance-with-balance','Myaccounting\TrialBalanceController@onlyWithClosingBalance');//->middleware('permission:trial-balance-with-balance|trial-balance-print|trial-balance-pdf|trial-balance-excel');
 
     Route::resource('ledger-statement','Myaccounting\LedgerStatementController');//->middleware('permission:ledger-statement|ledger-statement-print|ledger-statement-pdf|ledger-statement-excel');
+    Route::get('get-ledgers-by-search','Myaccounting\LedgerStatementController@search');
 
     Route::resource('ledger-entries','Myaccounting\LedgerEntriesController');//->middleware('permission:ledger-entries|ledger-entries-print|ledger-entries-pdf|ledger-entries-excel');
 

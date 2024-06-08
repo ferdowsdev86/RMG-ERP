@@ -8,9 +8,10 @@
                             <div class="row">
                                 <div class="col-sm-3"
                                     style="width: 25%; float: left">
+                                    <button type="button" class="btn btn-sm btn-primary"  @click="$parent.$parent.filterSectionToggle()"><i class="fa" :class="!$parent.$parent.filterSection ? 'fa-filter' : 'fa-times'" aria-hidden="true"></i></button>
                                     <button
                                         type="button"
-                                        class="btn btn-sm btn-primary hidden-print"
+                                        class="btn btn-sm btn-warning hidden-print"
                                         @click="printFunction()"
                                         data-toggle="tooltip"
                                         data-placement="top"

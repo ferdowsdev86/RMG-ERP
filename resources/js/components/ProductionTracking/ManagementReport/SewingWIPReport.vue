@@ -24,27 +24,27 @@
         <div class="col-md-12 px-3" v-if="tableData.length > 0">
             <div class="headline">
                 <div class="row">
-                    <div class="col-sm-3" style="width: 25%; float: left;">
-                        <button @click="downloadExcel" class="btn btn-xs btn-success hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                    <div class="col-sm-3 p-0" style="width: 25%; float: left;">
+                        <button type="button" class="btn btn-sm btn-primary ml-3 mt-3"  @click="$parent.filterSectionToggle()"><i class="fa" :class="!$parent.filterSection ? 'fa-filter' : 'fa-times'" aria-hidden="true"></i></button>
+                        <button @click="downloadExcel" class="btn btn-sm btn-success hidden-print ml-2 mt-3" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                             <i class="fa fa-file-excel-o"></i>
                         </button>
                         <div class="alert alert-info" v-if="excelInProgress" style="width: 200px; float: right; margin: 0; padding: 0 10px; font-weight: 700;">Processing...</div>
                         <div class="alert alert-success" v-if="excelDownloaded" style="width: 200px; float: right; margin: 0; padding: 0 10px; font-weight: 700;">Completed!</div>
                     </div>
-                    <div class="col-sm-6" style="width: 50%; float: left;">
+                    <div class="col-sm-6 p-0" style="width: 50%; float: left;">
                         <h4 style="margin: 4px 10px; font-weight: bold; text-align: center; text-transform: capitalize;">{{ headerData.unit_name }} ({{ headerData.floor_name}}) <br /></h4>
                         <h5 style="text-align: center; margin: 4px 10px; font-weight: 500;">
                             Daily Sewing Line Input Output Status <br />
                             Date : {{ headerData.production_date }}
                         </h5>
                     </div>
-                    <div class="col-sm-3">
+                    <div class="col-sm-3 p-0">
                         <!-- <span style="background-color: #25c825; width: 100px; height: 30px;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> Production by Scanning -->
                     </div>
                 </div>
             </div>
-            <br />
-            <div class="cost_making" style="height: calc(100vh - 185px);overflow: scroll;">
+            <div class="cost_making mt-2" style="height: calc(100vh - 185px);overflow: scroll;">
                 <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick table-sm" id="reportTable">
                     <thead>
                         <tr class="sticky-head">
@@ -128,7 +128,7 @@
                                         <td class="text-center" style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;" :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.style }}</td>
                                         <td class="text-center" style="white-space: nowrap;" :data-line-id="data.line_id" :data-po-id="data.po_id" :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.po }}</td>
                                         <td class="text-center" :data-line-id="data.line_id" :data-po-id="data.po_id" :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.po_ex_fty }}</td>
-                                        <td class="text-center" style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;" :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.clr }}</td>
+                                        <td class="text-center" style="white-space: nowrap;" :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.clr }}</td>
                                         <td class="text-center" :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.clr_qty }}</td>
 
                                         <td class="text-center" :style="by_qr.findIndex(qr => qr.po_id == data.po_id || qr.hr_line_id == data.line_id) != -1 ? 'background-color: #c7eed8' : 'background-color: white'">{{ data.in }}</td>

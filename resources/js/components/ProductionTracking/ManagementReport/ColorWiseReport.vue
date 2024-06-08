@@ -7,6 +7,7 @@
                         <div class="headline">
                             <div class="row" style="width: 100%;">
                                 <div class="col-sm-3" style="width: 25%; float: left">
+                                    <button type="button" class="btn btn-sm btn-primary"  @click="$parent.$parent.filterSectionToggle()"><i class="fa" :class="!$parent.$parent.filterSection ? 'fa-filter' : 'fa-times'" aria-hidden="true"></i></button>
                                     <button type="button" class="btn btn-sm btn-warning hidden-print"
                                         @click="printReport()" data-toggle="tooltip" data-placement="top" title=""
                                         data-original-title="Print Report" style="font-size: 14px">
@@ -51,32 +52,32 @@
                                         <th style="text-align: center;" class="bg-primary text-white"><b>PO NO</b></th>
                                         <th style="text-align: center;" class="bg-primary text-white"><b>Color</b></th>
 
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>Order Qty</b></th>
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>Plan Qty</b></th>
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>Plan %</b></th>
+                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Order Qty</b></th>
+                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Plan Qty</b></th>
+                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Plan %</b></th>
 
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>Cutting Day</b></th>
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>Cutting Total</b></th>
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>Cutting %</b></th>
+                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Cutting Day</b></th>
+                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Cutting Total</b></th>
+                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Cutting %</b></th>
 
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>Input Day</b></th>
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>Input Total</b></th>
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>Input Bal.</b></th>
+                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Input Day</b></th>
+                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Input Total</b></th>
+                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Input Bal.</b></th>
 
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>Sewing Day</b></th>
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>Sewing Total</b></th>
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>Sewing WIP</b></th>
+                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Sewing Day</b></th>
+                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Sewing Total</b></th>
+                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Sewing WIP</b></th>
 
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>Day Wash Sent</b></th>
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>Total Wash Sent</b></th>
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>Sent to <br>Wash WIP</b></th>
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>Washing Recv Day</b></th>
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>Washing Recv Total</b></th>
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>Wash Recv WIP</b></th>
+                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Day Wash<br>Sent</b></th>
+                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Total Wash<br> Sent</b></th>
+                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Sent to <br>Wash WIP</b></th>
+                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Washing Recv<br> Day</b></th>
+                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Washing Recv<br> Total</b></th>
+                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Wash Recv<br> WIP</b></th>
 
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>Finishing Day</b></th>
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>Finishing Total</b></th>
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>Finishing WIP</b></th>
+                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Finishing Day</b></th>
+                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Finishing Total</b></th>
+                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Finishing WIP</b></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -162,7 +163,7 @@
                                                         <td style="text-align: center;background: #ccf3ff;"><b>{{ style.total.finish_wip }}</b></td>
                                                     </tr>
                                                 </template>
-                                                <tr :key="i+'_'+j">
+                                                <tr :key="i">
                                                     <td colspan="5" style="text-align: left;"><b>{{ buyer.b_shortname }} Total</b></td>
                                                     <td style="text-align: center;"><b>{{ buyer.total.order_qty }}</b></td>
                                                     <td style="text-align: center;"><b>{{ buyer.total.plan_qty }}</b></td>

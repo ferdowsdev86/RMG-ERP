@@ -21,8 +21,8 @@ class ExportPaymentDataOracleTransfer extends Command
     {
         DB::beginTransaction();
         try {
-            $startDateTime = date('Y-m-d 00:00:01');
-            $endDateTime = date('Y-m-d 23:59:59');
+            // $startDateTime = date('Y-m-d 00:00:01');
+            $dateTime = date('Y-m-d 23:59:59');
             $oracleDB = oracle_db();
 
             $exports = DB::table('mbmcomm.export_master as e')
@@ -82,7 +82,7 @@ class ExportPaymentDataOracleTransfer extends Command
             ->whereNotNull('e.ex_factory_date')
             ->whereNotNull('ba.rim_value')
             ->whereNotNull('ba.rdt')
-            ->whereBetween('ba.created_at',[$startDateTime,$endDateTime])
+            ->where('ba.created_at','<=',$dateTime)
             ->where('e.oracle_status','<>',1)
             ->orderBy('e.id','asc')
             ->get();

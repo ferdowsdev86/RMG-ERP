@@ -176,7 +176,12 @@
                                                             {{ (parseInt(row_index) + parseInt(1)) }}
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
-                                                            {{ row[column.key] }}
+                                                            <template v-if="column.key === 'destination'">
+                                                                {{ row.to_unit_id ? attributes.unit.find(item => parseInt(item.hr_unit_id) === parseInt(row.to_unit_id))?.hr_unit_short_name : row[column.key] }}
+                                                            </template>
+                                                           <template v-else>
+                                                                {{ row[column.key] }}
+                                                           </template>
                                                         </template>
                                                         <template v-else-if="column.type === 'link'">
                                                             <a :href="column.url">{{ row[column.key] }}</a>
@@ -195,7 +200,7 @@
                                                                         <i class="ace-icon fa fa-eye bigger-120"></i>
                                                                         <span class="text-black">View </span>
                                                                     </button>
-                                                                    <template v-if="parseInt(row.challan_type) !== 2">
+                                                                    <template v-if="![2,4].includes(parseInt(row.challan_type))">
                                                                     <a v-if="attributes.edit || attributes.user_id === row.created_by" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="edit(row.id)">
                                                                         <i class="ace-icon fa fa-pencil bigger-120"></i>
                                                                         <span class="text-black">Edit </span>
@@ -295,7 +300,7 @@
                 defaultOrder: "",
                 checkPerPage: "",
                 oldRowIndex: "",
-                challan_types:[{key:'Export', value:0},{key:'General',value:1},{key:'Wash',value:2}],
+                challan_types:[{key:'Export', value:0},{key:'General',value:1},{key:'Wash',value:2},{key:'Rewash',value:4}],
                 showPerPage: [10, 20, 30, 50, 100, "All"],
                 dataUrl: window.location.origin + "/production/challan/challan_list",
 

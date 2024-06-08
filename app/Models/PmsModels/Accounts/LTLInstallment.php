@@ -24,6 +24,44 @@ class LTLInstallment extends Model
     const STATUS_PROVISIONED = 1;
     const STATUS_PAID = 2;
 
+    protected $appends = ['is_changed', 'edit_mode', 'backup'];
+
+    /**
+     * ***********************************
+     *************************************
+     ************** ACCESSOR *************
+     *************************************
+     * ***********************************
+     */
+    
+     /**
+     * By default return false value
+     *
+     * @return boolean
+     */
+    public function getIsChangedAttribute()
+    {
+        return false;
+    }
+
+    /**
+     * By default return false value
+     *
+     * @return boolean
+     */
+    public function getEditModeAttribute()
+    {
+        return false;
+    }
+
+    public function getBackupAttribute()
+    {
+        return [
+            'installment_date' => $this->installment_date,
+            'interest' => $this->interest
+        ];
+    }
+
     /**
      * ***********************************
      *************************************

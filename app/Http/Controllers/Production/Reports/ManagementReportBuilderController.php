@@ -17,11 +17,10 @@ class ManagementReportBuilderController extends Controller
     public function index()
     {
         $data = [
-            'units' => Unit::where('hr_unit_id','<>',5)->select('hr_unit_id','hr_unit_short_name')->get(),
+            'units' => Unit::where('hr_unit_id','<>',5)->select('hr_unit_id','hr_unit_short_name','hr_unit_name')->get(),
             'current_date' => date('Y-m-d', strtotime('-1 day')),
             'today' => date('Y-m-d'),
             'floors' => collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id'),
-
         ];
         $accessUnits = [1, 2, 3, 8];
         $accessUnit = null;
@@ -427,12 +426,16 @@ class ManagementReportBuilderController extends Controller
                     $order->order_no = $ord->order_code;
                     $order->po_list = [];
                     foreach ($o as $okey => $po) {
+
                         $flag = false;
                         $poData                       = (Object)[];
                         $poData->po_id                = $po->po_id;
                         $poData->po_no                = $po->po_no;
                         $poData->po_ex_fty            = $po->po_ex_fty;
                         $poData->po_qty               = $po->po_qty;
+                        $poData->clr_name             = $po->clr_name;
+                        $poData->clr_code             = $po->clr_code;
+                        $poData->clr_addt_name        = $po->clr_addt_name;
                         $poData->shipped_qty          = $getPacking[$po->po_id] ?? 0;
                         if($poData->shipped_qty > 0)
                         {

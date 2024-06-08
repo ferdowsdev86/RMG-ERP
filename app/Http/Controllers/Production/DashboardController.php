@@ -38,10 +38,10 @@ class DashboardController extends Controller
         $dailyDate = $request->dailyDate ?? Carbon::yesterday()->toDateString();
         $todaysDate = Carbon::today()->toDateString();
         $unit = $request->unit_id ?? $unitPermission[0];
-        $plan = $this->getDailyPlan($dailyDate, $unit);
-        // dd($plan);
-        $target = $this->getDailyTarget($dailyDate, $unit);
-        $achieved = $this->getDailyAchieved($dailyDate, $unit);
+        $changed_date_status = isset($request->changed_date_status) ? $request->changed_date_status : 'no';
+        $plan = $this->getDailyPlan($dailyDate, $unit,$changed_date_status);
+        $target = $this->getDailyTarget($dailyDate, $unit,$changed_date_status);
+        $achieved = $this->getDailyAchieved($dailyDate, $unit,$changed_date_status);
         // dd($achieved);
 
         // weekInfo
@@ -114,23 +114,31 @@ class DashboardController extends Controller
         $dailySewing  = $productionAchieved->where('mr_operation_type_id',2)->sum('prod_qty');
         $dailyWash    = $productionAchieved->where('mr_operation_type_id',9)->sum('prod_qty');
         $dailyFinishing = $productionAchieved->where('mr_operation_type_id',3)->sum('prod_qty');
-        if(($dailyCutting + $dailySewing + $dailyWash + $dailyFinishing) > 0)
-        {
-            $dailyProduction = $productionAchieved;
-            $previousDate = $dailyDate;
-            $getPacking = $this->getPacking($productionUnits,$previousDate);
-        }else{
+        // if(($dailyCutting + $dailySewing + $dailyWash + $dailyFinishing) > 0)
+        // {
+        //     $dailyProduction = $productionAchieved;
+        //     $previousDate = $dailyDate;
+        //     $getPacking = $this->getPacking($productionUnits,$previousDate);
+        // }else{
             if(date('l',strtotime($dailyDate)) == 'Friday')
             {
-                $dailyProduction = $this->productionAchieved($productionUnits,date('Y-m-d',strtotime($dailyDate.' -1 day')));
-                $previousDate = date('Y-m-d',strtotime($dailyDate.' -1 day'));
-                $getPacking = $this->getPacking($productionUnits,$previousDate);
+                if(isset($request->changed_date_status) && $request->changed_date_status == 'yes')
+                {
+                    $dailyProduction = $productionAchieved;
+                    $previousDate = $dailyDate;
+                    $getPacking = $this->getPacking($productionUnits,$previousDate);
+                }else{
+                    $dailyProduction = $this->productionAchieved($productionUnits,date('Y-m-d',strtotime($dailyDate.' -1 day')));
+                    $previousDate = date('Y-m-d',strtotime($dailyDate.' -1 day'));
+                    $getPacking = $this->getPacking($productionUnits,$previousDate);
+                }
+
             }else{
-                $dailyProduction = $this->productionAchieved($productionUnits,date('Y-m-d',strtotime($dailyDate.' -1 day')));
-                $previousDate = date('Y-m-d',strtotime($dailyDate.' -1 day'));
+                $dailyProduction = $productionAchieved;
+                $previousDate = $dailyDate;
                 $getPacking = $this->getPacking($productionUnits,$previousDate);
             }
-        }
+        // }
 
         $unitWiseDailyProductionAchieved = collect($productionAchieved)->where('mr_operation_type_id', 2)->groupBy('prod_unit_id', true)->map(function($q){
             return $q->sum('prod_qty')??0;
@@ -146,7 +154,8 @@ class DashboardController extends Controller
             'to_date' => $endDate,
             'date_type' => 1,
             'today' => $dailyDate,
-            'units' => $accessUnit
+            'units' => $accessUnit,
+            'changed_date_status' => isset($request->changed_date_status) ? $request->changed_date_status : ''
         ];
 
         $received_shipped = $this->receivable_vs_shipped_report($input);
@@ -236,44 +245,48 @@ class DashboardController extends Controller
             ->pluck('ship_qty', 'mr_buyer_b_id');
     }
 
-    private function getDailyPlan($dailyDate, $unit)
+    private function getDailyPlan($dailyDate, $unit,$changed_date_status)
     {
         // $defultUnit = auth()->user()->employee->as_unit_id ?? 1;
         // $defultUnit = 2;
+        $date = $dailyDate;
+        if(date('l',strtotime($dailyDate)) == 'Friday')
+        {
+            $date = $changed_date_status == 'yes' ? $dailyDate : date('Y-m-d',strtotime($dailyDate.' -1 day'));
+        }
         return DB::table('line_loading_plan as llp')
             ->selectRaw('SUM(llt.plan_target) as target')
             ->join('line_loading_target as llt', 'llt.line_loading_id', 'llp.id')
             ->where('llp.unit_id', $unit)
-            ->where('llt.plan_date', $dailyDate)
+            ->where('llt.plan_date', $date)
             ->value('target') ?? 0;
-        // return DB::table('pt_sewing_daily_line_targets as pt')
-        //     ->selectRaw('SUM(pt.plan_target) as plan')
-        //     ->where('pt.hr_unit_id', $unit)
-        //     ->where('pt.production_date', $dailyDate)
-        //     ->where('pt.opr_id', Line::OPR_SEWING)
-        //     ->value('plan') ?? 0;
     }
 
-    private function getDailyTarget($dailyDate, $unit)
+    private function getDailyTarget($dailyDate, $unit,$changed_date_status)
     {
-        // $defultUnit = auth()->user()->employee->as_unit_id ?? 1;
-        // $defultUnit = 2;
-        // dd($dailyDate, $defultUnit);
+        $date = $dailyDate;
+        if(date('l',strtotime($dailyDate)) == 'Friday')
+        {
+            $date = $changed_date_status == 'yes' ? $dailyDate : date('Y-m-d',strtotime($dailyDate.' -1 day'));
+        }
         return DB::table('pt_sewing_daily_line_targets as pt')
             ->selectRaw('SUM(pt.target_qty) as target')
             ->where('pt.hr_unit_id', $unit)
-            ->where('pt.production_date', $dailyDate)
+            ->where('pt.production_date', $date)
             ->where('pt.opr_id', Line::OPR_SEWING)
             ->value('target') ?? 0;
     }
 
-    private function getDailyAchieved($dailyDate, $unit)
+    private function getDailyAchieved($dailyDate, $unit,$changed_date_status)
     {
-        // $defultUnit = auth()->user()->employee->as_unit_id ?? 1;
-        // $defultUnit = 2;
+        $date = $dailyDate;
+        if(date('l',strtotime($dailyDate)) == 'Friday')
+        {
+            $date = $changed_date_status == 'yes' ? $dailyDate : date('Y-m-d',strtotime($dailyDate.' -1 day'));
+        }
         return DB::table('daily_productions as x')
             ->selectRaw('SUM(x.prod_qty) as achieve')
-            ->where('x.prod_date', $dailyDate)
+            ->where('x.prod_date',$date)
             ->where('x.mr_operation_type_id', Line::OPR_SEWING)
             ->where('x.status', 'Out')
             ->where('x.prod_unit_id', $unit)

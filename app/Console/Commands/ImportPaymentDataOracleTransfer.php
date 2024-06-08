@@ -22,8 +22,7 @@ class ImportPaymentDataOracleTransfer extends Command
     {
         DB::beginTransaction();
         try {
-            $startDateTime = date('Y-m-d 00:00:01');
-            $endDateTime = date('Y-m-d 23:59:59');
+            $dateTime = date('Y-m-d 23:59:59');
             $oracleDB = oracle_db();
             $imports = DB::table('mbmcomm.import_master as im')
             ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
@@ -49,8 +48,8 @@ class ImportPaymentDataOracleTransfer extends Command
             )
             ->where([['im.bank_acceptance_status','1']])
             ->whereNotNull('ba.dad_date')
-            ->whereNotNull('ba.oracle_status','<>',1)
-            ->whereBetween('ba.dad_time',[$startDateTime,$endDateTime])
+            ->where('ba.oracle_status','<>',1)
+            ->where('ba.dad_time','<=',$dateTime)
             ->get();
 
             collect($imports)->map(function($q){

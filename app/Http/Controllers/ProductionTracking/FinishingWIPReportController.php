@@ -312,30 +312,13 @@ class FinishingWIPReportController extends Controller
                     $x['remarks'] = '';
                     $x['remarks_class'] = '#fff';
                 }
-                // if($x['po_ex_fty'] <= date('Y-m-d',strtotime($productionDate.' -7 days')))
-                // if($x['shipped_qty'] > 0)
-                // {
-                //     if(round($x['shipped_qty']/$x['clr_qty'] * 100) < 98)
-                //     {
-                //         if($x['out'] > 0)
-                //         {
-                //             $o[] = $x;
-                //         }elseif ($x['wip'] > 0) {
-                //             $o[] = $x;
-                //         }
 
-                //     }
-                // }else{
-
-                //     if(empty($x['remarks']))
-                //     {
-                //         $x['remarks'] =  'Not Shipped Yet';
-                //         $x['remarks_class'] = '';
-                //     }
-                    if($x['out'] > 0)
+                if($x['out'] > 0)
+                {
+                    $o[] = $x;
+                }elseif ($x['wip'] > 0) {
+                    if($x['wip']/$x['total_in'] * 100 >= 3)
                     {
-                        $o[] = $x;
-                    }elseif ($x['wip'] > 0) {
                         if(date('Y-m-d',strtotime($x['po_ex_fty'])) >= date('Y-m-d',strtotime($productionDate.' -7 days')))
                         {
                             if($x['cutting_qty'] > 0)
@@ -349,13 +332,11 @@ class FinishingWIPReportController extends Controller
                                     $x['remarks_class'] = '';
                                 }
                             }
-
-
                         }
-
                     }
-                // }
-                // $o[] = $x;
+
+                }
+
             } else {
                 $x = $v->toArray()[0];
                 if (intval($x['total_in']) == 0) {
@@ -393,28 +374,13 @@ class FinishingWIPReportController extends Controller
                     $x['remarks'] = '';
                     $x['remarks_class'] = '#fff';
                 }
-                // if($x['shipped_qty'] > 0)
-                // {
-                //     if(round($x['shipped_qty']/$x['clr_qty'] * 100) < 98)
-                //     {
-                //         if($x['out'] > 0)
-                //         {
-                //             $o[] = $x;
-                //         }elseif ($x['wip'] > 0) {
-                //             $o[] = $x;
-                //         }
-                //     }
-                // }else{
-                //     if(empty($x['remarks']))
-                //     {
-                //         $x['remarks'] =  'Not Shipped Yet';
-                //         $x['remarks_class'] = '';
-                //     }
 
-                    if($x['out'] > 0)
+                if($x['out'] > 0)
+                {
+                    $o[] = $x;
+                }elseif ($x['wip'] > 0) {
+                    if($x['wip']/$x['total_in'] * 100 >= 3)
                     {
-                        $o[] = $x;
-                    }elseif ($x['wip'] > 0) {
                         if(date('Y-m-d',strtotime($x['po_ex_fty'])) >= date('Y-m-d',strtotime($productionDate.' -7 days')))
                         {
                             if($x['cutting_qty'] > 0)
@@ -428,11 +394,9 @@ class FinishingWIPReportController extends Controller
                                     $x['remarks_class'] = '';
                                 }
                             }
-
                         }
                     }
-                // }
-                // $o[] = $x;
+                }
             }
         });
 

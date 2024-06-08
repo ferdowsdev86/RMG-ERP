@@ -8,17 +8,12 @@
                             <div class="row">
                                 <div class="col-sm-3"
                                     style="width: 25%; float: left">
-                                    <button
-                                        type="button"
-                                        class="btn btn-sm btn-primary hidden-print"
-                                        @click="printFunction()"
-                                        data-toggle="tooltip"
-                                        data-placement="top"
-                                        title=""
-                                        data-original-title="Print Report"
-                                        style="font-size: 14px"
-                                    >
-                                        <i class="las la-print"></i>
+                                    <button type="button" class="btn btn-sm btn-primary"  @click="$parent.$parent.filterSectionToggle()"><i class="fa" :class="!$parent.$parent.filterSection ? 'fa-filter' : 'fa-times'" aria-hidden="true"></i></button>
+                                    <button type="button" class="btn btn-sm btn-success hidden-print"
+                                        @click="excelDownload()" data-toggle="tooltip" data-placement="top"
+                                        title="Download Details" data-original-title="Excel Download"
+                                        style="font-size: 14px">
+                                        <i class="fa fa-file-excel-o"></i>
                                     </button>
                                 </div>
                                 <div class="col-sm-6" style="width: 50%; float: left">
@@ -38,7 +33,7 @@
                                 {{ parseInt(result_data.category) === 1 ? 'Order Delivery ': 'PO Ex-Fty ' }} Date: {{ result_data.from_date }} To {{ result_data.to_date }}
                             </h6> -->
                         </div>
-                        <div class="table-responsive">
+                        <div class="table-responsive report-section-fixed"  id="excelSection">
                             <table class="table table-bordered table-hover table-sm example-test" border="1" cellpadding="5" id="example">
                                 <thead>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Unit</th>
@@ -131,7 +126,16 @@ export default {
     },
 
     methods: {
-
+        excelDownload() {
+            var myBlob =  new Blob( [$("#excelSection").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = "cut-to-ship.xls";
+            a.click();
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+        },
     },
     mounted() {
 

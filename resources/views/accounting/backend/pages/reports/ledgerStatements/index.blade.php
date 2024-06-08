@@ -63,7 +63,7 @@
                                 </div>
                             </div>
                             <div class="col-md-6">
-                                <div class="form-group">
+                                <div class="form-group" id="chart_of_account_custom_search">
                                     <label for="chart_of_account_id"><strong>Ledger Account</strong></label>
                                     <div class="input-group input-group-md mb-3 d-">
                                         <select name="chart_of_account_id" id="chart_of_account_id" class="form-control">
@@ -129,8 +129,45 @@
 
 @push('js')
 <script type="text/javascript">
-    $(document).ready(function(){
-        $('body').addClass('sidebar-main');
+$(document).ready(function(){
+    $('body').addClass('sidebar-main');
+});
+
+
+
+$(document).on("keyup", "input[aria-controls=select2-chart_of_account_id-results]", function(){
+    var val = $(this).val();
+    var ts = $(this);
+    $.ajax({
+        url: "{{ url('accounting/get-ledgers-by-search') }}",
+        type: "GET",
+        data: {
+            term: val
+        },
+        beforeSend: function(){
+            console.log(2);
+        },
+        success: function (rsp) {
+            //console.log(rsp);            
+            //$("#chart_of_account_id").html(rsp).select2();
+            ts.parent('.select2-search').next(".select2-results").find(".select2-results__options").html(rsp);
+        },
+        error: function(err){
+            console.log(err);
+        }
     });
+});
+
+$(document).on("click", ".select2-results__option", function(){
+    var id = $(this).data('rid');
+    $("#chart_of_account_id option").each(function(){
+        $(this).prop("selected", false);
+        if($(this).val() == id){
+            $(this).prop("selected", true).change();
+            $(".select2-container--open:last").hide();
+            $("#chart_of_account_id").select2();
+        }
+    });
+});
 </script>
 @endpush

@@ -470,8 +470,6 @@ class BillTrackingService
                             'type' => 'Bill Settlement',
                             'source' => $billReceive->id
                         ]);
-
-
                     }elseif($billReceive->receivable_amount > 0){
                         array_push($item_data, [
                             'cost_centre_id' => $cost_center ? $cost_center->id : null,
@@ -491,11 +489,7 @@ class BillTrackingService
                             'type' => 'Bill Settlement',
                             'source' => $billReceive->id,
                         ]);
-
-
-
                     }else{
-
                         array_push($item_data, [
                             'cost_centre_id' => $cost_center ? $cost_center->id : null,
                             'chart_of_account_id' =>  $credit_acc_id,

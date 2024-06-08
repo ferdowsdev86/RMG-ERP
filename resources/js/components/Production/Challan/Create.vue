@@ -67,6 +67,10 @@
                                                 {
                                                     value: 2,
                                                     label: [8,17].includes(parseInt($parent.attributes.user_unit_id)) ? 'Wash Plant' : 'Wash Factory',
+                                                },
+                                                {
+                                                    value: 4,
+                                                    label: [8,17].includes(parseInt($parent.attributes.user_unit_id)) ? 'Rewash Plant' : 'Rewash Factory',
                                                 }
                                             ]" label="label" :reduce="(label) => label.value"
                                             placeholder="Select Challan Type..."></v-select>
@@ -79,10 +83,10 @@
                                             :options="Object.values($parent.attributes.unit)" label="hr_unit_short_name"
                                             @input="get_challan_no()" :reduce="(unit) => unit.hr_unit_id"
                                             placeholder="Select Unit..."></v-select>
-                                        <label for="unit">{{ inputField.challan_type && inputField.challan_type == 2 ? 'From Unit' : 'Unit' }}</label>
+                                        <label for="unit">{{ inputField.challan_type && [2,4].includes(parseInt(inputField.challan_type)) ? 'From Unit' : 'Unit' }}</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1" v-if="inputField.challan_type && inputField.challan_type == 2">
+                                <div class="col-md-3 pb-1" v-if="inputField.challan_type && [2,4].includes(parseInt(inputField.challan_type))">
                                     <div class="form-group mb-0 has-float-label">
                                         <v-select id="unit" class="select-data" v-model="inputField.to_unit" @input="checkSameUnit"
                                             :options="Object.values($parent.attributes.unit)" label="hr_unit_short_name"
@@ -98,7 +102,7 @@
                                         <label for="destination">Destination</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1" v-if="inputField.challan_type !== 2">
+                                <div class="col-md-3 pb-1" v-if="![2,4].includes(parseInt(inputField.challan_type))">
                                     <div class="form-group mb-0 has-required has-float-label">
                                         <v-select id="buyer" class="select-data" v-model="inputField.buyer"
                                             @input="refreshOrder" :options="Object.values($parent.attributes.buyer)
@@ -493,7 +497,7 @@
                                     </div>
                                 </div>
                             </template>
-                            <template v-else-if="inputField.challan_type == 2">
+                            <template v-else-if="[2,4].includes(parseInt(inputField.challan_type))">
                                 <div class="col-md-12 text-right p-0 mb-4">
                                     <a class="btn btn-primary btn-sm" @click="addOrder" style="color: white">
                                         <i class="las la-plus-circle"></i> Add Order
@@ -524,8 +528,8 @@
                                                 <template v-if="inputField.order.length > 0">
                                                     <tr>
                                                         <td class="sticky-head2 text-right" colspan="8"><b>Total</b></td>
-                                                        <td class="sticky-head2 text-center"><b>{{ inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.transfer_qty),0) }}</b></td>
-                                                        <td class="sticky-head2 text-center" v-if="[8,17].includes(inputField.unit)"><b>{{ inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.reject_qty),0) }}</b></td>
+                                                        <td class="sticky-head2 text-center"><b>{{ inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.transfer_qty||0),0) }}</b></td>
+                                                        <td class="sticky-head2 text-center" v-if="[8,17].includes(inputField.unit)"><b>{{ inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.reject_qty||0),0) }}</b></td>
                                                         <td class="sticky-head2" colspan="2"></td>
                                                     </tr>
                                                     <tr v-for="(po,i) in inputField.order" :key="i">
@@ -576,14 +580,14 @@
                                     <div class="col-md-12 pt-3" style="padding-bottom: 60px;">
                                         <div class="row">
 
-                                            <div class="col-md-4" v-if="parseInt(inputField.challan_type) === 2">
+                                            <div class="col-md-4" v-if="[2,4].includes(parseInt(inputField.challan_type))">
                                                 <input type="text"
                                                     v-model="search_style_no"
                                                     @keyup.enter="addOrder"
                                                     class="form-control"
                                                     placeholder="Search Style No...">
                                             </div>
-                                            <div class="col-md-4" v-if="parseInt(inputField.challan_type) === 2">
+                                            <div class="col-md-4" v-if="[2,4].includes(parseInt(inputField.challan_type))">
                                                 <input type="text"
                                                     v-model="search_clr"
                                                     @keyup.enter="addOrder"
@@ -591,7 +595,7 @@
                                                     placeholder="Search Color...">
 
                                             </div>
-                                            <div class="col-md-4" :class="parseInt(inputField.challan_type) !== 2 ? 'offset-md-8':''">
+                                            <div class="col-md-4" :class="![2,4].includes(parseInt(inputField.challan_type)) ? 'offset-md-8':''">
                                                 <input type="text"
                                                     v-model="search_po_no"
                                                     @keyup.enter="addOrder"
@@ -626,27 +630,27 @@
                                             <table class="table table-sm table-bordered table-hover" id="poTable" style="display: table">
                                                 <thead>
                                                     <tr class="sticky-top bg-primary" style="background: aliceblue">
-                                                        <th class="text-center sticky-head" scope="col" style="width: 12px">
+                                                        <th class="text-center sticky-head" scope="col" style="width: 12px;padding: 0 5px;">
                                                             <input style="width: 12px"
                                                                 type="checkbox" v-model="check_all"
                                                                 @click="checkAll"
                                                                  />
                                                         </th>
                                                         <th class="text-center sticky-head" scope="col">Unit</th>
-                                                        <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && inputField.challan_type == 2">Buyer</th>
+                                                        <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && [2,4].includes(parseInt(inputField.challan_type))">Buyer</th>
                                                         <th class="text-center sticky-head" scope="col">PO NO</th>
                                                         <th class="text-center sticky-head" scope="col">Order Code</th>
                                                         <th class="text-center sticky-head" scope="col">Style No</th>
                                                         <th class="text-center sticky-head" scope="col">Country</th>
-                                                        <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && inputField.challan_type !== 2">Description</th>
+                                                        <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && ![2,4].includes(parseInt(inputField.challan_type))">Description</th>
                                                         <th class="text-center sticky-head" scope="col">Color</th>
                                                         <th class="text-center sticky-head" scope="col">Po Qty</th>
-                                                        <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && inputField.challan_type == 2">Transferable Qty</th>
+                                                        <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && [2,4].includes(parseInt(inputField.challan_type))">Transferable Qty</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
                                                     <tr>
-                                                        <td :colspan="inputField.challan_type && inputField.challan_type == 2 ? 11: 7" style="text-align: center" v-if="order.length == 0">
+                                                        <td :colspan="inputField.challan_type && [2,4].includes(parseInt(inputField.challan_type)) ? 11: 7" style="text-align: center" v-if="order.length == 0">
                                                             No Po Found
                                                         </td>
                                                     </tr>
@@ -657,16 +661,16 @@
                                                                 v-model="order_item.check"
                                                                 @change="toggleChk(order_item)" />
                                                         </td>
-                                                        <td class="text-center" v-if="inputField.challan_type && inputField.challan_type == 2">{{ order_item.prod_unit }}</td>
-                                                        <td class="text-center" v-if="inputField.challan_type && inputField.challan_type == 2">{{ order_item.b_name }}</td>
+                                                        <td class="text-center" v-if="inputField.challan_type && [2,4].includes(parseInt(inputField.challan_type))">{{ order_item.prod_unit }}</td>
+                                                        <td class="text-center" v-if="inputField.challan_type && [2,4].includes(parseInt(inputField.challan_type))">{{ order_item.b_name }}</td>
                                                         <td class="text-center">{{ order_item.po_no }}</td>
                                                         <td class="text-center">{{ order_item.order_code }}</td>
                                                         <td class="text-center">{{ order_item.stl_no }}</td>
                                                         <td class="text-center">{{ order_item.cnt_name }}</td>
-                                                        <td class="text-center" v-if="inputField.challan_type && inputField.challan_type !== 2">{{ order_item.stl_description }}</td>
+                                                        <td class="text-center" v-if="inputField.challan_type && ![2,4].includes(parseInt(inputField.challan_type))">{{ order_item.stl_description }}</td>
                                                         <td class="text-center">{{ order_item.clr_name }}</td>
                                                         <td class="text-center">{{ order_item.po_qty }}</td>
-                                                        <td class="text-center" v-if="inputField.challan_type && inputField.challan_type == 2">{{ order_item.wash_qty }}</td>
+                                                        <td class="text-center" v-if="inputField.challan_type && [2,4].includes(parseInt(inputField.challan_type))">{{ order_item.wash_qty }}</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -880,7 +884,7 @@ export default {
             }
         },
         addOrder() {
-            if(this.inputField.challan_type && this.inputField.challan_type == 2)
+            if(this.inputField.challan_type && [2,4].includes(parseInt(this.inputField.challan_type)))
             {
                 if (this.inputField.unit == null) {
                     $.notify("Provide From Unit First!", "error");
@@ -889,7 +893,7 @@ export default {
                     this.order = [];
                     if (this.search_po_no.length > 0 || this.search_clr.length > 0 || this.search_style_no.length > 0) {
                         this.orderLoader = true;
-                        data = { params: { 'po_no': this.search_po_no,'stl_no' : this.search_style_no,'clr_name':this.search_clr } }
+                        data = { params: { 'po_no': this.search_po_no,'stl_no' : this.search_style_no,'clr_name':this.search_clr,'challan_type':this.inputField.challan_type } }
                         axios.get(`/production/challan/wash-transfer-po-list/${this.inputField.unit}`, data)
                         .then((response) => {
                             this.order = response.data;
@@ -985,7 +989,7 @@ export default {
             if (this.inputField.unit == null) {
                 flag = true;
                 $.notify("Provide Unit First!", "error");
-            } else if (this.inputField.buyer == null && this.inputField.challan_type !== 2) {
+            } else if (this.inputField.buyer == null && ![2,4].includes(parseInt(this.inputField.challan_type))) {
                 flag = true;
                 $.notify("Provide Buyer First!", "error");
             } else if (this.inputField.challan_type == null) {
@@ -995,7 +999,7 @@ export default {
                 if (this.inputField.challan_type == 1) {
                     this.inputField.tracking_id = null;
                 }
-                if(this.inputField.challan_type == 2)
+                if([2,4].includes(parseInt(this.inputField.challan_type)))
                 {
                     if(!this.inputField.to_unit && !this.inputField.destination)
                     {
@@ -1059,10 +1063,10 @@ export default {
                 });
             }
 
-            if(this.inputField.challan_type == 2)
+            if([2,4].includes(parseInt(this.inputField.challan_type)))
             {
                this.inputField.unit = parseInt(this.$parent.attributes.user_unit_id);
-               this. get_challan_no();
+               this.get_challan_no();
             }
         },
         addGeneralOrder() {

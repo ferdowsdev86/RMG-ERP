@@ -49,13 +49,15 @@ Route::group(['prefix' => 'merch/style', 'namespace' => 'Merch\Style'], function
     Route::get('sample_season', 'StyleController@getSampleByBuyer');
     Route::get('remove_image/', 'StyleController@removeGalleryImage');
     Route::post('style_store', 'StyleController@store');
-    Route::get('style_list', 'StyleController@showList')->middleware(['permission:Manage Style|Style List']);
+    Route::get('style_list_new', 'StyleController@showList')->middleware(['permission:Manage Style|Style List']);
+    Route::get('style_list', 'StyleController@showListNew')->middleware(['permission:Manage Style|Style List']);
     Route::get('/unlock-style/{style_id}', 'StyleController@unlockStyle');
     Route::get('style-costing-history/{stl_id}', 'StyleController@costingHistory');
     Route::get("delete/{id}", "StyleController@styleDelete");
     Route::get('sample_garments', 'StyleController@garmentsList');
 
-    Route::post('style_list_data', 'StyleController@getData');  
+    Route::post('style_list_data', 'StyleController@getData');
+    Route::get('style_list_data_new', 'StyleController@getDataNew');
     Route::get('style_new_edit/{stl_id}', 'StyleController@styleDevelopmentEditForm');
     Route::post('style_update', 'StyleController@styleUpdate');
 

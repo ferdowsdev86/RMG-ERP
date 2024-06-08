@@ -23,6 +23,12 @@ use Illuminate\Support\Facades\Auth;
 
 class LedgerStatementController extends Controller
 {
+    public function search(Request $request){
+        $qry = getAllGroupAndLedgers2($request->term);
+        return $qry;
+        return chartOfAccountsOptions2($qry['groups2'], 0, 1, $qry);
+    }
+
     public function index()
     {
         $title = 'Report - Ledger Statement';
@@ -87,6 +93,7 @@ class LedgerStatementController extends Controller
                     return $query->where('hr_unit_id', $hr_unit_id);
                 });
             })
+            ->orderBy('date','asc')
             ->get();
         }
 

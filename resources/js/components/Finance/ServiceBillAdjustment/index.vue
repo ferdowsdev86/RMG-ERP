@@ -483,7 +483,7 @@
                         <div class="container">
                             <div class="row">
                                 <div class="col-12 text-center">
-                                    <h4 class="m-0 text-dark font-weight-bold">Are you sure to {{ approvalData.status == 1 ? 'approve' : 'reject' }} all bill?</h4>
+                                    <h4 class="m-0 text-dark font-weight-bold">Are you sure to {{ approvalData.status == 1 ? 'approve' : 'reject' }} {{ approvalData.ids.length }} bills?</h4>
                                     <h5 class="text-dark font-weight-bold">You won't be able to revert this!</h5>
                                 </div>
                                 <div class="col-12" v-if="approvalData.status == 2">
@@ -1106,7 +1106,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
             },
             loadPerPageData(value) {
                 this.checkPerPage = value;
-                this.options.request.per_page = value === "All" ? this.options.meta.total : value;
+                this.options.request.per_page = value === "All" ? "All" : value;
             },
             resetColumnHide() {
                 this.options.columns.map((item) => {

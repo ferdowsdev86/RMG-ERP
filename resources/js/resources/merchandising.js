@@ -7,6 +7,7 @@ Vue.component('order-costing', require('./../components/Merch/order_costing/Repo
 Vue.component('po-costing', require('./../components/Merch/po_costing/Report.vue').default);
 Vue.component('po-list', require('./../components/Merch/po_list.vue').default);
 Vue.component('order-list', require('./../components/Merch/order_list.vue').default);
+Vue.component('style-list', require('./../components/Merch/style_list.vue').default);
 Vue.component('merch-team', require('./../components/Merch/setup/Team.vue').default);
 Vue.component('merch-factory-capacity', require('./../components/Merch/setup/FactoryCapacity.vue').default);
 

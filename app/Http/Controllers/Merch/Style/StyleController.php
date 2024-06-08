@@ -1506,7 +1506,8 @@ class StyleController extends Controller
                     }
                 }
             }                
-        });
+        })
+        ->orderBy('stl_id', 'DESC');
         if ($request->export == 'excel') {
             return $this->exportToExcel($query);
         }

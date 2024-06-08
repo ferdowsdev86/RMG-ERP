@@ -105,15 +105,6 @@ function unrealizedCurrencyEventSettings(){
     return $data;
 }
 
-function getAllGroupAndLedgers(){
-    return [
-        'groups' => AccountGroup::with(['parent', 'accountClass', 'chartOfAccounts'])->get(),
-        'accounts' => ChartOfAccount::with([
-            'exchangeRate.currency','hr_unit'
-        ])->get(),
-    ];
-}
-
 function coaLevels($groups, $levels = -2, $step = 0, $all = []){
     if($step == 0){
         $groups = $all['groups']->where('parent_id', 0)->sortBy('code');
@@ -320,6 +311,119 @@ function chartOfAccountsOptions($groups, $chosen = 0, $step = 0, $all = []){
             $childrenGroups = $all['groups']->where('parent_id', $group->id);
             if($childrenGroups->count() > 0){
                 $data .= chartOfAccountsOptions($childrenGroups, $chosen, $step+1, $all);
+            }
+        }
+    }
+
+    return $data;
+}
+
+function getAllGroupAndLedgers($terms = null){
+    $qry = ChartOfAccount::with([
+        'exchangeRate.currency','hr_unit'
+    ]);
+    
+    if($terms){
+        $qry = $qry->where("name", "like", "%".$terms."%");
+    }
+
+    $qry = $qry->get();
+    return [
+        'groups' => AccountGroup::with(['parent', 'accountClass', 'chartOfAccounts'])->get(),
+        'accounts' => $qry
+    ];
+}
+
+function getAllGroupAndLedgers2($terms){
+    $qry = DB::table('pms.chart_of_accounts as ca')
+    ->leftJoin('pms.account_groups as ag', 'ag.id', 'ca.account_group_id')
+    ->leftJoin('pms.account_groups as ag2', 'ag2.id', 'ag.parent_id')
+    ->leftJoin('pms.account_groups as ag3', 'ag3.id', 'ag2.parent_id')
+    ->leftJoin('pms.account_groups as ag4', 'ag4.id', 'ag3.parent_id')
+    ->select(
+        'ag.id',
+        'ag.name as n_3',
+        'ag.parent_id as p_3',
+        'ag.code as c_3',
+
+        'ag2.name as n_2',
+        'ag2.parent_id as p_2',
+        'ag2.code as c_2',
+
+        'ag3.name as n_1',
+        'ag3.parent_id as p_1',
+        'ag3.code as c_1',
+
+        'ag4.name as n_0',
+        'ag4.parent_id as p_0',
+        'ag4.code as c_0',
+
+        'ca.name as ca_name',
+        'ca.code as ca_code',
+        'ca.id as ca_id',
+    )
+    ->where("ca.name", "like", "%".$terms."%")
+    ->groupBy("ca.account_group_id")
+    ->get();
+
+    //return $qry;
+    
+    $results = "";
+    foreach($qry as $k => $ftc){
+        $spaces = "";
+        if($ftc->n_0){
+            $results .= '<li class="select2-results__option" id="select2-chart_of_account_id-result-lx0p-['.$ftc->c_0.'] '.$ftc->n_0.'" role="option" aria-disabled="true" data-select2-id="select2-chart_of_account_id-result-lx0p-['.$ftc->c_0.'] '.$ftc->n_0.'">['.$ftc->c_0.'] '.$ftc->n_0.'</li>';
+            $spaces = "ml-2";
+        }
+
+        if($ftc->n_1){
+            $results .= '<li class="select2-results__option ml-2" id="select2-chart_of_account_id-result-lx0p-['.$ftc->c_1.'] '.$ftc->n_1.'" role="option" aria-disabled="true" data-select2-id="select2-chart_of_account_id-result-lx0p-['.$ftc->c_1.'] '.$ftc->n_1.'">&nbsp;&nbsp;['.$ftc->c_1.'] '.$ftc->n_1.'</li>';
+            $spaces = "ml-3";
+        }
+
+        if($ftc->n_2){
+            $results .= '<li class="select2-results__option ml-3" id="select2-chart_of_account_id-result-lx0p-['.$ftc->c_2.'] '.$ftc->n_2.'" role="option" aria-disabled="true" data-select2-id="select2-chart_of_account_id-result-lx0p-['.$ftc->c_2.'] '.$ftc->n_2.'">&nbsp;&nbsp;&nbsp;&nbsp;['.$ftc->c_2.'] '.$ftc->n_2.'</li>';
+            $spaces = "ml-4";
+        }
+
+        if($ftc->n_3){
+            $results .= '<li class="select2-results__option ml-4" id="select2-chart_of_account_id-result-lx0p-['.$ftc->c_3.'] '.$ftc->n_3.'" role="option" aria-disabled="true" data-select2-id="select2-chart_of_account_id-result-lx0p-['.$ftc->c_3.'] '.$ftc->n_3.'">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;['.$ftc->c_3.'] '.$ftc->n_3.'</li>';
+            $spaces = "ml-5";
+        }
+
+        $results .= '<li class="select2-results__option '.$spaces.' cursor-pointer" data-rid="'.$ftc->ca_id.'" id="select2-chart_of_account_id-result-iivy-'.$ftc->ca_id.'" role="option" data-select2-id="select2-chart_of_account_id-result-iivy-'.$ftc->ca_id.'">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;['.$ftc->ca_code.'] '.$ftc->ca_name.'</li>';
+    };
+
+    return $results;
+
+    return [
+        'groups' => AccountGroup::with(['parent', 'accountClass', 'chartOfAccounts'])->get(),
+        'accounts' => $qry
+    ];
+}
+
+function chartOfAccountsOptions2($groups2, $chosen = 0, $step = 0, $all = []){
+    
+    if($step == 0){
+        $groups2 = $all['groups']->where('parent_id', 0)->sortBy('code');
+    }
+
+    //return $all['groups'];
+    $data = '';
+    if(count($all['groups']) > 0){
+        foreach ($all['groups'] as $key => $group) {
+            $data .= '<li class="select2-results__option" id="select2-chart_of_account_id-result-lx0p-['.$group->code.'] '.$group->name.'" role="option" aria-disabled="true" data-select2-id="select2-chart_of_account_id-result-lx0p-['.$group->code.'] '.$group->name.'">'.spaces($step).'['.$group->code.'] '.$group->name.'</li>';
+
+            $accounts = $all['accounts']->where('account_group_id', $group->id);
+            if($accounts->count() > 0){
+                foreach($accounts as $key => $account){
+                    $data .=    '<li class="select2-results__option select2-results__option--highlighted" id="select2-chart_of_account_id-result-7q92-'.$key.'" role="option" aria-selected="false" data-select2-id="select2-chart_of_account_id-result-7q92-'.$key.'">'.spaces($step+2).'['.$account->code.'] '.$account->name.'</li>';
+                }
+            }
+
+            $childrenGroups = $groups2->where('parent_id', $group->id);
+            if($childrenGroups->count() > 0){
+                $data .= chartOfAccountsOptions2($childrenGroups, $chosen, $step+1, $all);
             }
         }
     }

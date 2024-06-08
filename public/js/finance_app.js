@@ -4923,7 +4923,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         interest_rate: '',
         grace_period: 1.5,
         only_interest_payable_quarter: '',
-        interest_amount: ''
+        interest_amount: '',
+        currency_id: ''
       },
       viewData: {},
       editData: {},
@@ -4996,13 +4997,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: 'center'
         }, {
-          title: "Sattlement Date",
-          type: "text",
-          key: "sattlement_date",
-          isVisible: true,
-          orderable: true,
-          textAlign: 'right'
-        }, {
           title: "Loan Period",
           type: "text",
           key: "loan_period",
@@ -5024,6 +5018,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: 'right'
         }, {
+          title: "Currency",
+          type: "text",
+          key: "currency",
+          isVisible: true,
+          orderable: true,
+          textAlign: 'right'
+        }, {
           title: "Interest Rate",
           type: "text",
           key: "interest_rate",
@@ -5031,7 +5032,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           orderable: true,
           textAlign: 'right'
         }, {
-          title: "Interest Amount (BDT)",
+          title: "Interest Amount",
           type: "text",
           key: "interest_amount",
           isVisible: true,
@@ -5088,12 +5089,27 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   props: ['attributes'],
   created: function created() {},
   computed: {
-    banks: function banks() {
+    currencyCode: function currencyCode() {
       var _this = this;
+      var currencies = Object.values(this.currencies);
+      var index = currencies.findIndex(function (i) {
+        return i.value == _this.fields.currency_id;
+      });
+      if (index != -1) {
+        return currencies[index].label;
+      }
+      return Object.values(this.currencies)[0].label;
+    },
+    currencies: function currencies() {
+      var currencies = Object.values(this.attributes.currencies);
+      return currencies;
+    },
+    banks: function banks() {
+      var _this2 = this;
       var bank = Object.values(this.attributes.banks);
       if (this.fields.unit_id) {
         bank = bank.filter(function (r) {
-          return r.unit_id == _this.fields.unit_id;
+          return r.unit_id == _this2.fields.unit_id;
         });
       }
       return bank;
@@ -5125,7 +5141,22 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       // this.fields.only_interest_payable_quarter = 0sd;
 
       return 0;
-    }
+    },
+    totalInterest: function totalInterest() {
+      if (this.editData && this.editData.installments && this.editData.installments.length > 0) {
+        this.editData.interest_amount = this.editData.installments.reduce(function (a, b) {
+          return a + parseFloat(b.interest);
+        }, 0);
+        return this.editData.interest_amount;
+      }
+      this.editData.interest_amount = 0;
+      return 0;
+    } // totalPrincipal() {
+    //     if (this.editData && this.editData.installments && this.editData.installments.length > 0) {
+    //         this.editData.interest_amount = this.numberFormat(this.editData.installments.reduce((a, b) => a + parseFloat(b.principal), 0), 2, '.', ',');
+    //     }
+    //     return 0;
+    // }
   },
   mounted: function mounted() {
     this.getListData();
@@ -5146,14 +5177,79 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.getListData();
     },
     "options.request.search": function optionsRequestSearch() {
-      var _this2 = this;
+      var _this3 = this;
       clearTimeout(this.delayTimeout);
       this.delayTimeout = setTimeout(function () {
-        _this2.getListData();
+        _this3.getListData();
       }, 700);
     }
   },
   methods: (_methods = {
+    editAction: function editAction(key) {
+      this.editData.installments[key].edit_mode = true;
+    },
+    cancelAction: function cancelAction(key) {
+      this.editData.installments[key].edit_mode = false;
+      this.editData.installments[key].installment_date = this.editData.installments[key].backup.installment_date;
+      this.editData.installments[key].interest = this.editData.installments[key].backup.interest;
+      var installments = this.editData.installments;
+      this.editData.installments[key].is_changed = false;
+      var lastKey = installments.length - 1;
+      for (var x = key + 1; x <= lastKey; x++) {
+        var prevKey = x - 1;
+        console.log(prevKey);
+        var previousQuarter = installments[prevKey];
+        var previousQuarterDate = previousQuarter.installment_date;
+        var momentifyPreviousQuarterDate = moment__WEBPACK_IMPORTED_MODULE_0___default()(previousQuarterDate);
+        this.editData.installments[x].installment_date = momentifyPreviousQuarterDate.add(90, 'days').format('YYYY-MM-DD');
+        this.editData.installments[x].is_changed = false;
+      }
+    },
+    saveAction: function saveAction(key) {
+      this.editData.installments[key].edit_mode = false;
+      var data = Object.values(this.editData);
+      var installments = this.editData.installments;
+      this.editData.installments[key].is_changed = true;
+      var lastKey = installments.length - 1;
+      for (var x = key + 1; x <= lastKey; x++) {
+        var prevKey = x - 1;
+        var previousQuarter = installments[prevKey];
+        var previousQuarterDate = previousQuarter.installment_date;
+        var momentifyPreviousQuarterDate = moment__WEBPACK_IMPORTED_MODULE_0___default()(previousQuarterDate);
+        this.editData.installments[x].installment_date = momentifyPreviousQuarterDate.add(90, 'days').format('YYYY-MM-DD');
+        this.editData.installments[x].is_changed = true;
+      }
+    },
+    // installmentDateChange(key) {
+    //     let data = Object.values(this.editData);
+    //     let prevKey = key - 1;
+    //     let installments = this.editData.installments;
+    //     let previousQuarter = installments[prevKey];
+    //     let previousQuarterDate = previousQuarter.installment_date;
+    //     let momentifyPreviousQuarterDate = moment(previousQuarterDate);
+    //     let currentQuarter = installments[key];
+    //     let currentQuarterDate = currentQuarter.installment_date;
+    //     let momentifyCurrentQuarterDate = moment(currentQuarterDate);
+    //     let currentQuarterDays = momentifyCurrentQuarterDate.diff(momentifyPreviousQuarterDate, 'days') 
+    //     let interestAmount = (parseFloat(previousQuarter.outstanding) * parseFloat(this.editData.interest_rate) / 100) / 360 * currentQuarterDays
+    //     this.editData.installments[key].installment_date = currentQuarterDate;
+    //     this.editData.installments[key].interest = this.floating2Point(interestAmount);
+    //     this.editData.installments[key].is_changed = true;
+    //     let lastKey = installments.length - 1
+    //     for(let x = key + 1; x <= lastKey; x++) {
+    //         let prevKey = x - 1;
+    //         let previousQuarter = installments[prevKey];
+    //         let previousQuarterDate = previousQuarter.installment_date;
+    //         let momentifyPreviousQuarterDate = moment(previousQuarterDate);
+    //         let currentQuarter = installments[x];
+    //         let currentQuarterDate = currentQuarter.installment_date;
+    //         let momentifyCurrentQuarterDate = moment(currentQuarterDate);
+    //         let interestAmount = (parseFloat(previousQuarter.outstanding) * parseFloat(this.editData.interest_rate) / 100) / 360 * 90
+    //         this.editData.installments[x].installment_date = momentifyCurrentQuarterDate.add(90, 'days').format('YYYY-MM-DD');
+    //         this.editData.installments[x].interest = this.floating2Point(interestAmount);
+    //         this.editData.installments[x].is_changed = true;
+    //     }
+    // },
     validateForm: function validateForm() {
       var error = 0;
       if (this.fields.unit_id.length == 0) {
@@ -5196,7 +5292,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         this.errors.grace_period = ['Grace period is not defined'];
         error++;
       }
-      console.log(error);
       return error == 0;
     },
     generate: function generate() {
@@ -5246,24 +5341,24 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     //Start::DataTable
     getListData: function getListData(url) {
-      var _this3 = this;
+      var _this4 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
-                _this3.options.loader = true;
-                _this3.options.responseData = [];
-                _this3.options.meta = {};
-                _this3.options.links = {};
+                _this4.options.loader = true;
+                _this4.options.responseData = [];
+                _this4.options.meta = {};
+                _this4.options.links = {};
                 _context.next = 6;
-                return axios.get(url !== null && url !== void 0 ? url : _this3.dataUrl, {
-                  params: Object.assign(_this3.options.request, _this3.options.filter)
+                return axios.get(url !== null && url !== void 0 ? url : _this4.dataUrl, {
+                  params: Object.assign(_this4.options.request, _this4.options.filter)
                 }).then(function (res) {
-                  _this3.options.responseData = res.data.data;
-                  _this3.options.links = res.data.links;
-                  _this3.options.meta = res.data.meta;
-                  _this3.options.loader = false;
+                  _this4.options.responseData = res.data.data;
+                  _this4.options.links = res.data.links;
+                  _this4.options.meta = res.data.meta;
+                  _this4.options.loader = false;
                 })["catch"](function (err) {
                   console.log(err);
                 });
@@ -5290,7 +5385,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       });
     },
     exportData: function exportData(url, type) {
-      var _this4 = this;
+      var _this5 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
         var params;
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
@@ -5298,11 +5393,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             switch (_context2.prev = _context2.next) {
               case 0:
                 params = {
-                  columns: _this4.options.columns,
-                  filter: Object.assign(_this4.options.filter, _this4.options.request)
+                  columns: _this5.options.columns,
+                  filter: Object.assign(_this5.options.filter, _this5.options.request)
                 };
                 if (type === "print") {
-                  _this4.printFunction(url + "&q=" + JSON.stringify(params));
+                  _this5.printFunction(url + "&q=" + JSON.stringify(params));
                 } else {
                   window.open(url + "&q=" + JSON.stringify(params), "_blank");
                 }
@@ -5385,43 +5480,41 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.modalTitle = 'Add New LTL';
     },
     save: function save() {
-      var _this5 = this;
+      var _this6 = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
         return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) {
             switch (_context3.prev = _context3.next) {
               case 0:
-                console.log("i am hit");
+                // console.log("i am hit");
                 // if(this.btnDisable)
                 // {
                 //     return;
                 // }
-                console.log(_this5.validateForm());
-                console.log(_objectSpread(_objectSpread({}, _this5.fields), {
-                  payment_table: _this5.paymentTable
-                }));
+                // console.log(this.validateForm())
+                // console.log({...this.fields, ...{payment_table: this.paymentTable}})
                 // if (this.validateForm()) {
-                _this5.errors = {};
-                _this5.btnDisable = true;
-                _this5.btnLoader = true;
-                _context3.next = 8;
-                return axios.post('ltl', _objectSpread(_objectSpread({}, _this5.fields), {
-                  payment_table: _this5.paymentTable
+                _this6.errors = {};
+                _this6.btnDisable = true;
+                _this6.btnLoader = true;
+                _context3.next = 5;
+                return axios.post('ltl', _objectSpread(_objectSpread({}, _this6.fields), {
+                  payment_table: _this6.paymentTable
                 })).then(function (res) {
-                  _this5.btnLoader = false;
-                  _this5.btnDisable = false;
+                  _this6.btnLoader = false;
+                  _this6.btnDisable = false;
                   $.notify(res.data.message, res.data.status);
                   if (res.data.status === 'success') {
-                    _this5.getListData();
-                    _this5.resetForm();
-                    _this5.dialog = false;
+                    _this6.getListData();
+                    _this6.resetForm();
+                    _this6.dialog = false;
                   } else {
-                    _this5.errors = res.data.hasOwnProperty('errors') ? res.data.errors : {};
+                    _this6.errors = res.data.hasOwnProperty('errors') ? res.data.errors : {};
                   }
                 })["catch"](function (err) {
                   console.log(err);
                 });
-              case 8:
+              case 5:
               case "end":
                 return _context3.stop();
             }
@@ -5441,43 +5534,42 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.modalTitle = "FDR ".concat(data.code, " Edit");
     },
     viewItem: function viewItem(data) {
-      var _this6 = this;
-      console.log(data);
+      var _this7 = this;
       this.viewData = {};
       this.modalType = 'Details';
       this.modalTitle = "LTL ".concat(data.code, " Details");
       axios.get("ltl/".concat(data.id)).then(function (res) {
-        _this6.viewData = res.data;
-        _this6.viewModal = true;
+        _this7.viewData = res.data;
+        _this7.viewModal = true;
       })["catch"](function (err) {
         console.log(err);
       });
     }
   }, _defineProperty(_methods, "editItem", function editItem(data) {
-    var _this7 = this;
-    console.log(data);
+    var _this8 = this;
     this.editData = {};
     this.modalType = 'Edit';
     this.modalTitle = "LTL ".concat(data.code, " Edit");
     axios.get("ltl/".concat(data.id)).then(function (res) {
-      _this7.editData = res.data;
-      _this7.editModal = true;
+      console.log(res.data);
+      _this8.editData = res.data;
+      _this8.editModal = true;
     })["catch"](function (err) {
       console.log(err);
     });
   }), _defineProperty(_methods, "update", function update() {
-    var _this8 = this;
+    var _this9 = this;
     return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
       return _regeneratorRuntime().wrap(function _callee4$(_context4) {
         while (1) {
           switch (_context4.prev = _context4.next) {
             case 0:
               _context4.next = 2;
-              return axios.put("ltl/".concat(_this8.editData.id), _this8.editData.installments).then(function (res) {
+              return axios.put("ltl/".concat(_this9.editData.id), _this9.editData.installments).then(function (res) {
                 if (res.data.status == 'success' && res.status == 200) {
                   $.notify(res.data.message, res.data.status);
-                  _this8.editModal = false;
-                  _this8.editData = {};
+                  _this9.editModal = false;
+                  _this9.editData = {};
                 }
                 // this.btnLoader = false;
                 // this.btnDisable = false;
@@ -7012,7 +7104,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     },
     loadPerPageData: function loadPerPageData(value) {
       this.checkPerPage = value;
-      this.options.request.per_page = value === "All" ? this.options.meta.total : value;
+      this.options.request.per_page = value === "All" ? "All" : value;
     },
     resetColumnHide: function resetColumnHide() {
       this.options.columns.map(function (item) {
@@ -14623,9 +14715,36 @@ var render = function render() {
     attrs: {
       "for": "principal"
     }
-  }, [_vm._v("Principal")]), _vm._v(" "), _vm.errors.principal ? _c("small", {
+  }, [_vm._v("Loan Amount")]), _vm._v(" "), _vm.errors.principal ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.principal[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 mb-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    attrs: {
+      options: Object.values(_vm.currencies),
+      label: "label",
+      reduce: function reduce(currency) {
+        return currency.value;
+      },
+      id: "currency",
+      placeholder: "Select Please"
+    },
+    model: {
+      value: _vm.fields.currency_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "currency_id", $$v);
+      },
+      expression: "fields.currency_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "currency"
+    }
+  }, [_vm._v("Currency")]), _vm._v(" "), _vm.errors.currency_id ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.currency_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 mb-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
@@ -14798,11 +14917,11 @@ var render = function render() {
     attrs: {
       colspan: "1"
     }
-  }, [_vm._v("Principal Amount")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("Loan Amount")]), _vm._v(" "), _c("td", {
     attrs: {
       colspan: "2"
     }
-  }, [_vm._v(_vm._s(_vm.fields.principal) + " BDT")])]), _vm._v(" "), _c("tr", [_c("th", {
+  }, [_vm._v(_vm._s(_vm.currencyFormat(_vm.fields.principal, _vm.currencyCode, "en-US")))])]), _vm._v(" "), _c("tr", [_c("th", {
     staticClass: "text-left",
     attrs: {
       colspan: "1"
@@ -14820,7 +14939,7 @@ var render = function render() {
     attrs: {
       colspan: "2"
     }
-  }, [_vm._v(_vm._s(_vm.fields.interest_rate))])]), _vm._v(" "), _c("tr", [_c("th", {
+  }, [_vm._v(_vm._s(_vm.fields.interest_rate) + "%")])]), _vm._v(" "), _c("tr", [_c("th", {
     staticClass: "text-left",
     attrs: {
       colspan: "1"
@@ -14838,7 +14957,7 @@ var render = function render() {
     attrs: {
       colspan: "2"
     }
-  }, [_vm._v(_vm._s(_vm.numberFormat(this.totalInterestAmount, 2, ".", ",")) + " BDT")])]), _vm._v(" "), _c("tr", [_c("th", {
+  }, [_vm._v(_vm._s(_vm.currencyFormat(this.totalInterestAmount, _vm.currencyCode, "en-US")))])]), _vm._v(" "), _c("tr", [_c("th", {
     staticClass: "text-left",
     attrs: {
       colspan: "1"
@@ -14870,11 +14989,11 @@ var render = function render() {
       staticClass: "text-right"
     }, [_vm._v(_vm._s(payment.date))]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
-    }, [_vm._v(_vm._s(_vm.numberFormat(payment.interest_amount, 2, ".", ",")))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(_vm.currencyFormat(payment.interest_amount, _vm.currencyCode, "en-US")))]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
-    }, [_vm._v(_vm._s(_vm.numberFormat(payment.principal, 2, ".", ",")))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(_vm.currencyFormat(payment.principal, _vm.currencyCode, "en-US")))]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
-    }, [_vm._v(_vm._s(_vm.numberFormat(payment.outstanding_amount, 2, ".", ",")))])]);
+    }, [_vm._v(_vm._s(_vm.currencyFormat(payment.outstanding_amount, _vm.currencyCode, "en-US")))])]);
   }), _vm._v(" "), _c("tr", [_c("td", {
     attrs: {
       colspan: "2"
@@ -14884,12 +15003,12 @@ var render = function render() {
     staticStyle: {
       "padding-right": "10px"
     }
-  }, [_vm._v(_vm._s(_vm.numberFormat(this.totalInterestAmount, 2, ".", ",")))]), _vm._v(" "), _c("th", {
+  }, [_vm._v(_vm._s(_vm.currencyFormat(this.totalInterestAmount, _vm.currencyCode, "en-US")))]), _vm._v(" "), _c("th", {
     staticClass: "text-right text-bold",
     staticStyle: {
       "padding-right": "10px"
     }
-  }, [_vm._v(_vm._s(_vm.numberFormat(this.totalPrincipalAmount, 2, ".", ",")))]), _vm._v(" "), _c("td", [_vm._v(" ")])]), _vm._v(" "), _vm.principalRoundingDiff > 0 ? [_c("tr", [_c("td", [_vm._v(" ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v(_vm._s(_vm.currencyFormat(this.totalPrincipalAmount, _vm.currencyCode, "en-US")))]), _vm._v(" "), _c("td", [_vm._v(" ")])]), _vm._v(" "), _vm.principalRoundingDiff > 0 ? [_c("tr", [_c("td", [_vm._v(" ")]), _vm._v(" "), _c("th", {
     staticClass: "text-right",
     staticStyle: {
       "padding-right": "10px"
@@ -14899,7 +15018,7 @@ var render = function render() {
     staticStyle: {
       "padding-right": "10px"
     }
-  }, [_vm._v(_vm._s(_vm.numberFormat(this.principalRoundingDiff, 2, ".", ",")))]), _vm._v(" "), _c("td", [_vm._v(" ")])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_vm._v(_vm._s(_vm.currencyFormat(this.principalRoundingDiff, _vm.currencyCode, "en-US")))]), _vm._v(" "), _c("td", [_vm._v(" ")])]), _vm._v(" "), _c("tr", [_c("td", {
     attrs: {
       colspan: "2"
     }
@@ -14908,7 +15027,7 @@ var render = function render() {
     staticStyle: {
       "padding-right": "10px"
     }
-  }, [_vm._v(_vm._s(_vm.numberFormat(this.adjustedPrincipal, 2, ".", ",")))]), _vm._v(" "), _c("td", [_vm._v(" ")])])] : _vm._e(), _vm._v(" "), _c("tr", [_c("td", [_vm._v(" ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v(_vm._s(_vm.currencyFormat(this.adjustedPrincipal, _vm.currencyCode, "en-US")))]), _vm._v(" "), _c("td", [_vm._v(" ")])])] : _vm._e(), _vm._v(" "), _c("tr", [_c("td", [_vm._v(" ")]), _vm._v(" "), _c("th", {
     staticClass: "text-right",
     staticStyle: {
       "padding-right": "10px"
@@ -14918,7 +15037,7 @@ var render = function render() {
     staticStyle: {
       "padding-right": "10px"
     }
-  }, [_vm._v(_vm._s(_vm.numberFormat(_vm.totalInterestWithTotalPrincipal, 2, ".", ",")))]), _vm._v(" "), _c("td")])]], 2)])]) : _vm._e(), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.currencyFormat(_vm.totalInterestWithTotalPrincipal, _vm.currencyCode, "en-US")))]), _vm._v(" "), _c("td")])]], 2)])]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "row pt-3"
   }, [_c("div", {
     staticClass: "col-md-12 text-right"
@@ -15055,11 +15174,11 @@ var render = function render() {
     attrs: {
       colspan: "1"
     }
-  }, [_vm._v("Principal Amount")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("Loan Amount")]), _vm._v(" "), _c("td", {
     attrs: {
       colspan: "2"
     }
-  }, [_vm._v(_vm._s(_vm.viewData.principal) + " BDT")])]), _vm._v(" "), _c("tr", [_c("th", {
+  }, [_vm._v(_vm._s(_vm.currencyFormat(_vm.viewData.principal, _vm.viewData.currency, "en-US")))])]), _vm._v(" "), _c("tr", [_c("th", {
     staticClass: "text-left",
     attrs: {
       colspan: "1"
@@ -15095,7 +15214,7 @@ var render = function render() {
     attrs: {
       colspan: "2"
     }
-  }, [_vm._v(_vm._s(_vm.numberFormat(_vm.viewData.interest_amount, 2, ".", ",")) + " BDT")])]), _vm._v(" "), _c("tr", [_c("th", {
+  }, [_vm._v(_vm._s(_vm.currencyFormat(_vm.viewData.interest_amount, _vm.viewData.currency, "en-US")))])]), _vm._v(" "), _c("tr", [_c("th", {
     staticClass: "text-left",
     attrs: {
       colspan: "1"
@@ -15122,11 +15241,11 @@ var render = function render() {
       staticClass: "text-right"
     }, [_vm._v(_vm._s(payment.installment_date))]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
-    }, [_vm._v(_vm._s(_vm.numberFormat(payment.interest, 2, ".", ",")))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(_vm.currencyFormat(payment.interest, _vm.viewData.currency, "en-US")))]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
-    }, [_vm._v(_vm._s(_vm.numberFormat(payment.principal, 2, ".", ",")))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(_vm.currencyFormat(payment.principal, _vm.viewData.currency, "en-US")))]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
-    }, [_vm._v(_vm._s(_vm.numberFormat(payment.outstanding, 2, ".", ",")))])]);
+    }, [_vm._v(_vm._s(_vm.currencyFormat(payment.outstanding, _vm.viewData.currency, "en-US")))])]);
   }), _vm._v(" "), _c("tr", [_c("td", {
     attrs: {
       colspan: "2"
@@ -15136,12 +15255,12 @@ var render = function render() {
     staticStyle: {
       "padding-right": "10px"
     }
-  }, [_vm._v(_vm._s(_vm.numberFormat(_vm.viewData.interest_amount, 2, ".", ",")))]), _vm._v(" "), _c("th", {
+  }, [_vm._v(_vm._s(_vm.currencyFormat(_vm.viewData.interest_amount, _vm.viewData.currency, "en-US")))]), _vm._v(" "), _c("th", {
     staticClass: "text-right text-bold",
     staticStyle: {
       "padding-right": "10px"
     }
-  }, [_vm._v(_vm._s(_vm.numberFormat(_vm.viewData.principal - _vm.viewData.adjustment, 2, ".", ",")))]), _vm._v(" "), _c("td", [_vm._v(" ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v(" ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v(_vm._s(_vm.currencyFormat(_vm.viewData.principal - _vm.viewData.adjustment, _vm.viewData.currency, "en-US")))]), _vm._v(" "), _c("td", [_vm._v(" ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v(" ")]), _vm._v(" "), _c("th", {
     staticClass: "text-right",
     staticStyle: {
       "padding-right": "10px"
@@ -15151,7 +15270,7 @@ var render = function render() {
     staticStyle: {
       "padding-right": "10px"
     }
-  }, [_vm._v(_vm._s(_vm.numberFormat(_vm.viewData.adjustment, 2, ".", ",")))]), _vm._v(" "), _c("td", [_vm._v(" ")])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_vm._v(_vm._s(_vm.currencyFormat(_vm.viewData.adjustment, _vm.viewData.currency, "en-US")))]), _vm._v(" "), _c("td", [_vm._v(" ")])]), _vm._v(" "), _c("tr", [_c("td", {
     attrs: {
       colspan: "2"
     }
@@ -15160,7 +15279,7 @@ var render = function render() {
     staticStyle: {
       "padding-right": "10px"
     }
-  }, [_vm._v(_vm._s(_vm.numberFormat(_vm.viewData.principal, 2, ".", ",")))]), _vm._v(" "), _c("td", [_vm._v(" ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v(" ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v(_vm._s(_vm.currencyFormat(_vm.viewData.principal, _vm.viewData.currency, "en-US")))]), _vm._v(" "), _c("td", [_vm._v(" ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v(" ")]), _vm._v(" "), _c("th", {
     staticClass: "text-right",
     staticStyle: {
       "padding-right": "10px"
@@ -15170,7 +15289,7 @@ var render = function render() {
     staticStyle: {
       "padding-right": "10px"
     }
-  }, [_vm._v(_vm._s(_vm.numberFormat(parseFloat(_vm.viewData.principal) + parseFloat(_vm.viewData.interest_amount), 2, ".", ",")))]), _vm._v(" "), _c("td")])], 2)])]) : _vm._e(), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.currencyFormat(parseFloat(_vm.viewData.principal) + parseFloat(_vm.viewData.interest_amount), _vm.viewData.currency, "en-US")))]), _vm._v(" "), _c("td")])], 2)])]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "row pt-3"
   }, [_c("div", {
     staticClass: "col-md-12 text-right"
@@ -15196,7 +15315,7 @@ var render = function render() {
       overflow: "scroll"
     },
     attrs: {
-      id: "view-modal",
+      id: "edit-modal",
       tabindex: "-1",
       role: "dialog",
       "aria-labelledby": "sizeLabel",
@@ -15245,11 +15364,11 @@ var render = function render() {
   }, [_c("tbody", [_c("tr", [_c("th", {
     staticClass: "text-left",
     attrs: {
-      colspan: "1"
+      colspan: "2"
     }
   }, [_vm._v("Loan Code")]), _vm._v(" "), _c("td", {
     attrs: {
-      colspan: "2"
+      colspan: "1"
     }
   }, [_vm._v(_vm._s(_vm.editData.code))]), _vm._v(" "), _c("th", {
     staticClass: "text-left",
@@ -15263,11 +15382,11 @@ var render = function render() {
   }, [_vm._v(_vm._s(_vm.editData.start_date))])]), _vm._v(" "), _c("tr", [_c("th", {
     staticClass: "text-left",
     attrs: {
-      colspan: "1"
+      colspan: "2"
     }
   }, [_vm._v("Unit")]), _vm._v(" "), _c("td", {
     attrs: {
-      colspan: "2"
+      colspan: "1"
     }
   }, [_vm._v(_vm._s(_vm.editData.unit_name))]), _vm._v(" "), _c("th", {
     staticClass: "text-left",
@@ -15281,29 +15400,29 @@ var render = function render() {
   }, [_vm._v(_vm._s(_vm.editData.end_date))])]), _vm._v(" "), _c("tr", [_c("th", {
     staticClass: "text-left",
     attrs: {
-      colspan: "1"
+      colspan: "2"
     }
   }, [_vm._v("Bank Name")]), _vm._v(" "), _c("td", {
     attrs: {
-      colspan: "2"
+      colspan: "1"
     }
   }, [_vm._v(_vm._s(_vm.editData.bank_name))]), _vm._v(" "), _c("th", {
     staticClass: "text-left",
     attrs: {
       colspan: "1"
     }
-  }, [_vm._v("Principal Amount")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("Loan Amount")]), _vm._v(" "), _c("td", {
     attrs: {
       colspan: "2"
     }
-  }, [_vm._v(_vm._s(_vm.editData.principal) + " BDT")])]), _vm._v(" "), _c("tr", [_c("th", {
+  }, [_vm._v(_vm._s(_vm.currencyFormat(_vm.editData.principal, _vm.editData.currency, "en-US")))])]), _vm._v(" "), _c("tr", [_c("th", {
     staticClass: "text-left",
     attrs: {
-      colspan: "1"
+      colspan: "2"
     }
   }, [_vm._v("Loan Period")]), _vm._v(" "), _c("td", {
     attrs: {
-      colspan: "2"
+      colspan: "1"
     }
   }, [_vm._v(_vm._s(_vm.editData.loan_period) + " Years")]), _vm._v(" "), _c("th", {
     staticClass: "text-left",
@@ -15317,11 +15436,11 @@ var render = function render() {
   }, [_vm._v(_vm._s(_vm.editData.interest_rate))])]), _vm._v(" "), _c("tr", [_c("th", {
     staticClass: "text-left",
     attrs: {
-      colspan: "1"
+      colspan: "2"
     }
   }, [_vm._v("Grace Period")]), _vm._v(" "), _c("td", {
     attrs: {
-      colspan: "2"
+      colspan: "1"
     }
   }, [_vm._v(_vm._s(_vm.editData.grace_period) + " Years")]), _vm._v(" "), _c("th", {
     staticClass: "text-left",
@@ -15332,14 +15451,14 @@ var render = function render() {
     attrs: {
       colspan: "2"
     }
-  }, [_vm._v(_vm._s(_vm.numberFormat(_vm.editData.interest_amount, 2, ".", ",")) + " BDT")])]), _vm._v(" "), _c("tr", [_c("th", {
+  }, [_vm._v(_vm._s(_vm.currencyFormat(_vm.editData.interest_amount, _vm.editData.currency, "en-US")))])]), _vm._v(" "), _c("tr", [_c("th", {
     staticClass: "text-left",
     attrs: {
-      colspan: "1"
+      colspan: "2"
     }
   }, [_vm._v("Only Interest Payable Quarter")]), _vm._v(" "), _c("td", {
     attrs: {
-      colspan: "2"
+      colspan: "1"
     }
   }, [_vm._v(_vm._s(_vm.editData.grace_period_quarter))]), _vm._v(" "), _c("th", {
     staticClass: "text-left",
@@ -15353,11 +15472,17 @@ var render = function render() {
   }, [_vm._v(_vm._s(_vm.editData.total_quarter))])])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered table-sm"
   }, [_vm._m(2), _vm._v(" "), _c("tbody", [_vm._l(_vm.editData.installments, function (payment, p) {
-    return _c("tr", [_c("td", {
+    return _c("tr", {
+      style: "background-color: ".concat(payment.is_edited == 1 || payment.is_changed ? "beige" : "inherit")
+    }, [_c("td", {
       staticClass: "text-right"
     }, [_vm._v(_vm._s(payment.installment_no))]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
-    }, [_c("input", {
+    }, [!payment.edit_mode ? [_c("span", {
+      "class": {
+        "text-red": _vm.editData.installments[p].is_date_edited == 1 || _vm.editData.installments[p].installment_date != _vm.editData.installments[p].backup.installment_date
+      }
+    }, [_vm._v(_vm._s(_vm.editData.installments[p].installment_date))])] : _c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -15366,6 +15491,7 @@ var render = function render() {
       }],
       staticClass: "form-control",
       attrs: {
+        disabled: !payment.edit_mode,
         type: "date",
         id: "installment_date_".concat(p)
       },
@@ -15378,9 +15504,13 @@ var render = function render() {
           _vm.$set(_vm.editData.installments[p], "installment_date", $event.target.value);
         }
       }
-    })]), _vm._v(" "), _c("td", {
+    })], 2), _vm._v(" "), _c("td", {
       staticClass: "text-right"
-    }, [_c("input", {
+    }, [!payment.edit_mode ? [_c("span", {
+      "class": {
+        "text-red": _vm.editData.installments[p].is_interest_edited == 1 || _vm.editData.installments[p].interest != _vm.editData.installments[p].backup.interest
+      }
+    }, [_vm._v(_vm._s(_vm.currencyFormat(_vm.editData.installments[p].interest, _vm.editData.currency, "en-US")))])] : _c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -15392,6 +15522,7 @@ var render = function render() {
         "text-align": "right"
       },
       attrs: {
+        disabled: !payment.edit_mode,
         type: "number",
         id: "interest_".concat(p)
       },
@@ -15404,36 +15535,41 @@ var render = function render() {
           _vm.$set(_vm.editData.installments[p], "interest", $event.target.value);
         }
       }
-    })]), _vm._v(" "), _c("td", {
+    })], 2), _vm._v(" "), _c("td", {
       staticClass: "text-right"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: _vm.editData.installments[p].principal,
-        expression: "editData.installments[p].principal"
-      }],
-      staticClass: "form-control",
-      staticStyle: {
-        "text-align": "right"
-      },
+    }, [_vm._v("\n                                                " + _vm._s(_vm.currencyFormat(_vm.editData.installments[p].principal, _vm.editData.currency, "en-US")) + "\n                                                \n                                            ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_vm._v(_vm._s(_vm.currencyFormat(payment.outstanding, _vm.editData.currency, "en-US")))]), _vm._v(" "), _c("td", [!payment.edit_mode ? _c("button", {
+      staticClass: "btn btn-sm btn-info",
       attrs: {
-        readonly: _vm.editData.grace_period_quarter - 1 >= p,
-        type: "number",
-        id: "principal_".concat(p)
-      },
-      domProps: {
-        value: _vm.editData.installments[p].principal
+        type: "button"
       },
       on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-          _vm.$set(_vm.editData.installments[p], "principal", $event.target.value);
+        click: function click($event) {
+          return _vm.editAction(p);
         }
       }
-    })]), _vm._v(" "), _c("td", {
-      staticClass: "text-right"
-    }, [_vm._v(_vm._s(_vm.numberFormat(payment.outstanding, 2, ".", ",")))])]);
+    }, [_vm._v("Edit")]) : [_c("button", {
+      staticClass: "btn btn-sm btn-warning",
+      attrs: {
+        type: "button"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.cancelAction(p);
+        }
+      }
+    }, [_vm._v("Cancel")]), _vm._v(" "), _c("button", {
+      staticClass: "btn btn-sm btn-success",
+      attrs: {
+        type: "button"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.saveAction(p);
+        }
+      }
+    }, [_vm._v("Save")])]], 2)]);
   }), _vm._v(" "), _c("tr", [_c("td", {
     attrs: {
       colspan: "2"
@@ -15441,14 +15577,14 @@ var render = function render() {
   }, [_vm._v(" ")]), _vm._v(" "), _c("th", {
     staticClass: "text-right text-bold",
     staticStyle: {
-      "padding-right": "35px"
+      "padding-right": "10px"
     }
-  }, [_vm._v(_vm._s(_vm.numberFormat(_vm.editData.interest_amount, 2, ".", ",")))]), _vm._v(" "), _c("th", {
+  }, [_vm._v(_vm._s(_vm.currencyFormat(_vm.totalInterest, _vm.editData.currency, "en-US")))]), _vm._v(" "), _c("th", {
     staticClass: "text-right text-bold",
     staticStyle: {
-      "padding-right": "35px"
+      "padding-right": "10px"
     }
-  }, [_vm._v(_vm._s(_vm.numberFormat(parseFloat(_vm.editData.principal) - parseFloat(_vm.editData.adjustment), 2, ".", ",")))]), _vm._v(" "), _c("td", [_vm._v(" ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v(" ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v(_vm._s(_vm.currencyFormat(parseFloat(_vm.editData.principal) - parseFloat(_vm.editData.adjustment), _vm.editData.currency, "en-US")))]), _vm._v(" "), _c("td", [_vm._v(" ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v(" ")]), _vm._v(" "), _c("th", {
     staticClass: "text-right",
     staticStyle: {
       "padding-right": "10px"
@@ -15489,9 +15625,9 @@ var render = function render() {
   }, [_vm._v(" ")]), _vm._v(" "), _c("td", [_vm._v(" ")]), _vm._v(" "), _c("th", {
     staticClass: "text-right text-bold",
     staticStyle: {
-      "padding-right": "35px"
+      "padding-right": "10px"
     }
-  }, [_vm._v(_vm._s(_vm.numberFormat(_vm.editData.principal, 2, ".", ",")))]), _vm._v(" "), _c("td", [_vm._v(" ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v(" ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v(_vm._s(_vm.currencyFormat(_vm.editData.principal, _vm.editData.currency, "en-US")))]), _vm._v(" "), _c("td", [_vm._v(" ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v(" ")]), _vm._v(" "), _c("th", {
     staticClass: "text-right",
     staticStyle: {
       "padding-right": "10px"
@@ -15499,9 +15635,9 @@ var render = function render() {
   }, [_vm._v("Total:")]), _vm._v(" "), _c("td", [_vm._v(" ")]), _vm._v(" "), _c("th", {
     staticClass: "text-right text-bold",
     staticStyle: {
-      "padding-right": "35px"
+      "padding-right": "10px"
     }
-  }, [_vm._v(_vm._s(_vm.numberFormat(parseFloat(_vm.editData.principal) + parseFloat(_vm.editData.interest_amount), 2, ".", ",")))]), _vm._v(" "), _c("td")])], 2)])]) : _vm._e(), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.currencyFormat(parseFloat(_vm.editData.principal) + parseFloat(_vm.editData.interest_amount), _vm.editData.currency, "en-US")))]), _vm._v(" "), _c("td")])], 2)])]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "row pt-3"
   }, [_c("div", {
     staticClass: "col-md-12 text-right"
@@ -15624,6 +15760,12 @@ var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("thead", [_c("tr", [_c("th", {
+    attrs: {
+      colspan: "6"
+    }
+  }, [_c("h4", {
+    staticClass: "text-center"
+  }, [_vm._v("Installments")])])]), _vm._v(" "), _c("tr", [_c("th", {
     staticClass: "text-right table-title"
   }, [_vm._v("Quarter No.")]), _vm._v(" "), _c("th", {
     staticClass: "text-right table-title"
@@ -15633,7 +15775,9 @@ var staticRenderFns = [function () {
     staticClass: "text-right table-title"
   }, [_vm._v("Principal")]), _vm._v(" "), _c("th", {
     staticClass: "text-right table-title"
-  }, [_vm._v("Out Standing")])])]);
+  }, [_vm._v("Out Standing")]), _vm._v(" "), _c("th", {
+    staticClass: "text-right table-title"
+  }, [_vm._v("Action")])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -19518,7 +19662,7 @@ var render = function render() {
     staticClass: "col-12 text-center"
   }, [_c("h4", {
     staticClass: "m-0 text-dark font-weight-bold"
-  }, [_vm._v("Are you sure to " + _vm._s(_vm.approvalData.status == 1 ? "approve" : "reject") + " all bill?")]), _vm._v(" "), _c("h5", {
+  }, [_vm._v("Are you sure to " + _vm._s(_vm.approvalData.status == 1 ? "approve" : "reject") + " " + _vm._s(_vm.approvalData.ids.length) + " bills?")]), _vm._v(" "), _c("h5", {
     staticClass: "text-dark font-weight-bold"
   }, [_vm._v("You won't be able to revert this!")])]), _vm._v(" "), _vm.approvalData.status == 2 ? _c("div", {
     staticClass: "col-12"
@@ -149090,7 +149234,7 @@ Vue.component('service-bill-adjustment', __webpack_require__(/*! ./../components
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\finance_app.js */"./resources/js/finance_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\finance_app.js */"./resources/js/finance_app.js");
 
 
 /***/ })

@@ -14,4 +14,5 @@ Vue.component('shift-edit', require('./../components/Hr/shift/ShiftEdit.vue').de
 Vue.component('add-permission', require('./../components/Hr/Adminstrator/PermissionList.vue').default);
 Vue.component('bill-initial', require('./../components/Hr/bill/Initial.vue').default);
 Vue.component('complain-list', require('./../components/Hr/operation/complain.vue').default);
+Vue.component('announcement-list', require('./../components/Hr/operation/announcement.vue').default);
 Vue.component('leave-list', require('./../components/Hr/operation/Leave.vue').default);

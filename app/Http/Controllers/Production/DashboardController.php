@@ -114,23 +114,23 @@ class DashboardController extends Controller
         $dailySewing  = $productionAchieved->where('mr_operation_type_id',2)->sum('prod_qty');
         $dailyWash    = $productionAchieved->where('mr_operation_type_id',9)->sum('prod_qty');
         $dailyFinishing = $productionAchieved->where('mr_operation_type_id',3)->sum('prod_qty');
-        if(($dailyCutting + $dailySewing + $dailyWash + $dailyFinishing) > 0)
-        {
-            $dailyProduction = $productionAchieved;
-            $previousDate = $dailyDate;
-            $getPacking = $this->getPacking($productionUnits,$previousDate);
-        }else{
+        // if(($dailyCutting + $dailySewing + $dailyWash + $dailyFinishing) > 0)
+        // {
+        //     $dailyProduction = $productionAchieved;
+        //     $previousDate = $dailyDate;
+        //     $getPacking = $this->getPacking($productionUnits,$previousDate);
+        // }else{
             if(date('l',strtotime($dailyDate)) == 'Friday')
             {
                 $dailyProduction = $this->productionAchieved($productionUnits,date('Y-m-d',strtotime($dailyDate.' -1 day')));
                 $previousDate = date('Y-m-d',strtotime($dailyDate.' -1 day'));
                 $getPacking = $this->getPacking($productionUnits,$previousDate);
             }else{
-                $dailyProduction = $this->productionAchieved($productionUnits,date('Y-m-d',strtotime($dailyDate.' -1 day')));
-                $previousDate = date('Y-m-d',strtotime($dailyDate.' -1 day'));
+                $dailyProduction = $productionAchieved;
+                $previousDate = $dailyDate;
                 $getPacking = $this->getPacking($productionUnits,$previousDate);
             }
-        }
+        // }
 
         $unitWiseDailyProductionAchieved = collect($productionAchieved)->where('mr_operation_type_id', 2)->groupBy('prod_unit_id', true)->map(function($q){
             return $q->sum('prod_qty')??0;

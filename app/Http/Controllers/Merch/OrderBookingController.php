@@ -3824,7 +3824,7 @@ class OrderBookingController extends Controller
                 $total_booking_qty = $request->cal_summary['qty'];
                 $total_booking_value = $request->cal_summary['value'];
             }
-
+            // dd($total_booking_qty);
             $booking_master = MrBookingMaster::findOrFail($request->booking_master['id']);
             if ($booking_master) {
                 $booking_master->update([
@@ -3934,6 +3934,7 @@ class OrderBookingController extends Controller
                         if ($bookingdetail['depends_on'] == '1') {
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
                                 // if($po['qty'] > 0 && $po['booking_qty'] > 0){
+                                
                                 if(isset($po['details_id']) && $po['details_id'] != ''){
                                     MrBookingDetail::where('id', $po['details_id'])
                                     ->update([
@@ -4075,6 +4076,7 @@ class OrderBookingController extends Controller
                     }
                 }
             }
+            
             $result['type'] = 'success';
             $result['url'] = url('merch/order_po_booking');
             $result['message'] = "Booking updated successfully!";

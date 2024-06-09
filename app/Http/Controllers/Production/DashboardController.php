@@ -2301,8 +2301,8 @@ class DashboardController extends Controller
             'total' => $present,
             'ot' => $otHour,
             'ot_hour' => str_replace(':', '.', $otHour),
-            'working_hour' => $workingHour,
-            'cumulaWorkingHour' => $cumulaWorkingHourMin,
+            'working_hour' => round($workingHour),
+            'cumulaWorkingHour' => round($cumulaWorkingHourMin),
             'avgWorkingHour' => $avgWorkingHour,
             'avgOt' => $avgOt,
             'avgOtHour' => str_replace(':', '.', $avgOt),
@@ -2339,9 +2339,10 @@ class DashboardController extends Controller
             ->first();*/
 
         $data = DB::table($tableName)
-            ->select('as_id', 'ot_hour', 'in_time', 'out_time')
+            ->select('as_id', 'ot_hour', 'in_time', 'out_time', DB::raw('ROUND(((TIMESTAMPDIFF(MINUTE, in_time, out_time) - break_minute) / 60), 2) as working_hour'))
             ->where('in_date', $date)
             ->get();
+        // dd($data);
         $present = collect($data)->pluck('as_id')->unique();
         $present = collect($present)->map(function ($q, $i) use ($employee) {
             return $employee[$q]->associate_id ?? null;
@@ -2361,13 +2362,13 @@ class DashboardController extends Controller
                 $q->as_subsection_id = $employee[$q->as_id]->as_subsection_id ?? '';
                 $q->as_department_id = $employee[$q->as_id]->as_department_id ?? '';
                 $q->as_designation_id = $employee[$q->as_id]->as_designation_id ?? '';
-                if ($q->in_time != null && $q->out_time != null) {
+                /*if ($q->in_time != null && $q->out_time != null) {
                     $starttimestamp = strtotime($q->in_time);
                     $endtimestamp = strtotime($q->out_time);
-                    $q->working_hour = abs($endtimestamp - $starttimestamp) / 3600;
+                    // $q->working_hour = abs($endtimestamp - $starttimestamp) / 3600;
                 } else {
-                    $q->working_hour = 0;
-                }
+                    // $q->working_hour = 0;
+                }*/
                 unset($q->in_time, $q->out_time);
                 return $q;
             }

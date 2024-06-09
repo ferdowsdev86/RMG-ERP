@@ -1,7 +1,7 @@
 <template>
     <div>
         <div class="row">
-            <div class="col-sm-12" id="printarea">
+            <div class="col-sm-12 pt-0" id="printarea">
                 <div class="panel">
                     <div class="panel-body" id="report-section">
                         <div class="headline">
@@ -29,22 +29,27 @@
                                     </h4>
                                 </div>
                             </div>
-                            <!-- <h6 style=" font-weight: bold; text-align: center; text-transform: capitalize;">
-                                {{ parseInt(result_data.category) === 1 ? 'Order Delivery ': 'PO Ex-Fty ' }} Date: {{ result_data.from_date }} To {{ result_data.to_date }}
-                            </h6> -->
+                            <h6 v-if="fields.shipment_flag" style=" font-weight: bold; text-align: center; text-transform: capitalize;">
+                                Date: {{ fields.from_delivery_date }} To {{ fields.to_delivery_date }}
+                            </h6>
+                            <h6 v-if="!fields.shipment_flag" style=" font-weight: bold; text-align: center; text-transform: capitalize;">
+                                Production Date: {{ fields.production_date }}
+                            </h6>
                         </div>
                         <div class="table-responsive report-section-fixed"  id="excelSection">
                             <table class="table table-bordered table-hover table-sm example-test" border="1" cellpadding="5" id="example">
                                 <thead>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Unit</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;">Buyer</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;">Style</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;">Order No.</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">&nbsp;Buyer&nbsp;</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">&nbsp;&nbsp;&nbsp;Style&nbsp;Number&nbsp;&nbsp;&nbsp;</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Order No</th>
                                         <!-- <th class="sticky-head bg-primary" style="text-align:center;">Order Delivery Date</th> -->
-                                        <th class="sticky-head bg-primary" style="text-align:center;">Order Qty</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;" v-if="result_data.category === 2">PO No.</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;width: 100px;" v-if="result_data.category === 2">ColorName</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center; width:140px;" v-if="result_data.category === 2">ExFactoryDate</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Order&nbsp;Qty</th>
+
+
+                                        <th class="sticky-head bg-primary" style="text-align:center;" v-if="result_data.category === 2">PO&nbsp;No.</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;width: 100px;" v-if="result_data.category === 2">&nbsp;&nbsp;&nbsp;&nbsp;Color&nbsp;Name&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center; width:140px;" v-if="result_data.category === 2">Ex&nbsp;Factory&nbsp;Date</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;" v-if="result_data.category === 2">PO Qty</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Cutting</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Cutting WIP</th>
@@ -69,23 +74,24 @@
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.order_no }}</td>
                                                     <!-- <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.order_delivery_date }}</td> -->
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.order_qty }}</td>
+
+
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.po_no }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.clr_name }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color">
                                                         {{ po.po_ex_fty }}
-                                                        <!-- <br>BF1-{{ po.before_one_day }}<br>PD-{{ po.po_packing_date }} -->
                                                     </td>
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.po_qty }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.po_cutting > 0 ? po.po_cutting : 0 }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.cutting_wip > 0 ? po.cutting_wip : 0 }}</td>
-                                                    <td style="text-align:center;" :style="po.bg_color">{{ po.po_sewing > 0 ? po.po_sewing : 0 }}</td>
+                                                    <td style="text-align:center;" :style="po.bg_color" :class="parseInt(po.po_cutting) > 0 && parseInt(po.po_sewing) > parseInt(po.po_cutting)?'text-red fwb':''">{{ po.po_sewing > 0 ? po.po_sewing : 0 }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.sewing_wip > 0 ? po.sewing_wip : 0 }}</td>
-                                                    <td style="text-align:center;" :style="po.bg_color">{{ po.po_wash > 0 ? po.po_wash : 0 }}</td>
+                                                    <td style="text-align:center;" :style="po.bg_color" :class="parseInt(po.po_cutting) > 0 && parseInt(po.po_wash) > parseInt(po.po_sewing)?'text-red fwb':''">{{ po.po_wash > 0 ? po.po_wash : 0 }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.wash_wip > 0 ? po.wash_wip : 0 }}</td>
-                                                    <td style="text-align:center;" :style="po.bg_color">{{ po.po_finishing > 0 ? po.po_finishing : 0 }}</td>
+                                                    <td style="text-align:center;" :style="po.bg_color" :class="parseInt(po.po_finishing) > parseInt(po.po_wash)?'text-red fwb':''">{{ po.po_finishing > 0 ? po.po_finishing : 0 }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.finishing_wip > 0 ? po.finishing_wip : 0 }}</td>
-                                                    <td style="text-align:center;" :style="po.bg_color">{{ po.po_packing > 0 ? po.po_packing : 0 }}</td>
-                                                    <td style="text-align:center;" :style="po.bg_color">{{ po.po_ship_qty > 0 ? po.po_ship_qty : 0 }}</td>
+                                                    <td style="text-align:center;" :style="po.bg_color" :class="parseInt(po.po_packing) > parseInt(po.po_finishing)?'text-red fwb':''">{{ po.po_packing > 0 ? po.po_packing : 0 }}</td>
+                                                    <td style="text-align:center;" :style="po.bg_color" :class="parseInt(po.po_ship_qty) > parseInt(po.po_packing)?'text-red fwb':''">{{ po.po_ship_qty > 0 ? po.po_ship_qty : 0 }}</td>
                                                 </tr>
                                             </template>
                                         </template>
@@ -143,6 +149,9 @@ export default {
 };
 </script>
 <style scoped>
+.panel-body {
+    padding: 10px;
+}
 
 .empty-cell {
     border: none;
@@ -159,7 +168,7 @@ export default {
 }
 
 .report-section-fixed {
-    height: calc(100vh - 185px);
+    height: calc(100vh - 150px);
     padding-bottom: 10px;
     overflow: auto;
     top: 0;

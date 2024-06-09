@@ -76,11 +76,32 @@ class ManagementReportBuilderController extends Controller
     {
         $from_date = '';
         $to_date = '';
-        if (isset($input['production_date']) && $input['production_date'] != '') {
+        if(isset($input['shipment_flag']) && $input['shipment_flag'] == 'true'){
+            $shipFlag = 1;
+        }else{
+            $shipFlag = 0;
+        }
+        if($shipFlag == 1){
+            if($input['from_delivery_date'] == ''){
+                $input['from_delivery_date'] = date('Y-m-d');
+            }
+            if($input['to_delivery_date'] == ''){
+                $input['to_delivery_date'] = $input['from_delivery_date'];
+            }
+            $from_date = date('Y-m-d', strtotime($input['from_delivery_date']));
+            $to_date = date('Y-m-d', strtotime($input['to_delivery_date']));
+        }else if (isset($input['production_date']) && $input['production_date'] != '') {
             $from_date = date('Y-m-d', strtotime($input['production_date']));
             $to_date = date('Y-m-d', strtotime('+30 days', strtotime($input['production_date'])));
+        }else{
+            if($from_date == ''){
+                $from_date = date('Y-m-d');
+            }
+            if($to_date == ''){
+                $to_date = $from_date;
+            }
         }
-        // dd($input);
+        
         //
         $nonProdPO = DB::table('mr_purchase_order as a')
             ->select(
@@ -128,7 +149,7 @@ class ManagementReportBuilderController extends Controller
                 $q->where('a.po_no', 'like', '%'.$input['po_no'].'%');
             })
             ->get();
-        $prodPo = DB::table('mr_purchase_order as a')
+        $prodPoQuery = DB::table('mr_purchase_order as a')
             ->select(
                 'c.stl_no',
                 'b.order_code as order_no',
@@ -170,14 +191,25 @@ class ManagementReportBuilderController extends Controller
             })
             ->when(isset($input['po_no']) && $input['po_no'] != '', function ($q) use ($input) {
                 $q->where('a.po_no', 'like', '%'.$input['po_no'].'%');
-            })
-            ->whereDate('a.po_ex_fty', '>=', date('Y-m-d',strtotime($from_date. ' -7 days')))
+            });
+        if($shipFlag == 1){
+           $prodPoQuery->where(function ($o) use ($from_date, $to_date) {
+                $o->whereBetween('a.po_ex_fty', [$from_date, $to_date]);
+            }); 
+        }else{
+            $prodPoQuery->where(function ($o) use ($from_date) {
+                $o->whereDate('a.po_ex_fty', '>=', date('Y-m-d',strtotime($from_date. ' -7 days')))
+                ->orWhereDate('dp.prod_date', date('Y-m-d',strtotime($from_date)));
+            });
+        }
+            
+            // ->whereDate('a.po_ex_fty', '>=', date('Y-m-d',strtotime($from_date. ' -7 days')))
             /*->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
                 $q->whereBetween('a.po_ex_fty', [$from_date, $to_date]);
             })*/
-            ->groupBy('a.po_id')
-            ->get();
-        // dd($nonProdPO, $prodPo);
+            
+        $prodPo = $prodPoQuery->groupBy('a.po_id')->get();
+        
         if(count($nonProdPO) > 0 && count($prodPo) > 0) {
             $prodPo = array_merge($nonProdPO->toArray(), $prodPo->toArray());
         }elseif(count($nonProdPO) > 0){
@@ -237,10 +269,31 @@ class ManagementReportBuilderController extends Controller
             ->orderBy('b.unit_id','asc');
         $master_data->orderBy('a.po_ex_fty','asc');*/
         $prodPo = collect($prodPo)->sortBy('po_ex_fty');
+        $ordIds = collect($prodPo)->pluck('order_id')->unique()->values();
+        // dd($ordIds);
+        $pi_data = [];
+        $st_issue = [];
+        if(count($ordIds) > 0){
+            $pi_data = DB::table('cm_pi_details as cd')
+                ->select('cd.order_id','cd.consumption as pi_consumption', DB::raw('SUM(pi_qty) as pi_qty'), DB::raw("CONCAT_WS('-', order_id, mr_cat_item_id) as order_item"))
+                ->whereIn('cd.order_id', $ordIds)
+                ->where('cd.mr_cat_item_mcat_id', 1)
+                ->groupBy('order_id', 'mr_cat_item_id')
+                ->get();
+            $pi_data = collect($pi_data)->groupBy('order_id', true);
+            $st_issue = DB::table('mbm_store_inventory.st_stocks')
+            ->select('order_id', 'item_id', DB::raw("CONCAT_WS('-', order_id, item_id) as order_item"), DB::raw('SUM(receive_qty) as receive_qty'), DB::raw('SUM(issued_qty) as issue_qty'), 'approved_consumption as issue_consumption')
+            ->whereIn('order_id', $ordIds)
+            ->where('item_type', 1)
+            ->groupBy('order_id', 'item_id')
+            ->get();
+            $st_issue = collect($st_issue)->groupBy('order_id', true);
+        }
+        
         $units = unit_by_id();
         $buyers = buyer_by_id();
         $colors = material_color_by_id();
-        $prodPo = collect($prodPo)->groupBy('order_id')->map(function($q)use($units, $buyers, $colors){
+        $prodPo = collect($prodPo)->groupBy('order_id')->map(function($q)use($units, $buyers, $colors, $st_issue, $pi_data){
             $order_data = collect($q)->first();
             $order = (object)[];
             $order->unit =  $units[$order_data->unit_id]['hr_unit_short_name']??'';
@@ -249,19 +302,47 @@ class ManagementReportBuilderController extends Controller
             $order->order_no =  $order_data->order_no;
             $order->order_delivery_date =  $order_data->order_delivery_date;
             $order->order_qty =  $order_data->order_qty;
+            // fabric pi, consumption, receive, issue qty, issue consumption
+            $piInfo = $pi_data[$order_data->order_id]??'';
+            $issueInfo = $st_issue[$order_data->order_id]??'';
+            $order->pi_consumption = 0;
+            $order->pi_qty = 0;
+            $order->receive_qty = 0;
+            $order->issue_qty = 0;
+            $order->issue_consumption = 0;
+            if($piInfo != ''){
+                if(count($piInfo) > 1){
+                    $order->pi_consumption = collect($piInfo)->max('pi_consumption')??0;
+                    $order->pi_qty = collect($piInfo)->max('pi_qty')??0;
+                }else{
+                    $order->pi_consumption = array_values($piInfo->toArray())[0]->pi_consumption??0;
+                    $order->pi_qty = array_values($piInfo->toArray())[0]->pi_qty??0;
+                }
+            }
+            if($issueInfo != ''){
+                if(count($issueInfo) > 1){
+                    $order->receive_qty = collect($issueInfo)->max('receive_qty')??0;
+                    $order->issue_qty = collect($issueInfo)->max('issue_qty')??0;
+                    $order->issue_consumption = collect($issueInfo)->max('issue_consumption')??0;
+                }else{
+                    $order->receive_qty = array_values($issueInfo->toArray())[0]->receive_qty??0;
+                    $order->issue_qty = array_values($issueInfo->toArray())[0]->issue_qty??0;
+                    $order->issue_consumption = array_values($issueInfo->toArray())[0]->issue_consumption??0;
+                }
+            }
             $order->po_list =  collect($q)->map(function($p)use($colors){
-                    $p->before_one_day = date('Y-m-d',strtotime($p->po_ex_fty.' -1 day'));
-                    // $p->before_three_day = date('Y-m-d',strtotime($p->po_ex_fty.' -3 day'));
-                    $p->bg_color = '';
-                    $p->clr_name = Str::limit($colors[$p->clr_id]->clr_name, 10)??'';
-                    $p->full_clr_name = $colors[$p->clr_id]->clr_name??'';
-                    $p->cutting_wip = $p->po_cutting - $p->sewing_in;
-                    $p->sewing_wip = $p->sewing_in - $p->po_sewing;
-                    $p->wash_wip = $p->wash_in - $p->po_wash;
-                    $p->finishing_wip = $p->finishing_in - $p->po_finishing;
-                    $p->bg_color = '';
-                    return $p;
-                })->values();
+                $p->before_one_day = date('Y-m-d',strtotime($p->po_ex_fty.' -1 day'));
+                // $p->before_three_day = date('Y-m-d',strtotime($p->po_ex_fty.' -3 day'));
+                $p->bg_color = '';
+                $p->clr_name = Str::limit($colors[$p->clr_id]->clr_name, 10)??'';
+                $p->full_clr_name = $colors[$p->clr_id]->clr_name??'';
+                $p->cutting_wip = $p->po_cutting - $p->sewing_in;
+                $p->sewing_wip = $p->sewing_in - $p->po_sewing;
+                $p->wash_wip = $p->wash_in - $p->po_wash;
+                $p->finishing_wip = $p->finishing_in - $p->po_finishing;
+                $p->bg_color = '';
+                return $p;
+            })->values();
             $order->order_cutting =  collect($q)->sum('po_cutting');
             $order->sewing_in =  collect($q)->sum('sewing_in');
             $order->cutting_wip = $order->order_cutting - $order->sewing_in;
@@ -278,9 +359,8 @@ class ManagementReportBuilderController extends Controller
             $order->rows =  collect($q)->count();
             $order->bg_color = $order->order_ship_qty < collect($q)->sum('po_qty')  ? 'background:#d9f1f7;' : '';
             return $order;
-
         })->values();
-        // dd($prodPo[0]);
+        
         $data['category'] = 2;
         $data['from_date'] = $from_date;
         $data['master_data'] = $prodPo;

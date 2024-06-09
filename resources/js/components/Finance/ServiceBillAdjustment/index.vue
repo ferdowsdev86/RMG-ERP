@@ -344,7 +344,7 @@
                                         </div>
                                         <div class="col-12" v-if="[2].includes(fieldsConfirm.payment_method)">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                <v-select  v-model="fieldsConfirm.bank_id"
+                                                <v-select @input="calculateTotalBill" v-model="fieldsConfirm.bank_id"
                                                             :options="attributes.banks.filter(item => parseInt(item.unit_id) === parseInt(fieldsConfirm.unit_id))" label="bank" id="bank_id" :reduce="(bank) => bank.id"
                                                             placeholder="Select Please..."/>
                                                 <label for="bank_id">Bank</label>
@@ -393,7 +393,7 @@
                                                         <td>
                                                             <div style="display: flex;align-items: center;">
                                                                 <b class="mr-3">{{ fieldsConfirm.currency.currency_name }}</b>
-                                                                <input type="number" name="vat_amount" @input="calculateTotalBill" class="form-control text-right" placeholder="VAT" v-model="fieldsConfirm.vat_amount">
+                                                                <input type="number" @input="calculateTotalBill" class="form-control text-right" placeholder="VAT" v-model="fieldsConfirm.vat_amount">
                                                             </div>
                                                         </td>
                                                     </tr>
@@ -402,7 +402,7 @@
                                                         <td>
                                                             <div style="display: flex;align-items: center;">
                                                                 <b class="mr-3">{{ fieldsConfirm.currency.currency_name }}</b>
-                                                                <input type="number" name="tax_pct" @input="calculateTotalBill" class="form-control text-right" placeholder="TAX" v-model="fieldsConfirm.tax_percentage">
+                                                                <input type="number" @input="calculateTotalBill" class="form-control text-right" placeholder="TAX" v-model="fieldsConfirm.tax_percentage">
                                                             </div>
                                                         </td>
                                                     </tr>
@@ -411,17 +411,17 @@
                                                         <td>
                                                             <div style="display: flex;align-items: center;">
                                                                 <b class="mr-3">{{ fieldsConfirm.currency.currency_name }}</b>
-                                                                <input type="number" name="tax_amount" class="form-control text-right" placeholder="TAX Amount" v-model="fieldsConfirm.tax_amount">
+                                                                <input type="number" class="form-control text-right" placeholder="TAX Amount" v-model="fieldsConfirm.tax_amount">
                                                             </div>
                                                         </td>
                                                     </tr>
 
-                                                    <tr>
+                                                    <tr v-if="fieldsConfirm.payment_method && parseInt(fieldsConfirm.payment_method) !== 1">
                                                         <td class="text-right font-weight-bold">Paid Against Bill</td>
                                                         <td>
                                                             <div style="display: flex;align-items: center;">
                                                                 <b class="mr-3">{{ fieldsConfirm.currency.currency_name }}</b>
-                                                                <input type="number" class="form-control text-right" placeholder="Paid" v-model="fieldsConfirm.amount_paid" readonly disabled>
+                                                                <input type="number" class="form-control text-right" placeholder="Paid" v-model="fieldsConfirm.amount_paid" disabled>
                                                             </div>
                                                         </td>
                                                     </tr>
@@ -449,7 +449,7 @@
                                                         <div class="input-group">
                                                             <div class="input-group-prepend">
                                                                 <div class="input-group-text bg-transparent">{{ fieldsConfirm.currency.currency_name }}</div>
-                                                                <input type="number" class="form-control px-0 border-0 text-right" v-model="fieldsConfirm.payable_amount" min="0" disabled>
+                                                                <input type="number" class="form-control px-0 text-right" v-model="fieldsConfirm.payable_amount" min="0" disabled>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -465,7 +465,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="row align-items-center mt-0" v-if="parseFloat(fieldsConfirm.receivable_amount) >= 0">
+                                                <div class="row align-items-center mt-0" v-if="parseFloat(fieldsConfirm.receivable_amount) >= 0 || parseFloat(fieldsConfirm.payable_amount) >= 0">
                                                     <div class="col-lg-8 py-1 font-weight-bold text-right">
                                                         IOU Balance <span v-html="fieldsConfirm.iou_balance_narration"></span>
                                                     </div>
@@ -475,6 +475,20 @@
                                                                 <div class="input-group-text bg-transparent">{{ fieldsConfirm.currency.currency_name }}</div>
                                                                 <input type="number" class="form-control bg-transparent px-0 border-0 text-right" v-model="fieldsConfirm.iou_balance" min="0" disabled>
                                                                 <input type="hidden" class="form-control bg-transparent px-0 border-0 text-right" v-model="fieldsConfirm.receivable_amount" min="0" disabled>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </fieldset>
+                                            <fieldset class="p-2 aliceblue radius-5 border-1" v-if="parseFloat(fieldsConfirm.payment_method) == 1">
+                                                <legend class="mb-0">Cash Adjustment</legend>
+                                                <div class="row align-items-center mt-0">
+                                                    <div class="col-lg-6 pt-0 font-weight-bold text-right">Cash Payment</div>
+                                                    <div class="col-lg-6 pt-0">
+                                                        <div class="input-group">
+                                                            <div class="input-group-prepend">
+                                                                <div class="input-group-text bg-transparent">{{ fieldsConfirm.currency.currency_name }}</div>
+                                                                <input type="number" class="form-control px-0 bg-white text-right" v-model="fieldsConfirm.payable_amount" min="0">
                                                             </div>
                                                         </div>
                                                     </div>
@@ -1092,16 +1106,16 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 });
             },
             calculateTotalBill(){
+                this.fieldsConfirm.receive_amount = !this.fieldsConfirm.receive_amount ? 0 : this.fieldsConfirm.receive_amount;
 
                 if(this.vat_apply_checked === false){
-                    this.fieldsConfirm.vat_amount = 0;
+                    this.fieldsConfirm.vat_amount = 0; 
                 }
 
                 if(this.tax_apply_checked === false){
                     this.fieldsConfirm.tax_percentage = 0;
                     this.fieldsConfirm.tax_amount = 0;
                 }
-
                 let after_vat_amount = parseFloat(this.fieldsConfirm.amount) - parseFloat(this.fieldsConfirm.vat_amount);
                 let tax_amount = this.fieldsConfirm.tax_percentage > 0 ? Math.ceil(after_vat_amount * (this.fieldsConfirm.tax_percentage / 100)) : 0;
                 let receive_amount = parseFloat(this.fieldsConfirm.receive_amount);
@@ -1116,17 +1130,20 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 console.log('adj: '+adjustment+', tax: '+tax_amount+', vat: '+vat_amount+', rcv: '+receive_amount+', iou amount: '+total_iou_amount+', bill amount: '+amount+', cash: '+cash_amount+', amount paid: '+amount_paid+', iou balance: '+iou_balance);
 
                 if(parseFloat(cash_amount) < 0){
-                    this.fieldsConfirm.payable_amount = parseFloat(adjustment).toFixed(2); // parseFloat(adjustment.replace(/-/g, '')).toFixed(2) ;
+                    this.fieldsConfirm.payable_amount = Math.abs(cash_amount);// parseFloat(cash_amount.replace(/-/g, '')).toFixed(2) ;
                 } else if(parseFloat(cash_amount) > 0){
                     this.fieldsConfirm.receivable_amount = parseFloat(adjustment).toFixed(2);
                 } else {
                     this.fieldsConfirm.payable_amount = this.fieldsConfirm.receivable_amount = "";
                 }
 
+                let payable_amount = parseFloat(cash_amount) < 0 ? Math.abs(cash_amount) : 0; 
+
                 this.fieldsConfirm.amount_paid = amount_paid;
-                this.fieldsConfirm.iou_balance = iou_balance;
+                console.log(this.fieldsConfirm.amount_paid);
+                this.fieldsConfirm.iou_balance = iou_balance + payable_amount;
                 this.fieldsConfirm.tax_amount = tax_amount;
-                this.fieldsConfirm.iou_balance_narration = " = " + total_iou_amount + " - (" + this.fieldsConfirm.amount_paid + " + " + receive_amount +")";
+                this.fieldsConfirm.iou_balance_narration = " = " + total_iou_amount + (payable_amount > 0 ? " + "+ payable_amount : '') + " - (" + this.fieldsConfirm.amount_paid + (receive_amount > 0 ? " + " + receive_amount : '') +")";
             },
 
             //Start::DataTable

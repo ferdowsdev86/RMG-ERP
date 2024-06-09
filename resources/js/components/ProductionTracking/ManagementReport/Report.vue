@@ -389,13 +389,14 @@ export default {
 
     methods: {
         reportPreview() {
-            $("html, body").animate(
-                {
-                    scrollTop: $("#report-section-container").offset().top,
-                },
-                2000
-            );
-
+            if(this.fields.report_type !== 'cut_to_ship'){
+                $("html, body").animate(
+                    {
+                        scrollTop: $("#report-section-container").offset().top,
+                    },
+                    2000
+                );
+            }
             let self = this;
             self.fields.export = "";
             self.reportShow = true;

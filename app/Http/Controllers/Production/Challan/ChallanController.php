@@ -1272,7 +1272,7 @@ class ChallanController extends Controller
         $clr_name = isset($request->clr_name) ? $request->clr_name : null;
         $challan_type = isset($request->challan_type) ? $request->challan_type : null;
         $units = Unit::where('hr_unit_id','<>',5)->pluck('hr_unit_short_name','hr_unit_id');
-        if(!empty($po_no) || !empty($stl_no)){
+        if(!empty($po_no) || !empty($stl_no) || !empty($clr_name)){
             $purchase_orders = DB::table('mr_purchase_order as po')
             ->leftJoin('mr_material_color as mmc', 'po.clr_id', '=', 'mmc.clr_id')
             ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')

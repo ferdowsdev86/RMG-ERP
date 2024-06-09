@@ -1194,7 +1194,7 @@ class ChallanController extends Controller
                     $q->whereIn('a.mr_buyer_b_id',  $input->buyer_id);
                 })
                 ->when(!empty($input->unit_id), function ($q) use ($input) {
-                    if($input->challan_type == 2 && $input->send_receive == 2)
+                    if(in_array($input->challan_type,[2,4]) && $input->send_receive == 2)
                     {
                         $q->whereIn('a.to_unit_id',  $input->unit_id)->where('receive_status',1);
                     }else{
@@ -1207,7 +1207,7 @@ class ChallanController extends Controller
                 ->get();
 
             $challan_master_ids = $challan_master->pluck('id')->all();
-            if(!in_array($input->challan_type,[1,2]))
+            if(!in_array($input->challan_type,[1,2,4]))
             {
                 $challan_child = DB::table('mbm_production.pr_challan_child as a')
                     ->leftJoin('mr_purchase_order as b', 'a.po_id', 'b.po_id')

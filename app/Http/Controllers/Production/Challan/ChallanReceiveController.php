@@ -153,21 +153,21 @@ class ChallanReceiveController extends Controller
             $total_production_qty = 0;
             foreach ($request->child_general_data as $item) {
                 $total_challan_qty += $item['received_qty'] ?? 0;
-                if($challanMaster->challan_type == 4)
-                {
-                    $dproduction = DailyProduction::where([
-                        'pt_daily_line_target_id' => $line_target_id,
-                        'prod_unit_id' => $request->master_data['to_unit_id'],
-                        'stl_id' => $item['stl_id'],
-                        'order_id' => $item['order_id'],
-                        'mr_operation_type_id' => 9,
-                        'po_id' => $item['po_id'],
-                        'clr_id' => $item['clr_id'],
-                        'status' => in_array($request->master_data['to_unit_id'],[8,17]) ? 'In' : 'Out',
-                        'prod_date' => $challanMaster->challan_date,
-                        'rewash_status' => 1,
-                    ])->first();
-                }else{
+                // if($challanMaster->challan_type == 4)
+                // {
+                //     $dproduction = DailyProduction::where([
+                //         'pt_daily_line_target_id' => $line_target_id,
+                //         'prod_unit_id' => $request->master_data['to_unit_id'],
+                //         'stl_id' => $item['stl_id'],
+                //         'order_id' => $item['order_id'],
+                //         'mr_operation_type_id' => 9,
+                //         'po_id' => $item['po_id'],
+                //         'clr_id' => $item['clr_id'],
+                //         'status' => in_array($request->master_data['to_unit_id'],[8,17]) ? 'In' : 'Out',
+                //         'prod_date' => $challanMaster->challan_date,
+                //         'rewash_status' => 1,
+                //     ])->first();
+                // }else{
                     $dproduction = DailyProduction::where([
                         'pt_daily_line_target_id' => $line_target_id,
                         'prod_unit_id' => $request->master_data['to_unit_id'],
@@ -179,7 +179,7 @@ class ChallanReceiveController extends Controller
                         'status' => in_array($request->master_data['to_unit_id'],[8,17]) ? 'In' : 'Out',
                         'prod_date' => $challanMaster->challan_date
                     ])->first();
-                }
+                // }
 
 
                 if($dproduction)

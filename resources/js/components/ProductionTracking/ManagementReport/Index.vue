@@ -14,7 +14,7 @@
 
             <div class="row px-3 pb-4" style="display: grid; grid-template-columns: repeat(6, 1fr);">
                 <div class="col pb-0">
-                    <div class="form-group mb-0 has-float-label has-required">
+                    <div v-if="productionDateSection" class="form-group mb-0 has-float-label has-required">
                         <input type="date" v-model="fields.production_date" @input="getFloorsData" class="form-control" id="incentive-date" required />
                         <label for="incentive-date">Production Date</label>
                     </div>
@@ -96,6 +96,13 @@
                     <div class="form-group mb-0 has-float-label">
                         <input type="text" v-model="fields.po_no" class="form-control" id="input_po_id" placeholder="Search PO" autocomplete="off" />
                         <label for="input_po_id">PO</label>
+                    </div>
+                </div>
+                <div class="col pb-0" v-if="ship_flag">
+                    
+                    <div class="custom-control custom-switch">
+                        <input v-model="fields.shipment_flag" @change="onChangeShipment" type="checkbox" id="ship_flag" class="custom-control-input"> 
+                        <label for="ship_flag" class="custom-control-label">Shipment Date Range</label>
                     </div>
                 </div>
                 <div class="col pb-0" v-if="dateSection">
@@ -205,6 +212,7 @@ export default {
                 unit_id: null,
                 production_date: "",
                 floor_id: null,
+                shipment_flag:false,
                 stl_ids:[],
                 po_ids:[],
                 action:'web',
@@ -241,6 +249,8 @@ export default {
             poInputSection:false,
             poSection:false,
             dateSection:false,
+            productionDateSection:true,
+            ship_flag:false,
             filterSection:false
         };
     },
@@ -430,6 +440,7 @@ export default {
             // this.floors = [];
             this.styleList = [];
             this.poList = [];
+            this.productionDateSection=true;
             this.floorSection=true;
             this.styleSection=false;
             this.indStyleSection=false;
@@ -441,6 +452,8 @@ export default {
             this.tableData= [];
             this.headerData= [];
             this.by_qr= [];
+            this.ship_flag = false;
+            this.fields.shipment_flag = false;
             // this.fields.unit_id = this.attributes.unit_id;
 
 
@@ -459,6 +472,7 @@ export default {
                 // this.filter();
             }else if(['cut_to_ship'].includes(this.fields.report_type))
             {
+                this.ship_flag = true;
                 this.floorSection=false;
                 this.indStyleSection=true;
                 this.poInputSection=true;
@@ -511,8 +525,6 @@ export default {
                 }
             }
         },
-
-
         formatDate(input) {
             var datePart = input.match(/\d+/g),
                 year = datePart[0], // get only two digits
@@ -655,6 +667,11 @@ export default {
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },
+        onChangeShipment(){
+            console.log(this.fields.shipment_flag)
+            this.dateSection = this.fields.shipment_flag?true:false;
+            this.productionDateSection = this.fields.shipment_flag?false:true;
+        }
     },
 
     mounted() {

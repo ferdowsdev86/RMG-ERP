@@ -8,7 +8,7 @@
                         <div class="col-md-8 text-left d-flex">
                             <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip"
                                 data-dismiss="modal" data-placement="top" title=""
-                                data-original-title="Back to BTB List">
+                                data-original-title="Back to the list">
                                 <i class="las la-chevron-left"></i>
                             </a>
                             <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">

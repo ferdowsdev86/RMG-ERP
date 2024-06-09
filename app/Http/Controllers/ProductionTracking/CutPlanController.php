@@ -1946,8 +1946,22 @@ class CutPlanController extends Controller
                         $q = (object) $q;
                         $q->cut_marker = $q->cut_no.$q->st_marker_no;
                         // $q->shades = array_values(json_decode($q->shades, true));
-                        $cutShades = $q->shades;
-                        // dd($q, $markerSize);
+                        $cutShadeList = $q->shades;
+                        $initialSizeShade = [];
+                        $checkInital = collect($cutShadeList)->where('initial_status', true)->all();
+                        if(count($checkInital) > 0){
+                            foreach ($cutShadeList as $key => $ssList) {
+                                if(isset($ssList['initial_status'])){
+                                    foreach ($ssList['initial_sizes'] as $key => $ssl) {
+                                        $initialSizeShade[$ssl] = [
+                                           'shade_no' => $ssList['shade_no'], 
+                                           'shade_qty' => $ssList['shade_qty'], 
+                                        ];
+                                    }
+                                    
+                                }
+                            }
+                        }
                         $cutMark = $markerSize[$q->id]??'';
                         // dd($cutMark);
                         $cutMarkSet = [];
@@ -1965,12 +1979,26 @@ class CutPlanController extends Controller
                                             if(isset($value['initial_status']) && $value['ratio'] > 1){
                                                 continue;
                                             }
+                                            if(count($initialSizeShade) > 0 && in_array($key, array_keys($initialSizeShade)) && !isset($value['initial_status']) && $value['ratio'] == 1){
+                                                $checkIni = $initialSizeShade[$key]??'';
+                                                if($checkIni != '' && $checkIni['shade_no'] == $value['shade_no']){
+                                                    $value['shade_qty'] -= $checkIni['shade_qty'];
+                                                }
+                                            }
                                             $cutShades[] = $value;
                                         }
                                     }
                                 }else{
+                                    // dd($key, $q->shades);
+                                    
                                     foreach ($q->shades as $sk => $value) {
                                         $value['ratio'] = 1;
+                                        if(count($initialSizeShade) > 0 && in_array($key, array_keys($initialSizeShade)) && !isset($value['initial_status'])){
+                                            $checkIni = $initialSizeShade[$key]??'';
+                                            if($checkIni != '' && $checkIni['shade_no'] == $value['shade_no']){
+                                                $value['shade_qty'] -= $checkIni['shade_qty'];
+                                            }
+                                        }
                                         $cutShades[] = $value;
                                     }
                                 }
@@ -2212,6 +2240,95 @@ class CutPlanController extends Controller
                                     $bundles = array_column($sizeData->toArray(), 'bundles');
                                     if(count($bundles) > 0){
                                         $bundles = array_reduce($bundles, 'array_merge', array());
+                                        /*$bundles = collect($bundles)->where('actual_size', '32x32')->values();
+                                        if(count($bundles) > 0){
+                                            // dd($bundles);
+                                            
+                                            $groupBundle = collect($bundles)->groupBy('initial_status', true);
+                                            $dataMergeGroup = [];
+                                            foreach ($groupBundle as $key => $value) {
+                                                if($key == 1){
+                                                    // if(count($dataMergeGroup) == 0){
+                                                    //     $dataMergeGroup = $value->toArray();
+                                                    // }else{
+                                                    //     $dataMergeGroup = array_merge($dataMergeGroup, $value->toArray());
+                                                    // }
+                                                }else{
+                                                    $valueGroup = collect($value)->groupBy('ratio', true)->sortBy('ratio');
+                                                    foreach ($valueGroup as $key1 => $v) {
+                                                        $v = collect($v)->sortByDesc('shade_qty');
+                                                        if(count($dataMergeGroup) == 0){
+                                                            $dataMergeGroup = $v->toArray();
+                                                        }else{
+                                                            $dataMergeGroup = array_merge($dataMergeGroup, $v->toArray());
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            $shadeWiseMerge = [];
+                                            $lastShade = '';
+                                            $s = 0;
+                                            foreach ($dataMergeGroup as $key => $value) {
+                                                $checkValue = $value['shade_no'].$value['ratio'].$value['initial_status'];
+                                                if ($checkValue !== $lastShade) {
+                                                    $s++;
+                                                    // $lastShade = $value['shade_no'].$value['shade_remarks'];
+                                                    $lastShade = $value['shade_no'].$value['ratio'].$value['initial_status'];
+                                                }
+                                                $shadeWiseMerge[$s][] = $value;
+                                            }
+                                            
+                                            foreach ($shadeWiseMerge as $skey => $shade_data) {
+                                                $shadSizeData = $this->shadeWiseDataFormat($shade_data, $maxSize, $shades_data);
+                                                dd($shadSizeData);
+                                                $shadSizeFirst = array_values($shadSizeData)[0];
+                                                $bundle_qty = collect($shadSizeData)->sum('shade_qty');
+                                                $total_bundle = count($shadSizeData);
+                                                $size_data = BundleCutSize::create([
+                                                    'bcm_id' => $master_data->id,
+                                                    'size_no' => $shadSizeFirst['actual_size'],
+                                                    'no_of_size' => $shadSizeFirst['ratio'],
+                                                    'bundle_qty' => $bundle_qty,
+                                                    'total_bundle' => $total_bundle,
+                                                    'qty' => $bundle_qty,
+                                                    'po_id' => null,
+                                                    'created_by' => auth()->user()->id
+                                                ]);
+                                                foreach ($shadSizeData as $shade) {
+                                                    if(count($shade['po_info']) == 1){
+                                                        $poId = array_values($shade['po_info'])[0]['po_id']??null;
+                                                    }else{
+                                                        $poId = null;
+                                                    }
+                                                    $shade_data = BundleCutShade::create([
+                                                        'bcm_id' => $master_data->id,
+                                                        'qty' => $shade['shade_qty'],
+                                                        'shade' => $shade['shade_no'],
+                                                        'shade_remarks' => isset($shade['shade_remarks']) ? $shade['shade_remarks'] : '',
+                                                        'bc_size_id' => $size_data->id,
+                                                        'po_id' => $poId,
+                                                        'delivery_dt' => null,
+                                                    ]);
+                                                    
+                                                    $size_shade_data[] = [
+                                                        'bcm_id' => $master_data->id,
+                                                        'bc_size_id' => $size_data->id,
+                                                        'bc_shade_id' => $shade_data->id,
+                                                        'po_id' => $poId,
+                                                        'bundle_category' => $poId !=null?1:$request->bundle_category,
+                                                        'po_info' => json_encode($shade['po_info']),
+                                                        'bundle_no' => (int) $bundleNo,
+                                                        'start_ply' => (int) $startNo,
+                                                        'end_ply' => (int) ($startNo+ ($shade['shade_qty'] -1)),
+                                                        'size_group' => $shade['ratio'],
+                                                        'created_at' => date('Y-m-d H:i:s'),
+                                                    ];
+                                                    $bundleNo++;
+                                                    $startNo = (int) $startNo+$shade['shade_qty'];
+                                                }
+                                            }
+                                        }*/
+                                        
                                         $groupBundle = collect($bundles)->groupBy('initial_status', true);
                                         $dataMergeGroup = [];
                                         foreach ($groupBundle as $key => $value) {
@@ -2445,9 +2562,17 @@ class CutPlanController extends Controller
                     'qty' => $value['shade_qty'],
                 ];
                 if($maxKey == $vkey){
-                    $value['shade_qty'] = collect($poInfo)->sum('qty');
-                    $value['po_info'] = $poInfo;
-                    $shades_data[] = $value;
+                    if($value['shade_qty'] == 1){
+                        if(count($shades_data) > 0){
+                            $lastKey = key(array_slice($shades_data, -1, 1, true));
+                            $shades_data[$lastKey]['shade_qty'] = $shades_data[$lastKey]['shade_qty'] + collect($poInfo)->sum('qty');
+                            $shades_data[$lastKey]['po_info'] = array_merge($shades_data[$lastKey]['po_info'], $poInfo);
+                        }
+                    }else{
+                        $value['shade_qty'] = collect($poInfo)->sum('qty');
+                        $value['po_info'] = $poInfo;
+                        $shades_data[] = $value;
+                    }
                 }
                 $maxSizeQty -= $value['shade_qty'];
                 unset($shade_data[$vkey]);

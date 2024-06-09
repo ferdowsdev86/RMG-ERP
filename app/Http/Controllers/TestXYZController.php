@@ -66,7 +66,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        // return $this->aqlBillCheck();
+        // return $this->outTimeSecUpdate();
 
         // return $this->_convertPlanSMV2NewStyle2();
         // $d = $this->attSyn->ceilLineDeviceSyn();
@@ -7546,6 +7546,50 @@ class TestXYZController extends Controller
             }
         }
         dd(count($x));
+    }
+
+    public function outTimeSecUpdate($value='')
+    {
+        $data = [3750,2767,1731,3743,2756,2987,1741,3753,1727,2853,2859,1837,2854,38,3742,2761,2774,1728,3744,2883,3745,1838,8137,22671,23839,23854,24889,28352,28502,28503,30317,32369,32971,33131,3737,2771,2941,2948,2842,3739];
+        $unit = 1;
+        $tableName = get_att_table($unit);
+        $monthYear = '2024-05';
+        $getData = DB::table($tableName)
+            ->where('in_date', 'like', $monthYear.'%')
+            ->whereIn('as_id', $data)
+            ->whereNotNull('out_time')
+            ->get();
+        $x = [];
+        foreach ($getData as $key => $value) {
+            $outTime = date('H:i:s', strtotime($value->out_time));
+            $outTimeExplode = explode(':', $outTime);
+            if($outTimeExplode[2] == '00'){
+                $seconds = rand(0, 59);
+                $outTimeUpdate = date('Y-m-d H:i:s', strtotime('+ '.$seconds.' seconds', strtotime($value->out_time)));
+                $p = [
+                    'o_time' => $value->out_time,
+                    'out_time' => $outTimeUpdate,
+                    'updated_at' => date('Y-m-d H:i:s')
+                ];
+                $x[] =
+                [
+                    'data' => $p,
+                    'keyval' => $value->id
+                ];
+            }
+        }
+
+        // dd($x);
+        $chunked = array_chunk($x, 100);
+        foreach ($chunked as $key => $update) {
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table($tableName)
+                ->whereKey('id')
+                ->bulkup($update);
+            }
+        }
+        dd($x);
     }
 } 
 

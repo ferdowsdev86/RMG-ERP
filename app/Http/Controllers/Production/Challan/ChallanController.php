@@ -510,7 +510,7 @@ class ChallanController extends Controller
                         'clr_id' => $order['clr_id'],
                         'status' => in_array($request->unit,[8,17]) ? 'Out' : 'In',
                         'prod_date' => $request->challan_date,
-                        'rewash_status' => 1,
+                        // 'rewash_status' => 1,
                     ])->first();
 
                     if($dproduction)

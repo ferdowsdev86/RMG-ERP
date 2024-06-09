@@ -99,7 +99,7 @@
                             <label for="unit">Unit</label>
                         </div>
                     </div>
-                    <div class="py-0 my-0" :class="fields.challan_type && parseInt(fields.challan_type) === 2 ? 'col-6' : 'col-8'">
+                    <div class="py-0 my-0" :class="fields.challan_type && [2,4].includes(parseInt(fields.challan_type)) ? 'col-6' : 'col-8'">
                         <div class="form-group text-center pull-right">
                             <button type="button" class="btn btn-success" @click="filter()">
                                 <i class="fa fa-search"></i> Generate

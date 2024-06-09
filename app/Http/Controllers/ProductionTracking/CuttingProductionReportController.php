@@ -57,7 +57,7 @@ class CuttingProductionReportController extends Controller
     {
         $data['type'] = 'error';
         try {
-// dd($request->all());
+
             $x = time();
             $unitName = DB::table('hr_unit')
                             ->where('hr_unit_id',$request->unit_id)
@@ -264,9 +264,10 @@ class CuttingProductionReportController extends Controller
         $data['type'] = 'error';
         try {
 
-           $unitName = DB::table('hr_unit')
-            ->where('hr_unit_id',$request['unit_id'])
-            ->first()->hr_unit_name;
+            $x = time();
+            $unitName = DB::table('hr_unit')
+                            ->where('hr_unit_id',$request->unit_id)
+                            ->first()->hr_unit_name;
 
             if($request->floor_id==null){
                 $floorName = 'ALL FlOORS';
@@ -277,82 +278,108 @@ class CuttingProductionReportController extends Controller
                 ->first()->hr_floor_name;
             }
 
-             $stl_ids = array_diff( explode(",",$request->stl_ids), [""]);
-             $po_ids = array_diff( explode(",",$request->po_ids), [""]);
+            $headerData =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-y", strtotime($request->production_date)),'floor_name'=>$floorName];
 
 
-            $headerData =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-Y", strtotime($request->production_date)),'floor_name'=>$floorName];
             $operations = DB::table('mr_operation')->pluck('opr_name','opr_id');
+            // dd($purchase_orders);
             $dailyProductionReport = DB::table('daily_productions as p')
-            ->leftJoin('pt_sewing_daily_line_targets as pt','p.pt_daily_line_target_id', 'pt.id')
-            // ->leftJoin('hr_unit as u','p.prod_unit_id', 'u.hr_unit_id')
-            // ->leftJoin('hr_line as l','pt.hr_line_id', 'l.hr_line_id')
-            // ->leftJoin('hr_floor as f','pt.hr_floor_id', 'f.hr_floor_id')
-            // ->leftJoin('mr_operation as op','p.mr_operation_type_id', 'op.opr_id')
-            ->leftJoin('mr_style as s','p.stl_id', 's.stl_id')
-            ->leftJoin('mr_order_entry as oe','p.order_id', 'oe.order_id')
-            ->leftJoin('mr_purchase_order as po','p.po_id', 'po.po_id')
-            ->leftJoin('mr_material_color as mc','p.clr_id', 'mc.clr_id')
-            ->leftJoin('mr_buyer as b','oe.mr_buyer_b_id', 'b.b_id')
-            ->select('p.*','b.b_shortname','oe.mr_buyer_b_id','s.stl_no','oe.order_code',
-            'po.po_no','mc.clr_name',
-            // 'op.opr_name',
-            'po.po_ex_fty',DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id,p.clr_qty) as group_key"))
-            ->when($request->unit_id, function($q) use ($request){
-                $q->where('p.prod_unit_id',$request->unit_id);
-            })
-            ->when($request->production_date, function($q) use ($request){
-                $q->where('pt.production_date',$request->production_date);
-            })
-            ->when($request->floor_id, function($q) use ($request){
-                $q->where('pt.hr_floor_id',$request->floor_id);
-            })
-            ->when(count($po_ids) > 0, function($q) use ($request , $po_ids){
-                $q->whereIn('p.po_id',$po_ids);
-            })
-            ->when(count($stl_ids) > 0, function($q) use ($request , $stl_ids){
-                $q->whereIn('p.stl_id',$stl_ids);
-            })
-            ->where('p.mr_operation_type_id',1)
-            ->where('p.status','Out')
-            ->where('po.po_ex_fty','>=',date('Y-m-d',strtotime($request->production_date.' -7 days')))
-            ->groupBy('group_key');
+                                        ->leftJoin('pt_sewing_daily_line_targets as pt','p.pt_daily_line_target_id', 'pt.id')
+                                        // ->leftJoin('hr_unit as u','p.prod_unit_id', 'u.hr_unit_id')
+                                        // ->leftJoin('hr_line as l','pt.hr_line_id', 'l.hr_line_id')
+                                        // ->leftJoin('hr_floor as f','pt.hr_floor_id', 'f.hr_floor_id')
+                                        // ->leftJoin('mr_operation as op','p.mr_operation_type_id', 'op.opr_id')
+                                        ->leftJoin('mr_style as s','p.stl_id', 's.stl_id')
+                                        ->leftJoin('mr_order_entry as oe','p.order_id', 'oe.order_id')
+                                        ->leftJoin('mr_purchase_order as po','p.po_id', 'po.po_id')
+                                        ->leftJoin('mr_material_color as mc','p.clr_id', 'mc.clr_id')
+                                        ->leftJoin('mr_buyer as b','oe.mr_buyer_b_id', 'b.b_id')
+                                        ->select('p.*','b.b_shortname','oe.mr_buyer_b_id','s.stl_no','oe.order_code','mc.clr_name',
+                                        // 'op.opr_name',
+                                        'po.po_no','po.po_ex_fty',
+                                        DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id,p.clr_qty) as group_key"))
+                                        ->when($request->unit_id, function($q) use ($request){
+                                            $q->where('p.prod_unit_id',$request->unit_id);
+                                        })
+                                        ->when($request->buyer_id, function($q) use ($request){
+                                            $q->where('oe.mr_buyer_b_id',$request->buyer_id);
+                                        })
+                                        ->when($request->stl_id, function($q) use ($request){
+                                            $q->where('p.stl_id',$request->stl_id);
+                                        })
+                                        ->when($request->order_id, function($q) use ($request){
+                                            $q->where('p.order_id',$request->order_id);
+                                        })
+                                        ->when($request->po_no, function($q) use ($request){
+                                            $q->where('po.po_no','LIKE',"%{$request->po_no}%");
+                                        })
+                                        ->when($request->production_date, function($q) use ($request){
+                                            $q->where('pt.production_date',$request->production_date);
+                                        })
+                                        ->when($request->floor_id, function($q) use ($request){
+                                            $q->where('pt.hr_floor_id',$request->floor_id);
+                                        })
+                                        ->when($request->from_delivery_date && $request->to_delivery_date, function($q) use ($request){
+                                            $q->where('po.po_ex_fty',[$request->from_delivery_date,$request->to_delivery_date]);
+                                        })
+                                        // ->whereIn('p.po_id',$po_ids)
+                                        ->when(is_array($request->stl_ids) && count($request->stl_ids) > 0, function($q) use ($request){
+                                            $q->whereIn('p.stl_id',$request->stl_ids);
+                                        })
+                                        ->where('p.mr_operation_type_id',1)
+                                        ->where('p.status','Out')
+                                        // ->where('po.po_ex_fty','>=',date('Y-m-d',strtotime($request->production_date.' -7 days')))
+                                        ->groupBy('group_key');
 
+                                        $dailyProductionSewingReport = DB::table('daily_productions as p')
+                                                ->leftJoin('pt_sewing_daily_line_targets as pt','p.pt_daily_line_target_id', 'pt.id')
+                                                // ->leftJoin('hr_unit as u','p.prod_unit_id', 'u.hr_unit_id')
+                                                // ->leftJoin('hr_line as l','pt.hr_line_id', 'l.hr_line_id')
+                                                // ->leftJoin('hr_floor as f','pt.hr_floor_id', 'f.hr_floor_id')
+                                                // ->leftJoin('mr_operation as op','p.mr_operation_type_id', 'op.opr_id')
+                                                ->leftJoin('mr_style as s','p.stl_id', 's.stl_id')
+                                                ->leftJoin('mr_order_entry as oe','p.order_id', 'oe.order_id')
+                                                ->leftJoin('mr_purchase_order as po','p.po_id', 'po.po_id')
+                                                ->leftJoin('mr_material_color as mc','p.clr_id', 'mc.clr_id')
+                                                ->leftJoin('mr_buyer as b','oe.mr_buyer_b_id', 'b.b_id')
+                                                ->select('p.*','b.b_shortname','oe.mr_buyer_b_id','s.stl_no','oe.order_code','mc.clr_name',
+                                                // 'op.opr_name',
+                                                'po.po_no','po.po_ex_fty',
+                                                DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id,p.clr_qty) as group_key"))
+                                                ->when($request->unit_id, function($q) use ($request){
+                                                    $q->where('p.prod_unit_id',$request->unit_id);
+                                                })
+                                                ->when($request->buyer_id, function($q) use ($request){
+                                                    $q->where('oe.mr_buyer_b_id',$request->buyer_id);
+                                                })
+                                                ->when($request->stl_id, function($q) use ($request){
+                                                    $q->where('p.stl_id',$request->stl_id);
+                                                })
+                                                ->when($request->order_id, function($q) use ($request){
+                                                    $q->where('p.order_id',$request->order_id);
+                                                })
+                                                ->when($request->po_no, function($q) use ($request){
+                                                    $q->where('po.po_no','LIKE',"%{$request->po_no}%");
+                                                })
+                                                ->when($request->from_delivery_date && $request->to_delivery_date, function($q) use ($request){
+                                                    $q->where('po.po_ex_fty',[$request->from_delivery_date,$request->to_delivery_date]);
+                                                })
+                                                ->when($request->production_date, function($q) use ($request){
+                                                    $q->where('pt.production_date',$request->production_date);
+                                                })
+                                                ->when($request->floor_id, function($q) use ($request){
+                                                    $q->where('pt.hr_floor_id',$request->floor_id);
+                                                })
+                                                // ->when(count($po_ids) > 0, function($q) use ($po_ids){
+                                                //     $q->whereIn('p.po_id',$po_ids);
+                                                // })
+                                                ->when(is_array($request->stl_ids) && count($request->stl_ids) > 0, function($q) use ($request){
+                                                    $q->whereIn('p.stl_id',$request->stl_ids);
+                                                })
 
-            $dailyProductionSewingReport = DB::table('daily_productions as p')
-            ->leftJoin('pt_sewing_daily_line_targets as pt','p.pt_daily_line_target_id', 'pt.id')
-            // ->leftJoin('hr_unit as u','p.prod_unit_id', 'u.hr_unit_id')
-            // ->leftJoin('hr_line as l','pt.hr_line_id', 'l.hr_line_id')
-            // ->leftJoin('hr_floor as f','pt.hr_floor_id', 'f.hr_floor_id')
-            // ->leftJoin('mr_operation as op','p.mr_operation_type_id', 'op.opr_id')
-            ->leftJoin('mr_style as s','p.stl_id', 's.stl_id')
-            ->leftJoin('mr_order_entry as oe','p.order_id', 'oe.order_id')
-            ->leftJoin('mr_purchase_order as po','p.po_id', 'po.po_id')
-            ->leftJoin('mr_material_color as mc','p.clr_id', 'mc.clr_id')
-            ->leftJoin('mr_buyer as b','oe.mr_buyer_b_id', 'b.b_id')
-            ->select('p.*','b.b_shortname','oe.mr_buyer_b_id','s.stl_no','oe.order_code',
-            'po.po_no','mc.clr_name',
-            // 'op.opr_name',
-            'po.po_ex_fty',DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id,p.clr_qty) as group_key"))
-            ->when($request->unit_id, function($q) use ($request){
-                $q->where('p.prod_unit_id',$request->unit_id);
-            })
-            ->when($request->production_date, function($q) use ($request){
-                $q->where('pt.production_date',$request->production_date);
-            })
-            ->when($request->floor_id, function($q) use ($request){
-                $q->where('pt.hr_floor_id',$request->floor_id);
-            })
-            // ->when(count($po_ids) > 0, function($q) use ($request , $po_ids){
-            //     $q->whereIn('p.po_id',$po_ids);
-            // })
-            ->when(count($stl_ids) > 0, function($q) use ($request , $stl_ids){
-                $q->whereIn('p.stl_id',$stl_ids);
-            })
-            ->where('p.mr_operation_type_id',2)
-            ->where('p.status','In')
-            ->groupBy('group_key');
-
+                                                ->where('p.mr_operation_type_id',2)
+                                                ->where('p.status','In')
+                                                ->groupBy('group_key');
 
             $dailyProductionAllData = DB::table('daily_productions as d')
                                             ->select("d.*", DB::raw("CONCAT_WS('-', hr_unit_id, stl_id, order_id, po_id, clr_id, mr_operation_type_id, status) as grp_key"))
@@ -362,19 +389,23 @@ class CuttingProductionReportController extends Controller
                                             //     $q->whereIn('d.po_id',$po_ids);
                                             // })
                                             ->get();
-          $dailyProductionGrp = $dailyProductionAllData->groupBy('grp_key')->toArray();
-          unset($dailyProductionAllData);
-          $dataList = collect($dailyProductionReport->get())->merge($dailyProductionSewingReport->get());
 
-           $getPacking = DB::table('mbm_production.pr_challan_child as pc')
-           ->join('mbm_production.pr_challan_master as pm','pc.pr_challan_master_id','pm.id')
-           ->where([['pm.unit_id', $request->unit_id],['pm.challan_type',0]])
-           ->whereIn('pc.po_id',collect($dataList)->pluck('po_id')->all())
-           ->selectRaw("pc.po_id,SUM(pc.shift_qty) as ship_qty")
-           ->groupBy('pc.po_id')
-           ->get()
-           ->pluck('ship_qty', 'po_id');
-           $dailyProductionReportData = collect($dataList)->map(function ($dailyProduction) use ($dailyProductionGrp,$request,$operations,$getPacking) {
+            $dailyProductionGrp = $dailyProductionAllData->groupBy('grp_key')->toArray();
+
+            unset($dailyProductionAllData);
+
+            $dataList = collect($dailyProductionReport->get())->merge($dailyProductionSewingReport->get());
+
+            $getPacking = DB::table('mbm_production.pr_challan_child as pc')
+            ->join('mbm_production.pr_challan_master as pm','pc.pr_challan_master_id','pm.id')
+            ->where([['pm.unit_id', $request->unit_id],['pm.challan_type',0]])
+            ->whereIn('pc.po_id',collect($dataList)->pluck('po_id')->all())
+            ->selectRaw("pc.po_id,SUM(pc.shift_qty) as ship_qty")
+            ->groupBy('pc.po_id')
+            ->get()
+            ->pluck('ship_qty', 'po_id');
+
+            $dailyProductionReportData = collect($dataList)->map(function ($dailyProduction) use ($dailyProductionGrp, $request,$operations,$getPacking) {
 
                 $key1 = $dailyProduction->hr_unit_id . '-' . $dailyProduction->stl_id . '-' . $dailyProduction->order_id . '-'. $dailyProduction->po_id . '-' . $dailyProduction->clr_id . '-1-Out';
                 $dailyProductionQty = isset($dailyProductionGrp[$key1]) ? collect($dailyProductionGrp[$key1]) : collect([]);
@@ -392,13 +423,13 @@ class CuttingProductionReportController extends Controller
                 // $dailyProduction->po_no = isset($purchase_orders[$dailyProduction->po_id]) ? $purchase_orders[$dailyProduction->po_id]->po_no : null;
                 // $dailyProduction->po_ex_fty = isset($purchase_orders[$dailyProduction->po_id]) ? $purchase_orders[$dailyProduction->po_id]->po_ex_fty : null;
                 $dailyProduction->shipped_qty = isset($getPacking[$dailyProduction->po_id]) ? $getPacking[$dailyProduction->po_id] : 0;
-                if($dailyProduction->shipped_qty > 0)
-                {
-                    return (($dailyProduction->shipped_qty/$dailyProduction->clr_qty) * 100) < 98 ? $dailyProduction : null;
-                }else{
+                // if($dailyProduction->shipped_qty > 0)
+                // {
+                //     return (($dailyProduction->shipped_qty/$dailyProduction->clr_qty) * 100) < 98 ? $dailyProduction : null;
+                // }else{
                     return $dailyProduction;
-                }
-                return $dailyProduction;
+                // }
+
             })->filter()->values()
                 ->groupBy('b_shortname')
                 ->map(function ($style) {

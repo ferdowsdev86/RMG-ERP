@@ -1963,7 +1963,7 @@ class CutPlanController extends Controller
                             }
                         }
                         $cutMark = $markerSize[$q->id]??'';
-                        // dd($cutMark);
+                        // dd($initialSizeShade);
                         $cutMarkSet = [];
                         foreach ($cutMark as $key => $cut) {
                             $cvalue = 0;
@@ -1976,7 +1976,7 @@ class CutPlanController extends Controller
                                     for ($i=0; $i < $tCut; $i++) {
                                         foreach ($q->shades as $sk => $value) {
                                             $value['ratio'] = $i+1;
-                                            if(isset($value['initial_status']) && $value['ratio'] > 1){
+                                            if(isset($value['initial_status']) && $value['initial_status'] == true && $value['ratio'] > 1){
                                                 continue;
                                             }
                                             if(count($initialSizeShade) > 0 && in_array($key, array_keys($initialSizeShade)) && !isset($value['initial_status']) && $value['ratio'] == 1){
@@ -2049,7 +2049,7 @@ class CutPlanController extends Controller
                                                     continue;
                                                 }
                                                 
-                                                if(isset($sh['initial_status']) && $sh['initial_status'] && !in_array($key, $sh['initial_sizes'])){
+                                                if(isset($sh['initial_status']) && $sh['initial_status'] == true && !in_array($key, $sh['initial_sizes'])){
                                                     continue;
                                                 }
 

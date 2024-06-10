@@ -1240,7 +1240,7 @@ class ReportBuilderController extends Controller
                             'i.item_name as item',
                             'imfc.value',
                             'imfc.doc_type',
-                            'imfc.doc_recv_date',
+                            'imfc.doc_date as doc_recv_date',
                             'imfc.doc_entry_date',
                             'imfc.freight',
                             'imfc.bl_no as master_bl',

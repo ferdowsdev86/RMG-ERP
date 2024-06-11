@@ -1302,7 +1302,10 @@ Route::get('hr/operation/leaves', 'Hr\Operation\LeavesController@index');
 Route::get('hr/operation/leaves-data', 'Hr\Operation\LeavesController@list');
 
 Route::get('hr/operation/complain', 'Hr\Operation\ComplainController@index');
+Route::get('hr/operation/complain/comments/{complainId}', 'Api\HRController@commentList');
+Route::post('hr/operation/complain/comments', 'Api\HRController@comments');
 Route::get('hr/operation/complain-data', 'Hr\Operation\ComplainController@list');
+Route::get('hr/operation/update-complain-status/{complainId}/{status}', 'Api\HRController@updateComplainStatus');
 
 Route::get('hr/operation/announcement', 'Hr\Operation\announcementController@index');
 Route::post('hr/operation/announcement', 'Hr\Operation\announcementController@store');

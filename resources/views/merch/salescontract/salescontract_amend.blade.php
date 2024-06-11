@@ -83,7 +83,7 @@
                     @if($sales->mr_buyer->b_name == 'H&M' && $sales->last_amend_no != 0)
                     <a class="btn btn-sm btn-success mr-3" data-toggle="tooltip" data-placement="top" title="Click To Download Amendment PDF" target="_blank" href="{{ url('merch/sales_contract/report_amend_pdf_download',$sales->id) }}"><i class="las la-file-medical"></i></a>
                     @endif
-                    @if($sales->mr_buyer_b_id == 44)
+                    @if($sales->mr_buyer_b_id == 44 || $sales->mr_buyer_b_id == 170)
                     <a class="btn btn-sm btn-success mr-3" data-toggle="tooltip" data-placement="top" title="Download GSL Contract Report" target="_blank" href="{{ url('/merch/sales_contract/report_pdf_download/'.$sales->id.'?type=comm_sales_contract') }}"><i class="las la-file-medical"></i></a>
                     @endif
                     @if($sales->mr_buyer_b_id == 68 && $sales->lsa_status == 1)

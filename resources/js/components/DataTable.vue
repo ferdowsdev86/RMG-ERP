@@ -181,7 +181,10 @@
                                             <a :href="column.url">{{ row[column.key] }}</a>
                                         </template>
                                         <template v-else-if="column.type === 'image'">
-                                            <img :src="row[column.key]"
+                                            <img v-if="row[column.key]" :src="row[column.key]"
+                                                onerror="this.onerror=null; this.src='/assets/files/style/placeholder.png'"
+                                                alt="Image" width="30" height="40">
+                                            <img v-else :src="row[column.key]" src="/assets/files/style/placeholder.png"
                                                 onerror="this.onerror=null; this.src='/assets/files/style/placeholder.png'"
                                                 alt="Image" width="30" height="40">
                                         </template>

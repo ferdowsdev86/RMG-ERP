@@ -139,6 +139,12 @@
                                         <td>
                                             {{isset($item->relMaterial->item_uom->uom)?$item->relMaterial->item_uom->uom->measurement_name:''}}
                                         </td>
+                                        <td>
+                                            {{isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:''}}
+                                            <input type="hidden" name="unit_price[{{isset($item->relMaterial->id)?$item->relMaterial->id:0}}]"
+                                            class="form-control text-right"   min="0.0"  id="unit_price_{{isset($item->relMaterial->id)?$item->relMaterial->id:0}}"
+                                            value="{{$item->unit_price}}" readonly placeholder="0">
+                                        </td>
                                         @else
                                         <td>{{isset($item->relProduct->category)?$item->relProduct->category->name:''}}</td>
                                         <td>
@@ -155,11 +161,11 @@
                                         @endif
 
 
-                                        <td>
+                                        {{-- <td>
                                             <input type="hidden" name="unit_price[{{isset($item->relProduct->id)?$item->relProduct->id:0}}]"
                                             class="form-control text-right"   min="0.0"  id="unit_price_{{isset($item->relProduct->id)?$item->relProduct->id:0}}"
                                             value="{{$item->unit_price}}" readonly placeholder="0">
-                                        </td>
+                                        </td> --}}
                                         <td class="text-center">
                                             {{$item->qty}}
                                             <input type="hidden" value="{{$leftQty}}" id="main_qty_{{$product_id}}">

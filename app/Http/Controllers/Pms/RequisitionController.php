@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Pms;
 
-use App\Exports\PMD\Project as PMDProject;
 use View;
-
 use App\User;
+
 use Carbon\Carbon;
 use App\Http\Requests;
+use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
 use App\Models\PmsModels\IOU;
 use App\Models\PmsModels\IOUPO;
@@ -18,19 +18,19 @@ use DB,Validator, Str, DataTables;
 use App\Models\PmsModels\Menu\Menu;
 use App\Models\PmsModels\Suppliers;
 use App\Http\Controllers\Controller;
-use App\Models\Hr\Unit;
 use App\Models\PmsModels\Quotations;
 use Illuminate\Support\Facades\Auth;
 use App\Models\MyProject\ProjectTask;
 use App\Models\PmsModels\Requisition;
 use App\Models\MyProject\Deliverables;
-use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\PmsModels\Notification;
 use App\Models\PmsModels\QuotationsItems;
 use App\Models\PmsModels\RequisitionItem;
 use App\Models\PmsModels\RequisitionType;
 use App\Models\PmsModels\SupplierPayment;
+use App\Exports\PMD\Project as PMDProject;
 use App\Models\PmsModels\CategoryDepartment;
+use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\PmsModels\RequisitionDelivery;
 use App\Models\PmsModels\RequisitionNoteLogs;
 use App\Models\PmsModels\RequisitionTracking;
@@ -41,6 +41,7 @@ use App\Models\PmsModels\RequisitionDeliveryItem;
 use App\Models\PmsModels\Purchase\PurchaseOrderItem;
 use App\Models\PmsModels\Rfp\RequestProposalDetails;
 use App\Models\PmsModels\RequestProposalRequisitions;
+use App\Models\PmsModels\InventoryModels\InventoryDetails;
 use App\Models\PmsModels\Purchase\PurchaseOrderRequisition;
 use App\Models\PmsModels\Rfp\RequestProposalDefineSupplier;
 
@@ -90,7 +91,7 @@ class RequisitionController extends Controller
             $categories = Category::doesntHave('category')
             ->whereIn('id', $categoryIds)
             ->get();
-
+            $warehouseIds = collect(auth()->user()->relUsersWarehouse)->pluck('id')->all();
             $requisitions = Requisition::with(['items','items.product.category.category',
             'items.product.relInventorySummary',
             'purchaseOrders.purchaseOrder'])
@@ -214,7 +215,7 @@ class RequisitionController extends Controller
 
                     return $attachment;
                 })
-                ->addColumn('actions', function($requisition){
+                ->addColumn('actions', function($requisition) use ($warehouseIds){
                     $actions = '';
 
                     $actions.='<div class="btn-group">
@@ -229,9 +230,14 @@ class RequisitionController extends Controller
                         if($requisition->status == 3)
                         {
                             $stock_qty = 0;
-                            foreach($requisition->items as $item)
+                            if(count($warehouseIds) > 0)
                             {
-                                $stock_qty += isset($item->product->relInventorySummary->qty)?$item->product->relInventorySummary->qty:0;
+                                $stock_qty = InventoryDetails::whereIn('warehouse_id',$warehouseIds)->where('hr_unit_id',$requisition->hr_unit_id)
+                                ->whereIn('product_id',collect($requisition->items)->pluck('product_id')->unique()->all())
+                                ->when($requisition->type == 3,function($q){
+                                    $q->where('is_material',1);
+                                })
+                                ->sum('qty');
                             }
                             if($stock_qty > 0)
                             {
@@ -830,7 +836,6 @@ class RequisitionController extends Controller
                 'items.product.category.category',
                 'items.product.productUnit',
                 'items.product.attributes.attributeOption.attribute',
-                'items.product.relInventorySummary',
                 'relUsersList.employee.location',
                 'relUsersList.employee.department',
                 'relUsersList.employee.unit',
@@ -838,9 +843,20 @@ class RequisitionController extends Controller
                 'items.material',
                 'reference_requisition'
             ])->findOrFail($id);
+            $warehouseIds = collect(auth()->user()->relUsersWarehouse)->pluck('id')->all();
+            $product_stock = collect([]);
+            if(count($warehouseIds) > 0)
+            {
+                $product_stock = InventoryDetails::whereIn('warehouse_id',$warehouseIds)->where('hr_unit_id',$requisition->hr_unit_id)
+                ->whereIn('product_id',collect($requisition->items)->pluck('product_id')->unique()->all())
+                ->when($requisition->type == 3,function($q){
+                    $q->where('is_material',1);
+                })
+                ->selectRaw("product_id,SUM(qty) as qty")
+                ->get()->pluck('qty','product_id');
+            }
 
-            $body = View::make('pms.backend.pages.requisitions.show',
-                ['requisition'=> $requisition,'title'=> $title]);
+            $body = View::make('pms.backend.pages.requisitions.show',['requisition'=> $requisition,'title'=> $title,'product_stock' => $product_stock]);
             $contents = $body->render();
 
             if (request()->has('view')) {

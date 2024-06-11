@@ -33,7 +33,7 @@
                                         <th class="border-right py-1 fwn"> {{ item.unit_name }}</th>
 
                                         <td class="py-1 table-active font-weight-bold">Style </td>
-                                        <th class="border-right py-1 fwn"> {{ item.style }}</th>
+                                        <th class="border-right py-1 fwn"> {{ item.style??item.stl_no }}</th>
                                     </tr>
                                     <tr class="border">
                                         <td  class="border-0 py-1 table-active font-weight-bold">Buyer </td>

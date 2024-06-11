@@ -152,6 +152,7 @@ class ManagementReportBuilderController extends Controller
         $prodPoQuery = DB::table('mr_purchase_order as a')
             ->select(
                 'c.stl_no',
+                // 'dp.e_stl_no as stl_no',
                 'b.order_code as order_no',
                 'a.po_no',
                 'b.unit_id',
@@ -320,15 +321,9 @@ class ManagementReportBuilderController extends Controller
                 }
             }
             if($issueInfo != ''){
-                if(count($issueInfo) > 1){
-                    $order->receive_qty = collect($issueInfo)->max('receive_qty')??0;
-                    $order->issue_qty = collect($issueInfo)->max('issue_qty')??0;
-                    $order->issue_consumption = collect($issueInfo)->max('issue_consumption')??0;
-                }else{
-                    $order->receive_qty = array_values($issueInfo->toArray())[0]->receive_qty??0;
-                    $order->issue_qty = array_values($issueInfo->toArray())[0]->issue_qty??0;
-                    $order->issue_consumption = array_values($issueInfo->toArray())[0]->issue_consumption??0;
-                }
+                $order->receive_qty = collect($issueInfo)->sum('receive_qty')??0;
+                $order->issue_qty = collect($issueInfo)->sum('issue_qty')??0;
+                $order->issue_consumption = collect($issueInfo)->max('issue_consumption')??0;
             }
             $order->po_list =  collect($q)->map(function($p)use($colors){
                 $p->before_one_day = date('Y-m-d',strtotime($p->po_ex_fty.' -1 day'));
@@ -360,7 +355,7 @@ class ManagementReportBuilderController extends Controller
             $order->bg_color = $order->order_ship_qty < collect($q)->sum('po_qty')  ? 'background:#d9f1f7;' : '';
             return $order;
         })->values();
-        
+        // dd($prodPo);
         $data['category'] = 2;
         $data['from_date'] = $from_date;
         $data['master_data'] = $prodPo;

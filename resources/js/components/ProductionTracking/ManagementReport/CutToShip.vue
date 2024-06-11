@@ -45,8 +45,11 @@
                                         <th class="sticky-head bg-primary" style="text-align:center;">Order No</th>
                                         <!-- <th class="sticky-head bg-primary" style="text-align:center;">Order Delivery Date</th> -->
                                         <th class="sticky-head bg-primary" style="text-align:center;">Order&nbsp;Qty</th>
-
-
+                                        <th class="sticky-head bg-primary" style="text-align:center;">PI&nbsp;Cons.</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">PI&nbsp;Qty</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Receive&nbsp;Qty</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Issue&nbsp;Cons.</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Issue&nbsp;Qty</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;" v-if="result_data.category === 2">PO&nbsp;No.</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;width: 100px;" v-if="result_data.category === 2">&nbsp;&nbsp;&nbsp;&nbsp;Color&nbsp;Name&nbsp;&nbsp;&nbsp;&nbsp;</th>
                                         <th class="sticky-head bg-primary" style="text-align:center; width:140px;" v-if="result_data.category === 2">Ex&nbsp;Factory&nbsp;Date</th>
@@ -71,18 +74,21 @@
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.unit }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.buyer }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;">{{ order.stl_no }}</td>
-                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.order_no }}</td>
+                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;" >{{ order.order_no }}</td>
                                                     <!-- <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.order_delivery_date }}</td> -->
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.order_qty }}</td>
-
-
+                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.pi_consumption }}</td>
+                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.pi_qty }}</td>
+                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.receive_qty }}</td>
+                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.issue_consumption }}</td>
+                                                    <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.issue_qty }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.po_no }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.clr_name }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color">
                                                         {{ po.po_ex_fty }}
                                                     </td>
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.po_qty }}</td>
-                                                    <td style="text-align:center;" :style="po.bg_color">{{ po.po_cutting > 0 ? po.po_cutting : 0 }}</td>
+                                                    <td style="text-align:center;" :style="po.bg_color" >{{ po.po_cutting > 0 ? po.po_cutting : 0 }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.cutting_wip > 0 ? po.cutting_wip : 0 }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color" :class="parseInt(po.po_cutting) > 0 && parseInt(po.po_sewing) > parseInt(po.po_cutting)?'text-red fwb':''">{{ po.po_sewing > 0 ? po.po_sewing : 0 }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.sewing_wip > 0 ? po.sewing_wip : 0 }}</td>
@@ -97,7 +103,7 @@
                                         </template>
                                     </template>
                                     <template v-else>
-                                        <tr><td style="text-align:center;" :colspan="result_data.category === '1' ? 11 : 19">No Data Found</td></tr>
+                                        <tr><td style="text-align:center;" :colspan="result_data.category === '1' ? 11 : 24">No Data Found</td></tr>
                                     </template>
                                 </tbody>
                             </table>
@@ -106,20 +112,28 @@
                 </div>
             </div>
         </div>
-
+        <OrderSummaryModal
+            v-if="orderSummaryFlag"
+            :item="invoice_data"
+            @hideModal="orderSummaryFlag = false"
+        />
     </div>
 
 </template>
 <script>
 import moment from "moment";
+import OrderSummaryModal from "../../Merch/reports/OrderSummaryModal.vue";
 export default {
     name: "CutShipReport",
     components: {
+        OrderSummaryModal
     },
     data() {
         return {
             base_url: window.location.origin,
             loader: true,
+            orderSummaryFlag:false,
+            invoice_data:{},
         };
     },
     props: ['fields', 'result_data'],
@@ -142,6 +156,10 @@ export default {
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },
+        orderHistory(data){
+            this.invoice_data = data;
+            this.orderSummaryFlag = true;
+        }
     },
     mounted() {
 

@@ -4,6 +4,7 @@ namespace App\Models\PmsModels;
 
 use App\User;
 use App\Models\PmsModels\Brand;
+use App\Models\PmsModels\CcAgCoa;
 use App\Models\PmsModels\Category;
 use App\Models\PmsModels\Suppliers;
 use App\Models\PmsModels\ProductUnit;
@@ -180,6 +181,20 @@ class Product extends Model
         return $this->hasMany(\App\Models\FixedAssets\FixedAssetBatchItem::class, 'final_asset_id', 'id');
     }
 
+    public function inventory_coa()
+    {
+        return $this->belongsTo(ChartOfAccount::class,'inventory_account_id','id');
+    }
+
+    public function cwip_coa()
+    {
+        return $this->belongsTo(ChartOfAccount::class,'cwip_asset_account_id','id');
+    }
+
+    public function cc_ag_coa()
+    {
+        return $this->hasMany(CcAgCoa::class, 'product_id', 'id');
+    }
 
     public static function boot(){
         parent::boot();

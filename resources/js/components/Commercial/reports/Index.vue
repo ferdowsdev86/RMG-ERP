@@ -1934,12 +1934,12 @@ export default {
                         { sl: 41, name: "epz" },
                         { sl: 42, name: "loading_port" },
                         { sl: 43, name: "currency" },
-                        { sl: 44, name: "delivery_point" }
+                        { sl: 44, name: "delivery_point"}
                     ];
                     if(this.fields.monitoring_type === 'air_wise_report')
                     {
                         this.fields.columns = this.availableColumn.filter(column => ![6,13,18,19,21,22,24,26,27,28,29,34,35,36,37,38,39,40,41,42,43,44,45].includes(column.sl));
-                        this.fields.focColumns = this.focColumn.filter(column => ![6,13,18,19,21,22,24,26,27,28,29,34,35,36,37,38,39,40,41,42,43,44].includes(column.sl));
+                        this.fields.focColumns = this.focColumn.filter(column => ![6,13,18,19,21,22,24,26,27,28,29,34,35,36,37,38,39,40,41,42,43].includes(column.sl));
                     }else if (this.fields.monitoring_type === 'sea_ship_wise_report'){
                         this.fields.columns = this.availableColumn.filter(column => ![6,14,17,25,34,35,36,37,38,39,40,41,42,43,44,45].includes(column.sl));
                         this.fields.focColumns = this.focColumn.filter(column => ![6,14,17,25,34,35,36,37,38,39,40,41,42,43,44].includes(column.sl));

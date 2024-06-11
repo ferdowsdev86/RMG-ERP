@@ -8,9 +8,11 @@ use App\Models\Hr\Leave;
 use App\Models\Hr\LeaveApproval;
 use App\Repository\Hr\JobCardRepository;
 use App\Repository\Hr\LeaveRepository;
+use App\User;
 use Carbon\Carbon;
 use DB, Cache;
 use Illuminate\Http\Request;
+use App\Notifications\HR\LeaveApprovalNotification;
 
 class LeaveApprovalController extends Controller
 {
@@ -109,14 +111,17 @@ class LeaveApprovalController extends Controller
     }
 
     public function approval(Request $request)
-    {
+    {   
+        // $leave = DB::table('hr_leave_approval')->where('id', $request->id)->first();
+        // return response()->json($leave);
         $input = $request->all();
         DB::beginTransaction();
         try {
+            $leaveStatus = 0;
             $getLeaveApproval = LeaveApproval::findOrFail($input['id']);
             if($input['type'] == 'approval'){
                 // leave for pending
-                $leaveStatus = 0;
+                $leaveStatus = 1;
             }else{
                 // leave for reject
                 $leaveStatus = 2;
@@ -127,10 +132,20 @@ class LeaveApprovalController extends Controller
                     'updated_by' => auth()->user()->id
                 ]);
             // get leave approval
-            $getLeaveApproval->update(['status'=>1]);
+            $getLeaveApproval->update(['status'=>$leaveStatus]);
             Cache::forget('leave_approval_count');
             DB::commit();
             $msg = 'Successfully Done!';
+            //send notification
+            $user = User::Where('associate_id', auth()->user()->associate_id)->first();
+            $leave = DB::table('hr_leave_approval')->where('id', $request->id)->first();
+            $leave->created_by = auth()->user()->id;
+            if($user){
+                $notification_data['data'] = $leave;
+                $notification_data['notifiable_id'] = $request->id;
+                $notification_data['notifiable_type'] = 'leave_approval';
+                $user->notify((new LeaveApprovalNotification($notification_data))->delay(now()->addSeconds(2)));
+            }
             return response()->json(['type'=>'success', 'msg'=>$msg]); 
         } catch (\Exception $e) {
             DB::rollback();

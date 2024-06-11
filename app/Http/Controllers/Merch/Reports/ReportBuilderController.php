@@ -841,6 +841,7 @@ class ReportBuilderController extends Controller
                     'bc.cm',
                     'a.order_month',
                     'a.order_year',
+                    'a.lsa_status',
                     // DB::raw('0 as cm '),
                     'a.pcd as pcd_date',
                     DB::raw('substring(a.order_year,3,2) as year'),
@@ -3463,11 +3464,11 @@ class ReportBuilderController extends Controller
 
         // Fetching st_inventory data
         $st_inventory_records = DB::table('mbm_store_inventory.st_stocks')
-            ->select('order_id', 'item_id', DB::raw('SUM(receive_qty) as receive_qty'), DB::raw('SUM(qty) as inventory_qty'), DB::raw('SUM(stock) as stock_qty'), DB::raw('SUM(leftover_qty) as leftover_stock'), DB::raw('SUM(issued_qty) as issue_qty'), 'approved_consumption as issue_consumption')
+            ->select('order_id', 'item_id', DB::raw('SUM(receive_qty) as receive_qty'), DB::raw('SUM(qty) as inventory_qty'), DB::raw('SUM(stock) as stock_qty'), DB::raw('SUM(leftover_qty) as leftover_stock'), DB::raw('SUM(issued_qty) as issue_qty'), DB::raw('MAX(approved_consumption) as issue_consumption'))
             ->whereIn('order_id', $ordIds)
             ->groupBy('order_id', 'item_id')
             ->get();
-
+        
         // Fetching st_return data
         /*$st_return = DB::table('mbm_store_inventory.st_return_details')
             ->select('order_id', 'item_id', DB::raw('SUM(stock_qty) as stock_qty'), DB::raw('SUM(leftover_qty) as leftover_qty'), DB::raw("CONCAT_WS('-', order_id, item_id) as item_key"))

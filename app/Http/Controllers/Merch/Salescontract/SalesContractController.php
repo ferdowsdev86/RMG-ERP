@@ -55,11 +55,23 @@ class SalesContractController extends Controller
         }
         
         $list = 1;
-        $orderList = SalesContract::where("hr_unit_id", $request->unit_id)
+        
+        if($request->b_id == 68){
+            $queryList = SalesContract::where("hr_unit_id", $request->unit_id)
+            ->where("mr_buyer_b_id", $request->b_id)
+            ->where('contract_no_by', 'In House');
+            if(isset($request->lsa_status) && $request->lsa_status == 1){
+                $queryList->where('lsa_status', 1);
+            }else{
+                $queryList->where('lsa_status', 0);
+            }
+            $order = $queryList->count();
+        }else{
+            $orderList = SalesContract::where("hr_unit_id", $request->unit_id)
             ->where("mr_buyer_b_id", $request->b_id)
             ->get();
-
-        $order = $orderList->count();
+            $order = $orderList->count();
+        }
         $list = $order + $list;
         if (strlen($list) == 1) {
             $list = "0" . $list;
@@ -1427,7 +1439,8 @@ class SalesContractController extends Controller
                     "co.*",
                     "b.b_name",
                     "u.hr_unit_name",
-                    "f.file_no"
+                    "f.file_no",
+                    DB::raw('CASE WHEN co.ref_contract_no IS NOT NULL THEN co.ref_contract_no ELSE co.lc_contract_no END as lc_contract_no')
                 )
                 ->leftJoin("mr_buyer AS b", "b.b_id", "=", "co.mr_buyer_b_id")
                 ->leftJoin("hr_unit AS u", "u.hr_unit_id", "=", "co.hr_unit_id")
@@ -1452,8 +1465,6 @@ class SalesContractController extends Controller
                 ->orderBy("co.id", "desc")
                 ->groupBy("co.id")
                 ->get();
-
-
 
         $cm_pi_all = DB::table("cm_pi_master")->where('btb_status',1)->get()->groupBy('contract_id', true);
         $getSales = SalesContractAmend::orderBy('id', 'desc')->get()->groupBy('cm_sales_contract_id', true);
@@ -1890,7 +1901,9 @@ class SalesContractController extends Controller
             return $q;
         });
         $ordInfo = $sales_order[$last_amend_id]??'';
-        
+        if($sales->lsa_status == 1){
+            $sales->lsa_value = $amend[$last_amend_id]['lsa_value']??0;
+        }
         return view(
             "merch.salescontract.salescontract_amend",
             compact(

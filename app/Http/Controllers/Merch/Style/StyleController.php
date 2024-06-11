@@ -1446,6 +1446,12 @@ class StyleController extends Controller
             'stl_status'
         )
         ->where('mr_season_se_id', '!=', 1)
+        ->when($request->filled('search'), function ($q) use ($request) {
+            $value = trim($request->search);
+            if (!empty($value)) {
+                $q->where('stl_no', 'like', "%{$value}%");
+            }
+        })
         ->when($request->filled('filter'), function ($q) use ($request) {
             $filter = json_decode($request->filter, true);                
             if ($filter) {

@@ -19,6 +19,7 @@ use App\Repository\Hr\AttendanceRepository;
 use App\User;
 use Illuminate\Support\Facades\Validator;
 use App\Repository\Hr\JobCardRepository;
+use App\Notifications\HR\LeaveApprovalNotification;
 
 class HRController extends Controller
 {   
@@ -456,6 +457,67 @@ class HRController extends Controller
             return response()->json([]);
         }
     }
+
+    public function updateComplainStatus($complainId, $status) {
+        // return $complainId;
+        $complain = Complain::find($complainId);
+        if (!$complain) {
+            return response()->json(["status" => 'failed', "message" => 'Complain not found']);
+        }
+    
+        $notificationData = [
+            'data' => $complain,
+            'notifiable_id' => $complainId,
+        ];
+    
+        switch ($status) {
+            case 1:
+                $notificationData['notifiable_type'] = 'complain_comments_approve';
+                $complain->status = 'Approved';
+                break;
+            case 2:
+                $notificationData['notifiable_type'] = 'complain_comments_decline';
+                $complain->status = 'Declined';
+                break;
+            default:
+                return response()->json(["status" => 'failed', "message" => 'Invalid status']);
+        }
+
+        $user = User::find($complain->created_by);
+        if (!$user) {
+            return response()->json(["status" => 'failed', "message" => 'User not found']);
+        }
+        $user->notify((new LeaveApprovalNotification($notificationData))->delay(now()->addSeconds(2)));
+    
+        if ($complain->save()) {
+            return response()->json(["status" => 'success', "message" => 'Complain status updated successfully']);
+        } else {
+            return response()->json(["status" => 'failed', "message" => 'Failed to update complain status']);
+        }
+    }    
+    
+    public function comments(Request $request) {
+        $id = DB::table('complain_comments')->insertGetId([
+            "description" => $request->description,
+            "complain_id" => $request->complain_id,
+            "created_by" => auth()->user()->id,
+        ]);    
+        $newComment = DB::table('complain_comments')->where('id', $id)->first();
+        //send notification
+        $user = User::Where('associate_id', auth()->user()->associate_id)->first();
+        if($user){
+            $notification_data['data'] = $newComment;
+            $notification_data['notifiable_id'] = $request->complain_id;
+            $notification_data['notifiable_type'] = 'complain_comments';
+            $user->notify((new LeaveApprovalNotification($notification_data))->delay(now()->addSeconds(2)));
+        }
+        return response()->json($newComment);
+    }    
+    
+    public function commentList($complainId) {
+        $data = DB::table('complain_comments')->where('complain_id', $complainId)->orderBy('id', 'DESC')->get();
+        return response()->json($data);
+    }    
     
     public function floorAttendance() {
         $unitList = DB::table('hr_unit')->where('hr_unit_status', '1')
@@ -551,6 +613,7 @@ class HRController extends Controller
         $complain->complain_reason = $validatedData['complainReasonValue'];
         $complain->description = $validatedData['description'] ?? '';
         $complain->publish_personal_info = $request->personalInfoPublished ?? '';
+        $complain->status = 'Pending';
         $complain->created_by = auth()->user()->id;
         $complain->save();
 
@@ -587,7 +650,7 @@ class HRController extends Controller
     
     public function complainList(){
         $data = DB::table('complains as c')
-                    ->select('habi.associate_id', 'habi.as_name', 'c.emp_name', 'c.id','hu.hr_unit_short_name','hr_department_name','c.complain_type', 'c.complain_reason', 'c.description','c.created_at','cb.as_name as cb_name','u.associate_id as cb_as_id')
+                    ->select('habi.associate_id', 'habi.as_name', 'c.emp_name', 'c.status', 'c.id','hu.hr_unit_short_name','hr_department_name','c.complain_type', 'c.complain_reason', 'c.description','c.created_at','cb.as_name as cb_name','u.associate_id as cb_as_id')
                     ->leftJoin('hr_as_basic_info as habi', 'habi.as_id', '=', 'c.as_id')
                     ->leftJoin('users as u', 'u.id', '=', 'c.created_by')
                     ->leftJoin('hr_as_basic_info as cb', 'cb.associate_id', '=', 'u.associate_id')

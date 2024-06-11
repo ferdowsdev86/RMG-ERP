@@ -3472,7 +3472,19 @@ class SalesContractController extends Controller
          {
             $pdf = PDF::loadView("merch.salescontract.report-pdf-ovs",compact("sales", "sales_order"));
             return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf" );
+        }
+        elseif ($sales->mr_buyer->b_id == 170 && $type == 'comm_sales_contract')
+        {   
+            $colorList = collect(material_color_by_id())->pluck('clr_name','clr_id');
+            $pdf = PDF::loadView("merch.salescontract.report-pdf-piazza-comm",compact("sales", "sales_order", "colorList"));
+            return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf");
         } 
+        elseif ($sales->mr_buyer->b_id == 170) 
+        {   
+            $colorList = collect(material_color_by_id())->pluck('clr_name','clr_id');
+            $pdf = PDF::loadView("merch.salescontract.report-pdf-piazza",compact("sales", "sales_order", "colorList"));
+            return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf" );
+        }  
         else
          {
             $pdf = PDF::loadView("merch.salescontract.report-pdf",compact("sales", "sales_order") );

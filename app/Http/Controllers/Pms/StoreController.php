@@ -13,6 +13,7 @@ use App\Models\PmsModels\Product;
 use App\Models\PmsModels\Category;
 use App\Models\PmsModels\Suppliers;
 use App\Http\Controllers\Controller;
+use App\Models\Employee;
 use App\Models\PmsModels\Warehouses;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
@@ -24,8 +25,9 @@ use App\Models\FixedAssets\FixedAssetBatch;
 use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\PmsModels\RequisitionDelivery;
 use App\Models\PmsModels\RequisitionTracking;
-
+use Illuminate\Support\Facades\Session;
 use App\Models\FixedAssets\FixedAssetBatchItem;
+use App\Models\Inventory\MrCatItem;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\PmsModels\RequisitionDeliveryItem;
@@ -982,22 +984,124 @@ class StoreController extends Controller
     */
 
     public function confirmDelivery($id){
-        //Make prefix for confirm delivery.
+        try {
+            $default_coa = accountDefaultSettings();
+            $requisition=Requisition::with(['relUsersList','unit'])->findOrFail($id);
+            $project = $requisition->project_id ? true : false;
+            if(!$project)
+            {
+                $product_type = $requisition->type == 3 ? 'App\Models\Inventory\MrCatItem' : 'App\Models\PmsModels\Product';
 
+                $requisitionItems = RequisitionItem::with(['product.attributes.attributeOption.attribute','product','material','product.category'])
+                ->whereHas('requisition', function($query){
+                    return $query->whereIn('delivery_status',['processing','partial-delivered','rfp']);
+                })
+                ->where('requisition_id', $id)
+                ->orderBy('id','asc')
+                ->get();
 
-        $userUnits = auth()->user()->priorities->pluck('hr_unit_id')->toArray();
-        $userDepartments = auth()->user()->priorities->pluck('hr_department_id')->toArray();
-        $userSections = auth()->user()->priorities->pluck('hr_section_id')->toArray();
+                $purchaseOrder = collect(DB::table('pms.purchase_order_items as poi')
+                ->leftJoin('pms.purchase_orders as po','poi.po_id','po.id')
+                ->leftJoin('pms.purchase_order_requisitions as por','po.id','por.purchase_order_id')
+                ->select('poi.product_id','poi.inventory_account_id','poi.cwip_asset_account_id','poi.coa_type')
+                ->where('por.requisition_id',$id)
+                ->whereIn('poi.product_id',collect($requisition->items)->pluck('product_id')->unique()->all())
+                ->get())->groupBy('product_id')->map(function($q){
+                    return $q->first();
+                });
 
-        //Find requistion.
-        $requisition=Requisition::with(['relUsersList','unit'])
-        // ->whereHas('relUsersList.employee', function($query) use($userUnits, $userDepartments, $userSections){
-        //     return $query->whereIn('as_unit_id', $userUnits)
-        //                  ->whereIn('as_department_id', $userDepartments);
-        // })
-        ->findOrFail($id);
+                $productStock = collect(DB::table('pms.inventory_details as inv')
+                ->join('pms.warehouses as w','inv.warehouse_id','w.id')
+                ->whereIn('inv.warehouse_id',collect(auth()->user()->relUsersWarehouse)->pluck('id')->all())
+                ->whereIn('inv.product_id',collect($requisition->items)->pluck('product_id')->unique()->all())
+                ->selectRaw("inv.id,inv.hr_unit_id,inv.is_material,inv.product_id,inv.qty,inv.total_price,inv.warehouse_id,w.name,
+                CONCAT(CONCAT(w.name,' (Qty: ',inv.qty),')') as warehouse,CONCAT_WS('_',inv.product_id,inv.is_material) as pm")
+                ->get())->groupBy('pm');
+                $products = [];
 
-        $prefix='CD-'.date('y', strtotime(date('Y-m-d'))).'-'.$requisition->unit->hr_unit_short_name.'-';
+                foreach ($requisitionItems as $key=>$item){
+                    $item['warehouses'] = collect([]);
+
+                        if ($requisition->status == 3 && $requisition->is_send_to_rfp == 'no' && $requisition->delivery_status == 'processing')
+                        {
+                            $qty = $item->qty;
+                        }else{
+                            $qty = $item->qc_qty;
+                        }
+                        if ($qty > $item->delivery_qty ) {
+                            $item['cc_coa_id'] = '';
+                            if(isset($purchaseOrder[$item->product_id]))
+                            {
+                                $inventory_coa_id = $purchaseOrder[$item->product_id]->inventory_account_id > 0 ? $purchaseOrder[$item->product_id]->inventory_account_id : '';
+                                $cwip_coa_id      = $purchaseOrder[$item->product_id]->cwip_asset_account_id > 0 ? $purchaseOrder[$item->product_id]->cwip_asset_account_id : '';
+                                if($requisition->type == 3)
+                                {
+                                    $material = MrCatItem::find($item->product_id);
+                                    $inventory_coa_id = $material->mcat_id == 1 ? $default_coa['cutting_acc_id'] : $default_coa['sewing_acc_id'];
+                                    $cwip_coa_id      = '';
+                                    $item['cc_coa_id']   = $material->mcat_id == 1 ? (int) $default_coa['fabrics_acc_id'] : (int) $default_coa['ta_acc_id'];
+                                }
+                            }else{
+                                if($requisition->type == 3)
+                                {
+                                    $material = MrCatItem::find($item->product_id);
+                                    $inventory_coa_id = $material->mcat_id == 1 ? $default_coa['cutting_acc_id'] : $default_coa['sewing_acc_id'];
+                                    $cwip_coa_id      = '';
+                                    $item['cc_coa_id']   = $material->mcat_id == 1 ? $default_coa['fabrics_acc_id'] : $default_coa['ta_acc_id'];
+                                }else{
+                                    $inventory_coa_id = $item->product->inventory_account_id > 0 ? $item->product->inventory_account_id : '';
+                                    $cwip_coa_id = $item->product->cwip_asset_account_id > 0 ? $item->product->cwip_asset_account_id : '';
+                                }
+                            }
+                            $item['product_qty']        = $qty;
+                            $item['max_qty']            = ($qty ?? 0) - ($item->delivery_qty ?? 0);
+                            $item['issue_qty']          = ($qty ?? 0) - ($item->delivery_qty ?? 0);
+                            $item['stock_qty']          = 0;
+                            $item['warehouses']         = $productStock[$item->product_id.($requisition->type == 3 ? '_1' : '_0')] ??  collect([]);
+                            $item['inv_cwip_coa_id']    = (int) ($inventory_coa_id ? $inventory_coa_id : $cwip_coa_id);
+                            $item['inv_cwip']           = $inventory_coa_id > 0 ? 1 : ($cwip_coa_id > 0 ? 2 : null);//1=Inventory,2=CWIP
+                            $item['cost_center_id']     = '';
+                            $item['sub_cost_center_id'] = '';
+                            $item['product_name']       = $requisition->type == 3 ? $item->material->item_name : $item->product->name.(getProductAttributesFaster($item->product));
+                            $item['category']           = $requisition->type == 3 ? 'Material' : $item->product->category->name;
+                            $item['warehouse_id']       = '';
+                            $item['inventory_details_id']  = '';
+                            $item['unit_price']         = 0;
+                            $item['is_material']         = $requisition->type == 3 ? 1 : 0;
+
+                            $products[]  = $item;
+                        }
+
+                }
+                $getAllGroupAndLedgers = getAllGroupAndLedgers();
+                $previousUrl = url()->previous();
+                $currentUrl = url()->current();
+                if($previousUrl != $currentUrl)
+                {
+                    Session::put('previous_url', url()->previous());
+                }
+                $data = [
+                    'requisition' => $requisition,
+                    'requisition_items' => $products,
+                    'cost_centers' => unitWiseCostCenters($requisition->hr_unit_id,'yes'),
+                    'sub_cost_centers' => unitWiseCostCenters($requisition->hr_unit_id,'no'),
+                    'delivery_date' => date('Y-m-d'),
+                    'coa_list' => chartOfAccountsWithGroup([], 0, $getAllGroupAndLedgers, []),
+                    'previous_url' => Session::get('previous_url'),
+                    'redirect_url' => url('pms/requisition/delivered-requistion-list')
+                ];
+                return view('pms.backend.pages.store.delivery', compact('data'));
+            }else{
+                return $this->backWithError("Project requisition issue not available from");
+            }
+        }catch (\Throwable $th){
+            return $this->backWithError($th->getMessage());
+        }
+    }
+
+    protected function referenceNo($request)
+    {
+        $prefix='CD-'.date('y', strtotime(date('Y-m-d'))).'-'.$request->unit['hr_unit_short_name'].'-';
         $replacements = [
             'MBM-2' => 'MBM2',
             'CEW-1' => 'CEW1',
@@ -1006,450 +1110,553 @@ class StoreController extends Controller
             'CEW-2' => 'CEW2'
         ];
         $prefix = str_replace(array_keys($replacements), array_values($replacements), $prefix);
-        $refNo=uniqueCode(14,$prefix,'pms.requisition_deliveries','id');
-        //Make title.
-        $title = 'Store Inventory Confirm Delivery to: '.$requisition->relUsersList->name;
+        $refNo=uniqueCode(17,$prefix,'pms.requisition_deliveries','id');
 
-        try {
-
-            //Requistion items collect using requistionId.
-            $requisitionItems = RequisitionItem::with([
-                'product.attributes.attributeOption.attribute',
-                'product.relInventorySummary',
-                'product.relInventoryDetails.relWarehouse',
-                'product.category'
-            ])
-            ->whereHas('requisition', function($query){
-                return $query->whereIn('delivery_status',['processing','partial-delivered','rfp']);
-            })
-            // ->whereHas('requisition.relUsersList.employee', function($query) use($userUnits, $userDepartments, $userSections){
-            //     return $query->whereIn('as_unit_id', $userUnits)
-            //                  ->whereIn('as_department_id', $userDepartments);
-            // })
-            ->where('requisition_id', $id)
-            ->get();
-
-            foreach ($requisitionItems as $key=>$item){
-                if (isset($item->product->id)){
-                    if ($item->qty!=$item->delivery_qty) {
-                        $item['item_stock_sum'] = InventoryDetails::whereIn('warehouse_id', auth()->user()->relUsersWarehouse->pluck('id')->toArray())
-                        ->where([
-                            'category_id' => $item->product->category_id,
-                            'product_id' => $item->product_id,
-                            'hr_unit_id' => (isset(auth()->user()->employee->as_unit_id) ? auth()->user()->employee->as_unit_id : 0)
-                        ])->sum('qty');
-
-                        if (isset($item->product->relInventoryDetails)) {
-                            $itemWarehouseStock = $item->product->relInventoryDetails->each(function ($data,$i) use($item){
-                                if(in_array($data->warehouse_id, auth()->user()->relUsersWarehouse->pluck('id')->toArray())){
-
-                                    $data['item_warehouse_stock_sum']= InventoryDetails::where([
-                                        'warehouse_id' => $data->warehouse_id,
-                                        'category_id' => $item->product->category_id,
-                                        'product_id' => $item->product_id,
-                                        'hr_unit_id' => (isset(auth()->user()->employee->as_unit_id) ? auth()->user()->employee->as_unit_id : 0),
-                                    ])->sum('qty');
-                                }
-                            });
-                        }
-                    }
-                }
-            }
-
-            $costCentres = getUnitCostCentres(false,$requisition->hr_unit_id,'yes');
-            $subCostCentres = getUnitCostCentres(false,$requisition->hr_unit_id,'no');
-            return view('pms.backend.pages.store.store-inventory-delivery', compact('title', 'requisitionItems', 'requisition', 'refNo', 'costCentres','subCostCentres'));
-
-        }catch (\Throwable $th){
-            return $this->backWithError($th->getMessage());
+        if(RequisitionDelivery::where('reference_no',$refNo)->exists())
+        {
+            return $this->referenceNo($request);
+        }else{
+            return $refNo;
         }
     }
 
-    /**
-    * Confirm delivery submit/store.
-    * @param  \Illuminate\Http\Request  $request
-    * @return \Illuminate\Http\Response
-    */
-
     public function confirmDeliverySubmit(Request $request){
-        // dd($request->all());
-        $this->validate($request, [
-            'delivery_qty'  => "required|array|min:1",
-            'delivery_date' => 'required|date',
-            'reference_no'  => "required|unique:pms.requisition_deliveries|max:100",
-        ]);
-
-        $countDeliveryItems = count(array_filter($request->delivery_qty,function ($deliveryQty){
-            return !is_null($deliveryQty);
-        }));
-
-        if ($countDeliveryItems <= 0){
-            return $this->backWithWarning('Please select at least one product for delivery.');
-        }
-
-        if(isset($request->delivery_qty) && is_array($request->delivery_qty)){
-            foreach ($request->delivery_qty as $productId => $qty) {
-                if($qty > 0){
-                    $product = Product::findOrFail($productId);
-                    // if(!($product->category->is_fixed_asset == 1 || $product->category->is_cwip == 1) && $request->cost_centre_id[$productId] <= 0){
-                    if(empty($request->cost_centre_id[$productId])){
-                        return $this->backWithWarning('Please select cost center');
-                    }
-                    if(empty($request->account_group_id[$productId]) && empty($request->sub_cost_centre_id[$productId])){
-                        return $this->backWithWarning('Please select sub cost center');
-                    }
-                }
-            }
-        }
-
-        DB::beginTransaction();
+        $data['status'] = 'error';
         try {
-            $ledgerItems = [];
-
-            $requisitionId = $request->requisition_id;
-            $requisition = Requisition::findOrFail($requisitionId);
-
-
-            // if($requisition->purchaseOrders->count() > 0){
-            //     $cost_centre_id = $requisition->purchaseOrders[0]->purchaseOrder->cost_centre_id;
-            // }else{
-            //     $cost_centre_id = CostCentre::where([
-            //         'hr_unit_id' => $requisition->hr_unit_id,
-            //         'hr_department_id' => $requisition->relUsersList->employee->as_department_id,
-            //     ])->first()->id;
-            // }
-
-            $project = $requisition->project_id ? true : false;
-
-            $purchaseOrder = PurchaseOrder::with(['relPurchaseOrderItems','relPurchaseOrderItems.inventory_coa','relPurchaseOrderItems.cwip_coa'])->whereHas('purchaseOrderRequisitions', function($query) use($requisitionId){
-                return $query->where('requisition_id', $requisitionId);
-            })
-            ->first();
-
-            // $requisitionDelivery = $this->storeRequisitionDelivery($request);
-            $refNo = $request->reference_no;
-            if(RequisitionDelivery::where('reference_no',$request->reference_no)->exists())
+            $deliveryItems    = collect($request->requisition_items)->whereNotNull('warehouse_id');
+            if($deliveryItems->count() > 0)
             {
-                $parts = explode('-', $refNo);
-                $lastPart = (int)end($parts);
-                $lastPart++;
-                $incrementedLastPart = sprintf("%0".strlen(end($parts))."d", $lastPart);
-                $parts[count($parts) - 1] = $incrementedLastPart;
-                $refNo = implode('-', $parts);
-            }
-            $requisitionDelivery = RequisitionDelivery::create([
-                'requisition_id'=>$request->requisition_id,
-                'reference_no'=>$refNo,
-                'delivery_date'=>date('Y-m-d',strtotime($request->delivery_date)),
-                'note'=>$request->note,
-                'delivery_by'=>Auth::user()->id,
-                'created_by'=>Auth::user()->id,
-            ]);
-
-            $itemTotalDeliveryQty = 0;
-            $totalDeliveryQty = 0;
-            $requisitionDeliveryItemInput = [];
-            foreach ($request->delivery_qty as $productId=>$deliveryQty){
-                if ($deliveryQty > 0 && isset($request->warehouse_id[$productId]) && $request->warehouse_id[$productId] > 0){
-
-                    if(isset($request->cost_centre_id[$productId])){
-                        $cost_centre_id = $request->cost_centre_id[$productId];
-                    }
-
-
-                    //Prepare pre-requisite data.
-                    $product = Product::where('id',$productId)->first();
-                    $requisitionItem = RequisitionItem::with(['product','material','product.category'])->where('requisition_id', $requisitionId)
-                    ->where('product_id', $productId)
-                    ->first();
-
-                    //(Current delivery qty + previous delivery qty)
-                    $itemTotalDeliveryQty=($deliveryQty+$requisitionItem->delivery_qty);
-                    $totalDeliveryQty+=$itemTotalDeliveryQty;
-
-                    array_push($requisitionDeliveryItemInput, [
-                        'requisition_delivery_id' => $requisitionDelivery->id,
-                        'warehouse_id' => $request->warehouse_id[$productId],
-                        'product_id' => $productId,
-                        'delivery_qty' => $deliveryQty,
-                    ]);
-
-                    //Check requisition qty and delivery qty(current delivery qty + previous delivery qty)
-                    if ($requisition->status == 3 && $requisition->is_send_to_rfp == 'no' && $requisition->delivery_status == 'processing')
-                    {
-                        if($itemTotalDeliveryQty > ($requisitionItem->qty)){
-                            return $this->backWithWarning('Delivery qty is greater then requisition qty. Please Adjust It for product '.$product->name);
-                        }
-                    }else{
-                        if($itemTotalDeliveryQty > ($requisitionItem->qc_qty)){
-                            return $this->backWithWarning('Delivery qty is greater then requisition qty. Please Adjust It for product '.$product->name);
-                        }
-                    }
-
-
-                    // Update item wise total delivery Qty (current delivery qty + previous delivery qty)
-
-                    $requisitionItem->update(['delivery_qty' => $itemTotalDeliveryQty,'is_send']);
-
-                    $goodsReceivedStock = \App\Models\PmsModels\Grn\GoodsReceivedItemStockIn::whereHas('relPurchaseOrder.purchaseOrderRequisitions', function($query) use($requisitionItem){
-                        return $query->where('requisition_id', $requisitionItem->requisition_id);
-                    })
-                    ->whereHas('relGoodsReceivedItems', function($query) use($requisitionItem){
-                        return $query->where('product_id', $requisitionItem->product_id);
-                    })
-                    ->first();
-                    if($purchaseOrder)
-                    {
-                        $cwip_coa_id = collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->count() > 0 ?
-                        collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->first()->cwip_asset_account_id : 0;
-                    }else{
-                        $cwip_coa_id = 0;
-                    }
-
-
-                    $requisitionDeliveryItem = RequisitionDeliveryItem::create([
-                        'requisition_delivery_id' => $requisitionDelivery->id,
-                        'warehouse_id' => $request->warehouse_id[$productId],
-                        'product_id' => $productId,
-                        'delivery_qty' => $deliveryQty,
-                        'cost_center_id' => $request->cost_centre_id[$productId],
-                        'sub_cost_center_id' => isset($request->sub_cost_centre_id[$productId]) ? $request->sub_cost_centre_id[$productId] : null,
-                        'cwip_coa_id' => $cwip_coa_id
-                    ]);
-
-                    if(!$project && $deliveryQty > 0){
-
-                        $cost_centre_id = $request->cost_centre_id[$productId];
-                        $sub_cost_center_id = $request->sub_cost_centre_id[$productId];
-
-                        if($requisition->type == 3)
+                $ledgerItems = [];
+                $refNo       = $this->referenceNo($request);
+                $causerId    = Auth::user()->id;
+                $requisitionDelivery = RequisitionDelivery::create([
+                    'requisition_id'=>$request->id,
+                    'reference_no'=>$refNo,
+                    'delivery_date'=> $request->delivery_date,
+                    'note'=>$request->note,
+                    'delivery_by'=>$causerId,
+                    'created_by'=>$causerId,
+                    'received_by' => $request->receiver_id
+                ]);
+                $inv_cwip_coa_ids = $deliveryItems->pluck('inv_cwip_coa_id')->unique()->all();
+                $cogs_coa_ids     = $deliveryItems->pluck('cc_coa_id')->unique()->all();
+                $coaList          = ChartOfAccount::whereIn('id',array_merge($inv_cwip_coa_ids,$cogs_coa_ids))->select('id','name','code')->get()->keyBy('id');
+                $totalDeliveryQty = 0;
+                $InventoryLogs = [];
+                foreach ($deliveryItems as $item) {
+                    $unit_price = $item['unit_price'];
+                    $InventoryDetails = InventoryDetails::find($item['inventory_details_id']);
+                    //Inventory Summary Update
+                    if($InventoryDetails && $InventoryDetails->qty >= $item['issue_qty']){
+                        $InventorySummary = InventorySummary::where([
+                            'product_id'=>$item['product_id']
+                        ])->first();
+                        if($InventorySummary && $InventorySummary->qty >= $item['issue_qty'])
                         {
-                            // $cat_id = $requisitionItem->material->mcat_id;
-                            $product_type = 'App\Models\Inventory\MrCatItem';
-                        }else{
-                            // $cat_id = $requisitionItem->product->category_id;
-                            $product_type = 'App\Models\PmsModels\Product';
+                            $inventoery_unit_price = $InventorySummary->total_price > 0 && $InventorySummary->qty > 0 ? ($InventorySummary->total_price/$InventorySummary->qty) : 0;
+                            $InventorySummary->qty = $InventorySummary->qty - $item['issue_qty'];
+                            $InventorySummary->unit_price = $inventoery_unit_price;
+                            $InventorySummary->total_price = $InventorySummary->qty * $inventoery_unit_price;
+                            $InventorySummary->save();
                         }
-                        if($goodsReceivedStock)
+
+                        //Update Inventory details
+                        $category_id = $request->type == 3 ? $item['material']['mcat_id'] : $item['product']['category_id'];
+                        $InventoryDetails->qty = $InventoryDetails->qty - $item['issue_qty'];
+                        $InventoryDetails->unit_price = $unit_price;
+                        $InventoryDetails->total_price = $InventoryDetails->qty *  $InventoryDetails->unit_price;
+                        $InventoryDetails->update();
+                        //Add Trace on Invetory Logs/Transection Table
+                        $InventoryLogs[] = [
+                            'category_id' => $category_id,
+                            'product_id' => $item['product_id'],
+                            'warehouse_id' => $item['warehouse_id'],
+                            'hr_unit_id' => $InventoryDetails->hr_unit_id,
+                            'unit_price' => $unit_price,
+                            'qty' => $item['issue_qty'],
+                            'total_price' => $item['issue_qty'] * $unit_price,
+                            'reference' => $refNo,
+                            'status' => 'active',
+                            'type' => 'out'
+                        ];
+                        $inv_coa_id = $item['inv_cwip'] == 1 ? $item['inv_cwip_coa_id'] : null;
+                        $cwip_coa_id = $item['inv_cwip'] == 2 ? $item['inv_cwip_coa_id'] : null;
+                        $requisitionDeliveryItem = RequisitionDeliveryItem::create([
+                            'requisition_delivery_id' => $requisitionDelivery->id,
+                            'warehouse_id' => $item['warehouse_id'],
+                            'product_id' => $item['product_id'],
+                            'delivery_qty' => $item['issue_qty'],
+                            'cost_center_id' => $item['cost_center_id'],
+                            'sub_cost_center_id' => $item['sub_cost_center_id'],
+                            'inv_cwip' => $item['inv_cwip'],
+                            'inv_coa_id' => $inv_coa_id,
+                            'cwip_coa_id' => $cwip_coa_id,
+                            'cc_coa_id' => $item['cc_coa_id'],
+                            'created_by'=>$causerId
+                        ]);
+                        if($requisitionDeliveryItem)
                         {
-                            $unit_price = $goodsReceivedStock->total_amount/$goodsReceivedStock->received_qty;
-                            $amount = number_format($unit_price * $deliveryQty,2,'.','');
-                        }else{
-                            $InventorySummary = InventorySummary::where([
-                                'product_id'=>$product->id
-                            ])->first();
-                            $amount = $InventorySummary ? number_format($InventorySummary->unit_price * $deliveryQty,2,'.','') : 0;
-                        }
-
-
-                        if($cwip_coa_id == 0)
-                        {
-
-                            $cogs_coa = CcAgCoa::where([['cc_id',$sub_cost_center_id ? $sub_cost_center_id : $cost_centre_id],['product_id',$productId],['product_type',$product_type]])->first();
-                            if($purchaseOrder)
+                            $totalDeliveryQty += $item['issue_qty'];
+                            $requisitionItem = RequisitionItem::findOrFail($item['id']);
+                            if($requisitionItem)
                             {
-                                $inventory_coa_id = collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->count() > 0 ? collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->first()->inventory_account_id : '';
-
-                            }else{
-                                $inventory_coa_id = $product->inventory_account_id;
+                                $requisitionItem->delivery_qty = ($requisitionItem->delivery_qty ?? 0) + $item['issue_qty'];
+                                $requisitionItem->update();
                             }
 
-                            if($cogs_coa)
-                            {
-                                array_push($ledgerItems, [
-                                    'sub_cost_center_id' =>  $sub_cost_center_id,
-                                    'cost_centre_id' => $cost_centre_id,
-                                    'chart_of_account_id' => $cogs_coa->coa_id,
-                                    'debit' => $amount,
-                                    'credit' => 0,
-                                    'narration' => 'Delivery :: '.$cogs_coa->coa->name.' Debit',
-                                    'type' => 'product-delivery',
-                                    'source' => $requisitionDeliveryItem->id
-                                ]);
-                                array_push($ledgerItems, [
-                                    'sub_cost_center_id' =>  $sub_cost_center_id,
-                                    'cost_centre_id' => $cost_centre_id,
-                                    'chart_of_account_id' => $inventory_coa_id,
-                                    'debit' => 0,
-                                    'credit' => $amount,
-                                    'narration' => "Delivery :: Product Credit",
-                                    // 'narration' => "Delivery :: ".(collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->count() > 0 ? collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->first()->inventory_coa->name : '')." Credit",
-                                    'type' => 'product-delivery',
-                                    'source' => $requisitionDeliveryItem->id
-                                ]);
-                            }else{
-                                DB::rollback();
-                                return $this->backWithError("Product $product->name COGS ledger head not found!");
-                            }
-                        }else{
-                            $asset_coa_id = ChartOfAccount::where('cwip_coa_id',$cwip_coa_id)->value('id');
-                            if($asset_coa_id)
-                            {
-                                array_push($ledgerItems, [
-                                    'sub_cost_center_id' =>  $sub_cost_center_id,
-                                    'cost_centre_id' => $cost_centre_id,
-                                    'chart_of_account_id' => $asset_coa_id,
-                                    'debit' => $amount,
-                                    'credit' => 0,
-                                    'narration' => '',
-                                    'type' => 'product-delivery',
-                                    'source' => $requisitionDeliveryItem->id
-                                ]);
-                                array_push($ledgerItems, [
-                                    'sub_cost_center_id' =>  $sub_cost_center_id,
-                                    'cost_centre_id' => $cost_centre_id,
-                                    'chart_of_account_id' => $cwip_coa_id,
-                                    'debit' => 0,
-                                    'credit' => $amount,
-                                    'narration' => "",
-                                    'type' => 'product-delivery',
-                                    'source' => $requisitionDeliveryItem->id
-                                ]);
-                            }else{
-                                DB::rollback();
-                                return $this->backWithError("Product $product->name COGS ledger head not found!");
-                            }
+                            $totalPrice = number_format($unit_price * $item['issue_qty'],2,'.','');
 
-                        }
-                    }
-
-                    $result = $this->updateInventoryAndLog($request, $product, $deliveryQty, $request->warehouse_id[$productId], $requisitionDelivery->reference_no,$requisition);
-
-                    // check delivery qty and warehouse wise product qty
-                    if ($result === false){
-                        return $this->backWithWarning('Delivery qty may not grater than store qty for product '.$product->name);
-                    }
-
-                    $requisitionModel = Requisition::findOrFail($requisitionId);
-
-                    $totalRequisitionQty = $requisitionModel->requisitionItems->sum('qc_qty');
-
-                    //Requistion tracking
-                    RequisitionTracking::storeRequisitionTracking($requisitionModel->id, 'delivered');
-
-                    //Update requisition status (current delivery qty + previous delivery qty)
-                    if ($totalDeliveryQty == $totalRequisitionQty){
-                        $requisitionModel->update(['delivery_status'=>'delivered']);
-                    }else{
-                        $requisitionModel->update(['delivery_status'=>'partial-delivered']);
-                    }
-
-                //Notification
-
-                    if(!empty($requisitionItem))
-                    {
-                        $notification = new Notification();
-                        $notification->user_id = $requisitionItem->requisition->author_id;
-                        $notification->requisition_item_id = $requisitionItem->id;
-
-                        $message= '<span class="notification-links" data-src="'.route('pms.requisition.list.view.show',$requisitionItem->requisition->id).'?view" data-title="Requisition Details">Reference No:'.$requisitionItem->requisition->reference_no.' And Item Name: '.$requisitionItem->product->name.'. Successfully delivered your product.Please acknowledge it</span>';
-
-                        $notification->messages = $message;
-
-                        $notification->save();
-                    }
-                }
-            }
-
-            /*
-            //Push requistion delivery item array in this model
-            if(isset($requisitionDeliveryItemInput[0])){
-                // RequisitionDeliveryItem::insert($requisitionDeliveryItemInput);
-
-                $items = RequisitionDeliveryItem::where('requisition_delivery_id', $requisitionDelivery->id)->get();
-                $count = 0;
-                if(isset($items[0])){
-                    foreach ($items as $key => $item) {
-                        $capitalize = true;
-                        if($project){
-                            if($item->product->category->is_cwip == 1){
-                                $capitalize = false;
-                            }
-                        }else{
-                            if($item->product->category->is_fixed_asset == 0){
-                                $capitalize = false;
-                            }
-                        }
-
-                        // return [
-                        //     'project' => $project,
-                        //     'is_cwip' => ($item->product->category->is_cwip == 1),
-                        //     'is_fixed_asset' => ($item->product->category->is_fixed_asset == 1),
-                        //     'capitalize' => $capitalize,
-                        // ];
-
-                        // dd($capitalize);
-
-                        if($capitalize && $item->delivery_qty > 0){
-                            $batch = FixedAssetBatch::create([
-                                'requisition_delivery_item_id' => $item->id,
-                                'batch' => uniqueCodeWithoutPrefix(8, 'fixed_asset_batches', 'batch'),
-
-                                'depreciation_method_id' => $item->product->depreciation_method_id,
-                                'base_rate' => $item->product->base_rate,
-                                'rate_multiplier' => $item->product->rate_multiplier,
-                                'depreciation_rate' => $item->product->depreciation_rate,
-                                'is_yearly' => $item->product->is_yearly,
-                                'years' => $item->product->years,
-                                'is_onetime' => $item->product->is_onetime,
-                                'depreciation_start_date' => $item->relRequisitionDelivery->delivery_date,
+                            array_push($ledgerItems, [
+                                'sub_cost_center_id' =>  $item['sub_cost_center_id'],
+                                'cost_centre_id' => $item['cost_center_id'],
+                                'chart_of_account_id' => $item['cc_coa_id'],
+                                'debit' => $totalPrice,
+                                'credit' => 0,
+                                'narration' => 'Requistion Delivery ['.$request->reference_no.'] :: '.($coaList[$item['cc_coa_id']]->name).' Debit',
+                                'type' => 'product-delivery',
+                                'source' => $requisitionDeliveryItem->id
                             ]);
-                            if($batch){
-                                for($i=1;$i<=$item->delivery_qty;$i++){
-                                    FixedAssetBatchItem::create([
-                                        'fixed_asset_batch_id' => $batch->id,
-                                        'asset_code' => $batch->batch.'-'.$i,
-                                    ]);
-                                }
-                            }
+                            array_push($ledgerItems, [
+                                'sub_cost_center_id' =>  $item['sub_cost_center_id'],
+                                'cost_centre_id' => $item['cost_center_id'],
+                                'chart_of_account_id' => $inv_coa_id ? $inv_coa_id :  $cwip_coa_id,
+                                'debit' => 0,
+                                'credit' => $totalPrice,
+                                'narration' => 'Requistion Delivery ['.$request->reference_no.'] :: '.($coaList[($inv_coa_id ? $inv_coa_id :  $cwip_coa_id)]->name).' Credit',
+                                'type' => 'product-delivery',
+                                'source' => $requisitionDeliveryItem->id
+                            ]);
+
                         }
                     }
                 }
-            }
-            */
+                if(count($InventoryLogs) > 0)
+                {
+                    InventoryLogs::insert($InventoryLogs);
+                }
 
-            if(!$project && count($ledgerItems) > 0){
+                $requisition = Requisition::with('items')->findOrFail($request->id);
+                $status = $requisition->status;
+                $totalDeliveredQty = $requisition->items->sum('delivery_qty');
+                $previousUrl = $request->previous_url;
+                $path = parse_url($previousUrl, PHP_URL_PATH);
+                $segments = explode('/', trim($path, '/'));
+                $lastSegment = end($segments);
+                if($totalDeliveredQty > 0 && $segments == 'delivered-requisition')
+                {
+                    $status = $requisition->items->sum('qty') == $totalDeliveredQty ? 'delivered' : 'partial-delivered';
+                    $requisition->update(['delivery_status' => $status]);
+                }
+
                 $optional_data = (Object)[
                     'subject_id' => $requisitionDelivery->id,
                     'subject_type' => 'App\Models\PmsModels\RequisitionDelivery',
-                    'source_point' => 'Requisition Delivery'
+                    'source_point' => 'Product Delivery'
                 ];
-
                 $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
-                if($purchaseOrder)
-                {
-                    $purchaseOrder->relQuotation->exchange_rate_id;
-                    $cost_centre_id = $purchaseOrder->cost_centre_id;
-                }else{
-                    $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
-                    $cost_centre_id = collect($ledgerItems)->first()['cost_centre_id'];
-                }
+                $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
+                $company_id = $request->unit['company_id'];
 
                 $entry = saveLedgerEntries(5, date('Y-m-d H:i:s', strtotime($request->delivery_date.' '.date('H:i:s'))), 1, '', 'Product Delivery', $ledgerItems,
-                $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_centre_id),$optional_data);
+                $exchangeRateId, 0, 0, 0, $company_id,$optional_data);
                 if($entry['success'] == false)
                 {
                     DB::rollback();
-                    return $this->backWithError('Failed to create journal');
+                    $dataq['message'] = 'Failed to create journal';
+                    return response()->json($data);
+                }else{
+                    DB::commit();
+                    $data['status'] = 'success';
+                    $data['message'] = 'Successfully delivered';
                 }
-                if($purchaseOrder)
-                {
-                    savePOEntry($entry, $purchaseOrder->relQuotation->supplier_id, $purchaseOrder->id, 'product-delivery');
-                }
-
-            }elseif (!$project && count($ledgerItems) == 0) {
-                DB::rollback();
-                return $this->backWithError('Product ledger head not found!');
+            }else{
+                $data['message'] = "Please enter data correctly!";
             }
-
-            DB::commit();
-            return $this->backWithSuccess('Requisition Delivery Successfully');
-
-        }catch (Throwable $th){
+        } catch (\Throwable $th) {
             DB::rollback();
-            return $this->backWithError($th->getMessage());
+            $data['message'] = $th->getMessage();
         }
+        return response()->json($data);
     }
+    // public function confirmDeliverySubmit(Request $request){
+    //     // dd($request->all());
+    //     $this->validate($request, [
+    //         'delivery_qty'  => "required|array|min:1",
+    //         'delivery_date' => 'required|date',
+    //         'reference_no'  => "required|unique:pms.requisition_deliveries|max:100",
+    //     ]);
+
+    //     $countDeliveryItems = count(array_filter($request->delivery_qty,function ($deliveryQty){
+    //         return !is_null($deliveryQty);
+    //     }));
+
+    //     if ($countDeliveryItems <= 0){
+    //         return $this->backWithWarning('Please select at least one product for delivery.');
+    //     }
+
+    //     if(isset($request->delivery_qty) && is_array($request->delivery_qty)){
+    //         foreach ($request->delivery_qty as $productId => $qty) {
+    //             if($qty > 0){
+    //                 $product = Product::findOrFail($productId);
+    //                 // if(!($product->category->is_fixed_asset == 1 || $product->category->is_cwip == 1) && $request->cost_centre_id[$productId] <= 0){
+    //                 if(empty($request->cost_centre_id[$productId])){
+    //                     return $this->backWithWarning('Please select cost center');
+    //                 }
+    //                 if(empty($request->account_group_id[$productId]) && empty($request->sub_cost_centre_id[$productId])){
+    //                     return $this->backWithWarning('Please select sub cost center');
+    //                 }
+    //             }
+    //         }
+    //     }
+
+    //     DB::beginTransaction();
+    //     try {
+    //         $ledgerItems = [];
+
+    //         $requisitionId = $request->requisition_id;
+    //         $requisition = Requisition::findOrFail($requisitionId);
+
+
+    //         // if($requisition->purchaseOrders->count() > 0){
+    //         //     $cost_centre_id = $requisition->purchaseOrders[0]->purchaseOrder->cost_centre_id;
+    //         // }else{
+    //         //     $cost_centre_id = CostCentre::where([
+    //         //         'hr_unit_id' => $requisition->hr_unit_id,
+    //         //         'hr_department_id' => $requisition->relUsersList->employee->as_department_id,
+    //         //     ])->first()->id;
+    //         // }
+
+    //         $project = $requisition->project_id ? true : false;
+
+    //         $purchaseOrder = PurchaseOrder::with(['relPurchaseOrderItems','relPurchaseOrderItems.inventory_coa','relPurchaseOrderItems.cwip_coa'])->whereHas('purchaseOrderRequisitions', function($query) use($requisitionId){
+    //             return $query->where('requisition_id', $requisitionId);
+    //         })
+    //         ->first();
+
+    //         // $requisitionDelivery = $this->storeRequisitionDelivery($request);
+    //         $refNo = $request->reference_no;
+    //         if(RequisitionDelivery::where('reference_no',$request->reference_no)->exists())
+    //         {
+    //             $parts = explode('-', $refNo);
+    //             $lastPart = (int)end($parts);
+    //             $lastPart++;
+    //             $incrementedLastPart = sprintf("%0".strlen(end($parts))."d", $lastPart);
+    //             $parts[count($parts) - 1] = $incrementedLastPart;
+    //             $refNo = implode('-', $parts);
+    //         }
+    //         $requisitionDelivery = RequisitionDelivery::create([
+    //             'requisition_id'=>$request->requisition_id,
+    //             'reference_no'=>$refNo,
+    //             'delivery_date'=>date('Y-m-d',strtotime($request->delivery_date)),
+    //             'note'=>$request->note,
+    //             'delivery_by'=>Auth::user()->id,
+    //             'created_by'=>Auth::user()->id,
+    //         ]);
+
+    //         $itemTotalDeliveryQty = 0;
+    //         $totalDeliveryQty = 0;
+    //         $requisitionDeliveryItemInput = [];
+    //         foreach ($request->delivery_qty as $productId=>$deliveryQty){
+    //             if ($deliveryQty > 0 && isset($request->warehouse_id[$productId]) && $request->warehouse_id[$productId] > 0){
+
+    //                 if(isset($request->cost_centre_id[$productId])){
+    //                     $cost_centre_id = $request->cost_centre_id[$productId];
+    //                 }
+
+
+    //                 //Prepare pre-requisite data.
+    //                 $product = Product::where('id',$productId)->first();
+    //                 $requisitionItem = RequisitionItem::with(['product','material','product.category'])->where('requisition_id', $requisitionId)
+    //                 ->where('product_id', $productId)
+    //                 ->first();
+
+    //                 //(Current delivery qty + previous delivery qty)
+    //                 $itemTotalDeliveryQty=($deliveryQty+$requisitionItem->delivery_qty);
+    //                 $totalDeliveryQty+=$itemTotalDeliveryQty;
+
+    //                 array_push($requisitionDeliveryItemInput, [
+    //                     'requisition_delivery_id' => $requisitionDelivery->id,
+    //                     'warehouse_id' => $request->warehouse_id[$productId],
+    //                     'product_id' => $productId,
+    //                     'delivery_qty' => $deliveryQty,
+    //                 ]);
+
+    //                 //Check requisition qty and delivery qty(current delivery qty + previous delivery qty)
+    //                 if ($requisition->status == 3 && $requisition->is_send_to_rfp == 'no' && $requisition->delivery_status == 'processing')
+    //                 {
+    //                     if($itemTotalDeliveryQty > ($requisitionItem->qty)){
+    //                         return $this->backWithWarning('Delivery qty is greater then requisition qty. Please Adjust It for product '.$product->name);
+    //                     }
+    //                 }else{
+    //                     if($itemTotalDeliveryQty > ($requisitionItem->qc_qty)){
+    //                         return $this->backWithWarning('Delivery qty is greater then requisition qty. Please Adjust It for product '.$product->name);
+    //                     }
+    //                 }
+
+
+    //                 // Update item wise total delivery Qty (current delivery qty + previous delivery qty)
+
+    //                 $requisitionItem->update(['delivery_qty' => $itemTotalDeliveryQty,'is_send']);
+
+    //                 $goodsReceivedStock = \App\Models\PmsModels\Grn\GoodsReceivedItemStockIn::whereHas('relPurchaseOrder.purchaseOrderRequisitions', function($query) use($requisitionItem){
+    //                     return $query->where('requisition_id', $requisitionItem->requisition_id);
+    //                 })
+    //                 ->whereHas('relGoodsReceivedItems', function($query) use($requisitionItem){
+    //                     return $query->where('product_id', $requisitionItem->product_id);
+    //                 })
+    //                 ->first();
+    //                 if($purchaseOrder)
+    //                 {
+    //                     $cwip_coa_id = collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->count() > 0 ?
+    //                     collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->first()->cwip_asset_account_id : 0;
+    //                 }else{
+    //                     $cwip_coa_id = 0;
+    //                 }
+
+
+    //                 $requisitionDeliveryItem = RequisitionDeliveryItem::create([
+    //                     'requisition_delivery_id' => $requisitionDelivery->id,
+    //                     'warehouse_id' => $request->warehouse_id[$productId],
+    //                     'product_id' => $productId,
+    //                     'delivery_qty' => $deliveryQty,
+    //                     'cost_center_id' => $request->cost_centre_id[$productId],
+    //                     'sub_cost_center_id' => isset($request->sub_cost_centre_id[$productId]) ? $request->sub_cost_centre_id[$productId] : null,
+    //                     'cwip_coa_id' => $cwip_coa_id
+    //                 ]);
+
+    //                 if(!$project && $deliveryQty > 0){
+
+    //                     $cost_centre_id = $request->cost_centre_id[$productId];
+    //                     $sub_cost_center_id = $request->sub_cost_centre_id[$productId];
+
+    //                     if($requisition->type == 3)
+    //                     {
+    //                         // $cat_id = $requisitionItem->material->mcat_id;
+    //                         $product_type = 'App\Models\Inventory\MrCatItem';
+    //                     }else{
+    //                         // $cat_id = $requisitionItem->product->category_id;
+    //                         $product_type = 'App\Models\PmsModels\Product';
+    //                     }
+    //                     if($goodsReceivedStock)
+    //                     {
+    //                         $unit_price = $goodsReceivedStock->total_amount/$goodsReceivedStock->received_qty;
+    //                         $amount = number_format($unit_price * $deliveryQty,2,'.','');
+    //                     }else{
+    //                         $InventorySummary = InventorySummary::where([
+    //                             'product_id'=>$product->id
+    //                         ])->first();
+    //                         $amount = $InventorySummary ? number_format($InventorySummary->unit_price * $deliveryQty,2,'.','') : 0;
+    //                     }
+
+
+    //                     if($cwip_coa_id == 0)
+    //                     {
+
+    //                         $cogs_coa = CcAgCoa::where([['cc_id',$sub_cost_center_id ? $sub_cost_center_id : $cost_centre_id],['product_id',$productId],['product_type',$product_type]])->first();
+    //                         if($purchaseOrder)
+    //                         {
+    //                             $inventory_coa_id = collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->count() > 0 ? collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->first()->inventory_account_id : '';
+
+    //                         }else{
+    //                             $inventory_coa_id = $product->inventory_account_id;
+    //                         }
+
+    //                         if($cogs_coa)
+    //                         {
+    //                             array_push($ledgerItems, [
+    //                                 'sub_cost_center_id' =>  $sub_cost_center_id,
+    //                                 'cost_centre_id' => $cost_centre_id,
+    //                                 'chart_of_account_id' => $cogs_coa->coa_id,
+    //                                 'debit' => $amount,
+    //                                 'credit' => 0,
+    //                                 'narration' => 'Delivery :: '.$cogs_coa->coa->name.' Debit',
+    //                                 'type' => 'product-delivery',
+    //                                 'source' => $requisitionDeliveryItem->id
+    //                             ]);
+    //                             array_push($ledgerItems, [
+    //                                 'sub_cost_center_id' =>  $sub_cost_center_id,
+    //                                 'cost_centre_id' => $cost_centre_id,
+    //                                 'chart_of_account_id' => $inventory_coa_id,
+    //                                 'debit' => 0,
+    //                                 'credit' => $amount,
+    //                                 'narration' => "Delivery :: Product Credit",
+    //                                 // 'narration' => "Delivery :: ".(collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->count() > 0 ? collect($purchaseOrder->relPurchaseOrderItems)->where('product_id',$productId)->first()->inventory_coa->name : '')." Credit",
+    //                                 'type' => 'product-delivery',
+    //                                 'source' => $requisitionDeliveryItem->id
+    //                             ]);
+    //                         }else{
+    //                             DB::rollback();
+    //                             return $this->backWithError("Product $product->name COGS ledger head not found!");
+    //                         }
+    //                     }else{
+    //                         $asset_coa_id = ChartOfAccount::where('cwip_coa_id',$cwip_coa_id)->value('id');
+    //                         if($asset_coa_id)
+    //                         {
+    //                             array_push($ledgerItems, [
+    //                                 'sub_cost_center_id' =>  $sub_cost_center_id,
+    //                                 'cost_centre_id' => $cost_centre_id,
+    //                                 'chart_of_account_id' => $asset_coa_id,
+    //                                 'debit' => $amount,
+    //                                 'credit' => 0,
+    //                                 'narration' => '',
+    //                                 'type' => 'product-delivery',
+    //                                 'source' => $requisitionDeliveryItem->id
+    //                             ]);
+    //                             array_push($ledgerItems, [
+    //                                 'sub_cost_center_id' =>  $sub_cost_center_id,
+    //                                 'cost_centre_id' => $cost_centre_id,
+    //                                 'chart_of_account_id' => $cwip_coa_id,
+    //                                 'debit' => 0,
+    //                                 'credit' => $amount,
+    //                                 'narration' => "",
+    //                                 'type' => 'product-delivery',
+    //                                 'source' => $requisitionDeliveryItem->id
+    //                             ]);
+    //                         }else{
+    //                             DB::rollback();
+    //                             return $this->backWithError("Product $product->name COGS ledger head not found!");
+    //                         }
+
+    //                     }
+    //                 }
+
+    //                 $result = $this->updateInventoryAndLog($request, $product, $deliveryQty, $request->warehouse_id[$productId], $requisitionDelivery->reference_no,$requisition);
+
+    //                 // check delivery qty and warehouse wise product qty
+    //                 if ($result === false){
+    //                     return $this->backWithWarning('Delivery qty may not grater than store qty for product '.$product->name);
+    //                 }
+
+    //                 $requisitionModel = Requisition::findOrFail($requisitionId);
+
+    //                 $totalRequisitionQty = $requisitionModel->requisitionItems->sum('qc_qty');
+
+    //                 //Requistion tracking
+    //                 RequisitionTracking::storeRequisitionTracking($requisitionModel->id, 'delivered');
+
+    //                 //Update requisition status (current delivery qty + previous delivery qty)
+    //                 if ($totalDeliveryQty == $totalRequisitionQty){
+    //                     $requisitionModel->update(['delivery_status'=>'delivered']);
+    //                 }else{
+    //                     $requisitionModel->update(['delivery_status'=>'partial-delivered']);
+    //                 }
+
+    //             //Notification
+
+    //                 if(!empty($requisitionItem))
+    //                 {
+    //                     $notification = new Notification();
+    //                     $notification->user_id = $requisitionItem->requisition->author_id;
+    //                     $notification->requisition_item_id = $requisitionItem->id;
+
+    //                     $message= '<span class="notification-links" data-src="'.route('pms.requisition.list.view.show',$requisitionItem->requisition->id).'?view" data-title="Requisition Details">Reference No:'.$requisitionItem->requisition->reference_no.' And Item Name: '.$requisitionItem->product->name.'. Successfully delivered your product.Please acknowledge it</span>';
+
+    //                     $notification->messages = $message;
+
+    //                     $notification->save();
+    //                 }
+    //             }
+    //         }
+
+    //         /*
+    //         //Push requistion delivery item array in this model
+    //         if(isset($requisitionDeliveryItemInput[0])){
+    //             // RequisitionDeliveryItem::insert($requisitionDeliveryItemInput);
+
+    //             $items = RequisitionDeliveryItem::where('requisition_delivery_id', $requisitionDelivery->id)->get();
+    //             $count = 0;
+    //             if(isset($items[0])){
+    //                 foreach ($items as $key => $item) {
+    //                     $capitalize = true;
+    //                     if($project){
+    //                         if($item->product->category->is_cwip == 1){
+    //                             $capitalize = false;
+    //                         }
+    //                     }else{
+    //                         if($item->product->category->is_fixed_asset == 0){
+    //                             $capitalize = false;
+    //                         }
+    //                     }
+
+    //                     // return [
+    //                     //     'project' => $project,
+    //                     //     'is_cwip' => ($item->product->category->is_cwip == 1),
+    //                     //     'is_fixed_asset' => ($item->product->category->is_fixed_asset == 1),
+    //                     //     'capitalize' => $capitalize,
+    //                     // ];
+
+    //                     // dd($capitalize);
+
+    //                     if($capitalize && $item->delivery_qty > 0){
+    //                         $batch = FixedAssetBatch::create([
+    //                             'requisition_delivery_item_id' => $item->id,
+    //                             'batch' => uniqueCodeWithoutPrefix(8, 'fixed_asset_batches', 'batch'),
+
+    //                             'depreciation_method_id' => $item->product->depreciation_method_id,
+    //                             'base_rate' => $item->product->base_rate,
+    //                             'rate_multiplier' => $item->product->rate_multiplier,
+    //                             'depreciation_rate' => $item->product->depreciation_rate,
+    //                             'is_yearly' => $item->product->is_yearly,
+    //                             'years' => $item->product->years,
+    //                             'is_onetime' => $item->product->is_onetime,
+    //                             'depreciation_start_date' => $item->relRequisitionDelivery->delivery_date,
+    //                         ]);
+    //                         if($batch){
+    //                             for($i=1;$i<=$item->delivery_qty;$i++){
+    //                                 FixedAssetBatchItem::create([
+    //                                     'fixed_asset_batch_id' => $batch->id,
+    //                                     'asset_code' => $batch->batch.'-'.$i,
+    //                                 ]);
+    //                             }
+    //                         }
+    //                     }
+    //                 }
+    //             }
+    //         }
+    //         */
+
+    //         if(!$project && count($ledgerItems) > 0){
+    //             $optional_data = (Object)[
+    //                 'subject_id' => $requisitionDelivery->id,
+    //                 'subject_type' => 'App\Models\PmsModels\RequisitionDelivery',
+    //                 'source_point' => 'Requisition Delivery'
+    //             ];
+
+    //             $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
+    //             if($purchaseOrder)
+    //             {
+    //                 $purchaseOrder->relQuotation->exchange_rate_id;
+    //                 $cost_centre_id = $purchaseOrder->cost_centre_id;
+    //             }else{
+    //                 $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
+    //                 $cost_centre_id = collect($ledgerItems)->first()['cost_centre_id'];
+    //             }
+
+    //             $entry = saveLedgerEntries(5, date('Y-m-d H:i:s', strtotime($request->delivery_date.' '.date('H:i:s'))), 1, '', 'Product Delivery', $ledgerItems,
+    //             $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_centre_id),$optional_data);
+    //             if($entry['success'] == false)
+    //             {
+    //                 DB::rollback();
+    //                 return $this->backWithError('Failed to create journal');
+    //             }
+    //             if($purchaseOrder)
+    //             {
+    //                 savePOEntry($entry, $purchaseOrder->relQuotation->supplier_id, $purchaseOrder->id, 'product-delivery');
+    //             }
+
+    //         }elseif (!$project && count($ledgerItems) == 0) {
+    //             DB::rollback();
+    //             return $this->backWithError('Product ledger head not found!');
+    //         }
+
+    //         DB::commit();
+    //         return $this->backWithSuccess('Requisition Delivery Successfully');
+
+    //     }catch (Throwable $th){
+    //         DB::rollback();
+    //         return $this->backWithError($th->getMessage());
+    //     }
+    // }
 
     /**
     * Store Requistion delivery data.
@@ -1923,6 +2130,37 @@ class StoreController extends Controller
         }
 
         return $response;
+    }
+
+    public function user_list(Request $request)
+    {
+        $searchText = $request->search_text;
+        $data = DB::table('hr_as_basic_info as u')
+        ->join('hr_department as d','u.as_department_id','d.hr_department_id')
+        ->where(function($q) use($searchText){
+            $q->where('as_name','LIKE',"%{$searchText}%")
+            ->orWhere('associate_id','LIKE',"%{$searchText}%")
+            ->orWhere('hr_department_name','LIKE',"%{$searchText}%");
+        })
+        ->selectRaw("u.associate_id,u.as_name,CONCAT(CONCAT(CONCAT(u.as_name,' (',u.associate_id),') [',hr_department_name),']') as name,d.hr_department_id")
+        ->get();
+        return response()->json($data);
+    }
+
+    public function productCogsAccount(Request $request)
+    {
+        $products = [];
+        $productType = collect($request->all())->where('is_material',1)->count() > 0 ? 'App\Models\Inventory\MrCatItem' : 'App\Models\PmsModels\Product';
+        foreach ($request->all() as $key => $item) {
+            $cogs_coa = CcAgCoa::where([['cc_id',$item['sub_cost_center_id'] ? $item['sub_cost_center_id'] : $item['cost_center_id']],
+            ['product_id',$item['product_id']],['product_type',$productType]])->first();
+            if($cogs_coa)
+            {
+                $products[$item['product_id']] = (int) $cogs_coa->coa_id;
+            }
+        }
+        return response()->json($products);
+
     }
 }
 

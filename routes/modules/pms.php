@@ -127,7 +127,12 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
         Route::post('/store-requisition-search', 'StoreController@storeRequisitionListViewSearch')
         ->name('store-requisition-search');
 
+        Route::post('/product-cogs-account', 'StoreController@productCogsAccount');
+
+
+
         Route::get('store-inventory-compare/{id}', 'StoreController@storeInventoryCompare')->name('store.inventory.compare');
+        Route::get('user-list', 'StoreController@user_list');
 
         //confirm delivery form
         Route::get('store-confirm-delivery/{id}', 'StoreController@confirmDelivery')

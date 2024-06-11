@@ -9,7 +9,7 @@ class RequisitionDelivery extends Model
 {
 	protected $table = 'pms.requisition_deliveries';
 	protected $primaryKey = 'id';
-    protected $fillable = ['requisition_id','reference_no','delivery_status','delivery_date','delivery_by','created_by','updated_by'];
+    protected $fillable = ['requisition_id','reference_no','delivery_status','delivery_date','delivery_by','created_by','updated_by','received_by'];
 
     protected $dates = [
         'created_at', 'updated_at'

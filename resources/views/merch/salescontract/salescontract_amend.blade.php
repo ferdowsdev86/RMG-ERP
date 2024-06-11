@@ -84,7 +84,10 @@
                     <a class="btn btn-sm btn-success mr-3" data-toggle="tooltip" data-placement="top" title="Click To Download Amendment PDF" target="_blank" href="{{ url('merch/sales_contract/report_amend_pdf_download',$sales->id) }}"><i class="las la-file-medical"></i></a>
                     @endif
                     @if($sales->mr_buyer_b_id == 44)
-                    <a class="btn btn-sm btn-success mr-3" data-toggle="tooltip" data-placement="top" title="Download GSL Contract Report" target="_blank" href="{{ url('/merch/sales_contract/report_pdf_download/'.$sales->id.'?type=comm_sales_contract') }}"><i class="las la-file-medical"></i></a>
+                    <a class="btn btn-sm btn-success mr-3" data-toggle="tooltip" data-placement="top" title="Download GSL Contract Report" target="_blank" href="{{ url('/merch/sales_contract/report_pdf_download/'.$sales->id.'?type=lsa_sales_contract') }}"><i class="las la-file-medical"></i></a>
+                    @endif
+                    @if($sales->mr_buyer_b_id == 68 && $sales->lsa_status == 1)
+                    <a class="btn btn-sm btn-success mr-3" data-toggle="tooltip" data-placement="top" title="Download LSA Contract Report" target="_blank" href="{{ url('/merch/sales_contract/report_pdf_download/'.$sales->id.'?type=lsa_sales_contract') }}"><i class="las la-file-medical"></i></a>
                     @endif
                     
                     <a class="btn btn-sm btn-danger mr-3" data-toggle="tooltip" data-placement="top" title="Download Merch Contract Report" target="_blank" href="{{ url('merch/sales_contract/report_pdf_download',$sales->id) }}"><i class="las la-file-pdf"></i></a>
@@ -131,8 +134,18 @@
                                           <label for="contract_no" >Contract Source: </label>
 
                                       </div>
+                                      @if($sales->mr_buyer_b_id == 68 && in_array($sales->lsa_status, [1,2]))
+                                      <div class="form-group has-float-label">
+                                        @php
+                                          $groupType = $sales->lsa_status == 1?'LSA':'Non LSA';
+                                        @endphp
+                                        <input type="hidden" name="lsa_status" value="{{ $sales->lsa_status }}">
+                                        <input type="text" id="group_type" class=" form-control" value="{{$groupType}}" readonly />
+                                        <label for="group_type" > LSA Status </label>
+                                      </div>
+                                      @endif
 
-                                        <div class="row" id="lev_info"></div>
+                                      <div class="row" id="lev_info"></div>
 
                                       <div class="form-group">
                                         <input type="hidden" name="con_id" value="{{$sales->id}}">
@@ -275,11 +288,6 @@
                                       </div>
                                     </div>
 
-
-
-
-
-
                                   </div>
                           </div>
                           {{-- <div class="row">
@@ -292,7 +300,7 @@
                                 <div id="order_list_des"></div>
                               </div>
                             </div>
-                          </div> --}}
+                          </div> --}}
                 
                           <div class="row">
                             <div class="col-md-12 table-responsive"  style="margin-top: 20px;">

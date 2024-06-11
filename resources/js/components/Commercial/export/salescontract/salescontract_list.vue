@@ -176,6 +176,9 @@
                                                                 <template v-if="row.mr_buyer_b_id === '44'">
                                                                     <span>{{row.last_locked_amend ? ((row.last_locked_amend.contract_value)-((6/100)*(row.last_locked_amend.contract_value))).toFixed(2):''}}</span>
                                                                 </template>
+                                                                <template v-else-if="row.mr_buyer_b_id ==68 && row.lsa_status == 1">
+                                                                    <span>{{row.last_locked_amend ? row.last_locked_amend.lsa_value:''}}</span>
+                                                                </template>
                                                                 <template v-else>
                                                                     <span>{{  row.last_locked_amend ? row.last_locked_amend.contract_value:'' }}</span>
                                                                 </template>
@@ -268,9 +271,17 @@
                                                                         <i class="text-warning fa fa-file bigger-120"></i>
                                                                         <span class="text-black">Sales Contract Bank Guarantee</span>
                                                                     </a>
-                                                                    <a
-                                                                            v-if="row.mr_buyer_b_id ==44 "
+                                                                    <a v-if="row.mr_buyer_b_id ==44 "
                                                                             :href="url+'/merch/sales_contract/report_pdf_download/'+row.id+'?type=comm_sales_contract'"
+                                                                            type="button"
+                                                                            target="_blank"
+                                                                            class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        >
+                                                                            <i class="text-warning fa fa-file bigger-120"></i>
+                                                                            <span class="text-black">Sales Contract (Commercial)</span>
+                                                                        </a>
+                                                                        <a v-if="row.mr_buyer_b_id ==68 && row.lsa_status == 1"
+                                                                            :href="url+'/merch/sales_contract/report_pdf_download/'+row.id+'?type=lsa_sales_contract'"
                                                                             type="button"
                                                                             target="_blank"
                                                                             class="dropdown-item btn btn-sm btn-secondary hidden-print"

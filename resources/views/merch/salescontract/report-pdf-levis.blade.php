@@ -112,7 +112,7 @@
                 
                 <tr>
                     <td style="border-bottom:0 !important;width:100px;border-right:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>Contract No.</b></td>
-                    <td style="border-bottom:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b># {{ $sales->lc_contract_no }}</</b></td>
+                    <td style="border-bottom:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b># {{ $sales->ref_contract_no != null?$sales->ref_contract_no:$sales->lc_contract_no }}</</b></td>
                     <td rowspan="{{ $sales->last_amend_no != 0 ? '3' : '2' }}" style="text-align:right;">
                         
                     </td>

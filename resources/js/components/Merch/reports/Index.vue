@@ -1592,6 +1592,7 @@ export default {
                     { sl: 21, name: "total_fob" },
                     { sl: 22, name: "sah" },
                     { sl: 23, name: "style_description" },
+                    { sl: 24, name: "lsa_status" },
                 ];
             }  else if (this.fields.report_type === "pcd_incorrect") {
                 this.brandSection = true;

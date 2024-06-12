@@ -83,8 +83,11 @@
                     @if($sales->mr_buyer->b_name == 'H&M' && $sales->last_amend_no != 0)
                     <a class="btn btn-sm btn-success mr-3" data-toggle="tooltip" data-placement="top" title="Click To Download Amendment PDF" target="_blank" href="{{ url('merch/sales_contract/report_amend_pdf_download',$sales->id) }}"><i class="las la-file-medical"></i></a>
                     @endif
-                    @if($sales->mr_buyer_b_id == 44)
+                    @if($sales->mr_buyer_b_id == 44 || $sales->mr_buyer_b_id == 170)
                     <a class="btn btn-sm btn-success mr-3" data-toggle="tooltip" data-placement="top" title="Download GSL Contract Report" target="_blank" href="{{ url('/merch/sales_contract/report_pdf_download/'.$sales->id.'?type=comm_sales_contract') }}"><i class="las la-file-medical"></i></a>
+                    @endif
+                    @if($sales->mr_buyer_b_id == 68 && $sales->lsa_status == 1)
+                    <a class="btn btn-sm btn-success mr-3" data-toggle="tooltip" data-placement="top" title="Download LSA Contract Report" target="_blank" href="{{ url('/merch/sales_contract/report_pdf_download/'.$sales->id.'?type=lsa_sales_contract') }}"><i class="las la-file-medical"></i></a>
                     @endif
                     
                     <a class="btn btn-sm btn-danger mr-3" data-toggle="tooltip" data-placement="top" title="Download Merch Contract Report" target="_blank" href="{{ url('merch/sales_contract/report_pdf_download',$sales->id) }}"><i class="las la-file-pdf"></i></a>
@@ -131,8 +134,18 @@
                                           <label for="contract_no" >Contract Source: </label>
 
                                       </div>
+                                      @if($sales->mr_buyer_b_id == 68 && in_array($sales->lsa_status, [1,2]))
+                                      <div class="form-group has-float-label">
+                                        @php
+                                          $groupType = $sales->lsa_status == 1?'LSA':'Non LSA';
+                                        @endphp
+                                        <input type="hidden" name="lsa_status" value="{{ $sales->lsa_status }}">
+                                        <input type="text" id="group_type" class=" form-control" value="{{$groupType}}" readonly />
+                                        <label for="group_type" > LSA Status </label>
+                                      </div>
+                                      @endif
 
-                                        <div class="row" id="lev_info"></div>
+                                      <div class="row" id="lev_info"></div>
 
                                       <div class="form-group">
                                         <input type="hidden" name="con_id" value="{{$sales->id}}">
@@ -148,7 +161,14 @@
                                   <div class="col-md-4">
 
                                       <div class="form-group has-float-label has-required">
-                                          <input type="text" name="exlc_contract_no"  value="{{$sales->lc_contract_no}}" placeholder="Enter" id="exlc_contract_no" class=" form-control" readonly="readonly" data-validation ="required" value="{{$sales->lc_contract_no}}" />
+                                        @php
+                                          if($sales->mr_buyer_b_id == 68 && in_array($sales->lsa_status, [1,2])){
+                                            $contractNo = $sales->ref_contract_no !=null?$sales->ref_contract_no:$sales->lc_contract_no;
+                                          }else{
+                                            $contractNo = $sales->lc_contract_no;
+                                          }
+                                        @endphp
+                                          <input type="text" name="exlc_contract_no"  value="{{$contractNo}}" placeholder="Enter" id="exlc_contract_no" class=" form-control" readonly="readonly" data-validation ="required" value="{{$sales->lc_contract_no}}" />
                                           <label for="exlc_contract_no" > Export LC / Contract No. </label>
                                       </div>
 
@@ -275,11 +295,6 @@
                                       </div>
                                     </div>
 
-
-
-
-
-
                                   </div>
                           </div>
                           {{-- <div class="row">
@@ -292,7 +307,7 @@
                                 <div id="order_list_des"></div>
                               </div>
                             </div>
-                          </div> --}}
+                          </div> --}}
                 
                           <div class="row">
                             <div class="col-md-12 table-responsive"  style="margin-top: 20px;">
@@ -427,7 +442,12 @@
                                                     <th width="20%" class="text-right" colspan="2" ><b>Total Qty:</b></th>
                                                     <th class="text-left" colspan="3" >{{$amend_qty}}</th>
                                                     <th width="20%" class="text-right" colspan="2" ><b>Total Value:</b></th>
-                                                    <th class="text-left" width="20%" colspan="3">{{$amend_order_val}}</th>
+                                                    <th class="text-left" width="20%" colspan="3">
+                                                      {{ $amend_order_val }} 
+                                                      @if($sales->mr_buyer_b_id == 68 && $sales->lsa_status == 1)
+                                                      / For LSA Value: {{ $sales->lsa_value }}
+                                                      @endif
+                                                    </th>
                                                   @else
                                                     <th width="20%" class="text-right" colspan="3" ><b>Total Qty:</b></th>
                                                     <th class="text-left" >{{$amend_qty}}</th>

@@ -481,16 +481,26 @@
             var buyer = $("#buyer").val();
             $("#lev_info").html("");
             if(buyer == 68){
-                lev_info='<div class="col">\
+                lev_info='<div class="col pl-0">\
                                         <div class="form-group has-float-label">\
                                             <input type="text" name="common_destination"  value="" placeholder="Enter Destination" id="common_destination" class="col-xs-12 form-control" autocomplete="off"/>\
                                             <label for="common_destination" > Destination: </label>\
                                         </div>\
                                     </div>\
-                                    <div class="col">\
+                                    <div class="col pl-0">\
                                         <div class="form-group has-float-label">\
                                             <input type="number" step="any" name="common_additional_cost"  value="" placeholder="Enter Common Cost" id="common_additional_cost" class="col-xs-12 form-control" autocomplete="off"/>\
                                             <label for="common_additional_cost" > Additional Cost: </label>\
+                                        </div>\
+                                    </div>\
+                                    <div class="col pl-0">\
+                                        <div class="form-group has-float-label">\
+                                            <select class="form-control" name="group_type" id="lsa_status_select">\
+                                            <option value="0"> -Select- </option>\
+                                            <option value="1"> LSA </option>\
+                                            <option value="2"> Non LSA </option>\
+                                            </select>\
+                                            <label for="lsa_status_select" >LSA Status</label>\
                                         </div>\
                                     </div>';
             
@@ -498,69 +508,6 @@
             }
         });
 
-        /*
-         * Export LC / Contract No. GENERATE
-         * -----------------------
-         */
-
-        $("#buyer,#c_number_by, #unit").on("change", function(){
-
-            var buyer = $("#buyer").val();
-            
-            var unit  = $("#unit").val();
-
-            // Action Element list
-            $.ajax({
-                url : "{{ url('merch/sales_contract/getcontractlist')}}",
-                type: 'get',
-                data: {b_id:buyer,unit_id:unit},
-                success: function(data)
-                {
-                    // Set Contract Value
-
-
-                    // Get Buyer First 3 character
-                    var buyerinput = $("#buyer option:selected").text();
-                    var buyer      = buyerinput.trim().replace(/ /g,'');
-                    var buyerChar  = (buyer.substr(0, 3)).toUpperCase();
-
-                    // Get Unit First 3 character
-                    var unitText   = $("#unit option:selected").html();
-                    var unit       = unitText.trim().replace(/ /g,'');
-                    var unitChar   = (unit.substr(0, 3)).toUpperCase();
-
-                    // Get Contract Number First 3 character
-                    var contractText   = $("#c_number_by option:selected").html();
-                    var contract       = contractText.trim().replace(/ /g,'');
-                    var contractChar   = (contract.substr(0, 3)).toUpperCase();
-
-                    var year=new Date().getFullYear().toString();
-                    var lc_contract_type = $('input[name="lctype"]:checked').val();
-                    if(lc_contract_type=='FOC'){
-                        var exlc_contract = buyerChar.toUpperCase()+'/'+'FOC'+'/'+data+'/'+year;
-                    }
-                    else{
-                        var exlc_contract = buyerChar.toUpperCase()+'/'+unitChar+'/'+data+'/'+year;
-                    }
-
-                    if(contractText=='In House'){
-
-                        $("#exlc_contract_no").val(exlc_contract);
-                        $("#exlc_contract_no").prop('readonly',true);
-                    }
-                    else{
-                        $("#exlc_contract_no").val("");
-                        $("#exlc_contract_no").prop('readonly',false);
-                    }
-                },
-                error: function()
-                {
-                    alert('failed...');
-
-                }
-            });
-
-        });
 
         /*
          * MODAL ITEM BASED ON BUYER & UNIT
@@ -849,9 +796,6 @@
 
         });
 
-
-
-
         function getFormattedDate(date) {
             var year = date.getFullYear();
             var month = (1 + date.getMonth()).toString();
@@ -996,6 +940,72 @@
         }
 
     });
+    /*$(document).on('change', '#lsa_status', function(event) {
+        var status = $(this).val();
+        console.log(status)
+    });*/
+    /*
+    * Export LC / Contract No. GENERATE
+     * -----------------------
+     */
+    $(document).on('change', '#buyer,#c_number_by, #unit,#lsa_status_select', function(event) {
+        var buyer = $("#buyer").val();
+        var unit  = $("#unit").val();
+        var lsa_status  = $("#lsa_status_select").val();
+        var contractText   = $("#c_number_by option:selected").html();
+        var contract       = contractText.trim().replace(/ /g,'');
+        var contractChar   = (contract.substr(0, 3)).toUpperCase();
+        if(contractText=='In House'){
+            $.ajax({
+                url : "{{ url('merch/sales_contract/getcontractlist')}}",
+                type: 'get',
+                data: {b_id:buyer,unit_id:unit, lsa_status:lsa_status},
+                success: function(data)
+                {
+                    // Set Contract Value
+                    // Get Buyer First 3 character
+                    var buyerinput = $("#buyer option:selected").text();
+                    var buyer      = buyerinput.trim().replace(/ /g,'');
+                    var buyerChar  = (buyer.substr(0, 3)).toUpperCase();
 
+                    // Get Unit First 3 character
+                    var unitText   = $("#unit option:selected").html();
+                    var unit       = unitText.trim().replace(/ /g,'');
+                    var unitChar   = (unit.substr(0, 3)).toUpperCase();
+
+                    // Get Contract Number First 3 character
+                    var year=new Date().getFullYear().toString();
+                    var lsa = '';
+                    if(buyerChar.toUpperCase() == 'LEV' && lsa_status == 1){
+                        lsa = '/ARAL';
+                    }
+                    var lc_contract_type = $('input[name="lctype"]:checked').val();
+                    if(lc_contract_type=='FOC'){
+                        var exlc_contract = buyerChar.toUpperCase()+lsa+'/'+'FOC'+'/'+data+'/'+year;
+                    }
+                    else{
+                        var exlc_contract = buyerChar.toUpperCase()+lsa+'/'+unitChar+'/'+data+'/'+year;
+                    }
+                    $("#exlc_contract_no").val(exlc_contract);
+                    $("#exlc_contract_no").prop('readonly',true);
+                    
+                },
+                error: function()
+                {
+                    alert('failed...');
+
+                }
+            });
+        }else if(contractText=='Buyer'){
+            $("#exlc_contract_no").val("");
+            $("#exlc_contract_no").prop('readonly',false);
+        }else{
+            $("#exlc_contract_no").val("");
+            $("#exlc_contract_no").prop('readonly',true);
+        }
+        // Action Element list
+        
+
+    });
 </script>
 @endpush

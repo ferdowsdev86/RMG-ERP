@@ -47,12 +47,31 @@ class SalesContractController extends Controller
     # Contract list
     public function getContractList(Request $request)
     {
+        if($request->unit_id == null){
+            return '';
+        }
+        if($request->b_id == null){
+            return '';
+        }
+        
         $list = 1;
-        $orderList = SalesContract::where("hr_unit_id", $request->unit_id)
+        
+        if($request->b_id == 68){
+            $queryList = SalesContract::where("hr_unit_id", $request->unit_id)
+            ->where("mr_buyer_b_id", $request->b_id)
+            ->where('contract_no_by', 'In House');
+            if(isset($request->lsa_status) && $request->lsa_status == 1){
+                $queryList->where('lsa_status', 1);
+            }else{
+                $queryList->where('lsa_status', 0);
+            }
+            $order = $queryList->count();
+        }else{
+            $orderList = SalesContract::where("hr_unit_id", $request->unit_id)
             ->where("mr_buyer_b_id", $request->b_id)
             ->get();
-
-        $order = $orderList->count();
+            $order = $orderList->count();
+        }
         $list = $order + $list;
         if (strlen($list) == 1) {
             $list = "0" . $list;
@@ -1169,9 +1188,14 @@ class SalesContractController extends Controller
                 ->where("lc_contract_no", $request->exlc_contract_no)
                 ->where("lc_contract_type", $request->lctype)
                 ->exists();
-
+            // dd($request->all());
             if ($checkExisting == false) {
                 DB::beginTransaction();
+                $lsa_status = 0;
+                if($request->buyer == 68 && isset($request->group_type)){
+                    $lsa_status = $request->group_type??0;
+                }
+                // dd($lsa_status);
                 try {
                     $newsales = new SalesContract();
                     $newsales->mr_buyer_b_id = $request->buyer;
@@ -1184,7 +1208,7 @@ class SalesContractController extends Controller
                     $newsales->close_date = $request->close_date;
                     $newsales->lsd = $request->lsd;
                     $newsales->created_by = auth()->user()->id;
-
+                    $newsales->lsa_status = $lsa_status;
                     $newsales->save();
 
                     $last_id = $newsales->id;
@@ -1261,7 +1285,8 @@ class SalesContractController extends Controller
                                 ->get()
                                 ->groupBy("mr_order_entry_order_id", true);
                     $insert = [];   
-                    $updateOrd = [];       
+                    $updateOrd = [];
+                    $lsa_value = 0;      
                     if (!empty($request->order_id)) {
                         for ($i = 0; $i < sizeof($request->order_id); $i++) {
                             
@@ -1310,6 +1335,13 @@ class SalesContractController extends Controller
                                 $dValue['order_fob'] = $request->order_fob[$i] != null
                                 ? $request->order_fob[$i]
                                 : 0;
+                                if($lsa_status == 1){
+                                    $percentage = 3;
+                                    $calLess = ($percentage / 100) * $dValue['contract_fob'];
+                                    $contractFob = number_format(($dValue['contract_fob'] - $calLess),2,'.',',');
+                                    $contractValue = (float)($contractFob * $dValue['order_qty']);
+                                    $lsa_value += $contractValue;
+                                }
                                 
                             }else{
                                 $dValue['order_fob'] = $request->fob[$i] != null ? $request->fob[$i] : 0;
@@ -1326,6 +1358,10 @@ class SalesContractController extends Controller
                             ]; 
                             
                         }
+                    }
+
+                    if($lsa_status == 1){
+                        SalesContractAmend::where('id', $last_id)->update(['lsa_value' => number_format($lsa_value,2,'.','')]);
                     }
                     
                     if(count($insert)>0){
@@ -1403,7 +1439,8 @@ class SalesContractController extends Controller
                     "co.*",
                     "b.b_name",
                     "u.hr_unit_name",
-                    "f.file_no"
+                    "f.file_no",
+                    DB::raw('CASE WHEN co.ref_contract_no IS NOT NULL THEN co.ref_contract_no ELSE co.lc_contract_no END as lc_contract_no')
                 )
                 ->leftJoin("mr_buyer AS b", "b.b_id", "=", "co.mr_buyer_b_id")
                 ->leftJoin("hr_unit AS u", "u.hr_unit_id", "=", "co.hr_unit_id")
@@ -1428,8 +1465,6 @@ class SalesContractController extends Controller
                 ->orderBy("co.id", "desc")
                 ->groupBy("co.id")
                 ->get();
-
-
 
         $cm_pi_all = DB::table("cm_pi_master")->where('btb_status',1)->get()->groupBy('contract_id', true);
         $getSales = SalesContractAmend::orderBy('id', 'desc')->get()->groupBy('cm_sales_contract_id', true);
@@ -1865,8 +1900,10 @@ class SalesContractController extends Controller
             $q->details = $sales_order[$q->id] ?? [];
             return $q;
         });
-
-
+        $ordInfo = $sales_order[$last_amend_id]??'';
+        if($sales->lsa_status == 1){
+            $sales->lsa_value = $amend[$last_amend_id]['lsa_value']??0;
+        }
         return view(
             "merch.salescontract.salescontract_amend",
             compact(
@@ -1903,9 +1940,13 @@ class SalesContractController extends Controller
                 ->withInput()
                 ->with("error", "Incorrect Input!");
         } else {
-            //  dd($request->all());
+            // dd($request->all());
             DB::beginTransaction();
             try {
+                $lsa_status = 0;
+                if($request->buyer == 68 && isset($request->lsa_status) && $request->lsa_status == 1){
+                    $lsa_status = 1;
+                }
                 if (isset($request->order_id)) {
                     // get all po
                     $get_po = DB::table("mr_purchase_order")
@@ -1948,8 +1989,6 @@ class SalesContractController extends Controller
 
                     // save history
                     $historyUpdate = new SalesContractHistory();
-
-                    
                     $historyUpdate->cm_sales_contract_id = $request->con_id;
                     $historyUpdate->amend_id = $request->amendment_id;
                     $historyUpdate->amend_no = $amend_info->amend_no;
@@ -1957,7 +1996,6 @@ class SalesContractController extends Controller
                     $historyUpdate->contract_value = $amend_info->contract_value;
                     $historyUpdate->order_info = $cm_sales_contract_oreder_info_json;
                     $historyUpdate->created_by = auth()->user()->id;
-
                     $historyUpdate->save();
 
                     $cm_sales_contract_oreder_id = collect($cm_sales_contract_oreder_info)->pluck("id", "mr_order_entry_order_id");
@@ -2008,15 +2046,10 @@ class SalesContractController extends Controller
 
                         $insert = [];   
                         $updateOrd = [];  
-            
+                        $lsa_value = 0;
                         if (!empty($request->order_id)) {
-                            for (
-                                $i = 0;
-                                $i < sizeof($request->order_id);
-                                $i++
-                            ) {
+                            for ( $i = 0; $i < sizeof($request->order_id); $i++) {
                                 
-
                                 $po_info = $get_po[$request->order_id[$i]]??[];
                                 $po_info = json_encode($po_info);
                                 $dValue = [
@@ -2062,7 +2095,13 @@ class SalesContractController extends Controller
                                     $dValue['order_fob'] = $request->order_fob[$i] != null
                                     ? $request->order_fob[$i]
                                     : 0;
-                                    
+                                    if($lsa_status == 1){
+                                        $percentage = 3;
+                                        $calLess = ($percentage / 100) * $dValue['contract_fob'];
+                                        $contractFob = number_format(($dValue['contract_fob'] - $calLess),2,'.',',');
+                                        $contractValue = (float)($contractFob * $dValue['order_qty']);
+                                        $lsa_value += $contractValue;
+                                    }
                                 }else{
                                     $dValue['order_fob'] = $request->fob[$i] != null ? $request->fob[$i] : 0;
                                     
@@ -2083,7 +2122,6 @@ class SalesContractController extends Controller
 
                             
                         }
-
                         SalesContractAmend::where([
                             "id" => $request->amendment_id,
                         ])->update([
@@ -2113,10 +2151,8 @@ class SalesContractController extends Controller
                         ); //log entry
                         toastr()->success("Amendment Add Successfully");
                     } else {
-
                         $amend_qty = $contract_qty;
                         $amend_value = $contract_value;
-
                         $amend = SalesContractAmend::findOrFail(
                             $request->amendment_id
                         );
@@ -2130,7 +2166,7 @@ class SalesContractController extends Controller
                         $amend->updated_by = auth()->user()->id;
 
                         $amend->save();
-
+                        $last_id = $amend->id;
                         if ($amend->save()) {
                             if (isset($request->upload_sales_contract)) {
                                 if (
@@ -2181,20 +2217,14 @@ class SalesContractController extends Controller
                             $request->sales_order_id
                         );
                         SalesContractOrder::destroy($deleted_id_sales_order);
-
                         $insert = [];   
                         $update = [];   
                         $updateOrd = [];
-
-                        
+                        $lsa_value = 0;
                         if (!empty($request->order_id)) {
 
                             if ($request->last_amend_lock_status != 1) {
-                                for (
-                                    $i = 0;
-                                    $i < sizeof($request->order_id);
-                                    $i++
-                                ) {
+                                for ( $i = 0; $i < sizeof($request->order_id); $i++) {
                                     $po_info = $get_po[$request->order_id[$i]]??[];
                                     $po_info = json_encode($po_info);
 
@@ -2241,7 +2271,13 @@ class SalesContractController extends Controller
                                         $dValue['order_fob'] = $request->order_fob[$i] != null
                                         ? $request->order_fob[$i]
                                         : 0;
-                                        
+                                        if($lsa_status == 1){
+                                            $percentage = 3;
+                                            $calLess = ($percentage / 100) * $dValue['contract_fob'];
+                                            $contractFob = number_format(($dValue['contract_fob'] - $calLess),2,'.',',');
+                                            $contractValue = (float)($contractFob * $dValue['order_qty']);
+                                            $lsa_value += $contractValue;
+                                        }
                                     }else{
                                         $dValue['order_fob'] = $request->fob[$i] != null ? $request->fob[$i] : 0;
                                         
@@ -2266,7 +2302,7 @@ class SalesContractController extends Controller
                                         'keyval' => $request->order_id[$i]
                                     ];
                                 }
-                            //    dd($insert,$update);
+                                //    dd($insert,$update);
                                 //insert
                                 if(count($insert)>0){
                                     $chunkIns = collect($insert)->chunk(100);
@@ -2403,6 +2439,11 @@ class SalesContractController extends Controller
                     "close_date" => $request->close_date,
                     "lsd" => $request->lsd,
                 ]);
+
+                // update lsa value
+                if($lsa_status == 1 && isset($last_id) && isset($lsa_value)){
+                    SalesContractAmend::where('id', $last_id)->update(['lsa_value' => number_format($lsa_value,2,'.','')]);
+                }
 
                 DB::commit();
                 return redirect()->back();
@@ -3212,7 +3253,7 @@ class SalesContractController extends Controller
            $sales->total_value = collect($sales_order)->sum("contract_value");
 
         }
-         elseif ($sales->mr_buyer_b_id == 68) {
+        elseif ($sales->mr_buyer_b_id == 68) {
             $sales_order = DB::table("cm_sales_contract_order AS co")
                 ->select(["co.*"])
                 ->orderBy("order_exfactory_date", "ASC")
@@ -3345,7 +3386,65 @@ class SalesContractController extends Controller
         }
         
         elseif ($sales->mr_buyer->b_id == 68) {
-            $pdf = PDF::loadView("merch.salescontract.report-pdf-levis",compact("sales", "sales_order"));
+            if(isset($type) &&  $type == 'lsa_sales_contract'){
+                $byr = DB::table('mr_buyer')->select('b_id', 'b_name', 'b_shortname', 'b_address', 'terms_conditions_one', 'terms_conditions_two', 'terms_conditions_three')->where('b_shortname', 'ARAL')->first();
+                
+                
+                if($byr != null){
+                    $sales->mr_buyer->terms_conditions_one = $byr->terms_conditions_one;
+                    $sales->mr_buyer->terms_conditions_two = $byr->terms_conditions_two;
+                    $sales->mr_buyer->terms_conditions_three = $byr->terms_conditions_three;
+                    $sales->buyer_lsa_address = $byr->b_address??$sales->b_mr_buyer->b_address;
+                    $sales->buyer_lsa_name = $byr->b_name??$sales->b_mr_buyer->b_name;
+                    $sales->buyer_bank = $byr->b_id
+                        ? DB::table("buyer_bank_accounts as bb")
+                            ->select(
+                                "bb.*",
+                                "b.bank_name",
+                                "br.branch_name",
+                                "br.address"
+                            )
+                            ->join("bank as b", "bb.bank_id", "=", "b.id")
+                            ->join(
+                                "bank_branch as br",
+                                "bb.bank_branch_id",
+                                "=",
+                                "br.id"
+                            )
+                            ->where("bb.mr_buyer_id", $byr->b_id)
+                            ->first()
+                        : $sales->buyer_bank;
+                }
+                $sales->buyer_terms_conditions_one = $sales->mr_buyer
+                    ->terms_conditions_one
+                    ? str_replace(
+                        $replace_key,
+                        $replace_key_value,
+                        $sales->mr_buyer->terms_conditions_one
+                    )
+                    : "";
+                $sales->buyer_terms_conditions_two = $sales->mr_buyer
+                    ->terms_conditions_two
+                    ? str_replace(
+                        $replace_key,
+                        $replace_key_value,
+                        $sales->mr_buyer->terms_conditions_two
+                    )
+                    : "";
+                $sales->buyer_terms_conditions_three = $sales->mr_buyer
+                    ->terms_conditions_three
+                    ? str_replace(
+                        $replace_key,
+                        $replace_key_value,
+                        $sales->mr_buyer->terms_conditions_three
+                    )
+                    : "";
+                
+                $pdf = PDF::loadView("merch.salescontract.report-pdf-levis-lsa",compact("sales", "sales_order"));
+                // return view("merch.salescontract.report-pdf-levis-lsa",compact("sales", "sales_order"));
+            }else{
+                $pdf = PDF::loadView("merch.salescontract.report-pdf-levis",compact("sales", "sales_order"));
+            }
             $pdf->output();
             $dom_pdf = $pdf->getDomPDF();
             $canvas = $dom_pdf->get_canvas();
@@ -3373,7 +3472,19 @@ class SalesContractController extends Controller
          {
             $pdf = PDF::loadView("merch.salescontract.report-pdf-ovs",compact("sales", "sales_order"));
             return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf" );
+        }
+        elseif ($sales->mr_buyer->b_id == 170 && $type == 'comm_sales_contract')
+        {   
+            $colorList = collect(material_color_by_id())->pluck('clr_name','clr_id');
+            $pdf = PDF::loadView("merch.salescontract.report-pdf-piazza-comm",compact("sales", "sales_order", "colorList"));
+            return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf");
         } 
+        elseif ($sales->mr_buyer->b_id == 170) 
+        {   
+            $colorList = collect(material_color_by_id())->pluck('clr_name','clr_id');
+            $pdf = PDF::loadView("merch.salescontract.report-pdf-piazza",compact("sales", "sales_order", "colorList"));
+            return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf" );
+        }  
         else
          {
             $pdf = PDF::loadView("merch.salescontract.report-pdf",compact("sales", "sales_order") );

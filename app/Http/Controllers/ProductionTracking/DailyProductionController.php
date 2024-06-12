@@ -1116,6 +1116,12 @@ class DailyProductionController extends Controller
                     ->whereIn('sp.barcode', $getBarcodes)
                     ->orderBy('sp.id', 'desc')
                     ->get();
+                $cutData = collect($cutData)->map(function($q){
+                    if($q->bundle_category == 1 && isset($q->po_info) && count(json_decode($q->po_info)) > 0){
+                        $q->bundle_category = 2;
+                    }
+                    return $q;
+                });
                 $nonPoCutData = collect($cutData)->where('bundle_category', 2);
                 $poCutData = collect($cutData)->where('bundle_category', 1);
                 // dd($nonPoCutData, $poCutData);
@@ -1534,7 +1540,7 @@ class DailyProductionController extends Controller
             if($cutData->bundle_category == 1 && isset($cutData->po_info) && count(json_decode($cutData->po_info)) > 0){
                 $cutData->bundle_category = 2;
             }
-            
+
             if($cutData->bundle_category == 1){
                 $poWiseQty = [
                     $cutData->po_id => $cutData->qty

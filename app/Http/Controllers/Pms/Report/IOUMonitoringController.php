@@ -31,6 +31,9 @@ class IOUMonitoringController extends Controller
                     $q->where('reporting_to',auth()->user()->associate_id);
                 })->pluck('id')->toArray();
                 array_push($includeUsers,auth()->user()->id);
+                if(auth()->user()->id == '345'){  // 345=ruhul, 344=kangkar
+                    array_push($includeUsers, '344');
+                }
                 $ids = $includeUsers;
             }
         }
@@ -52,7 +55,8 @@ class IOUMonitoringController extends Controller
     }
 
     public function iou_monitoring_data(Request $request)
-    {
+    {   
+        // return 'ok';
         $employee_ids = isset($request->employee_ids) ? $request->employee_ids : [];
         $min_amount = $request->min_amount;
         $max_amount = $request->max_amount;

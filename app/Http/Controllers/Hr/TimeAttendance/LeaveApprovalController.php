@@ -12,7 +12,7 @@ use App\User;
 use Carbon\Carbon;
 use DB, Cache;
 use Illuminate\Http\Request;
-use App\Notifications\HR\LeaveApprovalNotification;
+use App\Notifications\Hr\LeaveApprovalNotification;
 
 class LeaveApprovalController extends Controller
 {

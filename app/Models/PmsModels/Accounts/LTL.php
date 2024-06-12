@@ -2,9 +2,10 @@
 
 namespace App\Models\PmsModels\Accounts;
 
-use App\Models\Hr\Unit;
 use Carbon\Carbon;
+use App\Models\Hr\Unit;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\PmsModels\Accounts\LTLMonthlyPrincipal;
 
 class LTL extends Model
 {
@@ -36,7 +37,7 @@ class LTL extends Model
         'created_at', 'updated_at'
     ];
 
-    protected $appends = ['unit_name', 'bank_name', 'currency'];
+    protected $appends = ['unit_name', 'bank_name', 'currency', 'status'];
 
 
     /**
@@ -59,6 +60,11 @@ class LTL extends Model
         return pms_currencies()[$this->currency_id]->code;
     }
 
+    public function getStatusAttribute()
+    {
+        return !is_null($this->journal_master_id) ? 'active' : 'inactive';
+    }
+
     /**
      * ***********************************
      *************************************
@@ -79,6 +85,16 @@ class LTL extends Model
         return $this->hasMany(LTLInstallment::class, 'ltl_id', 'id');
     }
 
+    public function monthlyInterests()
+    {
+        return $this->hasMany(LTLMonthlyInterest::class, 'ltl_id', 'id');
+    }
+
+    public function monthlyPrincipals()
+    {
+        return $this->hasMany(LTLMonthlyPrincipal::class, 'ltl_id', 'id');
+    }
+
     public function unit()
     {
         return $this->belongsTo(Unit::class, 'unit_id', 'hr_unit_id');
@@ -92,6 +108,11 @@ class LTL extends Model
     public function installmentBackup()
     {
         return $this->hasMany(LTLInstallmentBackup::class, 'ltl_id', 'id');
+    }
+    
+    public function currency()
+    {
+        return  $this->belongsTo(Currency::class);
     }
 
     /**

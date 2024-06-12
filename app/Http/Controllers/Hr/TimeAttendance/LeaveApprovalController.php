@@ -112,8 +112,7 @@ class LeaveApprovalController extends Controller
 
     public function approval(Request $request)
     {   
-        // $leave = DB::table('hr_leave_approval')->where('id', $request->id)->first();
-        // return response()->json($leave);
+        // return response()->json($leaveData);
         $input = $request->all();
         DB::beginTransaction();
         try {
@@ -137,11 +136,23 @@ class LeaveApprovalController extends Controller
             DB::commit();
             $msg = 'Successfully Done!';
             //send notification
-            $user = User::Where('associate_id', auth()->user()->associate_id)->first();
-            $leave = DB::table('hr_leave_approval')->where('id', $request->id)->first();
-            $leave->created_by = auth()->user()->id;
+            $leaveData = DB::table('hr_leave_approval')
+                            ->select(
+                                'emp.associate_id',
+                                'hr_unit.hr_unit_short_name as unit',
+                                'emp.as_location',
+                                'emp.as_name as employee',
+                                'start_date',
+                                'end_date',
+                            )
+                            ->leftJoin("hr_as_basic_info AS emp", "hr_leave_approval.as_id", "emp.as_id")
+                            ->leftJoin("hr_unit", "hr_unit.hr_unit_id", "emp.as_unit_id")
+                            ->where('hr_leave_approval.id', $request->id)
+                            ->first();
+            $user = User::where('associate_id', $leaveData->associate_id)->first();
+            $leaveData->created_by = auth()->user()->id;
             if($user){
-                $notification_data['data'] = $leave;
+                $notification_data['data'] = $leaveData;
                 $notification_data['notifiable_id'] = $request->id;
                 $notification_data['notifiable_type'] = 'leave_approval';
                 $user->notify((new LeaveApprovalNotification($notification_data))->delay(now()->addSeconds(2)));

@@ -484,6 +484,7 @@ class ApprovalController extends Controller
                                 'emp.as_location',
                                 'emp.as_name as employee',
                                 'start_date',
+                                'end_date',
                             )
                             ->leftJoin("hr_as_basic_info AS emp", "hr_leave_approval.as_id", "emp.as_id")
                             ->leftJoin("hr_unit", "hr_unit.hr_unit_id", "emp.as_unit_id")

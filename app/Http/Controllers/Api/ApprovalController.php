@@ -199,8 +199,7 @@ class ApprovalController extends Controller
     
     public function ttrtgsBill($approval_id){
         $data = MrCommonApproval::with(['subject', 'creator'])
-            ->where('approval_name', 'tt_rtgs_bill')
-            ->whereIn('permission', ['TT RTGS Level One', 'TT RTGS Level Two', 'TT RTGS Level Three', 'TT RTGS Level Four'])
+            ->whereIn('approval_name', ['tt_rtgs_bill','bill_approval'])
             ->where('id', $approval_id)
             ->first();
         if($data){

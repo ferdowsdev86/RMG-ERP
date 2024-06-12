@@ -17,9 +17,16 @@
                         </div>
 
                         <div class="col-sm-12 col-md-6" style="display: flex;justify-content: end;align-items: baseline;">
+
                             <div class="form-group mr-3">
                                 
-                                <button class="btn btn-primary btn-sm" @click="addLTL">
+                                <a class="btn btn-primary btn-sm" href="ltl/process-payments">
+                                    <i class="las la-plus-circle"></i> Installment Payment
+                                </a>
+                            </div>
+                            <div class="form-group mr-3">
+                                
+                                <button class="btn btn-success btn-sm" @click="addLTL">
                                     <i class="las la-plus-circle"></i> Add New
                                 </button>
                             </div>
@@ -57,73 +64,86 @@
                                         </thead>
                                         <tbody>
                                             <loader v-if="options.loader" :columns="options.columns" />
-                                            <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.renew_alert) == 1 ? 'background:#ffdddd;' : (parseInt(row.encash_type) === 2 ? 'background:rgb(222, 255, 236, 0.5);' : (parseInt(row.encash_type) === 3 ? 'background:rgb(210, 215, 255, 0.5);' : ''))">
-                                                <td :style="`text-align:${column.textAlign}`" v-for="(column, column_index) in options.columns" :key="column_index">
-                                                    <template v-if="column.type === 'sl'">
-                                                        {{ (parseInt(row_index) + parseInt(1)) }}
-                                                    </template>
-                                                    <template v-else-if="column.type === 'text'">
-                                                        <template v-if="column.key === 'amount'">
-                                                            {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.amount) }}
-                                                        </template>
-                                                        <template v-else-if="column.key === 'interest_rate'">
-                                                            {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.interest_rate) }}%
-                                                        </template>
-                                                        <template v-else-if="column.key === 'interest_amount'">
-                                                            {{ row.final_interest_amount ? new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.final_interest_amount) : new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.interest_amount) }}
-                                                        </template>
-                                                        <template v-else-if="column.key === 'opening_date'">
-                                                            {{ dateFormat(row.opening_date) }}
-                                                        </template>
-                                                        <template v-else-if="column.key === 'maturity_date'">
-                                                            {{ dateFormat(row.maturity_date) }}
-                                                        </template>
-                                                        <template v-else-if="column.key === 'owner_type'">
-                                                            <span :class="parseInt(row.owner_type) === 1 ? 'warningLabel' : 'dangerLabel'">{{ parseInt(row.owner_type) === 1 ? 'Company' : 'Md. Sir' }}</span>
-                                                        </template>
-                                                        <template v-else-if="column.key === 'unit_name'">
-                                                            {{ attributes.units[row.unit_id].hr_unit_short_name }}
-                                                        </template>
-                                                        <template v-else-if="column.key === 'encash_type'">
-                                                            <span v-if="parseInt(row.encash_type) === 1" class="infoLabel">Continuing</span>
-                                                            <span v-else-if="parseInt(row.encash_type) === 2" class="successLabel">Encashed</span>
-                                                            <span class="violetLabel" v-else>Renewed</span>
-                                                        </template>
-                                                        <template v-else>
-                                                            {{ row[column.key] }}
-                                                        </template>
-                                                    </template>
-                                                    <template v-else-if="column.type === 'link'">
-                                                        <a :href="column.url">{{ row[column.key] }}</a>
-                                                    </template>
-                                                    <template v-else-if="column.type === 'object'">
-                                                        {{ column.modifier(row[column.key], row) }}
-                                                    </template>
+                                            <template v-else>
+                                                <template v-if="options.responseData.length > 0">
+                                                    <tr v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.renew_alert) == 1 ? 'background:#ffdddd;' : (parseInt(row.encash_type) === 2 ? 'background:rgb(222, 255, 236, 0.5);' : (parseInt(row.encash_type) === 3 ? 'background:rgb(210, 215, 255, 0.5);' : ''))">
+                                                        <td :style="`text-align:${column.textAlign}`" v-for="(column, column_index) in options.columns" :key="column_index">
+                                                            <template v-if="column.type === 'sl'">
+                                                                {{ (parseInt(row_index) + parseInt(1)) }}
+                                                            </template>
+                                                            <template v-else-if="column.type === 'text'">
+                                                                <template v-if="column.key === 'amount'">
+                                                                    {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.amount) }}
+                                                                </template>
+                                                                <template v-else-if="column.key === 'interest_rate'">
+                                                                    {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.interest_rate) }}%
+                                                                </template>
+                                                                <template v-else-if="column.key === 'interest_amount'">
+                                                                    {{ row.final_interest_amount ? new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.final_interest_amount) : new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.interest_amount) }}
+                                                                </template>
+                                                                <template v-else-if="column.key === 'opening_date'">
+                                                                    {{ dateFormat(row.opening_date) }}
+                                                                </template>
+                                                                <template v-else-if="column.key === 'maturity_date'">
+                                                                    {{ dateFormat(row.maturity_date) }}
+                                                                </template>
+                                                                <template v-else-if="column.key === 'owner_type'">
+                                                                    <span :class="parseInt(row.owner_type) === 1 ? 'warningLabel' : 'dangerLabel'">{{ parseInt(row.owner_type) === 1 ? 'Company' : 'Md. Sir' }}</span>
+                                                                </template>
+                                                                <template v-else-if="column.key === 'unit_name'">
+                                                                    {{ attributes.units[row.unit_id].hr_unit_short_name }}
+                                                                </template>
+                                                                <template v-else-if="column.key === 'encash_type'">
+                                                                    <span v-if="parseInt(row.encash_type) === 1" class="infoLabel">Continuing</span>
+                                                                    <span v-else-if="parseInt(row.encash_type) === 2" class="successLabel">Encashed</span>
+                                                                    <span class="violetLabel" v-else>Renewed</span>
+                                                                </template>
+                                                                <template v-else>
+                                                                    {{ row[column.key] }}
+                                                                </template>
+                                                            </template>
+                                                            <template v-else-if="column.type === 'link'">
+                                                                <a :href="column.url">{{ row[column.key] }}</a>
+                                                            </template>
+                                                            <template v-else-if="column.type === 'object'">
+                                                                {{ column.modifier(row[column.key], row) }}
+                                                            </template>
 
-                                                    <template v-else-if="column.type === 'action'">
-                                                        <div class="btn-group">
-                                                            <a type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" title="Action" @click.prevent="closeAction">
-                                                                <i class="las la-cog icon-action action-icon-group"></i>
-                                                            </a>
-                                                            <div class="dropdown-menu dropdown-button-menu">
-                                                                <!-- <a v-if="parseInt(row.encash_type) === 1 && parseInt(row.renew_alert) !== 1" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                    @click="editItem(row,options.responseData.indexOf(row))"><i class="ace-icon fa fa-edit text-primary bigger-120"></i> <span class="text-black">Edit</span>
-                                                                </a> -->
-                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                    @click="viewItem(row)"><i class="ace-icon fa fa-eye text-warning bigger-120"></i> <span class="text-black">View</span>
-                                                                </a>
-                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                    @click="editItem(row)"><i class="ace-icon fa fa-edit text-info bigger-120"></i> <span class="text-black">Edit</span>
-                                                                </a>
-                                                            </div>
-                                                        </div>
-                                                        <!-- </center> -->
-                                                    </template>
-                                                    <template v-else-if="column.type === 'custom-html'">
-                                                        <span :class="column.className" v-html="column.modifier(row[column.key], row)"></span>
-                                                    </template>
-                                                </td>
-                                            </tr>
+                                                            <template v-else-if="column.type === 'action'">
+                                                                <div class="btn-group">
+                                                                    <a type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" title="Action" @click.prevent="closeAction">
+                                                                        <i class="las la-cog icon-action action-icon-group"></i>
+                                                                    </a>
+                                                                    <div class="dropdown-menu dropdown-button-menu">
+                                                                        <!-- <a v-if="parseInt(row.encash_type) === 1 && parseInt(row.renew_alert) !== 1" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                            @click="editItem(row,options.responseData.indexOf(row))"><i class="ace-icon fa fa-edit text-primary bigger-120"></i> <span class="text-black">Edit</span>
+                                                                        </a> -->
+                                                                        <a v-if="row.status == 'inactive'" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                            @click="activateModal(row)"><i class="las la-check-square text-success bigger-120"></i> <span class="text-black">Activate</span>
+                                                                        </a>
+                                                                        <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                            @click="viewItem(row)"><i class="ace-icon fa fa-eye text-warning bigger-120"></i> <span class="text-black">View</span>
+                                                                        </a>
+                                                                        <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                            @click="editItem(row)"><i class="ace-icon fa fa-edit text-info bigger-120"></i> <span class="text-black">Edit</span>
+                                                                        </a>
+                                                                    </div>
+                                                                </div>
+                                                                <!-- </center> -->
+                                                            </template>
+                                                            <template v-else-if="column.type === 'custom-html'">
+                                                                <span :class="column.className" v-html="column.modifier(row[column.key], row)"></span>
+                                                            </template>
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                                <template v-else>
+                                                    <tr>
+                                                        <td class="text-center" colspan="17">No record found</td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                            
                                         </tbody>
                                     </table>
                                 </div>
@@ -169,7 +189,8 @@
             </div>
         </div>
 
-        <div id="splTrack-modal" v-if="dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+        <!-- Loan Create Modal -->
+        <div id="create-modal" v-if="dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
             class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
             <div class="modal-dialog modal-xl right-modal-width" role="document" >
                 <div class="modal-content">
@@ -386,7 +407,9 @@
                 </div>
             </div>
         </div>
+        <!-- End of Loan Create Modal -->
         
+        <!-- Loan View Modal -->
         <div id="view-modal" v-if="viewModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
             class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
             <div class="modal-dialog modal-xl right-modal-width" role="document" >
@@ -501,7 +524,9 @@
                 </div>
             </div>
         </div>
+        <!-- End of Loan View Modal -->
         
+        <!-- Loan Edit Modal -->
         <div id="edit-modal" v-if="editModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
             class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
             <div class="modal-dialog modal-xl right-modal-width" role="document" >
@@ -643,6 +668,7 @@
                 </div>
             </div>
         </div>
+        <!-- End of Loan Edit Modal -->
 
         <div id="splTrack-modal" v-if="confirmModal" tabindex="-1"  role="dialog" aria-labelledby="sizeLabel" class="modal fade show"
              style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;z-index: 99999 !important;"
@@ -669,6 +695,34 @@
                 </div>
             </div>
         </div>
+
+        <!-- Loan Activation Modal -->
+        <div id="activation-modal" v-if="activation.length" tabindex="-1"  role="dialog" aria-labelledby="sizeLabel" class="modal fade show"
+             style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;z-index: 99999 !important;"
+             aria-modal="true">
+            <div role="document" class="modal-dialog modal-sm right-modal-width">
+                <div class="modal-content">
+                    <div class="modal-body" style="padding: 0px 15px;">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-12 text-center py-3">
+                                    <p class="font-weight-bold"><span class="text-red">Are your sure</span> you want to activate the Long Term Loan '{{ activation[0].code }}' having amount {{ activation[0].principal }}</p>
+                                </div>
+                                <div class="col-12 text-center pb-3">
+                                    <button type="button" class="btn btn-outline-danger btn-sm mr-5" @click="activation = []">
+                                        <i class="fa fa-window-close"></i> No
+                                    </button>
+                                    <button type="button" class="btn btn-outline-success btn-sm" @click="activateLoan">
+                                        <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-check-square"></i> Yes
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End of Loan Activation Modal -->
 
     </div>
 </template>
@@ -856,6 +910,14 @@ export default {
                         textAlign:'center'
                     },
                     {
+                        title: "Status",
+                        type: "text",
+                        key: "status",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
+                    {
                         title: "Action",
                         type: "action",
                         key: "actions",
@@ -881,6 +943,7 @@ export default {
                 },
                 filter: {},
             },
+            activation: [],
         };
     },
     props: ['attributes'],
@@ -1075,6 +1138,39 @@ export default {
         //         this.editData.installments[x].is_changed = true;
         //     }
         // },
+        async activateLoan() {
+            let self = this;
+            await axios
+                .post(`/accounting/ltl/${this.activation[0].id}/active`)
+                .then((res) => {
+                    if (res.status == 200) {
+                        $.notify(res.data.message, res.data.status)
+
+                        let index = self.options.responseData.findIndex(i => {
+                            return i.id == self.activation[0].id
+                        })
+                        // console.log(index)
+
+                        if (index != -1) {
+                            // console.log(self.options.responseData[index])
+                            self.options.responseData[index].status = 'active';
+                        }
+                        this.activation = [];
+                    } else {
+                        console.log(res.data);
+                    }
+                    
+                })
+                .catch((err) => {
+                    if (err && err.response && err.response.data && err.response.data.message) {
+                        $.notify(err.response.data.message, err.response.data.status)
+                    }
+
+                    this.activation = [];
+                    console.log(err);
+                });
+            
+        },
         validateForm() {
             let error = 0;
 
@@ -1351,6 +1447,9 @@ export default {
                 .catch(err => {
                     console.log(err)
                 })
+        },
+        activateModal(row) {
+            this.activation.push(row);
         },
         editItem(data) {
             this.editData = {};

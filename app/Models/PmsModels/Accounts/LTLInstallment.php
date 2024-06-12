@@ -24,7 +24,7 @@ class LTLInstallment extends Model
     const STATUS_PROVISIONED = 1;
     const STATUS_PAID = 2;
 
-    protected $appends = ['is_changed', 'edit_mode', 'backup'];
+    protected $appends = ['is_changed', 'edit_mode', 'backup', 'principal_provision_status', 'interest_provision_status'];
 
     /**
      * ***********************************
@@ -33,6 +33,15 @@ class LTLInstallment extends Model
      *************************************
      * ***********************************
      */
+    public function getPrincipalProvisionStatusAttribute()
+    {
+        return $this->principal_journal_master_id ? 'Paid' : 'Not Paid';
+    }
+
+    public function getInterestProvisionStatusAttribute()
+    {
+        return $this->interest_journal_master_id ? 'Paid' : 'Not Paid';
+    }
     
      /**
      * By default return false value

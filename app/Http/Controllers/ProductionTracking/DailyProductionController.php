@@ -1531,6 +1531,9 @@ class DailyProductionController extends Controller
                 DB::rollback();
                 return $data;
             }
+            if(isset($cutData->po_info) && count(json_decode($cutData->po_info)) > 0){
+                $cutData->bundle_category = 2;
+            }
             if($cutData->bundle_category == 1){
                 $poWiseQty = [
                     $cutData->po_id => $cutData->qty

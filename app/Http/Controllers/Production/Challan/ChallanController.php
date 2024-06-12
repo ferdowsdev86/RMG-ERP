@@ -426,7 +426,11 @@ class ChallanController extends Controller
                             'created_at' => date('Y-m-d H:i:s'),
                             'prod_date' => $request->challan_date,
                             'prod_unit_id' => $request->unit,
-                            'total_plan_target' => 0
+                            'total_plan_target' => 0,
+                            'e_stl_no' => $order['stl_no'],
+                            'e_order_code' => $order['order_code'],
+                            'e_po_no' => $order['po_no'],
+                            'e_clr_name' => $order['color']
                         ];
                         $result = DB::table('daily_productions')->insert($daily_production);
                         if($result)
@@ -543,7 +547,11 @@ class ChallanController extends Controller
                             'prod_unit_id' => $request->unit,
                             'total_plan_target' => 0,
                             'rewash_status' => 1,
-                            'rewash_qty' => $order['transfer_qty']
+                            'rewash_qty' => $order['transfer_qty'],
+                            'e_stl_no' => $order['stl_no'],
+                            'e_order_code' => $order['order_code'],
+                            'e_po_no' => $order['po_no'],
+                            'e_clr_name' => $order['color']
                         ];
                         $result = DB::table('daily_productions')->insert($daily_production);
                         if($result)
@@ -1318,6 +1326,14 @@ class ChallanController extends Controller
                         ->get()
                         ->keyBy('po_id');
 
+                    $po_rewash = DB::table('daily_productions')
+                        ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'Out'],['rewash_qty','>',0]])
+                        ->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
+                        ->selectRaw("po_id,SUM(rewash_qty) as rewash_qty")
+                        ->groupBy('po_id')
+                        ->get()
+                        ->keyBy('po_id');
+
                 }
             }else{
 
@@ -1339,6 +1355,13 @@ class ChallanController extends Controller
                         ->groupBy('po_id')
                         ->get()->keyBy('po_id');
 
+                    $po_rewash = DB::table('daily_productions')
+                        ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'In'],['rewash_qty','>',0]])
+                        ->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
+                        ->selectRaw("po_id,SUM(rewash_qty) as rewash_qty")
+                        ->groupBy('po_id')
+                        ->get()->keyBy('po_id');
+
                 }
 
             }
@@ -1347,9 +1370,10 @@ class ChallanController extends Controller
             ->select('clr_name','clr_id','clr_code','clr_addt_name')->get()
             ->keyBy('clr_id');
 
-            $data = collect($po_data)->map(function($q) use ($po_wash,$countries,$colors,$purchase_orders,$units){
+            $data = collect($po_data)->map(function($q) use ($po_wash,$countries,$colors,$purchase_orders,$units,$po_rewash){
                 $cnt_id = isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->country_id : '';
                 $clr = isset($colors[$q->clr_id]) ? $colors[$q->clr_id]->clr_name.($colors[$q->clr_id]->clr_code ? ' | '.$colors[$q->clr_id]->clr_code : '').($colors[$q->clr_id]->clr_addt_name ? ' | '.$colors[$q->clr_id]->clr_addt_name : '') : '';
+                $washQty = (isset($po_wash[$q->po_id]) ? $po_wash[$q->po_id]->prod_qty : 0) - (isset($po_rewash[$q->po_id]) ? $po_rewash[$q->po_id]->rewash_qty : 0);
                 return [
                     'po_id' => $q->po_id,
                     'order_id' => $q->order_id,
@@ -1366,9 +1390,10 @@ class ChallanController extends Controller
                     'b_name' => isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->b_name : '',
                     'cnt_name' => isset($countries[$cnt_id]) && $cnt_id ? $countries[$cnt_id] : '',
                     'clr_name' => $clr,
+                    'color' => isset($colors[$q->clr_id]) ? $colors[$q->clr_id]->clr_name : '',
                     'po_qty' => isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->po_qty : 0,
-                    'wash_qty' => $q->prod_qty - (isset($po_wash[$q->po_id]) ? $po_wash[$q->po_id]->prod_qty : 0),
-                    'transfer_qty' => $q->prod_qty - (isset($po_wash[$q->po_id]) ? $po_wash[$q->po_id]->prod_qty : 0),
+                    'wash_qty' => $q->prod_qty - $washQty,
+                    'transfer_qty' => $q->prod_qty - $washQty,
                     'sewing_out_qty' => $q->prod_qty,
                     'wash_in_qty' => isset($po_wash_in[$q->po_id]) ? $po_wash_in[$q->po_id]->prod_qty : 0,
                     'reject_qty' => '',

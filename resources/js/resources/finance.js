@@ -3,6 +3,7 @@ window.Vue = require('vue');
 Vue.component('finance-report', require('./../components/Finance/reports/Index.vue').default);
 Vue.component('cheque-register', require('./../components/Finance/ChequeRegister/Index.vue').default);
 Vue.component('finance-loan-quarterly-process', require('./../components/Finance/Loan/QuarterlyLoanProcessIndex.vue').default);
+Vue.component('ltl-process-payment', require('./../components/Finance/Loan/LTL/LTLProcessPaymentIndex.vue').default);
 Vue.component('finance-loan-sattlement', require('./../components/Finance/Loan/LoanSattlementIndex.vue').default);
 Vue.component('loan-fdr', require('./../components/Finance/Loan/FDR/Index.vue').default);
 Vue.component('loan-lease', require('./../components/Finance/Loan/Lease/Index.vue').default);

@@ -19,7 +19,7 @@ use App\Repository\Hr\AttendanceRepository;
 use App\User;
 use Illuminate\Support\Facades\Validator;
 use App\Repository\Hr\JobCardRepository;
-use App\Notifications\HR\LeaveApprovalNotification;
+use App\Notifications\Hr\LeaveApprovalNotification;
 
 class HRController extends Controller
 {   

@@ -13,7 +13,7 @@ use App\Models\Commercial\CmPiMaster;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderOperationNCost;
 use App\Models\Merch\OrderBomCostingBooking;
-use App\Notifications\HR\LeaveApprovalNotification;
+use App\Notifications\Hr\LeaveApprovalNotification;
 use App\User;
 
 class ApprovalController extends Controller

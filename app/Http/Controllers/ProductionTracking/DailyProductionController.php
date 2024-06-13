@@ -1137,7 +1137,6 @@ class DailyProductionController extends Controller
                     $getColor = material_color_by_id();
                     $poCutData = collect($poCutData)->map(function($q)use($purchase, $getColor){
                         $po = $purchase[$q->po_id]??'';
-                        dd($po);
                         $q->clr_name = $getColor[$po->clr_id]->clr_name??'';
                         $q->po_no = $po->po_no??'';
                         // $q->order_code = $po->order_code??'';

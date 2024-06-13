@@ -48,9 +48,9 @@
                                         <th class="sticky-head bg-primary" style="text-align:center;">PI&nbsp;Cons.</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">PI&nbsp;Qty</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Receive Qty</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;">Issue&nbsp;Cons.</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;">Issue&nbsp;Qty</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;" v-if="result_data.category === 2">PO&nbsp;No.</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Issue Cons.</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Issue Qty</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;" v-if="result_data.category === 2">&nbsp;&nbsp;&nbsp;&nbsp;PO&nbsp;Number&nbsp;&nbsp;&nbsp;&nbsp;</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;width: 100px;" v-if="result_data.category === 2">&nbsp;&nbsp;&nbsp;&nbsp;Color&nbsp;Name&nbsp;&nbsp;&nbsp;&nbsp;</th>
                                         <th class="sticky-head bg-primary" style="text-align:center; width:140px;" v-if="result_data.category === 2">Ex&nbsp;Factory&nbsp;Date</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;" v-if="result_data.category === 2">PO Qty</th>
@@ -269,6 +269,7 @@ export default {
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },
         orderHistory(data){
+            data.activeTab = 'production_count';
             this.$emit('orderInfoDetails', data);
         },
         onChangeViewType(){

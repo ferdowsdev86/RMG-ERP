@@ -271,7 +271,7 @@
                                                                         <i class="text-warning fa fa-file bigger-120"></i>
                                                                         <span class="text-black">Sales Contract Bank Guarantee</span>
                                                                     </a>
-                                                                    <a v-if="row.mr_buyer_b_id ==44 "
+                                                                      <a v-if="[44,170].includes(parseInt(row.mr_buyer_b_id))"
                                                                             :href="url+'/merch/sales_contract/report_pdf_download/'+row.id+'?type=comm_sales_contract'"
                                                                             type="button"
                                                                             target="_blank"

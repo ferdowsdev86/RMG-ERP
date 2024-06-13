@@ -13,6 +13,7 @@ use App\Models\Commercial\CmPiMaster;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderOperationNCost;
 use App\Models\Merch\OrderBomCostingBooking;
+use App\Notifications\Hr\LeaveApprovalNotification;
 use App\User;
 
 class ApprovalController extends Controller
@@ -198,8 +199,7 @@ class ApprovalController extends Controller
     
     public function ttrtgsBill($approval_id){
         $data = MrCommonApproval::with(['subject', 'creator'])
-            ->where('approval_name', 'tt_rtgs_bill')
-            ->whereIn('permission', ['TT RTGS Level One', 'TT RTGS Level Two', 'TT RTGS Level Three', 'TT RTGS Level Four'])
+            ->whereIn('approval_name', ['tt_rtgs_bill','bill_approval'])
             ->where('id', $approval_id)
             ->first();
         if($data){
@@ -482,20 +482,26 @@ class ApprovalController extends Controller
                                 'hr_unit.hr_unit_short_name as unit',
                                 'emp.as_location',
                                 'emp.as_name as employee',
+                                'start_date',
+                                'end_date',
                             )
                             ->leftJoin("hr_as_basic_info AS emp", "hr_leave_approval.as_id", "emp.as_id")
                             ->leftJoin("hr_unit", "hr_unit.hr_unit_id", "emp.as_unit_id")
                             ->where('hr_leave_approval.id', $request->mca_id)
                             ->first();
-
+                $leaveData->created_by = auth()->user()->id;
                 if($leaveData->as_location == 12){
                     $leavePer = "MBM HR";
                 }else{
                     $leavePer = $leaveData->unit." HR";
                 }
-                $users = User::permission($leavePer)->get();
+                $users = User::permission($leavePer)->orWhere('associate_id', $leaveData->associate_id)->get();
+                $notification_data['data'] = $leaveData;
+                $notification_data['notifiable_id'] = $request->mca_id;
+                $notification_data['notifiable_type'] = 'leave_approval';
                 if (!$users->isEmpty()) {
                     foreach ($users as $user) {
+                        $user->notify((new LeaveApprovalNotification($notification_data))->delay(now()->addSeconds(2)));
                         $this->notifyapp("New Leave Application Approved", "Leave Application of .$leaveData->employee. has Approved.", $request->mca_id, $request->approval_name, $user->device_token);
                         // $mail_notification_data['btn_link'] = url('verify-pi-tt-payment-approval-url?email=' . $user->email . '&&_token=' . base64_encode('pi_tt_payment'));
                         // $user->notify((new PITTPaymentApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));

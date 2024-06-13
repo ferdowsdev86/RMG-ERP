@@ -212,7 +212,11 @@
         },
         created() {
             this.loader = true;
-            this.activeTab = 'material';
+            if(typeof this.item.activeTab != 'undefined' && this.item.activeTab != null){
+                this.activeTab = this.item.activeTab;
+            }else{
+                this.activeTab = 'material';
+            }
             this.reportPreview(this.activeTab);
         },
         
@@ -356,7 +360,7 @@
       display:inline-block;
     }
     .style-image{
-        height: 90%;
+        height: 185px;
         width: auto;
         object-fit: contain;
     }

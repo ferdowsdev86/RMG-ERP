@@ -164,7 +164,8 @@
                                                     <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_balance_prod }}</td>
                                                 </template>
                                                 <template v-if="d.floor_lags_prod">
-                                                    <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_lags_prod }}</td>
+                                                    <td v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="height: 61.16px;">{{ d.floor_lags_prod }}</td>
+                                                    <td v-else> - </td>
                                                 </template>
                                             </template>
                                            
@@ -172,7 +173,11 @@
                                                 <td v-for="(col, k) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="k">
                                                   
                                                     <!-- <span class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span> -->
-                                                    <span v-if="col.name == 'lags_behind_the_target'" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" :class="d[col.name] > 0?'text-red':''"  :title="d[col.name]" v-html="d[col.name]"></span>
+                                                    <template v-if="col.name == 'lags_behind_the_target'">
+                                                        <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" :class="d[col.name] > 0?'text-red':''"  :title="d[col.name]" v-html="d[col.name]"></span>
+                                                        <span v-else> - </span>
+                                                    </template>
+                                                    
                                                     <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
                                                 </td>
                                             </template>
@@ -181,7 +186,11 @@
                                     <template v-else>
                                         <tr v-for="(d, i) in sortedData" :key="i">
                                             <td v-for="(col, c) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="c">
-                                                <span v-if="col.name == 'lags_behind_the_target'" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" :class="d[col.name] > 0?'text-red':''"  :title="d[col.name]" v-html="d[col.name]"></span>
+                                                <template v-if="col.name == 'lags_behind_the_target'">
+                                                    <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" :class="d[col.name] > 0?'text-red':''"  :title="d[col.name]" v-html="d[col.name]"></span>
+                                                    <span v-else> - </span>
+                                                </template>
+                                                
                                                 <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
                                             </td>
                                         </tr>

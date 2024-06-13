@@ -3592,7 +3592,7 @@ class ReportBuilderController extends Controller
                     $p->gate_in_date = $gateInDate != null?date('Y-m-d', strtotime($gateInDate)):null;
                     $receiveQty = isset($st_inventory[$q->order_id.'-'.$p->mr_cat_item_id]) && isset($st_inventory[$q->order_id.'-'.$p->mr_cat_item_id]['receive_qty'])?$st_inventory[$q->order_id.'-'.$p->mr_cat_item_id]['receive_qty']:0;
                     $p->received_qty = $receiveQty+$p->incomplete_qty;
-                    $p->gate_in_qty = $actYds;
+                    $p->gate_in_qty = round($actYds);
                     $p->inventory_qty = isset($st_inventory[$q->order_id.'-'.$p->mr_cat_item_id]) && isset($st_inventory[$q->order_id.'-'.$p->mr_cat_item_id]['inventory_qty'])?round($st_inventory[$q->order_id.'-'.$p->mr_cat_item_id]['inventory_qty']):0;
                     $p->issue_consumption = isset($st_inventory[$q->order_id.'-'.$p->mr_cat_item_id]) && isset($st_inventory[$q->order_id.'-'.$p->mr_cat_item_id]['leftover_qty'])?$st_inventory[$q->order_id.'-'.$p->mr_cat_item_id]['issue_consumption']:0;
                     $p->leftover_qty = isset($st_inventory[$q->order_id.'-'.$p->mr_cat_item_id]) && isset($st_inventory[$q->order_id.'-'.$p->mr_cat_item_id]['leftover_qty'])?round($st_inventory[$q->order_id.'-'.$p->mr_cat_item_id]['leftover_qty']):0;

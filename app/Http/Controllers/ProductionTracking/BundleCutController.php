@@ -426,6 +426,9 @@ class BundleCutController extends Controller
         $getLine = line_by_id();
         $records = collect($records)->map(function($q)use($getLine, $getCountry){
             $q->line_name = $getLine[$q->line_id]['hr_line_name']??'';
+            if($q->bundle_category == 1 && isset($q->po_info) && count(json_decode($q->po_info)) > 0){
+                $q->bundle_category = 2;
+            }            
             if($q->bundle_category == 2){
                 $q->po_info = json_decode($q->po_info);
             }

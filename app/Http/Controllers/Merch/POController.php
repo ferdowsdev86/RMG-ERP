@@ -111,9 +111,16 @@ class POController extends Controller
             ->whereIn('o.mr_buyer_b_id', auth()->user()->buyer_permissions())
             // For DataTable
             ->when($request->filled('search'), function ($q) use ($request) {
-                $q->where('o.order_code', 'like', "%{$request->search}%")
-                ->orWhere('s.stl_no', 'like', "%{$request->search}%")
-                ->orWhere('po.po_no', 'like', "%{$request->search}%");
+                $value = $request->search;
+                $colors = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+                $filteredColors = $colors->filter(function ($clr_name) use ($value) {
+                    return stripos($clr_name, $value) !== false;
+                })->keys()->toArray();
+                
+                $q->where('o.order_code', 'like', "%{$value}%")
+                ->orWhere('s.stl_no', 'like', "%{$value}%")
+                ->orWhere('po.po_no', 'like', "%{$value}%")
+                ->orWhereIn('po.clr_id', $filteredColors);
             })
             ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
                 $q->orderBy($request->get('orderBy'), $request->get('orderDir'));

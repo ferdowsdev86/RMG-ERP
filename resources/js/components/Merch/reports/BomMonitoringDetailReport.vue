@@ -44,7 +44,7 @@
                                     <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Costing Consumption">Costing Consum.</a>
                                 </th>
                                 <th scope="col" rowspan="2" class="table-customization-flat">Booking</th>
-                                <th scope="col" rowspan="2" class="table-customization-flat">&nbsp;&nbsp;&nbsp;&nbsp;PI&nbsp;Date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                                <th scope="col" rowspan="2" class="table-customization-flat">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PI&nbsp;Date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
                                 <th scope="col" rowspan="2" class="table-customization-flat">
                                     <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="PI Consumption">PI Consum.</a>
                                 </th>
@@ -103,8 +103,8 @@
                                                 <td>
                                                     {{ parseFloat(parseFloat(bm_data.consumption) + parseFloat(parseFloat(parseFloat(bm_data.consumption) * parseFloat(parseFloat(bm_data.extra_percent) / 100)))).toFixed(2) }}
                                                 </td>
-                                                <td class="text-center"
-                                                    :style="bm_data.booking_status == '1' ? 'background-color: #c7eed8;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
+                                                <td class="text-center fw5"
+                                                    :style="bm_data.booking_status == '1' ? 'background-color: #c7eed8;' : 'background-color: #f4b0af;'">
                                                     <template v-if="qty_show">
                                                         {{ bm_data.booking_qty }}
                                                     </template>
@@ -117,8 +117,8 @@
                                                 
                                                 <td>{{ bm_data.pi_date }}</td>
                                                 <td>{{ bm_data.pi_consumption }}</td>
-                                                <td class="text-center"
-                                                    :style="bm_data.pi_status == '1' ? 'background-color: #c7eed8;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
+                                                <td class="text-center fw5"
+                                                    :style="bm_data.pi_status == '1' ? 'background-color: #c7eed8;' : 'background-color: #f4b0af;'">
                                                     <template v-if="qty_show">
                                                         {{ bm_data.pi_qty }}
                                                     </template>
@@ -127,8 +127,8 @@
                                                         <span v-else>Not&nbsp;Done</span>
                                                     </template>
                                                 </td>
-                                                <td class="text-center"
-                                                    :style="bm_data.btb_status == '1' ? 'background-color: #c7eed8;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
+                                                <td class="text-center fw5"
+                                                    :style="bm_data.btb_status == '1' ? 'background-color: #c7eed8;' : 'background-color: #f4b0af;'">
                                                     <template v-if="qty_show">
                                                         {{ bm_data.pi_qty }}
                                                     </template>
@@ -138,8 +138,8 @@
                                                     </template>
                                                 </td>
                                                 <td>{{ bm_data.btb_date }}</td>
-                                                <td class="text-center"
-                                                    :style="bm_data.consignment_status == '1' ? 'background-color: #c7eed8;' : 'background-color: #f4b0af;'" style="font-weight: 390;">
+                                                <td class="text-center fw5"
+                                                    :style="bm_data.consignment_status == '1' ? 'background-color: #c7eed8;' : 'background-color: #f4b0af;'">
                                                     <template v-if="qty_show">
                                                         {{ bm_data.consignment_qty }}
                                                     </template>
@@ -462,6 +462,9 @@ export default {
 </script>
 
 <style scoped>
+    .fw5{
+        font-weight:500;
+    }
     .report-section-fixed {
         height: calc(100vh - 185px);
         padding-bottom: 10px;

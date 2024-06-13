@@ -2311,7 +2311,7 @@ class CutPlanController extends Controller
                                                     'bc_size_id' => $size_data->id,
                                                     'bc_shade_id' => $shade_data->id,
                                                     'po_id' => $poId,
-                                                    'bundle_category' => $poId !=null?1:$request->bundle_category,
+                                                    'bundle_category' => $request->bundle_category,
                                                     'po_info' => json_encode($shade['po_info']),
                                                     'bundle_no' => (int) $bundleNo,
                                                     'start_ply' => (int) $startNo,

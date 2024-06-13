@@ -173,8 +173,10 @@ class TransferInventoryService
                     }
                     StInventory::whereIn('roll',collect($bin_rolls)->pluck('roll_no')->all())->delete();
                 }
-                DB::table('mbm_store_inventory.st_inspection_fabric_child')->whereIn('inspection_fabric_id',collect($rolls)->pluck('id')->all())->delete();
-                DB::table('mbm_store_inventory.st_inspection_fabric_defect')->whereIn('ins_fab_id',collect($rolls)->pluck('id')->all())->delete();
+                if ($request->saveOrTransfer == 1) {
+                    DB::table('mbm_store_inventory.st_inspection_fabric_child')->whereIn('inspection_fabric_id',collect($rolls)->pluck('id')->all())->delete();
+                    DB::table('mbm_store_inventory.st_inspection_fabric_defect')->whereIn('ins_fab_id',collect($rolls)->pluck('id')->all())->delete();
+                }
 
                 $old_gate_in = GateIn::findOrFail($request->gi_id);
                 $new_gate_in = $old_gate_in->replicate()->fill([

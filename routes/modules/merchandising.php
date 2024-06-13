@@ -989,6 +989,7 @@ Route::get('merch/report/order_po_details', "Merch\Report\LoadVsCapacity@orderPo
 Route::get('merch/report/buyerwisereservation', "Merch\Report\ReservationSummaryController@buyerReservation")->middleware(['permission:Manage Report|Capacity Utilization']);
 
 //Reports
+Route::get('merch/reports/item-wise-issue', 'Merch\Reports\ReportBuilderController@itemIssue');
 Route::get('merch/reports/builder', 'Merch\Reports\ReportBuilderController@index');
 Route::get('merch/reports/builder/data', 'Merch\Reports\ReportBuilderController@report_data');
 Route::get('merch/reports/builder/tna_style_order_templates_data', 'Merch\Reports\ReportBuilderController@tna_style_order_templates_data');

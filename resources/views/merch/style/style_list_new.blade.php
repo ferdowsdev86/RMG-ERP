@@ -55,7 +55,7 @@
     }
     strong.style-notice, strong.style-notice a, strong.style-notice i {
       display: inline-block;
-      font-size: 16px;
+      font-size: 14px;
     }
 </style>
 @endpush

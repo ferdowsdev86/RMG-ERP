@@ -589,7 +589,8 @@ export default {
 
 <style scoped>
 .datatable-custom-grid .dropdown-menu {
-    width: 250px;
+    width: max-content;
+    min-width: 250px;
 }
 a.dropdown-item[disabled] span, a.dropdown-item[disabled] i {
     color: gray !important;

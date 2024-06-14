@@ -5,7 +5,7 @@
                 <tr><td style="text-align: center;"><b style="font-size: 18px;">{{$bill->purchase_order->unit->hr_unit_name}}</b></td></tr>
                 <tr>
                     <td style="text-align: center;">
-                        <span style="border: 2px solid black;border-radius:5px;padding:5px 10px;font-weight:bold;">Purchase Bill</span>
+                        <span style="border: 2px solid black;border-radius:5px;padding:5px 10px;font-weight:bold;">{{$bill->purchase_order->type == 1 ? 'Purchase Bill' : 'Service Bill' }}</span>
                     </td>
                 </tr>
                 <tr><td style="border-bottom: 1px dashed black;"></td></tr>
@@ -38,36 +38,60 @@
             <thead>
                 <tr>
                     <th style="text-align: center;">SL</th>
-                    <th style="text-align: center;">GATE Reference No</th>
-                    <th style="text-align: center;">GRN Reference No</th>
+                    @if($bill->purchase_order->type == 1)
+                    <th style="text-align: center;">GATE Ref. No</th>
+                    <th style="text-align: center;">GRN Ref. No</th>
                     <th style="text-align: center;">GRN Date</th>
                     <th style="text-align: center;">Challan No</th>
                     <th style="text-align: center;">Challan File</th>
+                    <th style="text-align: center;">Challan Qty</th>
+                    <th style="text-align: center;">GRN Qty</th>
+                    @else
+                    <th style="text-align: center;">Porduct</th>
+                    <th style="text-align: center;">Category</th>
+                    @endif
                     <th style="text-align: center;">Amount (BDT)</th>
                     <th style="text-align: center;">Vat (BDT)</th>
                     <th style="text-align: center;">Subtotal (BDT)</th>
                 </tr>
             </thead>
             <tbody>
-                @if(!$bill->bill_grn->isEmpty())
-                    @foreach ($bill->bill_grn as $key => $grn)
+                @if($bill->purchase_order->type == 1)
+                    @if(!$bill->bill_grn->isEmpty())
+                        @foreach ($bill->bill_grn as $key => $grn)
+                            <tr>
+                                <td style="text-align: center;">{{$key+1}}</td>
+                                <td style="text-align: center;">{{$grn->reference_no}}</td>
+                                <td style="text-align: center;">{{$grn->grn_status == 1 ? $grn->grn_reference_no : ''}}</td>
+                                <td style="text-align: center;">{{$grn->grn_status == 1 ? date('d-M-Y h:i:s A',strtotime($grn->grn_date)) : ''}}</td>
+                                <td style="text-align: center;">{{$grn->challan}}</td>
+                                <td style="text-align: center;"><a href="{{asset($grn->challan_file)}}" target="_blank" class="btn {{$grn->challan_file ? 'btn-success' : 'btn-secondary' }} btn-sm"><i class="las la-file-invoice"></i></a></td>
+                                <td style="text-align: center;">{{$grn->relGoodsReceivedItems->sum('challan_qty') ?? 0}}</td>
+                                <td style="text-align: center;">{{$grn->grn_status == 1 ? $grn->relGoodsReceivedItems->sum('received_qty') : ''}}</td>
+                                <td style="text-align: right;">{{number_format($grn->total_price,2,'.',',')}}</td>
+                                <td style="text-align: right;">{{number_format($grn->vat,2,'.',',')}}</td>
+                                <td style="text-align: right;">{{number_format($grn->gross_price,2,'.',',')}}</td>
+                            </tr>
+                        @endforeach
+                    @endif
+                @else
+                @if(!$bill->purchase_order->relPurchaseOrderItems->isEmpty())
+                    @foreach ($bill->purchase_order->relPurchaseOrderItems as $key => $product)
                         <tr>
                             <td style="text-align: center;">{{$key+1}}</td>
-                            <td style="text-align: center;">{{$grn->reference_no}}</td>
-                            <td style="text-align: center;">{{$grn->grn_status == 1 ? $grn->grn_reference_no : ''}}</td>
-                            <td style="text-align: center;">{{$grn->grn_status == 1 ? date('d-M-Y h:i:s A',strtotime($grn->grn_date)) : ''}}</td>
-                            <td style="text-align: center;">{{$grn->challan}}</td>
-                            <td style="text-align: center;"><a href="{{asset($grn->challan_file)}}" target="_blank" class="btn {{$grn->challan_file ? 'btn-success' : 'btn-secondary' }} btn-sm"><i class="las la-file-invoice"></i></a></td>
-                            <td style="text-align: right;">{{number_format($grn->total_price,2,'.',',')}}</td>
-                            <td style="text-align: right;">{{number_format($grn->vat,2,'.',',')}}</td>
-                            <td style="text-align: right;">{{number_format($grn->gross_price,2,'.',',')}}</td>
+                            <td style="text-align: center;">{{$product->relProduct->name}}</td>
+                            <td style="text-align: center;">{{$product->relProduct->category->name}}</td>
+                            <td style="text-align: right;">{{number_format($product->sub_total_price,2,'.',',')}}</td>
+                            <td style="text-align: right;">{{number_format($product->vat,2,'.',',')}}</td>
+                            <td style="text-align: right;">{{number_format($product->total_price,2,'.',',')}}</td>
                         </tr>
                     @endforeach
+                @endif
                 @endif
             </tbody>
             <tfoot>
                 <tr>
-                    <td style="text-align: right;" colspan="6"><b>Total </b></td>
+                    <td style="text-align: right;" colspan="{{$bill->purchase_order->type == 1 ? 8 : 3}}"><b>Total </b></td>
                     <td style="text-align: right;"><b>{{number_format($bill->sub_total_amount,2,'.',',')}}</b></td>
                     <td style="text-align: right;"><b>{{number_format($bill->vat_amount,2,'.',',')}}</b></td>
                     <td style="text-align: right;"><b>{{number_format($bill->bill_amount,2,'.',',')}}</b></td>

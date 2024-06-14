@@ -6,13 +6,11 @@
                 <div class="modal-header">
                     <div class="row w-100">
                         <div class="col-md-8 text-left d-flex">
-                            <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip"
-                                data-dismiss="modal" data-placement="top" title=""
-                                data-original-title="Back to the list">
+                            <a class="view prev_btn-job" @click="$emit('hideModal')">
                                 <i class="las la-chevron-left"></i>
                             </a>
                             <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
-                                Order No - {{ item.order_no }}
+                               {{ item.order_no }} Order Details information
                             </h5>
                         </div>
                         <div class="col-md-4 text-right"
@@ -30,14 +28,14 @@
                                 cellspacing="0" border="0">
                                     <tr class="border">
                                         <td class="py-1 table-active font-weight-bold">Unit </td>
-                                        <th class="border-right py-1 fwn"> {{ item.unit_name }}</th>
+                                        <th class="border-right py-1 fwn"> {{ item.unit_name??item.unit }}</th>
 
                                         <td class="py-1 table-active font-weight-bold">Style </td>
                                         <th class="border-right py-1 fwn"> {{ item.style??item.stl_no }}</th>
                                     </tr>
                                     <tr class="border">
                                         <td  class="border-0 py-1 table-active font-weight-bold">Buyer </td>
-                                        <th class="border-right py-1 fwn"> {{ item.buyer_name }}</th>
+                                        <th class="border-right py-1 fwn"> {{ item.buyer_name??item.buyer }}</th>
 
                                         <td  class="border-0 py-1 table-active font-weight-bold">Order </td>
                                         <th class="border-right py-1 fwn"> {{ item.order_no }}</th>
@@ -61,7 +59,7 @@
                                         <th class="border-right py-1 fwn"> {{ item.garment_type }}</th>
 
                                         <td class="py-1 table-active font-weight-bold"> Delivery Date </td>
-                                        <th class="border-right py-1 fwn"> {{ item.ex_factory_date }}</th>
+                                        <th class="border-right py-1 fwn"> {{ item.ex_factory_date??item.order_delivery_date }}</th>
                                     </tr>
                                     <tr class="border">
                                         <td  class="border-0 py-1 table-active font-weight-bold">Season </td>
@@ -70,14 +68,14 @@
                                         <td class="py-1 table-active font-weight-bold"> PCD </td>
                                         <th class="border-right py-1 fwn"> {{ item.pcd_date }}</th>
                                     </tr>
-                                    <tr class="border">
+                                    <tr class="border" v-if="item.sah && item.sah > 0">
                                         <td  class="border-0 py-1 table-active font-weight-bold">SAH </td>
                                         <th class="border-right py-1 fwn"> {{ item.sah }}</th>
 
                                         <td  class="border-0 py-1 table-active font-weight-bold">SMV </td>
                                         <th class="border-right py-1 fwn"> {{ item.smv }}</th>
                                     </tr>
-                                    <tr class="border">
+                                    <tr class="border" v-if="item.file_no && item.file_no != null">
                                         <td  class="border-0 py-1 table-active font-weight-bold">File </td>
                                         <th class="border-right py-1 fwn"> {{ item.file_no }}</th>
 
@@ -89,7 +87,7 @@
                                             </template>
                                         </th>
                                     </tr>
-                                    <tr class="border">
+                                    <tr class="border" v-if="item.total_fob && item.total_fob > 0">
                                         <td  class="border-0 py-1 table-active font-weight-bold">Sales Contract </td>
                                         <th class="border-right py-1 fwn"> {{ item.sales_contract_no }}</th>
 
@@ -214,7 +212,11 @@
         },
         created() {
             this.loader = true;
-            this.activeTab = 'material';
+            if(typeof this.item.activeTab != 'undefined' && this.item.activeTab != null){
+                this.activeTab = this.item.activeTab;
+            }else{
+                this.activeTab = 'material';
+            }
             this.reportPreview(this.activeTab);
         },
         
@@ -358,7 +360,7 @@
       display:inline-block;
     }
     .style-image{
-        height: 90%;
+        height: 185px;
         width: auto;
         object-fit: contain;
     }

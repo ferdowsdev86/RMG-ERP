@@ -16,6 +16,7 @@ use App\Models\Commercial\Bank;
 use App\Models\Merch\MrTnaAction;
 use Barryvdh\DomPDF\Facade as PDF;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\Inventory\MrOrderEntry;
 use App\Models\Merch\MrCommonApproval;
 use App\Packages\QueryExtra\QueryExtra;
@@ -28,6 +29,7 @@ use App\Models\Commercial\SalesContractHistory;
 use App\Notifications\Merch\NotifyEmailWithAttachment;
 use App\Notifications\Merch\SalesContractApprovalNotification;
 use Illuminate\Support\Facades\Cache;
+use Rap2hpoutre\FastExcel\FastExcel;
 
 
 class SalesContractController extends Controller
@@ -1419,6 +1421,17 @@ class SalesContractController extends Controller
         );
     }
 
+    public function salesContractListNew()
+    {
+        $buyer = Buyer::pluck("b_name", "b_id");
+        $bank = Bank::pluck("bank_name", "id");
+        $country = Country::pluck("cnt_name", "cnt_id");
+        $unit = Unit::pluck("hr_unit_short_name", "hr_unit_id");
+        $super_admin = auth()->user()->hasRole("Super Admin");
+        $approve_and_Send_to_commercial = auth()->user()->can("Send to Commercial");
+        return view("merch.salescontract.salescontract_list_new", compact("buyer", "approve_and_Send_to_commercial", "unit", "super_admin"));
+    }
+
     # Contract Sales Data
     public function getData()
     {
@@ -1741,6 +1754,204 @@ class SalesContractController extends Controller
                 "hidden_action",
             ])
             ->toJson();
+    }
+
+    public function getDataNew(Request $request)
+    {   
+        $getSales = SalesContractAmend::orderBy('id', 'desc')->get()->groupBy('cm_sales_contract_id', true);
+        $btbValues = DB::table('cm_pi_master')
+        ->select(
+            'contract_id',
+            DB::raw('SUM(
+                CASE 
+                    WHEN ref_pi_id IS NOT NULL THEN 
+                        (CASE WHEN revision_status = 1 THEN pi_revision_value ELSE total_pi_value END) - ref_pi_value 
+                    ELSE 
+                        (CASE WHEN revision_status = 1 THEN pi_revision_value ELSE total_pi_value END) 
+                END
+            ) AS btb_value')
+        )
+        ->where('btb_status', 1)
+        ->groupBy('contract_id')
+        ->get();
+
+        $btbValueMap = $btbValues->pluck('btb_value', 'contract_id')->toArray();
+        $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+        $unitList = collect(unit_by_id())->pluck(
+            "hr_unit_short_name",
+            "hr_unit_id"
+        );
+        $files = DB::table("cm_file")->get()->pluck("file_no", "id");
+
+        // Subquery for contract_qty
+        $contractQtySubquery = DB::table('cm_sales_contract_amend')
+        ->select('cm_sales_contract_id', DB::raw('MAX(contract_qty) as contract_qty'))
+        ->groupBy('cm_sales_contract_id')->pluck('contract_qty','cm_sales_contract_id');
+        
+        $contractValueSubquery = DB::table('cm_sales_contract_amend')
+        ->select('cm_sales_contract_id', DB::raw('MAX(contract_value) as contract_value'))
+        ->groupBy('cm_sales_contract_id')->pluck('contract_value','cm_sales_contract_id');
+
+        $query = DB::table('cm_sales_contract AS co')
+        ->select(
+            'co.*',
+            DB::raw("(
+                SELECT MAX(amend_no) 
+                FROM cm_sales_contract_amend 
+                WHERE cm_sales_contract_id = co.id
+            ) AS latest_amend_no"),
+            DB::raw("(
+                SELECT MAX(elc_amend_date) 
+                FROM cm_sales_contract_amend 
+                WHERE cm_sales_contract_id = co.id
+            ) AS amend_date"),
+            DB::raw("(
+                SELECT lock_status 
+                FROM cm_sales_contract_amend 
+                WHERE cm_sales_contract_id = co.id 
+                ORDER BY id DESC LIMIT 1
+            ) AS lock_status"),
+        )
+        ->whereIn('co.mr_buyer_b_id', auth()->user()->buyer_permissions())
+        ->groupBy('co.id')
+        ->orderBy('co.id', 'desc')
+        ->when($request->filled('search'), function ($q) use ($request, $buyerList, $files, $contractQtySubquery, $contractValueSubquery) {
+            $value = trim($request->search);
+            if (!empty($value)) {
+                $filteredBuyerIds = $buyerList->filter(function ($shortname) use ($value) {
+                    return stripos($shortname, $value) !== false;
+                })->keys()->toArray();
+                $filteredfiles = $files->filter(function ($shortname) use ($value) {
+                    return stripos($shortname, $value) !== false;
+                })->keys()->toArray();
+                $filteredQty = $contractQtySubquery->filter(function ($shortname) use ($value) {
+                    return stripos($shortname, $value) !== false;
+                })->keys()->toArray();
+                $filteredValue = $contractValueSubquery->filter(function ($shortname) use ($value) {
+                    return stripos($shortname, $value) !== false;
+                })->keys()->toArray();
+                $q->whereIn('co.mr_buyer_b_id', $filteredBuyerIds)
+                    ->orWhere('co.lc_contract_no', 'like', "%{$value}%")
+                    ->orWhereIn('co.file_no_id', $filteredfiles)
+                    ->orWhereIn('co.id', $filteredQty)
+                    ->orWhereIn('co.id', $filteredValue);
+            }
+        })
+        ->when($request->filled('filter'), function ($q) use ($request, $buyerList, $files, $contractQtySubquery, $contractValueSubquery) {
+            $filter = json_decode($request->filter, true);                
+            if ($filter) {
+                foreach ($filter as $name => $value) {
+                    $value = trim($value);
+                    if (!empty($value)) {
+                        switch ($name) {
+                            case 'buyer':
+                                $filteredBuyerIds = $buyerList->filter(function ($shortname) use ($value) {
+                                    return stripos($shortname, $value) !== false;
+                                })->keys()->toArray();
+                                $q->whereIn('co.mr_buyer_b_id', $filteredBuyerIds);
+                                break;
+                            case 'file':
+                                $filteredfiles = $files->filter(function ($shortname) use ($value) {
+                                    return stripos($shortname, $value) !== false;
+                                })->keys()->toArray();
+                                $q->whereIn('co.file_no_id', $filteredfiles);
+                                break;
+                            case 'contract_qty':
+                                $filteredQty = $contractQtySubquery->filter(function ($shortname) use ($value) {
+                                    return stripos($shortname, $value) !== false;
+                                })->keys()->toArray();
+                                $q->whereIn('co.id', $filteredQty);
+                                break;
+                            case 'contract_value':
+                                $filteredValue = $contractValueSubquery->filter(function ($shortname) use ($value) {
+                                    return stripos($shortname, $value) !== false;
+                                })->keys()->toArray();
+                                $q->whereIn('co.id', $filteredValue);
+                                break;
+                            case 'unit':
+                                $q->where('co.hr_unit_id', $value);
+                                break;
+                            case 'contract_qty':
+                                $q->where('co.contract_qty', $value);
+                                break;
+                            default:
+                                $q->where($name, 'like', "%{$value}%");
+                                break;
+                        }
+                    }
+                }
+            }                
+        });
+
+        if ($request->export == 'excel') {
+            return $this->exportToExcel($query, $files, $buyerList, $unitList,$contractQtySubquery, $contractValueSubquery, $btbValueMap, $getSales);
+        }
+
+        $perPage = $request->input('per_page', 20);
+        $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
+
+        $results->getCollection()->transform(function ($item) use ($btbValueMap, $buyerList, $unitList, $files, $contractQtySubquery, $contractValueSubquery) {
+            $btb_value = $btbValueMap[$item->id] ?? 0;
+            $contract_value = $contractValueSubquery[$item->id] ?? 0;
+            $percentage = ((int)$contract_value > 0) ? number_format(((float)$btb_value / (float)$contract_value) * 100, 2, '.', '') : 0;
+    
+            $item->btb_value = $btb_value;
+            $item->percentage = $percentage;
+            $item->buyer = $buyerList[$item->mr_buyer_b_id];
+            $item->unit = $unitList[$item->hr_unit_id];
+            $item->file = $files[$item->file_no_id] ?? '';
+            $item->contract_qty = $contractQtySubquery[$item->id] ?? '';
+            $item->contract_value = $contractValueSubquery[$item->id] ?? '';
+    
+            return $item;
+        });
+
+        return new QueryBuilderBaseDataTableCollection($results);
+    }
+
+    private function exportToExcel($query, $files, $buyerList, $unitList,$contractQtySubquery, $contractValueSubquery, $btbValueMap, $getSales)
+    {
+        $filename = 'Style-List.xlsx';
+        $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use($files, $buyerList, $unitList, $contractQtySubquery, $contractValueSubquery, $btbValueMap, $getSales) {
+            $btb_value = $btbValueMap[$row->id] ?? 0;
+            $contract_value = $contractValueSubquery[$row->id] ?? 0;
+            $salesCont = $getSales[$row->id]??'';
+            $status = '';
+            if($salesCont != ''){
+                $lock_status = collect($getSales[$row->id])
+                ->sortByDesc('id')
+                ->pluck('lock_status')->first()??0;
+            }
+            if($lock_status == 0){
+                $status = 'Pending';
+            }else if($lock_status == 1){
+                $status = 'Approved';
+            }else if($lock_status == 2){
+                $status = 'Return';
+            }else if($lock_status == 3){
+                $status = 'Rejected';
+            }else if($lock_status == 4){
+                $status = 'Approval Process';
+            }
+            return [
+                'Export LC / Contract No' => $row->lc_contract_no,
+                'File No' => $files[$row->file_no_id] ?? '',
+                'Buyer' => $buyerList[$row->mr_buyer_b_id] ?? "",
+                'Unit' => $unitList[$row->hr_unit_id] ?? "",
+                'Quantity' => $contractQtySubquery[$row->id] ?? '',
+                'Value' => $contractValueSubquery[$row->id] ?? '',
+                'Issue Date' => $row->contract_issue_date,
+                'Latest Amendment' => $row->latest_amend_no,
+                'Amendment date' => $row->amend_date,
+                'BTB Value' => $btbValueMap[$row->id] ?? 0,
+                'Value Used' => ((int)$contract_value > 0) ? number_format(((float)$btb_value / (float)$contract_value) * 100, 2, '.', '') : 0,
+                'Status' => $status,
+            ];
+        });
+        
+        $explodedPath = explode('/', $exportedFilePath);
+        $fileName = end($explodedPath);
+        return response()->json(['download' => config('app.url') . '/' . $fileName]);
     }
 
     public function view($id)

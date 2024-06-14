@@ -108,6 +108,7 @@
                                 <th class="bg-primary text-white">Submitted By</th>
                                 <th class="bg-primary text-white">Audited By</th>
                                 <th class="bg-primary text-white">Approval Status</th>
+                                <th class="bg-primary text-white">Type</th>
                                 <th class="bg-primary text-white">Adjustment Status</th>
                             </tr>
                         </thead>
@@ -474,6 +475,7 @@
 var table;
 let ids = [];
 let iou_list = [];
+let btnDisable = false;
 $(document).ready(function(){
     $('body').addClass('sidebar-main');
     $("#POdetailsModel").draggable({
@@ -519,17 +521,17 @@ $(document).ready(function(){
         },
         "columnDefs": [{
                 @if(auth()->user()->canany(['Bill Adjustment Edit']))
-                "targets": [0,1,2,3,4,5,6,7,8,9,10,11],
+                "targets": [0,1,2,3,4,5,6,7,8,9,10,11,12],
                 @else
-                "targets": [0,1,2,3,4,5,6,7,8,9,10],
+                "targets": [0,1,2,3,4,5,6,7,8,9,10,11],
                 @endif
                 "orderable": false,
             },
             {
                 @if(auth()->user()->canany(['Bill Adjustment Edit']))
-                "targets": [0,1,2,3,4,5,6,8,9,10,11],
+                "targets": [0,1,2,3,4,5,6,8,9,10,11,12],
                 @else
-                "targets": [0,1,2,3,4,5,7,8,9,10],
+                "targets": [0,1,2,3,4,5,7,8,9,10,11],
                 @endif
                 "className": "text-center"
             },
@@ -663,6 +665,7 @@ $(document).ready(function(){
                         data: {ids:ids,_token:"{{csrf_token()}}"},
                     })
                     .done(function(response) {
+                        btnDisable = false;
                         $('#billModal #employee_info').text('');
                         $('#billModal #remarks').val('');
                         $('.total_iou_amount,.total_due_amount').removeClass('d-none');
@@ -788,12 +791,7 @@ $(document).ready(function(){
                 "orientation": "landscape", //portrait
                 "pageSize": "A4", //A3,A5,A6,legal,letter
                 "exportOptions": {
-                    @if(auth()->user()->canany(['Bill Adjustment Edit']))
-                    columns: ':visible:not(:eq(11))'
-                    @else
-                    columns: ':visible:not(:eq(10))'
-                    @endif
-
+                    columns: ':visible:not(:eq(0))'
                 },
                 customize: function (win) {
                     $(win.document.body).addClass('bg-white');
@@ -811,13 +809,10 @@ $(document).ready(function(){
                 "title": "{{ $title }}",
                 "filename": "{{ strtolower(str_replace(' ','-',$title)) }}",
                 "exportOptions": {
-                    @if(auth()->user()->canany(['Bill Edit']))
-                    columns: ':visible:not(:eq(13))'
-                    @else
-                    columns: function (index, data, node) {
-                            return table.column(index).visible();
-                        }
-                    @endif
+                    columns: ':visible:not(:eq(0))'
+                    // columns: function (index, data, node) {
+                    //         return table.column(index).visible();
+                    //     }
                 }
             },
             {
@@ -827,13 +822,7 @@ $(document).ready(function(){
                 "title": "{{ $title }}",
                 "filename": "{{ strtolower(str_replace(' ','-',$title)) }}",
                 "exportOptions": {
-                    @if(auth()->user()->canany(['Bill Edit']))
-                    columns: ':visible:not(:eq(13))'
-                    @else
-                    columns: function (index, data, node) {
-                            return table.column(index).visible();
-                        }
-                    @endif
+                    columns: ':visible:not(:eq(0))'
                 },
             },
             {
@@ -845,13 +834,7 @@ $(document).ready(function(){
                 "orientation": "landscape", //portrait
                 "pageSize": "A4", //A3,A5,A6,legal,letter
                 "exportOptions": {
-                    @if(auth()->user()->canany(['Bill Edit']))
-                    columns: ':visible:not(:eq(13))'
-                    @else
-                    columns: function (index, data, node) {
-                            return table.column(index).visible();
-                        }
-                    @endif
+                    columns: ':visible:not(:eq(0))'
                 },
                 customize: function(doc) {
                     doc.defaultStyle.fontSize = 7; //<-- set fontsize to 16 instead of 10
@@ -934,9 +917,13 @@ function store_data(){
     {
         $.notify("Bill amount must be greater than zero","error");
     }else{
+        if(btnDisable)
+        {
+            return;
+        }
         let form = document.getElementById('billAttachmentForm');
         let formData = new FormData(form);
-
+        btnDisable = true;
         $.ajax({
             url: "{{url('accounting/bill-adjustment')}}",
             type: "POST",
@@ -954,6 +941,7 @@ function store_data(){
                 $('#save-btn i').addClass('fa-floppy-o');
             },
             success: function (data) {
+                btnDisable = false;
                 $.notify(data.message,data.status);
                 if (data.status == 'success') {
                     $('#select_all').prop('checked',false);

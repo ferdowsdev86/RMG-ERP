@@ -12,6 +12,7 @@ use App\Models\PmsModels\EmployeeLedger;
 use App\Services\Finance\FinanceService;
 use App\Models\PmsModels\BillIOUAdjustment;
 use App\Models\PmsModels\Accounts\BillAdjustment;
+use App\Models\PmsModels\HrDepartment;
 
 class BillingAdjustmentController extends BaseController
 {
@@ -171,12 +172,8 @@ class BillingAdjustmentController extends BaseController
                         $row[] = "<span class='btn btn-sm btn-outline-success' data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Rejected</span>";
                     }
                 }
-                if($value->payment_status == 0)
-                {
-                    $row[] = "<span class='btn btn-sm btn-outline-danger'>Not Adjusted</span>";
-                }else {
-                    $row[] = "<span class='btn btn-sm btn-outline-success'>Adjusted</span>";
-                }
+                $row[] = $value->ijo->type == 1 ? "<span class='btn btn-sm btn-outline-primary'>Regular</span>" : "<span class='btn btn-sm btn-outline-warning'>Service</span>";
+                $row[] = $value->payment_status == 0 ? "<span class='btn btn-sm btn-outline-danger'>Not Adjusted</span>" : ($value->payment_status == 1 ? "<span class='btn btn-sm btn-outline-warning'>Partially Adjusted</span>" : "<span class='btn btn-sm btn-outline-success'>Adjusted</span>");
                 $data[] = $row;
             }
             return $this->datatable_draw($request->input('draw'),$this->model->count_all(),
@@ -226,19 +223,27 @@ class BillingAdjustmentController extends BaseController
     {
         $data['status'] = 'error';
         $bills = $this->model->with(['creator','ijo.iou'])->whereIn('id',$request->ids)->get();
+
         $creator = collect($bills)->pluck('created_by')->unique()->values()->all();
         if(count($creator) > 1)
         {
             $data['message'] = 'Bill creator must be same';
         }else{
-            $employee = collect($bills)->first()->creator;
-            $data['status'] = 'success';
-            $data['bills'] = $bills;
-            $data['employee'] = $employee->name.' ('.$employee->associate_id.')';
-            $data['ledger'] = EmployeeLedger::where('employee_id',$creator[0])->selectRaw("SUM(debit) - SUM(credit) as amount")->first();
-            $data['iou_list'] = IOU::where([['employee_id',$creator[0]],['aj_status','<>',2]])->whereNotNull('paid_by')
-            ->select('id','iou_code',DB::raw("total_amount - IFNULL(total_rcvd_amount,0) as due_amount"))
-            ->get();
+            $mixedBillExistCheck = $bills->map(function($q){
+                return $q->ijo->type;
+            })->unique()->filter()->all();
+            if(count($mixedBillExistCheck) > 1){
+                $data['message'] = 'The service bill must be adjusted separately.';
+            }else{
+                $employee = collect($bills)->first()->creator;
+                $data['status'] = 'success';
+                $data['bills'] = $bills;
+                $data['employee'] = $employee->name.' ('.$employee->associate_id.')';
+                $data['ledger'] = EmployeeLedger::where('employee_id',$creator[0])->selectRaw("SUM(debit) - SUM(credit) as amount")->first();
+                $data['iou_list'] = IOU::where([['employee_id',$creator[0]],['aj_status','<>',2]])->whereNotNull('paid_by')
+                ->select('id','iou_code',DB::raw("total_amount - IFNULL(total_rcvd_amount,0) as due_amount"))
+                ->get();
+            }
         }
         return response()->json($data);
     }
@@ -248,6 +253,7 @@ class BillingAdjustmentController extends BaseController
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
+
             $submit_bills = collect($request->bills)->keyBy('id');
             $total_adjusted_amount = 0;
             $billAmount = $request->sub_total_amount;
@@ -256,9 +262,11 @@ class BillingAdjustmentController extends BaseController
             $receivableAmount = $request->total_receivable_amount ?? 0;
             $payableAmount = $request->total_payable_amount ?? 0;
             $bills = $this->model->with(['creator','ijo'])->whereIn('id',collect($request->bills)->pluck('id')->all())->get();
-            $ijo_no = implode(', ',collect($bills)->map(function($q){
-                return ['ijo_no' => $q->ijo->reference_no];
-            })->pluck('ijo_no')->all());
+            $ijoData = collect($bills)->map(function($q){
+                return ['ijo_no' => $q->ijo->reference_no,'type' => $q->ijo->type];
+            });
+            $type = $ijoData->where('type',2)->count();
+            $ijo_no = implode(', ',$ijoData->pluck('ijo_no')->all());
 
             $employee = collect($bills)->first()->creator;
             $created_by = collect($bills)->first()->created_by;
@@ -373,7 +381,7 @@ class BillingAdjustmentController extends BaseController
                         return $i->total_amount - ($i->total_rcvd_amount ?? 0);
                     })->sum();
 
-                    if($iouAmount >= $billAmount)
+                    if(($iouAmount+$payableAmount) >= $billAmount)
                     {
                         foreach ($iou_list as $key => $iou) {
                             if($billAmount > 0)
@@ -394,7 +402,6 @@ class BillingAdjustmentController extends BaseController
                             }else{
                                 break;
                             }
-
                         }
                     }else{
                         DB::rollback();
@@ -450,167 +457,311 @@ class BillingAdjustmentController extends BaseController
                         ]);
 
 
-                        $json_data = (object)[
-                            'source_point' => 'BILL IOU ADJUSTMENT',
-                            'show_json_data' => 1,
-                            'details' => [
-                                ['key'=> 'BILL NO.','value'=> implode(', ',collect($bills)->pluck('bill_no')->all())],
-                                ['key'=> 'IJO NO.','value'=> $ijo_no],
-                                ['key'=> 'IOU NO.','value'=> implode(', ',collect($adjusted_ious)->pluck('iou_code')->all())],
-                                ['key'=> 'EMPLOYEE','value'=> $employee->name.' ['.$employee->associate_id.']'],
-                                ['key'=> 'AMOUNT','value'=> 'BDT '.number_format($request->sub_total_amount,2,'.',',')],
-
-                            ],
-                            'subject_id' => $bill_adjustment->id,
-                            'subject_type' => 'bill_iou_adjustment'
-                        ];
 
                         $item_data = [];
-                        array_push($item_data, [
-                            'cost_centre_id' => $cost_center_id,
-                            'chart_of_account_id' => $grir_acc_id,
-                            'debit' => number_format($request->sub_total_amount + $request->total_vat_amount + $request->total_tax_amount,2,'.',''),
-                            'credit' => 0,
-                            'narration' => "BILL IOU adjustment :: GR/IR debit ",
-                            'type' => 'bill_iou_adjustment',
-                            'source' => $bill_adjustment->id,
-                        ]);
-                        if($payableAmount > 0)
+                        $vatTaxData = [];
+                        $vat_tax_json_data = (Object)[];
+                        if($type > 0)
                         {
-                            array_push($item_data, [
-                                'cost_centre_id' => $cost_center_id,
-                                'chart_of_account_id' =>  $emp_adv_acc_id,
-                                'debit' => 0,
-                                'credit' => $total_adjusted_amount,
-                                'narration' => "BILL IOU adjustment:: employee advance credit". $employee->name.' ['.$employee->associate_id.']',
-                                'type' => 'bill_iou_adjustment',
-                                'source' => $bill_adjustment->id,
-                            ]);
-                            if($request->total_vat_amount > 0)
+                            $json_data = (object)[
+                                'source_point' => 'BILL IOU ADJUSTMENT',
+                                'show_json_data' => 1,
+                                'details' => [
+                                    ['key'=> 'BILL NO.','value'=> implode(', ',collect($bills)->pluck('bill_no')->all())],
+                                    ['key'=> 'IJO NO.','value'=> $ijo_no],
+                                    ['key'=> 'IOU NO.','value'=> implode(', ',collect($adjusted_ious)->pluck('iou_code')->all())],
+                                    ['key'=> 'EMPLOYEE','value'=> $employee->name.' ['.$employee->associate_id.']'],
+                                ],
+                                'subject_id' => $bill_adjustment->id,
+                                'subject_type' => 'bill_iou_adjustment'
+                            ];
+                            $vat_tax_json_data = (object)[
+                                'source_point' => 'BILL VAT & TAX',
+                                'show_json_data' => 1,
+                                'details' => [
+                                    ['key'=> 'BILL NO.','value'=> implode(', ',collect($bills)->pluck('bill_no')->all())],
+                                    ['key'=> 'IJO NO.','value'=> $ijo_no],
+                                ],
+                                'subject_id' => $bill_adjustment->id,
+                                'subject_type' => 'bill_iou_adjustment'
+                            ];
+                            $bill_products = DB::table('pms.purchase_order_items as poi')
+                            ->join('pms.billing_master as bm','poi.po_id','bm.po_id')
+                            ->join('pms.products as p','poi.product_id','p.id')
+                            ->whereIn('bm.id',collect($bills)->pluck('id')->all())
+                            ->select('poi.sub_total_price','poi.vat','poi.total_price','poi.service_account_id','bm.id','p.sku','p.name')->get();
+                            $serviceAmount = 0;
+                            $serviceTaxAmount = 0;
+                            $serviceVatAmount = 0;
+                            if($bill_products->whereNull('service_account_id')->count() > 0)
                             {
+                                DB::rollback();
+                                $data['message'] = 'Some products ledger account head is missing!';
+                                return response()->json($data);
+                            }else{
+                                $bill_products = $bill_products->groupBy('id');
+
+                                foreach ($bill_products as $billId => $bill_product) {
+                                    foreach ($bill_product as $product) {
+                                        $productTaxPct = isset($submit_bills[$billId]) ? $submit_bills[$billId]['tax_pct'] : 0;
+                                        $productTaxAmount = ceil($product->sub_total_price * ($productTaxPct/100));
+                                        $productAmount = number_format($product->sub_total_price - $productTaxAmount,2,'.','');
+                                        $productVatAmount = $product->vat ?? 0;
+                                        $serviceAmount += $productAmount;
+                                        $serviceTaxAmount +=  $productTaxAmount;
+                                        $serviceVatAmount +=  $productVatAmount;
+                                        array_push($item_data, [
+                                            'cost_centre_id' => $cost_center_id,
+                                            'chart_of_account_id' => $product->service_account_id,
+                                            'debit' => $productAmount,
+                                            'credit' => 0,
+                                            'narration' => "Purchase bill adjustment",
+                                            'type' => 'bill_iou_adjustment',
+                                            'source' => $bill_adjustment->id,
+                                        ]);
+                                        if($productTaxAmount > 0 || $productVatAmount > 0)
+                                        {
+                                            array_push($vatTaxData, [
+                                                'cost_centre_id' => $cost_center_id,
+                                                'chart_of_account_id' => $product->service_account_id,
+                                                'debit' => ($productTaxAmount + $productVatAmount),
+                                                'credit' => 0,
+                                                'narration' => "Purchase bill adjustment",
+                                                'type' => 'bill_adjustment_vat_tax',
+                                                'source' => $bill_adjustment->id,
+                                            ]);
+                                            $vat_tax_json_data->details[] = ['key'=> 'PRODUCT','value'=> "$product->name ($product->sku) [Vat: $productVatAmount & Tax: $productTaxAmount]"];
+                                        }
+                                    }
+                                }
+                                $json_data->details[] = ['key'=> 'BILL AMOUNT','value'=> 'BDT '.number_format($serviceAmount,2,'.',',')];
                                 array_push($item_data, [
+                                    'cost_centre_id' => $cost_center_id,
+                                    'chart_of_account_id' =>  $emp_adv_acc_id,
+                                    'debit' => 0,
+                                    'credit' => $total_adjusted_amount,
+                                    'narration' => "Purchase bill adjustment ". $employee->name.' ['.$employee->associate_id.']',
+                                    'type' => 'bill_iou_adjustment',
+                                    'source' => $bill_adjustment->id,
+                                ]);
+                                if($payableAmount > 0)
+                                {
+                                    array_push($item_data, [
+                                        'cost_centre_id' => $cost_center_id,
+                                        'chart_of_account_id' => $cash_acc_id ,
+                                        'debit' => 0,
+                                        'credit' => $payableAmount,
+                                        'narration' => "Purchase bill adjustment :: cash paid",
+                                        'type' => 'bill_iou_adjustment',
+                                        'source' => $bill_adjustment->id
+                                    ]);
+                                    $json_data->details[] = ['key'=> 'CASH PAID AMOUNT','value'=> 'BDT '.number_format($payableAmount,2,'.',',')];
+                                }
+                                if($receivableAmount > 0){
+                                    array_push($item_data, [
+                                        'cost_centre_id' => $cost_center_id,
+                                        'chart_of_account_id' => $cash_acc_id ,
+                                        'debit' => $receivableAmount,
+                                        'credit' => 0,
+                                        'narration' => "Purchase bill adjustment :: cash received from ". $employee->name.' ['.$employee->associate_id.']',
+                                        'type' => 'bill_iou_adjustment',
+                                        'source' => $bill_adjustment->id
+                                    ]);
+                                    $json_data->details[] = ['key'=> 'CASH RECEIVED AMOUNT','value'=> 'BDT '.number_format($receivableAmount,2,'.',',')];
+                                }
+                            }
+
+                            if($serviceVatAmount > 0)
+                            {
+                                array_push($vatTaxData, [
                                     'cost_centre_id' => $cost_center_id,
                                     'chart_of_account_id' => $vat_acc_id ,
                                     'debit' => 0,
-                                    'credit' => $request->total_vat_amount,
+                                    'credit' => $serviceVatAmount,
                                     'narration' => "Bill IOU adjustment :: vat credit",
-                                    'type' => 'bill_iou_adjustment',
+                                    'type' => 'bill_adjustment_vat_tax',
                                     'source' => $bill_adjustment->id
                                 ]);
-                                $json_data->details[] = ['key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($request->total_vat_amount,2,'.',',')];
+                                $vat_tax_json_data->details[] = ['key'=> 'VAT AMOUNT','value'=> 'BDT '.$serviceVatAmount];
                             }
-                            if($request->total_tax_amount > 0)
+                            if($serviceTaxAmount > 0)
                             {
-                                array_push($item_data, [
+                                array_push($vatTaxData, [
                                     'cost_centre_id' => $cost_center_id,
                                     'chart_of_account_id' => $tax_acc_id ,
                                     'debit' => 0,
-                                    'credit' => $request->total_tax_amount,
+                                    'credit' => $serviceTaxAmount,
                                     'narration' => "Bill IOU adjustment :: tax credit",
-                                    'type' => 'bill_iou_adjustment',
+                                    'type' => 'bill_adjustment_vat_tax',
                                     'source' => $bill_adjustment->id
                                 ]);
-                                $json_data->details[] = ['key'=> 'TAX AMOUNT','value'=> 'BDT '.number_format($request->total_tax_amount,2,'.',',')];
+                                $vat_tax_json_data->details[] = ['key'=> 'TAX AMOUNT','value'=> 'BDT '.$serviceTaxAmount];
                             }
-                            array_push($item_data, [
-                                'cost_centre_id' => $cost_center_id,
-                                'chart_of_account_id' => $cash_acc_id ,
-                                'debit' => 0,
-                                'credit' => $payableAmount,
-                                'narration' => "Bill IOU adjustment :: cash paid",
-                                'type' => 'bill_iou_adjustment',
-                                'source' => $bill_adjustment->id
-                            ]);
-                            $json_data->details[] = ['key'=> 'CASH PAID AMOUNT','value'=> 'BDT '.number_format($payableAmount,2,'.',',')];
-                        }elseif($receivableAmount > 0){
-                            array_push($item_data, [
-                                'cost_centre_id' => $cost_center_id,
-                                'chart_of_account_id' =>  $emp_adv_acc_id,
-                                'debit' => 0,
-                                'credit' => $total_adjusted_amount,
-                                'narration' => "BILL IOU adjustment :: employee advance credit ". $employee->name.' ['.$employee->associate_id.']',
-                                'type' => 'bill_iou_adjustment',
-                                'source' => $bill_adjustment->id,
-                            ]);
-                            if($request->total_vat_amount > 0)
-                            {
-                                array_push($item_data, [
-                                    'cost_centre_id' => $cost_center_id,
-                                    'chart_of_account_id' => $vat_acc_id ,
-                                    'debit' => 0,
-                                    'credit' => $request->total_vat_amount,
-                                    'narration' => "Bill IOU adjustment :: vat credit",
-                                    'type' => 'bill_iou_adjustment',
-                                    'source' => $bill_adjustment->id
-                                ]);
-                                $json_data->details[] = ['key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($request->total_vat_amount,2,'.',',')];
-                            }
-                            if($request->total_tax_amount > 0)
-                            {
-                                array_push($item_data, [
-                                    'cost_centre_id' => $cost_center_id,
-                                    'chart_of_account_id' => $tax_acc_id ,
-                                    'debit' => 0,
-                                    'credit' => $request->total_tax_amount,
-                                    'narration' => "Bill IOU adjustment :: tax credit",
-                                    'type' => 'bill_iou_adjustment',
-                                    'source' => $bill_adjustment->id
-                                ]);
-                                $json_data->details[] = ['key'=> 'TAX AMOUNT','value'=> 'BDT '.number_format($request->total_tax_amount,2,'.',',')];
-                            }
-                            array_push($item_data, [
-                                'cost_centre_id' => $cost_center_id,
-                                'chart_of_account_id' => $cash_acc_id ,
-                                'debit' => $receivableAmount,
-                                'credit' => 0,
-                                'narration' => "BILL IOU adjustment :: cash received from ". $employee->name.' ['.$employee->associate_id.']',
-                                'type' => 'bill_iou_adjustment',
-                                'source' => $bill_adjustment->id
-                            ]);
-                            $json_data->details[] = ['key'=> 'CASH RECEIVED AMOUNT','value'=> 'BDT '.number_format($receivableAmount,2,'.',',')];
 
                         }else{
-                            if($request->total_vat_amount > 0)
-                            {
-                                array_push($item_data, [
-                                    'cost_centre_id' => $cost_center_id,
-                                    'chart_of_account_id' => $vat_acc_id ,
-                                    'debit' => 0,
-                                    'credit' => $request->total_vat_amount,
-                                    'narration' => "Bill IOU adjustment :: vat credit",
-                                    'type' => 'bill_iou_adjustment',
-                                    'source' => $bill_adjustment->id
-                                ]);
-                                $json_data->details[] = ['key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($request->total_vat_amount,2,'.',',')];
-                            }
-                            if($request->total_tax_amount > 0)
-                            {
-                                array_push($item_data, [
-                                    'cost_centre_id' => $cost_center_id,
-                                    'chart_of_account_id' => $tax_acc_id ,
-                                    'debit' => 0,
-                                    'credit' => $request->total_tax_amount,
-                                    'narration' => "Bill IOU adjustment :: tax credit",
-                                    'type' => 'bill_iou_adjustment',
-                                    'source' => $bill_adjustment->id
-                                ]);
-                                $json_data->details[] = ['key'=> 'TAX AMOUNT','value'=> 'BDT '.number_format($request->total_tax_amount,2,'.',',')];
-                            }
+                            $json_data = (object)[
+                                'source_point' => 'BILL IOU ADJUSTMENT',
+                                'show_json_data' => 1,
+                                'details' => [
+                                    ['key'=> 'BILL NO.','value'=> implode(', ',collect($bills)->pluck('bill_no')->all())],
+                                    ['key'=> 'IJO NO.','value'=> $ijo_no],
+                                    ['key'=> 'IOU NO.','value'=> implode(', ',collect($adjusted_ious)->pluck('iou_code')->all())],
+                                    ['key'=> 'EMPLOYEE','value'=> $employee->name.' ['.$employee->associate_id.']'],
+                                    ['key'=> 'AMOUNT','value'=> 'BDT '.number_format($request->sub_total_amount,2,'.',',')],
+                                ],
+                                'subject_id' => $bill_adjustment->id,
+                                'subject_type' => 'bill_iou_adjustment'
+                            ];
                             array_push($item_data, [
                                 'cost_centre_id' => $cost_center_id,
-                                'chart_of_account_id' => $emp_adv_acc_id,
-                                'debit' => 0,
-                                'credit' => $total_adjusted_amount,
-                                'narration' => "BILL IOU adjustment :: employee advance credit  ". $employee->name.' ['.$employee->associate_id.']',
+                                'chart_of_account_id' => $grir_acc_id,
+                                'debit' => number_format($request->sub_total_amount + $request->total_vat_amount + $request->total_tax_amount,2,'.',''),
+                                'credit' => 0,
+                                'narration' => "BILL IOU adjustment :: GR/IR debit ",
                                 'type' => 'bill_iou_adjustment',
-                                'source' => $bill_adjustment->id
+                                'source' => $bill_adjustment->id,
                             ]);
+                            if($payableAmount > 0)
+                            {
+                                array_push($item_data, [
+                                    'cost_centre_id' => $cost_center_id,
+                                    'chart_of_account_id' =>  $emp_adv_acc_id,
+                                    'debit' => 0,
+                                    'credit' => $total_adjusted_amount,
+                                    'narration' => "BILL IOU adjustment:: employee advance credit". $employee->name.' ['.$employee->associate_id.']',
+                                    'type' => 'bill_iou_adjustment',
+                                    'source' => $bill_adjustment->id,
+                                ]);
+                                if($request->total_vat_amount > 0)
+                                {
+                                    array_push($item_data, [
+                                        'cost_centre_id' => $cost_center_id,
+                                        'chart_of_account_id' => $vat_acc_id ,
+                                        'debit' => 0,
+                                        'credit' => $request->total_vat_amount,
+                                        'narration' => "Bill IOU adjustment :: vat credit",
+                                        'type' => 'bill_iou_adjustment',
+                                        'source' => $bill_adjustment->id
+                                    ]);
+                                    $json_data->details[] = ['key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($request->total_vat_amount,2,'.',',')];
+                                }
+                                if($request->total_tax_amount > 0)
+                                {
+                                    array_push($item_data, [
+                                        'cost_centre_id' => $cost_center_id,
+                                        'chart_of_account_id' => $tax_acc_id ,
+                                        'debit' => 0,
+                                        'credit' => $request->total_tax_amount,
+                                        'narration' => "Bill IOU adjustment :: tax credit",
+                                        'type' => 'bill_iou_adjustment',
+                                        'source' => $bill_adjustment->id
+                                    ]);
+                                    $json_data->details[] = ['key'=> 'TAX AMOUNT','value'=> 'BDT '.number_format($request->total_tax_amount,2,'.',',')];
+                                }
+                                array_push($item_data, [
+                                    'cost_centre_id' => $cost_center_id,
+                                    'chart_of_account_id' => $cash_acc_id ,
+                                    'debit' => 0,
+                                    'credit' => $payableAmount,
+                                    'narration' => "Bill IOU adjustment :: cash paid",
+                                    'type' => 'bill_iou_adjustment',
+                                    'source' => $bill_adjustment->id
+                                ]);
+                                $json_data->details[] = ['key'=> 'CASH PAID AMOUNT','value'=> 'BDT '.number_format($payableAmount,2,'.',',')];
+                            }elseif($receivableAmount > 0){
+                                array_push($item_data, [
+                                    'cost_centre_id' => $cost_center_id,
+                                    'chart_of_account_id' =>  $emp_adv_acc_id,
+                                    'debit' => 0,
+                                    'credit' => $total_adjusted_amount,
+                                    'narration' => "BILL IOU adjustment :: employee advance credit ". $employee->name.' ['.$employee->associate_id.']',
+                                    'type' => 'bill_iou_adjustment',
+                                    'source' => $bill_adjustment->id,
+                                ]);
+                                if($request->total_vat_amount > 0)
+                                {
+                                    array_push($item_data, [
+                                        'cost_centre_id' => $cost_center_id,
+                                        'chart_of_account_id' => $vat_acc_id ,
+                                        'debit' => 0,
+                                        'credit' => $request->total_vat_amount,
+                                        'narration' => "Bill IOU adjustment :: vat credit",
+                                        'type' => 'bill_iou_adjustment',
+                                        'source' => $bill_adjustment->id
+                                    ]);
+                                    $json_data->details[] = ['key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($request->total_vat_amount,2,'.',',')];
+                                }
+                                if($request->total_tax_amount > 0)
+                                {
+                                    array_push($item_data, [
+                                        'cost_centre_id' => $cost_center_id,
+                                        'chart_of_account_id' => $tax_acc_id ,
+                                        'debit' => 0,
+                                        'credit' => $request->total_tax_amount,
+                                        'narration' => "Bill IOU adjustment :: tax credit",
+                                        'type' => 'bill_iou_adjustment',
+                                        'source' => $bill_adjustment->id
+                                    ]);
+                                    $json_data->details[] = ['key'=> 'TAX AMOUNT','value'=> 'BDT '.number_format($request->total_tax_amount,2,'.',',')];
+                                }
+                                array_push($item_data, [
+                                    'cost_centre_id' => $cost_center_id,
+                                    'chart_of_account_id' => $cash_acc_id ,
+                                    'debit' => $receivableAmount,
+                                    'credit' => 0,
+                                    'narration' => "BILL IOU adjustment :: cash received from ". $employee->name.' ['.$employee->associate_id.']',
+                                    'type' => 'bill_iou_adjustment',
+                                    'source' => $bill_adjustment->id
+                                ]);
+                                $json_data->details[] = ['key'=> 'CASH RECEIVED AMOUNT','value'=> 'BDT '.number_format($receivableAmount,2,'.',',')];
+
+                            }else{
+                                if($request->total_vat_amount > 0)
+                                {
+                                    array_push($item_data, [
+                                        'cost_centre_id' => $cost_center_id,
+                                        'chart_of_account_id' => $vat_acc_id ,
+                                        'debit' => 0,
+                                        'credit' => $request->total_vat_amount,
+                                        'narration' => "Bill IOU adjustment :: vat credit",
+                                        'type' => 'bill_iou_adjustment',
+                                        'source' => $bill_adjustment->id
+                                    ]);
+                                    $json_data->details[] = ['key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($request->total_vat_amount,2,'.',',')];
+                                }
+                                if($request->total_tax_amount > 0)
+                                {
+                                    array_push($item_data, [
+                                        'cost_centre_id' => $cost_center_id,
+                                        'chart_of_account_id' => $tax_acc_id ,
+                                        'debit' => 0,
+                                        'credit' => $request->total_tax_amount,
+                                        'narration' => "Bill IOU adjustment :: tax credit",
+                                        'type' => 'bill_iou_adjustment',
+                                        'source' => $bill_adjustment->id
+                                    ]);
+                                    $json_data->details[] = ['key'=> 'TAX AMOUNT','value'=> 'BDT '.number_format($request->total_tax_amount,2,'.',',')];
+                                }
+                                array_push($item_data, [
+                                    'cost_centre_id' => $cost_center_id,
+                                    'chart_of_account_id' => $emp_adv_acc_id,
+                                    'debit' => 0,
+                                    'credit' => $total_adjusted_amount,
+                                    'narration' => "BILL IOU adjustment :: employee advance credit  ". $employee->name.' ['.$employee->associate_id.']',
+                                    'type' => 'bill_iou_adjustment',
+                                    'source' => $bill_adjustment->id
+                                ]);
+                            }
+                            $json_data->details[] =['key'=> 'BILL AMOUNT','value'=> 'BDT '.number_format($request->total_bill_amount,2,'.',',')];
                         }
-                        $json_data->details[] =['key'=> 'BILL AMOUNT','value'=> 'BDT '.number_format($request->total_bill_amount,2,'.',',')];
 
                         if(collect($item_data)->sum('debit') == collect($item_data)->sum('credit'))
                         {
                             $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill IOU Adjustment', $item_data,$exchangeRateId, 0, 0, 0, $cost_center_id, $json_data);
+                            if(count($vatTaxData)>0)
+                            {
+                                $vatTaxJournal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax', $vatTaxData,$exchangeRateId, 0, 0, 0, $cost_center_id, $vat_tax_json_data);
+                            }
                             if($journal['success'] == true)
                             {
                                 EmployeeLedger::create([

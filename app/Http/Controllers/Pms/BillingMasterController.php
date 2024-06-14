@@ -43,7 +43,10 @@ class BillingMasterController extends BaseController
 
     public function bill_po_list()
     {
-        return response()->json(PurchaseOrder::whereHas('relGoodReceiveNote')->with('relQuotation.relSuppliers')->where([['bill_status','<>',1],['is_send','yes']])->get());
+        $regularPurchase = PurchaseOrder::whereHas('relGoodReceiveNote')->with('relQuotation.relSuppliers')->where([['bill_status','<>',1],['is_send','yes']])->get();
+        $servicePurchase = PurchaseOrder::with(['relQuotation.relSuppliers'])->where([['bill_status','<>',1],['is_send','yes']])->get();
+        $purchaseOrders  = collect($regularPurchase)->merge($servicePurchase);
+        return response()->json($purchaseOrders);
     }
 
     public function dataTable(Request $request)
@@ -222,25 +225,37 @@ class BillingMasterController extends BaseController
     public function grn_list(int $po_id)
     {
         $data['status'] = 'error';
-        $grn_list = GoodsReceivedNote::where([['purchase_order_id',$po_id],['bill_status','<>',1]])->get();
-        if(!$grn_list->isEmpty())
+        $purchaseOrder = PurchaseOrder::with('relPurchaseOrderItems.relProduct.category')->find($po_id);
+        if($purchaseOrder->type == 2)
         {
             $data['status'] = 'success';
-            $data['grn_list'] = $grn_list;
+            $data['po'] = $purchaseOrder;
+        }else{
+             $grn_list = GoodsReceivedNote::where([['purchase_order_id',$po_id],['bill_status','<>',1]])->get();
+            if(!$grn_list->isEmpty())
+            {
+                $data['status'] = 'success';
+                $data['grn_list'] = $grn_list;
+            }
         }
+
         return response()->json($data);
     }
 
     public function store(Request $request)
     {
         $data['status'] = 'error';
-
-        $validator = Validator::make($request->all(), [
+        $rules = [
             'bill_no'  => "required",
-            'grn_id'  => "required|array",
             'invoice_file' => 'mimes:jpeg,jpg,png,gif,pdf|required',
             'vat_challan_file' => 'mimes:jpeg,jpg,png,gif,pdf|nullable'
-        ]);
+        ];
+        if($request->type == 1)
+        {
+            $rules['grn_id']  = "required|array";
+        }
+
+        $validator = Validator::make($request->all(), $rules);
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
                 $data["message"][] = $message;
@@ -267,29 +282,33 @@ class BillingMasterController extends BaseController
             $billing_master = $this->model->create($collection);
             if($billing_master)
             {
-                if(isset($request->grn_id) && count($request->grn_id) > 0)
+                $purchase_order = PurchaseOrder::with('relPurchaseOrderItems')->find($request->po_id);
+                if($request->type == 1)
                 {
-                    foreach ($request->grn_id as $grn_id) {
-                        $billing_child = BillingChild::create(['bm_id' => $billing_master->id,'grn_id' => $grn_id]);
-                        if($billing_child)
-                        {
-                            GoodsReceivedNote::find($grn_id)->update(['bill_status'=>1]);
+                    if(isset($request->grn_id) && count($request->grn_id) > 0)
+                    {
+                        foreach ($request->grn_id as $grn_id) {
+                            $billing_child = BillingChild::create(['bm_id' => $billing_master->id,'grn_id' => $grn_id]);
+                            if($billing_child)
+                            {
+                                GoodsReceivedNote::find($grn_id)->update(['bill_status'=>1]);
+                            }
                         }
+                        $po_bills_grn = DB::table('pms.billing_master as bm')
+                        ->join('pms.billing_child as bc','bm.id','bc.bm_id')
+                        ->where('bm.po_id',$billing_master->po_id)
+                        ->pluck('bc.grn_id')->toArray();
+
+                        $total_bill_grn_qty = DB::table('pms.goods_received_items as gri')
+                        ->join('pms.goods_received_notes as grn','gri.goods_received_note_id','grn.id')
+                        ->whereIn('grn.id',$po_bills_grn)
+                        ->sum('qty');
+                        $purchase_order->bill_status = $purchase_order->relPurchaseOrderItems->sum('qty') == $total_bill_grn_qty ? 1 : 0;
                     }
-                    $po_bills_grn = DB::table('pms.billing_master as bm')
-                    ->join('pms.billing_child as bc','bm.id','bc.bm_id')
-                    ->where('bm.po_id',$billing_master->po_id)
-                    ->pluck('bc.grn_id')->toArray();
-
-                    $total_bill_grn_qty = DB::table('pms.goods_received_items as gri')
-                    ->join('pms.goods_received_notes as grn','gri.goods_received_note_id','grn.id')
-                    ->whereIn('grn.id',$po_bills_grn)
-                    ->sum('qty');
-
-                    $purchase_order = PurchaseOrder::with('relPurchaseOrderItems')->find($request->po_id);
-                    $purchase_order->bill_status = $purchase_order->relPurchaseOrderItems->sum('qty') == $total_bill_grn_qty ? 1 : 0;
-                    $purchase_order->update();
+                }else{
+                    $purchase_order->bill_status = 1;
                 }
+                $purchase_order->update();
                 $data['status'] = 'success';
                 $data['message'] = 'Bill data saved successfully';
             }else{
@@ -305,42 +324,51 @@ class BillingMasterController extends BaseController
 
     public function billDetails(int $id)
     {
-        $bill = $this->model->with(['bill_grn','purchase_order.unit','purchase_order.purchaseOrderRequisitions.requisition','supplier','creator','auditor','auditor_head'])->find($id);
+        $bill = $this->model->with(['bill_grn.relGoodsReceivedItems','purchase_order.unit','purchase_order.relPurchaseOrderItems.relProduct.category',
+        'purchase_order.purchaseOrderRequisitions.requisition','supplier','creator','auditor','auditor_head'])->find($id);
         return view('pms.backend.pages.billing.bill-details',compact('bill'))->render();
     }
 
     public function edit(int $id)
     {
-        $bill = $this->model->with(['bill_child','purchase_order','supplier'])->find($id);
-        $grn_list = DB::table('pms.goods_received_notes')->select('id as grn_id','reference_no','grn_reference_no','grn_date as received_date','challan','challan_file','total_price','vat','gross_price',DB::raw("'0' as is_checked"))->where([['purchase_order_id',$bill->po_id],['bill_status','<>',1]])->get();
-        $bill->grn_list = collect($bill->bill_child)->map(function($q){
-            return (Object)[
-                'grn_id' => $q->grn_id,
-                'reference_no' => $q->grn->reference_no,
-                'grn_reference_no' => $q->grn->grn_reference_no,
-                'received_date' => $q->grn->grn_date,
-                'challan' => $q->grn->challan,
-                'challan_file' => $q->grn->challan_file,
-                'total_price' => $q->grn->total_price,
-                'vat' => $q->grn->vat,
-                'gross_price' => $q->grn->gross_price,
-                'is_checked'  => '1'
-            ];
-        })->merge($grn_list);
-        unset($bill->bill_child);
+        $bill = $this->model->with(['bill_child','purchase_order.relPurchaseOrderItems.relProduct.category','supplier'])->find($id);
+        if($bill->purchase_order->type == 1)
+        {
+            $grn_list = DB::table('pms.goods_received_notes')->select('id as grn_id','reference_no','grn_reference_no','grn_date as received_date','challan','challan_file','total_price','vat','gross_price',DB::raw("'0' as is_checked"))->where([['purchase_order_id',$bill->po_id],['bill_status','<>',1]])->get();
+            $bill->grn_list = collect($bill->bill_child)->map(function($q){
+                return (Object)[
+                    'grn_id' => $q->grn_id,
+                    'reference_no' => $q->grn->reference_no,
+                    'grn_reference_no' => $q->grn->grn_reference_no,
+                    'received_date' => $q->grn->grn_date,
+                    'challan' => $q->grn->challan,
+                    'challan_file' => $q->grn->challan_file,
+                    'total_price' => $q->grn->total_price,
+                    'vat' => $q->grn->vat,
+                    'gross_price' => $q->grn->gross_price,
+                    'is_checked'  => '1'
+                ];
+            })->merge($grn_list);
+            unset($bill->bill_child);
+        }
+
         return response()->json($bill);
     }
 
     public function update(Request $request)
     {
         $data['status'] = 'error';
-
-        $validator = Validator::make($request->all(), [
+        $rules = [
             'bill_no'  => "required",
-            'grn_id'  => "required|array",
             'invoice_file' => 'mimes:jpeg,jpg,png,gif,pdf|nullable',
             'vat_challan_file' => 'mimes:jpeg,jpg,png,gif,pdf|nullable'
-        ]);
+        ];
+        if($request->type == 1)
+        {
+            $rules['grn_id']  = "required|array";
+        }
+
+        $validator = Validator::make($request->all(), $rules);
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
                 $data["message"][] = $message;
@@ -381,37 +409,44 @@ class BillingMasterController extends BaseController
             $billing_master->update($collection);
             if($billing_master)
             {
-                if(isset($request->grn_id) && count($request->grn_id) > 0)
+                $purchase_order = PurchaseOrder::with('relPurchaseOrderItems')->find($billing_master->po_id);
+                if($request->type == 1)
                 {
-                    $new_grn_id = $request->grn_id;
-                    $old_grn_id = collect($billing_master->bill_grn)->pluck('id')->all();
-                    $removed_grn_id = array_diff($old_grn_id,$new_grn_id);
-                    foreach ($request->grn_id as $grn_id) {
-                        $billing_child = BillingChild::updateOrCreate(['bm_id' => $billing_master->id,'grn_id' => $grn_id],['bm_id' => $billing_master->id,'grn_id' => $grn_id]);
-                        if($billing_child)
-                        {
-                            GoodsReceivedNote::find($grn_id)->update(['bill_status'=>1]);
-                        }
-                    }
-                    if(count($removed_grn_id) > 0)
+                    if(isset($request->grn_id) && count($request->grn_id) > 0)
                     {
-                        BillingChild::whereIn('grn_id',$removed_grn_id)->delete();
-                        GoodsReceivedNote::whereIn('id',$removed_grn_id)->update(['bill_status'=>0]);
+                        $new_grn_id = $request->grn_id;
+                        $old_grn_id = collect($billing_master->bill_grn)->pluck('id')->all();
+                        $removed_grn_id = array_diff($old_grn_id,$new_grn_id);
+                        foreach ($request->grn_id as $grn_id) {
+                            $billing_child = BillingChild::updateOrCreate(['bm_id' => $billing_master->id,'grn_id' => $grn_id],['bm_id' => $billing_master->id,'grn_id' => $grn_id]);
+                            if($billing_child)
+                            {
+                                GoodsReceivedNote::find($grn_id)->update(['bill_status'=>1]);
+                            }
+                        }
+                        if(count($removed_grn_id) > 0)
+                        {
+                            BillingChild::whereIn('grn_id',$removed_grn_id)->delete();
+                            GoodsReceivedNote::whereIn('id',$removed_grn_id)->update(['bill_status'=>0]);
+                        }
+                        $po_bills_grn = DB::table('pms.billing_master as bm')
+                        ->join('pms.billing_child as bc','bm.id','bc.bm_id')
+                        ->where('bm.po_id',$billing_master->po_id)
+                        ->pluck('bc.grn_id')->toArray();
+
+                        $total_bill_grn_qty = DB::table('pms.goods_received_items as gri')
+                        ->join('pms.goods_received_notes as grn','gri.goods_received_note_id','grn.id')
+                        ->whereIn('grn.id',$po_bills_grn)
+                        ->sum('qty');
+
+
+                        $purchase_order->bill_status = $purchase_order->relPurchaseOrderItems->sum('qty') == $total_bill_grn_qty ? 1 : 0;
+
                     }
-                    $po_bills_grn = DB::table('pms.billing_master as bm')
-                    ->join('pms.billing_child as bc','bm.id','bc.bm_id')
-                    ->where('bm.po_id',$billing_master->po_id)
-                    ->pluck('bc.grn_id')->toArray();
-
-                    $total_bill_grn_qty = DB::table('pms.goods_received_items as gri')
-                    ->join('pms.goods_received_notes as grn','gri.goods_received_note_id','grn.id')
-                    ->whereIn('grn.id',$po_bills_grn)
-                    ->sum('qty');
-
-                    $purchase_order = PurchaseOrder::with('relPurchaseOrderItems')->find($billing_master->po_id);
-                    $purchase_order->bill_status = $purchase_order->relPurchaseOrderItems->sum('qty') == $total_bill_grn_qty ? 1 : 0;
-                    $purchase_order->update();
+                }else{
+                    $purchase_order->bill_status = 1;
                 }
+                $purchase_order->update();
                 $data['status'] = 'success';
                 $data['message'] = 'Bill data updated successfully';
             }else{
@@ -429,8 +464,13 @@ class BillingMasterController extends BaseController
     public function sendToAudit(int $id)
     {
         $data['status'] = 'error';
-        $bill = $this->model->with('bill_grn')->findOrFail($id);
-        if(collect($bill->bill_grn)->count() == collect($bill->bill_grn)->where('grn_status',1)->count())
+        $flag = false;
+        $bill = $this->model->with(['purchase_order','bill_grn'])->findOrFail($id);
+        if($bill->purchase_order->type == 1)
+        {
+            $flag = collect($bill->bill_grn)->count() == collect($bill->bill_grn)->where('grn_status',1)->count() ? false : true;
+        }
+        if(!$flag)
         {
             $history = [];
             $history[] = (Object)[
@@ -463,8 +503,13 @@ class BillingMasterController extends BaseController
         DB::beginTransaction();
         try {
             $journal_flag = false;
-            $bill = $this->model->with(['purchase_order.relQuotation','supplier','bill_grn'])->findOrFail($request->id);
-            if(collect($bill->bill_grn)->count() == collect($bill->bill_grn)->where('grn_status',1)->count())
+            $flag = false;
+            $bill = $this->model->with(['purchase_order.relQuotation','purchase_order.relPurchaseOrderItems','supplier','bill_grn'])->findOrFail($request->id);
+            if($bill->purchase_order->type == 1)
+            {
+                $flag = collect($bill->bill_grn)->count() == collect($bill->bill_grn)->where('grn_status',1)->count() ? false : true;
+            }
+            if(!$flag)
             {
                 $history = json_decode($bill->history);
                 $dateTime = date('d-M-Y h:i:s A');
@@ -546,16 +591,40 @@ class BillingMasterController extends BaseController
                         'subject_id' => $bill->id,
                         'subject_type' => 'po-bill',
                     ];
-
-                    $array = array([
-                        'cost_centre_id' => $po->cost_centre_id,
-                        'chart_of_account_id' => accountDefaultSettings()['grir_account'],
-                        'debit' => $bill->bill_amount,
-                        'credit' => 0,
-                        'narration' => 'Bill Approval :: GR/IR Debit',
-                        'type' => 'po-bill',
-                        'source' => $bill->id
-                    ], [
+                    $entry_data = [];
+                    if($bill->purchase_order->type == 1)
+                    {
+                        $entry_data[] = [
+                            'cost_centre_id' => $po->cost_centre_id,
+                            'chart_of_account_id' => accountDefaultSettings()['grir_account'],
+                            'debit' => $bill->bill_amount,
+                            'credit' => 0,
+                            'narration' => 'Bill Approval :: GR/IR Debit',
+                            'type' => 'po-bill',
+                            'source' => $bill->id
+                        ];
+                    }else{
+                        $products = $bill->purchase_order->relPurchaseOrderItems;
+                        if(collect($products)->whereNull('service_account_id')->count() > 0)
+                        {
+                            DB::rollback();
+                            $data['message'] = 'Some products ledger account head is missing!';
+                            return response()->json($data);
+                        }else{
+                            foreach ($products as $product) {
+                                $entry_data[] = [
+                                    'cost_centre_id' => $po->cost_centre_id,
+                                    'chart_of_account_id' => $product->service_account_id,
+                                    'debit' => $product->total_price,
+                                    'credit' => 0,
+                                    'narration' => 'Bill Approval :: Service Debit',
+                                    'type' => 'po-bill',
+                                    'source' => $bill->id
+                                ];
+                            }
+                        }
+                    }
+                    $entry_data[] = [
                         'cost_centre_id' => $po->cost_centre_id,
                         'chart_of_account_id' => (isset($bill->supplier->payable_account_id) && $bill->supplier->payable_account_id > 0 ? $bill->supplier->payable_account_id : accountDefaultSettings()['supplier_payable_account']),
                         'debit' => 0,
@@ -563,9 +632,9 @@ class BillingMasterController extends BaseController
                         'narration' => 'Bill Approval :: Supplier Payable Credit',
                         'type' => 'po-bill',
                         'source' => $bill->id
-                    ]);
+                    ];
 
-                    $entry = saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($bill->bill_date)), 1, '', 'Bill Approval', $array, $exchange_rate, 0, 0, 0, getCostCentreCompany($po->cost_centre_id),$json_data);
+                    $entry = saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($bill->bill_date)), 1, '', 'Bill Approval', $entry_data, $exchange_rate, 0, 0, 0, getCostCentreCompany($po->cost_centre_id),$json_data);
                     if ($entry['success']) {
                         PurchaseOrderEntry::create([
                             'supplier_id' => $bill->supplier_id,

@@ -179,14 +179,14 @@ class RequisitionController extends Controller
                     return $status;
                 })
                 ->editColumn('reference_requisition', function($requisition){
-                    return isset($requisition->reference_requisition->reference_no) ? $requisition->reference_requisition->reference_no : null;
+                    return isset($requisition->reference_requisition->reference_no) ? optional($requisition->reference_requisition)->reference_no : null;
                 })
                 ->editColumn('ijo_no', function($requisition){
                     $ijo_no = '';
                     if(!$requisition->purchaseOrders->isEmpty())
                     {
                         foreach ($requisition->purchaseOrders as $po) {
-                            $ijo_no .= $po->purchaseOrder->reference_no;
+                            $ijo_no .= optional($po->purchaseOrder)->reference_no;
                         }
                     }
                     return $ijo_no;

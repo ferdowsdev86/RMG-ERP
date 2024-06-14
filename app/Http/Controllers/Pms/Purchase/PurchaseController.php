@@ -143,7 +143,11 @@ class PurchaseController extends Controller
                     $actions = '';
 
                     if($values->relGoodReceiveNote->count()==0){
-                        $actions .=' <a target="_blank" href="'.url('pms/purchase/edit',$values->id).'"  title="Purchase Order Edit" class="btn btn-xs btn-success m-1"><i class="fa fa-edit"></i></a>';
+                        if($values->is_send=='no')
+                        {
+                            $actions .=' <a target="_blank" href="'.url('pms/purchase/edit',$values->id).'"  title="Purchase Order Edit" class="btn btn-xs btn-success m-1"><i class="fa fa-edit"></i></a>';
+                        }
+
 
                         if($options['send-po-to-supplier']){
                             if ($values->is_send=='no') {
@@ -154,7 +158,7 @@ class PurchaseController extends Controller
                             }
                         }
 
-                        if($options['po-cancel']){
+                        if($options['po-cancel'] && $values->is_send=='no'){
                             $actions .= '<a data-src="'.route('pms.purchase.cancel.po', $values->id).'" class="btn btn-xs btn-danger deletePo m-1" title="Cancel Purchase Order" onclick="poActions($(this))"><i class="las la-times-circle"></i></a>';
                         }
 
@@ -221,6 +225,7 @@ class PurchaseController extends Controller
                 'hr_unit_id' => $request->hr_unit_id,
                 'receiver_id' => $request->receiver_id,
                 'remarks' => $request->remarks,
+                'type' => $request->type,
                 'updated_by' => auth()->user()->id,
                 'updated_at' => date('Y-m-d H:i:s'),
             ]);
@@ -234,7 +239,11 @@ class PurchaseController extends Controller
                     ];
                     PurchaseOrderItem::find($item['id'])->update([
                         'product_id' => $item['replace_product_id'],
-                        'replaced_product_id' => $item['product_id']
+                        'replaced_product_id' => $item['product_id'],
+                        'coa_type' => $item['coa_type'],
+                        'inventory_account_id' => $item['coa_type'] ==  1 ? $item['account_id'] : '',
+                        'cwip_asset_account_id' => $item['coa_type'] ==  2 ? $item['account_id'] : '',
+                        'service_account_id' => $item['coa_type'] ==  3 ? $item['account_id'] : '',
                     ]);
                 }
             }

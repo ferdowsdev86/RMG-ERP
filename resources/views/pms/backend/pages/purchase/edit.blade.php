@@ -28,12 +28,6 @@
         color: white;
         cursor: pointer;
     }
-    .fa-spinner{
-        position: absolute;
-        top: 5px;
-        right: 10px;
-        color: #089bab;
-    }
 </style>
 @endsection
 
@@ -65,7 +59,7 @@
                         <form id="po_update_form">
                             @csrf
                             <div class="row">
-                                <div class="col-md-3">
+                                <div class="col">
                                     <div class="form-group">
                                         <label for="iou_date">Reference</label>
                                         <input type="text" disabled value="{{$purchaseOrder->reference_no}}" name="reference_no" id="reference_no" class="form-control">
@@ -80,7 +74,7 @@
                                     </div>
                                 </div> --}}
 
-                                <div class="col-md-4 col-sm-6">
+                                <div class="col">
                                     <p class="mb-1 font-weight-bold"><label for="type"><strong>{{ __('Unit') }}:<span class="text-danger">&nbsp;*</span></strong></label> </p>
                                     <div class="input-group input-group-md mb-3 d-">
                                         <select name="hr_unit_id" id="hr_unit_id"
@@ -94,7 +88,7 @@
                                         </select>
                                     </div>
                                 </div>
-                                <div class="col-md-4 col-sm-6 approver">
+                                <div class="col approver">
                                     <p class="mb-1 font-weight-bold"><label for="type"><strong>{{ __('Receive By') }}:<span class="text-danger">&nbsp;*</span></strong></label> </p>
                                     <div class="input-group input-group-md mb-3 d-">
                                         <select name="receiver_id" id="receiver_id"
@@ -108,7 +102,16 @@
                                         </select>
                                     </div>
                                 </div>
-
+                                <div class="col">
+                                    <p><label class="font-weight-bold" for="type"><strong>{{ __('Type') }} <span class="text-danger">*</span></strong></label></p>
+                                    <div class="input-group input-group-md mb-3 d-">
+                                        <select name="type" id="type" class="form-control rounded" required>
+                                            <option value="">Select Please</option>
+                                            <option value="1" {{$purchaseOrder->type == 1 ? 'selected' : ''}}>Regular</option>
+                                            <option value="2" {{$purchaseOrder->type == 2 ? 'selected' : ''}}>Service</option>
+                                        </select>
+                                    </div>
+                                </div>
 
                             </div>
                             <div class="row">
@@ -224,6 +227,7 @@
                                                             <option value="">Choose Type</option>
                                                             <option value="1" {{ $item->coa_type == 1 ? 'selected' : '' }}>Inventory</option>
                                                             <option value="2" {{ $item->coa_type == 2 ? 'selected' : '' }}>Asset</option>
+                                                            <option value="3" {{ $item->coa_type == 3 ? 'selected' : '' }}>Service</option>
                                                         </select>
                                                         <label for="coa_type-{{ $item->product_id }}">Type</label>
                                                     </div>
@@ -231,7 +235,15 @@
                                                 <td colspan="8" style="padding: 10px;">
                                                     <div class="form-group has-float-label has-required select-search-group accountHead-{{ $item->product_id }}" style="width:60% !important;">
                                                         <select name="po_items[{{$key+1}}][account_id]" id="account_id-{{ $item->product_id }}" class="form-control select2 account_id" style="width:60% !important;">{!! $chartOfAccountsOptions !!}</select>
-                                                        <label for="account_id-{{ $item->product_id }}" id="accountLabel-{{ $item->product_id }}">Inventory Account</label>
+                                                        <label for="account_id-{{ $item->product_id }}" id="accountLabel-{{ $item->product_id }}">
+                                                            @if($item->coa_type == 1)
+                                                            {{'Inventory Account Head'}}
+                                                            @elseif ($item->coa_type == 2)
+                                                            {{'Asset Account Head'}}
+                                                            @else
+                                                            {{'Service Account Head'}}
+                                                            @endif
+                                                        </label>
                                                     </div>
                                                 </td>
                                             </tr>
@@ -253,6 +265,7 @@
                                                                 <option value="">Choose Type</option>
                                                                 <option value="1">Inventory</option>
                                                                 <option value="2">Asset</option>
+                                                                <option value="3">Service</option>
                                                             </select>
                                                             <label for="coa_type-{{ $item->product_id }}">Type</label>
                                                         </div>
@@ -349,8 +362,11 @@
             if(parseInt(value.coa_type) == 1)
             {
                 $(`#account_id-${ value.product_id }`).val(value.inventory_account_id).trigger("change");
-            }else{
+            }else if(parseInt(value.coa_type) == 2)
+            {
                 $(`#account_id-${ value.product_id }`).val(value.cwip_asset_account_id).trigger("change");
+            }else{
+                $(`#account_id-${ value.product_id }`).val(value.service_account_id).trigger("change");
             }
 
         });
@@ -540,13 +556,14 @@
     {
         if($(`#coa_type-${product_id} option:selected`).val() == 1)
         {
-            $(`#accountLabel-${product_id}`).text('Inventory Account');
-            $(`.accountHead-${product_id}`).removeClass('d-none');
+            $(`#accountLabel-${product_id}`).text('Inventory Account Head');
+            // $(`.accountHead-${product_id}`).removeClass('d-none');
         }else if($(`#coa_type-${product_id} option:selected`).val() == 2){
-            $(`#accountLabel-${product_id}`).text('Asset Account');
-            $(`.accountHead-${product_id}`).removeClass('d-none');
+            $(`#accountLabel-${product_id}`).text('Asset Account Head');
+            // $(`.accountHead-${product_id}`).removeClass('d-none');
         }else{
-            $(`.accountHead-${product_id}`).addClass('d-none');
+            $(`#accountLabel-${product_id}`).text('Service Account Head');
+            // $(`.accountHead-${product_id}`).addClass('d-none');
         }
 
     }

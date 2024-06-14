@@ -8344,7 +8344,7 @@ class TestXYZController extends Controller
         dd($getSalary);
         $insert = [];
         foreach ($data as $key => $value) {
-            $salary = $getSalary$value['as_id'];
+            $salary = $getSalary[$value['as_id']]??'';
             if($salary->unit_id == 1){
                 if($salary->ot_status == 0){
                     $id = 103;

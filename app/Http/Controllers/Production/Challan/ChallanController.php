@@ -1374,6 +1374,7 @@ class ChallanController extends Controller
                 $cnt_id = isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->country_id : '';
                 $clr = isset($colors[$q->clr_id]) ? $colors[$q->clr_id]->clr_name.($colors[$q->clr_id]->clr_code ? ' | '.$colors[$q->clr_id]->clr_code : '').($colors[$q->clr_id]->clr_addt_name ? ' | '.$colors[$q->clr_id]->clr_addt_name : '') : '';
                 $washQty = (isset($po_wash[$q->po_id]) ? $po_wash[$q->po_id]->prod_qty : 0) - (isset($po_rewash[$q->po_id]) ? $po_rewash[$q->po_id]->rewash_qty : 0);
+                dd((isset($po_wash[$q->po_id]) ? $po_wash[$q->po_id]->prod_qty : 0), (isset($po_rewash[$q->po_id]) ? $po_rewash[$q->po_id]->rewash_qty : 0));
                 return [
                     'po_id' => $q->po_id,
                     'order_id' => $q->order_id,
@@ -1471,6 +1472,7 @@ class ChallanController extends Controller
                     'b_name' => isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->b_name : '',
                     'cnt_name' => isset($countries[$cnt_id]) && $cnt_id ? $countries[$cnt_id] : '',
                     'clr_name' => $clr,
+                    'color' => isset($colors[$q->clr_id]) ? $colors[$q->clr_id]->clr_name : '',
                     'po_qty' => isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->po_qty : 0,
                     'wash_qty' => $q->prod_qty - (isset($po_wash[$q->po_id]) ? $po_wash[$q->po_id]->prod_qty : 0),
                     'transfer_qty' => $q->prod_qty - (isset($po_wash[$q->po_id]) ? $po_wash[$q->po_id]->prod_qty : 0),

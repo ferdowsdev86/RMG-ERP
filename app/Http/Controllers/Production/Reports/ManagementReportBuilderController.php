@@ -121,7 +121,6 @@ class ManagementReportBuilderController extends Controller
                 'b.unit_id',
                 'b.mr_buyer_b_id as b_id',
                 'b.mr_style_stl_id as stl_id',
-                'b.order_id',
                 'a.po_id',
                 'a.clr_id',
                 'a.po_ex_fty',

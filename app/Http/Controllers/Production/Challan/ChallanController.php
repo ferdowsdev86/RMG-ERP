@@ -999,12 +999,13 @@ class ChallanController extends Controller
                 ->leftJoin('mr_style as c', 'b.mr_style_stl_id', 'c.stl_id')
                 ->leftJoin('mr_material_color as d', 'a.clr_id', 'd.clr_id')
                 ->leftJoin('mr_country as e', 'a.po_delivery_country', 'e.cnt_id')
+                ->leftJoin('hr_unit as u', 'b.unit_id', 'u.hr_unit_id')
                 // ->where('a.sent_commercial', 1)
                 ->where('b.unit_id', $unit_id)
                 ->where('b.mr_buyer_b_id', $buyer_id);
 
             if (request()->has('po_no')) {
-                $query->where('a.po_no', request()->po_no);
+                $query->where('a.po_no','LIKE', "%".request()->po_no."%");
             } else {
                 $query->limit(15);
             }
@@ -1017,7 +1018,7 @@ class ChallanController extends Controller
                     'd.clr_name',
                     'b.unit_id',
                     'b.mr_buyer_b_id',
-                    'e.cnt_name'
+                    'e.cnt_name','u.hr_unit_short_name as prod_unit'
                 )->get();
 
             // $exp_data = DB::table('mbmcomm.export_child_po_info as a')

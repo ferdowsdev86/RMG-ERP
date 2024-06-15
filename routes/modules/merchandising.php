@@ -1017,6 +1017,7 @@ Route::group(['prefix' => 'merch/query/', 'namespace' => 'Merch\Query'], functio
     Route::get('merch_style_query_buyer', 'StyleQueryController@merchStyleQueryBuyer');
     Route::get('merch_style_query_style', 'StyleQueryController@merchStyleQueryStyle');
     Route::get('merch_style_query_liststyle', 'StyleQueryController@merchStyleQueryListStyle');
+    Route::get('prod-style-info', 'StyleQueryController@prodStl');
     //reservation
     Route::get('merch_resv_query', 'ResvQueryController@merchResvQuery');
     Route::get('merch_resv_query_unit', 'ResvQueryController@merchResvQueryUnit');

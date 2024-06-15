@@ -42,6 +42,9 @@
         .sign-in-page .sign-in-page-bg::after {
             background: linear-gradient(to right, rgb(13 32 57) 0%, rgb(142 178 209) 100%);
         }
+        .no-gutters{
+            padding-left: 25px !important;
+        }
       </style>
       @endif
 </head>

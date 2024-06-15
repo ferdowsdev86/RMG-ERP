@@ -217,6 +217,9 @@
             }else{
                 this.activeTab = 'material';
             }
+            if(typeof this.item.stl_flag != 'undefined' && this.item.stl_flag == 0){
+                this.loadStyleInfo(this.item.stl_id);
+            }
             this.reportPreview(this.activeTab);
         },
         
@@ -251,8 +254,7 @@
                         },
                     })
                     .then((response) => {
-                        console.log(response.data)
-
+                        // console.log(response.data)
                         if (response.data.type === "success") {
                             setTimeout(function () {
                                 self.getData = response.data;
@@ -284,6 +286,27 @@
             onChangeTag(tabCategory){
                 this.activeTab = tabCategory;
                 this.reportPreview(tabCategory)
+            },
+            loadStyleInfo(stl_id){
+                axios.get("/merch/query/prod-style-info", {
+                    params: {
+                        stl_id: stl_id,
+                    },
+                })
+                .then((response) => {
+                    // console.log(response.data)
+                    if (response.data.type === "success") {
+                        this.item.brand = response.data.value.brand;
+                        this.item.garment_type = response.data.value.garment_type;
+                        this.item.gender = response.data.value.gender;
+                        this.item.product_type = response.data.value.product_type;
+                        this.item.season = response.data.value.season;
+                        this.item.stl_img_link = response.data.value.stl_img_link;
+                    }
+                })
+                .catch((error) => {
+                    console.log(error);
+                });
             }
         },
         mounted() {

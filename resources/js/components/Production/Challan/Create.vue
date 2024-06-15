@@ -661,7 +661,7 @@
                                                                 v-model="order_item.check"
                                                                 @change="toggleChk(order_item)" />
                                                         </td>
-                                                        <td class="text-center" v-if="inputField.challan_type && [2,4].includes(parseInt(inputField.challan_type))">{{ order_item.prod_unit }}</td>
+                                                        <td class="text-center">{{ order_item.prod_unit }}</td>
                                                         <td class="text-center" v-if="inputField.challan_type && [2,4].includes(parseInt(inputField.challan_type))">{{ order_item.b_name }}</td>
                                                         <td class="text-center">{{ order_item.po_no }}</td>
                                                         <td class="text-center">{{ order_item.order_code }}</td>

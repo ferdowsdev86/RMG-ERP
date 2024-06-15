@@ -999,12 +999,13 @@ class ChallanController extends Controller
                 ->leftJoin('mr_style as c', 'b.mr_style_stl_id', 'c.stl_id')
                 ->leftJoin('mr_material_color as d', 'a.clr_id', 'd.clr_id')
                 ->leftJoin('mr_country as e', 'a.po_delivery_country', 'e.cnt_id')
+                ->leftJoin('hr_unit as u', 'b.unit_id', 'u.hr_unit_id')
                 // ->where('a.sent_commercial', 1)
                 ->where('b.unit_id', $unit_id)
                 ->where('b.mr_buyer_b_id', $buyer_id);
 
             if (request()->has('po_no')) {
-                $query->where('a.po_no', request()->po_no);
+                $query->where('a.po_no','LIKE', "%".request()->po_no."%");
             } else {
                 $query->limit(15);
             }
@@ -1017,7 +1018,7 @@ class ChallanController extends Controller
                     'd.clr_name',
                     'b.unit_id',
                     'b.mr_buyer_b_id',
-                    'e.cnt_name'
+                    'e.cnt_name','u.hr_unit_short_name as prod_unit'
                 )->get();
 
             // $exp_data = DB::table('mbmcomm.export_child_po_info as a')
@@ -1374,6 +1375,7 @@ class ChallanController extends Controller
                 $cnt_id = isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->country_id : '';
                 $clr = isset($colors[$q->clr_id]) ? $colors[$q->clr_id]->clr_name.($colors[$q->clr_id]->clr_code ? ' | '.$colors[$q->clr_id]->clr_code : '').($colors[$q->clr_id]->clr_addt_name ? ' | '.$colors[$q->clr_id]->clr_addt_name : '') : '';
                 $washQty = (isset($po_wash[$q->po_id]) ? $po_wash[$q->po_id]->prod_qty : 0) - (isset($po_rewash[$q->po_id]) ? $po_rewash[$q->po_id]->rewash_qty : 0);
+                dd((isset($po_wash[$q->po_id]) ? $po_wash[$q->po_id]->prod_qty : 0), (isset($po_rewash[$q->po_id]) ? $po_rewash[$q->po_id]->rewash_qty : 0));
                 return [
                     'po_id' => $q->po_id,
                     'order_id' => $q->order_id,
@@ -1471,6 +1473,7 @@ class ChallanController extends Controller
                     'b_name' => isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->b_name : '',
                     'cnt_name' => isset($countries[$cnt_id]) && $cnt_id ? $countries[$cnt_id] : '',
                     'clr_name' => $clr,
+                    'color' => isset($colors[$q->clr_id]) ? $colors[$q->clr_id]->clr_name : '',
                     'po_qty' => isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->po_qty : 0,
                     'wash_qty' => $q->prod_qty - (isset($po_wash[$q->po_id]) ? $po_wash[$q->po_id]->prod_qty : 0),
                     'transfer_qty' => $q->prod_qty - (isset($po_wash[$q->po_id]) ? $po_wash[$q->po_id]->prod_qty : 0),

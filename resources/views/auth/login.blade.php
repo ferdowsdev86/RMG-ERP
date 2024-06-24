@@ -17,8 +17,6 @@
       <!-- Responsive CSS -->
       <link rel="stylesheet" href="{{ asset('assets/css/responsive.css?v=2.1') }}">
       <style>
-
-
           .sign-in-page{
             position: absolute;
             top: 35%;
@@ -33,7 +31,7 @@
           }
          
       </style>
-      @if(date('Y-m-d') >= '2024-06-15' && date('Y-m-d') <= '2024-06-24')
+      <!-- @if(date('Y-m-d') >= '2024-06-15' && date('Y-m-d') <= '2024-06-24')
       <style>
         .sign-in-detail{
             padding: 34px;
@@ -46,7 +44,7 @@
             padding-left: 25px !important;
         }
       </style>
-      @endif
+      @endif -->
 </head>
    <body>
       <!-- loader END -->
@@ -59,13 +57,15 @@
                         <div class="sign-in-detail text-white">
                             <div >
                                 <div class="item login-slider">
-                                    @if(date('Y-m-d') >= '2024-06-15' && date('Y-m-d') <= '2024-06-24')
+                                    <!-- @if(date('Y-m-d') >= '2024-06-15' && date('Y-m-d') <= '2024-06-24')
                                     <img src="{{ asset('images/login/eid-ul-adha-24.png') }}" class="img-fluid mb-4 radius-10" alt="logo">
                                     @else
                                     <img src="{{ asset('images/login/2.jpg') }}" class="img-fluid mb-4 radius-10" alt="logo">
                                     {{-- <img src="{{ asset('images/login/hnw.gif') }}" alt="logo"> --}}
                                     <h4 class="mb-1 text-white">MBM Group</h4>
-                                    @endif
+                                    @endif -->
+                                    <img src="{{ asset('images/login/2.jpg') }}" class="img-fluid mb-4 radius-10" alt="logo">
+                                    <h4 class="mb-1 text-white">MBM Group</h4>
                                 </div>
                             </div>
                         </div>
@@ -108,7 +108,7 @@
                             </form>
                             <br>
 
-                            <login-qrcode></login-qrcode>
+                            <!-- <login-qrcode></login-qrcode> -->
                             <!--  -->
                         </div>
                     </div>
@@ -117,7 +117,7 @@
         </section>
         <!-- Sign in END -->
       </div>
-      <script src="{{ asset('js/hr_app.js') }}"></script>
+      <!-- <script src="{{ asset('js/hr_app.js') }}"></script> -->
       <!-- <script src="{{ asset('assets/js/jquery.min.js') }}"></script>
       <script>
         $(document).ready(function() {

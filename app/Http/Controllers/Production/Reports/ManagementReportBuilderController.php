@@ -246,7 +246,7 @@ class ManagementReportBuilderController extends Controller
         $units = unit_by_id();
         $buyers = buyer_by_id();
         $colors = material_color_by_id();
-        $prodPo = collect($prodPo)->sortBy('po_ex_fty')->groupBy('order_id')->map(function($q)use($units, $buyers, $colors, $st_issue, $pi_data){
+        $data['master_data'] = collect($prodPo)->sortBy('po_ex_fty')->groupBy('order_id')->map(function($q)use($units, $buyers, $colors, $st_issue, $pi_data){
             $order_data = collect($q)->first();
             $order = (object)[];
             $order->stl_flag = $order_data->stl_flag;
@@ -321,7 +321,8 @@ class ManagementReportBuilderController extends Controller
             return $order;
         })->values();
         
-        $data['master_data'] = $prodPo->chunk(100);
+        // $data['master_data'] = $prodPo->chunk(100);
+        // $data['master_data'] = $prodPo;
         $data['category'] = 2;
         $data['from_date'] = $from_date;
         $data['to_date'] = $to_date;

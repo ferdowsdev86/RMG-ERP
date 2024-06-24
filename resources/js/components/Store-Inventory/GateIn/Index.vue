@@ -397,6 +397,7 @@
                                     color="blue darken-1"
                                     @click="store_receive_qty"
                                     style="color: white"
+                                    :disabled="btnLoader === true"
                                 >
                                 <i v-if="btnLoader === true" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-floppy-o"></i> Done
                                 </v-btn>
@@ -697,6 +698,9 @@ export default {
                                 );
                                 self.modalClose();
                             }
+                            this.btnLoader = false;
+                        })
+                        .catch(err => {
                             this.btnLoader = false;
                         });
                 }

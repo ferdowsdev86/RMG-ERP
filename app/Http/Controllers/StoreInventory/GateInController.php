@@ -498,6 +498,16 @@ class GateInController extends Controller
             $gate_in_code = date('ymdHis') . substr(number_format(time() * rand(), 0, '', ''), 0, 3);
             $cat_id = $master_data->mr_cat_id == 1 ? 1 : 2;
             // dd($request->gate_in_id);
+            $alteadyExists = DB::table("mbm_store_inventory.gate_in")
+                ->where('challan_no', $request->challan_no)
+                ->where('mr_supplier_id', $master_data->mr_supplier_id ?? null)
+                ->where('unit_id', $master_data->unit_id ?? null)
+                ->where('inv_no', $master_data->inv_no ?? null)->exists();
+
+            if ($alteadyExists) {
+                throw new UserDisplayableException('Challan no already been assigned.');
+            }
+
             $sData = GateIn::updateOrCreate(
                 ['id' => $request->gate_in_id],
                 [

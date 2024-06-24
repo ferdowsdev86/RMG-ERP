@@ -6,7 +6,7 @@
                                                         ? true
                                                         : false
                                                 "
-            @click="$parent.printSlip(item)"
+            @click="printSlip(item)"
             type="button"
             class="btn btn-sm"
             :class="
@@ -23,7 +23,16 @@
 <script>
 export default {
     name: "PrintSlip",
-    props:['item']
+    props:['item'],
+    methods: {
+        printSlip() {
+            let x = confirm('Are you sure, you want to GATE IN the challan having Invoice No: `' + this.item.inv_no + '`?')
+
+            if (x) {
+                this.$parent.printSlip(this.item);
+            }
+        }
+    }
 }
 </script>
 

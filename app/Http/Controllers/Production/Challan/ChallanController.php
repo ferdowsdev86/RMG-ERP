@@ -1375,7 +1375,7 @@ class ChallanController extends Controller
                 $cnt_id = isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->country_id : '';
                 $clr = isset($colors[$q->clr_id]) ? $colors[$q->clr_id]->clr_name.($colors[$q->clr_id]->clr_code ? ' | '.$colors[$q->clr_id]->clr_code : '').($colors[$q->clr_id]->clr_addt_name ? ' | '.$colors[$q->clr_id]->clr_addt_name : '') : '';
                 $washQty = (isset($po_wash[$q->po_id]) ? $po_wash[$q->po_id]->prod_qty : 0) - (isset($po_rewash[$q->po_id]) ? $po_rewash[$q->po_id]->rewash_qty : 0);
-                dd((isset($po_wash[$q->po_id]) ? $po_wash[$q->po_id]->prod_qty : 0), (isset($po_rewash[$q->po_id]) ? $po_rewash[$q->po_id]->rewash_qty : 0));
+
                 return [
                     'po_id' => $q->po_id,
                     'order_id' => $q->order_id,

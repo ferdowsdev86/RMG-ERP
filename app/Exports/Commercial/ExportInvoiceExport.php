@@ -50,6 +50,10 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
         {
             return view('commercial.export.export_data.jcp-invoice-excel', compact('export'));
         }
+        elseif ($export->mr_buyer_b_id == 170)
+        {
+            return view('commercial.export.export_data.piazza-invoice-excel', compact('export'));
+        }
         elseif ($export->mr_buyer_b_id == 56)
         {
             return view('commercial.export.export_data.sanmar-invoice-excel', compact('export'));
@@ -103,7 +107,11 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
                 $export = $this->data;
                 // $event->sheet->getDelegate()->getRowDimension('1')->setRowHeight(65);
 
-                if($export->mr_buyer_b_id != 132 && $export->mr_buyer_b_id != 158 && $export->mr_buyer_b_id != 68 && $export->mr_buyer_b_id != 134 && $export->mr_buyer_b_id != 44 && $export->mr_buyer_b_id != 56 && $export->mr_buyer_b_id != 102 && $export->mr_buyer_b_id != 138 && $export->mr_buyer_b_id != 123 && $export->mr_buyer_b_id != 142 && $export->mr_buyer_b_id != 110 && $export->mr_buyer_b_id != 162)
+                if(!in_array($export->mr_buyer_b_id,[132,158,68,134,44,170,56,102,138,123,142,110,162]))
+
+                    // $export->mr_buyer_b_id != 132 && $export->mr_buyer_b_id != 158 && $export->mr_buyer_b_id != 68 && $export->mr_buyer_b_id != 134
+                    // && $export->mr_buyer_b_id != 44 && $export->mr_buyer_b_id != 56 && $export->mr_buyer_b_id != 102 && $export->mr_buyer_b_id != 138
+                    // && $export->mr_buyer_b_id != 123 && $export->mr_buyer_b_id != 142 && $export->mr_buyer_b_id != 110 && $export->mr_buyer_b_id != 162)
                 {
                     $event->sheet->getDelegate()->getRowDimension('9')->setRowHeight(65);
                 }
@@ -165,18 +173,25 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
                 elseif($export->mr_buyer_b_id == 123)
                 {
                  $event->sheet->getDelegate()->getRowDimension('6')->setRowHeight(90);
+                }elseif($export->mr_buyer_b_id == 170)
+                {
+                 $event->sheet->getDelegate()->getRowDimension('8')->setRowHeight(90);
                 }else{
-                    if(!$export->delivery_address && count($export->notify_party_contacts) == 0)
+                    if($export->mr_buyer_b_id != 170)
                     {
-                        $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(80);
-                    }elseif ($export->delivery_address && count($export->notify_party_contacts) > 0) {
-                        $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(80);
-                        $event->sheet->getDelegate()->getRowDimension('11')->setRowHeight(80);
-                    }elseif ($export->delivery_address && count($export->notify_party_contacts) === 0) {
-                        $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(80);
-                    }elseif (!$export->delivery_address && count($export->notify_party_contacts) > 0) {
-                        $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(80);
+                        if(!$export->delivery_address && count($export->notify_party_contacts) == 0)
+                        {
+                            $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(80);
+                        }elseif ($export->delivery_address && count($export->notify_party_contacts) > 0) {
+                            $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(80);
+                            $event->sheet->getDelegate()->getRowDimension('11')->setRowHeight(80);
+                        }elseif ($export->delivery_address && count($export->notify_party_contacts) === 0) {
+                            $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(80);
+                        }elseif (!$export->delivery_address && count($export->notify_party_contacts) > 0) {
+                            $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(80);
+                        }
                     }
+
                 }
                 $event->sheet->getDelegate()->getStyle('A1:A5000')->getAlignment()->setVertical(Alignment::VERTICAL_TOP);
                 $event->sheet->getDelegate()->getStyle('B1:B5000')->getAlignment()->setVertical(Alignment::VERTICAL_TOP);

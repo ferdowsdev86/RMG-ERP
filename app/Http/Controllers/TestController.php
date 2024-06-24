@@ -67,8 +67,6 @@ class TestController extends Controller
 
     public function test()
     {
-
-
         return $this->makeHoliday();
         return '';
 
@@ -195,14 +193,14 @@ class TestController extends Controller
 
     public function makeHoliday()
     {
-        $first_day = date('Y-05-31');
+        $first_day = date('Y-06-30');
         $year = date('Y', strtotime($first_day));
         $yearMonth = date('Y/m', strtotime($first_day));
         
         $month = date('m', strtotime($first_day));
-        $day_count = 31;
+        $day_count = 30;
         $date_by_day = [];
-        for ($i = 25; $i <= $day_count; $i++) {
+        for ($i = 24; $i <= $day_count; $i++) {
             $date = $yearMonth.'/'.$i;
             
             $date = date('Y-m-d', strtotime($date));

@@ -102,14 +102,9 @@ class ManagementReportBuilderController extends Controller
             }
         }
         
-        //
         $nonProdPO = DB::table('mr_purchase_order as a')
             ->select(
                 'c.stl_no',
-                // 'c.mr_brand_br_id',
-                // 'c.gmt_id',
-                // 'c.prd_type_id',
-                // 'c.mr_season_se_id',
                 'c.stl_img_link',
                 'c.gender',
                 'b.order_month as month',
@@ -163,13 +158,6 @@ class ManagementReportBuilderController extends Controller
 
         $prodPoQuery = DB::table('mr_purchase_order as a')
             ->select(
-                // 'c.stl_no',
-                // 'c.mr_brand_br_id',
-                // 'c.gmt_id',
-                // 'c.prd_type_id',
-                // 'c.mr_season_se_id',
-                // 'c.stl_img_link',
-                // 'c.gender',
                 'b.order_month as month',
                 'b.order_year',
                 'b.pcd as pcd_date',
@@ -185,13 +173,8 @@ class ManagementReportBuilderController extends Controller
                 'a.clr_id',
                 'a.po_ex_fty',
                 'a.po_qty',
-                // 'dp.hr_unit_id as unit_id',
-                // 'dp.order_id',
-                // 'dp.stl_id',
-                // 'dp.e_order_code as order_no',
                 'dp.e_stl_no as stl_no',
                 DB::raw("'0' as stl_flag"),
-                // DB::raw("'0' as ord_flag"),
                 DB::raw("SUM(CASE WHEN dp.status = 'Out' AND dp.mr_operation_type_id = '1' THEN dp.prod_qty ELSE 0 END) as po_cutting"),
                 DB::raw("SUM(CASE WHEN dp.status = 'In' AND dp.mr_operation_type_id = '2' THEN dp.prod_qty ELSE 0 END) as sewing_in"),
                 DB::raw("SUM(CASE WHEN dp.status = 'Out' AND dp.mr_operation_type_id = '2' THEN dp.prod_qty ELSE 0 END) as po_sewing"),
@@ -203,7 +186,6 @@ class ManagementReportBuilderController extends Controller
                 DB::raw("(SELECT SUM(shift_qty) FROM mbm_production.pr_challan_child WHERE po_id = a.po_id) as po_ship_qty")
             )
             ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
-            // ->join('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
             ->join('daily_productions as dp', 'a.po_id', '=', 'dp.po_id')
             ->whereNotNull('a.po_no')
             ->whereNotNull('a.po_qty')
@@ -239,7 +221,7 @@ class ManagementReportBuilderController extends Controller
             $prodPo = $nonProdPO;
         }
 
-        $prodPo = collect($prodPo)->sortBy('po_ex_fty');
+        // $prodPo = collect($prodPo)->sortBy('po_ex_fty');
         $ordIds = collect($prodPo)->pluck('order_id')->unique()->values();
         // dd($ordIds);
         $pi_data = [];
@@ -264,24 +246,9 @@ class ManagementReportBuilderController extends Controller
         $units = unit_by_id();
         $buyers = buyer_by_id();
         $colors = material_color_by_id();
-        // $productType = product_type_by_id();
-        // $season = season_by_id();
-        // $garmentsType = garment_type_by_id();
-        // $brand = brand_by_id();
-        $prodPo = collect($prodPo)->groupBy('order_id')->map(function($q)use($units, $buyers, $colors, $st_issue, $pi_data){
+        $prodPo = collect($prodPo)->sortBy('po_ex_fty')->groupBy('order_id')->map(function($q)use($units, $buyers, $colors, $st_issue, $pi_data){
             $order_data = collect($q)->first();
             $order = (object)[];
-            /*$order->brand = $brand[$order_data->mr_brand_br_id]->br_name??'';
-            $order->garment_type = $garmentsType[$order_data->gmt_id]->gmt_name??'';
-            $order->product_type = $productType[$order_data->prd_type_id]->gmt_name??'';
-            $order->season = $season[$order_data->mr_season_se_id]->se_name??'';
-            if(file_exists( public_path().$order_data->stl_img_link)){
-                $order->stl_img_link = $order_data->stl_img_link;
-            } else{
-                $order->stl_img_link = '/assets/files/style/placeholder.png';
-            }*/
-            
-            // $order->ord_flag = $order_data->ord_flag;
             $order->stl_flag = $order_data->stl_flag;
             $order->gender = $order_data->stl_flag == 1?$order_data->gender:'';
             if($order_data->stl_flag == 1 && file_exists( public_path().$order_data->stl_img_link)){
@@ -354,9 +321,9 @@ class ManagementReportBuilderController extends Controller
             return $order;
         })->values();
         
+        $data['master_data'] = $prodPo->chunk(100);
         $data['category'] = 2;
         $data['from_date'] = $from_date;
-        $data['master_data'] = $prodPo;
         $data['to_date'] = $to_date;
         return $data;
     }

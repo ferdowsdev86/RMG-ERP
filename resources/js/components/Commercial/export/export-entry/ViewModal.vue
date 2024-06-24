@@ -2299,7 +2299,7 @@
                                             </p>
                                         </td>
                                         <td style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;" width="50%" v-else>
-                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;">{{ parseInt(item.mr_buyer_b_id) === 44 ? 'Shipper' : 'Shipper/Exporter' }}:</b></p>
+                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;">{{ [44,170].includes(parseInt(item.mr_buyer_b_id)) ? 'Shipper' : 'Shipper/Exporter' }}:</b></p>
                                             <p style="margin:0;">
                                                 <b>
                                                     {{ item.hr_unit_name }} <br>
@@ -2507,10 +2507,13 @@
                                                     <b v-if="parseInt(item.country_id) === 99 || parseInt(item.mr_buyer_b_id) === 138 || parseInt(item.mr_buyer_b_id) === 70"><br>Swift No: {{ item.lc_bank_branch_swift_code }}<br v-if="parseInt(item.mr_buyer_b_id) === 70"> Account No: {{ item.lc_bank_branch_acc_no }}</b>
                                                 </p>
                                             </td>
-                                            <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%" v-if="parseInt(item.mr_buyer_b_id) === 44">
+                                            <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%" v-if="[44,170].includes(parseInt(item.mr_buyer_b_id))">
                                                 <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">ULTIMATE CONSIGNEE / BUYER:</b></p>
-                                                <p style="margin:0;">
+                                                <p style="margin:0;" v-if="parseInt(item.mr_buyer_b_id) === 44">
                                                     <b>JC PENNEY PURCHASING LLC <br> 6501 LEGACY DRIVE.<br>PLANO, TX, U.S.A. 75024-3698</b>
+                                                </p>
+                                                <p style="margin:0;" v-else-if="parseInt(item.mr_buyer_b_id) === 170">
+                                                    <b v-html="item.address"></b>
                                                 </p>
                                             </td>
                                             <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%" v-else-if="parseInt(item.mr_buyer_b_id) === 56">
@@ -2557,14 +2560,14 @@
                                                             <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-else>For Account And Risk Of:</b>
                                                         </p>
                                                         <p style="margin:0;">
-                                                            <b v-if="parseInt(item.mr_buyer_b_id) === 44">
+                                                            <b v-if="[44,170].includes(parseInt(item.mr_buyer_b_id))">
                                                                 GREAT SYNERGY LIMITED <br>UNIT D, 8/F, MORRISON PLAZA, 9 <br>MORRISON HILL ROAD, WANCHAI, HONG KONG
                                                             </b>
                                                             <b v-html="item.address" v-else></b>
                                                         </p>
                                                     </td>
                                                     <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
-                                                        <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{parseInt(item.mr_buyer_b_id) === 44 ? 'Delivery To Party:' : 'Notify Party:'}}</b></p>
+                                                        <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{[44,170].includes(parseInt(item.mr_buyer_b_id)) ? 'Delivery To Party:' : 'Notify Party:'}}</b></p>
                                                         <div style="margin:0;font-weight: bold;" v-html="item.np_address" class="custom-address"></div>
 
                                                         <!-- <p style="margin:0;">
@@ -2623,7 +2626,7 @@
                                                                 <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-else>For Account And Risk Of:</b>
                                                             </p>
                                                             <p style="margin:0;">
-                                                                <b v-if="parseInt(item.mr_buyer_b_id) === 44">
+                                                                <b v-if="[44,170].includes(parseInt(item.mr_buyer_b_id))">
                                                                     GREAT SYNERGY LIMITED <br>UNIT D, 8/F, MORRISON PLAZA, 9 <br>MORRISON HILL ROAD, WANCHAI, HONG KONG
                                                                 </b>
                                                                 <b v-html="item.address" v-else></b>
@@ -2640,7 +2643,7 @@
                                                     </tr>
                                                     <tr>
                                                         <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
-                                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{parseInt(item.mr_buyer_b_id) === 44 ? 'Delivery To Party:' : 'Notify Party:'}}</b></p>
+                                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{[44,170].includes(parseInt(item.mr_buyer_b_id)) ? 'Delivery To Party:' : 'Notify Party:'}}</b></p>
                                                             <div style="margin:5px 0;font-weight: bold;" v-html="item.np_address" class="custom-address" ></div>
                                                             <!-- <p style="margin:0;">
                                                                 <b v-html="item.np_address"></b>
@@ -2667,7 +2670,7 @@
                                                                 <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-else>For Account And Risk Of:</b>
                                                             </p>
                                                             <p style="margin:0;margin-bottom:10px;">
-                                                                <b v-if="parseInt(item.mr_buyer_b_id) === 44">
+                                                                <b v-if="[44,170].includes(parseInt(item.mr_buyer_b_id))">
                                                                     GREAT SYNERGY LIMITED <br>UNIT D, 8/F, MORRISON PLAZA, 9 <br>MORRISON HILL ROAD, WANCHAI, HONG KONG
                                                                 </b>
                                                                 <b v-html="item.address" v-else></b>
@@ -2684,7 +2687,7 @@
                                                     </tr>
                                                     <tr>
                                                         <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
-                                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{parseInt(item.mr_buyer_b_id) === 44 ? 'Delivery To Party:' : 'Notify Party:'}}</b></p>
+                                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{[44,170].includes(parseInt(item.mr_buyer_b_id)) ? 'Delivery To Party:' : 'Notify Party:'}}</b></p>
                                                             <div style="margin:0;font-weight: bold;" v-html="item.np_address" class="custom-address" ></div>
                                                             <!-- <p style="margin:0;">
                                                                 <b v-html="item.np_address"></b>
@@ -2703,7 +2706,7 @@
                                                                 <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-else>For Account And Risk Of:</b>
                                                             </p>
                                                             <p style="margin:0;margin-bottom:10px;">
-                                                                <b v-if="parseInt(item.mr_buyer_b_id) === 44">
+                                                                <b v-if="[44,170].includes(parseInt(item.mr_buyer_b_id))">
                                                                     GREAT SYNERGY LIMITED <br>UNIT D, 8/F, MORRISON PLAZA, 9 <br>MORRISON HILL ROAD, WANCHAI, HONG KONG
                                                                 </b>
                                                                 <b v-html="item.address" v-else></b>
@@ -2722,7 +2725,7 @@
                                                     </tr>
                                                     <tr>
                                                         <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
-                                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{parseInt(item.mr_buyer_b_id) === 44 ? 'Delivery To Party:' : 'Notify Party:'}}</b></p>
+                                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{[44,170].includes(parseInt(item.mr_buyer_b_id)) ? 'Delivery To Party:' : 'Notify Party:'}}</b></p>
                                                             <div style="margin:0;font-weight: bold;" v-html="item.np_address" class="custom-address" ></div>
                                                             <!-- <p style="margin:0;">
                                                                 <b v-html="item.np_address"></b>
@@ -3001,8 +3004,11 @@
                                             <td style="text-align:center;" class="pt-6">{{ po.carton_qty ? parseInt(po.carton_qty) : 0 }}</td>
                                             <td style="text-align:center;" class="pt-6">{{ parseInt(po.inv_qty) }}</td>
                                             <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) === 47">{{ parseFloat(parseInt(po.inv_qty)/12).toFixed(2) }}</td>
-                                            <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ parseInt(item.mr_buyer_b_id) === 110 ? po.unit_price : parseFloat(po.unit_price).toFixed(2) }}</td>
-                                            <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ parseFloat(po.value).toFixed(2) }}</td>
+
+                                            <td style="text-align:right;padding-right:3px;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) === 170">{{ item.currency_symbol }} {{ (parseFloat(po.unit_price) - (parseFloat(po.unit_price) * 0.03)).toFixed(2) }}</td>
+                                            <td style="text-align:right;padding-right:3px;" class="pt-6" v-else>{{ item.currency_symbol }} {{ parseInt(item.mr_buyer_b_id) === 110 ? po.unit_price : parseFloat(po.unit_price).toFixed(2) }}</td>
+                                            <td style="text-align:right;padding-right:3px;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) === 170">{{ item.currency_symbol }} {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(parseInt(po.inv_qty) * (parseFloat(po.unit_price) - (parseFloat(po.unit_price) * 0.03)).toFixed(2)) }}</td>
+                                            <td style="text-align:right;padding-right:3px;" class="pt-6" v-else>{{ item.currency_symbol }} {{ parseFloat(po.value).toFixed(2) }}</td>
                                         </tr>
 
                                         <tr>
@@ -3017,6 +3023,9 @@
                                             <td></td>
                                             <template v-if="parseInt(item.mr_buyer_b_id) === 44">
                                                 <td style="text-align:right;padding-right:3px;"><b>{{ item.currency_symbol }} {{ parseFloat(item.invoice_value).toFixed(2) }}</b></td>
+                                            </template>
+                                            <template v-else-if="parseInt(item.mr_buyer_b_id) === 170">
+                                                <td style="text-align:right;padding-right:3px;"><b>{{ item.currency_symbol }} {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(item.po_info.reduce((total,po) => parseFloat(total) + parseFloat(parseInt(po.inv_qty) * (parseFloat(po.unit_price) - (parseFloat(po.unit_price) * 0.03)).toFixed(2)||0),0)) }}</b></td>
                                             </template>
                                             <template v-else>
                                                 <template v-if="parseFloat(item.total_discount_amount) > 0">
@@ -3092,6 +3101,11 @@
                                             <template v-else-if="parseInt(item.mr_buyer_b_id) === 68">
                                                 <td colspan="10" style="text-transform:uppercase;text-align:center;">
                                                     <b>INVOICE VALUE IN WORDS: U.S. DOLLARS {{ item.total_invoice_value_in_words }}</b>
+                                                </td>
+                                            </template>
+                                            <template v-else-if="parseInt(item.mr_buyer_b_id) === 170">
+                                                <td colspan="10" style="text-transform:uppercase;text-align:center;">
+                                                    <b>INVOICE VALUE IN WORDS: U.S. DOLLARS {{ convertNumberToWords(item.po_info.reduce((total,po) => parseFloat(total) + parseFloat(parseInt(po.inv_qty) * (parseFloat(po.unit_price) - (parseFloat(po.unit_price) * 0.03)).toFixed(2)||0),0),'USD') }}</b>
                                                 </td>
                                             </template>
                                             <template v-else>
@@ -3359,6 +3373,166 @@ export default {
                 console.log(e);
             }
         },
+        isNumeric(value) {
+            return !isNaN(parseFloat(value)) && isFinite(value);
+        },
+        convertNumberToWords(number, currency) {
+            const hyphen = ' ';
+            const conjunction = ' and ';
+            const separator = ' ';
+            const negative = 'negative ';
+            const decimal = ' point ';
+
+            let cents;
+            switch (currency) {
+                case "USD":
+                case "GBP":
+                case "EUR":
+                cents = ' cent';
+                break;
+                case "TK":
+                case "BDT":
+                cents = ' poysha';
+                break;
+                default:
+                cents = ' cent';
+            }
+
+            const dictionary = {
+                0: 'zero',
+                1: 'one',
+                2: 'two',
+                3: 'three',
+                4: 'four',
+                5: 'five',
+                6: 'six',
+                7: 'seven',
+                8: 'eight',
+                9: 'nine',
+                10: 'ten',
+                11: 'eleven',
+                12: 'twelve',
+                13: 'thirteen',
+                14: 'fourteen',
+                15: 'fifteen',
+                16: 'sixteen',
+                17: 'seventeen',
+                18: 'eighteen',
+                19: 'nineteen',
+                20: 'twenty',
+                30: 'thirty',
+                40: 'forty', // Corrected the spelling error from 'fourty' to 'forty'
+                50: 'fifty',
+                60: 'sixty',
+                70: 'seventy',
+                80: 'eighty',
+                90: 'ninety',
+                100: 'hundred',
+                1000: 'thousand',
+                1000000: 'million',
+                1000000000: 'billion',
+                1000000000000: 'trillion',
+                1000000000000000: 'quadrillion',
+                1000000000000000000: 'quintillion'
+            };
+
+            if (!this.isNumeric(number)) {
+                return false;
+            }
+
+            if ((number >= 0 && parseInt(number) < 0) || parseInt(number) < 0 - Number.MAX_SAFE_INTEGER) {
+                // overflow
+                console.error('convertNumberToWords only accepts numbers between -' + Number.MAX_SAFE_INTEGER + ' and ' + Number.MAX_SAFE_INTEGER);
+                return false;
+            }
+
+            if (number < 0) {
+                return negative + this.convertNumberToWords(Math.abs(number), currency);
+            }
+
+            // Format number with 2 decimal places
+            number = parseFloat(number).toFixed(2);
+
+            let string = '';
+            let fraction = null;
+
+            if (number.toString().includes('.')) {
+                [number, fraction] = number.toString().split('.');
+            }
+
+            switch (true) {
+                case number < 21:
+                string = dictionary[number];
+                break;
+                case number < 100:
+                const tens = Math.floor(number / 10) * 10;
+                const units = number % 10;
+                string = dictionary[tens];
+                if (units) {
+                    string += hyphen + dictionary[units];
+                }
+                break;
+                case number < 1000:
+                const hundreds = Math.floor(number / 100);
+                const remainder1 = number % 100;
+                string = dictionary[hundreds] + ' ' + dictionary[100];
+                if (remainder1) {
+                    string += ' ' + this.convertNumberToWords(remainder1, currency);
+                }
+                break;
+                default:
+                const baseUnit = Math.pow(1000, Math.floor(Math.log(number) / Math.log(1000)));
+                const numBaseUnits = Math.floor(number / baseUnit);
+                const remainder2 = number % baseUnit;
+                string = this.convertNumberToWords(numBaseUnits, currency) + ' ' + dictionary[baseUnit];
+                if (remainder2) {
+                    string += separator + this.convertNumberToWords(remainder2, currency);
+                }
+            }
+
+            if (fraction !== null && this.isNumeric(fraction)) {
+                // Check if the decimal part is .00 and exclude it
+                if (fraction === '00' || fraction === '0') {
+                // Do nothing
+                } else {
+                string += conjunction;
+
+                const isZero = fraction.toString().charAt(0) === '0';
+
+                if (isZero) {
+                    const words = Array.from(fraction.toString()).map(number => dictionary[number]);
+                    string += words.join(' ');
+                } else {
+                    switch (true) {
+                    case fraction < 21:
+                        string += dictionary[fraction];
+                        break;
+                    case fraction < 100:
+                        const tens = Math.floor(fraction / 10) * 10;
+                        const units = fraction % 10;
+                        string += dictionary[tens];
+                        if (units) {
+                        string += hyphen + dictionary[units];
+                        }
+                        break;
+                    }
+                }
+
+                if (currency !== 'BDT' && currency !== 'TK') {
+                    if (fraction < 10) {
+                    string += cents;
+                    } else {
+                    string += cents + 's';
+                    }
+                } else {
+                    string += cents;
+                }
+                }
+            }
+
+            return string;
+        },
+
 
     },
 

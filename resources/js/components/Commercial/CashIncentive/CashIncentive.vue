@@ -466,7 +466,7 @@
                                                         <tr>
                                                             <td colspan="6" style="text-align:center;">
                                                                 <h5 style="font-weight:bold;">
-                                                                    (FOR USE WITH APPLICATION FOR  1% SPECIAL CASH ASSISTANCE PURPOSE ONLY).
+                                                                    (FOR USE WITH APPLICATION FOR  {{parseFloat(viewData.incentive_type)}}% SPECIAL CASH ASSISTANCE PURPOSE ONLY).
                                                                 </h5>
                                                             </td>
                                                         </tr>

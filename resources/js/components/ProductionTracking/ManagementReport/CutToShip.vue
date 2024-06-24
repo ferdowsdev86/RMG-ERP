@@ -68,8 +68,8 @@
                                 <tbody>
                                     <template v-if="result_data.master_data.length > 0">
 
-                                        <template>
-                                            <template v-for="(order,i) in result_data.master_data">
+                                        <template v-for="(master_data) in result_data.master_data">
+                                            <template v-for="(order,i) in master_data">
                                                 <tr v-for="(po,j) in order.po_list" :key="i+'_'+j">
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.unit }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.buyer }}</td>

@@ -467,6 +467,7 @@
                                             <tr>
                                                 <th class="text-right table-title">Quarter No.</th>
                                                 <th class="text-right table-title">Date</th>
+                                                <th class="text-right table-title">Interest Rate</th>
                                                 <th class="text-right table-title">Interest</th>
                                                 <th class="text-right table-title">Principal</th>
                                                 <th class="text-right table-title">Out Standing</th>
@@ -476,12 +477,13 @@
                                             <tr v-for="(payment, p) in viewData.installments">
                                                 <td class="text-right">{{ payment.installment_no }}</td>
                                                 <td class="text-right">{{ payment.installment_date }}</td>
+                                                <td class="text-right">{{ payment.interest_rate }}%</td>
                                                 <td class="text-right">{{ currencyFormat(payment.interest, viewData.currency, 'en-US') }}</td>
                                                 <td class="text-right">{{ currencyFormat(payment.principal, viewData.currency, 'en-US') }}</td>
                                                 <td class="text-right">{{ currencyFormat(payment.outstanding, viewData.currency, 'en-US') }}</td>
                                             </tr>
                                             <tr>
-                                                <td colspan="2">&nbsp;</td>
+                                                <td colspan="3">&nbsp;</td>
                                                 <th class="text-right text-bold" style="padding-right: 10px;">{{ currencyFormat(viewData.interest_amount, viewData.currency, 'en-US') }}</th>
                                                 <th class="text-right text-bold" style="padding-right: 10px;">{{ currencyFormat(viewData.principal - viewData.adjustment, viewData.currency, 'en-US') }}</th>
                                                 <td>&nbsp;</td>
@@ -489,13 +491,12 @@
                                             <tr >
                                                 <td>&nbsp;</td>
                                                 <th class="text-right" style="padding-right: 10px;">Adjustment:</th>
-                                                <td>&nbsp;</td>
+                                                <td colspan="2">&nbsp;</td>
                                                 <th class="text-right text-bold" style="padding-right: 10px;">{{ currencyFormat(viewData.adjustment, viewData.currency, 'en-US') }}</th>
                                                 <td>&nbsp;</td>
                                             </tr>
                                             <tr>
-                                                <td colspan="2">&nbsp;</td>
-                                                <td>&nbsp;</td>
+                                                <td colspan="4">&nbsp;</td>
                                                 <th class="text-right text-bold" style="padding-right: 10px;">{{ currencyFormat(viewData.principal, viewData.currency, 'en-US') }}</th>
                                                 <td>&nbsp;</td>
                                             </tr>
@@ -505,9 +506,9 @@
                                             <tr>
                                                 <td>&nbsp;</td>
                                                 <th class="text-right" style="padding-right: 10px;">Total:</th>
-                                                    <td>&nbsp;</td>
+                                                <td colspan="2">&nbsp;</td>
                                                 <th class="text-right text-bold" style="padding-right: 10px;">{{ currencyFormat(parseFloat(viewData.principal) + parseFloat(viewData.interest_amount), viewData.currency, 'en-US') }}</th>
-                                                <td></td>
+                                                <td>&nbsp;</td>
                                             </tr>
                                             
                                         </tbody>
@@ -589,6 +590,7 @@
                                             <tr>
                                                 <th class="text-right table-title">Quarter No.</th>
                                                 <th class="text-right table-title">Date</th>
+                                                <th class="text-right table-title">Interest Rate</th>
                                                 <th class="text-right table-title">Interest</th>
                                                 <th class="text-right table-title">Principal</th>
                                                 <th class="text-right table-title">Out Standing</th>
@@ -603,6 +605,12 @@
                                                         <span :class="{'text-red': editData.installments[p].is_date_edited == 1 || editData.installments[p].installment_date != editData.installments[p].backup.installment_date}">{{ editData.installments[p].installment_date }}</span>
                                                     </template>
                                                     <input v-else :disabled="!payment.edit_mode" type="date" v-model="editData.installments[p].installment_date" class="form-control" :id="`installment_date_${p}`">
+                                                </td>
+                                                <td class="text-right">
+                                                    <template v-if="!payment.edit_mode">
+                                                        <span :class="{'text-red': editData.installments[p].is_interest_edited == 1 || editData.installments[p].interest_rate != editData.installments[p].backup.interest_rate}">{{ editData.installments[p].interest_rate }}%</span>
+                                                    </template>
+                                                    <input v-else :disabled="!payment.edit_mode" style="text-align: right;" type="number" v-model="editData.installments[p].interest_rate" class="form-control" :id="`interest_${p}`">
                                                 </td>
                                                 <td class="text-right">
                                                     <template v-if="!payment.edit_mode">
@@ -624,7 +632,7 @@
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td colspan="2">&nbsp;</td>
+                                                <td colspan="3">&nbsp;</td>
                                                 <th class="text-right text-bold" style="padding-right: 10px;">{{ currencyFormat(totalInterest, editData.currency, 'en-US') }}</th>
                                                 <th class="text-right text-bold" style="padding-right: 10px;">{{ currencyFormat(parseFloat(editData.principal) - parseFloat(editData.adjustment), editData.currency, 'en-US') }}</th>
                                                 <td>&nbsp;</td>
@@ -632,15 +640,14 @@
                                             <tr >
                                                 <td>&nbsp;</td>
                                                 <th class="text-right" style="padding-right: 10px;">Adjustment:</th>
-                                                <td>&nbsp;</td>
+                                                <td colspan="2">&nbsp;</td>
                                                 <th class="text-right text-bold" style="padding-right: 10px;">
-                                                    <input style="text-align: right !important;" type="number" v-model="editData.adjustment" class="form-control" :id="`adjustment`">
+                                                    <input style="text-align: right !important; width: 100px; float: right;" type="number" v-model="editData.adjustment" class="form-control" :id="`adjustment`">
                                                 </th>
                                                 <td>&nbsp;</td>
                                             </tr>
                                             <tr>
-                                                <td colspan="2">&nbsp;</td>
-                                                <td>&nbsp;</td>
+                                                <td colspan="4">&nbsp;</td>
                                                 <th class="text-right text-bold" style="padding-right: 10px;">{{ currencyFormat(editData.principal, editData.currency, 'en-US') }}</th>
                                                 <td>&nbsp;</td>
                                             </tr>
@@ -648,9 +655,9 @@
                                             <tr>
                                                 <td>&nbsp;</td>
                                                 <th class="text-right" style="padding-right: 10px;">Total:</th>
-                                                    <td>&nbsp;</td>
+                                                <td colspan="2">&nbsp;</td>
                                                 <th class="text-right text-bold" style="padding-right: 10px;">{{ currencyFormat(parseFloat(editData.principal) + parseFloat(editData.interest_amount), editData.currency, 'en-US') }}</th>
-                                                <td></td>
+                                                <td>&nbsp;</td>
                                             </tr>
                                             
                                         </tbody>

@@ -118,7 +118,7 @@ class LTLService
                 ]);
             }
 
-            if ($ltl->loan_type = 'non deg') {
+            if ($ltl->loan_type == LTL::LOAN_TYPE_NON_DEG) {
                 $draw = $ltl->draws()->create([
                     'draw_date' => $ltl->start_date,
                     'draw_amount' => $ltl->principal,

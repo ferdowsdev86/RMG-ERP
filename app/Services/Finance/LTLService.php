@@ -118,6 +118,24 @@ class LTLService
                 ]);
             }
 
+            if ($ltl->loan_type = 'non deg') {
+                $draw = $ltl->draws()->create([
+                    'draw_date' => $ltl->start_date,
+                    'draw_amount' => $ltl->principal,
+                ]);
+
+                $journalEntry = $this->createDrawJournal($ltl, $draw);
+
+                if ($journalEntry['success'] == false) {
+                    throw new UserDisplayableException('Journal can not be recorded.');
+                }
+    
+                // if ($journalEntry['success'] == true) {
+                $draw->journal_master_id = $journalEntry['entry']->id;
+    
+                $draw->save();
+            }
+
             $this->_placeMonthlyProvisionables($ltl);
 
             $data['status'] = 'success';

@@ -6,6 +6,7 @@ use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Packages\QueryExtra\QueryExtra;
 
 class ManagementReportBuilderController extends Controller
 {
@@ -30,6 +31,7 @@ class ManagementReportBuilderController extends Controller
                 break;
             }
         }
+        $data['cut_to_ship_modify'] = auth()->user()->can('Cut To Ship Modify');
         $data['unit_id'] = $accessUnit ?? auth()->user()->unit_permissions()[0];
         $data['buyers']  = DB::table('mr_buyer')->select('b_id','b_shortname')->get();
         return view('production.management.index', compact('data'));
@@ -246,7 +248,7 @@ class ManagementReportBuilderController extends Controller
         $units = unit_by_id();
         $buyers = buyer_by_id();
         $colors = material_color_by_id();
-        $data['master_data'] = collect($prodPo)->sortBy('po_ex_fty')->groupBy('order_id')->map(function($q)use($units, $buyers, $colors, $st_issue, $pi_data){
+        $prodPo = collect($prodPo)->sortBy('po_ex_fty')->groupBy('order_id')->map(function($q)use($units, $buyers, $colors, $st_issue, $pi_data){
             $order_data = collect($q)->first();
             $order = (object)[];
             $order->stl_flag = $order_data->stl_flag;
@@ -321,8 +323,7 @@ class ManagementReportBuilderController extends Controller
             return $order;
         })->values();
         
-        // $data['master_data'] = $prodPo->chunk(100);
-        // $data['master_data'] = $prodPo;
+        $data['master_data'] = $prodPo->chunk(100);
         $data['category'] = 2;
         $data['from_date'] = $from_date;
         $data['to_date'] = $to_date;
@@ -591,9 +592,10 @@ class ManagementReportBuilderController extends Controller
 
     public function poBaseProduction(Request $request)
     {
+        // dd($request->all());
         try {
             $getData = DB::table('daily_productions as dp')
-                ->select('pt.hr_floor_id', 'pt.hr_line_id', 'dp.e_clr_name', 'dp.status', 'dp.prod_qty', 'dp.created_by', 'dp.created_at', 'dp.prod_date')
+                ->select('pt.hr_floor_id', 'pt.hr_line_id', 'dp.e_clr_name', 'dp.status', 'dp.prod_qty', 'dp.created_by', 'dp.updated_by', 'dp.created_at', 'dp.updated_at', 'dp.prod_date', 'dp.pt_daily_line_target_id', 'dp.id', 'dp.prod_qty as existing_qty')
                 ->leftJoin('pt_sewing_daily_line_targets as pt', 'dp.pt_daily_line_target_id', 'pt.id')
                 ->where('dp.po_id', $request->po_id)
                 ->where('dp.mr_operation_type_id', $request->opr_id)
@@ -604,27 +606,162 @@ class ManagementReportBuilderController extends Controller
                 ->toArray();
             if(count($getData) > 0){
                 $userId = array_unique(array_column($getData, 'created_by'));
+                $prodIds = array_unique(array_column($getData, 'id'));
+                $activity = DB::table('mbm_production.production_activity as pa')
+                    ->select('pa.production_id', 'pa.old_qty', 'pa.new_qty', 'u.name as created_by', 'pa.created_at')
+                    ->leftJoin('users as u', 'pa.created_by', 'u.id')
+                    ->whereIn('pa.production_id', $prodIds)
+                    ->orderBy('pa.id', 'asc')
+                    ->get()
+                    ->groupBy('production_id', true);
+                
                 $users = DB::table('users')->whereIn('id', $userId)->pluck('name', 'id')->all();
                 
                 $floor = floor_by_id();
                 $line = line_by_id();
-                $getData = collect($getData)->groupBy('status', true)->map(function($data)use($users, $floor, $line){
+                $getData = collect($getData)->groupBy('status', true)->map(function($data)use($users, $floor, $line, $activity){
                     $p = (object)[];
-                    $p->values = collect($data)->map(function($q)use($users, $floor, $line){
-                        $q->name = $users[$q->created_by]??'';
+                    $p->values = collect($data)->map(function($q)use($users, $floor, $line, $activity){
+                        if($q->updated_by != null){
+                            $name = $users[$q->updated_by]??null;
+                            $crated_at = date('Y-m-d', strtotime($q->updated_at));
+                        }
+                        if(!isset($name) || $name == null){
+                            $name = $users[$q->created_by]??null;
+                        }
+                        if(!isset($crated_at) || $crated_at == null){
+                            $crated_at = date('Y-m-d', strtotime($q->created_at));
+                        }
+                        $q->name = $name;
                         $q->floor_name = $floor[$q->hr_floor_id]['hr_floor_name']??'';
                         $q->line_name = $line[$q->hr_line_id]['hr_line_name']??'';
-                        $q->created_at = date('Y-m-d', strtotime($q->created_at));
+                        $q->created_at = $crated_at;
+                        $q->edit_category = 'existing';
+                        $q->history = $activity[$q->id]??null;
                         return $q;
-                    });
+                    })->values();
                     $p->total = collect($p->values)->sum('prod_qty')??0;
                     return $p;
                 });
+            }
+
+            if($request->view_type == 'edit'){
+                if($request->opr_id == '1'){
+                    if(count($getData) == 0){
+                        $getData['Out']->values = [];
+                    }
+                }else{
+                    if(count($getData) < 2){
+                        if(!isset($getData['In'])){
+                            $getData['In'] = new \stdClass();
+                            $getData['In']->values = [];
+                        }
+                        if(!isset($getData['Out'])){
+                            $getData['Out'] = new \stdClass();
+                            $getData['Out']->values = [];
+                        }
+                    }
+                }
             }
             $data['type'] = 'success';
             $data['values'] = $getData;
         } catch (\Exception $e) {
             $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function ptData(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $data['line_list'] = DB::table('pt_sewing_daily_line_targets as lt')
+                ->select('lt.id as pt_daily_line_target_id', 'lt.hr_floor_id', 'lt.hr_line_id', 'l.hr_line_name as line_name')
+                ->leftJoin('hr_line as l', 'lt.hr_line_id', 'l.hr_line_id')
+                ->where(['lt.hr_unit_id'=>$request->prod_unit_id, 'lt.production_date'=>$request->prod_date])
+                ->where('lt.opr_id', $request->opr_id)
+                ->whereNotIn('lt.hr_line_id', ["641", "642", "643", "471", "480"])->orderBy('lt.id','asc')->get();
+            if(count($data['line_list']) > 0){
+                $data['type'] = 'success'; 
+            }else{
+                $data['message'] = 'Target&nbsp;not&nbsp;entry!';
+            }
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function poProdUpdate(Request $request)
+    {
+        // dd($request->all());
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $insert = [];
+            $update = [];
+            $historyInsert = [];
+            foreach ($request->info as $status => $production) {
+                foreach ($production['values'] as $key => $value) {
+                    if($value['edit_category'] == 'new' && (int)$value['prod_qty'] > 0){
+                        $insert[] = [
+                            'pt_daily_line_target_id' => $value['pt_daily_line_target_id'],
+                            'hr_unit_id' => $request->data['unit_id'],
+                            'stl_id' => $request->data['stl_id'],
+                            'order_id' => $request->data['order_id'],
+                            'mr_operation_type_id' => $request->opr,
+                            'clr_id' => $request->data['clr_id'],
+                            'po_id' => $request->data['po_id'],
+                            'clr_qty' => $request->data['po_qty'],
+                            'prod_qty' => $value['prod_qty'],
+                            'status' => $value['status'],
+                            'prod_date' => $value['prod_date'],
+                            'prod_unit_id' => $request->prod_unit_id,
+                            'e_stl_no' => $request->data['stl_no'],
+                            'e_order_code' => $request->data['order_no'],
+                            'e_po_no' => $request->data['po_no'],
+                            'e_clr_name' => $request->data['full_clr_name'],
+                            'created_by' => auth()->user()->id,
+                            'created_at' => date('Y-m-d H:i:s'),
+                        ];
+                    }else if($value['existing_qty'] != $value['prod_qty']){
+                        $update[] = [
+                            'data' => [
+                                'prod_qty' => $value['prod_qty'],
+                                'updated_by' => auth()->user()->id
+                            ],
+                            'keyval' => $value['id']
+                        ];
+                        $historyInsert[] = [
+                            'production_id' => $value['id'], 
+                            'old_qty' => $value['existing_qty'], 
+                            'new_qty' => $value['prod_qty'], 
+                            'created_by' => auth()->user()->id, 
+                        ];
+                    }
+                }
+            }
+            // insert
+            if(count($insert) > 0){
+                DB::table('daily_productions')->insert($insert);
+            }
+            // update
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table('daily_productions')
+                ->whereKey('id')
+                ->bulkup($update);
+            }
+            // insert history
+            if(count($historyInsert) > 0){
+                DB::table('mbm_production.production_activity')->insert($historyInsert);
+            }
+            $data['type'] = 'success';
+            DB::commit();
+            $data['message'] = 'Update successfully';
+        } catch (\Exception $e) {
+            DB::rollback();
             $data['message'] = $e->getMessage();
         }
         return response()->json($data);

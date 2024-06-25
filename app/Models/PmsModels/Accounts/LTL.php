@@ -17,6 +17,8 @@ class LTL extends Model
     protected $fillable = [
         'code',
         'bank_account_id',
+        'loan_type',
+        'payment_frequency',
         'code',
         'unit_id',
         'bank_id',
@@ -27,11 +29,14 @@ class LTL extends Model
         'loan_period',
         'grace_period',
         'principal',
+        'interest_rate_fixed',
+        'interest_rate_sofr',
         'interest_rate',
         'interest_amount',
         'adjustment',
         'total_quarter',
-        'grace_period_quarter'
+        'grace_period_quarter',
+        'created_by'
     ];
     protected $dates = [
         'created_at', 'updated_at'

@@ -14,7 +14,7 @@
                                         style="font-size: 14px">
                                         <i class="fa fa-file-excel-o"></i>
                                     </button>
-                                    <!-- <button type="button" class="btn btn-sm btn-primary"  @click="onChangeViewType()"><i class="fa" :class="viewType == 'edit' ? 'fa-exclamation-circle' : 'fa-pencil-square-o'" aria-hidden="true"></i></button> -->
+                                    <button v-if="fields.cut_to_ship_modify" type="button" class="btn btn-sm " :class="viewType == 'edit' ? 'btn-warning':'btn-primary'" @click="onChangeViewType()"><i class="fa" :class="viewType == 'edit' ? 'fa-eye' : 'fa-pencil-square-o'" aria-hidden="true"></i></button>
                                 </div>
                                 <div class="col-sm-6" style="width: 50%; float: left">
                                     <h4
@@ -68,8 +68,8 @@
                                 <tbody>
                                     <template v-if="result_data.master_data.length > 0">
 
-                                        <template>
-                                            <template v-for="(order,i) in result_data.master_data">
+                                        <template v-for="(master_data) in result_data.master_data">
+                                            <template v-for="(order,i) in master_data">
                                                 <tr v-for="(po,j) in order.po_list" :key="i+'_'+j">
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.unit }}</td>
                                                     <td v-if="j===0" :rowspan="parseInt(order.rows)" style="vertical-align:top;text-align:center;">{{ order.buyer }}</td>
@@ -129,7 +129,7 @@
                                                         <a v-else>0</a>
                                                     </td>
                                                     <td style="text-align:center;" :style="po.bg_color">
-                                                        <a v-if="Math.abs(po.po_finishing) > 0 || viewType == 'edit'"  class="cursor-pointer" @click="onClickProductionHistory(po, '3')" :class="parseInt(po.po_finishing) > parseInt(po.po_wash)?'text-red fwb':''">
+                                                        <a v-if="Math.abs(po.po_finishing) > 0 || viewType == 'edit'"  class="cursor-pointer" @click="onClickProductionHistory(po, '3')" :class="parseInt(po.po_wash) > 0 && parseInt(po.po_finishing) > parseInt(po.po_wash)?'text-red fwb':''">
                                                             {{ Math.abs(po.po_finishing) > 0 ? po.po_finishing : 0 }}
                                                         </a>
                                                         <a v-else>0</a>
@@ -164,17 +164,21 @@
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                     <div class="content-area pt-4 pl-4 pb-0">
                         <h4 class="font-weight-bold text-left">
-                            {{ viewInfo.po_no }} - 
-                            <b v-if="viewInfo.opr == '2'">Sewing</b>
+                            <img v-if="viewInfo.opr == '1'" :src="base_url+'/assets/images/operation/cutting-opr-clr.png'" class="opr-image" alt="">
+                            <img v-if="viewInfo.opr == '2'" :src="base_url+'/assets/images/operation/sewing-opr-clr.png'" class="opr-image" alt="">
+                            <img v-if="viewInfo.opr == '3'" :src="base_url+'/assets/images/operation/finishing-opr-clr.png'" class="opr-image" alt="">
+                            <img v-if="viewInfo.opr == '9'" :src="base_url+'/assets/images/operation/washing-opr-clr.png'" class="opr-image" alt=""> &nbsp; 
+                            <!-- <b v-if="viewInfo.opr == '2'">Sewing</b>
                             <b v-if="viewInfo.opr == '3'">Finishing</b>
                             <b v-if="viewInfo.opr == '9'">Wash</b>
-                            <b v-if="viewInfo.opr == '1'">Cutting</b>
-                            Details History
+                            <b v-if="viewInfo.opr == '1'">Cutting</b> -->
+                            {{ viewInfo.po_no }} - 
+                            Details
                         </h4>
                     </div>
                     <div class="modal-body-content" id="printId">
                         <div class="row1">
-                            <div class="col">
+                            <div class="col pt-0">
                                 <div v-if="viewInfo.loader">
                                     <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
                                 </div>
@@ -197,7 +201,14 @@
                                             <template v-for="(lists,key) in viewInfo.info">
                                                 <tr class="sticky-top" style="top:45px;height: 35px; z-index: 0;">
                                                     <th scope="col" colspan="5" style="background-color: #c6e0f5; padding:5px;">
-                                                        {{ key }}
+                                                        <b v-if="viewInfo.opr == '2'">Sewing </b>
+                                                        <b v-if="viewInfo.opr == '3'">Finishing </b>
+                                                        <b v-if="viewInfo.opr == '9'">Wash </b>
+                                                        <b v-if="viewInfo.opr == '1'">Cutting </b>
+                                                        {{ key }} &nbsp; &nbsp;
+                                                        <div v-if="viewType == 'edit'" class="add_item_new">
+                                                            <button @click="onClickEntryProd(key, lists.values)" class="btn btn-sm btn-outline-primary"><i class="ace-icon fa fa-plus f-14"></i> Add New {{ key }}</button>
+                                                        </div>
                                                     </th>
                                                     <th scope="col" colspan="3" style="background-color: #c6e0f5; padding:5px;">
                                                         {{ lists.total }}
@@ -205,18 +216,67 @@
                                                 </tr>
                                                 <tr v-for="(d,j) in lists.values">
                                                     <td>{{ ++j }}</td>
-                                                    <td>{{ d.prod_date }}</td>
-                                                    <td>{{ d.floor_name }}</td>
-                                                    <td>{{ d.line_name }}</td>
+                                                    <td>
+                                                        <input @input="onInputProdDate(d)" v-if="viewType == 'edit' && d.edit_category == 'new'" type="date" class="form-control" v-model="d.prod_date">
+                                                        <p v-else>{{ d.prod_date }}</p>
+                                                    </td>
+                                                    <td>
+                                                        <p v-if="viewType == 'view' || d.edit_category == 'existing'">{{ d.floor_name }}</p>
+                                                    </td>
+                                                    <td>
+                                                        <p v-if="viewType == 'view' || d.edit_category == 'existing'">{{ d.line_name }}</p>
+                                                        <template v-else-if="viewType == 'edit' && d.edit_category == 'new'">
+                                                            <p v-if="d.loader_date_flag" class="text-red" v-html="d.loader_date_msg"></p>
+                                                            <v-select v-else v-model="d.pt_daily_line_target_id" label="line_name" :reduce="line => line.pt_daily_line_target_id" :options="d.line_list" id="pt_line" placeholder="Type to search line ...">
+                                                            </v-select>
+                                                        </template>
+                                                    </td>
                                                     <td>{{ d.e_clr_name }}</td>
-                                                    <td>{{ d.prod_qty }}</td>
-                                                    <td>{{ d.name }}</td>
+                                                    <td>
+                                                        <p v-if="viewType == 'view'">{{ d.prod_qty }}</p>
+                                                        <input v-if="viewType == 'edit'" type="number" class="form-control" v-model="d.prod_qty" @input="onInputQty(lists)" :disabled="d.pt_daily_line_target_id == null">
+                                                    </td>
+                                                    <td>
+                                                        <a class="text-success" v-if="d.history != null" @click="modifyHistory(d.id)">
+                                                           modify&nbsp; | &nbsp;
+                                                        </a>  {{ d.name }}
+                                                        <div v-if="d.history != null" class="context-menu" :id="'context-menu-modify-'+d.id" style="display:none;position:absolute;">
+                                                            <table class="table table-bordered">
+                                                                <thead class="table-info">
+                                                                    <tr>
+                                                                        <th class="sticky-head" scope="col">&nbsp;&nbsp;Date&nbsp;&nbsp;</th>
+                                                                        <th class="sticky-head" scope="col">before qty</th>
+                                                                        <th class="sticky-head" scope="col">after qty</th>
+                                                                        <th class="sticky-head" scope="col">modify by</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    <tr v-for="history in d.history">
+                                                                        <td>{{ history.created_at }}</td>
+                                                                        <td>{{ history.old_qty }}</td>
+                                                                        <td>{{ history.new_qty }}</td>
+                                                                        <td>{{ history.created_by }}</td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </td>
                                                     <td>{{ d.created_at }}</td>
                                                 </tr>
                                             </template>
                                           </tbody>
                                        </table>
-                                    </div>  
+                                    </div>
+                                    <div class="panel-footer" v-if="viewType == 'edit'">
+                                        <div class="btn-section">
+                                            <div class="submit-invoice invoice-save-btn pull-left p-2">
+                                                <button type="button" class="btn btn-outline-danger" @click="onClickClose"> <i class="fa fa-times"></i> Close &nbsp; </button> 
+                                            </div>
+                                            <div class="submit-invoice invoice-save-btn pull-right p-2">
+                                                <button type="button" class="btn btn-outline-success" @click="updateProduction"> <i class="fa fa-save"></i> Update &nbsp; </button> 
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -240,6 +300,23 @@ export default {
             base_url: window.location.origin,
             loader: true,
             viewType:'view',
+            prod_date:null,
+            date_wise_line:[],
+            emptyItem:{
+                id: null,
+                edit_category: 'new',
+                hr_line_id: null,
+                line_name: null,
+                prod_date: null,
+                prod_qty: 0,
+                pt_daily_line_target_id: null,
+                status: null,
+                e_clr_name: null,
+                line_list:[],
+                loader_date_flag: false,
+                loader_date_msg: '',
+            },
+            
             viewInfo:{
                 loader:true,
                 info:[],
@@ -278,31 +355,150 @@ export default {
         onClickProductionHistory(data, opr){
             let self = this;
             self.viewInfo.opr = opr;
+            self.viewInfo.prod_unit_id = self.fields.unit_id
             self.viewInfo.po_no = data.po_no;
-            if(this.viewType == 'view'){
-                this.viewInfo.loader = true;
-                $("#viewModal").modal('show');
-                axios.get("/production/reports/po-wise-production-history", {
-                    params: {
-                        po_id: data.po_id,
-                        opr_id: opr
-                    },
-                })
-                .then((response) => {
-                    console.log(response.data)
-                    if (response.data.type === "success") {
-                        self.viewInfo.info = response.data.values;
-                        self.viewInfo.loader = false;
-                    } else {
-                        $.notify(response.data.message, response.data.type);
+            self.viewInfo.loader = true;
+            $("#viewModal").modal('show');
+            self.prod_date = null;
+            axios.get("/production/reports/po-wise-production-history", {
+                params: {
+                    po_id: data.po_id,
+                    opr_id: opr,
+                    view_type: self.viewType,
+                    prod_unit_id: self.fields.unit_id
+                },
+            })
+            .then((response) => {
+                // console.log(response.data)
+                if (response.data.type === "success") {
+                    self.viewInfo.info = response.data.values;
+                    if(self.viewType == 'edit'){
+                        self.viewInfo.data = data;
                     }
-                })
-                .catch((error) => {
-                    console.log(error);
-                });
+                    self.viewInfo.loader = false;
+                } else {
+                    $.notify(response.data.message, response.data.type);
+                }
+            })
+            .catch((error) => {
+                console.log(error);
+            });
+        },
+        onClickEntryProd(status, values){
+            let newItem = JSON.parse(JSON.stringify(this.emptyItem));
+            let self = this;
+            newItem.status = status;
+            newItem.prod_date = this.prod_date;
+            if(this.prod_date != null){
+                if(typeof this.date_wise_line[this.prod_date] !== 'undefined' && this.date_wise_line[this.prod_date].length > 0){
+                    newItem.loader_date_flag = false;
+                    newItem.loader_date_msg = '';
+                    newItem.line_list = this.date_wise_line[this.prod_date];
+                }else{
+                    this.onInputProdDate(newItem);
+                }
+            }else{
+                newItem.loader_date_flag = true;
+                newItem.loader_date_msg = 'Choose&nbsp;Date';
             }
-            console.log(data, opr)
-            // if(data.)
+            // console.log(newItem);
+            if(typeof self.viewInfo.info[status] === 'undefined' || typeof self.viewInfo.info[status].values === 'undefined' || self.viewInfo.info[status].values.length === 0){
+                self.viewInfo.info[status].values = [newItem];
+            }else{
+                self.viewInfo.info[status].values.push(newItem);
+            }
+            // console.log(self.viewInfo.info[status].values);
+            // self.viewInfo.info[status].values.push(newItem);
+            /*if(status === 'In'){
+                this.viewInfo.info.In.values.push(newItem);
+            }else{
+                this.viewInfo.info.Out.values.push(newItem);
+            }*/
+        },
+        onInputProdDate(value){
+            let self = this;
+            value.loader_date_flag = true;
+            value.loader_date_msg = 'Loading...';
+            value.hr_line_id = null;
+            value.prod_qty = 0;
+            axios.get(self.base_url+"/production/reports/production-date-wise-pt-data", {
+                params: {
+                    opr_id: self.viewInfo.opr,
+                    prod_date: value.prod_date,
+                    prod_unit_id: self.fields.unit_id
+                },
+            })
+            .then((response) => {
+                // console.log(response.data)
+                if (response.data.type === "success") {
+                    self.prod_date = value.prod_date;
+                    value.line_list = response.data.line_list;
+                    value.loader_date_msg = '';
+                    value.loader_date_flag = false;
+                } else {
+                    // $.notify(response.data.message, response.data.type);
+                    value.loader_date_msg = response.data.message;
+                }
+            })
+            .catch((error) => {
+                console.log(error);
+            });
+        },
+        onInputQty(lists){
+            let total = 0;
+            $.each(lists.values, function(index, val){
+                if(parseInt(val.prod_qty) > 0){
+                    total += parseInt(val.prod_qty);
+                }
+            });
+            lists.total = total;
+        },
+        updateProduction(){
+            $('.app-loader').show();
+            let self = this;
+            axios.post("/production/reports/po-wise-production-update", self.viewInfo)
+            .then((response) => {
+                // console.log(response.data)
+                if (response.data.type === "success") {
+                    this.setUpdateData();
+                    this.onClickProductionHistory(self.viewInfo.data, self.viewInfo.opr);
+                }
+                $('.app-loader').hide();
+                $.notify(response.data.message, response.data.type);
+            })
+            .catch((error) => {
+                console.log(error);
+            });
+        },
+        onClickClose(){
+            $('.close').click();
+        },
+        setUpdateData(){
+            let self = this;
+            if(self.viewInfo.opr == 1){
+                self.viewInfo.data.po_cutting = self.viewInfo.info.Out.total;
+                self.viewInfo.data.cutting_wip = self.viewInfo.data.po_cutting - self.viewInfo.data.sewing_in;
+            }else if(self.viewInfo.opr == 2){
+                self.viewInfo.data.sewing_in = self.viewInfo.info.In.total;
+                self.viewInfo.data.po_sewing = self.viewInfo.info.Out.total;
+                self.viewInfo.data.sewing_wip = self.viewInfo.data.sewing_in - self.viewInfo.data.po_sewing;
+                self.viewInfo.data.cutting_wip = self.viewInfo.data.po_cutting - self.viewInfo.data.sewing_in;
+            }else if(self.viewInfo.opr == 3){
+                self.viewInfo.data.finishing_in = self.viewInfo.info.In.total;
+                self.viewInfo.data.po_finishing = self.viewInfo.info.Out.total;
+                self.viewInfo.data.finishing_wip = self.viewInfo.data.finishing_in - self.viewInfo.data.po_finishing;
+            }else if(self.viewInfo.opr == 9){
+                self.viewInfo.data.wash_in = self.viewInfo.info.In.total;
+                self.viewInfo.data.po_wash = self.viewInfo.info.Out.total;
+                self.viewInfo.data.wash_wip = self.viewInfo.data.wash_in - self.viewInfo.data.po_wash;
+            }
+
+        },
+        modifyHistory(id){
+            // $(".context-menu").hide();
+            $("#context-menu-modify-"+id).toggle(100).css({
+              display:"block"
+            });
         }
     },
     mounted() {
@@ -311,6 +507,35 @@ export default {
 };
 </script>
 <style scoped>
+.context-menu{
+    z-index: 5;
+    display: block;
+    right: 25px;
+    box-shadow: 1px 3px 5px 2px #ccc;
+    background: #fff;
+    border-radius: 10px;
+
+}
+.context-menu:before{
+    display:none;
+    content: "\D7";
+    left: -9px;
+    width: 18px;
+    z-index: 5;
+    font-size: 35px;
+    color: red;
+    top: -40px;
+}
+.context-menu:after,.context-menu:before{
+    display:none;
+}
+.opr-image{
+    height:40px;
+    width:auto;
+}
+.sticky-top{
+    z-index:1 !important;
+}
 .panel-body {
     padding: 10px;
 }
@@ -356,11 +581,13 @@ export default {
     position: sticky;
     top: 0;
     background: black;
+    z-index:5;
 }
 .sticky-head2 {
     position: sticky;
     top: 25px;
     background: white;
+    z-index:5;
 }
 .sticky-head4 {
     position: sticky;

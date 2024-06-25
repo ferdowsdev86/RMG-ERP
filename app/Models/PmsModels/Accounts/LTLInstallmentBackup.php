@@ -17,6 +17,7 @@ class LTLInstallmentBackup extends Model
         'ltl_installment_id',
         'installment_no',
         'installment_date',
+        'interest_rate',
         'interest',
         'principal',
         'outstanding'

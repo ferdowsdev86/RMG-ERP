@@ -1,16 +1,16 @@
 
 <div class="row fs-10 m-0">
-    <div class="col-sm-12 table-responsive">
-        <table class="table table-bordered" style="width: 100% !important;">
+    <div class="col-sm-12 table-responsive pt-0 pb-0">
+        <table class="table table-bordered mb-0" style="width: 100% !important;">
             <thead>
                     <tr class="text-center">
-                        <th colspan="17" style="text-align: center; font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 22px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{{$headerData['unit_name']}}</th>
+                        <th colspan="18" style="text-align: center; font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 22px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{{$headerData['unit_name']}}</th>
                     </tr>
                     <tr class="text-center">
-                        <th colspan="17" style="text-align: center; font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 16px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">WASH SEND &amp; RECEIVE STATUS</th>
+                        <th colspan="18" style="text-align: center; font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 16px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">WASH SEND &amp; RECEIVE STATUS</th>
                     </tr>
                     <tr class="text-center">
-                        <th colspan="17" style="text-align: center; font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 12px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">Production Date:&nbsp;&nbsp;{{$headerData['production_date']}}</th>
+                        <th colspan="18" style="text-align: center; font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 12px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">Production Date:&nbsp;&nbsp;{{$headerData['production_date']}}</th>
                     </tr>
                 </thead>
         </table>
@@ -39,7 +39,7 @@
                 <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;">Prev Day</th>
                 <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle; background: #fff6db;">DAY</th>
                 <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;">TOTAL</th>
-               <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;">Prev Day</th>
+                <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;">Prev Day</th>
                 <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle; background: #fff6db;">DAY</th>
                 <th class="bg-primary text-white" style="font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;">TOTAL</th>
             </tr>

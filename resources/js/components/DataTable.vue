@@ -62,7 +62,7 @@
         <template>
             <div class="row mt-2">
                 <div class="col-sm-12 col-md-12">
-                    <div class="table-container">
+                    <div class="table-container" ref="scrollableElement">
                         <table class="table table-striped table-bordered table-sm datatable-custom-grid" id="app-table" @click="closeOption" @contextmenu="handleContextMenu">
                             <thead>
                                 <tr>
@@ -181,7 +181,10 @@
                                             <a :href="column.url">{{ row[column.key] }}</a>
                                         </template>
                                         <template v-else-if="column.type === 'image'">
-                                            <img :src="row[column.key]"
+                                            <img v-if="row[column.key]" :src="row[column.key]"
+                                                onerror="this.onerror=null; this.src='/assets/files/style/placeholder.png'"
+                                                alt="Image" width="30" height="40">
+                                            <img v-else :src="row[column.key]" src="/assets/files/style/placeholder.png"
                                                 onerror="this.onerror=null; this.src='/assets/files/style/placeholder.png'"
                                                 alt="Image" width="30" height="40">
                                         </template>
@@ -199,8 +202,8 @@
                                                 </a>
                                                 <div class="dropdown-menu dropdown-button-menu" :id="'open-dropdown-' + row_index">
                                                     <div class="text-black" v-for="(action, action_index) in column.actions" :key="action_index">
-                                                        <a
-                                                            v-if="action.url" :href="baseUrl + '/' + action.url(row)"
+                                                        <a  
+                                                            v-if="(typeof action.visible === 'function' ? action.visible(row) : true) && action.url" :href="baseUrl + '/' + action.url(row)"
                                                             :target="action.target || '_self'"
                                                             class="dropdown-item btn btn-sm hidden-print"
                                                             :class="action.disabled(row)"
@@ -384,6 +387,17 @@ export default {
                 var menus = document.querySelectorAll('.dropdown-menu');
                 menus.forEach((menu) => menu.classList.remove('show'));
                 var left = $(window).width() - (event.clientX + 90);
+                
+
+                if(this.dataUrl.includes('getPIListDataNew')){
+                    const scrollableElement = this.$refs.scrollableElement;
+                    if(scrollableElement.scrollLeft == 0){
+                        left = left + 200;
+                    }else{
+                        left = left + scrollableElement.scrollLeft + 100;
+                    }
+                }
+
                 if (isFromBottom) {
                     $("#open-dropdown-" + row_index).css({ "left": -left + "px", "top": "-240px" });
                 }else{
@@ -586,7 +600,8 @@ export default {
 
 <style scoped>
 .datatable-custom-grid .dropdown-menu {
-    width: 250px;
+    width: max-content;
+    min-width: 250px;
 }
 a.dropdown-item[disabled] span, a.dropdown-item[disabled] i {
     color: gray !important;

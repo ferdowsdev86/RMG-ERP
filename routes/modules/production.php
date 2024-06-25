@@ -8,6 +8,10 @@ Route::group(['prefix' => 'production'], function () {
                 Route::get('data', 'Reports\ManagementReportBuilderController@report_data');
             });
         });
+        // 
+        Route::get('/reports/po-wise-production-history','Reports\ManagementReportBuilderController@poBaseProduction');
+        Route::post('/reports/po-wise-production-update','Reports\ManagementReportBuilderController@poProdUpdate');
+        Route::get('/reports/production-date-wise-pt-data','Reports\ManagementReportBuilderController@ptData');
         Route::get('/reports/builder', 'DashboardController@search');
         Route::get('/', 'DashboardController@index');
         Route::get('/modalSummary', 'DashboardController@modalSummary');

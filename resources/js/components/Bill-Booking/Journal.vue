@@ -201,7 +201,7 @@ export default {
     },
     methods: {
         async getJournal() {
-            await axios.get(`/bill-finance-journals/${this.item.subject_id}`)
+            await axios.get(`/accounting/bill-finance-journals/${this.item.subject_id}`)
                 .then(response => {
                     if(response.data.status == 'success')
                     {

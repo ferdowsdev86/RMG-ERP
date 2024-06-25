@@ -3,36 +3,24 @@
 namespace App\Http\Controllers\Merch\ProformaInvoice;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\Commercial\CmPiBom;
 use App\Models\Commercial\CmPiMaster;
 use App\Models\Commercial\PiForwardDetails;
 use App\Models\Hr\Unit;
-use App\Models\Merch\BomOtherCosting;
-use App\Models\Merch\Brand;
-use App\Models\Merch\Buyer;
-use App\Models\Merch\MrFile;
-use App\Models\Merch\MrOrderBooking;
-use App\Models\Merch\MrPiItemUnitPrice;
-use App\Models\Merch\OrderBomCostingBooking;
-use App\Models\Merch\OrderBomOtherCosting;
-use App\Models\Merch\OrderOperationNCost;
+use App\Models\Merch\MrFile; 
+use App\Models\Merch\OrderBomCostingBooking; 
 use App\Models\Merch\PoBooking;
-use App\Models\Merch\PoBookingDetail;
-use App\Models\Merch\PoBookingPi;
-use App\Models\Merch\ProductType;
-use App\Models\Merch\PurchaseOrder;
-use App\Models\Merch\Season;
-use App\Models\Merch\Style;
+use App\Models\Merch\PoBookingPi; 
 use App\Models\Merch\Supplier;
 use App\Notifications\Commercial\PiReturn;
 use App\Notifications\Merch\NotifyWithEmail;
 use App\User;
-use Barryvdh\DomPDF\Facade as PDF;
 use DB, ACL, DataTables, Form, stdClass, Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\File;
-
+use Rap2hpoutre\FastExcel\FastExcel;
 
 class ProformaInvoiceController extends Controller
 {
@@ -53,10 +41,312 @@ class ProformaInvoiceController extends Controller
             return $e->getMessage();
         }
     }
+    
+    public function showListNew()
+    {   
+        $new_pi = auth()->user()->can("New PI");
+        $edit_pi = auth()->user()->can("Edit PI");
+        $view_sales_contract = auth()->user()->can("View Sales Contract");
+        $send_to_commercial_or_store = auth()->user()->canany(["Send to Commercial", "Send to Commercial Or Store"]);
+        $view_booking = auth()->user()->can("View Booking");
+        $order_list = auth()->user()->can("Order List");
+        $delete_pi = auth()->user()->can("Delete PI");
+        $edit_block_pi = auth()->user()->can("Edit Block PI");
+        $import_child_info = DB::table("mbmcomm.import_child as i")->select('cm_pi_master_id')->get()->keyBy('cm_pi_master_id');
+        $shipmode = collect(ship_mode_by_id())->pluck('shipping_mode_name', 'id');
+        $buyer_list = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+        $suppliers = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
+        $users = DB::table('users')->pluck('name','id');
+        $super_admin = auth()->user()->hasRole("Super Admin");
+        $user_id = auth()->user()->id;
+        return view("merch.proforma_invoice.pi_list_new", compact('shipmode','suppliers','buyer_list','import_child_info','send_to_commercial_or_store', 'new_pi','edit_pi','view_sales_contract','view_booking','order_list','delete_pi','edit_block_pi','users','super_admin','user_id'));
+    }
+
+    public function getPIListDataNew(Request $request)
+    {   
+        $users = DB::table('users')->pluck('name','id');
+        $query = DB::table("cm_pi_master as a")
+            ->select(
+                "a.id",
+                "a.pi_type",
+                "a.pi_no",
+                "a.mr_supplier_sup_id",
+                "a.mr_buyer_b_id",
+                "a.total_pi_qty",
+                "a.total_pi_value",
+                "a.pi_category",
+                "a.pi_date",
+                "a.status",
+                "a.create_status",
+                "a.sent_date",
+                "a.btb_status",
+                "a.block_status",
+                "a.approval",
+                "a.block_remaining_value",
+                "csc.lc_contract_no",
+                "a.c_n_b_approval",
+                "a.c_n_b_comment",
+                "a.ship_mode",
+                "a.lc_amend_path",
+                "mbm.mr_booking_id as booking_no",
+                "a.tt_foc_type",
+                "a.tt_approval_status",
+                "a.tt_payment_type",
+                "a.booking_master_id",
+                "a.created_by"
+            )->leftJoin("mr_booking_masters as mbm", "a.booking_master_id", "mbm.id")
+            ->leftJoin("cm_sales_contract as csc", "a.contract_id", "csc.id")
+            ->orderBy("a.id", "DESC")
+            ->when($request->filled('search'), function ($q) use ($request, $users) {
+                $value = $request->search;
+                $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+                $filteredBuyerIds = $buyerList->filter(function ($shortname) use ($value) {
+                    return stripos($shortname, $value) !== false;
+                })->keys()->toArray();
+                $filteredUserIds = $users->filter(function ($shortname) use ($value) {
+                    return stripos($shortname, $value) !== false;
+                })->keys()->toArray();
+
+                $q->where('a.pi_no', 'like', "%{$value}%")
+                ->orWhere('csc.lc_contract_no', 'like', "%{$value}%")
+                ->orWhere('mbm.mr_booking_id', 'like', "%{$value}%")
+                ->orWhereIn('a.mr_buyer_b_id', $filteredBuyerIds)
+                ->orWhereIn('a.created_by', $filteredUserIds);
+            })
+            ->when($request->filled('filter'), function ($q) use ($request,$users) {
+                $filter = json_decode($request->filter, true);                
+                if ($filter) {
+                    foreach ($filter as $name => $value) {
+                        $value = trim($value);
+                        if (!empty($value)) {
+                            switch ($name) {
+                                case 'pi_no':
+                                    $q->where('a.pi_no', 'like', "%{$value}%");
+                                    break;
+                                case 'booking_no':
+                                    $q->where('mbm.mr_booking_id', 'like', "%{$value}%");
+                                    break;
+                                case 'creator':
+                                    $filteredUserIds = $users->filter(function ($shortname) use ($value) {
+                                        return stripos($shortname, $value) !== false;
+                                    })->keys()->toArray();
+                                    $q->whereIn('a.created_by', $filteredUserIds);
+                                    break;
+                                case 'mr_buyer_b_id':
+                                    $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+                                    $filteredBuyerIds = $buyerList->filter(function ($shortname) use ($value) {
+                                        return stripos($shortname, $value) !== false;
+                                    })->keys()->toArray();
+                                    $q->whereIn('a.mr_buyer_b_id', $filteredBuyerIds);
+                                    break;
+                                case 'mr_supplier_sup_id':
+                                    $supplierList = collect(supplier_by_id())->pluck('sup_name', 'sup_id');
+                                    $filteredSupplierIds = $supplierList->filter(function ($shortname) use ($value) {
+                                        return stripos($shortname, $value) !== false;
+                                    })->keys()->toArray();
+                                    $q->whereIn('a.mr_supplier_sup_id', $filteredSupplierIds);
+                                    break;
+                                case 'block_status':
+                                    if($value == 'Block PI'){
+                                        $q->where('a.block_status', "1");
+                                    }else if($value == 'RTGS PI'){
+                                        $q->where('a.tt_foc_type', "3");
+                                    }else if($value == 'TT PI'){
+                                        $q->where('a.tt_foc_type', "1");
+                                    }else if($value == 'TT FOC PI'){
+                                        $q->where('a.tt_foc_type', "2");
+                                    }else if($value == 'Chemical PI'){
+                                        $q->where('a.pi_type', "2");
+                                    }else if($value == 'Machinery PI'){
+                                        $q->where('a.pi_type', "3");
+                                    }else if($value == 'Direct PI'){
+                                        $q->where('a.pi_type', "1");
+                                    } else if ($value == 'Regular PI') {
+                                        $q->whereNotIn('a.pi_type', ["1", "2", "3"])
+                                          ->whereNotIn('a.tt_foc_type', ["1", "2", "3"])
+                                          ->where('a.block_status', "!=", "1");
+                                    }
+                                    break;
+                                case 'status':
+                                    if ($value == 'Pending') {
+                                        $q->where('a.status', '0');
+                                    }else if($value == 'Pending for Approval'){
+                                        $q->where('a.block_status', "1")->where('a.approval', "0");
+                                    }else if($value == 'Rejected'){
+                                        $q->where('a.block_status', "1")->where('a.approval', "2");
+                                    }else if($value == 'Approval Pending'){
+                                        $q->where(function($query) {
+                                            $query->where('a.status', "1")
+                                                  ->whereIn('a.tt_foc_type', ['1','3'])
+                                                  ->where('a.tt_approval_status','0');
+                                        })->orWhere(function($query) {
+                                            $query->where('a.status', "6")
+                                                  ->whereIn('a.tt_foc_type', [1,3])
+                                                  ->where('tt_approval_status', '0');
+                                        });
+                                    }else if($value == 'Approval Rejected'){
+                                        $q->where('a.status', "1")->whereIn('a.tt_foc_type', ['1','3'])->where('a.tt_approval_status','2');
+                                    }else if($value == 'C&B Pending'){
+                                        $q->where('a.status', "0")->where('a.c_n_b_approval','0');
+                                    }else if($value == 'Sent Commercial'){
+                                        $q->where(function($query) {
+                                            $query->where('a.status', "1")
+                                                  ->whereNotIn('a.tt_foc_type', ['1','3'])
+                                                  ->where('c_n_b_approval', '!=', '0');
+                                        })->orWhere(function($query) {
+                                            $query->where('a.status', "6")
+                                                  ->whereNotIn('a.tt_foc_type', ['1','3'])
+                                                  ->where('c_n_b_approval', '!=', '0');
+                                        });
+                                    }else if($value == 'Back C&B'){
+                                        $q->where('a.status', "2")->where('c_n_b_approval','2');
+                                    }else if($value == 'Back Commercial'){
+                                        $q->where('a.status', "2")->where('c_n_b_approval','!=','2');
+                                    }else if($value == 'Sent Store'){
+                                        $q->where('a.status', "3")->where('c_n_b_approval','!=','0');
+                                    }else if($value == 'C&B Pending'){
+                                        $q->where('a.status', "3")->where('c_n_b_approval','0');
+                                    }else if($value == 'Back Store'){
+                                        $q->where('a.status', "4");
+                                    }else if($value == 'Store Received Goods'){
+                                        $q->where('a.status', "5");
+                                    }else if($value == 'Approval Rejected'){
+                                        $q->where('a.status', "6")->whereIn('a.tt_foc_type', [1,3])->where('tt_approval_status', '2');
+                                    }else if($value == 'Back Commercial'){
+                                        $q->where('a.status', "7");
+                                    }                                   
+                                    break;
+                                default:
+                                    $q->where($name, 'like', "%{$value}%");
+                                    break;
+                            }
+                        }
+                    }
+                }                
+            });
+
+            $shipmode = collect(ship_mode_by_id())->pluck('shipping_mode_name', 'id');
+            $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+            $suppliers = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
+            $import_child_info = DB::table("mbmcomm.import_child as i")->select('cm_pi_master_id')->get()->keyBy('cm_pi_master_id');
+            $users = DB::table('users')->pluck('name','id');
+            if($request->export == 'excel'){
+                $filename = 'PI-List.xlsx';
+                $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($suppliers, $buyerList, $shipmode, $import_child_info, $users) {
+                    $status = 'Approval Pending';
+                    if($row->block_status=="1"){
+                        if($row->approval == "0"){
+                            $status = 'Pending for Approval';
+                        }elseif($row->approval == "2"){
+                            $status = 'Rejected';
+                        }
+                    }
+                    if ($row->status == '1') {
+                        $status = 'Sent Commercial';
+                        if(in_array($row->tt_foc_type, [1,3])){
+                            if($row->tt_approval_status == "0"){
+                                $status = 'Approval Pending';
+                            }elseif ($row->tt_approval_status == "2") {
+                                $status = 'Approval Rejected';
+                            }
+                        }
+                        if($row->c_n_b_approval == '0'){
+                            $status = 'C&B Pending';
+                        }
+                    } elseif ($row->status == '2') {
+                        if($row->c_n_b_approval == '2'){
+                            $status = 'Back C&B';
+                        }else{
+                            $status = 'Back Commercial';
+                        }
+                    } elseif ($row->status == '3') {
+                        $status = 'Sent Store';
+                        if($row->c_n_b_approval == '0'){
+                            $status = 'C&B Pending';
+                        }
+                    } elseif ($row->status == '4') {
+                        $status = 'Back Store';
+                    } else if ($row->status == '5') {
+                        $status = 'Store Received Goods';
+                    } elseif ($row->status == '6') {
+                        $status = 'Sent Commercial';
+                        if(in_array($row->tt_foc_type, [1,3])){
+                            if($row->tt_approval_status == "0"){
+                                $status = 'Approval Pending';
+                            }elseif ($row->tt_approval_status == "2") {
+                                $status = 'Approval Rejected';
+                            }
+                        }
+                        if($row->c_n_b_approval == '0'){
+                            $status = 'C&B Pending';
+                        }
+                    } elseif ($row->status == '7') {
+                        $status = 'Back Commercial';
+                    } else {
+                        $status = 'Pending';
+                    }
+
+                    $consignment_status = 'Consignment Pending';
+                    if ($row->btb_status == "1") {
+                        $consignment = $import_child_info[$row->id] ?? false;
+                        $consignment_status = $consignment ? 'Consignment Done' : 'Consignment Pending';
+                    }
+
+                    $pi_type = 'Regular PI';
+                    if($row->tt_foc_type == "1"){
+                        $pi_type = 'TT PI';
+                    } elseif($row->tt_foc_type == "2"){
+                        $pi_type = 'TT FOC PI';
+                    } elseif($row->tt_foc_type == "3"){
+                        $pi_type = 'RTGS PI';
+                    } elseif ($row->block_status == "1") {
+                        $pi_type = 'Block PI';
+                    } else {
+                        if($row->pi_type == "2"){
+                            $pi_type = 'Chemical PI';
+                        }elseif($row->pi_type == "3"){
+                            $pi_type = 'Machinery PI';
+                        }elseif($row->pi_type == "4"){
+                            $pi_type = 'Machinery PI';
+                        }elseif($row->pi_type == "1"){
+                            $pi_type = 'Direct PI';
+                        }
+                        $pi_type = 'Regular PI';
+                    }
+
+                    return [
+                        'Buyer' => $buyerList[$row->mr_buyer_b_id] ?? "",
+                        'PI No' => $row->pi_no,
+                        'Booking No' => $row->booking_no,
+                        'Sales Contract No' => $row->lc_contract_no,
+                        'Supplier' => $suppliers[$row->mr_supplier_sup_id] ?? "",
+                        'PI Qty' => $row->total_pi_qty,
+                        'PI Value' => $row->total_pi_value,
+                        'Category' => $row->pi_category,
+                        'Ship Mode' => $shipmode[$row->ship_mode] ?? "",
+                        'PI Date' => $row->pi_date,
+                        'PI Sent Date' => $row->sent_date,
+                        'BTB' => $row->btb_status == 1 ? 'BTB Done' : 'BTB Pending',
+                        'Cons.' => $consignment_status,
+                        'Status' => $status,
+                        'PI Type' => $pi_type,
+                        'Creator' => $users[$row->created_by] ?? ""
+                    ];                
+                });
+                // return response()->json(['download' => $filename]);
+                $explodedPath = explode('/', $exportedFilePath);
+                $fileName = $explodedPath[count($explodedPath) - 1];
+                return response()->json(['download' => config('app.url').'/'.$fileName]);
+            }  
+        $perPage = $request->input('per_page', 20);
+        $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
+        return new QueryBuilderBaseDataTableCollection($results);
+    }
 
     public function getPIListData()
-    {
-        $edit_pi = auth()->user()->can("Edit PI");
+    {   
+        try {
+            $edit_pi = auth()->user()->can("Edit PI");
         $edit_block_pi = auth()->user()->can("Edit Block PI");
         $view_pi = auth()->user()->can("View PI");
         $send_to_commercial_or_store = auth()->user()->canany(["Send to Commercial", "Send to Commercial Or Store"]);
@@ -136,6 +426,7 @@ class ProformaInvoiceController extends Controller
         $supplier = supplier_by_id();
         $buyer = buyer_by_id();
         $shipmode = ship_mode_by_id();
+        // return $data;
         return DataTables::of($data)
             ->addIndexColumn()
             ->editColumn("buyer_name", function ($data) use($buyer) {
@@ -250,7 +541,7 @@ class ProformaInvoiceController extends Controller
                     return $btn;
                 } elseif ($data->status == '4') {
                     return '<span class="label bg-danger">Back Store</span>';
-                } else if ($data->status == '5') {
+                } elseif ($data->status == '5') {
                     return '<span class="label bg-success">Store Received Goods</span>';
                 } elseif ($data->status == '6') {
                     if(in_array($data->tt_foc_type, [1,3])){
@@ -508,6 +799,9 @@ class ProformaInvoiceController extends Controller
             })
             ->rawColumns(['buyer_name', 'pi_no', 'booking_no', 'action', 'supplier', 'btb_status', 'consignment_status', 'status', 'hidden_action', 'block_status', 'creator'])
             ->make(true);
+        } catch (\Exception $e) {
+            return $e;
+        }
     }
 
     public function transfer_to_commercial_or_store($id, $send)

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Merch\Style;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\Merch\BomCosting;
 use App\Models\Merch\BomOtherCosting;
 use App\Models\Merch\Brand;
@@ -40,6 +41,7 @@ use Image;
 use Response;
 use Validator, stdClass;
 use App\Notifications\Merch\NotifyWithEmail;
+use Rap2hpoutre\FastExcel\FastExcel;
 
 class StyleController extends Controller
 {
@@ -1034,6 +1036,48 @@ class StyleController extends Controller
             compact("buyerList", "seasonList")
         );
     }
+    
+    public function showListNew()
+    {
+        $seasonList = Season::pluck("se_name", "se_id");
+        $productList = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
+        $seasonList = collect(season_by_id())->pluck('se_name', 'se_id');
+        $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+        $brandList = collect(brand_by_id())->pluck('br_name', 'br_id');
+        $styleFob = DB::table("mr_stl_bom_other_costing")->pluck("agent_fob", "mr_style_stl_id");
+        $agents = collect(agents_by_id())->pluck('agent_name','id');
+
+        $edit_style = auth()->user()->can("Edit Style");
+        $place_to_order = auth()->user()->can("Place To Order");
+        $style_costing = auth()->user()->can("Style Costing");
+        $bom_generate = auth()->user()->can("BOM Generate");
+        $style_view = auth()->user()->can("Style View");
+        $style_unlock = auth()->user()->can("Style Unlock");
+        $style_copy = auth()->user()->can("Style Copy");
+        $style_bom_view = auth()->user()->can("Style BOM View");
+        $style_profile = auth()->user()->can("Style Profile");
+        $order_list = auth()->user()->can("Order List");
+
+        return view(
+            "merch.style.style_list_new",
+            compact("buyerList", 
+            "seasonList",
+            "productList",
+            "brandList",
+            "styleFob",
+            "agents",
+            "edit_style",
+            "place_to_order",
+            "style_costing",
+            "bom_generate",
+            "style_view",
+            "style_unlock",
+            "style_copy",
+            "style_bom_view",
+            "style_profile",
+            "order_list")
+        );
+    }
 
     # get data
     public function getData()
@@ -1381,6 +1425,145 @@ class StyleController extends Controller
                 "hidden_action",
             ])
             ->make(true);
+    }
+    
+    public function getDataNew(Request $request)
+    {
+        $query = DB::table('mr_style')
+        ->select(
+            'stl_img_link',
+            'prd_type_id',
+            'stl_no',
+            'mr_season_se_id',
+            'mr_buyer_b_id',
+            'mr_brand_br_id',
+            'stl_product_name',
+            'stl_smv',
+            'stl_id',
+            'local_agent',
+            'bom_status',
+            'costing_status',
+            'stl_status'
+        )
+        ->where('mr_season_se_id', '!=', 1)
+        ->when($request->filled('search'), function ($q) use ($request) {
+            $value = trim($request->search);
+            if (!empty($value)) {
+                $q->where('stl_no', 'like', "%{$value}%");
+            }
+        })
+        ->when($request->filled('filter'), function ($q) use ($request) {
+            $filter = json_decode($request->filter, true);                
+            if ($filter) {
+                foreach ($filter as $name => $value) {
+                    $value = trim($value);
+                    if (!empty($value)) {
+                        switch ($name) {
+                            case 'costing_status':
+                                if($value == 'IE Incomplete'){
+                                    $q->where('stl_smv', 0);
+                                } else if($value == 'Approval Process'){
+                                    $q->where('bom_status', 1)->where('costing_status', 2);
+                                } else if($value == 'Costing Approved'){
+                                    $q->where('bom_status', 1)->where('costing_status', 1);
+                                } else if($value == 'Costing Rejected'){
+                                    $q->where('bom_status', 1)->where('costing_status', 3);
+                                } else if($value == 'Incomplete'){
+                                    $q->where('bom_status', 0)->where('costing_status', 0);
+                                } else if($value == 'Pending'){
+                                    $q->where('bom_status', '>', 1)->where('costing_status','>', 3);
+                                }
+                                break;
+                            case 'stl_no':
+                                $q->where('stl_no', 'like', "%{$value}%");
+                                break;
+                            case 'mr_buyer_b_id':
+                                $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+                                $filteredBuyerIds = $buyerList->filter(function ($shortname) use ($value) {
+                                    return stripos($shortname, $value) !== false;
+                                })->keys()->toArray();
+                                $q->whereIn('mr_buyer_b_id', $filteredBuyerIds);
+                                break;
+                            case 'mr_brand_br_id':
+                                $brandList = collect(brand_by_id())->pluck('br_name', 'br_id');
+                                $filteredBrandIds = $brandList->filter(function ($shortname) use ($value) {
+                                    return stripos($shortname, $value) !== false;
+                                })->keys()->toArray();
+                                $q->whereIn('mr_brand_br_id', $filteredBrandIds);
+                                break;
+                            case 'mr_season_se_id':
+                                $seasonList = collect(season_by_id())->pluck('se_name', 'se_id');
+                                $filteredSeasonIds = $seasonList->filter(function ($shortname) use ($value) {
+                                    return stripos($shortname, $value) !== false;
+                                })->keys()->toArray();
+                                $q->whereIn('mr_season_se_id', $filteredSeasonIds);
+                                break;
+                            case 'prd_type_id':
+                                $productList = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
+                                $filteredProductIds = $productList->filter(function ($shortname) use ($value) {
+                                    return stripos($shortname, $value) !== false;
+                                })->keys()->toArray();
+                                $q->whereIn('prd_type_id', $filteredProductIds);
+                                break;
+                            default:
+                                $q->where($name, 'like', "%{$value}%");
+                                break;
+                        }
+                    }
+                }
+            }                
+        })
+        ->orderBy('stl_id', 'DESC');
+        if ($request->export == 'excel') {
+            return $this->exportToExcel($query);
+        }
+        $perPage = $request->input('per_page', 20);
+        $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
+        return new QueryBuilderBaseDataTableCollection($results);
+    }
+
+    private function exportToExcel($query)
+    {
+        $productList = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
+        $seasonList = collect(season_by_id())->pluck('se_name', 'se_id');
+        $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+        $brandList = collect(brand_by_id())->pluck('br_name', 'br_id');
+        $styleFob = DB::table("mr_stl_bom_other_costing")->pluck("agent_fob", "mr_style_stl_id");
+        $agents = collect(agents_by_id())->pluck('agent_name','id');
+        $filename = 'Style-List.xlsx';
+        
+        $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($seasonList, $productList, $buyerList, $brandList, $styleFob, $agents) {
+            $styleStatus = "pending";
+            if($row->stl_smv == 0){
+                $styleStatus = "IE Incomplete";
+            }
+            if ($row->bom_status == 1 && $row->costing_status == 2) {
+                $styleStatus = "Approval Process";
+            } elseif ($row->bom_status == 1 && $row->costing_status == 1) {
+                $styleStatus = "Costing Approved";
+            } elseif ($row->bom_status == 1 && $row->costing_status == 3) {
+                $styleStatus = "Costing Rejected";
+            } else {
+                $styleStatus = "Incomplete";
+            }
+
+            return [
+                'Product' => $productList[$row->prd_type_id] ?? "",
+                'Style Ref 1' => $row->stl_no,
+                'Season' => $seasonList[$row->mr_season_se_id] ?? "",
+                'Buyer' => $buyerList[$row->mr_buyer_b_id] ?? "",
+                'Brand' => $brandList[$row->mr_brand_br_id] ?? "",
+                'Style Ref 2' => $row->stl_product_name,
+                'SMV' => $row->stl_smv,
+                'FOB' => $styleFob[$row->stl_id] ?? "",
+                'Agent' => $agents[$row->local_agent] ?? "",
+                'Style Status' => $styleStatus
+            ];
+        });
+        
+        $explodedPath = explode('/', $exportedFilePath);
+        $fileName = end($explodedPath);
+        return response()->json(['download' => config('app.url') . '/' . $fileName]);
     }
 
     #costing History

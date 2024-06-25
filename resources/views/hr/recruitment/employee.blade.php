@@ -576,18 +576,30 @@ table th {
 												</div>
 
 												<div class="profile-info-row">
-													<div class="profile-info-name"> Reference Biodata</div>
+													<div class="profile-info-name"> Reference Bio-data</div>
 													<div class="profile-info-value">
 														<span> Bio Data </span>
 													</div>
 												</div>
-													<div class="profile-info-row">
+												<div class="profile-info-row">
 													
 													<div class="profile-info-name"> Birth Certificate</div>
 													<div class="profile-info-value btn-group">
 														@if(!empty($info->emp_adv_info_birth_cer))
 														<a href="{{ url($info->emp_adv_info_birth_cer) }}" class="btn btn-xs btn-primary" target="_blank" title="View"><i class="fa fa-eye"></i> </a>
 														<a href="{{ url($info->emp_adv_info_birth_cer) }}" class="btn btn-xs btn-success" target="_blank" download title="Download"><i class="fa fa-download"></i> </a>
+														@else
+															<strong class="text-danger">No file found!</strong>
+														@endif
+													</div>
+												</div>
+												<div class="profile-info-row">
+													
+													<div class="profile-info-name"> NID Certificate</div>
+													<div class="profile-info-value btn-group">
+														@if(!empty($info->emp_adv_info_nid_cer))
+														<a href="{{ url($info->emp_adv_info_nid_cer) }}" class="btn btn-xs btn-primary" target="_blank" title="View"><i class="fa fa-eye"></i> </a>
+														<a href="{{ url($info->emp_adv_info_nid_cer) }}" class="btn btn-xs btn-success" target="_blank" download title="Download"><i class="fa fa-download"></i> </a>
 														@else
 															<strong class="text-danger">No file found!</strong>
 														@endif

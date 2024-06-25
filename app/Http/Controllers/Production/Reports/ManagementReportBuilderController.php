@@ -6,6 +6,7 @@ use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Packages\QueryExtra\QueryExtra;
 
 class ManagementReportBuilderController extends Controller
 {
@@ -17,11 +18,10 @@ class ManagementReportBuilderController extends Controller
     public function index()
     {
         $data = [
-            'units' => Unit::where('hr_unit_id','<>',5)->select('hr_unit_id','hr_unit_short_name')->get(),
+            'units' => Unit::where('hr_unit_id','<>',5)->select('hr_unit_id','hr_unit_short_name','hr_unit_name')->get(),
             'current_date' => date('Y-m-d', strtotime('-1 day')),
             'today' => date('Y-m-d'),
             'floors' => collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id'),
-
         ];
         $accessUnits = [1, 2, 3, 8];
         $accessUnit = null;
@@ -31,8 +31,9 @@ class ManagementReportBuilderController extends Controller
                 break;
             }
         }
+        $data['cut_to_ship_modify'] = auth()->user()->can('Cut To Ship Modify');
         $data['unit_id'] = $accessUnit ?? auth()->user()->unit_permissions()[0];
-
+        $data['buyers']  = DB::table('mr_buyer')->select('b_id','b_shortname')->get();
         return view('production.management.index', compact('data'));
     }
 
@@ -77,27 +78,54 @@ class ManagementReportBuilderController extends Controller
     {
         $from_date = '';
         $to_date = '';
-        if (isset($input['production_date']) && $input['production_date'] != '') {
+        if(isset($input['shipment_flag']) && $input['shipment_flag'] == 'true'){
+            $shipFlag = 1;
+        }else{
+            $shipFlag = 0;
+        }
+        if($shipFlag == 1){
+            if($input['from_delivery_date'] == ''){
+                $input['from_delivery_date'] = date('Y-m-d');
+            }
+            if($input['to_delivery_date'] == ''){
+                $input['to_delivery_date'] = $input['from_delivery_date'];
+            }
+            $from_date = date('Y-m-d', strtotime($input['from_delivery_date']));
+            $to_date = date('Y-m-d', strtotime($input['to_delivery_date']));
+        }else if (isset($input['production_date']) && $input['production_date'] != '') {
             $from_date = date('Y-m-d', strtotime($input['production_date']));
             $to_date = date('Y-m-d', strtotime('+30 days', strtotime($input['production_date'])));
+        }else{
+            if($from_date == ''){
+                $from_date = date('Y-m-d');
+            }
+            if($to_date == ''){
+                $to_date = $from_date;
+            }
         }
-        // dd($input);
-        //
+        
         $nonProdPO = DB::table('mr_purchase_order as a')
             ->select(
                 'c.stl_no',
+                'c.stl_img_link',
+                'c.gender',
+                'b.order_month as month',
+                'b.order_year',
+                'b.pcd as pcd_date',
+                'b.order_id',
                 'b.order_code as order_no',
-                'a.po_no',
                 'b.unit_id',
                 'b.mr_buyer_b_id as b_id',
                 'b.mr_style_stl_id as stl_id',
-                'b.order_id',
+                'b.order_delivery_date',
+                'b.order_qty',
+                'a.po_no',
                 'a.po_id',
                 'a.clr_id',
                 'a.po_ex_fty',
-                'b.order_delivery_date',
                 'a.po_qty',
-                'b.order_qty',
+                DB::raw("'0' as stl_flag"),
+                // DB::raw("'1' as ord_flag"),
                 DB::raw("'0' as po_cutting"),
                 DB::raw("'0' as sewing_in"),
                 DB::raw("'0' as po_sewing"),
@@ -119,28 +147,36 @@ class ManagementReportBuilderController extends Controller
             ->when(isset($input['stl_id']), function ($q) use ($input) {
                 $q->where('b.mr_style_stl_id', $input['stl_id']);
             })
+            ->when(isset($input['buyer_id']), function ($q) use ($input) {
+                $q->where('b.mr_buyer_b_id', $input['buyer_id']);
+            })
             ->when(isset($input['order_id']) && $input['order_id'] != '', function ($q) use ($input) {
-                $q->where('b.order_id', $input['order_id']);
+                $q->where('a.mr_order_entry_order_id', $input['order_id']);
             })
             ->when(isset($input['po_no']) && $input['po_no'] != '', function ($q) use ($input) {
                 $q->where('a.po_no', 'like', '%'.$input['po_no'].'%');
             })
             ->get();
-        $prodPo = DB::table('mr_purchase_order as a')
+
+        $prodPoQuery = DB::table('mr_purchase_order as a')
             ->select(
-                'c.stl_no',
+                'b.order_month as month',
+                'b.order_year',
+                'b.pcd as pcd_date',
                 'b.order_code as order_no',
-                'a.po_no',
                 'b.unit_id',
                 'b.mr_buyer_b_id as b_id',
                 'b.mr_style_stl_id as stl_id',
                 'b.order_id',
+                'b.order_delivery_date',
+                'b.order_qty',
+                'a.po_no',
                 'a.po_id',
                 'a.clr_id',
                 'a.po_ex_fty',
-                'b.order_delivery_date',
                 'a.po_qty',
-                'b.order_qty',
+                'dp.e_stl_no as stl_no',
+                DB::raw("'0' as stl_flag"),
                 DB::raw("SUM(CASE WHEN dp.status = 'Out' AND dp.mr_operation_type_id = '1' THEN dp.prod_qty ELSE 0 END) as po_cutting"),
                 DB::raw("SUM(CASE WHEN dp.status = 'In' AND dp.mr_operation_type_id = '2' THEN dp.prod_qty ELSE 0 END) as sewing_in"),
                 DB::raw("SUM(CASE WHEN dp.status = 'Out' AND dp.mr_operation_type_id = '2' THEN dp.prod_qty ELSE 0 END) as po_sewing"),
@@ -152,111 +188,123 @@ class ManagementReportBuilderController extends Controller
                 DB::raw("(SELECT SUM(shift_qty) FROM mbm_production.pr_challan_child WHERE po_id = a.po_id) as po_ship_qty")
             )
             ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
-            ->join('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
             ->join('daily_productions as dp', 'a.po_id', '=', 'dp.po_id')
             ->whereNotNull('a.po_no')
             ->whereNotNull('a.po_qty')
             ->where('dp.prod_unit_id', $input['unit_id'])
             ->when(isset($input['stl_id']), function ($q) use ($input) {
-                $q->where('b.mr_style_stl_id', $input['stl_id']);
+                $q->where('dp.stl_id', $input['stl_id']);
+            })
+            ->when(isset($input['buyer_id']), function ($q) use ($input) {
+                $q->where('b.mr_buyer_b_id', $input['buyer_id']);
             })
             ->when(isset($input['order_id']) && $input['order_id'] != '', function ($q) use ($input) {
-                $q->where('b.order_id', $input['order_id']);
+                $q->where('a.mr_order_entry_order_id', $input['order_id']);
             })
             ->when(isset($input['po_no']) && $input['po_no'] != '', function ($q) use ($input) {
                 $q->where('a.po_no', 'like', '%'.$input['po_no'].'%');
-            })
-            ->whereDate('a.po_ex_fty', '>=', date('Y-m-d',strtotime($from_date. ' -7 days')))
-            /*->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
-                $q->whereBetween('a.po_ex_fty', [$from_date, $to_date]);
-            })*/
-            ->groupBy('a.po_id')
-            ->get();
-        // dd($nonProdPO, $prodPo);
+            });
+        if($shipFlag == 1){
+           $prodPoQuery->where(function ($o) use ($from_date, $to_date) {
+                $o->whereBetween('a.po_ex_fty', [$from_date, $to_date]);
+            }); 
+        }else{
+            $prodPoQuery->where(function ($o) use ($from_date) {
+                $o->whereDate('a.po_ex_fty', '>=', date('Y-m-d',strtotime($from_date. ' -7 days')))
+                ->orWhereDate('dp.prod_date', date('Y-m-d',strtotime($from_date)));
+            });
+        }
+            
+        $prodPo = $prodPoQuery->groupBy('a.po_id')->get();
+
         if(count($nonProdPO) > 0 && count($prodPo) > 0) {
             $prodPo = array_merge($nonProdPO->toArray(), $prodPo->toArray());
         }elseif(count($nonProdPO) > 0){
             $prodPo = $nonProdPO;
         }
 
-        /*$master_data = DB::table('mr_purchase_order as a')
-            ->select(
-                'c.stl_no',
-                'b.order_code as order_no',
-                'a.po_no',
-                'b.unit_id',
-                'b.mr_buyer_b_id as b_id',
-                'c.stl_id',
-                'b.order_id',
-                'a.po_id',
-                'a.clr_id',
-                'a.po_ex_fty',
-                'b.order_delivery_date',
-                'a.po_qty',
-                'b.order_qty',
-                DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '1') as po_cutting"),
-                DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'In' AND dp.mr_operation_type_id = '2') as sewing_in"),
-                DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '2') as po_sewing"),
-                DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'In' AND dp.mr_operation_type_id = '9') as wash_in"),
-                DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '9') as po_wash"),
-                DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'In' AND dp.mr_operation_type_id = '3') as finishing_in"),
-                DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '3') as po_finishing"),
-                DB::raw("(SELECT SUM(dp.packing_qty) FROM mbm_production.pr_po_packing as dp WHERE dp.po_id = a.po_id AND dp.lock_status = '1') as po_packing"),
-                DB::raw("(SELECT DATE_FORMAT(dp.packing_date,'%Y-%m-%d') FROM mbm_production.pr_po_packing as dp WHERE dp.po_id = a.po_id AND dp.lock_status = '1' ORDER BY dp.id ASC LIMIT 1) as po_packing_date"),
-                DB::raw("(SELECT SUM(dp.shift_qty) FROM mbm_production.pr_challan_child as dp WHERE dp.po_id = a.po_id) as po_ship_qty"),
-            )
-            ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', 'b.order_id')
-            ->join('mr_style as c', 'b.mr_style_stl_id', 'c.stl_id')
-            // ->join('mr_buyer as d', 'b.mr_buyer_b_id', 'd.b_id')
-            // ->join('hr_unit as e', 'b.unit_id', 'e.hr_unit_id')
-            ->whereNotNull('a.po_no')
-            ->whereNotNull('a.po_qty')
-            ->when(isset($input['unit_id']), function ($q) use ($input) {
-                $q->where('b.unit_id', $input['unit_id']);
-            })
-            ->when(isset($input['buyer']) && count($input['buyer']) > 0, function ($q) use ($input) {
-                $q->whereIn('b.mr_buyer_b_id', $input['buyer']);
-            })
-            ->when(isset($input['stl_id']), function ($q) use ($input) {
-                $q->where('c.stl_id', $input['stl_id']);
-            })
-            ->when(isset($input['order_id']) && $input['order_id'] != '', function ($q) use ($input) {
-                $q->where('b.order_id', $input['order_id']);
-            })
-            ->when(isset($input['po_no']) && $input['po_no'] != '', function ($q) use ($input) {
-                $q->where('a.po_no', 'like', '%'.$input['po_no'].'%');
-            })
-            ->when($from_date && $to_date, function ($q) use ($from_date, $to_date, $input) {
-                $q->whereBetween('a.po_ex_fty', [$from_date, $to_date]);
-            })
-            ->orderBy('b.unit_id','asc');
-        $master_data->orderBy('a.po_ex_fty','asc');*/
-        $prodPo = collect($prodPo)->sortBy('po_ex_fty');
+        // $prodPo = collect($prodPo)->sortBy('po_ex_fty');
+        $ordIds = collect($prodPo)->pluck('order_id')->unique()->values();
+        // dd($ordIds);
+        $pi_data = [];
+        $st_issue = [];
+        if(count($ordIds) > 0){
+            $pi_data = DB::table('cm_pi_details as cd')
+                ->select('cd.order_id','cd.consumption as pi_consumption', DB::raw('SUM(pi_qty) as pi_qty'), DB::raw("CONCAT_WS('-', order_id, mr_cat_item_id) as order_item"))
+                ->whereIn('cd.order_id', $ordIds)
+                ->where('cd.mr_cat_item_mcat_id', 1)
+                ->groupBy('order_id', 'mr_cat_item_id')
+                ->get();
+            $pi_data = collect($pi_data)->groupBy('order_id', true);
+            $st_issue = DB::table('mbm_store_inventory.st_stocks')
+            ->select('order_id', 'item_id', DB::raw("CONCAT_WS('-', order_id, item_id) as order_item"), DB::raw('SUM(receive_qty) as receive_qty'), DB::raw('SUM(issued_qty) as issue_qty'), 'approved_consumption as issue_consumption')
+            ->whereIn('order_id', $ordIds)
+            ->where('item_type', 1)
+            ->groupBy('order_id', 'item_id')
+            ->get();
+            $st_issue = collect($st_issue)->groupBy('order_id', true);
+        }
+        
         $units = unit_by_id();
         $buyers = buyer_by_id();
         $colors = material_color_by_id();
-        $prodPo = collect($prodPo)->groupBy('order_id')->map(function($q)use($units, $buyers, $colors){
+        $prodPo = collect($prodPo)->sortBy('po_ex_fty')->groupBy('order_id')->map(function($q)use($units, $buyers, $colors, $st_issue, $pi_data){
             $order_data = collect($q)->first();
             $order = (object)[];
-            $order->unit =  $units[$order_data->unit_id]['hr_unit_short_name']??'';
-            $order->buyer =  $buyers[$order_data->b_id]->b_shortname??'';
-            $order->stl_no =  Str::limit($order_data->stl_no, 11);
-            $order->order_no =  $order_data->order_no;
-            $order->order_delivery_date =  $order_data->order_delivery_date;
+            $order->stl_flag = $order_data->stl_flag;
+            $order->gender = $order_data->stl_flag == 1?$order_data->gender:'';
+            if($order_data->stl_flag == 1 && file_exists( public_path().$order_data->stl_img_link)){
+                $order->stl_img_link = $order_data->stl_img_link;
+            } else{
+                $order->stl_img_link = '/assets/files/style/placeholder.png';
+            }
+            $order->month = $order_data->month;
+            $order->order_year = $order_data->order_year;
+            $order->pcd_date = $order_data->pcd_date;
+            $order->unit = $units[$order_data->unit_id]['hr_unit_short_name']??'';
+            $order->buyer = $buyers[$order_data->b_id]->b_shortname??'';
+            $order->stl_id = $order_data->stl_id;
+            $order->style = $order_data->stl_no;
+            $order->stl_no = Str::limit($order_data->stl_no, 11);
+            $order->order_id = $order_data->order_id;
+            $order->order_no = $order_data->order_no;
+            $order->order_delivery_date = $order_data->order_delivery_date;
             $order->order_qty =  $order_data->order_qty;
+            // fabric pi, consumption, receive, issue qty, issue consumption
+            $piInfo = $pi_data[$order_data->order_id]??'';
+            $issueInfo = $st_issue[$order_data->order_id]??'';
+            $order->pi_consumption = 0;
+            $order->pi_qty = 0;
+            $order->receive_qty = 0;
+            $order->issue_qty = 0;
+            $order->issue_consumption = 0;
+            if($piInfo != ''){
+                if(count($piInfo) > 1){
+                    $order->pi_consumption = collect($piInfo)->max('pi_consumption')??0;
+                    $order->pi_qty = collect($piInfo)->max('pi_qty')??0;
+                }else{
+                    $order->pi_consumption = array_values($piInfo->toArray())[0]->pi_consumption??0;
+                    $order->pi_qty = array_values($piInfo->toArray())[0]->pi_qty??0;
+                }
+            }
+            if($issueInfo != ''){
+                $order->receive_qty = round(collect($issueInfo)->sum('receive_qty'))??0;
+                $order->issue_qty = collect($issueInfo)->sum('issue_qty')??0;
+                $order->issue_consumption = collect($issueInfo)->max('issue_consumption')??0;
+            }
             $order->po_list =  collect($q)->map(function($p)use($colors){
-                    $p->before_one_day = date('Y-m-d',strtotime($p->po_ex_fty.' -1 day'));
-                    // $p->before_three_day = date('Y-m-d',strtotime($p->po_ex_fty.' -3 day'));
-                    $p->bg_color = '';
-                    $p->clr_name = Str::limit($colors[$p->clr_id]->clr_name, 10)??'';
-                    $p->full_clr_name = $colors[$p->clr_id]->clr_name??'';
-                    $p->cutting_wip = $p->po_cutting - $p->sewing_in;
-                    $p->sewing_wip = $p->sewing_in - $p->po_sewing;
-                    $p->wash_wip = $p->wash_in - $p->po_wash;
-                    $p->finishing_wip = $p->finishing_in - $p->po_finishing;
-                    $p->bg_color = '';
-                    return $p;
-                })->values();
+                $p->before_one_day = date('Y-m-d',strtotime($p->po_ex_fty.' -1 day'));
+                // $p->before_three_day = date('Y-m-d',strtotime($p->po_ex_fty.' -3 day'));
+                $p->bg_color = '';
+                $p->clr_name = Str::limit($colors[$p->clr_id]->clr_name, 10)??'';
+                $p->full_clr_name = $colors[$p->clr_id]->clr_name??'';
+                $p->cutting_wip = $p->po_cutting - $p->sewing_in;
+                $p->sewing_wip = $p->sewing_in - $p->po_sewing;
+                $p->wash_wip = $p->wash_in - $p->po_wash;
+                $p->finishing_wip = $p->finishing_in - $p->po_finishing;
+                $p->bg_color = '';
+                return $p;
+            })->values();
             $order->order_cutting =  collect($q)->sum('po_cutting');
             $order->sewing_in =  collect($q)->sum('sewing_in');
             $order->cutting_wip = $order->order_cutting - $order->sewing_in;
@@ -273,12 +321,11 @@ class ManagementReportBuilderController extends Controller
             $order->rows =  collect($q)->count();
             $order->bg_color = $order->order_ship_qty < collect($q)->sum('po_qty')  ? 'background:#d9f1f7;' : '';
             return $order;
-
         })->values();
-        // dd($prodPo[0]);
+        
+        $data['master_data'] = $prodPo->chunk(100);
         $data['category'] = 2;
         $data['from_date'] = $from_date;
-        $data['master_data'] = $prodPo;
         $data['to_date'] = $to_date;
         return $data;
     }
@@ -290,6 +337,9 @@ class ManagementReportBuilderController extends Controller
         $stl_id = isset($input['stl_id']) ? $input['stl_id']  : null;
         $order_id = isset($input['order_id']) ? $input['order_id'] : null;
         $po_no = isset($input['po_no']) ? $input['po_no'] : null;
+        $buyer_id = isset($input['buyer_id']) ? $input['buyer_id'] : null;
+        $from_date = isset($input['from_delivery_date']) ? $input['from_delivery_date'] : null;
+        $to_date = isset($input['to_delivery_date']) ? $input['to_delivery_date'] : null;
         $buyers = DB::table('mr_buyer')->select('b_shortname','b_id')->orderBy('b_id','asc')->get();
         $purchaseOrders = DB::table('mr_purchase_order as po')
         ->leftJoin('mr_order_entry as o', 'o.order_id', 'po.mr_order_entry_order_id')
@@ -301,6 +351,12 @@ class ManagementReportBuilderController extends Controller
         })
         ->when($order_id,function($q) use ($order_id){
             $q->where('o.order_id',$order_id);
+        })
+        ->when($buyer_id,function($q) use ($buyer_id){
+            $q->where('o.mr_buyer_b_id',$buyer_id);
+        })
+        ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
+            $q->where('po.po_ex_fty',[$from_date,$to_date]);
         })
         ->when($unit_id,function($q) use ($unit_id){
             $q->where('o.unit_id',$unit_id);
@@ -412,12 +468,16 @@ class ManagementReportBuilderController extends Controller
                     $order->order_no = $ord->order_code;
                     $order->po_list = [];
                     foreach ($o as $okey => $po) {
+
                         $flag = false;
                         $poData                       = (Object)[];
                         $poData->po_id                = $po->po_id;
                         $poData->po_no                = $po->po_no;
                         $poData->po_ex_fty            = $po->po_ex_fty;
                         $poData->po_qty               = $po->po_qty;
+                        $poData->clr_name             = $po->clr_name;
+                        $poData->clr_code             = $po->clr_code;
+                        $poData->clr_addt_name        = $po->clr_addt_name;
                         $poData->shipped_qty          = $getPacking[$po->po_id] ?? 0;
                         if($poData->shipped_qty > 0)
                         {
@@ -528,5 +588,183 @@ class ManagementReportBuilderController extends Controller
         }
 
         return $data;
+    }
+
+    public function poBaseProduction(Request $request)
+    {
+        // dd($request->all());
+        try {
+            $getData = DB::table('daily_productions as dp')
+                ->select('pt.hr_floor_id', 'pt.hr_line_id', 'dp.e_clr_name', 'dp.status', 'dp.prod_qty', 'dp.created_by', 'dp.updated_by', 'dp.created_at', 'dp.updated_at', 'dp.prod_date', 'dp.pt_daily_line_target_id', 'dp.id', 'dp.prod_qty as existing_qty')
+                ->leftJoin('pt_sewing_daily_line_targets as pt', 'dp.pt_daily_line_target_id', 'pt.id')
+                ->where('dp.po_id', $request->po_id)
+                ->where('dp.mr_operation_type_id', $request->opr_id)
+                ->where('dp.prod_unit_id', $request->prod_unit_id)
+                ->where('dp.prod_qty', '>', 0)
+                ->orderBy('dp.status', 'asc')
+                ->orderBy('dp.created_at', 'desc')
+                ->get()
+                ->toArray();
+            if(count($getData) > 0){
+                $userId = array_unique(array_column($getData, 'created_by'));
+                $prodIds = array_unique(array_column($getData, 'id'));
+                $activity = DB::table('mbm_production.production_activity as pa')
+                    ->select('pa.production_id', 'pa.old_qty', 'pa.new_qty', 'u.name as created_by', 'pa.created_at')
+                    ->leftJoin('users as u', 'pa.created_by', 'u.id')
+                    ->whereIn('pa.production_id', $prodIds)
+                    ->orderBy('pa.id', 'asc')
+                    ->get()
+                    ->groupBy('production_id', true);
+                
+                $users = DB::table('users')->whereIn('id', $userId)->pluck('name', 'id')->all();
+                
+                $floor = floor_by_id();
+                $line = line_by_id();
+                $getData = collect($getData)->groupBy('status', true)->map(function($data)use($users, $floor, $line, $activity){
+                    $p = (object)[];
+                    $p->values = collect($data)->map(function($q)use($users, $floor, $line, $activity){
+                        if($q->updated_by != null){
+                            $name = $users[$q->updated_by]??null;
+                            $crated_at = date('Y-m-d', strtotime($q->updated_at));
+                        }
+                        if(!isset($name) || $name == null){
+                            $name = $users[$q->created_by]??null;
+                        }
+                        if(!isset($crated_at) || $crated_at == null){
+                            $crated_at = date('Y-m-d', strtotime($q->created_at));
+                        }
+                        $q->name = $name;
+                        $q->floor_name = $floor[$q->hr_floor_id]['hr_floor_name']??'';
+                        $q->line_name = $line[$q->hr_line_id]['hr_line_name']??'';
+                        $q->created_at = $crated_at;
+                        $q->edit_category = 'existing';
+                        $q->history = $activity[$q->id]??null;
+                        return $q;
+                    })->values();
+                    $p->total = collect($p->values)->sum('prod_qty')??0;
+                    return $p;
+                });
+            }
+
+            if($request->view_type == 'edit'){
+                if($request->opr_id == '1'){
+                    if(count($getData) == 0){
+                        $getData['Out']->values = [];
+                    }
+                }else{
+                    if(count($getData) < 2){
+                        if(!isset($getData['In'])){
+                            $getData['In'] = new \stdClass();
+                            $getData['In']->values = [];
+                        }
+                        if(!isset($getData['Out'])){
+                            $getData['Out'] = new \stdClass();
+                            $getData['Out']->values = [];
+                        }
+                    }
+                }
+            }
+            $data['type'] = 'success';
+            $data['values'] = $getData;
+        } catch (\Exception $e) {
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function ptData(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $data['line_list'] = DB::table('pt_sewing_daily_line_targets as lt')
+                ->select('lt.id as pt_daily_line_target_id', 'lt.hr_floor_id', 'lt.hr_line_id', 'l.hr_line_name as line_name')
+                ->leftJoin('hr_line as l', 'lt.hr_line_id', 'l.hr_line_id')
+                ->where(['lt.hr_unit_id'=>$request->prod_unit_id, 'lt.production_date'=>$request->prod_date])
+                ->where('lt.opr_id', $request->opr_id)
+                ->whereNotIn('lt.hr_line_id', ["641", "642", "643", "471", "480"])->orderBy('lt.id','asc')->get();
+            if(count($data['line_list']) > 0){
+                $data['type'] = 'success'; 
+            }else{
+                $data['message'] = 'Target&nbsp;not&nbsp;entry!';
+            }
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function poProdUpdate(Request $request)
+    {
+        // dd($request->all());
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $insert = [];
+            $update = [];
+            $historyInsert = [];
+            foreach ($request->info as $status => $production) {
+                foreach ($production['values'] as $key => $value) {
+                    if($value['edit_category'] == 'new' && (int)$value['prod_qty'] > 0){
+                        $insert[] = [
+                            'pt_daily_line_target_id' => $value['pt_daily_line_target_id'],
+                            'hr_unit_id' => $request->data['unit_id'],
+                            'stl_id' => $request->data['stl_id'],
+                            'order_id' => $request->data['order_id'],
+                            'mr_operation_type_id' => $request->opr,
+                            'clr_id' => $request->data['clr_id'],
+                            'po_id' => $request->data['po_id'],
+                            'clr_qty' => $request->data['po_qty'],
+                            'prod_qty' => $value['prod_qty'],
+                            'status' => $value['status'],
+                            'prod_date' => $value['prod_date'],
+                            'prod_unit_id' => $request->prod_unit_id,
+                            'e_stl_no' => $request->data['stl_no'],
+                            'e_order_code' => $request->data['order_no'],
+                            'e_po_no' => $request->data['po_no'],
+                            'e_clr_name' => $request->data['full_clr_name'],
+                            'created_by' => auth()->user()->id,
+                            'created_at' => date('Y-m-d H:i:s'),
+                        ];
+                    }else if($value['existing_qty'] != $value['prod_qty']){
+                        $update[] = [
+                            'data' => [
+                                'prod_qty' => $value['prod_qty'],
+                                'updated_by' => auth()->user()->id
+                            ],
+                            'keyval' => $value['id']
+                        ];
+                        $historyInsert[] = [
+                            'production_id' => $value['id'], 
+                            'old_qty' => $value['existing_qty'], 
+                            'new_qty' => $value['prod_qty'], 
+                            'created_by' => auth()->user()->id, 
+                        ];
+                    }
+                }
+            }
+            // insert
+            if(count($insert) > 0){
+                DB::table('daily_productions')->insert($insert);
+            }
+            // update
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table('daily_productions')
+                ->whereKey('id')
+                ->bulkup($update);
+            }
+            // insert history
+            if(count($historyInsert) > 0){
+                DB::table('mbm_production.production_activity')->insert($historyInsert);
+            }
+            $data['type'] = 'success';
+            DB::commit();
+            $data['message'] = 'Update successfully';
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
     }
 }

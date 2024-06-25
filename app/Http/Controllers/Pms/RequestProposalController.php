@@ -1494,7 +1494,7 @@ class RequestProposalController extends Controller
 
         $this->validate($request, [
             'request_date' => ['required', 'date'],
-            // 'reference_no' => ['required','max:15','unique:pms.request_proposals'],
+            'type' => ['required'],
             'supplier_id' => ['required'],
             "supplier_id.*"  => "exists:pms.suppliers,id",
             "product_id"    => "required|min:1",
@@ -1576,6 +1576,7 @@ class RequestProposalController extends Controller
                 'vat'             => $request->vat==null?0:$request->vat,
                 'estimate_gross_price' => $request->gross_price,
                 'gross_price'     => $request->gross_price,
+                'type'     => $request->type,
                 'created_by'      => auth()->user()->id
             ]);
 
@@ -1617,8 +1618,9 @@ class RequestProposalController extends Controller
                             'total_price' => ($request->estimate_sub_total_price[$product_id]-$request->item_discount_amount[$product_id])+$request->sub_total_vat_price[$product_id],
                             'created_at'=>date('Y-m-d h:i'),
                             'coa_type' => isset($request->po_items[$product_id]['coa_type']) ? $request->po_items[$product_id]['coa_type'] : null,
-                            'inventory_account_id' => isset($request->po_items[$product_id]['coa_type']) && $request->po_items[$product_id]['coa_type'] == 1 ? $request->po_items[$product_id]['account_id'] : 0,
-                            'cwip_asset_account_id' => isset($request->po_items[$product_id]['coa_type']) && $request->po_items[$product_id]['coa_type'] == 2 ? $request->po_items[$product_id]['account_id'] : 0,
+                            'inventory_account_id' => isset($request->po_items[$product_id]['coa_type']) && $request->po_items[$product_id]['coa_type'] == 1 ? $request->po_items[$product_id]['account_id'] : '',
+                            'cwip_asset_account_id' => isset($request->po_items[$product_id]['coa_type']) && $request->po_items[$product_id]['coa_type'] == 2 ? $request->po_items[$product_id]['account_id'] : '',
+                            'service_account_id' => isset($request->po_items[$product_id]['coa_type']) && $request->po_items[$product_id]['coa_type'] == 3 ? $request->po_items[$product_id]['account_id'] : '',
                         ];
                     }else{
                         return $this->backWithError('Please kindly set ledger account head!');

@@ -286,8 +286,6 @@ class LTLController extends Controller
         DB::beginTransaction();
 
         try {
-            // dd((float)$ltl->principal, (float)$ltl->draw_amount);
-
             $lastDrawableDate = Carbon::parse($ltl->start_date)->addDays($ltl->grace_period * 360);
             
             if ($lastDrawableDate->lt(Carbon::now())) {  // if last drawable date is less than current date

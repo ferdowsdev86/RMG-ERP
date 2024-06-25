@@ -6,13 +6,11 @@
                 <div class="modal-header">
                     <div class="row w-100">
                         <div class="col-md-8 text-left d-flex">
-                            <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip"
-                                data-dismiss="modal" data-placement="top" title=""
-                                data-original-title="Back to BTB List">
+                            <a class="view prev_btn-job" @click="$emit('hideModal')">
                                 <i class="las la-chevron-left"></i>
                             </a>
                             <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
-                                Order No - {{ item.order_no }}
+                               {{ item.order_no }} Order Details information
                             </h5>
                         </div>
                         <div class="col-md-4 text-right"
@@ -30,14 +28,14 @@
                                 cellspacing="0" border="0">
                                     <tr class="border">
                                         <td class="py-1 table-active font-weight-bold">Unit </td>
-                                        <th class="border-right py-1 fwn"> {{ item.unit_name }}</th>
+                                        <th class="border-right py-1 fwn"> {{ item.unit_name??item.unit }}</th>
 
                                         <td class="py-1 table-active font-weight-bold">Style </td>
-                                        <th class="border-right py-1 fwn"> {{ item.style }}</th>
+                                        <th class="border-right py-1 fwn"> {{ item.style??item.stl_no }}</th>
                                     </tr>
                                     <tr class="border">
                                         <td  class="border-0 py-1 table-active font-weight-bold">Buyer </td>
-                                        <th class="border-right py-1 fwn"> {{ item.buyer_name }}</th>
+                                        <th class="border-right py-1 fwn"> {{ item.buyer_name??item.buyer }}</th>
 
                                         <td  class="border-0 py-1 table-active font-weight-bold">Order </td>
                                         <th class="border-right py-1 fwn"> {{ item.order_no }}</th>
@@ -47,7 +45,7 @@
                                         <th class="border-right py-1 fwn"> {{ item.brand }}</th>
 
                                         <td  class="border-0 py-1 table-active font-weight-bold">Order Quantity </td>
-                                        <th class="border-right py-1 fwn"> {{ item.order_qty }}</th>
+                                        <th class="border-right py-1 fwb"> {{ item.order_qty }}</th>
                                     </tr>
                                     <tr class="border">
                                         <td  class="border-0 py-1 table-active font-weight-bold">Item </td>
@@ -61,7 +59,7 @@
                                         <th class="border-right py-1 fwn"> {{ item.garment_type }}</th>
 
                                         <td class="py-1 table-active font-weight-bold"> Delivery Date </td>
-                                        <th class="border-right py-1 fwn"> {{ item.ex_factory_date }}</th>
+                                        <th class="border-right py-1 fwn"> {{ item.ex_factory_date??item.order_delivery_date }}</th>
                                     </tr>
                                     <tr class="border">
                                         <td  class="border-0 py-1 table-active font-weight-bold">Season </td>
@@ -70,14 +68,14 @@
                                         <td class="py-1 table-active font-weight-bold"> PCD </td>
                                         <th class="border-right py-1 fwn"> {{ item.pcd_date }}</th>
                                     </tr>
-                                    <tr class="border">
+                                    <tr class="border" v-if="item.sah && item.sah > 0">
                                         <td  class="border-0 py-1 table-active font-weight-bold">SAH </td>
                                         <th class="border-right py-1 fwn"> {{ item.sah }}</th>
 
                                         <td  class="border-0 py-1 table-active font-weight-bold">SMV </td>
                                         <th class="border-right py-1 fwn"> {{ item.smv }}</th>
                                     </tr>
-                                    <tr class="border">
+                                    <tr class="border" v-if="item.file_no && item.file_no != null">
                                         <td  class="border-0 py-1 table-active font-weight-bold">File </td>
                                         <th class="border-right py-1 fwn"> {{ item.file_no }}</th>
 
@@ -89,7 +87,7 @@
                                             </template>
                                         </th>
                                     </tr>
-                                    <tr class="border">
+                                    <tr class="border" v-if="item.total_fob && item.total_fob > 0">
                                         <td  class="border-0 py-1 table-active font-weight-bold">Sales Contract </td>
                                         <th class="border-right py-1 fwn"> {{ item.sales_contract_no }}</th>
 
@@ -117,7 +115,7 @@
                                     <a class="nav-link" id="stock-tab" data-bs-toggle="tab" role="tab" aria-controls="stock" aria-selected="false" tabindex="0"> <i class="fa fa-list-alt"></i> Stock</a>
                                 </li> -->
                                 <li class="nav-item" role="presentation">
-                                    <a class="nav-link" :class="activeTab == 'production_count'?'active':''" @click="onChangeTag('production_count')" id="production-tab" data-bs-toggle="tab" role="tab" aria-controls="production" aria-selected="false" tabindex="0"> <i class="fa fa-list-alt"></i> Production</a>
+                                    <a class="nav-link" :class="activeTab == 'production_count'?'active':''" @click="onChangeTag('production_count')" id="production-tab" data-bs-toggle="tab" role="tab" aria-controls="production" aria-selected="false" tabindex="0"> <i class="fa fa-product-hunt" aria-hidden="true"></i> Production</a>
                                 </li>
                                 <!-- <li class="nav-item" role="presentation">
                                     <a class="nav-link" :class="activeTab == 'defect_product'?'active':''" @click="onChangeTag('defect_product')" id="defect-tab" data-bs-toggle="tab" role="tab" aria-controls="defect" aria-selected="false" tabindex="0"> <i class="fa fa-list-alt"></i> Defect</a>
@@ -214,7 +212,14 @@
         },
         created() {
             this.loader = true;
-            this.activeTab = 'material';
+            if(typeof this.item.activeTab != 'undefined' && this.item.activeTab != null){
+                this.activeTab = this.item.activeTab;
+            }else{
+                this.activeTab = 'material';
+            }
+            if(typeof this.item.stl_flag != 'undefined' && this.item.stl_flag == 0){
+                this.loadStyleInfo(this.item.stl_id);
+            }
             this.reportPreview(this.activeTab);
         },
         
@@ -249,8 +254,7 @@
                         },
                     })
                     .then((response) => {
-                        console.log(response.data)
-
+                        // console.log(response.data)
                         if (response.data.type === "success") {
                             setTimeout(function () {
                                 self.getData = response.data;
@@ -282,6 +286,27 @@
             onChangeTag(tabCategory){
                 this.activeTab = tabCategory;
                 this.reportPreview(tabCategory)
+            },
+            loadStyleInfo(stl_id){
+                axios.get("/merch/query/prod-style-info", {
+                    params: {
+                        stl_id: stl_id,
+                    },
+                })
+                .then((response) => {
+                    // console.log(response.data)
+                    if (response.data.type === "success") {
+                        this.item.brand = response.data.value.brand;
+                        this.item.garment_type = response.data.value.garment_type;
+                        this.item.gender = response.data.value.gender;
+                        this.item.product_type = response.data.value.product_type;
+                        this.item.season = response.data.value.season;
+                        this.item.stl_img_link = response.data.value.stl_img_link;
+                    }
+                })
+                .catch((error) => {
+                    console.log(error);
+                });
             }
         },
         mounted() {
@@ -358,7 +383,7 @@
       display:inline-block;
     }
     .style-image{
-        height: 90%;
+        height: 185px;
         width: auto;
         object-fit: contain;
     }

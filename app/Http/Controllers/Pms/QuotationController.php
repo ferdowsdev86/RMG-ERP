@@ -146,6 +146,9 @@ class QuotationController extends Controller
                         {
                             $button = "<button class='btn btn-sm btn-danger'  data-toggle='tooltip' data-placement='top' title=''
                             data-original-title='".$values->management_remarks."'>Returned By Management</button>";
+                        }elseif($values->tpm_user_id && $values->pm_approved == 1)
+                        {
+                            $button = "<button class='btn btn-sm btn-danger'  data-toggle='tooltip' data-placement='top'>Returned By Management</button>";
                         }elseif (empty($values->tpm_user_id) && $values->pm_approved == 2) {
                             $button = "<button class='btn btn-sm btn-danger'  data-toggle='tooltip' data-placement='top' title=''
                             data-original-title='".$values->remarks."'>Returned</button>";

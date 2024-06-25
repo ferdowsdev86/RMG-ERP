@@ -259,7 +259,6 @@ class SewingWIPReportController extends Controller
         ->pluck('ship_qty', 'po_id');
 
         $getCutting = DB::table('daily_productions')
-
         ->where([['prod_unit_id', $unitId],['mr_operation_type_id',1],['status','Out']])
         ->whereIn('po_id',collect($allTillYesterday)->pluck('po_id')->all())
         ->selectRaw("po_id,SUM(prod_qty) as cutting_qty")
@@ -302,7 +301,7 @@ class SewingWIPReportController extends Controller
                                 'order' => $status->first()->order_code,
                                 'po_id' => $po_id,
                                 'po' => $status->first()->po_no,
-                                'po_ex_fty' => date('d-m-y',strtotime($status->first()->po_ex_fty)),
+                                'po_ex_fty' => $status->first()->po_ex_fty,
                                 'tolarance_date' => $tolarance,
                                 'clr' => $status->first()->clr_name,
                                 'clr_qty' => $status->first()->po_qty,
@@ -386,47 +385,26 @@ class SewingWIPReportController extends Controller
                 {
                     $o[] = $x;
                 }elseif ($x['wip'] > 0) {
-                    if(date('Y-m-d',strtotime($x['po_ex_fty'])) >= date('Y-m-d',strtotime($productionDate.' -7 days')))
+                    if($x['wip']/$x['total_in'] * 100 >= 3)
                     {
-                        if($x['cutting_qty'] > 0)
+                        if($x['po_ex_fty'] >= date('Y-m-d',strtotime($productionDate.' -7 days')))
                         {
-                            if(round($x['shipped_qty']/$x['cutting_qty'] * 100) < 98)
+                            if($x['cutting_qty'] > 0)
                             {
-                                $o[] = $x;
+                                if(round($x['shipped_qty']/$x['cutting_qty'] * 100) < 98)
+                                {
+                                    $o[] = $x;
+                                }else{
+                                    $o[] = $x;
+                                    $x['remarks'] =  'Not Shipped Yet';
+                                    $x['remarks_class'] = '';
+                                }
                             }else{
                                 $o[] = $x;
-                                $x['remarks'] =  'Not Shipped Yet';
-                                $x['remarks_class'] = '';
                             }
                         }
                     }
                 }
-                // if($x['shipped_qty'] > 0)
-                // {
-                //     if(round($x['shipped_qty']/$x['clr_qty'] * 100) < 98)
-                //     {
-                //         if($x['out'] > 0)
-                //         {
-                //             $o[] = $x;
-                //         }elseif ($x['wip'] > 0) {
-                //             $o[] = $x;
-                //         }
-
-                //     }
-                // }else{
-
-                //     if(empty($x['remarks']))
-                //     {
-                //         $x['remarks'] =  'Not Shipped Yet';
-                //         $x['remarks_class'] = '';
-                //     }
-                //     if($x['out'] > 0)
-                //     {
-                //         $o[] = $x;
-                //     }elseif ($x['wip'] > 0) {
-                //         $o[] = $x;
-                //     }
-                // }
 
             } else {
                 $x = $v->toArray()[0];
@@ -471,48 +449,27 @@ class SewingWIPReportController extends Controller
                 {
                     $o[] = $x;
                 }elseif ($x['wip'] > 0) {
-                    if(date('Y-m-d',strtotime($x['po_ex_fty'])) >= date('Y-m-d',strtotime($productionDate.' -7 days')))
+                    if($x['wip']/$x['total_in'] * 100 >= 3)
                     {
-                        if($x['cutting_qty'] > 0)
+                        if($x['po_ex_fty'] >= date('Y-m-d',strtotime($productionDate.' -7 days')))
                         {
-                            if(round($x['shipped_qty']/$x['cutting_qty'] * 100) < 98)
+                            if($x['cutting_qty'] > 0)
                             {
-                                $o[] = $x;
+                                if(round($x['shipped_qty']/$x['cutting_qty'] * 100) < 98)
+                                {
+                                    $o[] = $x;
+                                }else{
+                                    $o[] = $x;
+                                    $x['remarks'] =  'Not Shipped Yet';
+                                    $x['remarks_class'] = '';
+                                }
                             }else{
                                 $o[] = $x;
-                                $x['remarks'] =  'Not Shipped Yet';
-                                $x['remarks_class'] = '';
                             }
                         }
                     }
-                }
-                // if($x['shipped_qty'] > 0)
-                // {
-                //     if(round($x['shipped_qty']/$x['clr_qty'] * 100) < 98)
-                //     {
-                //         // $o[] = $x;
-                //         if($x['out'] > 0)
-                //         {
-                //             $o[] = $x;
-                //         }elseif ($x['wip'] > 0) {
-                //             $o[] = $x;
-                //         }
-                //     }
-                // }else{
-                //     // $o[] = $x;
-                //     if(empty($x['remarks']))
-                //     {
-                //         $x['remarks'] =  'Not Shipped Yet';
-                //         $x['remarks_class'] = '';
-                //     }
 
-                //     if($x['out'] > 0)
-                //     {
-                //         $o[] = $x;
-                //     }elseif ($x['wip'] > 0) {
-                //         $o[] = $x;
-                //     }
-                // }
+                }
             }
         });
 

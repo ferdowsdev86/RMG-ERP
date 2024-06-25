@@ -116,6 +116,16 @@ class ApprovalSectionController extends Controller
                     ->orderByDesc('id')
                     ->get();
                 return response()->json($queryData);
+            }elseif($approval_name == 'bill_approval'){
+                $queryData  = MrCommonApproval::with(['subject','creator'])
+                    ->where('status',0)
+                    ->where('approval_name','bill_approval')
+                    ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver',
+        'Cost and Freight Bill Reviewer','TT RTGS Level One','TT RTGS Level Two','TT RTGS Level Three','TT RTGS Level Four'])
+                    ->where('notified_id','LIKE',"%".auth()->user()->id."%")
+                    ->orderByDesc('id')
+                    ->get();
+                return response()->json($queryData);
             }else{
                 return response()->json('Not Found');
             }

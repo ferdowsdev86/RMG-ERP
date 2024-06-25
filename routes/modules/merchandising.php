@@ -49,13 +49,15 @@ Route::group(['prefix' => 'merch/style', 'namespace' => 'Merch\Style'], function
     Route::get('sample_season', 'StyleController@getSampleByBuyer');
     Route::get('remove_image/', 'StyleController@removeGalleryImage');
     Route::post('style_store', 'StyleController@store');
-    Route::get('style_list', 'StyleController@showList')->middleware(['permission:Manage Style|Style List']);
+    Route::get('style_list_new', 'StyleController@showList')->middleware(['permission:Manage Style|Style List']);
+    Route::get('style_list', 'StyleController@showListNew')->middleware(['permission:Manage Style|Style List']);
     Route::get('/unlock-style/{style_id}', 'StyleController@unlockStyle');
     Route::get('style-costing-history/{stl_id}', 'StyleController@costingHistory');
     Route::get("delete/{id}", "StyleController@styleDelete");
     Route::get('sample_garments', 'StyleController@garmentsList');
 
-    Route::post('style_list_data', 'StyleController@getData');  
+    Route::post('style_list_data', 'StyleController@getData');
+    Route::get('style_list_data_new', 'StyleController@getDataNew');
     Route::get('style_new_edit/{stl_id}', 'StyleController@styleDevelopmentEditForm');
     Route::post('style_update', 'StyleController@styleUpdate');
 
@@ -312,6 +314,7 @@ Route::group(['prefix' => 'merch/search', 'namespace' => 'Merch\Search'], functi
     Route::get('ajax-season-wise-style-search', 'AjaxSearchController@seasonWiseStyle');
     Route::get('ajax-style-wise-info', 'AjaxSearchController@styleInfo');
     Route::get('mbm-order-no', 'AjaxSearchController@orderNo');
+    Route::get('get-order-search', 'AjaxSearchController@orderSearch');
     Route::get('order-wise-po-color/{ord_id}', 'AjaxSearchController@poColorList');
     Route::get('po-no', 'AjaxSearchController@poNo');
     Route::get('group-po-no', 'AjaxSearchController@groupPoNo');
@@ -747,7 +750,9 @@ Route::get('merch/time_action/templates_list', 'Merch\TimeAction\TnaOrderControl
 Route::post('merch/time_action/tna_generate_store', 'Merch\TimeAction\TnaOrderController@tnaGenerateStore');
 
 //Proforma Invoice
-Route::get('merch/proforma_invoice/', 'Merch\ProformaInvoice\ProformaInvoiceController@showList');
+Route::get('merch/proforma_invoice_new/', 'Merch\ProformaInvoice\ProformaInvoiceController@showList');
+Route::get('merch/proforma_invoice/', 'Merch\ProformaInvoice\ProformaInvoiceController@showListNew');
+Route::get('merch/proforma_invoice/getPIListDataNew', 'Merch\ProformaInvoice\ProformaInvoiceController@getPIListDataNew');
 Route::get('merch/proforma_invoice/lc_amend_file/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@downloadAmendLcFiles');
 Route::get('merch/proforma_invoice/transfer-to-commercial-or-store/{id}/{send}', 'Merch\ProformaInvoice\ProformaInvoiceController@transfer_to_commercial_or_store');
 Route::get('merch/proforma_invoice/show-order-list/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@show_order_list');
@@ -986,6 +991,7 @@ Route::get('merch/report/order_po_details', "Merch\Report\LoadVsCapacity@orderPo
 Route::get('merch/report/buyerwisereservation', "Merch\Report\ReservationSummaryController@buyerReservation")->middleware(['permission:Manage Report|Capacity Utilization']);
 
 //Reports
+Route::get('merch/reports/item-wise-issue', 'Merch\Reports\ReportBuilderController@itemIssue');
 Route::get('merch/reports/builder', 'Merch\Reports\ReportBuilderController@index');
 Route::get('merch/reports/builder/data', 'Merch\Reports\ReportBuilderController@report_data');
 Route::get('merch/reports/builder/tna_style_order_templates_data', 'Merch\Reports\ReportBuilderController@tna_style_order_templates_data');
@@ -1013,6 +1019,7 @@ Route::group(['prefix' => 'merch/query/', 'namespace' => 'Merch\Query'], functio
     Route::get('merch_style_query_buyer', 'StyleQueryController@merchStyleQueryBuyer');
     Route::get('merch_style_query_style', 'StyleQueryController@merchStyleQueryStyle');
     Route::get('merch_style_query_liststyle', 'StyleQueryController@merchStyleQueryListStyle');
+    Route::get('prod-style-info', 'StyleQueryController@prodStl');
     //reservation
     Route::get('merch_resv_query', 'ResvQueryController@merchResvQuery');
     Route::get('merch_resv_query_unit', 'ResvQueryController@merchResvQueryUnit');
@@ -1067,7 +1074,9 @@ Route::get('merch/sales_contract/getorderlist', 'Merch\Salescontract\SalesContra
 Route::get('merch/sales_contract/getorderlist_for_amend', 'Merch\Salescontract\SalesContractController@getOrderListForAmendment');
 Route::get('merch/sales_contract/filterOrderListDateWise', 'Merch\Salescontract\SalesContractController@filterOrderListDateWise');
 Route::get('merch/sales_contract/filter_order_list_date_wise_for_amend', 'Merch\Salescontract\SalesContractController@filterOrderListDateWiseForAmend');
-Route::get('merch/sales_contract/sales_contract_list', 'Merch\Salescontract\SalesContractController@salesContractList');
+Route::get('merch/sales_contract/sales_contract_list', 'Merch\Salescontract\SalesContractController@salesContractListNew');
+Route::get('merch/sales_contract/sales_contract_list_new', 'Merch\Salescontract\SalesContractController@salesContractList');
+Route::get('merch/sales_contract/sales_contract_get_data_new', 'Merch\Salescontract\SalesContractController@getDataNew');
 Route::get('merch/sales_contract/sales_contract_get_data', 'Merch\Salescontract\SalesContractController@getData');
 Route::get('merch/sales_contract/sales_contract_edit/{id}', 'Merch\Salescontract\SalesContractController@edit');
 Route::get('merch/sales_contract/sales_contract_view/{id}', 'Merch\Salescontract\SalesContractController@view');

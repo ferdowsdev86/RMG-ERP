@@ -292,7 +292,20 @@ class CutPlanController extends Controller
         ->orderBy('cps.id','asc')
         ->get();
         // dd($po_sizes);
-        $po = collect($po_sizes)->groupBy('po_id')->map(function($q) use ($po_sizes){
+        $excelCategory = 0;
+        if($request->has('excel') && $request->excel == 'download' && isset($request->category) && $request->category == 'size'){
+            $excelCategory = 1;
+            $sizes = collect($sizes)->groupBy('size_no', true)->map(function($sn){
+                $s = (object)[];
+                $s = $sn->first();
+                $s->size_order_qty = collect($sn)->sum('size_order_qty')??0;
+                $s->size_exc_cut_qty = collect($sn)->sum('size_exc_cut_qty')??0;
+                $s->size_plan_cut_qty = collect($sn)->sum('size_plan_cut_qty')??0;
+                return $s;
+            });
+        }
+        
+        $po = collect($po_sizes)->groupBy('po_id')->map(function($q) use ($po_sizes, $excelCategory){
             $po_data = collect($q)->first();
             $po = (Object)[];
             $po->po_id = $po_data->po_id;
@@ -303,21 +316,39 @@ class CutPlanController extends Controller
             $po->delivery_dt = $po_data->delivery_dt;
             $po->country = $po_data->country;
             $po->total_extra_qty = collect($q)->sum('size_extra_qty');
-            $po->sizes = collect($q)->map(function($s){
-                return (Object)[
-                    'id' => $s->id,
-                    'size_index'=>$s->size_index,
-                    'size_id'=>$s->size_id,
-                    'size_no'=>$s->size_no,
-                    'size_qty'=> $s->size_qty,
-                    'size_extra_qty'=> $s->size_extra_qty,
-                    'actual_size'=> $s->actual_size,
-                    'inseam'=> $s->inseam,
-                ];
-            })->values()->all();
+            if($excelCategory == 1){
+                $po->sizes = collect($q)->groupBy('size_no', true)->map(function($sn){
+                    $s = (object)[];
+                    $s = $sn->first();
+                    return (Object)[
+                        'id' => $s->id,
+                        'size_index'=>$s->size_index,
+                        'size_id'=>$s->size_id,
+                        'size_no'=>$s->size_no,
+                        'size_qty'=> collect($sn)->sum('size_qty')??0,
+                        'size_extra_qty'=> collect($sn)->sum('size_extra_qty')??0,
+                        'actual_size'=> $s->actual_size,
+                        'inseam'=> $s->inseam,
+                    ];
+                })->values()->all();
+            }else{
+                $po->sizes = collect($q)->map(function($s){
+                    return (Object)[
+                        'id' => $s->id,
+                        'size_index'=>$s->size_index,
+                        'size_id'=>$s->size_id,
+                        'size_no'=>$s->size_no,
+                        'size_qty'=> $s->size_qty,
+                        'size_extra_qty'=> $s->size_extra_qty,
+                        'actual_size'=> $s->actual_size,
+                        'inseam'=> $s->inseam,
+                    ];
+                })->values()->all();
+            }
+            
             return $po;
         })->values()->all();
-
+        
         $markers = collect(CutPlanMarker::with(['sizes','statements'])->where('cpm_id',$id)->orderBy('id','asc')->get())->map(function($q){
             $marker = (Object)[];
             $marker->old_plies = $q->total_plies - (!$q->statements->isEmpty() ? collect($q->statements)->sum('st_total_plies') : 0);
@@ -415,6 +446,7 @@ class CutPlanController extends Controller
         })->filter();
         // dd($markerStatus);
         $data['master'] = $master_data;
+        $data['excelCategory'] = $excelCategory;
         $data['inseams'] = $inseam;
         $data['sizes'] = $sizes;
         $data['cut_sizes'] = $cut_sizes;
@@ -1518,6 +1550,7 @@ class CutPlanController extends Controller
                 ->whereIn('m.id', $cutMarkerIds)
                 ->orderBy('m.cp_marker_id', 'asc')
                 ->get();
+
             /*$makerStatement = DB::table('mbm_production.cut_plan_marker_statement as m')
                 ->select('m.id', 'c.cut_no', 'm.cut_marker_no', 'm.cpm_id', 'm.cp_marker_id', 'm.st_marker_no', 'm.shades', 'm.st_total_plies', 'm.lock_status', 'm.statement_status', 'm.shrinkage')
                 ->leftJoin('mbm_production.cut_plan_marker as c', 'm.cp_marker_id', 'c.id')
@@ -1528,7 +1561,7 @@ class CutPlanController extends Controller
             $markerIds = array_unique(array_column($makerStatement->toArray(), 'cp_marker_id'));
             $sizes = collect(DB::table('mbm_production.cut_plan_size')->where('cpm_id',$id)->select(
                 "id","cpm_id", "inseam","size_index","size_no","size_order_qty","size_exc_cut_qty",
-                "size_plan_cut_qty","size_balance_qty","size_actual_cut_qty","size_cut_prctg", 'ins_group', 'size_category', DB::raw('0 as cut_marker_qty')
+                "size_plan_cut_qty","size_balance_qty","size_actual_cut_qty","size_cut_prctg", 'ins_group', 'size_category', DB::raw('0 as cut_marker_qty'), DB::raw('1 as size_flag')
             )->orderBy('id','asc')->get())->values()->all();
 
             /*$inseam = collect($sizes)->whereNotNull('inseam')->groupBy('inseam')->map(function($q,$inseam){
@@ -1801,6 +1834,7 @@ class CutPlanController extends Controller
                     return $q->sum('colspan')??1;
                 });
             }
+            
             $data['total_cut_qty'] = collect($sizes)->sum('cut_marker_qty')??0;
             $data['total_plies'] = collect($markerRecode)->sum('st_total_plies')??0;
             $data['master'] = $master_data;
@@ -1912,10 +1946,24 @@ class CutPlanController extends Controller
                         $q = (object) $q;
                         $q->cut_marker = $q->cut_no.$q->st_marker_no;
                         // $q->shades = array_values(json_decode($q->shades, true));
-                        $cutShades = $q->shades;
-                        // dd($q, $markerSize);
+                        $cutShadeList = $q->shades;
+                        $initialSizeShade = [];
+                        $checkInital = collect($cutShadeList)->where('initial_status', true)->all();
+                        if(count($checkInital) > 0){
+                            foreach ($cutShadeList as $key => $ssList) {
+                                if(isset($ssList['initial_status'])){
+                                    foreach ($ssList['initial_sizes'] as $key => $ssl) {
+                                        $initialSizeShade[$ssl] = [
+                                           'shade_no' => $ssList['shade_no'], 
+                                           'shade_qty' => $ssList['shade_qty'], 
+                                        ];
+                                    }
+                                    
+                                }
+                            }
+                        }
                         $cutMark = $markerSize[$q->id]??'';
-                        // dd($cutMark);
+                        // dd($initialSizeShade);
                         $cutMarkSet = [];
                         foreach ($cutMark as $key => $cut) {
                             $cvalue = 0;
@@ -1928,12 +1976,29 @@ class CutPlanController extends Controller
                                     for ($i=0; $i < $tCut; $i++) {
                                         foreach ($q->shades as $sk => $value) {
                                             $value['ratio'] = $i+1;
+                                            if(isset($value['initial_status']) && $value['initial_status'] == true && $value['ratio'] > 1){
+                                                continue;
+                                            }
+                                            if(count($initialSizeShade) > 0 && in_array($key, array_keys($initialSizeShade)) && !isset($value['initial_status']) && $value['ratio'] == 1){
+                                                $checkIni = $initialSizeShade[$key]??'';
+                                                if($checkIni != '' && $checkIni['shade_no'] == $value['shade_no']){
+                                                    $value['shade_qty'] -= $checkIni['shade_qty'];
+                                                }
+                                            }
                                             $cutShades[] = $value;
                                         }
                                     }
                                 }else{
+                                    // dd($key, $q->shades);
+                                    
                                     foreach ($q->shades as $sk => $value) {
                                         $value['ratio'] = 1;
+                                        if(count($initialSizeShade) > 0 && in_array($key, array_keys($initialSizeShade)) && !isset($value['initial_status'])){
+                                            $checkIni = $initialSizeShade[$key]??'';
+                                            if($checkIni != '' && $checkIni['shade_no'] == $value['shade_no']){
+                                                $value['shade_qty'] -= $checkIni['shade_qty'];
+                                            }
+                                        }
                                         $cutShades[] = $value;
                                     }
                                 }
@@ -1943,7 +2008,7 @@ class CutPlanController extends Controller
                                 $cutMarkSet[$key] = ['qty'=>$cvalue, 'ratio'=>$cut];
                             }
                         }
-                        // dd($cutMark, $cutMarkSet);
+                        
                         foreach ($poData as $pd) {
                             // $pd['sizes'] = collect($pd['sizes'])->keyBy('size_index')->all();
                             // dd($pd->sizes);
@@ -1977,20 +2042,24 @@ class CutPlanController extends Controller
                                         }
 
                                         $checkStQty = $stQty;
+
                                         if(isset($cutMarkSet[$key]['shades'])){
                                             foreach ($cutMarkSet[$key]['shades'] as $skey => $sh) {
                                                 if($sh['shade_qty'] == 0 || $checkStQty == 0){
                                                     continue;
                                                 }
-                                                if(isset($sh['initial_status']) && $sh['initial_status'] && !in_array($key, $sh['initial_sizes'])){
+                                                
+                                                if(isset($sh['initial_status']) && $sh['initial_status'] == true && !in_array($key, $sh['initial_sizes'])){
                                                     continue;
                                                 }
+
                                                 if($sh['shade_qty'] >= $checkStQty){
                                                     $shaData = [
                                                         'shade_no' => $sh['shade_no'],
                                                         'shade_qty' => $checkStQty,
                                                         'shade_remarks' => $sh['shade_remarks'],
                                                         'ratio' => $sh['ratio'],
+                                                        'initial_status' => $sh['initial_status']??false,
                                                     ];
                                                     $cutMarkSet[$key]['shades'][$skey]['shade_qty'] = $sh['shade_qty']-$checkStQty;
                                                     $checkStQty = 0;
@@ -2001,11 +2070,13 @@ class CutPlanController extends Controller
                                                         'shade_qty' => $sh['shade_qty'],
                                                         'shade_remarks' => $sh['shade_remarks'],
                                                         'ratio' => $sh['ratio'],
+                                                        'initial_status' => $sh['initial_status']??false,
                                                     ];
                                                     $checkStQty = $checkStQty - $sh['shade_qty'];
                                                     $cutMarkSet[$key]['shades'][$skey]['shade_qty'] = 0;
                                                 }
                                                 $divSize = $shaData['shade_qty'] > 0 && $maxSize > 0 && ($shaData['shade_qty'] > $maxSize)?(int)ceil($shaData['shade_qty']/$maxSize):1;
+                                                
                                                 if($divSize > 1){
                                                     $bundleTQty = $shaData['shade_qty'];
                                                     for ($i=0; $i < $divSize; $i++) {
@@ -2027,6 +2098,7 @@ class CutPlanController extends Controller
                                                             'po_id' => $pd->po_id,
                                                             'delivery_dt'=>$pd->delivery_dt,
                                                             'clr_name'=>$style['clr_name'],
+                                                            'initial_status'=>$sh['initial_status']??false,
                                                         ];
                                                     }
                                                 }else{
@@ -2041,6 +2113,7 @@ class CutPlanController extends Controller
                                                         'po_id' => $pd->po_id,
                                                         'delivery_dt'=>$pd->delivery_dt,
                                                         'clr_name'=>$style['clr_name'],
+                                                        'initial_status'=>$shaData['initial_status']??false,
                                                     ];
                                                 }
                                                 $shades[] = $shaData;
@@ -2167,13 +2240,37 @@ class CutPlanController extends Controller
                                     $bundles = array_column($sizeData->toArray(), 'bundles');
                                     if(count($bundles) > 0){
                                         $bundles = array_reduce($bundles, 'array_merge', array());
+                                        
+                                        $groupBundle = collect($bundles)->groupBy('initial_status', true);
+                                        $dataMergeGroup = [];
+                                        foreach ($groupBundle as $key => $value) {
+                                            if($key == 1){
+                                                if(count($dataMergeGroup) == 0){
+                                                    $dataMergeGroup = $value->toArray();
+                                                }else{
+                                                    $dataMergeGroup = array_merge($dataMergeGroup, $value->toArray());
+                                                }
+                                            }else{
+                                                $valueGroup = collect($value)->groupBy('ratio', true)->sortBy('ratio');
+                                                foreach ($valueGroup as $key1 => $v) {
+                                                    $v = collect($v)->sortByDesc('shade_qty');
+                                                    if(count($dataMergeGroup) == 0){
+                                                        $dataMergeGroup = $v->toArray();
+                                                    }else{
+                                                        $dataMergeGroup = array_merge($dataMergeGroup, $v->toArray());
+                                                    }
+                                                }
+                                            }
+                                        }
                                         $shadeWiseMerge = [];
                                         $lastShade = '';
                                         $s = 0;
                                         foreach ($bundles as $key => $value) {
-                                            if ($value['shade_no'] !== $lastShade) {
+                                            $checkValue = $value['shade_no'].$value['ratio'].$value['initial_status'];
+                                            if ($checkValue !== $lastShade) {
                                                 $s++;
-                                                $lastShade = $value['shade_no'].$value['shade_remarks'];
+                                                // $lastShade = $value['shade_no'].$value['shade_remarks'];
+                                                $lastShade = $value['shade_no'].$value['ratio'].$value['initial_status'];
                                             }
                                             $shadeWiseMerge[$s][] = $value;
                                         }
@@ -2214,7 +2311,7 @@ class CutPlanController extends Controller
                                                     'bc_size_id' => $size_data->id,
                                                     'bc_shade_id' => $shade_data->id,
                                                     'po_id' => $poId,
-                                                    'bundle_category' => $poId !=null?1:$request->bundle_category,
+                                                    'bundle_category' => $request->bundle_category,
                                                     'po_info' => json_encode($shade['po_info']),
                                                     'bundle_no' => (int) $bundleNo,
                                                     'start_ply' => (int) $startNo,
@@ -2377,9 +2474,21 @@ class CutPlanController extends Controller
                     'qty' => $value['shade_qty'],
                 ];
                 if($maxKey == $vkey){
-                    $value['shade_qty'] = collect($poInfo)->sum('qty');
-                    $value['po_info'] = $poInfo;
-                    $shades_data[] = $value;
+                    if($value['shade_qty'] == 1){
+                        if(count($shades_data) > 0){
+                            $lastKey = key(array_slice($shades_data, -1, 1, true));
+                            $shades_data[$lastKey]['shade_qty'] = $shades_data[$lastKey]['shade_qty'] + collect($poInfo)->sum('qty');
+                            $shades_data[$lastKey]['po_info'] = array_merge($shades_data[$lastKey]['po_info'], $poInfo);
+                        }else{
+                            $value['shade_qty'] = collect($poInfo)->sum('qty');
+                            $value['po_info'] = $poInfo;
+                            $shades_data[] = $value;
+                        }
+                    }else{
+                        $value['shade_qty'] = collect($poInfo)->sum('qty');
+                        $value['po_info'] = $poInfo;
+                        $shades_data[] = $value;
+                    }
                 }
                 $maxSizeQty -= $value['shade_qty'];
                 unset($shade_data[$vkey]);

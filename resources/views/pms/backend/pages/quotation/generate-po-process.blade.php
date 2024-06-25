@@ -35,25 +35,25 @@
                         <div class="panel-body">
                             <input type="hidden" name="project_id" value="{{$project_id}}">
                             <div class="row">
-                                <div class="col-md-2 col-sm-12">
+                                <div class="col">
                                     <p class="mb-1 font-weight-bold"><label for="po_date"><strong>{{ __(' Date') }} <span class="text-danger">*</span></strong></label></p>
                                     <div class="input-group input-group-md mb-3 d-">
                                         <input type="text" name="po_date" id="po_date" class="form-control rounded air-datepicker" aria-label="Large" aria-describedby="inputGroup-sizing-sm"  required readonly value="{{ old('po_date')?old('po_date'):date('d-m-Y h:i:s') }}">
                                     </div>
                                 </div>
-                                <div class="col-md-2 col-sm-12">
+                                <div class="col">
                                     <p class="mb-1 font-weight-bold"><label for="rfp_reference_no"><strong>{{ __('RFP Ref No') }} <span class="text-danger">*</span></strong></label></p>
                                     <div class="input-group input-group-md mb-3 d-">
                                         <input type="text" name="rfp_reference_no" id="rfp_reference_no" class="form-control rounded" readonly aria-label="Large" aria-describedby="inputGroup-sizing-sm" required value="{{ ($quotation->relRequestProposal->reference_no)?($quotation->relRequestProposal->reference_no):0 }}">
                                     </div>
                                 </div>
-                                <div class="col-md-2 col-sm-12">
+                                <div class="col">
                                     <p class="mb-1 font-weight-bold"><label for="quotation_ref_no"><strong>{{ __('Quotation Ref No') }} <span class="text-danger">*</span></strong></label></p>
                                     <div class="input-group input-group-md mb-3 d-">
                                         <input type="text" name="quotation_ref_no" id="quotation_ref_no" class="form-control rounded" readonly aria-label="Large" aria-describedby="inputGroup-sizing-sm" required value="{{ ($quotation->reference_no)?($quotation->reference_no):0 }}">
                                     </div>
                                 </div>
-                                <div class="col-md-3 col-sm-12">
+                                <div class="col">
                                     <p class="mb-1 font-weight-bold"><label for="hr_unit_id"><strong>{{ __('Unit') }} <span class="text-danger">*</span></strong></label></p>
                                     <div class="input-group input-group-md mb-3 d-">
                                         <select name="hr_unit_id" id="hr_unit_id" class="form-control rounded" onchange="getRequisitions()">
@@ -70,7 +70,7 @@
                                 </div>
 
                                 @if($project_id)
-                                <div class="col-md-3 col-sm-6">
+                                <div class="col">
                                     <p class="mb-1 font-weight-bold"><label for="type"><strong>{{ __('Fund Reference') }}:</strong></label> </p>
                                     <div class="input-group input-group-md mb-3 d-">
                                         <select name="fr_id" id="fr_id"
@@ -85,7 +85,7 @@
                                     </div>
                                 </div>
                                 @endif
-                                <div class="col-md-3 col-sm-6 approver">
+                                <div class="col approver">
                                     <p class="mb-1 font-weight-bold"><label for="type"><strong>{{ __('Receive By') }}:<span class="text-danger">&nbsp;*</span></strong></label> </p>
                                     <div class="input-group input-group-md mb-3 d-">
                                         <select name="receiver_id" id="receiver_id"
@@ -99,8 +99,19 @@
                                         </select>
                                     </div>
                                 </div>
+                                <div class="col">
+                                    <p><label class="font-weight-bold" for="type"><strong>{{ __('Type') }} <span class="text-danger">*</span></strong></label></p>
+                                    <div class="input-group input-group-md mb-3 d-">
+                                        <select name="type" id="type" class="form-control rounded" required onchange="setPOType(this.value)">
+                                            <option value="">Select Please</option>
+                                            <option value="1">Regular</option>
+                                            <option value="2">Service</option>
+                                        </select>
+                                    </div>
+                                </div>
+
                                 @if($uncommon > 0)
-                                    <div class="col-md-3 col-sm-12">
+                                    <div class="col">
                                         <p class="mb-1 font-weight-bold"><label for="hr_department_id"><strong>{{ __('Department') }} <span class="text-danger">*</span></strong></label></p>
                                         <div class="input-group input-group-md mb-3 d-">
                                             <select name="hr_department_id" id="hr_department_id" class="form-control rounded" onchange="getRequisitions()">
@@ -157,6 +168,9 @@
                                         </tr>
                                     </thead>
                                     <tbody id="fetchQuotation">
+                                        @php
+                                            $quotationItems = json_encode($quotation->relQuotationItems->where('is_approved', 'approved'));
+                                        @endphp
                                         @foreach($quotation->relQuotationItems->where('is_approved', 'approved') as $key=>$item)
 
                                         <tr>
@@ -209,12 +223,13 @@
                                                         <option value="">Choose Type</option>
                                                         <option value="1">Inventory</option>
                                                         <option value="2" {{$project_id ? 'selected' : ''}}>Asset</option>
+                                                        <option value="3">Service</option>
                                                     </select>
                                                     <label for="coa_type-{{ $item->id }}">Type</label>
                                                 </div>
                                             </td>
                                             <td colspan="10" style="padding: 10px;">
-                                                <div class="form-group has-float-label has-required select-search-group accountHead-{{ $item->id }} {{$project_id ? '' : 'd-none'}}">
+                                                <div class="form-group has-float-label has-required select-search-group accountHead-{{ $item->id }}">
                                                     <select name="account_id[{{ $item->product_id }}]" required id="account_id-{{ $item->id }}" class="form-control select2" style="width:50% !important;">
                                                         <option value="">Select Please</option>
                                                         {!! $chartOfAccountsOptions !!}
@@ -459,15 +474,28 @@
     {
         if($(`#coa_type-${product_id} option:selected`).val() == 1)
         {
-            $(`#accountLabel-${product_id}`).text('Inventory Account');
-            $(`.accountHead-${product_id}`).removeClass('d-none');
+            $(`#accountLabel-${product_id}`).text('Inventory Account Head');
+            // $(`.accountHead-${product_id}`).removeClass('d-none');
         }else if($(`#coa_type-${product_id} option:selected`).val() == 2){
-            $(`#accountLabel-${product_id}`).text('Asset Account');
-            $(`.accountHead-${product_id}`).removeClass('d-none');
+            $(`#accountLabel-${product_id}`).text('Asset Account Head');
+            // $(`.accountHead-${product_id}`).removeClass('d-none');
         }else{
-            $(`.accountHead-${product_id}`).addClass('d-none');
+            $(`#accountLabel-${product_id}`).text('Service Account Head');
+            // $(`.accountHead-${product_id}`).addClass('d-none');
         }
 
+    }
+    function setPOType(type)
+    {
+        const quotationItems = @json($quotationItems);
+        Object.values(JSON.parse(quotationItems)).forEach((value,key) => {
+            if(parseInt(type) == 2)
+            {
+                $(`#coa_type-${value.id}`).val(3).trigger("change");
+            }else{
+                $(`#coa_type-${value.id}`).val('').trigger("change");
+            }
+        });
     }
     $(document).ready(function(){
         $('body').addClass('sidebar-main');

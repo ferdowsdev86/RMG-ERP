@@ -54,7 +54,7 @@ class TestXYZController extends Controller
     public function __construct(AttendanceProcessRepository $attProcess, SalaryRepository $salary, ShiftRepository $shiftRepository, AttDataProcessRepository $attDataProcess, RecruitmentRepository $recruit, AttendacneSynRepository $attSyn, LeaveRepository $leave, DailyLineTargetSetupService $dailyLineTarget)
     {
         $this->attProcess = $attProcess;
-        // $this->salary = $salary;
+        $this->salary = $salary;
         $this->shiftRepository = $shiftRepository;
         $this->attDataProcess = $attDataProcess;
         $this->recruit = $recruit;
@@ -66,23 +66,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        // $queue = (new ProcessDailyActivity())
-        //         ->delay(Carbon::now()->addSeconds(2));
-        //         dispatch($queue);
-        // return "success";
-        // $salaryStructure = salary_breakdown();
-        // dd((float)$salaryStructure->other_benefit);
-        
-        // return $this->_incomplete2Complete2();
-
-        // return $this->buyerAttProcessWithSalary();
-        // return $this->ptSewingUpdate();
-
-        // return $this->_convert_acc_code();
-
-        return $this->bonusArea();
-
-        // return $this->_convertPlanSMV2NewStyle();
+        return $this->partialSalary();
 
         // return $this->_convertPlanSMV2NewStyle2();
         // $d = $this->attSyn->ceilLineDeviceSyn();
@@ -1446,18 +1430,18 @@ class TestXYZController extends Controller
     }
     public function aqlBillCheck()
     {
-        $date = '2024-04-';
+        $date = '2024-05-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2024-04-01', '2024-04-30'])
+            ->whereBetween('bill_date', ['2024-05-01', '2024-05-31'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
         
-        for ($i=11; $i <= 30; $i++) { 
+        for ($i=01; $i <= 31; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_aql AS m')
@@ -1470,9 +1454,9 @@ class TestXYZController extends Controller
             // })
             ->where('m.in_date', $day)
             // ->where('m.out_time', '<=', $addEndDate.' 01:00:00')
-            ->where('m.out_time', '>', $day.' 21:59:59')
-            ->where('m.out_time', '<=', $day.' 23:59:59')
-            ->where('m.shift_start', '=', $day.' 09:00:00')
+            ->where('m.out_time', '>', $day.' 20:59:59')
+            ->where('m.out_time', '<=', $day.' 22:59:59')
+            ->where('m.shift_start', '=', $day.' 08:00:00')
             // ->where('s.hr_shift_night_flag', 0)
             ->whereIn('b.as_location', [9])
             //->whereNotIn('b.as_location', [12,13])
@@ -1495,14 +1479,7 @@ class TestXYZController extends Controller
                     ];
                 
                 }
-                elseif(isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type == 1){
-                    // $data[] = $att;
-                    // DB::table('hr_bill')
-                    // ->where('bill_date', $att->in_date)
-                    // ->where('as_id', $att->as_id)
-                    // ->delete();
-                    
-                }
+                
             }
 
         }
@@ -1539,13 +1516,13 @@ class TestXYZController extends Controller
             //     $q->on('s.hr_shift_code', 'm.hr_shift_code');
             // })
             ->where('m.in_date', $day)
-            // ->where('m.out_time', '>', $addEndDate.' 02:44:59') //04:44:59, 02:44:59
+            // ->where('m.out_time', '>', $addEndDate.' 04:44:59') //04:44:59, 02:44:59
             ->where('m.out_time', '>', $addEndDate.' 05:59:59')
             // ->where('m.out_time', '<=', $addEndDate .' 05:59:59')
             // ->where('m.out_time', '>', $day.' 23:59:59')
-            // ->where('m.out_time', '<=', $day.' 20:59:59')
+            // ->where('m.out_time', '<=', $day.' 23:59:59')
             ->where('m.shift_start', '=', $day.' 11:00:00')
-            // ->where('m.shift_start', '=', $day.' 18:00:00')
+            // ->where('m.shift_start', '=', $day.' 20:00:00')
             // ->where('m.shift_start', '<=', $day.' 06:30:00')
             // ->where('m.in_time', '<', $day.' 10:00:00')
             ->where('m.night_flag', 0)
@@ -1576,7 +1553,7 @@ class TestXYZController extends Controller
             }
 
         }
-        dd($data);
+        // dd($data);
         // return ($insert);
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(100);
@@ -1769,13 +1746,13 @@ class TestXYZController extends Controller
         ->leftJoin('hr_as_basic_info AS b', function($q){
             $q->on('b.as_id', 't.as_id');
         })
-        ->whereIn('t.bill_type', [4])
-        ->whereIn('b.as_unit_id', [1])
+        ->whereIn('t.bill_type', [1,2])
+        ->whereIn('b.as_unit_id', [2])
         //->where('b.as_subsection_id', 108)
         // ->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
-        ->where('t.bill_date', '>=', '2024-04-01')
-        ->where('t.bill_date', '<=', '2024-04-09')
+        ->where('t.bill_date', '>=', '2024-05-01')
+        ->where('t.bill_date', '<=', '2024-05-31')
         //->where('t.created_at', '>', '2021-06-02 15:00:00')
         //->whereIn('b.as_subsection_id', [185,108])
         //->whereIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])
@@ -1807,9 +1784,9 @@ class TestXYZController extends Controller
         //->where('t.pay_status', 1)
         //->groupBy('as_id', true);
         ->whereIn('b.as_location', [7])
-        ->where('t.amount', 20)
+        ->where('t.amount', 30)
         //->get();
-        ->update(['amount' => 25]);
+        ->update(['amount' => 40]);
         return ($getBill);
 
     }
@@ -2646,26 +2623,26 @@ class TestXYZController extends Controller
     public function jobcardupdate()
     {
 
-        $tb = 'hr_attendance_mbm';
+        $tb = 'hr_attendance_ceil';
         $data = DB::table($tb)
             ->select('id', 'in_time', 'out_time', 'ot_hour')
             // ->where('in_date', 'like', '2023-06-%')
-            ->whereIn('in_date', ['2024-05-11'])
+            ->whereIn('in_date', ['2024-06-07'])
             // ->whereDate('in_date', '>=', '2024-03-12')
             // ->where('remarks', '!=', 'DSI')
             ->whereNotNull('in_time')
             ->whereNotNull('out_time')
-            ->where('late_status', 1)
+            // ->where('late_status', 1)
             // ->where('remarks', 'BM')
             // ->whereIn('hr_shift_code', ['U1M'])
-            // ->where('ot_hour', '>', 0)
+            ->where('ot_hour', '>', 0)
             // ->whereNoTNull('o_time')
             // ->take(1)
             ->get();
         // dd($data);
         foreach ($data as $key => $v) {
             if ($v->in_time && $v->out_time) {
-                $queue = (new ProcessAttendanceOuttime($tb, $v->id, 1))
+                $queue = (new ProcessAttendanceOuttime($tb, $v->id, 2))
                     ->delay(Carbon::now()->addSeconds(2));
                 dispatch($queue);
             }
@@ -2676,16 +2653,18 @@ class TestXYZController extends Controller
 
     public function shiftAssigned()
     {
-        $year = 2021;
-        $month = '07';
+        $year = 2024;
+        $month = '06';
+        $associateIds = [];
         $getEmployee = DB::table('hr_as_basic_info')
-            ->where('as_unit_id', 2)
-            ->where('as_location', 7)
-            ->where('as_status', 1)
-            ->whereIn('as_floor_id', [92, 93, 88, 87, 85, 90, 91, 89, 82])
+            ->whereIn('associate_id', $associateIds)
+            // ->where('as_unit_id', 2)
+            // ->where('as_location', 7)
+            // ->where('as_status', 1)
+            // ->whereIn('as_floor_id', [92, 93, 88, 87, 85, 90, 91, 89, 82])
             ->get();
         $empIds = collect($getEmployee)->pluck('associate_id');
-
+        // dd($getEmployee, $empIds);
         $roster = DB::table('hr_shift_roaster')
             ->whereIn('shift_roaster_associate_id', $empIds)
             ->where('shift_roaster_year', $year)
@@ -2696,27 +2675,27 @@ class TestXYZController extends Controller
         $insert = [];
         $update = [];
         foreach ($getEmployee as $key => $emp) {
-            $shift = 'Ramadan Day Early 6';
+            $shift = 'Day Early';
 
             if (isset($roster[$emp->associate_id])) {
                 $update[$emp->associate_id] = DB::table('hr_shift_roaster')
                     ->where('shift_roaster_id', $roster[$emp->associate_id]->shift_roaster_id)
                 // ->first();
-                    ->update(['day_19' => $shift]);
+                    ->update(['day_7' => $shift]);
             } else {
                 $insert[$emp->associate_id] = [
                     'shift_roaster_associate_id' => $emp->associate_id,
                     'shift_roaster_user_id' => $emp->as_id,
                     'shift_roaster_year' => $year,
                     'shift_roaster_month' => $month,
-                    'day_19' => $shift,
+                    'day_7' => $shift,
                 ];
 
             }
         }
         // return $update;
         if (count($insert) > 0) {
-            $chunk = collect($insert)->chunk(200);
+            $chunk = collect($insert)->chunk(100);
             foreach ($chunk as $key => $n) {
                 DB::table('hr_shift_roaster')->insertOrIgnore(collect($n)->toArray());
             }
@@ -3919,7 +3898,7 @@ class TestXYZController extends Controller
         // 
         $buyerId = 5; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
 
-        $start_date = '2024-04-01';
+        $start_date = '2024-05-01';
         // $end_date = '2023-09-30';
         $end_date = date('Y-m-t', strtotime($start_date));
         /*$start_date = '2023-09-26';
@@ -4457,22 +4436,9 @@ class TestXYZController extends Controller
         $month = '05';
         $year = '2024';
         
-        $ruleId = 38;
+        $ruleId = 43;
         $flag = 0;
-        $associateId = [
-            '16C045013I',
-            '18A045012I',
-            '15C010026B',
-            '18C010029B',
-            '18C090032M',
-            '18C102117N',
-            '23J124294N',
-            '18C102537N',
-            '21C501361O',
-            '18C102397N',
-            '13C102534N',
-            '21C065193K',
-        ];
+        $associateId = ['19D103149N'];
         // dd($associateId);
         $data = DB::table('hr_bonus_sheet')
             ->select('associate_id', 'net_payable as amount')
@@ -5326,10 +5292,11 @@ class TestXYZController extends Controller
     }
     public function slaryjob()
     {
-        $asId = 2979; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
+        $asId = 33849; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
         $year = 2024;
-        $month = '03';
+        $month = '05';
         $totalDay = 31;
+        // dd($asId, $month, $year, $totalDay);
         $d = $this->salary->employeeMonthlySalaryProcess($asId, $month, $year, $totalDay);
         dd($d);
     }
@@ -7581,6 +7548,884 @@ class TestXYZController extends Controller
             }
         }
         dd(count($x));
+    }
+
+    public function outTimeSecUpdate($value='')
+    {
+        $data = [3750,2767,1731,3743,2756,2987,1741,3753,1727,2853,2859,1837,2854,38,3742,2761,2774,1728,3744,2883,3745,1838,8137,22671,23839,23854,24889,28352,28502,28503,30317,32369,32971,33131,3737,2771,2941,2948,2842,3739];
+        $unit = 1;
+        $tableName = get_att_table($unit);
+        $monthYear = '2024-05';
+        $getData = DB::table($tableName)
+            ->where('in_date', 'like', $monthYear.'%')
+            ->whereIn('as_id', $data)
+            ->whereNotNull('out_time')
+            ->get();
+        $x = [];
+        foreach ($getData as $key => $value) {
+            $outTime = date('H:i:s', strtotime($value->out_time));
+            $outTimeExplode = explode(':', $outTime);
+            if($outTimeExplode[2] == '00'){
+                $seconds = rand(0, 59);
+                $outTimeUpdate = date('Y-m-d H:i:s', strtotime('+ '.$seconds.' seconds', strtotime($value->out_time)));
+                $p = [
+                    'o_time' => $value->out_time,
+                    'out_time' => $outTimeUpdate,
+                    'updated_at' => date('Y-m-d H:i:s')
+                ];
+                $x[] =
+                [
+                    'data' => $p,
+                    'keyval' => $value->id
+                ];
+            }
+        }
+
+        // dd($x);
+        $chunked = array_chunk($x, 100);
+        foreach ($chunked as $key => $update) {
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table($tableName)
+                ->whereKey('id')
+                ->bulkup($update);
+            }
+        }
+        dd($x);
+    }
+
+    public function partialSalary($value='')
+    {
+        // dd($id);
+        $data = array(
+            0 => array('as_id' => '24F503466O', 'total_payable' => '3388', 'pay_type' => '', 'pay_status' => 'C'),
+            1 => array('as_id' => '24F126488N', 'total_payable' => '3568', 'pay_type' => '', 'pay_status' => 'C'),
+            2 => array('as_id' => '24F126495N', 'total_payable' => '3568', 'pay_type' => '', 'pay_status' => 'C'),
+            3 => array('as_id' => '24F126525N', 'total_payable' => '2439', 'pay_type' => '', 'pay_status' => 'C'),
+            4 => array('as_id' => '24F126523N', 'total_payable' => '2710', 'pay_type' => '', 'pay_status' => 'C'),
+            5 => array('as_id' => '24F126516N', 'total_payable' => '3125', 'pay_type' => '', 'pay_status' => 'C'),
+            6 => array('as_id' => '24F126522N', 'total_payable' => '2500', 'pay_type' => '', 'pay_status' => 'C'),
+            7 => array('as_id' => '24F126518N', 'total_payable' => '2500', 'pay_type' => '', 'pay_status' => 'C'),
+            8 => array('as_id' => '24F126515N', 'total_payable' => '2500', 'pay_type' => '', 'pay_status' => 'C'),
+            9 => array('as_id' => '24F126517N', 'total_payable' => '3125', 'pay_type' => '', 'pay_status' => 'C'),
+            10 => array('as_id' => '24F126492N', 'total_payable' => '3125', 'pay_type' => '', 'pay_status' => 'C'),
+            11 => array('as_id' => '24F126496N', 'total_payable' => '3125', 'pay_type' => '', 'pay_status' => 'C'),
+            12 => array('as_id' => '24F126506N', 'total_payable' => '3125', 'pay_type' => '', 'pay_status' => 'C'),
+            13 => array('as_id' => '24F126505N', 'total_payable' => '3125', 'pay_type' => '', 'pay_status' => 'C'),
+            14 => array('as_id' => '24F126507N', 'total_payable' => '2500', 'pay_type' => '', 'pay_status' => 'C'),
+            15 => array('as_id' => '24F126508N', 'total_payable' => '2500', 'pay_type' => '', 'pay_status' => 'C'),
+            16 => array('as_id' => '24F126510N', 'total_payable' => '3125', 'pay_type' => '', 'pay_status' => 'C'),
+            17 => array('as_id' => '24F126511N', 'total_payable' => '3125', 'pay_type' => '', 'pay_status' => 'C'),
+            18 => array('as_id' => '24F126513N', 'total_payable' => '3125', 'pay_type' => '', 'pay_status' => 'C'),
+            19 => array('as_id' => '24F126514N', 'total_payable' => '3125', 'pay_type' => '', 'pay_status' => 'C'),
+            20 => array('as_id' => '24F126490N', 'total_payable' => '3125', 'pay_type' => '', 'pay_status' => 'C'),
+            21 => array('as_id' => '24F126483N', 'total_payable' => '3125', 'pay_type' => '', 'pay_status' => 'C'),
+            22 => array('as_id' => '24F126484N', 'total_payable' => '3125', 'pay_type' => '', 'pay_status' => 'C'),
+            23 => array('as_id' => '24F126485N', 'total_payable' => '3125', 'pay_type' => '', 'pay_status' => 'C'),
+            24 => array('as_id' => '24F126489N', 'total_payable' => '3125', 'pay_type' => '', 'pay_status' => 'C'),
+            25 => array('as_id' => '24F126509N', 'total_payable' => '3759', 'pay_type' => '', 'pay_status' => 'C'),
+            26 => array('as_id' => '24F126487N', 'total_payable' => '3568', 'pay_type' => '', 'pay_status' => 'C'),
+            27 => array('as_id' => '24F126499N', 'total_payable' => '3568', 'pay_type' => '', 'pay_status' => 'C'),
+            28 => array('as_id' => '24F126500N', 'total_payable' => '3568', 'pay_type' => '', 'pay_status' => 'C'),
+            29 => array('as_id' => '24F126502N', 'total_payable' => '2855', 'pay_type' => '', 'pay_status' => 'C'),
+            30 => array('as_id' => '24F126497N', 'total_payable' => '3388', 'pay_type' => '', 'pay_status' => 'C'),
+            31 => array('as_id' => '24F126493N', 'total_payable' => '3388', 'pay_type' => '', 'pay_status' => 'C'),
+            32 => array('as_id' => '24F126524N', 'total_payable' => '2439', 'pay_type' => '', 'pay_status' => 'C'),
+            33 => array('as_id' => '24F126501N', 'total_payable' => '3388', 'pay_type' => '', 'pay_status' => 'C'),
+            34 => array('as_id' => '24F126498N', 'total_payable' => '3759', 'pay_type' => '', 'pay_status' => 'C'),
+            35 => array('as_id' => '24F126503N', 'total_payable' => '3759', 'pay_type' => '', 'pay_status' => 'C'),
+            36 => array('as_id' => '24F126504N', 'total_payable' => '3568', 'pay_type' => '', 'pay_status' => 'C'),
+            37 => array('as_id' => '24F126512N', 'total_payable' => '3568', 'pay_type' => '', 'pay_status' => 'C'),
+            38 => array('as_id' => '24F126494N', 'total_payable' => '3388', 'pay_type' => '', 'pay_status' => 'C'),
+            39 => array('as_id' => '24F126491N', 'total_payable' => '3388', 'pay_type' => '', 'pay_status' => 'C'),
+            40 => array('as_id' => '24F000874A', 'total_payable' => '5750', 'pay_type' => '', 'pay_status' => 'C'),
+            41 => array('as_id' => '24F065469K', 'total_payable' => '3200', 'pay_type' => '', 'pay_status' => 'C'),
+            42 => array('as_id' => '24E000865A', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            43 => array('as_id' => '24D125965N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            44 => array('as_id' => '24D125827N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            45 => array('as_id' => '24D125841N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            46 => array('as_id' => '24D125915N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            47 => array('as_id' => '24D125941N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            48 => array('as_id' => '24D125918N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            49 => array('as_id' => '24D125903N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            50 => array('as_id' => '24D125943N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            51 => array('as_id' => '24D125872N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            52 => array('as_id' => '24D125874N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            53 => array('as_id' => '24E126306N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            54 => array('as_id' => '24E126142N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            55 => array('as_id' => '24D125963N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            56 => array('as_id' => '24D125966N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            57 => array('as_id' => '24D125960N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            58 => array('as_id' => '24E126070N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            59 => array('as_id' => '24E126075N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            60 => array('as_id' => '24E126221N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            61 => array('as_id' => '24E126301N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            62 => array('as_id' => '24E126337N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            63 => array('as_id' => '24E126369N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            64 => array('as_id' => '24E126273N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            65 => array('as_id' => '24E126336N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            66 => array('as_id' => '24E126338N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            67 => array('as_id' => '24E126325N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            68 => array('as_id' => '24E126331N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            69 => array('as_id' => '24E126330N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            70 => array('as_id' => '24E126335N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            71 => array('as_id' => '24E126326N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            72 => array('as_id' => '24E126416N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            73 => array('as_id' => '24E126443N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            74 => array('as_id' => '24E126412N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            75 => array('as_id' => '24E126444N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            76 => array('as_id' => '24E126441N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            77 => array('as_id' => '24E126421N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            78 => array('as_id' => '24E126433N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            79 => array('as_id' => '24E126374N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            80 => array('as_id' => '24E126373N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            81 => array('as_id' => '24E126371N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            82 => array('as_id' => '24E126370N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            83 => array('as_id' => '24E126376N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            84 => array('as_id' => '24E126382N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            85 => array('as_id' => '24E126381N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            86 => array('as_id' => '24E126206N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            87 => array('as_id' => '24D503375O', 'total_payable' => '3450', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            88 => array('as_id' => '24E503429O', 'total_payable' => '3425', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            89 => array('as_id' => '24C503352O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            90 => array('as_id' => '24D503388O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            91 => array('as_id' => '24D503390O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            92 => array('as_id' => '24D503392O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            93 => array('as_id' => '24D503373O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            94 => array('as_id' => '24D503376O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            95 => array('as_id' => '24E503461O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            96 => array('as_id' => '24E503456O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            97 => array('as_id' => '24E503432O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            98 => array('as_id' => '24E503428O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            99 => array('as_id' => '24E503435O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            100 => array('as_id' => '24E126066N', 'total_payable' => '3759', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            101 => array('as_id' => '24D126002N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            102 => array('as_id' => '24D126005N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            103 => array('as_id' => '24E126068N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            104 => array('as_id' => '24D125938N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            105 => array('as_id' => '24D125868N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            106 => array('as_id' => '24D125901N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            107 => array('as_id' => '24D125916N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            108 => array('as_id' => '24D125934N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            109 => array('as_id' => '24E126417N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            110 => array('as_id' => '24E126431N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            111 => array('as_id' => '24E126138N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            112 => array('as_id' => '24E126334N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            113 => array('as_id' => '24E126246N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            114 => array('as_id' => '24C125795N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            115 => array('as_id' => '24E126375N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            116 => array('as_id' => '24D125951N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            117 => array('as_id' => '24E126233N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            118 => array('as_id' => '24D125939N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            119 => array('as_id' => '24D125833N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            120 => array('as_id' => '24E503442O', 'total_payable' => '5500', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            121 => array('as_id' => '24D503406O', 'total_payable' => '3450', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            122 => array('as_id' => '24C503353O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            123 => array('as_id' => '24E503427O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            124 => array('as_id' => '24E503425O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            125 => array('as_id' => '24E126465N', 'total_payable' => '8000', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            126 => array('as_id' => '24D125980N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            127 => array('as_id' => '24E126078N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            128 => array('as_id' => '24E126093N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            129 => array('as_id' => '24D125944N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            130 => array('as_id' => '24D125844N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            131 => array('as_id' => '24D125847N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            132 => array('as_id' => '24D125921N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            133 => array('as_id' => '24D125933N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            134 => array('as_id' => '24E126135N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            135 => array('as_id' => '24E126442N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            136 => array('as_id' => '24E126380N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            137 => array('as_id' => '24E126139N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            138 => array('as_id' => '24E126141N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            139 => array('as_id' => '24E126144N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            140 => array('as_id' => '24E126327N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            141 => array('as_id' => '24D125837N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            142 => array('as_id' => '24D125839N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            143 => array('as_id' => '24D125811N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            144 => array('as_id' => '24D125810N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            145 => array('as_id' => '24D125842N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            146 => array('as_id' => '24E126434N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            147 => array('as_id' => '24E126328N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            148 => array('as_id' => '24E126453N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            149 => array('as_id' => '24E126200N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            150 => array('as_id' => '24E126274N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            151 => array('as_id' => '24D125836N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            152 => array('as_id' => '24E126454N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            153 => array('as_id' => '24D125914N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            154 => array('as_id' => '24D125917N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            155 => array('as_id' => '24D125920N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            156 => array('as_id' => '24E126081N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            157 => array('as_id' => '24D000859A', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            158 => array('as_id' => '24E126467N', 'total_payable' => '6500', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            159 => array('as_id' => '24E126280N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            160 => array('as_id' => '24E126278N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            161 => array('as_id' => '24E126276N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            162 => array('as_id' => '24E126249N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            163 => array('as_id' => '24E126450N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            164 => array('as_id' => '24E126457N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            165 => array('as_id' => '24E126235N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            166 => array('as_id' => '24E126236N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            167 => array('as_id' => '24D125911N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            168 => array('as_id' => '24E126245N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            169 => array('as_id' => '24E126065N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            170 => array('as_id' => '24E126248N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            171 => array('as_id' => '24E126073N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            172 => array('as_id' => '24D125878N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            173 => array('as_id' => '24E126089N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            174 => array('as_id' => '24D125877N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            175 => array('as_id' => '24E126379N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            176 => array('as_id' => '24D503410O', 'total_payable' => '3450', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            177 => array('as_id' => '24E503431O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            178 => array('as_id' => '24E126423N', 'total_payable' => '4875', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            179 => array('as_id' => '24E126422N', 'total_payable' => '4875', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            180 => array('as_id' => '24E126424N', 'total_payable' => '4875', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            181 => array('as_id' => '24E126094N', 'total_payable' => '4825', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            182 => array('as_id' => '24E126209N', 'total_payable' => '4750', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            183 => array('as_id' => '24E126452N', 'total_payable' => '4750', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            184 => array('as_id' => '24E126208N', 'total_payable' => '4675', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            185 => array('as_id' => '24E126435N', 'total_payable' => '4625', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            186 => array('as_id' => '24E126096N', 'total_payable' => '4375', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            187 => array('as_id' => '24E126470N', 'total_payable' => '4375', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            188 => array('as_id' => '24E126332N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            189 => array('as_id' => '24D125983N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            190 => array('as_id' => '24E126413N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            191 => array('as_id' => '24E126372N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            192 => array('as_id' => '24D503383O', 'total_payable' => '3425', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            193 => array('as_id' => '24D503384O', 'total_payable' => '3425', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            194 => array('as_id' => '24D503386O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            195 => array('as_id' => '24D503381O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            196 => array('as_id' => '24D503393O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            197 => array('as_id' => '24D503374O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            198 => array('as_id' => '24D503400O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            199 => array('as_id' => '24D503401O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            200 => array('as_id' => '24E503426O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            201 => array('as_id' => '24D125984N', 'total_payable' => '8000', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            202 => array('as_id' => '24E126408N', 'total_payable' => '5750', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            203 => array('as_id' => '24E126067N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            204 => array('as_id' => '24E126136N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            205 => array('as_id' => '24D125808N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            206 => array('as_id' => '24D125809N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            207 => array('as_id' => '24D125849N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            208 => array('as_id' => '24D125935N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            209 => array('as_id' => '24D125912N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            210 => array('as_id' => '24D125930N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            211 => array('as_id' => '24E126247N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            212 => array('as_id' => '24E126298N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            213 => array('as_id' => '24E126329N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            214 => array('as_id' => '24D125838N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            215 => array('as_id' => '24D125942N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            216 => array('as_id' => '24D125908N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            217 => array('as_id' => '24D125922N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            218 => array('as_id' => '24D125845N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            219 => array('as_id' => '24D125846N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            220 => array('as_id' => '24E126415N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            221 => array('as_id' => '24E126378N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            222 => array('as_id' => '24E126377N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            223 => array('as_id' => '24E126082N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            224 => array('as_id' => '24E126201N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            225 => array('as_id' => '24D125950N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            226 => array('as_id' => '24E126076N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            227 => array('as_id' => '24E126299N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            228 => array('as_id' => '24E126304N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            229 => array('as_id' => '24D125830N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            230 => array('as_id' => '24D125831N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            231 => array('as_id' => '24D125832N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            232 => array('as_id' => '24D125834N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            233 => array('as_id' => '24D125843N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            234 => array('as_id' => '24D125812N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            235 => array('as_id' => '24D125910N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            236 => array('as_id' => '24D125913N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            237 => array('as_id' => '24D125869N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            238 => array('as_id' => '24D125871N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            239 => array('as_id' => '24E000861A', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            240 => array('as_id' => '24D503372O', 'total_payable' => '3450', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            241 => array('as_id' => '24D503385O', 'total_payable' => '3425', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            242 => array('as_id' => '24D503368O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            243 => array('as_id' => '24D503387O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            244 => array('as_id' => '24D503389O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            245 => array('as_id' => '24D503391O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            246 => array('as_id' => '24D503369O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            247 => array('as_id' => '24D503380O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            248 => array('as_id' => '24E126468N', 'total_payable' => '8250', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            249 => array('as_id' => '24E126466N', 'total_payable' => '8000', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            250 => array('as_id' => '24D126001N', 'total_payable' => '3759', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            251 => array('as_id' => '24D125978N', 'total_payable' => '3759', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            252 => array('as_id' => '24D125949N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            253 => array('as_id' => '24D125961N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            254 => array('as_id' => '24D125982N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            255 => array('as_id' => '24D125940N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            256 => array('as_id' => '24D126007N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            257 => array('as_id' => '24E126080N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            258 => array('as_id' => '24E126090N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            259 => array('as_id' => '24E126091N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            260 => array('as_id' => '24D125828N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            261 => array('as_id' => '24D125881N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            262 => array('as_id' => '24D125923N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            263 => array('as_id' => '24E126137N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            264 => array('as_id' => '24E126432N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            265 => array('as_id' => '24E126333N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            266 => array('as_id' => '24D125814N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            267 => array('as_id' => '24D125906N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            268 => array('as_id' => '24D125907N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            269 => array('as_id' => '24D125875N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            270 => array('as_id' => '24D125876N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            271 => array('as_id' => '24D125879N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            272 => array('as_id' => '24E126455N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            273 => array('as_id' => '24E126203N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            274 => array('as_id' => '24E126092N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            275 => array('as_id' => '24E126095N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            276 => array('as_id' => '24D125967N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            277 => array('as_id' => '24D125989N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            278 => array('as_id' => '24D126003N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            279 => array('as_id' => '24E126064N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            280 => array('as_id' => '24E126469N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            281 => array('as_id' => '24E000873A', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            282 => array('as_id' => '24E000870A', 'total_payable' => '5000', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            283 => array('as_id' => '24E065465K', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            284 => array('as_id' => '24E065448K', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            285 => array('as_id' => '24E065467K', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            286 => array('as_id' => '24E065447K', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            287 => array('as_id' => '24E065463K', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            288 => array('as_id' => '24E065450K', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            289 => array('as_id' => '24E065449K', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            290 => array('as_id' => '24E035016F', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            291 => array('as_id' => '24D503407O', 'total_payable' => '3425', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            292 => array('as_id' => '24E503463O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            293 => array('as_id' => '24E503430O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            294 => array('as_id' => '24E503440O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            295 => array('as_id' => '24E065464K', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            296 => array('as_id' => '24E075323L', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            297 => array('as_id' => '24E000866A', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            298 => array('as_id' => '24D025045D', 'total_payable' => '4500', 'pay_type' => '', 'pay_status' => 'C'),
+            299 => array('as_id' => '24D025047D', 'total_payable' => '3750', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            300 => array('as_id' => '24D055120J', 'total_payable' => '4500', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            301 => array('as_id' => '24D090103M', 'total_payable' => '4000', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            302 => array('as_id' => '24D125945N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            303 => array('as_id' => '24D125946N', 'total_payable' => '5750', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            304 => array('as_id' => '24D125947N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            305 => array('as_id' => '24D125948N', 'total_payable' => '8000', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            306 => array('as_id' => '24D125969N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            307 => array('as_id' => '24D125970N', 'total_payable' => '3425', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            308 => array('as_id' => '24D125971N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            309 => array('as_id' => '24D125975N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            310 => array('as_id' => '24D125991N', 'total_payable' => '3569', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            311 => array('as_id' => '24D125992N', 'total_payable' => '3450', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            312 => array('as_id' => '24D125993N', 'total_payable' => '3625', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            313 => array('as_id' => '24D125994N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            314 => array('as_id' => '24D125995N', 'total_payable' => '4500', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            315 => array('as_id' => '24D125996N', 'total_payable' => '3675', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            316 => array('as_id' => '24D125998N', 'total_payable' => '3450', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            317 => array('as_id' => '24D125999N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            318 => array('as_id' => '24E126188N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            319 => array('as_id' => '24E126191N', 'total_payable' => '3175', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            320 => array('as_id' => '24E126196N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            321 => array('as_id' => '24E126197N', 'total_payable' => '3675', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            322 => array('as_id' => '24E126198N', 'total_payable' => '3450', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            323 => array('as_id' => '24E126212N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            324 => array('as_id' => '24E126230N', 'total_payable' => '3625', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            325 => array('as_id' => '24E126231N', 'total_payable' => '3625', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            326 => array('as_id' => '24E126232N', 'total_payable' => '3675', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            327 => array('as_id' => '24E126240N', 'total_payable' => '4375', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            328 => array('as_id' => '24E126241N', 'total_payable' => '4375', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            329 => array('as_id' => '24E126242N', 'total_payable' => '4375', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            330 => array('as_id' => '24E126244N', 'total_payable' => '4375', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            331 => array('as_id' => '24E126251N', 'total_payable' => '3759', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            332 => array('as_id' => '24E126252N', 'total_payable' => '3569', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            333 => array('as_id' => '24E126253N', 'total_payable' => '3625', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            334 => array('as_id' => '24E126255N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            335 => array('as_id' => '24E126256N', 'total_payable' => '3575', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            336 => array('as_id' => '24E126257N', 'total_payable' => '3425', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            337 => array('as_id' => '24E126258N', 'total_payable' => '3250', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            338 => array('as_id' => '24E126259N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            339 => array('as_id' => '24E126313N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            340 => array('as_id' => '24E126314N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            341 => array('as_id' => '24E126315N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            342 => array('as_id' => '24E126316N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            343 => array('as_id' => '24E126320N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            344 => array('as_id' => '24E126321N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            345 => array('as_id' => '24E126322N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            346 => array('as_id' => '24E126323N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            347 => array('as_id' => '24E126324N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            348 => array('as_id' => '24E126383N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            349 => array('as_id' => '24E126384N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            350 => array('as_id' => '24E126385N', 'total_payable' => '3625', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            351 => array('as_id' => '24E126386N', 'total_payable' => '3400', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            352 => array('as_id' => '24E126388N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            353 => array('as_id' => '24E126392N', 'total_payable' => '3625', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            354 => array('as_id' => '24E126397N', 'total_payable' => '3450', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            355 => array('as_id' => '24E126398N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            356 => array('as_id' => '24E126399N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            357 => array('as_id' => '24E126401N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            358 => array('as_id' => '24E126404N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            359 => array('as_id' => '24E126406N', 'total_payable' => '3450', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            360 => array('as_id' => '24E126407N', 'total_payable' => '3625', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            361 => array('as_id' => '24E126430N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            362 => array('as_id' => '24E126437N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            363 => array('as_id' => '24E126438N', 'total_payable' => '3600', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            364 => array('as_id' => '24E126439N', 'total_payable' => '3138', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            365 => array('as_id' => '24E126462N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            366 => array('as_id' => '24E126463N', 'total_payable' => '3700', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            367 => array('as_id' => '24F126519N', 'total_payable' => '3625', 'pay_type' => '', 'pay_status' => 'C'),
+            368 => array('as_id' => '24F126521N', 'total_payable' => '3125', 'pay_type' => '', 'pay_status' => 'C'),
+            369 => array('as_id' => '24D503397O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            370 => array('as_id' => '24D503398O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            371 => array('as_id' => '24D503399O', 'total_payable' => '3625', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            372 => array('as_id' => '24D503404O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            373 => array('as_id' => '24D503405O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            374 => array('as_id' => '24D503408O', 'total_payable' => '3500', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            375 => array('as_id' => '24D503412O', 'total_payable' => '3625', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            376 => array('as_id' => '24D503413O', 'total_payable' => '7000', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            377 => array('as_id' => '24D503414O', 'total_payable' => '3625', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            378 => array('as_id' => '24E503433O', 'total_payable' => '3675', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            379 => array('as_id' => '24E503434O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            380 => array('as_id' => '24E503436O', 'total_payable' => '7500', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            381 => array('as_id' => '24E503439O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            382 => array('as_id' => '24E503441O', 'total_payable' => '7500', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            383 => array('as_id' => '24E503450O', 'total_payable' => '6625', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            384 => array('as_id' => '24E503457O', 'total_payable' => '3550', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            385 => array('as_id' => '24E503462O', 'total_payable' => '7500', 'pay_type' => '', 'pay_status' => 'C'),
+            386 => array('as_id' => '24E000871A', 'total_payable' => '8750', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            387 => array('as_id' => '24F503465O', 'total_payable' => '7500', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            388 => array('as_id' => '24E126210N', 'total_payable' => '6000', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            389 => array('as_id' => '24E075321L', 'total_payable' => '4500', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            390 => array('as_id' => '24D000854A', 'total_payable' => '4375', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            391 => array('as_id' => '24E075320L', 'total_payable' => '3750', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            392 => array('as_id' => '24E075318L', 'total_payable' => '3750', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            393 => array('as_id' => '24E126445N', 'total_payable' => '3568', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            394 => array('as_id' => '24E503460O', 'total_payable' => '3500', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            395 => array('as_id' => '24E503459O', 'total_payable' => '3425', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            396 => array('as_id' => '24E126036N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            397 => array('as_id' => '24E126084N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            398 => array('as_id' => '24E126050N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            399 => array('as_id' => '24E126103N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            400 => array('as_id' => '24E126186N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            401 => array('as_id' => '24E126446N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            402 => array('as_id' => '24E126250N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            403 => array('as_id' => '24E126243N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            404 => array('as_id' => '24E503437O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            405 => array('as_id' => '24E126185N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            406 => array('as_id' => '24E126113N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            407 => array('as_id' => '24E126184N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            408 => array('as_id' => '24E126170N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            409 => array('as_id' => '24E126114N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            410 => array('as_id' => '24D125987N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            411 => array('as_id' => '24E065460K', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            412 => array('as_id' => '24E065456K', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            413 => array('as_id' => '24E065457K', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            414 => array('as_id' => '24E000864A', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            415 => array('as_id' => '24E065458K', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            416 => array('as_id' => '24E065459K', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            417 => array('as_id' => '24D000853A', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            418 => array('as_id' => '24E065455K', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            419 => array('as_id' => '24E000867A', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            420 => array('as_id' => '24E065462K', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            421 => array('as_id' => '24E000868A', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            422 => array('as_id' => '24E000869A', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            423 => array('as_id' => '24E065453K', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            424 => array('as_id' => '24E065454K', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            425 => array('as_id' => '24D000857A', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            426 => array('as_id' => '24D000856A', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            427 => array('as_id' => '24E126079N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            428 => array('as_id' => '24E126061N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            429 => array('as_id' => '24E126077N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            430 => array('as_id' => '24E126063N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            431 => array('as_id' => '24E126062N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            432 => array('as_id' => '24E126060N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            433 => array('as_id' => '24E126059N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            434 => array('as_id' => '24E126058N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            435 => array('as_id' => '24E126057N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            436 => array('as_id' => '24E126083N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            437 => array('as_id' => '24E126085N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            438 => array('as_id' => '24E126086N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            439 => array('as_id' => '24E126088N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            440 => array('as_id' => '24E126098N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            441 => array('as_id' => '24E126099N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            442 => array('as_id' => '24E126101N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            443 => array('as_id' => '24E126102N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            444 => array('as_id' => '24E126104N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            445 => array('as_id' => '24E126055N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            446 => array('as_id' => '24E126053N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            447 => array('as_id' => '24E126031N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            448 => array('as_id' => '24E126029N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            449 => array('as_id' => '24E126045N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            450 => array('as_id' => '24E126030N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            451 => array('as_id' => '24E126043N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            452 => array('as_id' => '24E126041N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            453 => array('as_id' => '24E126025N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            454 => array('as_id' => '24E126039N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            455 => array('as_id' => '24E126038N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            456 => array('as_id' => '24E126032N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            457 => array('as_id' => '24E126037N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            458 => array('as_id' => '24E126033N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            459 => array('as_id' => '24E126034N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            460 => array('as_id' => '24E126035N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            461 => array('as_id' => '24E126027N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            462 => array('as_id' => '24E126105N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            463 => array('as_id' => '24E126052N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            464 => array('as_id' => '24E126049N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            465 => array('as_id' => '24E126051N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            466 => array('as_id' => '24E126024N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            467 => array('as_id' => '24E126048N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            468 => array('as_id' => '24E126047N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            469 => array('as_id' => '24E126046N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            470 => array('as_id' => '24E126022N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            471 => array('as_id' => '24E126023N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            472 => array('as_id' => '24E126122N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            473 => array('as_id' => '24E126106N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            474 => array('as_id' => '24E126279N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            475 => array('as_id' => '24E126289N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            476 => array('as_id' => '24E126288N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            477 => array('as_id' => '24E126287N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            478 => array('as_id' => '24E126286N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            479 => array('as_id' => '24E126284N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            480 => array('as_id' => '24E126281N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            481 => array('as_id' => '24E126277N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            482 => array('as_id' => '24E126291N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            483 => array('as_id' => '24E126271N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            484 => array('as_id' => '24E126269N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            485 => array('as_id' => '24E126266N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            486 => array('as_id' => '24E126264N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            487 => array('as_id' => '24E126263N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            488 => array('as_id' => '24E126262N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            489 => array('as_id' => '24E126290N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            490 => array('as_id' => '24E126292N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            491 => array('as_id' => '24E126211N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            492 => array('as_id' => '24E126353N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            493 => array('as_id' => '24E126420N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            494 => array('as_id' => '24E126363N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            495 => array('as_id' => '24E126362N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            496 => array('as_id' => '24E126360N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            497 => array('as_id' => '24E126357N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            498 => array('as_id' => '24E126356N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            499 => array('as_id' => '24E126355N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            500 => array('as_id' => '24E126351N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            501 => array('as_id' => '24E126293N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            502 => array('as_id' => '24E126349N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            503 => array('as_id' => '24E126348N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            504 => array('as_id' => '24E126347N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            505 => array('as_id' => '24E126346N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            506 => array('as_id' => '24E126345N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            507 => array('as_id' => '24E126344N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            508 => array('as_id' => '24E126343N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            509 => array('as_id' => '24E126308N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            510 => array('as_id' => '24E126260N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            511 => array('as_id' => '24E126107N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            512 => array('as_id' => '24E126118N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            513 => array('as_id' => '24E126124N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            514 => array('as_id' => '24E126123N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            515 => array('as_id' => '24E126121N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            516 => array('as_id' => '24E126119N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            517 => array('as_id' => '24E126117N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            518 => array('as_id' => '24E126128N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            519 => array('as_id' => '24E126116N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            520 => array('as_id' => '24E126115N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            521 => array('as_id' => '24E126112N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            522 => array('as_id' => '24E126111N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            523 => array('as_id' => '24E126110N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            524 => array('as_id' => '24E126109N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            525 => array('as_id' => '24E126108N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            526 => array('as_id' => '24E126127N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            527 => array('as_id' => '24E126129N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            528 => array('as_id' => '24E126175N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            529 => array('as_id' => '24E126183N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            530 => array('as_id' => '24E126182N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            531 => array('as_id' => '24E126181N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            532 => array('as_id' => '24E126178N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            533 => array('as_id' => '24E126177N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            534 => array('as_id' => '24E126176N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            535 => array('as_id' => '24E126174N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            536 => array('as_id' => '24E126130N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            537 => array('as_id' => '24E126172N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            538 => array('as_id' => '24E126171N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            539 => array('as_id' => '24E126169N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            540 => array('as_id' => '24E126168N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            541 => array('as_id' => '24E126134N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            542 => array('as_id' => '24E126133N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            543 => array('as_id' => '24E126131N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            544 => array('as_id' => '24D010142B', 'total_payable' => '8750', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            545 => array('as_id' => '24E055126J', 'total_payable' => '8750', 'pay_type' => '', 'pay_status' => 'C'),
+            546 => array('as_id' => '24D075316L', 'total_payable' => '6750', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            547 => array('as_id' => '24F044009H', 'total_payable' => '6750', 'pay_type' => '', 'pay_status' => 'C'),
+            548 => array('as_id' => '24E420001U', 'total_payable' => '6250', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            549 => array('as_id' => '24E126282N', 'total_payable' => '6000', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            550 => array('as_id' => '24C010140B', 'total_payable' => '5750', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            551 => array('as_id' => '24E035017F', 'total_payable' => '5625', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            552 => array('as_id' => '24E000872A', 'total_payable' => '5000', 'pay_type' => '', 'pay_status' => 'C'),
+            553 => array('as_id' => '24C010141B', 'total_payable' => '4500', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            554 => array('as_id' => '24D090106M', 'total_payable' => '4000', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            555 => array('as_id' => '24D025048D', 'total_payable' => '3750', 'pay_type' => '', 'pay_status' => 'C'),
+            556 => array('as_id' => '24E090105M', 'total_payable' => '3200', 'pay_type' => 'dbbl', 'pay_status' => 'B'),
+            557 => array('as_id' => '24D090104M', 'total_payable' => '3200', 'pay_type' => '', 'pay_status' => 'C'),
+            558 => array('as_id' => '24E126307N', 'total_payable' => '4500', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            559 => array('as_id' => '24E065461K', 'total_payable' => '3988', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            560 => array('as_id' => '24D065443K', 'total_payable' => '3988', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            561 => array('as_id' => '24E065446K', 'total_payable' => '3988', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            562 => array('as_id' => '24E000860A', 'total_payable' => '3800', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            563 => array('as_id' => '24F126478N', 'total_payable' => '3700', 'pay_type' => '', 'pay_status' => 'C'),
+            564 => array('as_id' => '24D125893N', 'total_payable' => '3625', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            565 => array('as_id' => '24E126017N', 'total_payable' => '3625', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            566 => array('as_id' => '24E126165N', 'total_payable' => '3569', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            567 => array('as_id' => '24E126153N', 'total_payable' => '3569', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            568 => array('as_id' => '24E126283N', 'total_payable' => '3569', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            569 => array('as_id' => '24D125957N', 'total_payable' => '3569', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            570 => array('as_id' => '24E126012N', 'total_payable' => '3569', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            571 => array('as_id' => '24E126190N', 'total_payable' => '3525', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            572 => array('as_id' => '24D125954N', 'total_payable' => '3500', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            573 => array('as_id' => '24D125889N', 'total_payable' => '3500', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            574 => array('as_id' => '24E126214N', 'total_payable' => '3500', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            575 => array('as_id' => '24E126440N', 'total_payable' => '3500', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            576 => array('as_id' => '24E126318N', 'total_payable' => '3500', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            577 => array('as_id' => '24D125886N', 'total_payable' => '3500', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            578 => array('as_id' => '24E126227N', 'total_payable' => '3500', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            579 => array('as_id' => '24D125979N', 'total_payable' => '3500', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            580 => array('as_id' => '24E055125J', 'total_payable' => '3450', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            581 => array('as_id' => '24D125825N', 'total_payable' => '3450', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            582 => array('as_id' => '24E126187N', 'total_payable' => '3450', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            583 => array('as_id' => '24E126009N', 'total_payable' => '3450', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            584 => array('as_id' => '24E126016N', 'total_payable' => '3450', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            585 => array('as_id' => '24D125958N', 'total_payable' => '3450', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            586 => array('as_id' => '24E126189N', 'total_payable' => '3450', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            587 => array('as_id' => '24E126459N', 'total_payable' => '3450', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            588 => array('as_id' => '24D125867N', 'total_payable' => '3450', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            589 => array('as_id' => '24E126015N', 'total_payable' => '3450', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            590 => array('as_id' => '24E126155N', 'total_payable' => '3438', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            591 => array('as_id' => '24E126310N', 'total_payable' => '3425', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            592 => array('as_id' => '24D125885N', 'total_payable' => '3425', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            593 => array('as_id' => '24E126342N', 'total_payable' => '3425', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            594 => array('as_id' => '24E126229N', 'total_payable' => '3400', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            595 => array('as_id' => '24D503357O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            596 => array('as_id' => '24E503446O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            597 => array('as_id' => '24D503358O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            598 => array('as_id' => '24D503355O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            599 => array('as_id' => '24E503443O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            600 => array('as_id' => '24E126311N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            601 => array('as_id' => '24D503359O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            602 => array('as_id' => '24D503360O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            603 => array('as_id' => '24D125804N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            604 => array('as_id' => '24D503356O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            605 => array('as_id' => '24D125895N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            606 => array('as_id' => '24E503447O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            607 => array('as_id' => '24E503418O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            608 => array('as_id' => '24E503417O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            609 => array('as_id' => '24D125805N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            610 => array('as_id' => '24E126224N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            611 => array('as_id' => '24D125826N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            612 => array('as_id' => '24D125824N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            613 => array('as_id' => '24D125817N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            614 => array('as_id' => '24D125816N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            615 => array('as_id' => '24D125815N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            616 => array('as_id' => '24E126225N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            617 => array('as_id' => '24E126226N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            618 => array('as_id' => '24E503419O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            619 => array('as_id' => '24D125883N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            620 => array('as_id' => '24E126403N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            621 => array('as_id' => '24E126341N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            622 => array('as_id' => '24E503452O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            623 => array('as_id' => '24E503453O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            624 => array('as_id' => '24E503454O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            625 => array('as_id' => '24E503455O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            626 => array('as_id' => '24E126387N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            627 => array('as_id' => '24E126402N', 'total_payable' => '3388', 'pay_type' => '', 'pay_status' => 'C'),
+            628 => array('as_id' => '24E126011N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            629 => array('as_id' => '24E126010N', 'total_payable' => '3388', 'pay_type' => '', 'pay_status' => 'C'),
+            630 => array('as_id' => '24E126419N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            631 => array('as_id' => '24E126425N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            632 => array('as_id' => '24E126458N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            633 => array('as_id' => '24D125887N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            634 => array('as_id' => '24E126223N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            635 => array('as_id' => '24E503448O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            636 => array('as_id' => '24D125977N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            637 => array('as_id' => '24D125925N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            638 => array('as_id' => '24D125926N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            639 => array('as_id' => '24D125927N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            640 => array('as_id' => '24D125928N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            641 => array('as_id' => '24E503423O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            642 => array('as_id' => '24D125929N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            643 => array('as_id' => '24E126018N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            644 => array('as_id' => '24D125953N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            645 => array('as_id' => '24D503403O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            646 => array('as_id' => '24E126019N', 'total_payable' => '3388', 'pay_type' => '', 'pay_status' => 'C'),
+            647 => array('as_id' => '24E503422O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            648 => array('as_id' => '24E126149N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            649 => array('as_id' => '24D125897N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            650 => array('as_id' => '24D125899N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            651 => array('as_id' => '24D125894N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            652 => array('as_id' => '24D125863N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            653 => array('as_id' => '24E126150N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            654 => array('as_id' => '24D503370O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            655 => array('as_id' => '24E126167N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            656 => array('as_id' => '24D503367O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            657 => array('as_id' => '24E126164N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            658 => array('as_id' => '24E126013N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            659 => array('as_id' => '24D503366O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            660 => array('as_id' => '24E126194N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            661 => array('as_id' => '24D503365O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            662 => array('as_id' => '24D503361O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            663 => array('as_id' => '24E126195N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            664 => array('as_id' => '24E503420O', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            665 => array('as_id' => '24D125956N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            666 => array('as_id' => '24E126163N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            667 => array('as_id' => '24D125890N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            668 => array('as_id' => '24D125888N', 'total_payable' => '3388', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            669 => array('as_id' => '24D065440K', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            670 => array('as_id' => '24D065439K', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            671 => array('as_id' => '24D065438K', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            672 => array('as_id' => '24D065441K', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            673 => array('as_id' => '24D065444K', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            674 => array('as_id' => '24E126319N', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            675 => array('as_id' => '24E065452K', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            676 => array('as_id' => '24E065451K', 'total_payable' => '3200', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            677 => array('as_id' => '24E126159N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            678 => array('as_id' => '24E126395N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            679 => array('as_id' => '24E126391N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            680 => array('as_id' => '24E126389N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            681 => array('as_id' => '24E126364N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            682 => array('as_id' => '24E126359N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            683 => array('as_id' => '24E126358N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            684 => array('as_id' => '24E126390N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            685 => array('as_id' => '24F126480N', 'total_payable' => '3125', 'pay_type' => '', 'pay_status' => 'C'),
+            686 => array('as_id' => '24D125900N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            687 => array('as_id' => '24F126482N', 'total_payable' => '3125', 'pay_type' => '', 'pay_status' => 'C'),
+            688 => array('as_id' => '24D055122J', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            689 => array('as_id' => '24F126481N', 'total_payable' => '3125', 'pay_type' => '', 'pay_status' => 'C'),
+            690 => array('as_id' => '24D125799N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            691 => array('as_id' => '24D125800N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            692 => array('as_id' => '24D125801N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            693 => array('as_id' => '24F126479N', 'total_payable' => '3125', 'pay_type' => '', 'pay_status' => 'C'),
+            694 => array('as_id' => '24E126474N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            695 => array('as_id' => '24E126473N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            696 => array('as_id' => '24E126472N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            697 => array('as_id' => '24E126471N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            698 => array('as_id' => '24E126339N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            699 => array('as_id' => '24E126217N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            700 => array('as_id' => '24D125850N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            701 => array('as_id' => '24E126216N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            702 => array('as_id' => '24D125853N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            703 => array('as_id' => '24E126215N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            704 => array('as_id' => '24D125854N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            705 => array('as_id' => '24D125855N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            706 => array('as_id' => '24E126157N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            707 => array('as_id' => '24D125858N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            708 => array('as_id' => '24D125859N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            709 => array('as_id' => '24E126158N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            710 => array('as_id' => '24D125864N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            711 => array('as_id' => '24E126219N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            712 => array('as_id' => '24D125865N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            713 => array('as_id' => '24E126193N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            714 => array('as_id' => '24E126192N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            715 => array('as_id' => '24E126166N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            716 => array('as_id' => '24E126162N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            717 => array('as_id' => '24E126218N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            718 => array('as_id' => '24E126220N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            719 => array('as_id' => '24E126161N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            720 => array('as_id' => '24E126305N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            721 => array('as_id' => '24D125892N', 'total_payable' => '3125', 'pay_type' => '', 'pay_status' => 'C'),
+            722 => array('as_id' => '24D125891N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            723 => array('as_id' => '24D125819N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            724 => array('as_id' => '24D125820N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            725 => array('as_id' => '24E126146N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            726 => array('as_id' => '24E126147N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            727 => array('as_id' => '24E126300N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            728 => array('as_id' => '24E126297N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            729 => array('as_id' => '24E126151N', 'total_payable' => '3125', 'pay_type' => '', 'pay_status' => 'C'),
+            730 => array('as_id' => '24E126156N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+            731 => array('as_id' => '24E126303N', 'total_payable' => '3125', 'pay_type' => 'rocket', 'pay_status' => 'B'),
+        );
+        $getBasic = DB::table('hr_as_basic_info')
+            ->where('as_status', 1)
+            ->pluck('as_id', 'associate_id');
+        dd($getBasic);
+        $getSalary = DB::table('hr_monthly_salary')
+            // ->select('hr_monthly_salary.*', 'hr_as_basic_info.as_id as b_as_id')
+            //->leftJoin('hr_as_basic_info', 'hr_monthly_salary.as_id', 'hr_as_basic_info.associate_id')
+            ->where('month', '06')
+            ->where('year', 2024)
+            ->get()->keyBy('as_id');
+        dd($getSalary);
+        $insert = [];
+        foreach ($data as $key => $value) {
+            $salary = $getSalary[$value['as_id']]??'';
+            if($salary->unit_id == 1){
+                if($salary->ot_status == 0){
+                    $id = 103;
+                }else{
+                    $id = 104;
+                }
+            }elseif($salary->unit_id == 2){
+                if($salary->ot_status == 0){
+                    $id = 105;
+                }else{
+                    $id = 106;
+                }
+            }elseif($salary->unit_id == 3){
+                if($salary->ot_status == 0){
+                    $id = 107;
+                }else{
+                    $id = 108;
+                }
+            }elseif($salary->unit_id == 8){
+                if($salary->ot_status == 0){
+                    $id = 109;
+                }else{
+                    $id = 110;
+                }
+            }elseif($salary->unit_id == 9){
+                if($salary->ot_status == 0){
+                    $id = 111;
+                }else{
+                    $id = 112;
+                }
+            }else{
+                dd($salary);
+            }
+            $bankPart = 0;
+            $cashPart = 0;
+            if($value['pay_status'] == 'C'){
+                $cashPart = $value['total_payable'];
+            }else{
+                $bankPart = $value['total_payable'];
+            }
+            $insert[] = [
+                'partial_master_id' => $id,
+                'as_id' => $getBasic[$value['as_id']],
+                'ot_status' => $salary->ot_status,
+                'month' => 06,
+                'year' => 2024,
+                'gross' => $salary->gross,
+                'bank_part_salary' => $bankPart,
+                'cash_part_salary' => $cashPart,
+                'basic' => $salary->basic,
+                'house' => $salary->house,
+                'medical' => $salary->medical,
+                'transport' => $salary->transport,
+                'food' => $salary->food,
+                'late_count' => $salary->late_count,
+                'present' => $salary->present,
+                'holiday' => $salary->holiday,
+                'absent' => $salary->absent,
+                'absent_deduct' => 0,
+                'salary_payable' => $value[''],
+                'ot_rate' => $salary->ot_rate,
+                'ot_hour' => 0,
+                'ot_amount' => 0,
+                'stamp' => 0,
+                'emp_status' => $salary->emp_status,
+                'total_payable' => $value['total_payable'],
+                'cash_payable' => $cashPart,
+                'bank_payable' => $bankPart,
+                'unit_id' => $salary->unit_id,
+                'designation_id' => $salary->designation_id,
+                'sub_section_id' => $salary->sub_section_id,
+                'location_id' => $salary->location_id,
+                'pay_status' => $value['pay_status'],
+                'pay_type' => $value['pay_type'],
+                'grade_id' => $salary->grade_id,
+                'roaster_status' => $salary->roaster_status,
+                'created_by' => 41,
+            ];
+        }
+
+        dd($insert);
     }
 } 
 

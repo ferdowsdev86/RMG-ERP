@@ -364,13 +364,16 @@ class GRNController extends Controller
             ->whereIn('send_to_gate_in',[1,2])
             ->first();
 
-            $requisition = Requisition::with('requisitionItems')->find( $purchaseOrder->purchaseOrderRequisitions[0]['requisition_id']);
-
-
             if(!isset($purchaseOrder->id)){
-                return $this->backWithWarning("No Available Data Found!");
+                return $this->backWithError("No Available Data Found!");
             }
 
+            if( $purchaseOrder->type == 2)
+            {
+                return $this->backWithError("Service IJO/PO is restricted from gate entry");
+            }
+
+            $requisition = Requisition::with('requisitionItems')->find( $purchaseOrder->purchaseOrderRequisitions[0]['requisition_id']);
             if (count($purchaseOrder->relGoodReceiveNote)>0){
                     $grnQty = $purchaseOrder->relPurchaseOrderItems->each(function ($item,$i)use($purchaseOrder){
                         $purchaseOrder->relGoodReceiveNote->each(function ($grnItem, $k)use($item){
@@ -419,7 +422,7 @@ class GRNController extends Controller
             return view('pms.backend.pages.grn.create',compact('title','purchaseOrder','prefix', 'gateOuts','requisition'));
 
         }catch(Throwable $th){
-            return $this->backWithWarning($th->getMessage());
+            return $this->backWithError($th->getMessage());
         }
     }
 
@@ -440,6 +443,9 @@ class GRNController extends Controller
      */
     public function store(Request $request)
     {
+        if(DB::table('pms.goods_received_notes')->where('purchase_order_id', $request->purchase_order_id)->where('challan', $request->challan)->exists()){
+            return $this->backWithWarning('Challan no already in use for this order, try again with different challan no.');
+        }
         $this->validate($request, [
             // 'received_date' => 'required|date',
             // 'reference_no'  => "required|unique:pms.goods_received_notes|max:100",
@@ -458,6 +464,7 @@ class GRNController extends Controller
             ]);
         }
         $purchaseOrder=PurchaseOrder::findOrFail($request->purchase_order_id);
+        // return $purchaseOrder;
         DB::beginTransaction();
         try{
             $prefix = $request->prefix;

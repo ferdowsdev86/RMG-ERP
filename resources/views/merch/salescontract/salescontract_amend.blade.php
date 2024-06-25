@@ -83,8 +83,11 @@
                     @if($sales->mr_buyer->b_name == 'H&M' && $sales->last_amend_no != 0)
                     <a class="btn btn-sm btn-success mr-3" data-toggle="tooltip" data-placement="top" title="Click To Download Amendment PDF" target="_blank" href="{{ url('merch/sales_contract/report_amend_pdf_download',$sales->id) }}"><i class="las la-file-medical"></i></a>
                     @endif
-                    @if($sales->mr_buyer_b_id == 44)
+                    @if($sales->mr_buyer_b_id == 44 || $sales->mr_buyer_b_id == 170)
                     <a class="btn btn-sm btn-success mr-3" data-toggle="tooltip" data-placement="top" title="Download GSL Contract Report" target="_blank" href="{{ url('/merch/sales_contract/report_pdf_download/'.$sales->id.'?type=comm_sales_contract') }}"><i class="las la-file-medical"></i></a>
+                    @endif
+                    @if($sales->mr_buyer_b_id == 68 && $sales->lsa_status == 1)
+                    <a class="btn btn-sm btn-success mr-3" data-toggle="tooltip" data-placement="top" title="Download LSA Contract Report" target="_blank" href="{{ url('/merch/sales_contract/report_pdf_download/'.$sales->id.'?type=lsa_sales_contract') }}"><i class="las la-file-medical"></i></a>
                     @endif
                     
                     <a class="btn btn-sm btn-danger mr-3" data-toggle="tooltip" data-placement="top" title="Download Merch Contract Report" target="_blank" href="{{ url('merch/sales_contract/report_pdf_download',$sales->id) }}"><i class="las la-file-pdf"></i></a>
@@ -131,8 +134,18 @@
                                           <label for="contract_no" >Contract Source: </label>
 
                                       </div>
+                                      @if($sales->mr_buyer_b_id == 68 && in_array($sales->lsa_status, [1,2]))
+                                      <div class="form-group has-float-label">
+                                        @php
+                                          $groupType = $sales->lsa_status == 1?'LSA':'Non LSA';
+                                        @endphp
+                                        <input type="hidden" name="lsa_status" value="{{ $sales->lsa_status }}">
+                                        <input type="text" id="group_type" class=" form-control" value="{{$groupType}}" readonly />
+                                        <label for="group_type" > LSA Status </label>
+                                      </div>
+                                      @endif
 
-                                        <div class="row" id="lev_info"></div>
+                                      <div class="row" id="lev_info"></div>
 
                                       <div class="form-group">
                                         <input type="hidden" name="con_id" value="{{$sales->id}}">
@@ -148,7 +161,14 @@
                                   <div class="col-md-4">
 
                                       <div class="form-group has-float-label has-required">
-                                          <input type="text" name="exlc_contract_no"  value="{{$sales->lc_contract_no}}" placeholder="Enter" id="exlc_contract_no" class=" form-control" readonly="readonly" data-validation ="required" value="{{$sales->lc_contract_no}}" />
+                                        @php
+                                          if($sales->mr_buyer_b_id == 68 && in_array($sales->lsa_status, [1,2])){
+                                            $contractNo = $sales->ref_contract_no !=null?$sales->ref_contract_no:$sales->lc_contract_no;
+                                          }else{
+                                            $contractNo = $sales->lc_contract_no;
+                                          }
+                                        @endphp
+                                          <input type="text" name="exlc_contract_no"  value="{{$contractNo}}" placeholder="Enter" id="exlc_contract_no" class=" form-control" readonly="readonly" data-validation ="required" value="{{$sales->lc_contract_no}}" />
                                           <label for="exlc_contract_no" > Export LC / Contract No. </label>
                                       </div>
 
@@ -275,11 +295,6 @@
                                       </div>
                                     </div>
 
-
-
-
-
-
                                   </div>
                           </div>
                           {{-- <div class="row">
@@ -292,7 +307,7 @@
                                 <div id="order_list_des"></div>
                               </div>
                             </div>
-                          </div> --}}
+                          </div> --}}
                 
                           <div class="row">
                             <div class="col-md-12 table-responsive"  style="margin-top: 20px;">
@@ -427,7 +442,12 @@
                                                     <th width="20%" class="text-right" colspan="2" ><b>Total Qty:</b></th>
                                                     <th class="text-left" colspan="3" >{{$amend_qty}}</th>
                                                     <th width="20%" class="text-right" colspan="2" ><b>Total Value:</b></th>
-                                                    <th class="text-left" width="20%" colspan="3">{{$amend_order_val}}</th>
+                                                    <th class="text-left" width="20%" colspan="3">
+                                                      {{ $amend_order_val }} 
+                                                      @if($sales->mr_buyer_b_id == 68 && $sales->lsa_status == 1)
+                                                      / For LSA Value: {{ $sales->lsa_value }}
+                                                      @endif
+                                                    </th>
                                                   @else
                                                     <th width="20%" class="text-right" colspan="3" ><b>Total Qty:</b></th>
                                                     <th class="text-left" >{{$amend_qty}}</th>
@@ -731,32 +751,60 @@ function check_all() {
             var delivery = $.trim($('#deliverySearch').val().toLowerCase());
             var createdBy = $.trim($('#createdBySearch').val().toLowerCase());
             var orderType = $.trim($('#orderTypeSearch').val().toLowerCase());
+            var lsa_status = $.trim($('#lsa_status').val().toLowerCase());
             $('#orderListTable tr').removeAttr('class');
             $("#orderListTable #order_info tr").filter(function() {
-                $(this).toggle($(this).find("td:eq(0)").text().toLowerCase().indexOf(order) > -1 && $(this).find("td:eq(1)").text().toLowerCase().indexOf(style) > -1 && $(this).find("td:eq(2)").text().toLowerCase().indexOf(brand) > -1 && $(this).find("td:eq(3)").text().toLowerCase().indexOf(season) > -1 && $(this).find("td:eq(5)").text().toLowerCase().indexOf(delivery) > -1 && $(this).find("td:eq(7)").text().toLowerCase().indexOf(createdBy) > -1 && $(this).find("td:eq(6)").text().toLowerCase().indexOf(orderType) > -1);
+                var buyer = $("#buyer").val();
 
-                // if($(this).text().toLowerCase().indexOf(orderNo) > -1) {
-                //     $(this).attr('class','add');
-                //     var numberOfChecked = $('#orderListTable tr.add input:checkbox:checked').length;
-                //     var numberOfCheckBox = $('#orderListTable tr.add input:checkbox').length;
-                //     if(numberOfChecked == numberOfCheckBox) {
-                //         $('#checkAll').prop('checked', true);
-                //     } else {
-                //         $('#checkAll').prop('checked', false);
-                //     }
-                // }
-                if($(this).find("td:eq(0)").text().toLowerCase().indexOf(order) > -1 && $(this).find("td:eq(1)").text().toLowerCase().indexOf(style) > -1 && $(this).find("td:eq(2)").text().toLowerCase().indexOf(brand) > -1 && $(this).find("td:eq(3)").text().toLowerCase().indexOf(season) > -1 && $(this).find("td:eq(5)").text().toLowerCase().indexOf(delivery) > -1  && $(this).find("td:eq(7)").text().toLowerCase().indexOf(createdBy) > -1 && $(this).find("td:eq(6)").text().toLowerCase().indexOf(orderType) > -1) {
+                var rowOrder = $(this).find("td:eq(0)").text().toLowerCase();
+                var rowStyle = $(this).find("td:eq(1)").text().toLowerCase();
+                var rowBrand = $(this).find("td:eq(2)").text().toLowerCase();
+                var rowSeason = $(this).find("td:eq(3)").text().toLowerCase();
+                var rowDelivery = $(this).find("td:eq(5)").text().toLowerCase();
+                var rowOrderType = $(this).find("td:eq(6)").text().toLowerCase();
 
-                    $(this).attr('class','add');
-                    var numberOfChecked = $('#orderListTable tr.add input:checkbox:checked').length;
-                    var numberOfCheckBox = $('#orderListTable tr.add input:checkbox').length;
-                    if(numberOfChecked == numberOfCheckBox) {
-                        $('#checkAll').prop('checked', true);
-                    } else {
-                        $('#checkAll').prop('checked', false);
+                if(buyer == '68'){
+                    var rowLsaStatus = $(this).find("td:eq(7)").text().toLowerCase();
+                    var rowCreatedBy = $(this).find("td:eq(8)").text().toLowerCase();
+
+                    if(lsa_status.length > 0){
+                      var matches = rowOrder.indexOf(order) > -1 &&
+                      rowStyle.indexOf(style) > -1 &&
+                      rowBrand.indexOf(brand) > -1 &&
+                      rowSeason.indexOf(season) > -1 &&
+                      rowDelivery.indexOf(delivery) > -1 &&
+                      rowCreatedBy.indexOf(createdBy) > -1 &&
+                      rowOrderType.indexOf(orderType) > -1 &&
+                      $.trim(rowLsaStatus) == $.trim(lsa_status);
+                    }else{
+                      var matches = rowOrder.indexOf(order) > -1 &&
+                      rowStyle.indexOf(style) > -1 &&
+                      rowBrand.indexOf(brand) > -1 &&
+                      rowSeason.indexOf(season) > -1 &&
+                      rowDelivery.indexOf(delivery) > -1 &&
+                      rowCreatedBy.indexOf(createdBy) > -1 &&
+                      rowOrderType.indexOf(orderType) > -1;
                     }
+                   
+                }else{
+                    var rowCreatedBy = $(this).find("td:eq(7)").text().toLowerCase();
+                    var matches = rowOrder.indexOf(order) > -1 &&
+                        rowStyle.indexOf(style) > -1 &&
+                        rowBrand.indexOf(brand) > -1 &&
+                        rowSeason.indexOf(season) > -1 &&
+                        rowDelivery.indexOf(delivery) > -1 &&
+                        rowCreatedBy.indexOf(createdBy) > -1 &&
+                        rowOrderType.indexOf(orderType) > -1;
                 }
 
+                $(this).toggle(matches);
+
+                if (matches) {
+                    $(this).attr('class', 'add');
+                    var numberOfChecked = $('#orderListTable tr.add input:checkbox:checked').length;
+                    var numberOfCheckBox = $('#orderListTable tr.add input:checkbox').length;
+                    $('#checkAll').prop('checked', numberOfChecked == numberOfCheckBox);
+                }
             });
         });
 

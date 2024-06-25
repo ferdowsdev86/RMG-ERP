@@ -316,13 +316,7 @@
                                     ></v-select>
                                     <label for="type">TNA Type</label>
                                 </div>
-                                <div
-                                    class="form-group has-float-label select-search-group capitalize"
-                                    v-if="
-                                        fields.tna_type == 'Style' ||
-                                        fields.tna_type == 'Style & Order'
-                                    "
-                                >
+                                <div class="form-group has-float-label select-search-group capitalize" v-if="fields.tna_type == 'Style' || fields.tna_type == 'Style & Order'">
                                     <v-select
                                         v-model="fields.tna_style"
                                         :options="tna_styles"
@@ -334,13 +328,7 @@
                                     <label for="tna_stl_id">Style</label>
                                 </div>
 
-                                <div
-                                    class="form-group has-float-label select-search-group capitalize"
-                                    v-if="
-                                        fields.tna_type == 'Order' ||
-                                        fields.tna_type == 'Style & Order'
-                                    "
-                                >
+                                <div class="form-group has-float-label select-search-group capitalize" v-if="fields.tna_type == 'Order' || fields.tna_type == 'Style & Order'">
                                     <v-select
                                         v-model="fields.tna_order"
                                         :options="tna_orders"
@@ -437,14 +425,18 @@
                                 v-if="styleSection"
                             >
                                 <v-select
+                                    @search="onSearchStyle"
                                     v-model="fields.style"
-                                    multiple
                                     :options="styles"
                                     label="stl_no"
                                     :reduce="(style) => style.stl_id"
                                     @input="getDependentData('style')"
                                     placeholder="Choose Style..."
-                                ></v-select>
+                                >
+                                    <template slot="no-options">
+                                        Type to search Style No. ...
+                                    </template>
+                                </v-select>
                                 <label for="style">Style</label>
                             </div>
                             <!-- End :: Style Select Box -->
@@ -454,12 +446,17 @@
                                 v-if="multipleOrderSection"
                             >
                                 <v-select
+                                    @search="onSearchOrder"
                                     v-model="fields.orders"
                                     :options="orders"
                                     label="order_code"
                                     :reduce="(order) => order.order_id" multiple
                                     placeholder="Choose Order..."
-                                ></v-select>
+                                >
+                                    <template slot="no-options">
+                                        Type to search Order No. ...
+                                    </template>
+                                </v-select>
                                 <label for="order">Order</label>
                             </div>
                             <!-- End :: Order Select Box -->
@@ -469,12 +466,17 @@
                                 v-if="orderSection"
                             >
                                 <v-select
+                                    @search="onSearchOrder"
                                     v-model="fields.order"
                                     :options="orders"
                                     label="order_code"
                                     :reduce="(order) => order.order_id"
                                     placeholder="Choose Order..."
-                                ></v-select>
+                                >
+                                    <template slot="no-options">
+                                        Type to search Order No. ...
+                                    </template>
+                                </v-select>
                                 <label for="order">Order</label>
                             </div>
                             <!-- End :: Order Select Box -->
@@ -1590,6 +1592,7 @@ export default {
                     { sl: 21, name: "total_fob" },
                     { sl: 22, name: "sah" },
                     { sl: 23, name: "style_description" },
+                    { sl: 24, name: "lsa_status" },
                 ];
             }  else if (this.fields.report_type === "pcd_incorrect") {
                 this.brandSection = true;
@@ -1850,7 +1853,54 @@ export default {
                 this.multipleOrderSection = true;
             }
 
-        }
+        },
+        onSearchStyle(search, loading){
+            if(search.length) {
+                clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    loading(true);
+                    axios.get(this.url+'/merch/search/mbm-order-no', {
+                        params: {
+                            keyword: search
+                        }
+                    })
+                    .then(response => {
+                        this.styles = response.data
+                    })
+                    .catch(error => {
+                        console.log(error)
+                        this.errors = true
+                    })
+                    .finally(() => {
+                        loading(false);
+                    })
+                }, 1000);
+            }
+        },
+        onSearchOrder(search, loading) {
+            if (search.length) {
+                clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    loading(true);
+                    axios.get('/merch/search/get-order-search', {
+                        params: {
+                          keyword: search
+                        }
+                    })
+                    .then((response) => {
+                        // console.log(response);
+                        this.orders = response.data;
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    })
+                    .finally(() => {
+                        loading(false);
+                    });
+                }, 1000);
+            }
+        },
     },
     mounted() {
         // this.fields.year = this.attributes.year;
@@ -1861,6 +1911,10 @@ export default {
         this.styles = this.attributes.styles;
         this.orders = this.attributes.orders;
         // this.fields.ex_factory_date = this.attributes.date;
+
+        if (this.attributes.input.order !== undefined && this.attributes.input.order !== "") {
+            this.fields.order = this.attributes.input.order;
+        }
         if (
             this.attributes.input.report_type !== undefined &&
             this.attributes.input.report_type !== ""

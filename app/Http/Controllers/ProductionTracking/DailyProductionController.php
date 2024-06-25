@@ -1118,9 +1118,15 @@ class DailyProductionController extends Controller
                     ->whereIn('sp.barcode', $getBarcodes)
                     ->orderBy('sp.id', 'desc')
                     ->get();
+                $cutData = collect($cutData)->map(function($q){
+                    if($q->bundle_category == 1 && isset($q->po_info) && count(json_decode($q->po_info)) > 0){
+                        $q->bundle_category = 2;
+                    }
+                    return $q;
+                });
                 $nonPoCutData = collect($cutData)->where('bundle_category', 2);
                 $poCutData = collect($cutData)->where('bundle_category', 1);
-                // dd($nonPoCutData, $poCutData);
+                
                 if(count($poCutData) > 0){
                     $poIds = array_unique(array_column($poCutData->toArray(), 'po_id'));
                     $purchase = DB::table('mr_purchase_order as p')
@@ -1197,7 +1203,11 @@ class DailyProductionController extends Controller
                     $info['po_id'] = $this->dataExtractInfo($input, 'ID:', 'sl:');
                 }
                 if(strpos($input, 'sl:') !== false){
-                    $info['sl'] = $this->dataExtractInfo($input, 'sl:', 'ss:');
+                    if(strpos($input, 'ss:') !== false){
+                        $info['sl'] = $this->dataExtractInfo($input, 'sl:', 'ss:');
+                    }else{
+                        $info['sl'] = $this->dataExtractInfo($input, 'sl:');
+                    }
                 }
                 if(strpos($input, 'ss:') !== false){
                     $info['ss_id'] = $this->dataExtractInfo($input, 'ss:');
@@ -1529,6 +1539,9 @@ class DailyProductionController extends Controller
                 DB::rollback();
                 return $data;
             }
+            if($cutData->bundle_category == 1 && isset($cutData->po_info) && count(json_decode($cutData->po_info)) > 0){
+                $cutData->bundle_category = 2;
+            }
             if($cutData->bundle_category == 1){
                 $poWiseQty = [
                     $cutData->po_id => $cutData->qty
@@ -1543,7 +1556,7 @@ class DailyProductionController extends Controller
                 })->all();
                 // $poWiseQty = collect($poJson)->pluck('qty', 'po_id')->all();
             }
-            // dd($poWiseQty);
+            
             $getPurchase = DB::table('mr_purchase_order as p')
                 ->select('p.po_qty', 'p.clr_id', 'p.mr_order_entry_order_id as order_id','s.stl_no', 's.stl_id', 'p.po_no', 'p.po_id', 'o.order_code')
                 ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')

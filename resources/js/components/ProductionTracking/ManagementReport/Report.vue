@@ -25,11 +25,11 @@
 
                <!-- Start :: Shipment Plan Report ()-->
                 <div v-if="fields.report_type === 'cut_to_ship'">
-                    <CutToShip :fields="fields" :result_data="resultData"></CutToShip>
+                    <CutToShip :fields="fields" :result_data="resultData" @orderInfoDetails="setOrderInfoDetails"></CutToShip>
                 </div>
                 <!-- End :: Shipment Plan Report -->
                <!-- Start :: Shipment Plan Report ()-->
-                <div v-if="fields.report_type === 'color_wise'">
+                <div v-else-if="fields.report_type === 'color_wise'">
                     <ColorWiseReport :fields="fields" :result_data="resultData"></ColorWiseReport>
                 </div>
                 <!-- End :: Shipment Plan Report -->
@@ -296,7 +296,11 @@
             </div>
         </div>
 
-
+        <OrderSummaryModal
+            v-if="orderSummaryFlag"
+            :item="invoice_data"
+            @hideModal="orderSummaryFlag = false"
+        />
     </div>
 
 </template>
@@ -304,11 +308,12 @@
 import moment from "moment";
 import CutToShip from "./CutToShip";
 import ColorWiseReport from "./ColorWiseReport";
+import OrderSummaryModal from "../../Merch/reports/OrderSummaryModal.vue";
 
 export default {
     name: "filterProductionManagementReport",
     components: {
-        CutToShip,ColorWiseReport
+        CutToShip,ColorWiseReport,OrderSummaryModal
     },
     data() {
         return {
@@ -319,6 +324,8 @@ export default {
             getData: [],
             numeric_columns:[],
             center_columns:[],
+            invoice_data:{},
+            orderSummaryFlag:false,
             sort: {
                 field: "",
                 format: "text",
@@ -389,13 +396,14 @@ export default {
 
     methods: {
         reportPreview() {
-            $("html, body").animate(
-                {
-                    scrollTop: $("#report-section-container").offset().top,
-                },
-                2000
-            );
-
+            if(this.fields.report_type !== 'cut_to_ship'){
+                $("html, body").animate(
+                    {
+                        scrollTop: $("#report-section-container").offset().top,
+                    },
+                    2000
+                );
+            }
             let self = this;
             self.fields.export = "";
             self.reportShow = true;
@@ -555,7 +563,7 @@ export default {
 
                 this.received_data.data = response.data;
 
-                console.log(this.received_data);
+                // console.log(this.received_data);
 
             })
             .catch((error) => {
@@ -580,11 +588,17 @@ export default {
             var duration = moment.duration(now.diff(end));
             var days = duration.asDays();
             return parseInt(days);
-        }
+        },
+        setOrderInfoDetails(orderInfoDetails){
+            this.invoice_data = orderInfoDetails;
+            this.orderSummaryFlag = true;
+            console.log(this.invoice_data);
+        },
     },
     mounted() {
         this.loader = true;
-        console.log(this.fields);
+        // console.log(this.fields);
+        this.fields.cut_to_ship_modify = this.attributes.cut_to_ship_modify;
         this.reportPreview();
     },
 };

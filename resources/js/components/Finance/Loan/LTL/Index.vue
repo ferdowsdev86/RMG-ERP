@@ -698,7 +698,7 @@
                                 <div class="row pt-3">
                                     <div class="col-md-12 text-right">
                                         <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="editModal = false"><i class="las la-times"></i> Close</button>
-                                        <button type="button" class="btn btn-sm btn-primary"  @click="update()"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i> Save</button>
+                                        <button type="button" class="btn btn-sm btn-primary"  @click="update()" :disabled="btnLoader"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i> Save</button>
                                     </div>
                                 </div>
                             </div>
@@ -1235,7 +1235,7 @@ export default {
                 this.errors.unit_id = ['Please select an unit'];
                 error++;
             }
-            if (this.fields.bank_id.length == 0) {
+            if (this.fields.bank_id == undefined || this.fields.bank_id.length == 0) {
                 this.errors.bank_id = ['Please select a bank'];
                 error++;
             }
@@ -1333,6 +1333,8 @@ export default {
                 this.totalInterestWithTotalPrincipal = this.adjustedPrincipal + this.totalInterestAmount
 
                 this.draftArea = true;
+            } else {
+                $.notify('Invalidate form', 'error');
             }
         },
         //Start::DataTable

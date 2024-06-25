@@ -318,19 +318,38 @@ function chartOfAccountsOptions($groups, $chosen = 0, $step = 0, $all = []){
     return $data;
 }
 
-function getAllGroupAndLedgers($terms = null){
-    $qry = ChartOfAccount::with([
-        'exchangeRate.currency','hr_unit'
-    ]);
+function chartOfAccountsOptions2($groups, $chosen = 0, $step = 0, $all = []){
+
+    if($step == 0){
+        $groups = $all['groups']->where('parent_id', 0)->sortBy('code');
+    }
     
-    if($terms){
-        $qry = $qry->where("name", "like", "%".$terms."%");
+    $data = '';
+    if(count($groups) > 0){
+        foreach ($groups as $key => $group) {
+            $data .= '<li class="select2-results__option" id="select2-chart_of_account_id-result-lx0p-['.$group->code.'] '.$group->name.'" role="option" aria-disabled="true" data-select2-id="select2-chart_of_account_id-result-lx0p-['.$group->code.'] '.$group->name.'">'.spaces($step).'['.$group->code.'] '.$group->name.'</li>';
+
+            $accounts = $all['accounts']->where('account_group_id', $group->id);
+            if($accounts->count() > 0){
+                foreach($accounts as $key => $account){
+                    $data .=    '<li class="select2-results__option select2-results__option--highlighted" id="select2-chart_of_account_id-result-7q92-'.$key.'" role="option" aria-selected="false" data-select2-id="select2-chart_of_account_id-result-7q92-'.$key.'">'.spaces($step+2).'['.$account->code.'] '.$account->name.'</li>';
+                }
+            }
+
+            $childrenGroups = $all['accounts']->where('parent_id', $group->id);
+            if(count($childrenGroups) > 0){
+                $data .= chartOfAccountsOptions2($childrenGroups, $chosen, $step+1, $all);
+            }
+        }
     }
 
-    $qry = $qry->get();
+    return $data;
+}
+
+function getAllGroupAndLedgers(){
     return [
         'groups' => AccountGroup::with(['parent', 'accountClass', 'chartOfAccounts'])->get(),
-        'accounts' => $qry
+        'accounts' => ChartOfAccount::with(['exchangeRate.currency','hr_unit'])->get()
     ];
 }
 
@@ -396,39 +415,28 @@ function getAllGroupAndLedgers2($terms){
 
     return $results;
 
+    $qry = ChartOfAccount::with([
+        'exchangeRate.currency','hr_unit'
+    ]);
+    
+    if($terms){
+        $qry = $qry->where("name", "like", "%".$terms."%");
+    }
+
+    $qry = $qry->get();
+
     return [
-        'groups' => AccountGroup::with(['parent', 'accountClass', 'chartOfAccounts'])->get(),
+        //'groups' => AccountGroup::with(['parent', 'accountClass', 'chartOfAccounts'])->get(),
+        'groups' => AccountGroup::with(['parent', 'accountClass', 'chartOfAccounts'])
+            ->whereHas('chartOfAccounts', function($q) use($terms) {
+            // Query the name field in chart_of_accounts table
+            $q->where('name', 'like', "%".$terms."%");
+        })->get(),
+        // AccountGroup::with(['parent', 'accountClass', 'chartOfAccounts' => function($query) use ($terms) {
+        //     $query->where('name', 'like', "%".$terms."%");
+        // }])->get(),
         'accounts' => $qry
     ];
-}
-
-function chartOfAccountsOptions2($groups2, $chosen = 0, $step = 0, $all = []){
-    
-    if($step == 0){
-        $groups2 = $all['groups']->where('parent_id', 0)->sortBy('code');
-    }
-
-    //return $all['groups'];
-    $data = '';
-    if(count($all['groups']) > 0){
-        foreach ($all['groups'] as $key => $group) {
-            $data .= '<li class="select2-results__option" id="select2-chart_of_account_id-result-lx0p-['.$group->code.'] '.$group->name.'" role="option" aria-disabled="true" data-select2-id="select2-chart_of_account_id-result-lx0p-['.$group->code.'] '.$group->name.'">'.spaces($step).'['.$group->code.'] '.$group->name.'</li>';
-
-            $accounts = $all['accounts']->where('account_group_id', $group->id);
-            if($accounts->count() > 0){
-                foreach($accounts as $key => $account){
-                    $data .=    '<li class="select2-results__option select2-results__option--highlighted" id="select2-chart_of_account_id-result-7q92-'.$key.'" role="option" aria-selected="false" data-select2-id="select2-chart_of_account_id-result-7q92-'.$key.'">'.spaces($step+2).'['.$account->code.'] '.$account->name.'</li>';
-                }
-            }
-
-            $childrenGroups = $groups2->where('parent_id', $group->id);
-            if($childrenGroups->count() > 0){
-                $data .= chartOfAccountsOptions2($childrenGroups, $chosen, $step+1, $all);
-            }
-        }
-    }
-
-    return $data;
 }
 
 function chartOfAccounts($groups, $chosen = 0, $step = 0, $all = [], $data)
@@ -440,9 +448,6 @@ function chartOfAccounts($groups, $chosen = 0, $step = 0, $all = [], $data)
     if ($groups->count() > 0) {
         foreach ($groups as $key => $group) {
             // $data[] = ['id' => null, 'selectable' => false, 'value' => spaces2($step) . '[' . $group->code . '] ' . $group->name, 'selected' => false];
-
-
-
             $accounts = $all['accounts']->where('account_group_id', $group->id);
             if ($accounts->count() > 0) {
                 foreach ($accounts as $key => $account) {
@@ -583,6 +588,28 @@ function ledgerClosingBalance($group, $account, $from = false, $to = false, $cur
 
         $debit = ledgerBalance($group, $account, 'D', $from, $to, $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
         $credit = ledgerBalance($group, $account, 'C', $from, $to, $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
+    }
+
+    return [
+        'opening_balance' => $opening_balance+$opening_debit+$opening_credit,
+        'debit' => $debit,
+        'credit' => $credit,
+        'balance' => $debit+$credit+($opening_balance+$opening_debit+$opening_credit),
+    ];
+}
+
+function ledgerClosingBalance2($group, $account, $from = false, $to = false, $currency_id = 1, $exchangeRates = [], $entryItems = [], $all = [], $company_id = 0, $fiscal_year_id = 0, $carryForwarded = []){
+    $opening_balance = 0;
+    $debit = 0;
+    $credit = 0;
+    if(isset($account->id)){
+        $opening_balance = ledgerOpeningBalance($group, $account, $currency_id, $company_id, 0, $carryForwarded);
+
+        $opening_debit = ledgerBalance($group, $account, 'D', $from, date('Y-m-d', strtotime($from.' -1 days')), $currency_id, $exchangeRates, $entryItems, $all, $company_id, 0, $carryForwarded);
+        $opening_credit = ledgerBalance($group, $account, 'C', $from, date('Y-m-d', strtotime($from.' -1 days')), $currency_id, $exchangeRates, $entryItems, $all, $company_id, 0, $carryForwarded);
+
+        $debit = ledgerBalance($group, $account, 'D', $from, $to, $currency_id, $exchangeRates, $entryItems, $all, $company_id, 0, $carryForwarded);
+        $credit = ledgerBalance($group, $account, 'C', $from, $to, $currency_id, $exchangeRates, $entryItems, $all, $company_id, 0, $carryForwarded);
     }
 
     return [

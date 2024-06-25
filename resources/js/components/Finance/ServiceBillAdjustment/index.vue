@@ -411,7 +411,7 @@
                                                         <td>
                                                             <div style="display: flex;align-items: center;">
                                                                 <b class="mr-3">{{ fieldsConfirm.currency.currency_name }}</b>
-                                                                <input type="number" class="form-control text-right" placeholder="TAX Amount" v-model="fieldsConfirm.tax_amount">
+                                                                <input type="number" @change="calculateTotalBill" class="form-control text-right" placeholder="TAX Amount" v-model="fieldsConfirm.tax_amount">
                                                             </div>
                                                         </td>
                                                     </tr>

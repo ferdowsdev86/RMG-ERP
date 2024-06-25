@@ -1315,7 +1315,7 @@ export default {
                 }
 
                 if (this.fields.payment_frequency == 'monthly') {
-                    // write your code here
+                    // write your code here                    
                 }
                 
                 this.totalInterestAmount = this.floating2Point(Object.values(this.paymentTable).reduce(function (result, item) { return result + item.interest_amount; }, 0));

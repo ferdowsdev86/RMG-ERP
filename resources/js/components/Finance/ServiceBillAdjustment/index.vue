@@ -163,7 +163,7 @@
                                                             {{ row.subject.currency_data.currency_symbol+' '+new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.subject.amount) }}
                                                         </template>
                                                         <template v-else-if="column.key === 'sent_by'">
-                                                            <span v-html="`${row.subject.submitted_by.name}<br>(${row.subject.submitted_by.associate_id})`"></span>
+                                                            <span v-html="`${row.subject.author.name}<br>(${row.subject.author.associate_id})`"></span>
                                                         </template>
                                                         <template v-else-if="column.key === 'sent_date'">
                                                             {{ dateFormat(row.created_at) }}
@@ -1305,7 +1305,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 this.fieldsConfirm.unit_id = data.subject.unit_id;
                 this.fieldsConfirm.amount = data.subject.amount;
                 this.fieldsConfirm.currency = data.subject.currency_data;
-                this.fieldsConfirm.created_by = data.subject.created_by;
+                this.fieldsConfirm.created_by = data.subject.author_id;
                 this.fieldsConfirm.receivable_amount = '';
                 this.fieldsConfirm.payable_amount = '';
                 this.fieldsConfirm.total_iou_amount = '';

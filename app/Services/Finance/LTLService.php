@@ -74,6 +74,8 @@ class LTLService
             $ltl = LTL::create([
                 'unit_id' => $request->unit_id,
                 'bank_id' => (int)$request->bank_id,
+                'loan_type' => $request->loan_type,
+                'payment_frequency' => $request->payment_frequency,
                 'currency_id' => (int)$request->currency_id,
                 'start_date' => $request->start_date,
                 'end_date' => $request->end_date,
@@ -81,7 +83,9 @@ class LTLService
                 'loan_period' => $request->loan_periods,
                 'grace_period' => $request->grace_period,
                 'principal' => $request->principal,
-                'interest_rate' => $request->interest_rate,
+                'interest_rate_fixed' => (float)$request->interest_rate_fixed,
+                'interest_rate_sofr' => (float)$request->interest_rate_sofr,
+                'interest_rate' => (float)$request->interest_rate,
                 'interest_amount' => $request->interest_amount,
                 'adjustment' => $request->adjustment,
                 'total_quarter' => $request->total_number_of_quarter,
@@ -92,6 +96,7 @@ class LTLService
                 $installment = $ltl->installments()->create([
                     'installment_no' => $payment['serial'],
                     'installment_date' => $payment['date'],
+                    'interest_rate' => (float)$request->interest_rate,
                     'interest' => $payment['interest_amount'],
                     'principal' => $payment['principal'],
                     'outstanding' => $payment['outstanding_amount'],
@@ -105,6 +110,7 @@ class LTLService
                     'ltl_installment_id' => $installment->id,
                     'installment_no' => $payment['serial'],
                     'installment_date' => $payment['date'],
+                    'interest_rate' => (float)$request->interest_rate,
                     'interest' => $payment['interest_amount'],
                     'principal' => $payment['principal'],
                     'outstanding' => $payment['outstanding_amount']
@@ -136,7 +142,7 @@ class LTLService
         $ltlId = $ltl->id;
         
         $provisionNo = 1;
-        $quarterlyInstallments->map(function($installment) use (&$insterestProvisions, &$principalProvisions, &$startDate, &$provisionNo, $ltlId) {
+        $quarterlyInstallments->map(function($installment) use ($ltl, &$insterestProvisions, &$principalProvisions, &$startDate, &$provisionNo, $ltlId) {
             $_startDate = $startDate;
             
             $dates = [];
@@ -160,6 +166,7 @@ class LTLService
                     'ltl_installment_id' => $installment->id,
                     'porvision_date' => $monthEnd->format('Y-m-d'),
                     'number_of_days' => $days,
+                    'interest_rate' => $ltl->interest_rate,
                     'amount' => $days * $perDayInterest,
                     'journal_master_id' => NULL
                 ];

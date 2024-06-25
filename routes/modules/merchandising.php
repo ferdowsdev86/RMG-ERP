@@ -750,7 +750,9 @@ Route::get('merch/time_action/templates_list', 'Merch\TimeAction\TnaOrderControl
 Route::post('merch/time_action/tna_generate_store', 'Merch\TimeAction\TnaOrderController@tnaGenerateStore');
 
 //Proforma Invoice
-Route::get('merch/proforma_invoice/', 'Merch\ProformaInvoice\ProformaInvoiceController@showList');
+Route::get('merch/proforma_invoice_new/', 'Merch\ProformaInvoice\ProformaInvoiceController@showList');
+Route::get('merch/proforma_invoice/', 'Merch\ProformaInvoice\ProformaInvoiceController@showListNew');
+Route::get('merch/proforma_invoice/getPIListDataNew', 'Merch\ProformaInvoice\ProformaInvoiceController@getPIListDataNew');
 Route::get('merch/proforma_invoice/lc_amend_file/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@downloadAmendLcFiles');
 Route::get('merch/proforma_invoice/transfer-to-commercial-or-store/{id}/{send}', 'Merch\ProformaInvoice\ProformaInvoiceController@transfer_to_commercial_or_store');
 Route::get('merch/proforma_invoice/show-order-list/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@show_order_list');

@@ -13,7 +13,7 @@
 <ul class="navbar-nav ml-auto navbar-list">
 
    <li class="nav-item">
-       <a href="#" class="search-toggle iq-waves-effect inline">
+       <a href="#" class="search-toggle iq-waves-effect">
        {{-- <i class="fa fa-bell"></i> --}}
        <i class="las la-bell icon-28"></i>
        {{-- <i class="lab la-atlassian icon-28"></i> --}}

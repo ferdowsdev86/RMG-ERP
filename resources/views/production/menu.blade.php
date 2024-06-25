@@ -83,6 +83,13 @@ $segment5 = request()->segment(5);
                 <a href="{{ url('/production/challan/truck_receive') }}" class="iq-waves-effect"><i class="fa fa-bus" aria-hidden="true"></i><span>Vehicle Receive</span></a>
             </li>
         @endif
+        @if (auth()->user()->canany(['PO Closing']))
+            <li class="{{ $segment2 == 'po-closing' ? 'active' : '' }}">
+                <a href="{{ url('/production-tracking/po-closing') }}" class="iq-waves-effect">
+                    <i class="las la-clipboard-list"></i><span>PO Closing</span>
+                </a>
+            </li>
+        @endif
         @if (auth()->user()->canany(['Line Loading Plan']))
             <li class="{{ $segment2 == 'line-loading-plan' ? 'active' : '' }}">
                 <a href="{{ url('/production-tracking/line-loading-plan') }}" class="iq-waves-effect">
@@ -106,14 +113,14 @@ $segment5 = request()->segment(5);
             </li>
         @endif
 
-        {{-- @if (auth()->user()->canany(['Hourly Production Create'])) --}}
+        @if (auth()->user()->canany(['Hourly Production Entry']))
             <li class="{{ $segment2 == 'hourly-production' ? 'active' : '' }}">
                 <a href="{{ url('production-tracking/hourly-production') }}" class="iq-waves-effect">
                     <i class="las la-plus-circle"></i><span>Hourly Production Entry </span>
                 </a>
             </li>
-        {{-- @endif --}}
-        @if (auth()->user()->canany(['Daily Production Create']))
+        @endif
+        @if (auth()->user()->canany(['Hourly Production Output']))
             <li class="{{ $segment2 == 'hourly-production-outputs' ? 'active' : '' }}">
                 <a href="{{ url('/production-tracking/hourly-production-outputs') }}" class="iq-waves-effect">
                     <i class="las la-calendar-day"></i><span>Hourly Production Outputs</span>

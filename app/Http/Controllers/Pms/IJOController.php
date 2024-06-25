@@ -139,6 +139,7 @@ class IJOController extends BaseController
                 'discount' => $request->discount,
                 'vat' =>  $request->vat,
                 'gross_price' => $request->gross_price,
+                'type' => $request->type,
                 'updated_by' => auth()->user()->id
             ]);
 
@@ -159,8 +160,9 @@ class IJOController extends BaseController
                                 'vat_percentage' => $value['product_vat'],
                                 'vat' => $value['sub_total_vat_price'],
                                 'coa_type' => $value['coa_type'],
-                                'inventory_account_id' => $value['coa_type'] == 1 ? $value['account_id'] : 0,
-                                'cwip_asset_account_id' => $value['coa_type'] == 2 ? $value['account_id'] : 0,
+                                'inventory_account_id' => $value['coa_type'] == 1 ? $value['account_id'] : '',
+                                'cwip_asset_account_id' => $value['coa_type'] == 2 ? $value['account_id'] : '',
+                                'service_account_id' => $value['coa_type'] == 3 ? $value['account_id'] : '',
                                 'total_price' => $value['sub_total_price'] + ($value['sub_total_vat_price'] ?? 0)
                             ]);
                         }

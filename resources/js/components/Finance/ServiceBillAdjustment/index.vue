@@ -677,7 +677,7 @@
                                             <td colspan="2">
                                                 <b>Files : </b>
                                                 <li v-for="(file,i) in viewData.bill_receive_file" :key="i">
-                                                    <a :href="file.file_path" class="link-success" target="_blank">{{file.file_name}}</a>
+                                                    <a :href="`/${file.file_path}`" class="link-success" target="_blank">{{file.file_name}}</a>
                                                     <br />
                                                 </li>
                                             </td>

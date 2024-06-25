@@ -166,8 +166,15 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('fdr-encash','Myaccounting\Loan\FDRController@fdrEncash');
 
     // LTL routes
+    Route::get('/ltl/process-payments', 'Myaccounting\Loan\LTLController@getProcessPayment');
+    Route::post('/ltl/process-payments', 'Myaccounting\Loan\LTLController@postProcessPayment');
+    Route::post('/ltl/get-quarterly-interests', 'Myaccounting\Loan\LTLController@getQuarterlyInterests');
+    Route::post('/ltl/quarterly-interest-payment', 'Myaccounting\Loan\LTLController@quarterlyInterestPayment');
+    Route::post('/ltl/quarterly-principal-payment', 'Myaccounting\Loan\LTLController@quarterlyPrincipalPayment');
     Route::resource('ltl', 'Myaccounting\Loan\LTLController');
+    Route::post('ltl/{ltl}/active', 'Myaccounting\Loan\LTLController@activate');
     Route::get('ltl-data', 'Myaccounting\Loan\LTLController@dataTable');
+
 
     //Lease Route
     Route::resource('lease','Myaccounting\Loan\LeaseController');

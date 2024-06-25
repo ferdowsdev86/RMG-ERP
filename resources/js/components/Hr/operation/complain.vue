@@ -71,6 +71,65 @@
                 </div>
             </div>
 		</div>
+        <!-- Right Modal for comment -->
+		<div class="modal right fade" id="right_modal_item_comment" tabindex="-1" role="dialog" aria-labelledby="right_modal_item_comment">
+            <div class="modal-dialog modal-lg right-modal-width" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="d-flex">
+                            <!-- Back Button -->
+                            <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <!-- Modal Title -->
+                            <h5 class="modal-title right-modal-title text-center" id="modal-title-right">Complain Comments</h5>
+                        </div>
+                        <div>
+                            <!-- Close Button -->
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Modal Body -->
+                    <div class="modal-body">
+                        <div class="modal-content-result" id="content-result">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="add-comment">
+                                        <textarea v-model="newComment" placeholder="Add a comment" class="form-control"></textarea>
+                                        <button type="button" class="btn btn-primary float-right mt-2" @click="addComment">Submit</button>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div v-if="comments && comments.length">
+                                        <table class="table table-stripped table-bordered w-100">
+                                            <thead>
+                                                <tr>
+                                                    <th class="bg-primary">SL</th>
+                                                    <th class="bg-primary">Comment</th>
+                                                    <th class="bg-primary">Date</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="(comment, index) in comments" :key="comment.id" class="comment">
+                                                    <td>{{ index + 1 }}</td>
+                                                    <td>{{ comment.description }}</td>
+                                                    <td>{{ dateFormat(comment.created_at) }}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div v-else>
+                                        <p>No comments available</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+		</div>
     </div>
 </template>
 <script>
@@ -195,17 +254,38 @@ export default {
                     textAlign: 'center',
                     render: row => row.publish_personal_info == 'Yes' ? 'Agree' : 'Disagree',
                 },
-				{
-                    title: "Action",
-                    type: "custom-link",
-                    key: "actions",
+                {
+                    title: "Status",
+                    type: "custom-html",
+                    key: "status",
                     isVisible: true,
                     isFilter: false,
-                    orderable: false,
+                    orderable: true,
                     textAlign: 'center',
-                    render: row => 'complain',
-                    icon: row => 'las la-eye f-25 btn text-green',
-                    action: row => this.inspectionAction(row),
+                    render: this.complainStatus
+                },
+                {
+                    title: "Action",
+                    type: "action",
+                    key: "actions",
+                    isVisible: true,
+                    orderable: false,
+                    componentName: "action-button",
+                    textAlign: 'center',
+                    actions: [
+                        {
+                            label: "View",
+                            icon: "fa-eye",
+                            action: this.inspectionAction,
+                            disabled: row => false
+                        },
+                        {
+                            label: "Comments",
+                            icon: "fa-comments",
+                            action: this.commentAction,
+                            disabled: row => false
+                        },
+                    ]
                 },
             ],
             exports: {
@@ -218,18 +298,66 @@ export default {
             viewMenu: false,
             top: '0px',
             left: '0px',
+            newComment: '',
+            comments: []
         };
     },
     created() { },
     computed: { },
+    mounted() {
+        $('body').on('change', '[id^="status-"]', (event) => {
+            const id = event.target.id.split('-')[1];
+            const newStatus = event.target.value;
+            this.updateStatus(id, newStatus);
+        });
+    },
     methods: {
+        complainStatus(row) {
+            if (row.status != null) {
+                if (row.status === 'Approved') {
+                    return `<button type="button" class="btn btn-success btn-sm">${row.status}</button>`;
+                } else if (row.status === 'Declined') {
+                    return `<button type="button" class="btn btn-danger" btn-sm>${row.status}</button>`;
+                } else {
+                    return `<select id="status-${row.id}" class="form-control">
+                            <option value="0">Pending</option>
+                            <option value="1">Approve</option>
+                            <option value="2">Decline</option>
+                        </select>`;
+                }
+            }
+        },
+        updateStatus(id, newStatus) {
+            const url = `update-complain-status/${id}/${newStatus}`;
+            axios.get(url)
+                .then(response => {
+                    if (response.status == 200) {
+                        $.notify('Status updated successfully','success')
+                    }else{
+                        $.notify('Failed to update','failed')
+                    }
+                })
+                .catch(error => {
+                    $.notify('Failed to update','failed')
+                    console.error('Error updating status:', error.message);
+                });
+        },
         renderName(row, k) {
 			return row.as_name || row.emp_name;
         },
         inspectionAction(item) {
-			console.log(item);
             this.fabricInspectionData = item;
 			$('#right_modal_item').modal('show');
+        },
+        async commentAction(item) {
+            this.fabricInspectionData = item;
+            try {
+                const response = await axios.get(`/hr/operation/complain/comments/${item.id}`);
+                this.comments = response.data;
+                $('#right_modal_item_comment').modal('show');
+            } catch (error) {
+                console.error("Error fetching comments", error);
+            }
         },
 		dateFormat(date)
         {
@@ -253,6 +381,20 @@ export default {
 			};
 			return `${convertToBengali(day)} ${month}, ${convertToBengali(year)}`;
 		},
+        async addComment() {
+            if (this.newComment.trim() !== '') {
+                try {
+                    const response = await axios.post('/hr/operation/complain/comments', {
+                        complain_id: this.fabricInspectionData.id,
+                        description: this.newComment,
+                    });
+                    this.comments[0] = response.data;
+                    this.newComment = '';
+                } catch (error) {
+                    console.error("Error saving comment", error);
+                }
+            }
+        }
     }
 };
 </script>

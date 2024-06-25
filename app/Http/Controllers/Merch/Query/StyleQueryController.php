@@ -67,8 +67,6 @@ class StyleQueryController extends Controller
             return $showTitle;
     }
 
-
-
     public function getStyleInfo($datecon,$condition){
         $style = Style::where(function($query) use ($datecon) {
                         if(!empty($datecon->date)){
@@ -139,9 +137,6 @@ class StyleQueryController extends Controller
             return $e->getMessage();
         }
     }
-
-
-
 
     public function merchStyleQueryBuyer(Request $request)
     {
@@ -278,5 +273,30 @@ class StyleQueryController extends Controller
             return $e->getMessage();
         }
 
+    }
+
+    public function prodStl(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $style = DB::table('mr_style')
+                ->select('mr_brand_br_id', 'gmt_id', 'prd_type_id', 'gender', 'stl_img_link', 'mr_season_se_id')
+                ->where('stl_id', $request->stl_id)
+                ->first();
+            if(file_exists( public_path().$style->stl_img_link)){
+                $style->stl_img_link = $style->stl_img_link;
+            } else{
+                $style->stl_img_link = '/assets/files/style/placeholder.png';
+            }
+            $style->brand = brand_by_id()[$style->mr_brand_br_id]->br_name??'';
+            $style->product_type = product_type_by_id()[$style->prd_type_id]->prd_type_name??'';
+            $style->season = season_by_id()[$style->mr_season_se_id]->se_name??'';
+            $style->garment_type = garment_type_by_id()[$style->gmt_id]->gmt_name??'';
+            $data['value'] = $style;
+            $data['type'] = 'success';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return $data;
     }
 }

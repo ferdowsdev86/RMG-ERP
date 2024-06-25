@@ -139,6 +139,7 @@ class Kernel extends ConsoleKernel
 
         $schedule->command('loan:stl-monthly-provision')->lastDayOfMonth('05:50');
         $schedule->command('loan:monthly-provision-journal')->lastDayOfMonth('06:10');
+        // $schedule->command('loan:ltl-monthly-provision')->lastDayOfMonth('06:30');
     }
 
     /**

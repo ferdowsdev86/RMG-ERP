@@ -41,9 +41,9 @@
                                 </div>
                                 <div class="text-end">
                                     <!-- <h2 class="mb-0"><span class="counter">3450</span></h2> -->
-                                    <h5 class="">Input - {{ resultData.sewing_in }}</h5>
-                                    <h5 class="">Prod&nbsp; - {{ resultData.order_sewing }}</h5>
-                                    <h5 class="">WIP&nbsp;&nbsp; - {{ resultData.sewing_wip }}</h5>
+                                    <h5 class="">Input : {{ resultData.sewing_in }}</h5>
+                                    <h5 class="">Prod&nbsp; : {{ resultData.order_sewing }}</h5>
+                                    <h5 class="">WIP&nbsp;&nbsp; : {{ resultData.sewing_wip }}</h5>
                                 </div>
                               </div>
                            </div>
@@ -59,9 +59,9 @@
                                 </div>
                                  <div class="text-end">
                                     <!-- <h2 class="mb-0"><span class="counter">3500</span></h2> -->
-                                    <h5 class="">Send&nbsp;&nbsp;&nbsp; - {{ resultData.wash_in }}</h5>
-                                    <h5 class="">Receive - {{ resultData.order_wash }}</h5>
-                                    <h5 class="">WIP&nbsp;&nbsp;&nbsp;&nbsp; - {{ resultData.wash_wip }}</h5>
+                                    <h5 class="">Send&nbsp;&nbsp;&nbsp; : {{ resultData.wash_in }}</h5>
+                                    <h5 class="">Receive : {{ resultData.order_wash }}</h5>
+                                    <h5 class="">WIP&nbsp;&nbsp;&nbsp;&nbsp; : {{ resultData.wash_wip }}</h5>
                                  </div>
                               </div>
                            </div>
@@ -77,9 +77,9 @@
                                 </div>
                                  <div class="text-end">
                                     <!-- <h2 class="mb-0"><span class="counter">4500</span></h2> -->
-                                    <h5 class="">Input - {{ resultData.finishing_in }}</h5>
-                                    <h5 class="">Prod&nbsp; - {{ resultData.order_finishing }}</h5>
-                                    <h5 class="">WIP&nbsp;&nbsp; - {{ resultData.finishing_wip }}</h5>
+                                    <h5 class="">Input : {{ resultData.finishing_in }}</h5>
+                                    <h5 class="">Prod&nbsp; : {{ resultData.order_finishing }}</h5>
+                                    <h5 class="">WIP&nbsp;&nbsp; : {{ resultData.finishing_wip }}</h5>
                                  </div>
                               </div>
                            </div>
@@ -111,8 +111,8 @@
                                 <div class="text-end">
                                     <h2 class="mb-0" style="line-height: 10px; text-align: center;"><span class="counter f-14 fwb">{{ resultData.order_ship_qty }}</span></h2>
                                     
-                                    <h5 class="f-12"><a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Based On Cut Qty">Cut - {{ resultData.cut_to_ship_percent }} %</a></h5>
-                                    <h5 class="f-12"><a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Based On Order Qty">Order - {{ resultData.ord_to_ship_percent }} %</a></h5>
+                                    <h5 class="f-12"><a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Based On Cut Qty">Cut : {{ resultData.cut_to_ship_percent }} %</a></h5>
+                                    <h5 class="f-12"><a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Based On Order Qty">Order : {{ resultData.ord_to_ship_percent }} %</a></h5>
                                 </div>
                               </div>
                            </div>

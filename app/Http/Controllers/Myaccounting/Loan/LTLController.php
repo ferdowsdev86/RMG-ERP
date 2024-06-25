@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Myaccounting\Loan;
 
+use App\Exceptions\UserDisplayableException;
 use Exception;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -14,6 +15,7 @@ use App\Http\Requests\Finance\FDRFormRequest;
 use App\Http\Requests\Finance\LTLFormRequest;
 use App\Models\PmsModels\Accounts\LTLInstallment;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use Illuminate\Http\Resources\Json\JsonResource;
 
 class LTLController extends Controller
 {
@@ -26,39 +28,52 @@ class LTLController extends Controller
 
     public function index()
     {
-        // if(auth()->user()->canany(['FDR']))
-        // {
+        if(auth()->user()->canany(['LTL'])) {
             $title = "Long Term Loan";
             $data = $this->ltlService->index();
 
             return view('accounting.backend.pages.loans.ltl.index', compact('title', 'data'));
-        // }else{
-        //     return $this->backWithError('Unauthorized');
-        // }
+        } else {
+            return $this->backWithError('Unauthorized');
+        }
     }
 
     public function dataTable(Request $request)
     {
-        return new QueryBuilderBaseDataTableCollection($this->ltlService->dataTable($request));
+        if(auth()->user()->canany(['LTL View'])) {
+            return new QueryBuilderBaseDataTableCollection($this->ltlService->dataTable($request));
+        }
+
+        return response()->json(['message' => 'You don\'t have permission to view Long Term Loan', 'status' => 'error'], 401);
     }
 
     public function store(LTLFormRequest $request)
     {
-        // if(auth()->user()->canany(['FDR Add']))
-        // {
+        if(auth()->user()->canany(['LTL Add']))
+        {
             return response()->json($this->ltlService->store($request));
-        // }
+        }
+
+        return response()->json(['message' => 'You don\'t have permission to create Long Term Loan', 'status' => 'error'], 401);
     }
 
     public function show(LTL $ltl)
     {
-        $ltl->load('installments');
+        if(auth()->user()->canany(['LTL View'])) {
+            $ltl->load('installments');
 
-        return response()->json($ltl);   
+            return response()->json($ltl);
+        }
+
+        return response()->json(['message' => 'You don\'t have permission to view Long Term Loan', 'status' => 'error'], 401);
     }
 
     public function update(LTL $ltl, Request $request)
     {
+        if(!auth()->user()->canany(['LTL Edit'])) {
+            return response()->json(['message' => 'You don\'t have permission to update Long Term Loan', 'status' => 'error'], 401);
+        }
+
         try {
             DB::beginTransaction();
 
@@ -101,6 +116,161 @@ class LTLController extends Controller
             DB::rollBack();
 
             return response()->json(['status' => 'error', 'message' => 'Update operation failed!']);
+        }
+    }
+
+    public function activate(LTL $ltl) 
+    {
+        if(!auth()->user()->canany(['LTL Active'])) {
+            return response()->json(['message' => 'You don\'t have permission to activate and create journal for Long Term Loan', 'status' => 'error'], 401);
+        }
+
+        DB::beginTransaction();
+
+        try {
+            if (!is_null($ltl->journal_master_id)) {
+                throw new UserDisplayableException("The long term loan $ltl->code has already been updated.");
+            }
+            
+            // create journal for Long Term Loan
+            $journalEntry = $this->ltlService->createLoanJournal($ltl);
+
+            if ($journalEntry['success'] == false) {
+                throw new UserDisplayableException('Journal can not be recorded.');
+            }
+
+            // if ($journalEntry['success'] == true) {
+            $ltl->journal_master_id = $journalEntry['entry']->id;
+
+            $ltl->save();
+
+            DB::commit();
+
+            return response()->json(['message' => "The long term loan '".$ltl->code."' has been activated.", "status" => 'success'], 200);
+            // }
+        } catch (Exception $ex) {
+            DB::rollBack();
+
+            return response()->json(['message' => $ex->getMessage(), 'status' => 'error'], 400);
+        }
+    }
+
+    public function getProcessPayment()
+    {
+        if(!auth()->user()->canany(['LTL Payment']))
+        {
+            return response()->json(['message' => 'You don\'t have permission to process payment for Long Term Loan', 'status' => 'error'], 401);
+        }
+
+        $attributes = [];
+        // $data['loan_types'] = [];
+        // collect(LoanType::$type)->map(function ($t, $k) use (&$data) {
+        //     array_push($data['loan_types'], ['name' => $t, 'value' => $k]);
+        // });
+
+        $title = "Process Payment";
+        $attributes['ltls'] = DB::table('pms.ltl')->select('id as value', 'code as label')->get()->toArray();
+
+
+        return view('accounting.backend.pages.loans.ltl.process-payment', compact('title', 'attributes'));
+    }
+
+    public function getQuarterlyInterests(Request $request)
+    {
+        if (!$request->has('loan')) {
+            throw new UserDisplayableException('Long term loan information required.');
+        }
+
+        $ltl = LTL::find($request->loan);
+
+        $ltl->load('installments', 'monthlyInterests', 'monthlyPrincipals');
+
+        return new JsonResource($ltl);
+    }
+
+    // public function postProcessPayment(Request $request)
+    // {
+    //     if(!auth()->user()->canany(['LTL Payment']))
+    //     {
+    //         return response()->json(['message' => 'You don\'t have permission to process payment for Long Term Loan', 'status' => 'error'], 401);
+    //     }
+
+    //     $data = $this->ltlService->processPayment();
+    // }
+
+    public function quarterlyInterestPayment(Request $request)
+    {
+        DB::beginTransaction();
+
+        try {
+            if (!$request->has('installment') || strlen($request->installment) == 0) {
+                throw new UserDisplayableException('You need to request with specific quarterly installment.');
+            }
+    
+            if (!$request->has('amount') || strlen($request->amount) == 0) {
+                throw new UserDisplayableException('You need to request with specific quarterly installment.');
+            }
+    
+            $installment = LTLInstallment::find($request->installment);
+            $installment->load('ltl');
+    
+            $journalEntry = $this->ltlService->processQuarterlyInterestPayment($installment, $request->amount);
+    
+            if ($journalEntry['success'] == false) {
+                throw new UserDisplayableException('Journal can not be recorded.');
+            }
+    
+            $installment->interest_journal_master_id = $journalEntry['entry']->id;
+    
+            $installment->save();
+    
+            // DB::rollBack();
+            // return response()->json(['message' => 'Interest installment payment successful!', 'type' => 'success', 'data' => $installment], 200);
+            DB::commit();
+    
+            return response()->json(['message' => 'Interest installment payment successful!', 'type' => 'success', 'data' => $installment], 200);
+        } catch (Exception $exception) {
+            DB::rollBack();
+
+            return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
+        }
+    }
+
+    public function quarterlyPrincipalPayment(Request $request)
+    {
+        DB::beginTransaction();
+
+        try {
+            if (!$request->has('installment') || strlen($request->installment) == 0) {
+                throw new UserDisplayableException('You need to request with specific quarterly installment.');
+            }
+
+            if (!$request->has('amount') || strlen($request->installment) == 0) {
+                throw new UserDisplayableException('You need to request with specific quarterly installment.');
+            }
+
+            $installment = LTLInstallment::find($request->installment);
+            $installment->load('ltl');
+
+            $journalEntry = $this->ltlService->processQuarterlyPrincipalPayment($installment, $request->amount);
+
+            if ($journalEntry['success'] == false) {
+                throw new UserDisplayableException('Journal can not be recorded.');
+            }
+
+            $installment->principal_journal_master_id = $journalEntry['entry']->id;
+
+            $installment->save();
+
+            // DB::rollBack();
+            // return response()->json(['message' => 'Principal installment payment successful!', 'type' => 'success', 'data' => $installment], 200);
+            DB::commit();
+
+            return response()->json(['message' => 'Principal installment payment successful!', 'type' => 'success', 'data' => $installment], 200);
+        } catch (Exception $exception) {
+            DB::rollBack();
+
+            return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
         }
     }
 }

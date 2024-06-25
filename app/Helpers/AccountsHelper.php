@@ -44,6 +44,37 @@ function getCostCentres($ledger = false, $company_id = 0){
     return $costCentres;
 }
 
+function unitWiseCostCenters($unit_id = 0,$with_common='no')
+{
+    $units = Unit::has('cost_centers')
+    ->with('cost_centers')
+    ->when($unit_id > 0, function($query) use($unit_id){
+        return $query->where('hr_unit_id', $unit_id);
+    })
+    ->get();
+    $data = [];
+    $data[] = ['id' => null, 'selectable' => false, 'value' => '','account_group'=>null,'company_id'=>null];
+    if(!$units->isEmpty()){
+        foreach($units as $key => $unit){
+            $data[] = ['id' => null, 'selectable' => false, 'value' => $unit->hr_unit_name,'account_group'=>null,'company_id'=>$unit->company_id];
+            foreach($unit->cost_centers as $key => $costCentre){
+                if($with_common == 'no')
+                {
+                    if($costCentre->account_group_id)
+                    {
+                        $data[] = ['id' => $costCentre->id, 'selectable' => true, 'value' => '  ['.$costCentre->code.'] '.$costCentre->name,
+                        'account_group' => $costCentre->account_group_id,'company_id' => $costCentre->company_id,'department_id' => $costCentre->hr_department_id];
+                    }
+                }else{
+                    $data[] = ['id' => $costCentre->id, 'selectable' => true, 'value' => '  ['.$costCentre->code.'] '.$costCentre->name,
+                    'account_group' => $costCentre->account_group_id,'company_id' => $costCentre->company_id,'department_id' => $costCentre->hr_department_id];
+                }
+            }
+        }
+    }
+    return $data;
+}
+
 function getUnitCostCentres($ledger = false, $unit_id = 0,$with_common='no'){
     $units = Unit::has('cost_centers')
     ->with([
@@ -53,7 +84,7 @@ function getUnitCostCentres($ledger = false, $unit_id = 0,$with_common='no'){
         return $query->where('hr_unit_id', $unit_id);
     })
     ->get();
-    $costCentres = ($unit_id > 0 ? '' : '<option selected value="" data-company-id="">Choose Cost Centre</option>');
+    $costCentres = ($unit_id > 0 ? '' : '<option selected value="" data-company-id="">Choose Cost Center</option>');
     if(!$units->isEmpty()){
         foreach($units as $key => $unit){
             $costCentres .= '<optgroup label="['.$unit->hr_unit_name.'">';
@@ -318,35 +349,16 @@ function chartOfAccountsOptions($groups, $chosen = 0, $step = 0, $all = []){
     return $data;
 }
 
-function chartOfAccountsOptions2($groups, $chosen = 0, $step = 0, $all = []){
-
-    if($step == 0){
-        $groups = $all['groups']->where('parent_id', 0)->sortBy('code');
-    }
+function getAllGroupAndLedgers($terms = null){
+    $qry = ChartOfAccount::with([
+        'exchangeRate.currency','hr_unit'
+    ]);
     
-    $data = '';
-    if(count($groups) > 0){
-        foreach ($groups as $key => $group) {
-            $data .= '<li class="select2-results__option" id="select2-chart_of_account_id-result-lx0p-['.$group->code.'] '.$group->name.'" role="option" aria-disabled="true" data-select2-id="select2-chart_of_account_id-result-lx0p-['.$group->code.'] '.$group->name.'">'.spaces($step).'['.$group->code.'] '.$group->name.'</li>';
-
-            $accounts = $all['accounts']->where('account_group_id', $group->id);
-            if($accounts->count() > 0){
-                foreach($accounts as $key => $account){
-                    $data .=    '<li class="select2-results__option select2-results__option--highlighted" id="select2-chart_of_account_id-result-7q92-'.$key.'" role="option" aria-selected="false" data-select2-id="select2-chart_of_account_id-result-7q92-'.$key.'">'.spaces($step+2).'['.$account->code.'] '.$account->name.'</li>';
-                }
-            }
-
-            $childrenGroups = $all['accounts']->where('parent_id', $group->id);
-            if(count($childrenGroups) > 0){
-                $data .= chartOfAccountsOptions2($childrenGroups, $chosen, $step+1, $all);
-            }
-        }
+    if($terms){
+        $qry = $qry->where("name", "like", "%".$terms."%");
     }
 
-    return $data;
-}
-
-function getAllGroupAndLedgers(){
+    $qry = $qry->get();
     return [
         'groups' => AccountGroup::with(['parent', 'accountClass', 'chartOfAccounts'])->get(),
         'accounts' => ChartOfAccount::with(['exchangeRate.currency','hr_unit'])->get()
@@ -386,7 +398,7 @@ function getAllGroupAndLedgers2($terms){
     ->get();
 
     //return $qry;
-    
+
     $results = "";
     foreach($qry as $k => $ftc){
         $spaces = "";
@@ -415,12 +427,16 @@ function getAllGroupAndLedgers2($terms){
 
     return $results;
 
-    $qry = ChartOfAccount::with([
-        'exchangeRate.currency','hr_unit'
-    ]);
+    return [
+        'groups' => AccountGroup::with(['parent', 'accountClass', 'chartOfAccounts'])->get(),
+        'accounts' => $qry
+    ];
+}
+
+function chartOfAccountsOptions2($groups2, $chosen = 0, $step = 0, $all = []){
     
-    if($terms){
-        $qry = $qry->where("name", "like", "%".$terms."%");
+    if($step == 0){
+        $groups2 = $all['groups']->where('parent_id', 0)->sortBy('code');
     }
 
     $qry = $qry->get();

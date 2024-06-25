@@ -1346,6 +1346,7 @@ class SalesContractController extends Controller
         cm_sales_contract.lc_bank_branch_id,
         cm_sales_contract.close_date,
         cm_sales_contract.lsd,
+        cm_sales_contract.lsa_status,
         f.file_no,
         b.b_name,
         lb.bank_name as lien_bank,

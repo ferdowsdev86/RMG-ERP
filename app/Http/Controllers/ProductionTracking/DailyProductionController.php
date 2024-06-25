@@ -131,6 +131,7 @@ class DailyProductionController extends Controller
                                                 ->select('p.id', 'p.hr_unit_id', 't.hr_line_id', 'p.stl_id', 'p.order_id', 'p.mr_operation_type_id', 'p.po_id', 'p.clr_id', 'p.prod_qty', 'p.status', DB::raw("CONCAT_WS('-',t.hr_line_id, p.prod_unit_id, p.po_id, p.clr_id, p.mr_operation_type_id) as group_key"))
                                                 ->where('p.prod_date', '<=', $request->production_date)
                                                 ->whereIn('p.po_id', $poIds)
+                                                ->where('p.prod_unit_id', $request->unit_id)
                                                 ->whereIn('t.hr_line_id', $lineIds)
                                                 ->whereNotIn('t.hr_line_id', $ignoreLines);
 
@@ -209,7 +210,8 @@ class DailyProductionController extends Controller
                                 ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id', 't.id')
                                 ->whereNotIn('hr_line_id', ["641", "642", "643", "471", "480"])
                                 ->whereIn('p.pt_daily_line_target_id', $targetId)
-                                ->where('p.mr_operation_type_id', $request->opr_id);
+                                ->where('p.mr_operation_type_id', $request->opr_id)
+                                ->where('p.prod_unit_id', $request->unit_id);
 
                 if($request->status == DailyProduction::STATUS_IN) {
                     $prodQuery->where('p.status', DailyProduction::STATUS_IN);
@@ -327,7 +329,7 @@ class DailyProductionController extends Controller
                         }
                     }
 
-                    $sum_key = $p->hr_line_id.'-'.$p->hr_unit_id.'-'.$p->po_id.'-'.$p->clr_id.'-'.$operationId;
+                    $sum_key = $p->hr_line_id.'-'.$p->prod_unit_id.'-'.$p->po_id.'-'.$p->clr_id.'-'.$operationId;
                     if($status === DailyProduction::STATUS_OUT && $operationId == Line::OPR_CUTTING ) {
 
                         $p->wpInQty = $p->clr_qty;
@@ -1116,9 +1118,15 @@ class DailyProductionController extends Controller
                     ->whereIn('sp.barcode', $getBarcodes)
                     ->orderBy('sp.id', 'desc')
                     ->get();
+                $cutData = collect($cutData)->map(function($q){
+                    if($q->bundle_category == 1 && isset($q->po_info) && count(json_decode($q->po_info)) > 0){
+                        $q->bundle_category = 2;
+                    }
+                    return $q;
+                });
                 $nonPoCutData = collect($cutData)->where('bundle_category', 2);
                 $poCutData = collect($cutData)->where('bundle_category', 1);
-                // dd($nonPoCutData, $poCutData);
+                
                 if(count($poCutData) > 0){
                     $poIds = array_unique(array_column($poCutData->toArray(), 'po_id'));
                     $purchase = DB::table('mr_purchase_order as p')
@@ -1531,6 +1539,9 @@ class DailyProductionController extends Controller
                 DB::rollback();
                 return $data;
             }
+            if($cutData->bundle_category == 1 && isset($cutData->po_info) && count(json_decode($cutData->po_info)) > 0){
+                $cutData->bundle_category = 2;
+            }
             if($cutData->bundle_category == 1){
                 $poWiseQty = [
                     $cutData->po_id => $cutData->qty
@@ -1545,7 +1556,7 @@ class DailyProductionController extends Controller
                 })->all();
                 // $poWiseQty = collect($poJson)->pluck('qty', 'po_id')->all();
             }
-            // dd($poWiseQty);
+            
             $getPurchase = DB::table('mr_purchase_order as p')
                 ->select('p.po_qty', 'p.clr_id', 'p.mr_order_entry_order_id as order_id','s.stl_no', 's.stl_id', 'p.po_no', 'p.po_id', 'o.order_code')
                 ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')

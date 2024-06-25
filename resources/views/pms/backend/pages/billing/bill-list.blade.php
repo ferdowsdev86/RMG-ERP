@@ -60,6 +60,14 @@
         font-size: 15px;
         color: #089bab;
     }
+    .custom-input{
+        border-radius: 0;
+        border: none;
+        margin: 0;
+        width: 100%;
+        background: #fff !important;
+        font-weight: bold;
+    }
 </style>
 @endsection
 
@@ -183,21 +191,27 @@
                                 <label for="supplier_name"><strong>Supplier</strong></label>
                                 <input type="text" name="supplier_name" id="supplier_name" class="form-control" readonly>
                                 <input type="hidden" name="supplier_id" id="supplier_id" class="form-control" readonly>
+                                <input type="hidden" name="type" id="po_type" class="form-control" readonly>
                             </div>
                         </div>
-                        <div class="col-md-12">
-                            <table class="table table-striped table-bordered table-head" cellspacing="0" width="100%" id="dataTable">
+                        <div class="col-md-12 formLoader d-none text-center">
+                            <i class="fa fa-spinner fa-spin fa-2x text-primary"></i>
+                        </div>
+                        <div class="col-md-12 fornTable">
+                            <table class="table table-bordered table-head table-sm" cellspacing="0" width="100%" id="dataTable">
                                 <thead>
                                     <tr class="text-center">
-                                        <th class="text-center">{{__('GATE Reference No.')}}</th>
-                                        <th class="text-center">{{__('GRN Reference No.')}}</th>
-                                        <th class="text-center">{{__('GRN Date')}}</th>
-                                        <th class="text-center">{{__('Challan No')}}</th>
-                                        <th class="text-center">{{__('Challan File')}}</th>
-                                        <th class="text-center">{{__('Amount (BDT)')}}</th>
-                                        <th class="text-center">{{__('Vat (BDT)')}}</th>
-                                        <th class="text-center">{{__('Subtotal (BDT)')}}</th>
-                                        <th class="text-center">
+                                        <th class="text-center type_regular">GATE Reference No.</th>
+                                        <th class="text-center type_regular">GRN Reference No.</th>
+                                        <th class="text-center type_regular">GRN Date</th>
+                                        <th class="text-center type_regular">Challan No</th>
+                                        <th class="text-center type_regular">Challan File</th>
+                                        <th class="text-center type_service d-none">Product</th>
+                                        <th class="text-center type_service d-none">Category</th>
+                                        <th class="text-center">Amount (BDT)</th>
+                                        <th class="text-center">Vat (BDT)</th>
+                                        <th class="text-center">Subtotal (BDT)</th>
+                                        <th class="text-center type_regular">
                                             <div class="custom-control custom-checkbox">
                                                 <input type="checkbox" class="custom-control-input" id="select_all" onchange="selectAllGrn()">
                                                 <label class="custom-control-label" for="select_all"></label>
@@ -210,11 +224,11 @@
                                 </tbody>
                                 <tfoot>
                                     <tr>
-                                        <td colspan="5" class="text-right"><b>Total</b></td>
-                                        <td><input type="text" name="sub_total_amount" id="sub_total_amount" readonly placeholder="0.00" class="form-control text-right"></td>
-                                        <td><input type="text" name="vat_amount" id="vat_amount" readonly placeholder="0.00" class="form-control text-right"></td>
-                                        <td><input type="text" name="bill_amount" id="bill_amount" readonly placeholder="0.00" class="form-control text-right"></td>
-                                        <td></td>
+                                        <td colspan="5" class="text-right total_text"><b>Total</b></td>
+                                        <td class="p-0 bg-white"><input type="text" name="sub_total_amount" id="sub_total_amount" readonly placeholder="0.00" class="form-control text-right custom-input"></td>
+                                        <td class="p-0 bg-white"><input type="text" name="vat_amount" id="vat_amount" readonly placeholder="0.00" class="form-control text-right custom-input"></td>
+                                        <td class="p-0 bg-white"><input type="text" name="bill_amount" id="bill_amount" readonly placeholder="0.00" class="form-control text-right custom-input"></td>
+                                        <td class="type_regular"></td>
                                     </tr>
                                 </tfoot>
                             </table>
@@ -330,7 +344,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h4 class="modal-title"></h4>
-                <button type="button" data-dismiss="modal" class="close"><i class="fa fa-window-close text-danger"></i></button>
+                <button type="button" data-dismiss="modal" class="close" style="opacity: 1 !important;"><i class="fa fa-window-close text-danger"></i></button>
             </div>
             <form id="billApprovalForm">
                 @csrf
@@ -698,7 +712,15 @@ $(document).ready(function(){
                     $('#billAttachmentForm .invoice-file').attr('href','');
                     $('#billAttachmentForm .vat-file').attr('href','');
                     $('.save-btn').prop("disabled", true);
-
+                    $('.formLoader').addClass('d-none');
+                    $('.fornTable').removeClass('d-none');
+                    $('.type_regular').removeClass('d-none');
+                    $('.type_service').addClass('d-none');
+                    $('.total_text').attr('colspan',5);
+                    $('#billModal table #sub_total_amount').val('0');
+                    $('#billModal table #vat_amount').val('0');
+                    $('#billModal table #bill_amount').val('0');
+                    $('#billModal #po_type').val('');
                 }
             },
             @endif
@@ -876,9 +898,8 @@ function billPOList()
         if(Object.values(data).length > 0)
         {
             Object.values(data).forEach(function(po){
-                console.log(po);
                 option += `<option value="${po.id}" data-supplier_name="${po.rel_quotation.rel_suppliers.name}"
-                                                     data-supplier_id="${po.rel_quotation.supplier_id}">${po.reference_no}</option>`;
+                                                     data-supplier_id="${po.rel_quotation.supplier_id}" data-type="${po.type}">${po.reference_no}</option>`;
             });
             $('#billAttachmentForm #po_id').empty().html(option);
         }
@@ -917,6 +938,7 @@ function UploadPOAttachment(element){
         $('#billAttachmentForm #bill_amount').val(data.bill_amount);
         $('#billAttachmentForm .invoice-file').addClass('d-none');
         $('#billAttachmentForm .vat-file').addClass('d-none');
+        $('#billModal #po_type').val(data.purchase_order.type);
         if(data.invoice_file)
         {
             $('#billAttachmentForm .invoice-file').removeClass('d-none');
@@ -928,7 +950,12 @@ function UploadPOAttachment(element){
             $('#billAttachmentForm .vat-file').attr('href','/'+data.vat_file);
         }
         let table_data = '';
-        Object.values(data.grn_list).forEach(function(grn){
+        if(parseInt(data.purchase_order.type) === 1)//For Regular Purchase We have GRN Data
+        {
+            $('.type_regular').removeClass('d-none');
+            $('.type_service').addClass('d-none');
+            $('.total_text').attr('colspan',5);
+            Object.values(data.grn_list).forEach(function(grn){
                 table_data += `<tr>
                         <td class="text-center">${grn.reference_no}</td>
                         <td class="text-center">${grn.grn_reference_no}</td>
@@ -948,11 +975,25 @@ function UploadPOAttachment(element){
                         </div>
                         </td>
                     </tr>`;
-               });
+            });
+            let total = $('.select_data').length; //count total checkbox
+            let total_checked =  $('.select_data:checked').length;//count total checked checkbox
+            (total == total_checked) ? $('#select_all').prop('checked',true) : $('#select_all').prop('checked',false);
+        }else{
+            $('.type_regular').addClass('d-none');
+            $('.type_service').removeClass('d-none');
+            $('.total_text').attr('colspan',2);
+            Object.values(data.purchase_order.rel_purchase_order_items).forEach(function(item){
+                table_data += `<tr>
+                        <td class="text-left">${item.rel_product.name}</td>
+                        <td class="text-center">${item.rel_product.category.name}</td>
+                        <td class="text-right sub_total_amount">${item.sub_total_price}</td>
+                        <td class="text-right vat_amount">${item.vat}</td>
+                        <td class="text-right bill_amount">${item.total_price}</td>
+                    </tr>`;
+            });
+        }
         $('#billModal table tbody').html(table_data);
-        let total = $('.select_data').length; //count total checkbox
-        let total_checked =  $('.select_data:checked').length;//count total checked checkbox
-        (total == total_checked) ? $('#select_all').prop('checked',true) : $('#select_all').prop('checked',false);
         $('.save-btn').prop("disabled", false);
     })
     .fail(function(response){
@@ -964,7 +1005,6 @@ function sendToAudit(element)
     let id = element.attr('data-id');
     let bill = element.attr('data-bill');
     let row   = element.closest('tr');
-    console.log(row);
     let url   = "{{ url('pms/billing-audit/bill-send-to-audit') }}/"+id;
     swal({
         title: `Are you sure to send this bill ${bill} to audit?`,
@@ -1068,47 +1108,75 @@ function store_data(){
 
 function getPoGrnList(po_id)
 {
-    console.log($('#billAttachmentForm #po_id option:selected').data('supplier_name'));
     $('#billAttachmentForm #supplier_id').val($('#billAttachmentForm #po_id option:selected').data('supplier_id'));
     $('#billAttachmentForm #supplier_name').val($('#billAttachmentForm #po_id option:selected').data('supplier_name'));
+    const type = $('#billAttachmentForm #po_id option:selected').data('type');
+    $('#billModal #po_type').val(type);
+    let table_data = '';
+    $('#billModal table tbody').empty();
+    $('#billModal table #sub_total_amount').val('0');
+    $('#billModal table #vat_amount').val('0');
+    $('#billModal table #bill_amount').val('0');
+
     $.ajax({
         url: "{{url('pms/billing-audit/grn_list')}}/"+po_id,
         type: "GET",
-        // beforeSend: function(){
-        //     $('#save-btn i').removeClass('fa-floppy-o');
-        //     $('#save-btn i').addClass('fa-spinner fa-spin');
-        // },
-        // complete: function(){
-        //     $('#save-btn i').removeClass('fa-spinner fa-spin');
-        //     $('#save-btn i').addClass('fa-floppy-o');
-        // },
+        beforeSend: function(){
+            $('.formLoader').removeClass('d-none');
+            $('.fornTable').addClass('d-none');
+        },
+        complete: function(){
+            $('.formLoader').addClass('d-none');
+            $('.fornTable').removeClass('d-none');
+        },
         success: function (data) {
-            let table_data = '';
-            $('#billModal table tbody').empty();
-            $('#billModal table tbody #bill_amount').val('0');
             if (data.status == 'success') {
-               Object.values(data.grn_list).forEach(function(grn){
-                table_data += `<tr>
-                        <td class="text-center">${grn.reference_no}</td>
-                        <td class="text-center">${parseInt(grn.grn_status) === 1 ? grn.grn_reference_no : null}</td>
-                        <td class="text-center">${parseInt(grn.grn_status) === 1 ? moment(grn.grn_date).format('DD-MMM-YYYY h:mm:ss A') : null}</td>
-                        <td class="text-center">${grn.challan}</td>
-                        <td class="text-center">
-                            <a href="/${grn.challan_file}" target="_blank" disabled="${grn.challan_file ? false : true}" class="btn ${grn.challan_file ? 'btn-success' : 'btn-secondary'} btn-xs"><i class="las la-file-invoice"></i></a>
-                        </td>
-                        <td class="text-right sub_total_amount">${grn.total_price}</td>
-                        <td class="text-right vat_amount">${grn.vat}</td>
-                        <td class="text-right bill_amount">${grn.gross_price}</td>
-                        <td class="text-center">
-                            <div class="custom-control custom-checkbox">
-                            <input type="checkbox" value="${grn.id}" name="grn_id[]"
-                            class="custom-control-input select_data" onchange="select_single_item()" id="checkbox_${grn.id}">
-                            <label class="custom-control-label" for="checkbox_${grn.id}"></label>
-                        </div>
-                        </td>
-                    </tr>`;
-               });
-               $('#billModal table tbody').html(table_data);
+                if(parseInt(type) === 1)//For Regular Purchase We have GRN Data
+                {
+                    $('.type_regular').removeClass('d-none');
+                    $('.type_service').addClass('d-none');
+                    $('.total_text').attr('colspan',5);
+
+                    Object.values(data.grn_list).forEach(function(grn){
+                        table_data += `<tr>
+                                <td class="text-center">${grn.reference_no}</td>
+                                <td class="text-center">${parseInt(grn.grn_status) === 1 ? grn.grn_reference_no : null}</td>
+                                <td class="text-center">${parseInt(grn.grn_status) === 1 ? moment(grn.grn_date).format('DD-MMM-YYYY h:mm:ss A') : null}</td>
+                                <td class="text-center">${grn.challan}</td>
+                                <td class="text-center">
+                                    <a href="/${grn.challan_file}" target="_blank" disabled="${grn.challan_file ? false : true}" class="btn ${grn.challan_file ? 'btn-success' : 'btn-secondary'} btn-xs"><i class="las la-file-invoice"></i></a>
+                                </td>
+                                <td class="text-right sub_total_amount">${grn.total_price}</td>
+                                <td class="text-right vat_amount">${grn.vat}</td>
+                                <td class="text-right bill_amount">${grn.gross_price}</td>
+                                <td class="text-center">
+                                    <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" value="${grn.id}" name="grn_id[]"
+                                    class="custom-control-input select_data" onchange="select_single_item()" id="checkbox_${grn.id}">
+                                    <label class="custom-control-label" for="checkbox_${grn.id}"></label>
+                                </div>
+                                </td>
+                            </tr>`;
+                    });
+                }else{//For Service Purchase We Don't have GRN Data So We have show services
+                    $('.type_regular').addClass('d-none');
+                    $('.type_service').removeClass('d-none');
+                    $('.total_text').attr('colspan',2);
+                    Object.values(data.po.rel_purchase_order_items).forEach(function(item){
+                        table_data += `<tr>
+                                <td class="text-left">${item.rel_product.name}</td>
+                                <td class="text-center">${item.rel_product.category.name}</td>
+                                <td class="text-right sub_total_amount">${item.sub_total_price}</td>
+                                <td class="text-right vat_amount">${item.vat}</td>
+                                <td class="text-right bill_amount">${item.total_price}</td>
+                            </tr>`;
+                    });
+                    $('#sub_total_amount').val(parseFloat(data.po.total_price||0).toFixed(2));
+                    $('#vat_amount').val(parseFloat(data.po.vat||0).toFixed(2));
+                    $('#bill_amount').val(parseFloat(data.po.gross_price||0).toFixed(2));
+                }
+
+                $('#billModal table tbody').html(table_data);
             }else{
                 $.notify('No GRN data found','error');
             }
@@ -1117,6 +1185,7 @@ function getPoGrnList(po_id)
             console.log(thrownError + '\r\n' + xhr.statusText + '\r\n' + xhr.responseText);
         }
     });
+
 }
 
 function selectAllGrn() {
@@ -1182,6 +1251,7 @@ function sum_bill_amount(){
     });
     $('#bill_amount').val(parseFloat(total_bill_amount).toFixed(2));
 }
+
 
 function ChangeApprovalStatus(status,id,bill_no)
 {
@@ -1271,15 +1341,15 @@ function bill_history(element)
 }
 
 function generateBillNo()
-    {
-        const prefix = "PMS";
-        const date = new Date(); // Get the current date
-        const year = date.getFullYear().toString().slice(-2); // Get last two digits of the year
-        const month = (date.getMonth() + 1).toString().padStart(2, '0'); // Get the month (0-based index, hence +1)
-        const randomNumber = Math.floor(Math.random() * 9000) + 1000; // Generates a random number between 100000 and 999999
-        const bill_no = prefix + year + month + randomNumber.toString();
-        $('#bill_no').val(bill_no);
-    }
+{
+    const prefix = "PMS";
+    const date = new Date(); // Get the current date
+    const year = date.getFullYear().toString().slice(-2); // Get last two digits of the year
+    const month = (date.getMonth() + 1).toString().padStart(2, '0'); // Get the month (0-based index, hence +1)
+    const randomNumber = Math.floor(Math.random() * 9000) + 1000; // Generates a random number between 100000 and 999999
+    const bill_no = prefix + year + month + randomNumber.toString();
+    $('#bill_no').val(bill_no);
+}
 </script>
 @endsection
 

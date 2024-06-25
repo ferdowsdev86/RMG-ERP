@@ -281,12 +281,12 @@
                                 </h5>
                             </div>
                             <div class='col-md-7 pb-0' v-if="sc_msg">
-                                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <div class="alert alert-danger alert-dismissible fade show m-0" style="border:1px solid white !important;" role="alert">
                                     <marquee behavior="scroll" direction="left"><strong>{{sc_msg}}</strong></marquee>
                                 </div>
                             </div>
                             <div class='col-md-7 pb-0' v-if="sc_warning_msg">
-                                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <div class="alert alert-danger alert-dismissible fade show m-0" style="border:1px solid white !important;" role="alert">
                                     <marquee behavior="scroll" direction="left"><strong>{{sc_warning_msg}}</strong></marquee>
                                 </div>
                             </div>

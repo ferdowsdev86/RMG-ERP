@@ -1017,6 +1017,7 @@ Route::group(['prefix' => 'merch/query/', 'namespace' => 'Merch\Query'], functio
     Route::get('merch_style_query_buyer', 'StyleQueryController@merchStyleQueryBuyer');
     Route::get('merch_style_query_style', 'StyleQueryController@merchStyleQueryStyle');
     Route::get('merch_style_query_liststyle', 'StyleQueryController@merchStyleQueryListStyle');
+    Route::get('prod-style-info', 'StyleQueryController@prodStl');
     //reservation
     Route::get('merch_resv_query', 'ResvQueryController@merchResvQuery');
     Route::get('merch_resv_query_unit', 'ResvQueryController@merchResvQueryUnit');
@@ -1071,7 +1072,9 @@ Route::get('merch/sales_contract/getorderlist', 'Merch\Salescontract\SalesContra
 Route::get('merch/sales_contract/getorderlist_for_amend', 'Merch\Salescontract\SalesContractController@getOrderListForAmendment');
 Route::get('merch/sales_contract/filterOrderListDateWise', 'Merch\Salescontract\SalesContractController@filterOrderListDateWise');
 Route::get('merch/sales_contract/filter_order_list_date_wise_for_amend', 'Merch\Salescontract\SalesContractController@filterOrderListDateWiseForAmend');
-Route::get('merch/sales_contract/sales_contract_list', 'Merch\Salescontract\SalesContractController@salesContractList');
+Route::get('merch/sales_contract/sales_contract_list', 'Merch\Salescontract\SalesContractController@salesContractListNew');
+Route::get('merch/sales_contract/sales_contract_list_new', 'Merch\Salescontract\SalesContractController@salesContractList');
+Route::get('merch/sales_contract/sales_contract_get_data_new', 'Merch\Salescontract\SalesContractController@getDataNew');
 Route::get('merch/sales_contract/sales_contract_get_data', 'Merch\Salescontract\SalesContractController@getData');
 Route::get('merch/sales_contract/sales_contract_edit/{id}', 'Merch\Salescontract\SalesContractController@edit');
 Route::get('merch/sales_contract/sales_contract_view/{id}', 'Merch\Salescontract\SalesContractController@view');

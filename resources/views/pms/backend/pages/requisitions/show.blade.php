@@ -58,6 +58,7 @@
                         <th>Stock Qty</th>
                         @endcan
                         <th>Requisition Qty</th>
+                        <th>Delivered Qty</th>
                         @if($requisition->status==1)
                         <th>Approved Qty</th>
                         @endif
@@ -69,6 +70,7 @@
                     @php
                     $total_stock_qty = 0;
                     $total_requisition_qty = 0;
+                    $total_delivery_qty = 0;
                     $total_approved_qty = 0;
                     @endphp
                     @forelse($requisition->items as $key=>$item)
@@ -79,22 +81,26 @@
                         <td>{{isset($item->product->name)?$item->product->name:''}} {{ getProductAttributesFaster($item->product) }}</td>
                         <td>{{ isset($item->product->productUnit->unit_name)?$item->product->productUnit->unit_name:'' }}</td>
                         @can('requisition-acknowledge')
-                        <td class="text-center">{{isset($item->product->relInventorySummary->qty)?$item->product->relInventorySummary->qty:0}}</td>
+                        <td class="text-center">
+                            @php
+                                $stock_qty = $product_stock[$item->product_id] ?? 0;
+                                $total_stock_qty += $stock_qty;
+                            @endphp
+                            {{$stock_qty}}
+                        </td>
                         @endcan
                         <td class="text-center">{{$item->requisition_qty}}</td>
+                        <td class="text-center">{{$item->delivery_qty}}</td>
                         @if($requisition->status==1)
                         <td class="text-center">{{$item->qty}}</td>
                         @endif
                     </tr>
                     @can('requisition-acknowledge')
-                    @php
 
-                    $total_stock_qty += isset($item->product->relInventorySummary->qty)?$item->product->relInventorySummary->qty:0;
-
-                    @endphp
                     @endcan
                     @php
                     $total_requisition_qty += $item->requisition_qty;
+                    $total_delivery_qty += $item->delivery_qty;
                     $total_approved_qty += $item->qty;
                     @endphp
                     @empty
@@ -106,6 +112,7 @@
                         <td class="text-center">{{$total_stock_qty}}</td>
                         @endcan
                         <td class="text-center">{{$total_requisition_qty}}</td>
+                        <td class="text-center">{{$total_delivery_qty}}</td>
                         @if($requisition->status==1)
                         <td class="text-center">{{$total_approved_qty}}</td>
                         @endif

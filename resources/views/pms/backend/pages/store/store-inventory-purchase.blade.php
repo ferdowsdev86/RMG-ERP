@@ -89,12 +89,23 @@
                                 <input type="checkbox" name="checkall_discount" id="checkAllDiscount" class="form-control">
                             </div>
                         </div>
-                        <div class="col-md-3 col-sm-12">
+                        <div class="col-md-2 col-sm-12">
                             <p><label class="font-weight-bold" for="delivery_date"><strong>Delivery Date</strong></label></p>
                             <div class="input-group input-group-md mb-3 d-">
                                 <input type="date" name="delivery_date" id="delivery_date" value="{{ date('Y-m-d') }}" min="{{ date('Y-m-d') }}" class="form-control">
                             </div>
                         </div>
+                        <div class="col-md-3 col-sm-12">
+                            <p><label class="font-weight-bold" for="type"><strong>{{ __('Type') }} <span class="text-danger">*</span></strong></label></p>
+                            <div class="input-group input-group-md mb-3 d-">
+                                <select name="type" id="type" class="form-control rounded" required onchange="setPOType(this.value)">
+                                    <option value="">Select Please</option>
+                                    <option value="1">Regular</option>
+                                    <option value="2">Service</option>
+                                </select>
+                            </div>
+                        </div>
+
                     </div>
 
                     <div class="table-responsive mt-10">
@@ -125,6 +136,7 @@
                                 @php
                                     $sumOfSubtoal=0;
                                     $sumOfVat=0;
+                                    $requisitionItems = json_encode($requisition);
                                 @endphp
                                 @foreach($requisition as $key=>$item)
                                 @php
@@ -206,12 +218,13 @@
                                                     <option value="">Choose Type</option>
                                                     <option value="1">Inventory</option>
                                                     <option value="2">Asset</option>
+                                                    <option value="3">Service</option>
                                                 </select>
                                                 <label for="coa_type-{{ $item->product_id }}">Type</label>
                                             </div>
                                         </td>
                                         <td colspan="12" style="padding: 10px;">
-                                            <div class="form-group has-float-label has-required select-search-group accountHead-{{ $item->product_id }} d-none" style="width:60% !important;">
+                                            <div class="form-group has-float-label has-required select-search-group accountHead-{{ $item->product_id }}" style="width:60% !important;">
                                                 <select name="po_items[{{$item->product->id}}][account_id]" id="account_id-{{ $item->product_id }}" class="form-control select2 account_id" style="width:60% !important;">
                                                     <option value="">Select Please</option>
                                                     {!! $chartOfAccountsOptions !!}
@@ -487,15 +500,29 @@
     {
         if($(`#coa_type-${product_id} option:selected`).val() == 1)
         {
-            $(`#accountLabel-${product_id}`).text('Inventory Account');
-            $(`.accountHead-${product_id}`).removeClass('d-none');
+            $(`#accountLabel-${product_id}`).text('Inventory Account Head');
+            // $(`.accountHead-${product_id}`).removeClass('d-none');
         }else if($(`#coa_type-${product_id} option:selected`).val() == 2){
-            $(`#accountLabel-${product_id}`).text('Asset Account');
-            $(`.accountHead-${product_id}`).removeClass('d-none');
+            $(`#accountLabel-${product_id}`).text('Asset Account Head');
+            // $(`.accountHead-${product_id}`).removeClass('d-none');
         }else{
-            $(`.accountHead-${product_id}`).addClass('d-none');
+            $(`#accountLabel-${product_id}`).text('Service Account Head');
+            // $(`.accountHead-${product_id}`).addClass('d-none');
         }
 
+    }
+
+    function setPOType(type)
+    {
+        const requisitionItems = @json($requisitionItems);
+        Object.values(JSON.parse(requisitionItems)).forEach((value,key) => {
+            if(parseInt(type) == 2)
+            {
+                $(`#coa_type-${value.product_id}`).val(3).trigger("change");
+            }else{
+                $(`#coa_type-${value.product_id}`).val('').trigger("change");
+            }
+        });
     }
 </script>
 @endsection

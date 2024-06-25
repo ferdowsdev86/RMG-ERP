@@ -17,8 +17,9 @@ use \App\Models\PmsModels\Accounts\Currency;
 use \App\Models\PmsModels\Accounts\ExchangeRate;
 use \App\Models\PmsModels\Accounts\FiscalYearClosingLedger;
 
-use App,DB;
+use App, DB;
 use App\Models\Hr\Unit;
+use App\Models\PmsModels\Accounts\CostCentre;
 use Illuminate\Support\Facades\Auth;
 
 class LedgerStatementController extends Controller
@@ -26,7 +27,14 @@ class LedgerStatementController extends Controller
     public function search(Request $request){
         $qry = getAllGroupAndLedgers2($request->term);
         return $qry;
-        return chartOfAccountsOptions2($qry['groups2'], 0, 1, $qry);
+        return chartOfAccountsOptions2($qry['groups'], 0, 0, $qry);
+    }
+
+    public function get_cost_centers(Request $e){
+        $unit_ids = $e->unit_ids;
+        $qry = DB::table('pms.cost_centres')->whereIn("hr_unit_id", $unit_ids)->orderBy('name', 'asc')->where('name', '!=', 'COMMON')->pluck('name')->toArray();
+        $result = array_values(array_unique($qry));
+        return $result;
     }
 
     public function index()
@@ -36,39 +44,68 @@ class LedgerStatementController extends Controller
         $chart_of_account_id = request()->has('chart_of_account_id') ? request()->get('chart_of_account_id') : 0;
         $hr_unit_id = request()->has('hr_unit_id') ? request()->get('hr_unit_id') : 0;
         $currency_id = request()->has('currency_id') ? request()->get('currency_id') : 0;
+        $report_type = request()->has('report_type') ? request()->get('report_type') : '';
+        $cost_center = request()->cost_centre ? request()->cost_centre : 0;
+        $sub_cost_center_id = request()->sub_cost_center_id ? request()->sub_cost_center_id : 0;
         $from = request()->has('from') ? request()->get('from') : date('Y-m-01');
         $to = request()->has('to') ? request()->get('to') : date('Y-m-t');
-        $account = ChartOfAccount::find($chart_of_account_id);
+        $account = ChartOfAccount::find($chart_of_account_id); 
+        $exchangeRates = $entryItems = $unit_ids = '';
 
         $entries = [];
         $opening_balance = 0;
         if(request()->has('chart_of_account_id')){
+            $cost_centres = [];
+            if($report_type == 'pdf'){
+                $hr_unit_id = explode(",", $hr_unit_id);
+            }
+            if(count($hr_unit_id) > 0 && $cost_center){
+                for($i = 0; $i < count($hr_unit_id); $i++){
+                    $unit_ids .= $hr_unit_id[$i].',';
+                    $cost_centres[] = DB::table('pms.cost_centres')->where('hr_unit_id', $hr_unit_id[$i])->where('name', $cost_center)->first()->id;
+                }    
+            }
 
-            $fiscalYear = FiscalYear::where('start', '<=', $from)->where('end', '>=', $to)->orderBy('id', 'desc')->first();
+            $fiscalYear = FiscalYear::where('start', '<=', $from)->where('end', '>=', $to)->orderBy('id', 'desc')->first();            
             $all = getAllGroupAndLedgers();
-            $activeFiscalYear = getActiveFiscalYear(auth()->user()->costCentre->company_id);
+            //return auth()->user()->costCentre->company_id;
+            //$activeFiscalYear = getActiveFiscalYear(auth()->user()->costCentre->company_id);            
+
+            // $entryItems = EntryItem::with([
+            //     'entry.exchangeRate'
+            // ])
+            // ->whereHas('entry', function($query) use($fiscalYear){
+            //     return $query->where('date', '>=', $fiscalYear->start);
+            // })
+            // ->whereHas('entry', function($query) use($from){
+            //     return $query->where('date', '<=', $from);
+            // })
+            // ->whereHas('entry', function($query) use($activeFiscalYear){
+            //     return $query->where('fiscal_year_id', $activeFiscalYear->id);
+            // })
+            // ->get();
 
             $entryItems = EntryItem::with([
-                'entry.exchangeRate'
+                'entry.exchangeRate',
+                'costCentre.unit'
             ])
-            ->whereHas('entry', function($query) use($fiscalYear){
-                return $query->where('date', '>=', $fiscalYear->start);
+            ->whereHas('entry', function($query) use($from, $to){
+                return $query->whereBetween('date', [$from, $to]);
             })
-            ->whereHas('entry', function($query) use($from){
-                return $query->where('date', '<=', $from);
-            })
-            ->whereHas('entry', function($query) use($activeFiscalYear){
-                return $query->where('fiscal_year_id', $activeFiscalYear->id);
+            ->whereHas('costCentre', function($query) use($hr_unit_id){
+                return $query->whereIn('hr_unit_id', $hr_unit_id);
             })
             ->get();
 
-            $carryForwarded = FiscalYearClosingLedger::with([
-                'fiscalYearClosing.exchangeRate',
-                'chartOfAccount'
-            ])
-            ->whereHas('FiscalYearClosing', function($query) use($activeFiscalYear){
-                return $query->where('to_fiscal_year_id', $activeFiscalYear->id);
-            })->get();
+            //return $entryItems;
+
+            // $carryForwarded = FiscalYearClosingLedger::with([
+            //     'fiscalYearClosing.exchangeRate',
+            //     'chartOfAccount'
+            // ])
+            // ->whereHas('FiscalYearClosing', function($query) use($activeFiscalYear){
+            //     return $query->where('to_fiscal_year_id', $activeFiscalYear->id);
+            // })->get();
 
             $exchangeRates = ExchangeRate::where('currency_id', '!=', $currency_id)
             ->whereHas('entries.items', function($query) use($entryItems){
@@ -76,7 +113,9 @@ class LedgerStatementController extends Controller
             })
             ->get();
 
-            $opening_balance = ledgerClosingBalance($account->accountGroup, $account, $fiscalYear->start, date('Y-m-d', strtotime($from.' -1 days')), $currency_id, $exchangeRates, $entryItems, $all, auth()->user()->costCentre->company_id, $activeFiscalYear->id);
+            //$opening_balance = ledgerClosingBalance($account->accountGroup, $account, $fiscalYear->start, date('Y-m-d', strtotime($from.' -1 days')), $currency_id, $exchangeRates, $entryItems, $all, auth()->user()->costCentre->company_id, $activeFiscalYear->id);
+            //$opening_balance = ledgerClosingBalance2($account->accountGroup, $account, $from, date('Y-m-d', strtotime($from.' -1 days')), $currency_id, $exchangeRates, $entryItems, $all, 3, '');
+            //return $opening_balance;
 
             $entries = Entry::with([
                 'entryType',
@@ -85,16 +124,45 @@ class LedgerStatementController extends Controller
                 'exchangeRate.currency'
             ])
             ->whereBetween('date', [$from, $to])
-            ->whereHas('items', function($query) use($chart_of_account_id){
-                return $query->where('chart_of_account_id', $chart_of_account_id);
+            ->whereHas('items', function($query) use($chart_of_account_id, $cost_centres){
+                $query->where('chart_of_account_id', $chart_of_account_id);
+
+                if($cost_centres){
+                    $query->whereIn('cost_centre_id', $cost_centres)
+                    ->orWhereIn('sub_cost_center_id', $cost_centres);
+                }
+
+                return $query;
+
             })
-            ->when($hr_unit_id > 0, function($q) use ($hr_unit_id){
-                $q->whereHas('items.costCentre.unit', function($query) use($hr_unit_id){
-                    return $query->where('hr_unit_id', $hr_unit_id);
-                });
+            ->whereHas('items.costCentre.unit', function($query) use($hr_unit_id){
+                return $query->whereIn('hr_unit_id', $hr_unit_id);
             })
+            // ->when($hr_unit_id > 0, function($q) use ($hr_unit_id){
+            //     $q->whereHas('items.costCentre.unit', function($query) use($hr_unit_id){
+            //         return $query->where('hr_unit_id', $hr_unit_id);
+            //     });
+            // })
             ->orderBy('date','asc')
             ->get();
+
+            // $entries1 = [];
+            // foreach($entries as $entry){
+            //     $entries1[] = $entry->items[0]->costCentre->hr_unit_id;
+            // }
+
+            // sort($entries1);
+
+            // $p = '';
+            // for($i = 0; $i < count($hr_unit_id); $i++){
+            //     foreach($entries as $entry){                
+            //         if($entry->items[0]->costCentre->hr_unit_id == $hr_unit_id[$i]){
+            //             $p .= $entry->items[0]->costCentre->unit->hr_unit_short_name."\n";
+            //         }
+            //     }
+            // }
+
+            // return $p;
         }
 
         try {
@@ -105,12 +173,20 @@ class LedgerStatementController extends Controller
                 'to' => $to,
                 'accountDefaultSettings' => accountDefaultSettings(),
                 'account' => $account,
-                'opening_balance' => $opening_balance,
+                //'opening_balance' => $opening_balance,
                 'currency' => Currency::find($currency_id),
                 'currencyTypes' => CurrencyType::with(['currencies'])->get(),
                 'entries' => $entries,
-                'units' => Unit::select('hr_unit_name', 'hr_unit_id')->where('hr_unit_id','<>',5)->get()
+                //'entries1' => $entries1,
+                'exchangeRates' => $exchangeRates,
+                'entryItems' => $entryItems,
+                'unit_ids' => $hr_unit_id,
+                'currency_id' => $currency_id,
+                'units' => Unit::select('hr_unit_name', 'hr_unit_id')->where('hr_unit_id','<>',5)->get(),
+                'pdf_link' => url('accounting/ledger-statement?report_type=pdf&cost_centre='.$cost_center.'&sub_cost_center_id='.$sub_cost_center_id.'&currency_id='.$currency_id.'&chart_of_account_id='.$chart_of_account_id.'&from='.$from.'&to='.$to.'&hr_unit_id='. rtrim($unit_ids, ','))
             ];
+
+            //return $data;
 
             if(request()->has('report_type') && request()->get('report_type') == 'pdf'){
                 return viewMPDF('accounting.backend.pages.reports.ledgerStatements.pdf', $data, $title, $title, 'a4', 'L');

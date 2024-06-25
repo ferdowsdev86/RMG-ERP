@@ -42,7 +42,7 @@ class LTL extends Model
         'created_at', 'updated_at'
     ];
 
-    protected $appends = ['unit_name', 'bank_name', 'currency', 'status'];
+    protected $appends = ['unit_name', 'bank_name', 'currency', 'status', 'draw_amount'];
 
 
     /**
@@ -67,7 +67,13 @@ class LTL extends Model
 
     public function getStatusAttribute()
     {
-        return !is_null($this->journal_master_id) ? 'active' : 'inactive';
+        return 'active';
+        // return !is_null($this->journal_master_id) ? 'active' : 'inactive';
+    }
+
+    public function getDrawAmountAttribute()
+    {
+        return $this->draws->sum('draw_amount');
     }
 
     /**
@@ -85,6 +91,11 @@ class LTL extends Model
      *************************************
      * ***********************************
      */
+    public function draws()
+    {
+        return $this->hasMany(LTLDraw::class, 'ltl_id', 'id');
+    }
+
     public function installments()
     {
         return $this->hasMany(LTLInstallment::class, 'ltl_id', 'id');

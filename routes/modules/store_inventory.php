@@ -59,6 +59,11 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::put('/{id}', 'GateInController@update');
         Route::get('/list', 'GateInController@list');
     });
+
+    // TRANSFER RECEIVES
+    Route::get('/transfer-receives', 'TransferReceiveController@index');
+    Route::get('/transfer-receives/list', 'TransferReceiveController@listData');
+
     Route::group(['prefix' => 'challan_received'], function () {
         Route::resource('/', ChallanReceivedController::class);
         Route::get('/list', 'ChallanReceivedController@list');

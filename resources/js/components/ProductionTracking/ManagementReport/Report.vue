@@ -563,7 +563,7 @@ export default {
 
                 this.received_data.data = response.data;
 
-                console.log(this.received_data);
+                // console.log(this.received_data);
 
             })
             .catch((error) => {
@@ -597,7 +597,8 @@ export default {
     },
     mounted() {
         this.loader = true;
-        console.log(this.fields);
+        // console.log(this.fields);
+        this.fields.cut_to_ship_modify = this.attributes.cut_to_ship_modify;
         this.reportPreview();
     },
 };

@@ -92,7 +92,7 @@
                                                         {{ po.po_ex_fty }}
                                                     </td>
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.po_qty }}</td>
-                                                    <td style="text-align:center;" :style="po.bg_color">
+                                                    <td style="text-align:center;" :style="po.po_opr_color == '1'?'background:#f7f7d9;':''">
                                                         <a v-if="Math.abs(po.po_cutting) > 0 || viewType == 'edit'" class="cursor-pointer" @click="onClickProductionHistory(po, '1')">
                                                             {{ Math.abs(po.po_cutting) > 0 ? po.po_cutting : 0 }}
                                                         </a>
@@ -104,7 +104,7 @@
                                                         </a>
                                                         <a v-else>0</a>
                                                     </td>
-                                                    <td style="text-align:center;" :style="po.bg_color">
+                                                    <td style="text-align:center;" :style="po.po_opr_color == '2'?'background:#f7f7d9;':''">
                                                         <a v-if="Math.abs(po.po_cutting) > 0 || viewType == 'edit'" @click="onClickProductionHistory(po, '2')" :class="parseInt(po.po_cutting) > 0 && parseInt(po.po_sewing) > parseInt(po.po_cutting)?'text-red fwb':''" class="cursor-pointer">
                                                             {{ Math.abs(po.po_sewing) > 0 ? po.po_sewing : 0 }}
                                                         </a>
@@ -116,7 +116,7 @@
                                                         </a>
                                                         <a v-else>0</a>
                                                     </td>
-                                                    <td style="text-align:center;" :style="po.bg_color">
+                                                    <td style="text-align:center;" :style="po.po_opr_color == '9'?'background:#f7f7d9;':''">
                                                         <a v-if="Math.abs(po.po_wash) > 0 || viewType == 'edit'" class="cursor-pointer" @click="onClickProductionHistory(po, '9')" style="text-align:center;" :class="parseInt(po.po_cutting) > 0 && parseInt(po.po_wash) > parseInt(po.po_sewing)?'text-red fwb':''">
                                                             {{ Math.abs(po.po_wash) > 0 ? po.po_wash : 0 }}
                                                         </a>
@@ -128,7 +128,7 @@
                                                         </a>
                                                         <a v-else>0</a>
                                                     </td>
-                                                    <td style="text-align:center;" :style="po.bg_color">
+                                                    <td style="text-align:center;" :style="po.po_opr_color == '3'?'background:#f7f7d9;':''">
                                                         <a v-if="Math.abs(po.po_finishing) > 0 || viewType == 'edit'"  class="cursor-pointer" @click="onClickProductionHistory(po, '3')" :class="parseInt(po.po_wash) > 0 && parseInt(po.po_finishing) > parseInt(po.po_wash)?'text-red fwb':''">
                                                             {{ Math.abs(po.po_finishing) > 0 ? po.po_finishing : 0 }}
                                                         </a>

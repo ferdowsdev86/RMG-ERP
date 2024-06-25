@@ -25,7 +25,7 @@ class LTLInstallment extends Model
     const STATUS_PROVISIONED = 1;
     const STATUS_PAID = 2;
 
-    protected $appends = ['is_changed', 'edit_mode', 'backup', 'principal_provision_status', 'interest_provision_status'];
+    protected $appends = ['is_changed', 'edit_mode', 'backup', 'principal_provision_status', 'interest_provision_status', 'editable'];
 
     /**
      * ***********************************
@@ -68,8 +68,19 @@ class LTLInstallment extends Model
     {
         return [
             'installment_date' => $this->installment_date,
-            'interest' => $this->interest
+            'interest' => $this->interest,
+            'interest_rate' => $this->interest_rate,
         ];
+    }
+
+    /**
+     * By default return false value
+     *
+     * @return boolean
+     */
+    public function getEditableAttribute()
+    {
+        return is_null($this->interest_journal_master_id) && is_null($this->principal_journal_master_id) ? true : false;
     }
 
     /**

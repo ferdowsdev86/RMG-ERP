@@ -118,8 +118,11 @@
                                                                         <!-- <a v-if="parseInt(row.encash_type) === 1 && parseInt(row.renew_alert) !== 1" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                             @click="editItem(row,options.responseData.indexOf(row))"><i class="ace-icon fa fa-edit text-primary bigger-120"></i> <span class="text-black">Edit</span>
                                                                         </a> -->
-                                                                        <a v-if="row.status == 'inactive'" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        <!-- <a v-if="row.status == 'inactive'" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                             @click="activateModal(row)"><i class="las la-check-square text-success bigger-120"></i> <span class="text-black">Activate</span>
+                                                                        </a> -->
+                                                                        <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                            @click="viewDraws(row)"><i class="ace-icon fa fa-eye text-success bigger-120"></i> <span class="text-black">Draws</span>
                                                                         </a>
                                                                         <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                             @click="viewItem(row)"><i class="ace-icon fa fa-eye text-warning bigger-120"></i> <span class="text-black">View</span>
@@ -228,6 +231,15 @@
                                                 <label for="payment_frequency">Loan Type</label>
                                                 <small v-if="errors.loan_type" class="text-danger">{{ errors.loan_type[0] }}</small>
                                             </div>
+                                        </div> 
+                                        <div class="col-md-3 mb-3">
+                                            <div class="form-group has-float-label has-required">
+                                                <v-select v-model="fields.payment_frequency" :disabled="fields.id ? true : false" :options="[{label: 'Monthly', value: 'monthly'}, {label: 'Quarterly', value: 'quarterly'}]" label="label"
+                                                    :reduce="(item) => item.value" id="payment_frequency" placeholder="Select Please a Frequency">
+                                                </v-select>
+                                                <label for="payment_frequency">Payment Frequency</label>
+                                                <small v-if="errors.payment_frequency" class="text-danger">{{ errors.payment_frequency[0] }}</small>
+                                            </div>
                                         </div>
                                         <div class="col-md-3 mb-3">
                                             <div class="form-group has-float-label has-required">
@@ -254,7 +266,7 @@
                                         <div class="col-md-3 mb-3">
                                             <div class="form-group has-float-label has-required">
                                                 <input type="number" v-model="fields.total_number_of_quarter" class="form-control text-right" min="1" id="total_number_of_quarter" readonly>
-                                                <label for="total_number_of_quarter">Total Number of Quater</label>
+                                                <label for="total_number_of_quarter">Total Number of {{ fields.payment_frequency == 'quarterly' ? 'Quarters' : 'Months' }}</label>
                                                 <small v-if="errors.total_number_of_quarter" class="text-danger">{{ errors.total_number_of_quarter[0] }}</small>
                                             </div>
                                         </div>
@@ -294,16 +306,7 @@
                                                 <label for="interest_rate">Interest Rate</label>
                                                 <small v-if="errors.interest_rate" class="text-danger">{{ errors.interest_rate[0] }}</small>
                                             </div>
-                                        </div>
-                                        <div class="col-md-3 mb-3">
-                                            <div class="form-group has-float-label has-required">
-                                                <v-select v-model="fields.payment_frequency" :disabled="fields.id ? true : false" :options="[{label: 'Monthly', value: 'monthly'}, {label: 'Quarterly', value: 'quarterly'}]" label="label"
-                                                    :reduce="(item) => item.value" id="payment_frequency" placeholder="Select Please a Frequency">
-                                                </v-select>
-                                                <label for="payment_frequency">Payment Frequency</label>
-                                                <small v-if="errors.payment_frequency" class="text-danger">{{ errors.payment_frequency[0] }}</small>
-                                            </div>
-                                        </div>
+                                        </div>                                        
                                         <div class="col-md-3 mb-3">
                                             <div class="form-group has-float-label has-required">
                                                 <input type="number" v-model="fields.grace_period"  class="form-control text-right" min="1" id="grace_period">
@@ -314,7 +317,7 @@
                                         <div class="col-md-3 mb-3">
                                             <div class="form-group has-float-label has-required">
                                                 <input type="number" v-model="fields.only_interest_payable_quarter" readonly class="form-control text-right" min="1" id="only_interest_payable_quarter">
-                                                <label for="only_interest_payable_quarter">Only Interest Payable Quarter</label>
+                                                <label for="only_interest_payable_quarter">{{ fields.payment_frequency == 'quarterly' ? 'Only Interest Payable Quarter' : 'Monthly Interest Payable' }}</label>
                                                 <small v-if="errors.only_interest_payable_quarter" class="text-danger">{{ errors.only_interest_payable_quarter[0] }}</small>
                                             </div>
                                         </div>
@@ -365,9 +368,9 @@
                                                 <td colspan="2">{{ currencyFormat(this.totalInterestAmount, currencyCode, 'en-US') }}</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="1" class="text-left">Only Interest Payable Quarter</th>
+                                                <th colspan="1" class="text-left">{{ fields.payment_frequency == 'quarterly' ? 'Only Interest Payable Quarter' : 'Monthly Interset Payable' }}</th>
                                                 <td colspan="2">{{ quarterTillGracePeriod }}</td>
-                                                <th colspan="1" class="text-left">Total Number of Quarter</th>
+                                                <th colspan="1" class="text-left">Total Number of Instalments</th>
                                                 <td colspan="2">{{ totalNumberOfQuarter }}</td>
                                             </tr>
                                         </tbody>
@@ -477,12 +480,18 @@
                                             <tr>
                                                 <th colspan="1" class="text-left">Loan Period</th>
                                                 <td colspan="2">{{ viewData.loan_period }} Years</td>
-                                                <th colspan="1" class="text-left">Interest Rate</th>
-                                                <td colspan="2">{{ viewData.interest_rate }}</td>
-                                            </tr>
-                                            <tr>
                                                 <th colspan="1" class="text-left">Grace Period</th>
                                                 <td colspan="2">{{ viewData.grace_period }} Years</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Interest Rate Fixed</th>
+                                                <td colspan="2">{{ viewData.interest_rate_fixed }}%</td>
+                                                <th colspan="1" class="text-left">Interest Rate SOFR</th>
+                                                <td colspan="2">{{ viewData.interest_rate_sofr }}%</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Interest Rate</th>
+                                                <td colspan="2">{{ viewData.interest_rate }}%</td>
                                                 <th colspan="1" class="text-left">Interest Amount</th>
                                                 <td colspan="2">{{ currencyFormat(viewData.interest_amount, viewData.currency, 'en-US') }}</td>
                                             </tr>
@@ -491,6 +500,12 @@
                                                 <td colspan="2">{{ viewData.grace_period_quarter }}</td>
                                                 <th colspan="1" class="text-left">Total Number of Quarter</th>
                                                 <td colspan="2">{{ viewData.total_quarter }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Loan Type</th>
+                                                <td colspan="2" style="text-transform: uppercase;">{{ viewData.loan_type }}</td>
+                                                <th colspan="1" class="text-left">Frequency</th>
+                                                <td colspan="2" style="text-transform: uppercase;">{{ viewData.payment_frequency }}</td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -558,6 +573,124 @@
             </div>
         </div>
         <!-- End of Loan View Modal -->
+        <!-- Loan View Draws Modal -->
+        <div id="view-draw-modal" v-if="viewDrawsModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+            class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
+            <div class="modal-dialog modal-xl right-modal-width" role="document" >
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title right-modal-title text-center capitalize text-white" id="modal-title-right"><i class="fa fa-plus-square"></i> {{ modalTitle }} </h5>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <form id="sampleModal">
+                            <div class="modal-body" style="padding: 10px 0 0 0;">
+                                <div v-if="viewData" style="border-top: 1px solid #efefef; margin-top: 30px; padding-top: 30px;">
+                                    <h3 class="text-center">Loan Details</h3>
+                                    <table class="table table-bordered table-sm">
+                                        <tbody>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Loan Code</th>
+                                                <td colspan="2">{{ viewDrawsData.code }}</td>
+                                                <th colspan="1" class="text-left">Start Date</th>
+                                                <td colspan="2">{{ viewDrawsData.start_date }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Unit</th>
+                                                <td colspan="2">{{ viewDrawsData.unit_name }}</td>
+                                                <th colspan="1" class="text-left">End Date</th>
+                                                <td colspan="2">{{ viewDrawsData.end_date }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Bank Name</th>
+                                                <td colspan="2">{{ viewDrawsData.bank_name }}</td>
+                                                <th colspan="1" class="text-left">Loan Amount</th>
+                                                <td colspan="2">{{ currencyFormat(viewDrawsData.principal, viewDrawsData.currency, 'en-US') }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Loan Period</th>
+                                                <td colspan="2">{{ viewDrawsData.loan_period }} Years</td>
+                                                <th colspan="1" class="text-left">Grace Period</th>
+                                                <td colspan="2">{{ viewDrawsData.grace_period }} Years</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Interest Rate Fixed</th>
+                                                <td colspan="2">{{ viewDrawsData.interest_rate_fixed }}%</td>
+                                                <th colspan="1" class="text-left">Interest Rate SOFR</th>
+                                                <td colspan="2">{{ viewDrawsData.interest_rate_sofr }}%</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Interest Rate</th>
+                                                <td colspan="2">{{ viewDrawsData.interest_rate }}%</td>
+                                                <th colspan="1" class="text-left">Interest Amount</th>
+                                                <td colspan="2">{{ currencyFormat(viewDrawsData.interest_amount, viewDrawsData.currency, 'en-US') }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Only Interest Payable Quarter</th>
+                                                <td colspan="2">{{ viewDrawsData.grace_period_quarter }}</td>
+                                                <th colspan="1" class="text-left">Total Number of Quarter</th>
+                                                <td colspan="2">{{ viewDrawsData.total_quarter }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Loan Type</th>
+                                                <td colspan="2" style="text-transform: uppercase;">{{ viewDrawsData.loan_type }}</td>
+                                                <th colspan="1" class="text-left">Frequency</th>
+                                                <td colspan="2" style="text-transform: uppercase;">{{ viewDrawsData.payment_frequency }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <button type="button" class="btn btn-sm btn-success pull-right" v-if="viewDrawsData.loan_type == 'deg'" @click="createNewDrawFields">New Draw</button>
+                                    <table class="table table-bordered table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-left table-title">Serial</th>
+                                                <th class="text-right table-title">Date</th>
+                                                <th class="text-right table-title">Amount</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-if="viewDrawsData.draws.length > 0">
+                                                <tr v-for="(item, p) in viewDrawsData.draws">
+                                                    <td class="text-right">{{ p + 1 }}</td>
+                                                    <td class="text-right">{{ item.draw_date }}</td>
+                                                    <td class="text-right">{{ currencyFormat(item.draw_amount, viewDrawsData.currency, 'en-US') }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td colspan="2" class="text-right" style="font-weight: 700;">Total</td>
+                                                    <td class="text-right" style="font-weight: 700;">{{ currencyFormat(viewDrawsData.draw_amount, viewDrawsData.currency, 'en-US') }}</td>
+                                                </tr>
+                                            </template>
+                                            <template v-else>
+                                                <tr>
+                                                    <td colspan="3" class="text-center text-warning">No Draw Found!</td>
+                                                </tr>
+                                            </template>
+                                            <tr v-if="newDrawField != null">
+                                                <td class="text-right">
+                                                    <input type="date" class="form-control" v-model="newDrawField.draw_date">
+                                                </td>
+                                                <td class="text-right">
+                                                    <input type="text" class="form-control" v-model="newDrawField.draw_amount">
+                                                </td>
+                                                <td class="text-right">
+                                                    <button type="button" class="btn btn-sm btn-danger" @click="newDrawField = null">Cancel</button>
+                                                    <button type="button" class="btn btn-sm btn-success" @click="createNewDraw(viewDrawsData)">Create New Draw</button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="row pt-3">
+                                    <div class="col-md-12 text-right">
+                                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="viewDrawsModal = false; newDrawField = null"><i class="las la-times"></i> Close</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End of Loan View Draws Modal -->
         
         <!-- Loan Edit Modal -->
         <div id="edit-modal" v-if="editModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
@@ -575,40 +708,52 @@
                                     <table class="table table-bordered table-sm">
                                         <tbody>
                                             <tr>
-                                                <th colspan="2" class="text-left">Loan Code</th>
-                                                <td colspan="1">{{ editData.code }}</td>
+                                                <th colspan="1" class="text-left">Loan Code</th>
+                                                <td colspan="2">{{ editData.code }}</td>
                                                 <th colspan="1" class="text-left">Start Date</th>
                                                 <td colspan="2">{{ editData.start_date }}</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="2" class="text-left">Unit</th>
-                                                <td colspan="1">{{ editData.unit_name }}</td>
+                                                <th colspan="1" class="text-left">Unit</th>
+                                                <td colspan="2">{{ editData.unit_name }}</td>
                                                 <th colspan="1" class="text-left">End Date</th>
                                                 <td colspan="2">{{ editData.end_date }}</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="2" class="text-left">Bank Name</th>
-                                                <td colspan="1">{{ editData.bank_name }}</td>
+                                                <th colspan="1" class="text-left">Bank Name</th>
+                                                <td colspan="2">{{ editData.bank_name }}</td>
                                                 <th colspan="1" class="text-left">Loan Amount</th>
                                                 <td colspan="2">{{ currencyFormat(editData.principal, editData.currency, 'en-US') }}</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="2" class="text-left">Loan Period</th>
-                                                <td colspan="1">{{ editData.loan_period }} Years</td>
-                                                <th colspan="1" class="text-left">Interest Rate</th>
-                                                <td colspan="2">{{ editData.interest_rate }}</td>
+                                                <th colspan="1" class="text-left">Loan Period</th>
+                                                <td colspan="2">{{ editData.loan_period }} Years</td>
+                                                <th colspan="1" class="text-left">Grace Period</th>
+                                                <td colspan="2">{{ editData.grace_period }} Years</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="2" class="text-left">Grace Period</th>
-                                                <td colspan="1">{{ editData.grace_period }} Years</td>
+                                                <th colspan="1" class="text-left">Interest Rate Fixed</th>
+                                                <td colspan="2">{{ editData.interest_rate_fixed }}%</td>
+                                                <th colspan="1" class="text-left">Interest Rate SOFR</th>
+                                                <td colspan="2">{{ editData.interest_rate_sofr }}%</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Interest Rate</th>
+                                                <td colspan="2">{{ editData.interest_rate }}%</td>
                                                 <th colspan="1" class="text-left">Interest Amount</th>
                                                 <td colspan="2">{{ currencyFormat(editData.interest_amount, editData.currency, 'en-US') }}</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="2" class="text-left">Only Interest Payable Quarter</th>
-                                                <td colspan="1">{{ editData.grace_period_quarter }}</td>
+                                                <th colspan="1" class="text-left">Only Interest Payable Quarter</th>
+                                                <td colspan="2">{{ editData.grace_period_quarter }}</td>
                                                 <th colspan="1" class="text-left">Total Number of Quarter</th>
                                                 <td colspan="2">{{ editData.total_quarter }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Loan Type</th>
+                                                <td colspan="2" style="text-transform: uppercase;">{{ editData.loan_type }}</td>
+                                                <th colspan="1" class="text-left">Frequency</th>
+                                                <td colspan="2" style="text-transform: uppercase;">{{ editData.payment_frequency }}</td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -626,7 +771,7 @@
                                                 <th class="text-right table-title">Interest</th>
                                                 <th class="text-right table-title">Principal</th>
                                                 <th class="text-right table-title">Out Standing</th>
-                                                <th class="text-right table-title">Action</th>
+                                                <th class="text-center table-title">Action</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -636,13 +781,13 @@
                                                     <template v-if="!payment.edit_mode">
                                                         <span :class="{'text-red': editData.installments[p].is_date_edited == 1 || editData.installments[p].installment_date != editData.installments[p].backup.installment_date}">{{ editData.installments[p].installment_date }}</span>
                                                     </template>
-                                                    <input v-else :disabled="!payment.edit_mode" type="date" v-model="editData.installments[p].installment_date" class="form-control" :id="`installment_date_${p}`">
+                                                    <input v-else :disabled="!payment.edit_mode" type="date" v-model="editData.installments[p].installment_date" class="form-control" :id="`installment_date_${p}`" @input="effectChangeOnInstallments(p)">
                                                 </td>
                                                 <td class="text-right">
                                                     <template v-if="!payment.edit_mode">
                                                         <span :class="{'text-red': editData.installments[p].is_interest_edited == 1 || editData.installments[p].interest_rate != editData.installments[p].backup.interest_rate}">{{ editData.installments[p].interest_rate }}%</span>
                                                     </template>
-                                                    <input v-else :disabled="!payment.edit_mode" style="text-align: right;" type="number" v-model="editData.installments[p].interest_rate" class="form-control" :id="`interest_${p}`">
+                                                    <input v-else :disabled="!payment.edit_mode" style="text-align: right;" type="number" v-model="editData.installments[p].interest_rate" class="form-control" :id="`interest_${p}`" @input="effectChangeOnInstallments(p)">
                                                 </td>
                                                 <td class="text-right">
                                                     <template v-if="!payment.edit_mode">
@@ -655,13 +800,14 @@
                                                     
                                                 </td>
                                                 <td class="text-right">{{ currencyFormat(payment.outstanding, editData.currency, 'en-US') }}</td>
-                                                <td>
+                                                <td v-if="payment.editable">
                                                     <button type="button" class="btn btn-sm btn-info" v-if="!payment.edit_mode" @click="editAction(p)">Edit</button>
                                                     <template v-else>
                                                         <button type="button" class="btn btn-sm btn-warning" @click="cancelAction(p)">Cancel</button>
                                                         <button type="button" class="btn btn-sm btn-success" @click="saveAction(p)">Save</button>
                                                     </template>
                                                 </td>
+                                                <td v-else>&nbsp;</td>
                                             </tr>
                                             <tr>
                                                 <td colspan="3">&nbsp;</td>
@@ -767,6 +913,7 @@
 </template>
 
 <script>
+import { error } from 'jquery';
 import moment from 'moment';
 export default {
     name:'LTL',
@@ -778,6 +925,7 @@ export default {
             btnDisable: true,
             draftArea: false,
             quarterDates: [],
+            monthDates: [],
             paymentTable: [],
             totalInterestAmount: 0,
             totalPrincipalAmount: 0,
@@ -786,6 +934,7 @@ export default {
             totalInterestWithTotalPrincipal: 0,
             dialog: false,
             viewModal: false,
+            viewDrawsModal: false,
             renewAlertModal: false,
             confirmModal: false,
             renewalData: [],
@@ -796,6 +945,7 @@ export default {
                 unit_id: '',
                 loan_type: 'deg',
                 payment_frequency: 'quarterly',
+                // payment_frequency_limit: 90,
                 loan_periods: 7,
                 start_date: '',
                 end_date: '',
@@ -809,7 +959,9 @@ export default {
                 interest_amount: '',
                 currency_id: ''
             },
+            payment_frequency_limit: 90,
             viewData: {},
+            viewDrawsData: {},
             editData: {},
             editModal: false,
             updateData: {},
@@ -865,6 +1017,22 @@ export default {
                         textAlign:'center'
                     },
                     {
+                        title: "Loan Type",
+                        type: "text",
+                        key: 'loan_type',
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Frequency",
+                        type: "text",
+                        key: 'payment_frequency',
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
                         title: "Start Date",
                         type: "text",
                         key: 'start_date',
@@ -897,9 +1065,17 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "Principal",
+                        title: "Loan Amount",
                         type: "text",
                         key: "principal",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'right'
+                    },
+                    {
+                        title: "Draw Amount",
+                        type: "text",
+                        key: "draw_amount",
                         isVisible: true,
                         orderable: true,
                         textAlign:'right'
@@ -987,6 +1163,7 @@ export default {
                 filter: {},
             },
             activation: [],
+            newDrawField: null,
         };
     },
     props: ['attributes'],
@@ -1021,8 +1198,12 @@ export default {
             return bank;
         },
         totalNumberOfQuarter() {
+            let freequency_period = 90;
+            if(this.fields.payment_frequency == 'monthly'){
+                freequency_period = 30;
+            }
             if (this.fields.loan_periods != '' || this.fields.loan_periods != null) {
-                let x = parseFloat(this.fields.loan_periods || 0) * 360 / 90;
+                let x = parseFloat(this.fields.loan_periods || 0) * 360 / freequency_period;
 
                 this.fields.total_number_of_quarter = x;
 
@@ -1035,8 +1216,13 @@ export default {
         },
         quarterTillGracePeriod() {
 
+            let freequency_period = 90;
+            if(this.fields.payment_frequency == 'monthly'){
+                freequency_period = 30;
+            }
+
             if (this.fields.grace_period != '' || this.fields.grace_period != null) {
-                let x = parseFloat(this.fields.grace_period || 0) * 360 / 90;
+                let x = parseFloat(this.fields.grace_period || 0) * 360 / freequency_period;
 
                 // this.$nextTick(() => {
                     this.fields.only_interest_payable_quarter = x
@@ -1110,38 +1296,80 @@ export default {
             if (this.fields.interest_rate == NaN) {
                 this.fields.interest_rate = 0;
             }
-        }
+        },
+        "fields.payment_frequency": function () {
+            this.fields.payment_frequency = this.fields.payment_frequency;
+            console.log(this.fields.payment_frequency);
+            if(this.fields.payment_frequency == 'quarterly'){
+                this.payment_frequency_limit = 90;
+            }
+
+            if(this.fields.payment_frequency == 'monthly'){
+                this.payment_frequency_limit = 30;
+            }
+        },
     },
 
     methods: {
-        editAction(key) {
-            this.editData.installments[key].edit_mode = true;
-        },
-        cancelAction(key) {
-            this.editData.installments[key].edit_mode = false;
-            this.editData.installments[key].installment_date = this.editData.installments[key].backup.installment_date;
-            this.editData.installments[key].interest = this.editData.installments[key].backup.interest;
+        effectChangeOnInstallments(key) {
+            console.log("fires: " + key)
 
-            let installments = this.editData.installments;
-            this.editData.installments[key].is_changed = false;
-
-            let lastKey = installments.length - 1
-            for(let x = key + 1; x <= lastKey; x++) {
-                let prevKey = x - 1;
-                console.log(prevKey)
-                let previousQuarter = installments[prevKey];
-                let previousQuarterDate = previousQuarter.installment_date;
-                let momentifyPreviousQuarterDate = moment(previousQuarterDate);
-
-                this.editData.installments[x].installment_date = momentifyPreviousQuarterDate.add(90, 'days').format('YYYY-MM-DD');
-                this.editData.installments[x].is_changed = false;
+            if(this.editData.payment_frequency == 'quarterly'){
+                this.payment_frequency_limit = 90;
             }
-        },
-        saveAction(key) {
-            this.editData.installments[key].edit_mode = false;
+
+            if(this.editData.payment_frequency == 'monthly'){
+                this.payment_frequency_limit = 30;
+            }
+
+            console.log(this.editData.payment_frequency);
+
+            // let data = Object.values(this.editData);
+            let prevKey = key - 1;
+            let installments = this.editData.installments;
+
+            let previousQuarter = installments[prevKey];
+            let previousQuarterDate = previousQuarter.installment_date;
+            let momentifyPreviousQuarterDate = moment(previousQuarterDate);
+
+            let currentQuarter = installments[key];
+            let currentQuarterDate = currentQuarter.installment_date;
+            let momentifyCurrentQuarterDate = moment(currentQuarterDate);
+
+            let currentQuarterDays = momentifyCurrentQuarterDate.diff(momentifyPreviousQuarterDate, 'days') 
+
+            // let interestAmount = (parseFloat(previousQuarter.outstanding) * parseFloat(this.editData.interest_rate) / 100) / 360 * currentQuarterDays
+
+            // this.editData.installments[key].installment_date = currentQuarterDate;
+            // this.editData.installments[key].interest = this.floating2Point(interestAmount);
+            // this.editData.installments[key].is_changed = true;
+            
+            // let lastKey = installments.length - 1
+            // for(let x = key + 1; x <= lastKey; x++) {
+            //     let prevKey = x - 1;
+            //     let previousQuarter = installments[prevKey];
+            //     let previousQuarterDate = previousQuarter.installment_date;
+            //     let momentifyPreviousQuarterDate = moment(previousQuarterDate);
+
+            //     let currentQuarter = installments[x];
+            //     let currentQuarterDate = currentQuarter.installment_date;
+            //     let momentifyCurrentQuarterDate = moment(currentQuarterDate);
+
+            //     let interestAmount = (parseFloat(previousQuarter.outstanding) * parseFloat(this.editData.interest_rate) / 100) / 360 * 90
+
+            //     this.editData.installments[x].installment_date = momentifyCurrentQuarterDate.add(90, 'days').format('YYYY-MM-DD');
+            //     this.editData.installments[x].interest = this.floating2Point(interestAmount);
+            //     this.editData.installments[x].is_changed = true;
+            // }
+
+            // this.editData.installments[key].edit_mode = false;
 
             let data = Object.values(this.editData);
-            let installments = this.editData.installments;
+            // let installments = this.editData.installments;
+
+            let interestRate = this.editData.installments[key].interest_rate;
+            let interestAmount = (parseFloat(this.editData.installments[key - 1].outstanding) * parseFloat(interestRate) / 100) / 360 * currentQuarterDays
+            this.editData.installments[key].interest = this.floating2Point(interestAmount);
 
             this.editData.installments[key].is_changed = true;
 
@@ -1152,9 +1380,87 @@ export default {
                 let previousQuarterDate = previousQuarter.installment_date;
                 let momentifyPreviousQuarterDate = moment(previousQuarterDate);
 
-                this.editData.installments[x].installment_date = momentifyPreviousQuarterDate.add(90, 'days').format('YYYY-MM-DD');
+                this.editData.installments[x].interest_rate = interestRate;
+
+                let interestAmount = (parseFloat(previousQuarter.outstanding) * parseFloat(interestRate) / 100) / 360 * this.payment_frequency_limit
+                this.editData.installments[x].interest = this.floating2Point(interestAmount);
+
+                this.editData.installments[x].installment_date = momentifyPreviousQuarterDate.add(this.payment_frequency_limit, 'days').format('YYYY-MM-DD');
                 this.editData.installments[x].is_changed = true;
             }
+        },
+
+        async createNewDraw(data) {
+            await axios.post(`ltl/${data.id}/draws`, this.newDrawField)
+                        .then(res => {
+                            if (res.status == 201) {
+                                this.viewDrawsData.draws.push(res.data.data);
+
+                                this.viewDrawsData.draw_amount = parseFloat(this.viewDrawsData.draw_amount) + parseFloat(res.data.data.draw_amount);
+
+                                this.newDrawField = null;
+                                $.notify('New draws created', 'success');
+                            }
+                        })
+                        .catch(err => {
+                            console.log(err)
+                            if (err && err.response && err.response.data && err.response.data.message) {
+                                $.notify(err.response.data.message, 'error');
+                            }
+                        })
+        },
+        createNewDrawFields() {
+            this.newDrawField = {
+                'draw_date': '',
+                'draw_amount': 0
+            }
+        },
+        editAction(key) {
+            this.editData.installments[key].edit_mode = true;
+        },
+        cancelAction(key) {
+            this.editData.installments[key].edit_mode = false;
+            this.editData.installments[key].installment_date = this.editData.installments[key].backup.installment_date;
+            this.editData.installments[key].interest = this.editData.installments[key].backup.interest;
+            this.editData.installments[key].interest_rate = this.editData.installments[key].backup.interest_rate;
+
+            let installments = this.editData.installments;
+            this.editData.installments[key].is_changed = false;
+
+            let lastKey = installments.length - 1
+            for(let x = key + 1; x <= lastKey; x++) {
+                let prevKey = x - 1;
+                // console.log(prevKey)
+                let previousQuarter = installments[prevKey];
+                let previousQuarterDate = previousQuarter.installment_date;
+                let momentifyPreviousQuarterDate = moment(previousQuarterDate);
+                this.editData.installments[x].interest_rate = this.editData.installments[key].interest_rate
+
+                let interestAmount = (parseFloat(previousQuarter.outstanding) * parseFloat(this.editData.installments[key].interest_rate) / 100) / 360 * this.payment_frequency_limit
+                this.editData.installments[x].interest = this.floating2Point(interestAmount);
+
+                this.editData.installments[x].installment_date = momentifyPreviousQuarterDate.add(this.payment_frequency_limit, 'days').format('YYYY-MM-DD');
+                this.editData.installments[x].is_changed = false;
+            }
+        },
+        saveAction(key) {
+            this.editData.installments[key].edit_mode = false;
+
+            // let data = Object.values(this.editData);
+            // let installments = this.editData.installments;
+
+            // this.editData.installments[key].is_changed = true;
+
+            // let lastKey = installments.length - 1
+            // for(let x = key + 1; x <= lastKey; x++) {
+            //     let prevKey = x - 1;
+            //     let previousQuarter = installments[prevKey];
+            //     let previousQuarterDate = previousQuarter.installment_date;
+            //     let momentifyPreviousQuarterDate = moment(previousQuarterDate);
+
+            //     this.editData.installments[x].installment_date = momentifyPreviousQuarterDate.add(90, 'days').format('YYYY-MM-DD');
+            //     this.editData.installments[x].is_changed = true;
+            // }
         },
         // installmentDateChange(key) {
         //     let data = Object.values(this.editData);
@@ -1252,7 +1558,7 @@ export default {
                 error++;
             }
             if (this.fields.total_number_of_quarter.length == 0) {
-                this.errors.total_number_of_quarter = ['Quarter number is not defined']
+                this.errors.total_number_of_quarter = ['Instalment number is not defined']
                 error++;
             }
             // if (this.fields.only_interest_payable_quarter.length == 0) {
@@ -1288,7 +1594,7 @@ export default {
                         let x = {
                             'serial': i + 1,
                             'date': this.quarterDates[i],
-                            'interest_amount': (outStandingBalance * interestRate / 100) / 360 * 90,
+                            'interest_amount': (outStandingBalance * interestRate / 100) / 360 * this.payment_frequency_limit,
                             'principal': 0,
                             'outstanding_amount': outStandingBalance
                         };
@@ -1304,7 +1610,7 @@ export default {
                         let x = {
                             'serial': i + 1,
                             'date': this.quarterDates[i],
-                            'interest_amount': this.floating2Point((outStandingBalance * this.fields.interest_rate / 100) / 360 * 90),
+                            'interest_amount': this.floating2Point((outStandingBalance * this.fields.interest_rate / 100) / 360 * this.payment_frequency_limit),
                             'principal': principalQuarterAmount,
                             'outstanding_amount': this.floating2Point(outStandingBalance - principalQuarterAmount)
                         }
@@ -1315,7 +1621,37 @@ export default {
                 }
 
                 if (this.fields.payment_frequency == 'monthly') {
-                    // write your code here                    
+                    // write your code here
+                    let monthly_principal = this.totalNumberOfQuarter - this.quarterTillGracePeriod;
+                    // console.log(outStandingBalance);
+                    for (let i = 0; i <= this.quarterTillGracePeriod - 1; i++) {
+                        let x = {
+                            'serial': i + 1,
+                            'date': this.monthDates[i],
+                            'interest_amount': (outStandingBalance * interestRate / 100) / 360 * this.payment_frequency_limit,
+                            'principal': 0,
+                            'outstanding_amount': outStandingBalance
+                        };
+
+                        this.paymentTable.push(x);
+                    }
+
+                    let monthlyPrincipalAmount = this.floating2Point((outStandingBalance / parseFloat(monthly_principal)));
+
+                    let paymentPayableLength = this.paymentTable.length;
+
+                    for (let i = paymentPayableLength; i <= this.totalNumberOfQuarter - 1; i++) {
+                        let x = {
+                            'serial': i + 1,
+                            'date': this.monthDates[i],
+                            'interest_amount': this.floating2Point((outStandingBalance * this.fields.interest_rate / 100) / 360 * this.payment_frequency_limit),
+                            'principal': monthlyPrincipalAmount,
+                            'outstanding_amount': this.floating2Point(outStandingBalance - monthlyPrincipalAmount)
+                        }
+                        outStandingBalance = this.floating2Point(outStandingBalance - monthlyPrincipalAmount);
+
+                        this.paymentTable.push(x);
+                    }
                 }
                 
                 this.totalInterestAmount = this.floating2Point(Object.values(this.paymentTable).reduce(function (result, item) { return result + item.interest_amount; }, 0));
@@ -1346,6 +1682,7 @@ export default {
             await axios
                 .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
                 .then((res) => {
+                    console.log(res);
                     this.options.responseData = res.data.data;
                     this.options.links = res.data.links;
                     this.options.meta = res.data.meta;
@@ -1442,6 +1779,8 @@ export default {
             //     interest_amount: ''
             // };
 
+            this.payment_frequency_limit = 90;
+
             this.fields = {
                 id: '',
                 unit_id: '',
@@ -1517,6 +1856,20 @@ export default {
             this.modalType = 'Edit';
             this.modalTitle = `FDR ${data.code} Edit`;
         },
+        viewDraws(data) {
+            this.viewDrawsData = {};
+            this.modalType = 'Details';
+            this.modalTitle = `LTL ${data.code} Draws Details`;
+
+            axios.get(`ltl/${data.id}/draws`)
+                .then(res => {
+                    this.viewDrawsData = res.data.data
+                    this.viewDrawsModal = true;
+                })
+                .catch(err => {
+                    console.log(err)
+                })
+        },
         viewItem(data) {
             this.viewData = {};
             this.modalType = 'Details';
@@ -1541,7 +1894,7 @@ export default {
 
             axios.get(`ltl/${data.id}`)
                 .then(res => {
-                    console.log(res.data);
+                    // console.log(res.data);
                     this.editData = res.data;
                     this.editModal = true;
                 })
@@ -1622,14 +1975,27 @@ export default {
             // if(this.fields.start_date) {
                 let startDate = moment(this.fields.start_date),
                     endDate = startDate.clone();
-
-                for (let i = 0; i <= this.totalNumberOfQuarter - 1; i++) {
-                    endDate = endDate.add(90, 'days')
-                    this.quarterDates.push(endDate.format('YYYY-MM-DD'));
-                    // console.log(endDate.format('YYYY-MM-DD'))
+                
+                if (this.fields.payment_frequency == 'quarterly') {
+                    for (let i = 0; i <= this.totalNumberOfQuarter - 1; i++) {
+                        endDate = endDate.add(this.payment_frequency_limit, 'days')
+                        this.quarterDates.push(endDate.format('YYYY-MM-DD'));
+                        // console.log(endDate.format('YYYY-MM-DD'))
+                    }
+                    
+                    this.fields.end_date = this.quarterDates[this.quarterDates.length - 1];
                 }
 
-                this.fields.end_date = this.quarterDates[this.quarterDates.length - 1];
+                if (this.fields.payment_frequency == 'monthly') {
+                    for (let i = 0; i <= this.totalNumberOfQuarter - 1; i++) {
+                        endDate = endDate.add(this.payment_frequency_limit, 'days')
+                        this.monthDates.push(endDate.format('YYYY-MM-DD'));
+                        // console.log(endDate.format('YYYY-MM-DD'))
+                    }
+
+                    this.fields.end_date = this.monthDates[this.monthDates.length - 1];
+                }
+                
                 // console.log(endDate)
                 // this.fields.maturity_date = moment(this.fields.opening_date).add(parseInt(this.fields.tenor_days),'days').format('YYYY-MM-DD');
             // }

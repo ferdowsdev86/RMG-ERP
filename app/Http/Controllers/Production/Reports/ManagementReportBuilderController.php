@@ -599,6 +599,7 @@ class ManagementReportBuilderController extends Controller
                 ->leftJoin('pt_sewing_daily_line_targets as pt', 'dp.pt_daily_line_target_id', 'pt.id')
                 ->where('dp.po_id', $request->po_id)
                 ->where('dp.mr_operation_type_id', $request->opr_id)
+                ->where('dp.prod_unit_id', $request->prod_unit_id)
                 ->where('dp.prod_qty', '>', 0)
                 ->orderBy('dp.status', 'asc')
                 ->orderBy('dp.created_at', 'desc')

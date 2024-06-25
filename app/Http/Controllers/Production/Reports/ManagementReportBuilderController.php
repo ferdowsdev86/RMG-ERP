@@ -157,7 +157,21 @@ class ManagementReportBuilderController extends Controller
                 $q->where('a.po_no', 'like', '%'.$input['po_no'].'%');
             })
             ->get();
-
+        $todayProdPo = [];
+        $prodPoIds = [];
+        if($shipFlag == 0){
+            $todayProdPo = DB::table('daily_productions')
+                ->select('po_id', 'mr_operation_type_id')
+                ->where('prod_date', date('Y-m-d',strtotime($from_date)))
+                ->where('prod_unit_id', $input['unit_id'])
+                // ->distinct()
+                ->groupBy('po_id')
+                ->pluck('mr_operation_type_id', 'po_id');
+            if(count($todayProdPo) > 0){
+                $prodPoIds = array_unique(array_keys($todayProdPo->toArray()));
+            }
+        }
+        
         $prodPoQuery = DB::table('mr_purchase_order as a')
             ->select(
                 'b.order_month as month',
@@ -209,9 +223,12 @@ class ManagementReportBuilderController extends Controller
                 $o->whereBetween('a.po_ex_fty', [$from_date, $to_date]);
             }); 
         }else{
-            $prodPoQuery->where(function ($o) use ($from_date) {
-                $o->whereDate('a.po_ex_fty', '>=', date('Y-m-d',strtotime($from_date. ' -7 days')))
-                ->orWhereDate('dp.prod_date', date('Y-m-d',strtotime($from_date)));
+            $prodPoQuery->where(function ($o) use ($from_date, $prodPoIds) {
+                $o->whereDate('a.po_ex_fty', '>=', date('Y-m-d',strtotime($from_date. ' -7 days')));
+                // ->orWhereDate('dp.prod_date', date('Y-m-d',strtotime($from_date)));
+                if(count($prodPoIds) > 0){
+                    $o->orWhereIn('a.po_id', $prodPoIds);
+                }
             });
         }
             
@@ -248,7 +265,8 @@ class ManagementReportBuilderController extends Controller
         $units = unit_by_id();
         $buyers = buyer_by_id();
         $colors = material_color_by_id();
-        $prodPo = collect($prodPo)->sortBy('po_ex_fty')->groupBy('order_id')->map(function($q)use($units, $buyers, $colors, $st_issue, $pi_data){
+        $sevenDayBefore = date('Y-m-d',strtotime($from_date. ' -7 days'));
+        $prodPo = collect($prodPo)->sortBy('po_ex_fty')->groupBy('order_id')->map(function($q)use($units, $buyers, $colors, $st_issue, $pi_data, $sevenDayBefore, $todayProdPo){
             $order_data = collect($q)->first();
             $order = (object)[];
             $order->stl_flag = $order_data->stl_flag;
@@ -292,17 +310,20 @@ class ManagementReportBuilderController extends Controller
                 $order->issue_qty = collect($issueInfo)->sum('issue_qty')??0;
                 $order->issue_consumption = collect($issueInfo)->max('issue_consumption')??0;
             }
-            $order->po_list =  collect($q)->map(function($p)use($colors){
+            $order->po_list =  collect($q)->map(function($p)use($colors, $sevenDayBefore, $todayProdPo){
                 $p->before_one_day = date('Y-m-d',strtotime($p->po_ex_fty.' -1 day'));
                 // $p->before_three_day = date('Y-m-d',strtotime($p->po_ex_fty.' -3 day'));
                 $p->bg_color = '';
+                $p->po_opr_color = null;
+                if($sevenDayBefore > $p->po_ex_fty){
+                    $p->po_opr_color = $todayProdPo[$p->po_id]??null;
+                }
                 $p->clr_name = Str::limit($colors[$p->clr_id]->clr_name, 10)??'';
                 $p->full_clr_name = $colors[$p->clr_id]->clr_name??'';
                 $p->cutting_wip = $p->po_cutting - $p->sewing_in;
                 $p->sewing_wip = $p->sewing_in - $p->po_sewing;
                 $p->wash_wip = $p->wash_in - $p->po_wash;
                 $p->finishing_wip = $p->finishing_in - $p->po_finishing;
-                $p->bg_color = '';
                 return $p;
             })->values();
             $order->order_cutting =  collect($q)->sum('po_cutting');

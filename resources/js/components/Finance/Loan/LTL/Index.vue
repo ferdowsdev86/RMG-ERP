@@ -480,12 +480,18 @@
                                             <tr>
                                                 <th colspan="1" class="text-left">Loan Period</th>
                                                 <td colspan="2">{{ viewData.loan_period }} Years</td>
-                                                <th colspan="1" class="text-left">Interest Rate</th>
-                                                <td colspan="2">{{ viewData.interest_rate }}</td>
-                                            </tr>
-                                            <tr>
                                                 <th colspan="1" class="text-left">Grace Period</th>
                                                 <td colspan="2">{{ viewData.grace_period }} Years</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Interest Rate Fixed</th>
+                                                <td colspan="2">{{ viewData.interest_rate_fixed }}%</td>
+                                                <th colspan="1" class="text-left">Interest Rate SOFR</th>
+                                                <td colspan="2">{{ viewData.interest_rate_sofr }}%</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Interest Rate</th>
+                                                <td colspan="2">{{ viewData.interest_rate }}%</td>
                                                 <th colspan="1" class="text-left">Interest Amount</th>
                                                 <td colspan="2">{{ currencyFormat(viewData.interest_amount, viewData.currency, 'en-US') }}</td>
                                             </tr>
@@ -494,6 +500,12 @@
                                                 <td colspan="2">{{ viewData.grace_period_quarter }}</td>
                                                 <th colspan="1" class="text-left">Total Number of Quarter</th>
                                                 <td colspan="2">{{ viewData.total_quarter }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Loan Type</th>
+                                                <td colspan="2" style="text-transform: uppercase;">{{ viewData.loan_type }}</td>
+                                                <th colspan="1" class="text-left">Frequency</th>
+                                                <td colspan="2" style="text-transform: uppercase;">{{ viewData.payment_frequency }}</td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -597,12 +609,18 @@
                                             <tr>
                                                 <th colspan="1" class="text-left">Loan Period</th>
                                                 <td colspan="2">{{ viewDrawsData.loan_period }} Years</td>
-                                                <th colspan="1" class="text-left">Interest Rate</th>
-                                                <td colspan="2">{{ viewDrawsData.interest_rate }}</td>
-                                            </tr>
-                                            <tr>
                                                 <th colspan="1" class="text-left">Grace Period</th>
                                                 <td colspan="2">{{ viewDrawsData.grace_period }} Years</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Interest Rate Fixed</th>
+                                                <td colspan="2">{{ viewDrawsData.interest_rate_fixed }}%</td>
+                                                <th colspan="1" class="text-left">Interest Rate SOFR</th>
+                                                <td colspan="2">{{ viewDrawsData.interest_rate_sofr }}%</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Interest Rate</th>
+                                                <td colspan="2">{{ viewDrawsData.interest_rate }}%</td>
                                                 <th colspan="1" class="text-left">Interest Amount</th>
                                                 <td colspan="2">{{ currencyFormat(viewDrawsData.interest_amount, viewDrawsData.currency, 'en-US') }}</td>
                                             </tr>
@@ -612,9 +630,15 @@
                                                 <th colspan="1" class="text-left">Total Number of Quarter</th>
                                                 <td colspan="2">{{ viewDrawsData.total_quarter }}</td>
                                             </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Loan Type</th>
+                                                <td colspan="2" style="text-transform: uppercase;">{{ viewDrawsData.loan_type }}</td>
+                                                <th colspan="1" class="text-left">Frequency</th>
+                                                <td colspan="2" style="text-transform: uppercase;">{{ viewDrawsData.payment_frequency }}</td>
+                                            </tr>
                                         </tbody>
                                     </table>
-                                    <button type="button" class="btn btn-sm btn-success pull-right" @click="createNewDrawFields">New Draw</button>
+                                    <button type="button" class="btn btn-sm btn-success pull-right" v-if="viewDrawsData.loan_type == 'deg'" @click="createNewDrawFields">New Draw</button>
                                     <table class="table table-bordered table-sm">
                                         <thead>
                                             <tr>
@@ -684,40 +708,52 @@
                                     <table class="table table-bordered table-sm">
                                         <tbody>
                                             <tr>
-                                                <th colspan="2" class="text-left">Loan Code</th>
-                                                <td colspan="1">{{ editData.code }}</td>
+                                                <th colspan="1" class="text-left">Loan Code</th>
+                                                <td colspan="2">{{ editData.code }}</td>
                                                 <th colspan="1" class="text-left">Start Date</th>
                                                 <td colspan="2">{{ editData.start_date }}</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="2" class="text-left">Unit</th>
-                                                <td colspan="1">{{ editData.unit_name }}</td>
+                                                <th colspan="1" class="text-left">Unit</th>
+                                                <td colspan="2">{{ editData.unit_name }}</td>
                                                 <th colspan="1" class="text-left">End Date</th>
                                                 <td colspan="2">{{ editData.end_date }}</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="2" class="text-left">Bank Name</th>
-                                                <td colspan="1">{{ editData.bank_name }}</td>
+                                                <th colspan="1" class="text-left">Bank Name</th>
+                                                <td colspan="2">{{ editData.bank_name }}</td>
                                                 <th colspan="1" class="text-left">Loan Amount</th>
                                                 <td colspan="2">{{ currencyFormat(editData.principal, editData.currency, 'en-US') }}</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="2" class="text-left">Loan Period</th>
-                                                <td colspan="1">{{ editData.loan_period }} Years</td>
-                                                <th colspan="1" class="text-left">Interest Rate</th>
-                                                <td colspan="2">{{ editData.interest_rate }}</td>
+                                                <th colspan="1" class="text-left">Loan Period</th>
+                                                <td colspan="2">{{ editData.loan_period }} Years</td>
+                                                <th colspan="1" class="text-left">Grace Period</th>
+                                                <td colspan="2">{{ editData.grace_period }} Years</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="2" class="text-left">Grace Period</th>
-                                                <td colspan="1">{{ editData.grace_period }} Years</td>
+                                                <th colspan="1" class="text-left">Interest Rate Fixed</th>
+                                                <td colspan="2">{{ editData.interest_rate_fixed }}%</td>
+                                                <th colspan="1" class="text-left">Interest Rate SOFR</th>
+                                                <td colspan="2">{{ editData.interest_rate_sofr }}%</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Interest Rate</th>
+                                                <td colspan="2">{{ editData.interest_rate }}%</td>
                                                 <th colspan="1" class="text-left">Interest Amount</th>
                                                 <td colspan="2">{{ currencyFormat(editData.interest_amount, editData.currency, 'en-US') }}</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="2" class="text-left">Only Interest Payable Quarter</th>
-                                                <td colspan="1">{{ editData.grace_period_quarter }}</td>
+                                                <th colspan="1" class="text-left">Only Interest Payable Quarter</th>
+                                                <td colspan="2">{{ editData.grace_period_quarter }}</td>
                                                 <th colspan="1" class="text-left">Total Number of Quarter</th>
                                                 <td colspan="2">{{ editData.total_quarter }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Loan Type</th>
+                                                <td colspan="2" style="text-transform: uppercase;">{{ editData.loan_type }}</td>
+                                                <th colspan="1" class="text-left">Frequency</th>
+                                                <td colspan="2" style="text-transform: uppercase;">{{ editData.payment_frequency }}</td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -735,7 +771,7 @@
                                                 <th class="text-right table-title">Interest</th>
                                                 <th class="text-right table-title">Principal</th>
                                                 <th class="text-right table-title">Out Standing</th>
-                                                <th class="text-right table-title">Action</th>
+                                                <th class="text-center table-title">Action</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -764,13 +800,14 @@
                                                     
                                                 </td>
                                                 <td class="text-right">{{ currencyFormat(payment.outstanding, editData.currency, 'en-US') }}</td>
-                                                <td>
+                                                <td v-if="payment.editable">
                                                     <button type="button" class="btn btn-sm btn-info" v-if="!payment.edit_mode" @click="editAction(p)">Edit</button>
                                                     <template v-else>
                                                         <button type="button" class="btn btn-sm btn-warning" @click="cancelAction(p)">Cancel</button>
                                                         <button type="button" class="btn btn-sm btn-success" @click="saveAction(p)">Save</button>
                                                     </template>
                                                 </td>
+                                                <td v-else>&nbsp;</td>
                                             </tr>
                                             <tr>
                                                 <td colspan="3">&nbsp;</td>
@@ -980,6 +1017,22 @@ export default {
                         textAlign:'center'
                     },
                     {
+                        title: "Loan Type",
+                        type: "text",
+                        key: 'loan_type',
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Frequency",
+                        type: "text",
+                        key: 'payment_frequency',
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
                         title: "Start Date",
                         type: "text",
                         key: 'start_date',
@@ -1012,9 +1065,17 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "Principal",
+                        title: "Loan Amount",
                         type: "text",
                         key: "principal",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'right'
+                    },
+                    {
+                        title: "Draw Amount",
+                        type: "text",
+                        key: "draw_amount",
                         isVisible: true,
                         orderable: true,
                         textAlign:'right'

@@ -222,6 +222,15 @@
                                         </div>
                                         <div class="col-md-3 mb-3">
                                             <div class="form-group has-float-label has-required">
+                                                <v-select v-model="fields.loan_type" :disabled="fields.id ? true : false" :options="[{label: 'DEG', value: 'deg'}, {label: 'Non-DEG', value: 'non deg'}]" label="label"
+                                                    :reduce="(item) => item.value" id="loan_type" placeholder="Select Please a Type">
+                                                </v-select>
+                                                <label for="payment_frequency">Loan Type</label>
+                                                <small v-if="errors.loan_type" class="text-danger">{{ errors.loan_type[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="form-group has-float-label has-required">
                                                 <input type="number" v-model="fields.loan_periods" class="form-control text-right" min="1" id="loan_periods">
                                                 <label for="amount">Loan Periods (In Years)</label>
                                                 <small v-if="errors.loan_periods" class="text-danger">{{ errors.loan_periods[0] }}</small>
@@ -267,9 +276,32 @@
                                         </div>
                                         <div class="col-md-3 mb-3">
                                             <div class="form-group has-float-label has-required">
-                                                <input type="number" v-model="fields.interest_rate" class="form-control text-right" min="1" id="interest_rate">
+                                                <input type="number" v-model="fields.interest_rate_fixed" class="form-control text-right" min="1" id="interest_rate">
+                                                <label for="interest_rate_fixed">Interest Rate (Fixed)</label>
+                                                <small v-if="errors.interest_rate_fixed" class="text-danger">{{ errors.interest_rate_fixed[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="form-group has-float-label has-required">
+                                                <input type="number" v-model="fields.interest_rate_sofr" class="form-control text-right" min="1" id="interest_rate">
+                                                <label for="interest_rate_fixed">Interest Rate (SOFR)</label>
+                                                <small v-if="errors.interest_rate_sofr" class="text-danger">{{ errors.interest_rate_sofr[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="form-group has-float-label has-required">
+                                                <input type="number" v-model="fields.interest_rate" class="form-control text-right" min="1" id="interest_rate" readonly>
                                                 <label for="interest_rate">Interest Rate</label>
                                                 <small v-if="errors.interest_rate" class="text-danger">{{ errors.interest_rate[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="form-group has-float-label has-required">
+                                                <v-select v-model="fields.payment_frequency" :disabled="fields.id ? true : false" :options="[{label: 'Monthly', value: 'monthly'}, {label: 'Quarterly', value: 'quarterly'}]" label="label"
+                                                    :reduce="(item) => item.value" id="payment_frequency" placeholder="Select Please a Frequency">
+                                                </v-select>
+                                                <label for="payment_frequency">Payment Frequency</label>
+                                                <small v-if="errors.payment_frequency" class="text-danger">{{ errors.payment_frequency[0] }}</small>
                                             </div>
                                         </div>
                                         <div class="col-md-3 mb-3">
@@ -762,12 +794,16 @@ export default {
             fields: {
                 id: '',
                 unit_id: '',
+                loan_type: 'deg',
+                payment_frequency: 'quarterly',
                 loan_periods: 7,
                 start_date: '',
                 end_date: '',
                 total_number_of_quarter: '',
                 principal: '',
-                interest_rate: '',
+                interest_rate_fixed: 0,
+                interest_rate_sofr: 0,
+                interest_rate: 0,
                 grace_period: 1.5,
                 only_interest_payable_quarter: '',
                 interest_amount: '',
@@ -1060,7 +1096,21 @@ export default {
                     this.getListData();
                 }, 700);
         },
-
+        "fields.interest_rate_fixed": function () {
+            this.fields.interest_rate = (parseFloat(this.fields.interest_rate_fixed) != NaN ? parseFloat(this.fields.interest_rate_fixed) : 0) + (parseFloat(this.fields.interest_rate_sofr) != NaN? parseFloat(this.fields.interest_rate_sofr) : 0);
+            if (this.fields.interest_rate == NaN) {
+                this.fields.interest_rate = 0;
+            }
+            // console.log(parseFloat(this.fields.interest_rate_fixed) != NaN ? parseFloat(this.fields.interest_rate_fixed) : 0);
+            // console.log(parseFloat(this.fields.interest_rate_sofr) != NaN? parseFloat(this.fields.interest_rate_sofr) : 0);
+            // console.log(this.fields.interest_rate);
+        },
+        "fields.interest_rate_sofr": function () {
+            this.fields.interest_rate = (parseFloat(this.fields.interest_rate_fixed) != NaN ? parseFloat(this.fields.interest_rate_fixed) : 0) + (parseFloat(this.fields.interest_rate_sofr) != NaN? parseFloat(this.fields.interest_rate_sofr) : 0);
+            if (this.fields.interest_rate == NaN) {
+                this.fields.interest_rate = 0;
+            }
+        }
     },
 
     methods: {
@@ -1228,41 +1278,46 @@ export default {
             if (this.validateForm()) {
                 this.paymentTable = [];
 
-                let onlyPrincipalQuarter = this.totalNumberOfQuarter - this.quarterTillGracePeriod;
-
                 let outStandingBalance = this.floating2Point(parseFloat(this.fields.principal));
                 let interestRate = this.floating2Point(parseFloat(this.fields.interest_rate));
 
-                // console.log(outStandingBalance);
-                for (let i = 0; i <= this.quarterTillGracePeriod - 1; i++) {
-                    let x = {
-                        'serial': i + 1,
-                        'date': this.quarterDates[i],
-                        'interest_amount': (outStandingBalance * interestRate / 100) / 360 * 90,
-                        'principal': 0,
-                        'outstanding_amount': outStandingBalance
-                    };
+                if (this.fields.payment_frequency == 'quarterly') {
+                    let onlyPrincipalQuarter = this.totalNumberOfQuarter - this.quarterTillGracePeriod;
+                    // console.log(outStandingBalance);
+                    for (let i = 0; i <= this.quarterTillGracePeriod - 1; i++) {
+                        let x = {
+                            'serial': i + 1,
+                            'date': this.quarterDates[i],
+                            'interest_amount': (outStandingBalance * interestRate / 100) / 360 * 90,
+                            'principal': 0,
+                            'outstanding_amount': outStandingBalance
+                        };
 
-                    this.paymentTable.push(x);
-                }
-
-                let principalQuarterAmount = this.floating2Point((outStandingBalance / parseFloat(onlyPrincipalQuarter)));
-
-                let paymentPayableLength = this.paymentTable.length;
-
-                for (let i = paymentPayableLength; i <= this.totalNumberOfQuarter - 1; i++) {
-                    let x = {
-                        'serial': i + 1,
-                        'date': this.quarterDates[i],
-                        'interest_amount': this.floating2Point((outStandingBalance * this.fields.interest_rate / 100) / 360 * 90),
-                        'principal': principalQuarterAmount,
-                        'outstanding_amount': this.floating2Point(outStandingBalance - principalQuarterAmount)
+                        this.paymentTable.push(x);
                     }
-                    outStandingBalance = this.floating2Point(outStandingBalance - principalQuarterAmount);
 
-                    this.paymentTable.push(x);
+                    let principalQuarterAmount = this.floating2Point((outStandingBalance / parseFloat(onlyPrincipalQuarter)));
+
+                    let paymentPayableLength = this.paymentTable.length;
+
+                    for (let i = paymentPayableLength; i <= this.totalNumberOfQuarter - 1; i++) {
+                        let x = {
+                            'serial': i + 1,
+                            'date': this.quarterDates[i],
+                            'interest_amount': this.floating2Point((outStandingBalance * this.fields.interest_rate / 100) / 360 * 90),
+                            'principal': principalQuarterAmount,
+                            'outstanding_amount': this.floating2Point(outStandingBalance - principalQuarterAmount)
+                        }
+                        outStandingBalance = this.floating2Point(outStandingBalance - principalQuarterAmount);
+
+                        this.paymentTable.push(x);
+                    }
                 }
 
+                if (this.fields.payment_frequency == 'monthly') {
+                    // write your code here
+                }
+                
                 this.totalInterestAmount = this.floating2Point(Object.values(this.paymentTable).reduce(function (result, item) { return result + item.interest_amount; }, 0));
                 
                 this.fields.interest_amount = this.totalInterestAmount;
@@ -1371,19 +1426,38 @@ export default {
         //End::DataTable
         resetForm()
         {
+            // this.fields = {
+            //     id: '',
+            //     unit_id: '',
+            //     loan_periods: 7,
+            //     start_date: '',
+            //     end_date: '',
+            //     total_number_of_quarter: '',
+            //     principal: '',
+            //     interest_rate: '',
+            //     grace_period: 1.5,
+            //     only_interest_payable_quarter: '',
+            //     interest_amount: ''
+            // };
+
             this.fields = {
                 id: '',
                 unit_id: '',
+                loan_type: 'deg',
+                payment_frequency: 'quarterly',
                 loan_periods: 7,
                 start_date: '',
                 end_date: '',
                 total_number_of_quarter: '',
                 principal: '',
-                interest_rate: '',
+                interest_rate_fixed: 0,
+                interest_rate_sofr: 0,
+                interest_rate: 0,
                 grace_period: 1.5,
                 only_interest_payable_quarter: '',
-                interest_amount: ''
-            };
+                interest_amount: '',
+                currency_id: ''
+            }
         },
         addLTL()
         {

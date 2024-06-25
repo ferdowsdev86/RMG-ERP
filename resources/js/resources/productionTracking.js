@@ -7,6 +7,8 @@ Vue.component('sewing-wip-report', require('../components/ProductionTracking/Sew
 Vue.component('sewing-wip-report-new', require('../components/ProductionTracking/SewingWIPReportNew.vue').default);
 Vue.component('cutting-production-report', require('../components/ProductionTracking/CuttingProductionReport.vue').default);
 
+Vue.component('po-closing', require('../components/ProductionTracking/PoClosing.vue').default);
+
 Vue.component('hourly-production-entry-manage', require('../components/ProductionTracking/HourlyProductionEntryManage.vue').default);
 
 Vue.component('hourly-production-manage', require('../components/ProductionTracking/HourlyProductionManage.vue').default);

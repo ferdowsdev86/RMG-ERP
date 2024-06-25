@@ -29,6 +29,12 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->get('daily-production-list-report', 'DailyProductionListController@getDailyProductionReport');
     $router->get('daily-production-list-export-excel', 'DailyProductionListController@getDailyProductionExcelExport');
 
+    // PO Closing
+    // $router->get('xhr-get-po-for-closing', 'POClosingController@xhrGetPoForClosing');
+    $router->get('po-closing', 'POClosingController@index');
+    $router->post('po-closing', 'POClosingController@store');
+    $router->get('po-closing/list', 'POClosingController@list');
+
     // daily production entry
     $router->resource('daily-production', 'DailyProductionController');
     $router->post('daily-production/delete-pos', 'DailyProductionController@deletePos');

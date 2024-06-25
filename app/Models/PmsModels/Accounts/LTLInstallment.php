@@ -15,6 +15,7 @@ class LTLInstallment extends Model
     protected $fillable = [
         'installment_no',
         'installment_date',
+        'interest_rate',
         'interest',
         'principal',
         'outstanding',

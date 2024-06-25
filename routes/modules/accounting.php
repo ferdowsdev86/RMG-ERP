@@ -77,6 +77,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::resource('ledger-statement','Myaccounting\LedgerStatementController');//->middleware('permission:ledger-statement|ledger-statement-print|ledger-statement-pdf|ledger-statement-excel');
     Route::get('get-ledgers-by-search','Myaccounting\LedgerStatementController@search');
+    Route::post('get-cost-centers','Myaccounting\LedgerStatementController@get_cost_centers');
 
     Route::resource('ledger-entries','Myaccounting\LedgerEntriesController');//->middleware('permission:ledger-entries|ledger-entries-print|ledger-entries-pdf|ledger-entries-excel');
 

@@ -44,6 +44,8 @@ class LTL extends Model
 
     protected $appends = ['unit_name', 'bank_name', 'currency', 'status', 'draw_amount'];
 
+    const LOAN_TYPE_DEG = 'deg';
+    const LOAN_TYPE_NON_DEG = 'non deg';
 
     /**
      * ***********************************

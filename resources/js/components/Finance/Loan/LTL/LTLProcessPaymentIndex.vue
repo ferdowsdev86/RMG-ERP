@@ -252,13 +252,29 @@
                                 <div class="row">
                                     <div class="col pt-0" style="height:auto; overflow:auto; text-align: center;">Are you sure, you want to payment the interest amount <strong>{{ currencyFormat(installment.interest, loan.currency, 'en-US') }}</strong> for installment <strong>{{ installment.installment_no }}</strong> of <strong>{{ loan.code }}</strong></div>
                                 </div>
-                                <div class="row mt-3">
+                                <table class="table table-borderless">
+                                    <thead>
+                                        <tr>
+                                            <th>Payable Amount</th>
+                                            <th>Paying Amount</th>
+                                            <th>Balance</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>{{ currencyFormat(installment.interest, loan.currency, 'en-US') }}</td>
+                                            <td><input type="number" class="form-control" id="bankPaymentAmount" v-model="bankPaymentAmount" style="max-width: 150px; text-align: right;"></td>
+                                            <td>{{ currencyFormat(parseFloat(installment.interest) - parseFloat(bankPaymentAmount), loan.currency, 'en-US') }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <!-- <div class="row mt-3">
                                     <div class="col-md-4"></div>
                                     <div class="col-md-4 form-group">
                                         <label for="bankPaymentAmount"><strong>Bank Payment Amount</strong></label>
                                         <input class="form-control" id="bankPaymentAmount" v-model="bankPaymentAmount" readonly>
                                     </div>
-                                </div>
+                                </div> -->
                                 <template v-if="modalLoading">
                                     <div class="col text-center">
                                         <h4>Please wait...</h4>
@@ -294,13 +310,22 @@
                                 <div class="row">
                                     <div class="col pt-0" style="height:auto; overflow:auto; text-align: center;">Are you sure, you want to payment the principal amount <strong>{{ currencyFormat(installment.principal, loan.currency, 'en-US') }}</strong> for installment <strong>{{ installment.installment_no }}</strong> of <strong>{{ loan.code }}</strong></div>
                                 </div>
-                                <div class="row mt-3">
-                                    <div class="col-md-4"></div>
-                                    <div class="col-md-4 form-group">
-                                        <label for="bankPaymentAmount"><strong>Bank Payment Amount</strong></label>
-                                        <input class="form-control" id="bankPaymentAmount" v-model="bankPaymentAmount" readonly>
-                                    </div>
-                                </div>
+                                <table class="table table-borderless">
+                                    <thead>
+                                        <tr>
+                                            <th>Payable Amount</th>
+                                            <th>Paying Amount</th>
+                                            <th>Balance</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>{{ currencyFormat(installment.principal, loan.currency, 'en-US') }}</td>
+                                            <td><input type="number" class="form-control" id="bankPaymentAmount" v-model="bankPaymentAmount" style="max-width: 150px; text-align: right;"></td>
+                                            <td>{{ currencyFormat(parseFloat(installment.principal) - parseFloat(bankPaymentAmount), loan.currency, 'en-US') }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                                 <template v-if="modalLoading">
                                     <div class="col text-center">
                                         <h4>Please wait...</h4>
@@ -395,6 +420,7 @@ export default {
             loan: null,
             loading: false,
             modalLoading: false,
+            bankPaymentAmount: 0,
             loans: [],
             installment: {},
             quarterlyInstallments: [],

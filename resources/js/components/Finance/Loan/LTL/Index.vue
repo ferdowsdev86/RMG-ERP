@@ -1313,6 +1313,17 @@ export default {
     methods: {
         effectChangeOnInstallments(key) {
             console.log("fires: " + key)
+
+            if(this.editData.payment_frequency == 'quarterly'){
+                this.payment_frequency_limit = 90;
+            }
+
+            if(this.editData.payment_frequency == 'monthly'){
+                this.payment_frequency_limit = 30;
+            }
+
+            console.log(this.editData.payment_frequency);
+
             // let data = Object.values(this.editData);
             let prevKey = key - 1;
             let installments = this.editData.installments;
@@ -1671,6 +1682,7 @@ export default {
             await axios
                 .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
                 .then((res) => {
+                    console.log(res);
                     this.options.responseData = res.data.data;
                     this.options.links = res.data.links;
                     this.options.meta = res.data.meta;

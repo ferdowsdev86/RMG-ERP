@@ -171,6 +171,8 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('/ltl/quarterly-principal-payment', 'Myaccounting\Loan\LTLController@quarterlyPrincipalPayment');
     Route::resource('ltl', 'Myaccounting\Loan\LTLController');
     Route::post('ltl/{ltl}/active', 'Myaccounting\Loan\LTLController@activate');
+    Route::get('ltl/{ltl}/draws', 'Myaccounting\Loan\LTLController@draws');
+    Route::post('ltl/{ltl}/draws', 'Myaccounting\Loan\LTLController@createDraw');
     Route::get('ltl-data', 'Myaccounting\Loan\LTLController@dataTable');
 
 

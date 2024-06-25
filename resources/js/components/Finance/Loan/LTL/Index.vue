@@ -118,8 +118,11 @@
                                                                         <!-- <a v-if="parseInt(row.encash_type) === 1 && parseInt(row.renew_alert) !== 1" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                             @click="editItem(row,options.responseData.indexOf(row))"><i class="ace-icon fa fa-edit text-primary bigger-120"></i> <span class="text-black">Edit</span>
                                                                         </a> -->
-                                                                        <a v-if="row.status == 'inactive'" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        <!-- <a v-if="row.status == 'inactive'" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                             @click="activateModal(row)"><i class="las la-check-square text-success bigger-120"></i> <span class="text-black">Activate</span>
+                                                                        </a> -->
+                                                                        <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                            @click="viewDraws(row)"><i class="ace-icon fa fa-eye text-success bigger-120"></i> <span class="text-black">Draws</span>
                                                                         </a>
                                                                         <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                             @click="viewItem(row)"><i class="ace-icon fa fa-eye text-warning bigger-120"></i> <span class="text-black">View</span>
@@ -558,6 +561,112 @@
             </div>
         </div>
         <!-- End of Loan View Modal -->
+        <!-- Loan View Draws Modal -->
+        <div id="view-draw-modal" v-if="viewDrawsModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+            class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
+            <div class="modal-dialog modal-xl right-modal-width" role="document" >
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title right-modal-title text-center capitalize text-white" id="modal-title-right"><i class="fa fa-plus-square"></i> {{ modalTitle }} </h5>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <form id="sampleModal">
+                            <div class="modal-body" style="padding: 10px 0 0 0;">
+                                <div v-if="viewData" style="border-top: 1px solid #efefef; margin-top: 30px; padding-top: 30px;">
+                                    <h3 class="text-center">Loan Details</h3>
+                                    <table class="table table-bordered table-sm">
+                                        <tbody>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Loan Code</th>
+                                                <td colspan="2">{{ viewDrawsData.code }}</td>
+                                                <th colspan="1" class="text-left">Start Date</th>
+                                                <td colspan="2">{{ viewDrawsData.start_date }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Unit</th>
+                                                <td colspan="2">{{ viewDrawsData.unit_name }}</td>
+                                                <th colspan="1" class="text-left">End Date</th>
+                                                <td colspan="2">{{ viewDrawsData.end_date }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Bank Name</th>
+                                                <td colspan="2">{{ viewDrawsData.bank_name }}</td>
+                                                <th colspan="1" class="text-left">Loan Amount</th>
+                                                <td colspan="2">{{ currencyFormat(viewDrawsData.principal, viewDrawsData.currency, 'en-US') }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Loan Period</th>
+                                                <td colspan="2">{{ viewDrawsData.loan_period }} Years</td>
+                                                <th colspan="1" class="text-left">Interest Rate</th>
+                                                <td colspan="2">{{ viewDrawsData.interest_rate }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Grace Period</th>
+                                                <td colspan="2">{{ viewDrawsData.grace_period }} Years</td>
+                                                <th colspan="1" class="text-left">Interest Amount</th>
+                                                <td colspan="2">{{ currencyFormat(viewDrawsData.interest_amount, viewDrawsData.currency, 'en-US') }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="1" class="text-left">Only Interest Payable Quarter</th>
+                                                <td colspan="2">{{ viewDrawsData.grace_period_quarter }}</td>
+                                                <th colspan="1" class="text-left">Total Number of Quarter</th>
+                                                <td colspan="2">{{ viewDrawsData.total_quarter }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <button type="button" class="btn btn-sm btn-success pull-right" @click="createNewDrawFields">New Draw</button>
+                                    <table class="table table-bordered table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-left table-title">Serial</th>
+                                                <th class="text-right table-title">Date</th>
+                                                <th class="text-right table-title">Amount</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-if="viewDrawsData.draws.length > 0">
+                                                <tr v-for="(item, p) in viewDrawsData.draws">
+                                                    <td class="text-right">{{ p + 1 }}</td>
+                                                    <td class="text-right">{{ item.draw_date }}</td>
+                                                    <td class="text-right">{{ currencyFormat(item.draw_amount, viewDrawsData.currency, 'en-US') }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td colspan="2" class="text-right" style="font-weight: 700;">Total</td>
+                                                    <td class="text-right" style="font-weight: 700;">{{ currencyFormat(viewDrawsData.draw_amount, viewDrawsData.currency, 'en-US') }}</td>
+                                                </tr>
+                                            </template>
+                                            <template v-else>
+                                                <tr>
+                                                    <td colspan="3" class="text-center text-warning">No Draw Found!</td>
+                                                </tr>
+                                            </template>
+                                            <tr v-if="newDrawField != null">
+                                                <td class="text-right">
+                                                    <input type="date" class="form-control" v-model="newDrawField.draw_date">
+                                                </td>
+                                                <td class="text-right">
+                                                    <input type="text" class="form-control" v-model="newDrawField.draw_amount">
+                                                </td>
+                                                <td class="text-right">
+                                                    <button type="button" class="btn btn-sm btn-danger" @click="newDrawField = null">Cancel</button>
+                                                    <button type="button" class="btn btn-sm btn-success" @click="createNewDraw(viewDrawsData)">Create New Draw</button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="row pt-3">
+                                    <div class="col-md-12 text-right">
+                                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="viewDrawsModal = false; newDrawField = null"><i class="las la-times"></i> Close</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End of Loan View Draws Modal -->
         
         <!-- Loan Edit Modal -->
         <div id="edit-modal" v-if="editModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
@@ -636,13 +745,13 @@
                                                     <template v-if="!payment.edit_mode">
                                                         <span :class="{'text-red': editData.installments[p].is_date_edited == 1 || editData.installments[p].installment_date != editData.installments[p].backup.installment_date}">{{ editData.installments[p].installment_date }}</span>
                                                     </template>
-                                                    <input v-else :disabled="!payment.edit_mode" type="date" v-model="editData.installments[p].installment_date" class="form-control" :id="`installment_date_${p}`">
+                                                    <input v-else :disabled="!payment.edit_mode" type="date" v-model="editData.installments[p].installment_date" class="form-control" :id="`installment_date_${p}`" @input="effectChangeOnInstallments(p)">
                                                 </td>
                                                 <td class="text-right">
                                                     <template v-if="!payment.edit_mode">
                                                         <span :class="{'text-red': editData.installments[p].is_interest_edited == 1 || editData.installments[p].interest_rate != editData.installments[p].backup.interest_rate}">{{ editData.installments[p].interest_rate }}%</span>
                                                     </template>
-                                                    <input v-else :disabled="!payment.edit_mode" style="text-align: right;" type="number" v-model="editData.installments[p].interest_rate" class="form-control" :id="`interest_${p}`">
+                                                    <input v-else :disabled="!payment.edit_mode" style="text-align: right;" type="number" v-model="editData.installments[p].interest_rate" class="form-control" :id="`interest_${p}`" @input="effectChangeOnInstallments(p)">
                                                 </td>
                                                 <td class="text-right">
                                                     <template v-if="!payment.edit_mode">
@@ -767,6 +876,7 @@
 </template>
 
 <script>
+import { error } from 'jquery';
 import moment from 'moment';
 export default {
     name:'LTL',
@@ -786,6 +896,7 @@ export default {
             totalInterestWithTotalPrincipal: 0,
             dialog: false,
             viewModal: false,
+            viewDrawsModal: false,
             renewAlertModal: false,
             confirmModal: false,
             renewalData: [],
@@ -810,6 +921,7 @@ export default {
                 currency_id: ''
             },
             viewData: {},
+            viewDrawsData: {},
             editData: {},
             editModal: false,
             updateData: {},
@@ -987,6 +1099,7 @@ export default {
                 filter: {},
             },
             activation: [],
+            newDrawField: null,
         };
     },
     props: ['attributes'],
@@ -1114,34 +1227,54 @@ export default {
     },
 
     methods: {
-        editAction(key) {
-            this.editData.installments[key].edit_mode = true;
-        },
-        cancelAction(key) {
-            this.editData.installments[key].edit_mode = false;
-            this.editData.installments[key].installment_date = this.editData.installments[key].backup.installment_date;
-            this.editData.installments[key].interest = this.editData.installments[key].backup.interest;
-
+        effectChangeOnInstallments(key) {
+            console.log("fires: " + key)
+            // let data = Object.values(this.editData);
+            let prevKey = key - 1;
             let installments = this.editData.installments;
-            this.editData.installments[key].is_changed = false;
 
-            let lastKey = installments.length - 1
-            for(let x = key + 1; x <= lastKey; x++) {
-                let prevKey = x - 1;
-                console.log(prevKey)
-                let previousQuarter = installments[prevKey];
-                let previousQuarterDate = previousQuarter.installment_date;
-                let momentifyPreviousQuarterDate = moment(previousQuarterDate);
+            let previousQuarter = installments[prevKey];
+            let previousQuarterDate = previousQuarter.installment_date;
+            let momentifyPreviousQuarterDate = moment(previousQuarterDate);
 
-                this.editData.installments[x].installment_date = momentifyPreviousQuarterDate.add(90, 'days').format('YYYY-MM-DD');
-                this.editData.installments[x].is_changed = false;
-            }
-        },
-        saveAction(key) {
-            this.editData.installments[key].edit_mode = false;
+            let currentQuarter = installments[key];
+            let currentQuarterDate = currentQuarter.installment_date;
+            let momentifyCurrentQuarterDate = moment(currentQuarterDate);
+
+            let currentQuarterDays = momentifyCurrentQuarterDate.diff(momentifyPreviousQuarterDate, 'days') 
+
+            // let interestAmount = (parseFloat(previousQuarter.outstanding) * parseFloat(this.editData.interest_rate) / 100) / 360 * currentQuarterDays
+
+            // this.editData.installments[key].installment_date = currentQuarterDate;
+            // this.editData.installments[key].interest = this.floating2Point(interestAmount);
+            // this.editData.installments[key].is_changed = true;
+            
+            // let lastKey = installments.length - 1
+            // for(let x = key + 1; x <= lastKey; x++) {
+            //     let prevKey = x - 1;
+            //     let previousQuarter = installments[prevKey];
+            //     let previousQuarterDate = previousQuarter.installment_date;
+            //     let momentifyPreviousQuarterDate = moment(previousQuarterDate);
+
+            //     let currentQuarter = installments[x];
+            //     let currentQuarterDate = currentQuarter.installment_date;
+            //     let momentifyCurrentQuarterDate = moment(currentQuarterDate);
+
+            //     let interestAmount = (parseFloat(previousQuarter.outstanding) * parseFloat(this.editData.interest_rate) / 100) / 360 * 90
+
+            //     this.editData.installments[x].installment_date = momentifyCurrentQuarterDate.add(90, 'days').format('YYYY-MM-DD');
+            //     this.editData.installments[x].interest = this.floating2Point(interestAmount);
+            //     this.editData.installments[x].is_changed = true;
+            // }
+
+            // this.editData.installments[key].edit_mode = false;
 
             let data = Object.values(this.editData);
-            let installments = this.editData.installments;
+            // let installments = this.editData.installments;
+
+            let interestRate = this.editData.installments[key].interest_rate;
+            let interestAmount = (parseFloat(this.editData.installments[key - 1].outstanding) * parseFloat(interestRate) / 100) / 360 * currentQuarterDays
+            this.editData.installments[key].interest = this.floating2Point(interestAmount);
 
             this.editData.installments[key].is_changed = true;
 
@@ -1152,9 +1285,87 @@ export default {
                 let previousQuarterDate = previousQuarter.installment_date;
                 let momentifyPreviousQuarterDate = moment(previousQuarterDate);
 
+                this.editData.installments[x].interest_rate = interestRate;
+
+                let interestAmount = (parseFloat(previousQuarter.outstanding) * parseFloat(interestRate) / 100) / 360 * 90
+                this.editData.installments[x].interest = this.floating2Point(interestAmount);
+
                 this.editData.installments[x].installment_date = momentifyPreviousQuarterDate.add(90, 'days').format('YYYY-MM-DD');
                 this.editData.installments[x].is_changed = true;
             }
+        },
+
+        async createNewDraw(data) {
+            await axios.post(`ltl/${data.id}/draws`, this.newDrawField)
+                        .then(res => {
+                            if (res.status == 201) {
+                                this.viewDrawsData.draws.push(res.data.data);
+
+                                this.viewDrawsData.draw_amount = parseFloat(this.viewDrawsData.draw_amount) + parseFloat(res.data.data.draw_amount);
+
+                                this.newDrawField = null;
+                                $.notify('New draws created', 'success');
+                            }
+                        })
+                        .catch(err => {
+                            console.log(err)
+                            if (err && err.response && err.response.data && err.response.data.message) {
+                                $.notify(err.response.data.message, 'error');
+                            }
+                        })
+        },
+        createNewDrawFields() {
+            this.newDrawField = {
+                'draw_date': '',
+                'draw_amount': 0
+            }
+        },
+        editAction(key) {
+            this.editData.installments[key].edit_mode = true;
+        },
+        cancelAction(key) {
+            this.editData.installments[key].edit_mode = false;
+            this.editData.installments[key].installment_date = this.editData.installments[key].backup.installment_date;
+            this.editData.installments[key].interest = this.editData.installments[key].backup.interest;
+            this.editData.installments[key].interest_rate = this.editData.installments[key].backup.interest_rate;
+
+            let installments = this.editData.installments;
+            this.editData.installments[key].is_changed = false;
+
+            let lastKey = installments.length - 1
+            for(let x = key + 1; x <= lastKey; x++) {
+                let prevKey = x - 1;
+                // console.log(prevKey)
+                let previousQuarter = installments[prevKey];
+                let previousQuarterDate = previousQuarter.installment_date;
+                let momentifyPreviousQuarterDate = moment(previousQuarterDate);
+                this.editData.installments[x].interest_rate = this.editData.installments[key].interest_rate
+
+                let interestAmount = (parseFloat(previousQuarter.outstanding) * parseFloat(this.editData.installments[key].interest_rate) / 100) / 360 * 90
+                this.editData.installments[x].interest = this.floating2Point(interestAmount);
+
+                this.editData.installments[x].installment_date = momentifyPreviousQuarterDate.add(90, 'days').format('YYYY-MM-DD');
+                this.editData.installments[x].is_changed = false;
+            }
+        },
+        saveAction(key) {
+            this.editData.installments[key].edit_mode = false;
+
+            // let data = Object.values(this.editData);
+            // let installments = this.editData.installments;
+
+            // this.editData.installments[key].is_changed = true;
+
+            // let lastKey = installments.length - 1
+            // for(let x = key + 1; x <= lastKey; x++) {
+            //     let prevKey = x - 1;
+            //     let previousQuarter = installments[prevKey];
+            //     let previousQuarterDate = previousQuarter.installment_date;
+            //     let momentifyPreviousQuarterDate = moment(previousQuarterDate);
+
+            //     this.editData.installments[x].installment_date = momentifyPreviousQuarterDate.add(90, 'days').format('YYYY-MM-DD');
+            //     this.editData.installments[x].is_changed = true;
+            // }
         },
         // installmentDateChange(key) {
         //     let data = Object.values(this.editData);
@@ -1517,6 +1728,20 @@ export default {
             this.modalType = 'Edit';
             this.modalTitle = `FDR ${data.code} Edit`;
         },
+        viewDraws(data) {
+            this.viewDrawsData = {};
+            this.modalType = 'Details';
+            this.modalTitle = `LTL ${data.code} Draws Details`;
+
+            axios.get(`ltl/${data.id}/draws`)
+                .then(res => {
+                    this.viewDrawsData = res.data.data
+                    this.viewDrawsModal = true;
+                })
+                .catch(err => {
+                    console.log(err)
+                })
+        },
         viewItem(data) {
             this.viewData = {};
             this.modalType = 'Details';
@@ -1541,7 +1766,7 @@ export default {
 
             axios.get(`ltl/${data.id}`)
                 .then(res => {
-                    console.log(res.data);
+                    // console.log(res.data);
                     this.editData = res.data;
                     this.editModal = true;
                 })

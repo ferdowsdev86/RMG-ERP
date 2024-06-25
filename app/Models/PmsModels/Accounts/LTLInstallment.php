@@ -68,7 +68,8 @@ class LTLInstallment extends Model
     {
         return [
             'installment_date' => $this->installment_date,
-            'interest' => $this->interest
+            'interest' => $this->interest,
+            'interest_rate' => $this->interest_rate,
         ];
     }
 

@@ -188,16 +188,6 @@ class LTLController extends Controller
         return new JsonResource($ltl);
     }
 
-    // public function postProcessPayment(Request $request)
-    // {
-    //     if(!auth()->user()->canany(['LTL Payment']))
-    //     {
-    //         return response()->json(['message' => 'You don\'t have permission to process payment for Long Term Loan', 'status' => 'error'], 401);
-    //     }
-
-    //     $data = $this->ltlService->processPayment();
-    // }
-
     public function quarterlyInterestPayment(Request $request)
     {
         DB::beginTransaction();
@@ -272,5 +262,74 @@ class LTLController extends Controller
 
             return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
         }
+    }
+
+    // Draw amount functionalities
+    public function draws(LTL $ltl)
+    {
+        if(!auth()->user()->canany(['LTL Draw'])) {
+            return response()->json(['message' => 'You don\'t have permission to draw and create journal for Long Term Loan', 'status' => 'error'], 401);
+        }
+
+        $ltl->load('draws');
+
+        return new JsonResource($ltl);
+    }
+
+    public function createDraw(Request $request, LTL $ltl)
+    {
+        if(!auth()->user()->canany(['LTL Draw'])) {
+            return response()->json(['message' => 'You don\'t have permission to draw and create journal for Long Term Loan', 'status' => 'error'], 401);
+        }
+
+        // create journal
+        DB::beginTransaction();
+
+        try {
+            // dd((float)$ltl->principal, (float)$ltl->draw_amount);
+
+            $lastDrawableDate = Carbon::parse($ltl->start_date)->addDays($ltl->grace_period * 360);
+            
+            if ($lastDrawableDate->lt(Carbon::now())) {  // if last drawable date is less than current date
+                throw new UserDisplayableException('You can not be able to draw amount a the last drawable date is: ' . $lastDrawableDate->format('Y-m-d'));
+            }
+
+            $draw = $ltl->draws()->create([
+                'draw_date' => $request['draw_date'],
+                'draw_amount' => $request['draw_amount'],
+            ]);
+
+            if ((float)$ltl->principal < (float)$ltl->draw_amount) {
+                throw new UserDisplayableException('You can not be able to draw greater amount than sanction amount.');
+            }
+
+            // if (!is_null($ltl->journal_master_id)) {
+            //     throw new UserDisplayableException("The long term loan $ltl->code has already been updated.");
+            // }
+            
+            // create journal for Long Term Loan
+            // $journalEntry = $this->ltlService->createLoanJournal($ltl);
+            $journalEntry = $this->ltlService->createDrawJournal($ltl, $draw);
+
+            if ($journalEntry['success'] == false) {
+                throw new UserDisplayableException('Journal can not be recorded.');
+            }
+
+            // if ($journalEntry['success'] == true) {
+            $draw->journal_master_id = $journalEntry['entry']->id;
+
+            $draw->save();
+
+            DB::commit();
+
+            // return response()->json(['message' => "The long term loan '".$ltl->code."' has been activated.", "status" => 'success'], 200);
+            return new JsonResource($draw);
+            // }
+        } catch (Exception $ex) {
+            DB::rollBack();
+
+            return response()->json(['message' => $ex->getMessage(), 'status' => 'error'], 400);
+        }
+
     }
 }

@@ -1236,6 +1236,32 @@
                                                                             </td>
                                                                             <td></td>
                                                                         </tr>
+                                                                        <template v-if="parseInt(fields.buyer_id) === 44">
+                                                                            <tr>
+                                                                                <td colspan="12">Subtotal</td>
+                                                                                <td><span class="form-control wd100 text-right">{{ (parseFloat(fields.total_invoice_value) - parseFloat(fields.transport_value||0)).toFixed(2) }}</span> </td>
+                                                                                <td></td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td colspan="12">
+                                                                                    <p style="display: flex;align-items: center;">
+                                                                                        Inland Transport Charge:
+                                                                                        <input type="text" class="form-control wd100 text-right ml-2" 
+                                                                                            v-model="fields.transport_charge"
+                                                                                            @keyup="calculateTransportCost()" />
+                                                                                        <span class="ml-1">/pc</span>
+                                                                                    </p>
+                                                                                </td>
+                                                                                <td>
+                                                                                    <input type="text"
+                                                                                        class="form-control wd100 text-right"
+                                                                                        v-model="
+                                                                                            fields.transport_value
+                                                                                        " readonly />
+                                                                                </td>
+                                                                                <td></td>
+                                                                            </tr>
+                                                                        </template>
                                                                     </template>
 
                                                                     <template v-if="parseInt(fields.buyer_id) === 51">
@@ -1331,9 +1357,7 @@
                                                                     <td>
                                                                         <input type="text"
                                                                             class="form-control wd100 text-right"
-                                                                            v-model="
-                                                                                fields.total_invoice_value
-                                                                            " readonly />
+                                                                            v-model="fields.total_invoice_value" readonly />
                                                                     </td>
                                                                     <td></td>
                                                                 </tr>
@@ -2750,6 +2774,9 @@ export default {
     },
 
     methods: {
+        calculateTransportCost(){
+            this.fields.transport_value = (this.fields.transport_charge * this.fields.total_invoice_qty).toFixed(2);
+        },
         //Start::DataTable
         async getListData(url) {
             this.options.loader = true;
@@ -3105,6 +3132,8 @@ export default {
                 total_discount_amount: 0,
                 pli_discount_amount: 0,
                 spl_discount_amount: 0,
+                transport_charge: 0,
+                transport_value: 0,
                 size_group_status:0,
                 po_list: [],
                 io_no:"",
@@ -3366,7 +3395,6 @@ export default {
                     });
                 }
             }
-
             if(parseInt(count) === 0)
             {
                 this.btnloader = true;
@@ -3465,6 +3493,8 @@ export default {
                 buyer_address_id:data.buyer_address_id,
                 master_lc:data.master_lc,
                 master_lc_dt:data.master_lc_dt,
+                transport_charge:data.transport_charge,
+                transport_value:data.transport_value
             };
             this.ex_fty = data.ex_factory_date;
             this.invoice_stage = data.invoice_stage;
@@ -3985,15 +4015,14 @@ export default {
                 this.fields.total_discount_amount = (parseFloat(this.fields.pli_discount_amount) + parseFloat(this.fields.spl_discount_amount)).toFixed(2);
             }
 
-            this.fields.total_invoice_value = (parseFloat(this.fields.invoice_value) - parseFloat(this.fields.total_discount_amount || 0)).toFixed(2);
-
+            this.fields.total_invoice_value = (parseFloat(this.fields.invoice_value) - parseFloat(this.fields.total_discount_amount || 0) + parseFloat(this.fields.transport_value||0)).toFixed(2);
+            this.calculateTransportCost();
             if(parseInt(this.fields.buyer_id) === 51)
             {
                 this.calculateInspectionCharge();
             }else{
                 this.calculateSalesContractbalance();
             }
-
         },
         getBuyerNotifyParty() {
             if (this.fields.buyer) {

@@ -244,4 +244,11 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
         'uses'=>'Pms\Accounts\SupplierPaymentController@paymentJournal'
     ]);
     Route::post('service-bill-adjustment/change-approval-status','Myaccounting\ServiceBillingAdjustmentController@changeBillApprovalStatus');
+
+    //Vat & Tax Payment
+    Route::get('vat-tax-payment', 'Myaccounting\VatTaxPaymentController@index');
+    Route::post('vat-tax-payment-data', 'Myaccounting\VatTaxPaymentController@paymentData');
+    Route::post('vat-tax-payment-store', 'Myaccounting\VatTaxPaymentController@store');
+
 });
+Route::get('all-supplier-list', 'Myaccounting\VatTaxPaymentController@supplierList');

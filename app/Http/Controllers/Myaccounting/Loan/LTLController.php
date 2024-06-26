@@ -81,6 +81,7 @@ class LTLController extends Controller
                 $installment = LTLInstallment::find($item['id']);
                 $installment->installment_date = $item['installment_date'];
                 $installment->interest = $item['interest'];
+                $installment->interest_rate = $item['interest_rate'];
                 $installment->principal = $item['principal'];
                 $installment->outstanding = $item['outstanding'];
 

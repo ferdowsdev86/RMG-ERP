@@ -509,12 +509,6 @@ export default {
                 flag = true;
                 $.notify('Please select date time!','error');
             }
-            if(!this.fields.date_time)
-            {
-                flag = true;
-                $.notify('Please select date time!','error');
-            }
-
             if(!this.fields.total_amount && parseFloat(this.fields.total_amount) == 0)
             {
                 flag = true;

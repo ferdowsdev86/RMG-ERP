@@ -72,6 +72,8 @@ class LTLService
                 throw new UserDisplayableException("Payment table not found!");
             }
 
+            $lastDrawableDate = Carbon::parse($request->start_date)->addDays($request->grace_period * 360);
+
             $ltl = LTL::create([
                 'unit_id' => $request->unit_id,
                 'bank_id' => (int)$request->bank_id,
@@ -84,6 +86,7 @@ class LTLService
                 'loan_period' => $request->loan_periods,
                 'grace_period' => $request->grace_period,
                 'principal' => $request->principal,
+                'sanctioned_amount' => $request->principal,
                 'interest_rate_fixed' => (float)$request->interest_rate_fixed,
                 'interest_rate_sofr' => (float)$request->interest_rate_sofr,
                 'interest_rate' => (float)$request->interest_rate,
@@ -91,6 +94,7 @@ class LTLService
                 'adjustment' => $request->adjustment,
                 'total_quarter' => $request->total_number_of_quarter,
                 'grace_period_quarter' => $request->only_interest_payable_quarter,
+                'last_drawable_date' => $lastDrawableDate
             ]);
 
             foreach ($request->payment_table as $payment) {
@@ -444,7 +448,13 @@ class LTLService
 
         $principal = number_format((int)$installemnt->ltl->principal * $exchangeRate,2,'.','');
 
-        $cost_center = $this->financeService->cost_center_by_unit_dept($bank->unit_id, auth()->user()->employee['as_department_id']);
+        if (!auth()->user()) {
+            $departmentId = User::find($installemnt->ltl->created_by)->employee['as_department_id'];
+        } else {
+            $departmentId = auth()->user()->employee['as_department_id'];
+        }
+
+        $cost_center = $this->financeService->cost_center_by_unit_dept($bank->unit_id, $departmentId);
 
         $json_data = (object)[
             'source_point' => 'LONG TERM LOAN',
@@ -471,7 +481,6 @@ class LTLService
             'subject_id' => $installemnt->id,
             'subject_type' => 'ltl installment'
         ];
-
         $loanCode = $installemnt->ltl->code;
 
         $item_data = [];
@@ -499,13 +508,13 @@ class LTLService
                                                     date('Y-m-d H:i:s',strtotime($installemnt->ltl->start_date)), 
                                                     1, 
                                                     '', 
-                                                    "LTL :: Code-$loanCode Quarterly Interest Payment | Installment No. $installemnt->installment_no", 
+                                                    "LTL Interest Payment", 
                                                     $item_data,
                                                     $exchangeRateId, 
                                                     0, 
                                                     0, 
                                                     0, 
-                                                    $cost_center ? $cost_center->id : null, 
+                                                    getCostCentreCompany($cost_center->id),
                                                     $json_data);
 
         Log::debug(print_r($x, true));
@@ -539,7 +548,13 @@ class LTLService
 
         $principal = number_format((int)$installemnt->ltl->principal * $exchangeRate,2,'.','');
         
-        $cost_center = $this->financeService->cost_center_by_unit_dept($bank->unit_id, auth()->user()->employee['as_department_id']);
+        if (!auth()->user()) {
+            $departmentId = User::find($installemnt->ltl->created_by)->employee['as_department_id'];
+        } else {
+            $departmentId = auth()->user()->employee['as_department_id'];
+        }
+
+        $cost_center = $this->financeService->cost_center_by_unit_dept($bank->unit_id, $departmentId);
 
         $json_data = (object)[
             'source_point' => 'LONG TERM LOAN',
@@ -595,7 +610,7 @@ class LTLService
                                                     date('Y-m-d H:i:s',strtotime($installemnt->ltl->start_date)), 
                                                     1, 
                                                     '', 
-                                                    "LTL :: Code-$loanCode Quarterly Principal Payment | Installment No. $installemnt->installment_no", 
+                                                    "LTL Principal Payment", 
                                                     $item_data,
                                                     $exchangeRateId, 
                                                     0, 

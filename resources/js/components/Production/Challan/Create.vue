@@ -568,7 +568,7 @@
 
                 <div id="splTrack-modal" v-if="dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
                     class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
-                    <div role="document" class="modal-dialog modal-lg" style="position: absolute;top: 70px;left: 0%;width: 80% !important;height: 600px;">
+                    <div role="document" class="modal-dialog modal-lg" style="position: absolute;top: 70px;left: 0%;width: 95% !important;height: 600px;">
                         <div class="modal-content">
                             <div class="modal-header">
                                 <h4 class="modal-title text-primary">
@@ -642,6 +642,7 @@
                                                         <th class="text-center sticky-head" scope="col">Order Code</th>
                                                         <th class="text-center sticky-head" scope="col">Style No</th>
                                                         <th class="text-center sticky-head" scope="col">Country</th>
+                                                        <th class="text-center sticky-head" scope="col">Ex-Fty</th>
                                                         <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && ![2,4].includes(parseInt(inputField.challan_type))">Description</th>
                                                         <th class="text-center sticky-head" scope="col">Color</th>
                                                         <th class="text-center sticky-head" scope="col">Po Qty</th>
@@ -650,7 +651,7 @@
                                                 </thead>
                                                 <tbody>
                                                     <tr>
-                                                        <td :colspan="inputField.challan_type && [2,4].includes(parseInt(inputField.challan_type)) ? 11: 7" style="text-align: center" v-if="order.length == 0">
+                                                        <td :colspan="inputField.challan_type && [2,4].includes(parseInt(inputField.challan_type)) ? 12 : 9" style="text-align: center" v-if="order.length == 0">
                                                             No Po Found
                                                         </td>
                                                     </tr>
@@ -667,6 +668,7 @@
                                                         <td class="text-center">{{ order_item.order_code }}</td>
                                                         <td class="text-center">{{ order_item.stl_no }}</td>
                                                         <td class="text-center">{{ order_item.cnt_name }}</td>
+                                                        <td class="text-center">{{ dateFormat(order_item.po_ex_fty) }}</td>
                                                         <td class="text-center" v-if="inputField.challan_type && ![2,4].includes(parseInt(inputField.challan_type))">{{ order_item.stl_description }}</td>
                                                         <td class="text-center">{{ order_item.clr_name }}</td>
                                                         <td class="text-center">{{ order_item.po_qty }}</td>
@@ -1131,6 +1133,10 @@ export default {
                 po.transfer_qty = po.wash_qty;
                 $.notify(`Transfer qty can\'t be greater than cutting qty ${po.wash_qty}`,'error');
             }
+        },
+        dateFormat(value)
+        {
+            return moment(value).format('DD-MMM-YYYY');
         }
     },
 };

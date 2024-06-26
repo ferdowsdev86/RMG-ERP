@@ -1325,11 +1325,11 @@ export default {
             console.log(this.editData.payment_frequency);
 
             // let data = Object.values(this.editData);
-            let prevKey = key - 1;
-            let installments = this.editData.installments;
+            let prevKey = key > 0 ? key - 1 : 0;
+            let installments = this.editData.installments;            
 
             let previousQuarter = installments[prevKey];
-            let previousQuarterDate = previousQuarter.installment_date;
+            let previousQuarterDate = key == 0 ? this.editData.start_date : previousQuarter.installment_date;
             let momentifyPreviousQuarterDate = moment(previousQuarterDate);
 
             let currentQuarter = installments[key];
@@ -1368,14 +1368,14 @@ export default {
             // let installments = this.editData.installments;
 
             let interestRate = this.editData.installments[key].interest_rate;
-            let interestAmount = (parseFloat(this.editData.installments[key - 1].outstanding) * parseFloat(interestRate) / 100) / 360 * currentQuarterDays
+            let interestAmount = (parseFloat(this.editData.installments[key > 0 ? key - 1 : 0].outstanding) * parseFloat(interestRate) / 100) / 360 * currentQuarterDays
             this.editData.installments[key].interest = this.floating2Point(interestAmount);
 
             this.editData.installments[key].is_changed = true;
 
             let lastKey = installments.length - 1
             for(let x = key + 1; x <= lastKey; x++) {
-                let prevKey = x - 1;
+                let prevKey = x > 0 ? x - 1 : 0;
                 let previousQuarter = installments[prevKey];
                 let previousQuarterDate = previousQuarter.installment_date;
                 let momentifyPreviousQuarterDate = moment(previousQuarterDate);

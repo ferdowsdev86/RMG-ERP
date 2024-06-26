@@ -144,7 +144,7 @@ class BillingMaster extends BaseModel
         if(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Top Management') && !auth()->user()->hasRole('Developer'))
         {
             if(auth()->user()->canany(['Bill Approval Audit','Bill Approval Audit Head'])){
-                $query->whereIn('status',['1','2','4']);
+                $query->whereIn('status',['1','2','3','4']);
             }else{
                 $includeUsers = User::with('employee')->whereHas('employee',function($q){
                     $q->where('reporting_to',auth()->user()->associate_id);

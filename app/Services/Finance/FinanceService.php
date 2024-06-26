@@ -17,9 +17,10 @@ class FinanceService
         if($company_id == 0){
             $company_id = auth()->user()->costCentre ? auth()->user()->costCentre->company_id : 0;
         }
+        
         if(isset($items[0]) && collect($items)->sum('debit')+collect($items)->sum('credit') > 0){
             DB::beginTransaction();
-            // try{
+            try {
                 $entryType = EntryType::findOrFail($entry_type_id);
                 $fiscalYear = FiscalYear::whereDoesntHave('fromFiscalYearClosing', function($query) use($company_id){
                     return $query->where('company_id', $company_id);
@@ -82,13 +83,13 @@ class FinanceService
                     'message' => "Entry Has been saved successfully.",
                     'entry' => $entry
                 ];
-            // }catch (\Throwable $th){
-            //     DB::rollback();
-            //     return [
-            //         'success' => false,
-            //         'message' => $th->getMessage()
-            //     ];
-            // }
+            } catch (\Throwable $th) {
+                DB::rollback();
+                return [
+                    'success' => false,
+                    'message' => $th->getMessage()
+                ];
+            }
         }
 
         return [

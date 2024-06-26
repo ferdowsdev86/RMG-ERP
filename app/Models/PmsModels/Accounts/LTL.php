@@ -29,6 +29,7 @@ class LTL extends Model
         'loan_period',
         'grace_period',
         'principal',
+        'sanctioned_amount',
         'interest_rate_fixed',
         'interest_rate_sofr',
         'interest_rate',
@@ -36,6 +37,7 @@ class LTL extends Model
         'adjustment',
         'total_quarter',
         'grace_period_quarter',
+        'last_drawable_date',
         'created_by'
     ];
     protected $dates = [

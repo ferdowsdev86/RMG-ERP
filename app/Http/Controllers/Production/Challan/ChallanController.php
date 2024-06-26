@@ -1301,7 +1301,7 @@ class ChallanController extends Controller
                 $q->where('po.po_no','like',"%{$po_no}%");
             })
             ->select('po.po_id','po.po_no','po.po_qty','o.order_code','s.stl_no',
-            'po_delivery_country as country_id','b.b_id','b.b_name')
+            'po_delivery_country as country_id','b.b_id','b.b_name','po.po_ex_fty')
             ->get()->keyBy('po_id');
         }
         if($challan_type == 2)
@@ -1390,6 +1390,7 @@ class ChallanController extends Controller
                     'order_code' => isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->order_code : '',
                     'stl_no' => isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->stl_no : '',
                     'b_name' => isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->b_name : '',
+                    'po_ex_fty' => isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->po_ex_fty : '',
                     'cnt_name' => isset($countries[$cnt_id]) && $cnt_id ? $countries[$cnt_id] : '',
                     'clr_name' => $clr,
                     'color' => isset($colors[$q->clr_id]) ? $colors[$q->clr_id]->clr_name : '',
@@ -1471,6 +1472,7 @@ class ChallanController extends Controller
                     'order_code' => isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->order_code : '',
                     'stl_no' => isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->stl_no : '',
                     'b_name' => isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->b_name : '',
+                    'po_ex_fty' => isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->po_ex_fty : '',
                     'cnt_name' => isset($countries[$cnt_id]) && $cnt_id ? $countries[$cnt_id] : '',
                     'clr_name' => $clr,
                     'color' => isset($colors[$q->clr_id]) ? $colors[$q->clr_id]->clr_name : '',

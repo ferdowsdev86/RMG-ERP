@@ -10,6 +10,7 @@ use App\Models\PmsModels\Accounts\Fdr;
 use App\Models\PmsModels\Accounts\LTL;
 use App\Models\PmsModels\Accounts\Entry;
 use App\Services\Finance\FinanceService;
+use App\Models\PmsModels\Accounts\LTLDraw;
 use App\Exceptions\UserDisplayableException;
 use App\Models\PmsModels\Accounts\BankAccount;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -74,6 +75,8 @@ class LTLService
             $ltl = LTL::create([
                 'unit_id' => $request->unit_id,
                 'bank_id' => (int)$request->bank_id,
+                'loan_type' => $request->loan_type,
+                'payment_frequency' => $request->payment_frequency,
                 'currency_id' => (int)$request->currency_id,
                 'start_date' => $request->start_date,
                 'end_date' => $request->end_date,
@@ -81,7 +84,9 @@ class LTLService
                 'loan_period' => $request->loan_periods,
                 'grace_period' => $request->grace_period,
                 'principal' => $request->principal,
-                'interest_rate' => $request->interest_rate,
+                'interest_rate_fixed' => (float)$request->interest_rate_fixed,
+                'interest_rate_sofr' => (float)$request->interest_rate_sofr,
+                'interest_rate' => (float)$request->interest_rate,
                 'interest_amount' => $request->interest_amount,
                 'adjustment' => $request->adjustment,
                 'total_quarter' => $request->total_number_of_quarter,
@@ -92,6 +97,7 @@ class LTLService
                 $installment = $ltl->installments()->create([
                     'installment_no' => $payment['serial'],
                     'installment_date' => $payment['date'],
+                    'interest_rate' => (float)$request->interest_rate,
                     'interest' => $payment['interest_amount'],
                     'principal' => $payment['principal'],
                     'outstanding' => $payment['outstanding_amount'],
@@ -105,10 +111,29 @@ class LTLService
                     'ltl_installment_id' => $installment->id,
                     'installment_no' => $payment['serial'],
                     'installment_date' => $payment['date'],
+                    'interest_rate' => (float)$request->interest_rate,
                     'interest' => $payment['interest_amount'],
                     'principal' => $payment['principal'],
                     'outstanding' => $payment['outstanding_amount']
                 ]);
+            }
+
+            if ($ltl->loan_type == LTL::LOAN_TYPE_NON_DEG) {
+                $draw = $ltl->draws()->create([
+                    'draw_date' => $ltl->start_date,
+                    'draw_amount' => $ltl->principal,
+                ]);
+
+                $journalEntry = $this->createDrawJournal($ltl, $draw);
+
+                if ($journalEntry['success'] == false) {
+                    throw new UserDisplayableException('Journal can not be recorded.');
+                }
+    
+                // if ($journalEntry['success'] == true) {
+                $draw->journal_master_id = $journalEntry['entry']->id;
+    
+                $draw->save();
             }
 
             $this->_placeMonthlyProvisionables($ltl);
@@ -136,7 +161,7 @@ class LTLService
         $ltlId = $ltl->id;
         
         $provisionNo = 1;
-        $quarterlyInstallments->map(function($installment) use (&$insterestProvisions, &$principalProvisions, &$startDate, &$provisionNo, $ltlId) {
+        $quarterlyInstallments->map(function($installment) use ($ltl, &$insterestProvisions, &$principalProvisions, &$startDate, &$provisionNo, $ltlId) {
             $_startDate = $startDate;
             
             $dates = [];
@@ -160,6 +185,7 @@ class LTLService
                     'ltl_installment_id' => $installment->id,
                     'porvision_date' => $monthEnd->format('Y-m-d'),
                     'number_of_days' => $days,
+                    'interest_rate' => $ltl->interest_rate,
                     'amount' => $days * $perDayInterest,
                     'journal_master_id' => NULL
                 ];
@@ -275,6 +301,111 @@ class LTLService
                                                     1, 
                                                     '', 
                                                     "LTL :: Code-$ltl->code  @ ".$bank->chartOfAccount->name." [".$bank->chartOfAccount->code."]", 
+                                                    $item_data,
+                                                    $exchangeRateId, 
+                                                    0, 
+                                                    0, 
+                                                    0, 
+                                                    $cost_center ? $cost_center->id : null, 
+                                                    $json_data);
+
+        Log::debug(print_r($x, true));
+
+        return $x;
+    }
+
+    public function createDrawJournal(LTL $ltl, LTLDraw $draw)
+    {
+        // $loan = $data['loan'];
+        $bank = BankAccount::with('chartOfAccount')->findOrFail($ltl->bank_id);
+        // dd($bank);
+        $bank_loan_account =  DB::table('bank_coa as b')
+                                ->leftJoin('pms.chart_of_accounts as coa','b.stl_acc_id','coa.id')
+                                ->where([['b.bank_id',$bank->bank_id],['b.unit_id',$bank->unit_id]])
+                                ->select('b.*','coa.name','coa.code')
+                                ->first();
+
+        if (is_null($bank_loan_account)) {
+            throw new UserDisplayableException("Bank COA not set up yet.");
+        }
+        
+        foreach (['ltl_acc_id', 'ltl_interest_acc_id', 'ltl_interest_payable_acc_id'] as $o => $key) {
+            if (is_null(collect($bank_loan_account)->toArray()[$key]) || collect($bank_loan_account)->toArray()[$key] == '') {
+                throw new UserDisplayableException("Long term loan ledger account is not set up yet.");
+            }
+        }
+        
+        // dd($bank_loan_account);
+
+        // $bank_loan_account=  DB::table('bank_coa as b')
+        // ->leftJoin('pms.chart_of_accounts as coa','b.loan_acc_id','coa.id')
+        // ->where('b.bank_id',$bank->bank_id)
+        // ->where('b.unit_id',$bank->unit_id)
+        // ->select('b.*','coa.name','coa.code')
+        // ->first();
+
+        $rate = getExchangeRates($ltl->currency_id, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
+        $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
+        $exchangeRate = isset($rate['rates'][$exchangeRateId]['rate']) ? $rate['rates'][$exchangeRateId]['rate'] : 1;
+
+        $sanctionAmount = number_format((int)$ltl->principal * $exchangeRate,2,'.','');
+        $drawAmount = number_format((int)$draw->draw_amount * $exchangeRate,2,'.','');
+        // $interest_rate = number_format($ltl->interest_rate * $exchangeRate,2,'.','');
+        // $installment_amount = number_format($loan->installment_amount * $exchangeRate,2,'.','');/
+
+        $cost_center = $this->financeService->cost_center_by_unit_dept($bank->unit_id, auth()->user()->employee['as_department_id']);
+
+        $json_data = (object)[
+            'source_point' => 'LONG TERM LOAN',
+            'show_json_data' => 1,
+            'details' => [
+                ['key'=> 'LOAN CODE','value'=> $ltl->code],
+                ['key'=> 'BANK','value'=> $bank->bank_name],
+                ['key'=> 'SANCTION AMOUNT','value'=> $sanctionAmount],
+                ['key'=> 'DRAW AMOUNT','value'=> $drawAmount],
+                ['key'=> 'DRAW DATE','value'=> $draw->draw_date],
+                ['key'=> 'INTEREST RATE','value'=> $ltl->interest_rate],
+                ['key'=> 'TOTAL QUARTER','value'=> $ltl->total_quarter],
+                ['key'=> 'ONLY INTEREST QUARTER','value'=> $ltl->grace_period_quarter],
+                ['key'=> 'INITIAL TOTAL INTEREST AMOUNT','value'=> $ltl->interest_amount],
+                ['key'=> 'GRACE PERIOD','value'=> $ltl->grace_period],
+                ['key'=> 'LOAN PERIOD','value'=> $ltl->loan_period],
+                ['key'=> 'DRAW DATE','value'=> $ltl->start_date],
+                ['key'=> 'MATURITY DATE','value'=> $ltl->end_date],
+                ['key'=> 'CURRENCY','value'=> $ltl->currency],
+            ],
+            'subject_id' => $draw->id,
+            'subject_type' => 'ltl draw'
+        ];
+
+        // dd($json_data);
+
+        $item_data = [];
+        array_push($item_data, [
+            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+            'chart_of_account_id' => $bank->chart_of_account_id,
+            'debit' => $drawAmount,
+            'credit' => 0,
+            'narration' => "LTL | DRAW :: Code-$ltl->code  @ ".$bank->chartOfAccount->name." [".$bank->chartOfAccount->code."]",
+            'type' => 'ltl',
+            'source' => $ltl->id,
+        ]);
+        
+        array_push($item_data, [
+            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+            'chart_of_account_id' => $bank_loan_account->ltl_acc_id,
+            'debit' => 0,
+            'credit' => $drawAmount,
+            'narration' => "LTL | DRAW :: $ltl->code @ ".$bank_loan_account->name." [".$bank_loan_account->code."]",
+            'type' => 'ltl draw',
+            'source' => $draw->id
+        ]);
+
+        $x = $this->financeService->saveLedgerEntries(5, 
+                                                    date('Y-m-d H:i:s',strtotime($ltl->start_date)), 
+                                                    1, 
+                                                    '', 
+                                                    "LTL | DRAW :: Code-$ltl->code  @ ".$bank->chartOfAccount->name." [".$bank->chartOfAccount->code."]", 
                                                     $item_data,
                                                     $exchangeRateId, 
                                                     0, 

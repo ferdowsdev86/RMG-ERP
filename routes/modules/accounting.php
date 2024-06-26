@@ -77,6 +77,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::resource('ledger-statement','Myaccounting\LedgerStatementController');//->middleware('permission:ledger-statement|ledger-statement-print|ledger-statement-pdf|ledger-statement-excel');
     Route::get('get-ledgers-by-search','Myaccounting\LedgerStatementController@search');
+    Route::post('get-cost-centers','Myaccounting\LedgerStatementController@get_cost_centers');
 
     Route::resource('ledger-entries','Myaccounting\LedgerEntriesController');//->middleware('permission:ledger-entries|ledger-entries-print|ledger-entries-pdf|ledger-entries-excel');
 
@@ -172,6 +173,8 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('/ltl/quarterly-principal-payment', 'Myaccounting\Loan\LTLController@quarterlyPrincipalPayment');
     Route::resource('ltl', 'Myaccounting\Loan\LTLController');
     Route::post('ltl/{ltl}/active', 'Myaccounting\Loan\LTLController@activate');
+    Route::get('ltl/{ltl}/draws', 'Myaccounting\Loan\LTLController@draws');
+    Route::post('ltl/{ltl}/draws', 'Myaccounting\Loan\LTLController@createDraw');
     Route::get('ltl-data', 'Myaccounting\Loan\LTLController@dataTable');
 
 

@@ -17,6 +17,8 @@ class LTL extends Model
     protected $fillable = [
         'code',
         'bank_account_id',
+        'loan_type',
+        'payment_frequency',
         'code',
         'unit_id',
         'bank_id',
@@ -27,18 +29,23 @@ class LTL extends Model
         'loan_period',
         'grace_period',
         'principal',
+        'interest_rate_fixed',
+        'interest_rate_sofr',
         'interest_rate',
         'interest_amount',
         'adjustment',
         'total_quarter',
-        'grace_period_quarter'
+        'grace_period_quarter',
+        'created_by'
     ];
     protected $dates = [
         'created_at', 'updated_at'
     ];
 
-    protected $appends = ['unit_name', 'bank_name', 'currency', 'status'];
+    protected $appends = ['unit_name', 'bank_name', 'currency', 'status', 'draw_amount'];
 
+    const LOAN_TYPE_DEG = 'deg';
+    const LOAN_TYPE_NON_DEG = 'non deg';
 
     /**
      * ***********************************
@@ -62,7 +69,13 @@ class LTL extends Model
 
     public function getStatusAttribute()
     {
-        return !is_null($this->journal_master_id) ? 'active' : 'inactive';
+        return 'active';
+        // return !is_null($this->journal_master_id) ? 'active' : 'inactive';
+    }
+
+    public function getDrawAmountAttribute()
+    {
+        return $this->draws->sum('draw_amount');
     }
 
     /**
@@ -80,6 +93,11 @@ class LTL extends Model
      *************************************
      * ***********************************
      */
+    public function draws()
+    {
+        return $this->hasMany(LTLDraw::class, 'ltl_id', 'id');
+    }
+
     public function installments()
     {
         return $this->hasMany(LTLInstallment::class, 'ltl_id', 'id');

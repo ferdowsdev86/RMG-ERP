@@ -21,6 +21,7 @@ class LTLMonthlyInterest extends Model
         'ltl_installment_id',
         'provision_date',
         'number_of_days',
+        'interest_rate',
         'amount',
         'journal_master_id'
     ];

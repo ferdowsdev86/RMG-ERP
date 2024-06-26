@@ -1841,6 +1841,7 @@ color:#2fa360 ;
     padding: 0;
  }
  .datatable-custom-grid span.vs__selected {
+    line-height: 10px;
     color: #827979;
  }
  .datatable-custom-grid ul#vs1__listbox {

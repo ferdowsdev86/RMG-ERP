@@ -388,8 +388,7 @@ export default {
                 menus.forEach((menu) => menu.classList.remove('show'));
                 var left = $(window).width() - (event.clientX + 90);
                 
-
-                if(this.dataUrl.includes('getPIListDataNew')){
+                if(this.dataUrl.includes('getPIListDataNew') || this.dataUrl.includes('getPoOrderListDataNew') || this.dataUrl.includes('getPoOrderListDataNew')){
                     const scrollableElement = this.$refs.scrollableElement;
                     if(scrollableElement.scrollLeft == 0){
                         left = left + 200;

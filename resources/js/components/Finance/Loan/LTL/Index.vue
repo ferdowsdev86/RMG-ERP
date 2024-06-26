@@ -317,7 +317,7 @@
                                         <div class="col-md-3 mb-3">
                                             <div class="form-group has-float-label has-required">
                                                 <input type="number" v-model="fields.only_interest_payable_quarter" readonly class="form-control text-right" min="1" id="only_interest_payable_quarter">
-                                                <label for="only_interest_payable_quarter">{{ fields.payment_frequency == 'quarterly' ? 'Only Interest Payable Quarter' : 'Monthly Interest Payable' }}</label>
+                                                <label for="only_interest_payable_quarter">{{ fields.payment_frequency == 'quarterly' ? 'Only Interest Payable' : 'Monthly Interest Payable' }}</label>
                                                 <small v-if="errors.only_interest_payable_quarter" class="text-danger">{{ errors.only_interest_payable_quarter[0] }}</small>
                                             </div>
                                         </div>
@@ -368,7 +368,7 @@
                                                 <td colspan="2">{{ currencyFormat(this.totalInterestAmount, currencyCode, 'en-US') }}</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="1" class="text-left">{{ fields.payment_frequency == 'quarterly' ? 'Only Interest Payable Quarter' : 'Monthly Interset Payable' }}</th>
+                                                <th colspan="1" class="text-left">{{ fields.payment_frequency == 'quarterly' ? 'Only Interest Payable' : 'Monthly Interset Payable' }}</th>
                                                 <td colspan="2">{{ quarterTillGracePeriod }}</td>
                                                 <th colspan="1" class="text-left">Total Number of Instalments</th>
                                                 <td colspan="2">{{ totalNumberOfQuarter }}</td>
@@ -378,7 +378,7 @@
                                     <table class="table table-bordered table-sm">
                                         <thead>
                                             <tr>
-                                                <th class="text-right table-title">Quarter No.</th>
+                                                <th class="text-right table-title">Installment No.</th>
                                                 <th class="text-right table-title">Date</th>
                                                 <th class="text-right table-title">Interest</th>
                                                 <th class="text-right table-title">Principal</th>
@@ -496,9 +496,9 @@
                                                 <td colspan="2">{{ currencyFormat(viewData.interest_amount, viewData.currency, 'en-US') }}</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="1" class="text-left">Only Interest Payable Quarter</th>
+                                                <th colspan="1" class="text-left">Only Interest Payable</th>
                                                 <td colspan="2">{{ viewData.grace_period_quarter }}</td>
-                                                <th colspan="1" class="text-left">Total Number of Quarter</th>
+                                                <th colspan="1" class="text-left">Total Number of Installment</th>
                                                 <td colspan="2">{{ viewData.total_quarter }}</td>
                                             </tr>
                                             <tr>
@@ -512,7 +512,7 @@
                                     <table class="table table-bordered table-sm">
                                         <thead>
                                             <tr>
-                                                <th class="text-right table-title">Quarter No.</th>
+                                                <th class="text-right table-title">Installment No.</th>
                                                 <th class="text-right table-title">Date</th>
                                                 <th class="text-right table-title">Interest Rate</th>
                                                 <th class="text-right table-title">Interest</th>
@@ -625,9 +625,9 @@
                                                 <td colspan="2">{{ currencyFormat(viewDrawsData.interest_amount, viewDrawsData.currency, 'en-US') }}</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="1" class="text-left">Only Interest Payable Quarter</th>
+                                                <th colspan="1" class="text-left">Only Interest Payable</th>
                                                 <td colspan="2">{{ viewDrawsData.grace_period_quarter }}</td>
-                                                <th colspan="1" class="text-left">Total Number of Quarter</th>
+                                                <th colspan="1" class="text-left">Total Number of Installment</th>
                                                 <td colspan="2">{{ viewDrawsData.total_quarter }}</td>
                                             </tr>
                                             <tr>
@@ -744,9 +744,9 @@
                                                 <td colspan="2">{{ currencyFormat(editData.interest_amount, editData.currency, 'en-US') }}</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="1" class="text-left">Only Interest Payable Quarter</th>
+                                                <th colspan="1" class="text-left">Only Interest Payable</th>
                                                 <td colspan="2">{{ editData.grace_period_quarter }}</td>
-                                                <th colspan="1" class="text-left">Total Number of Quarter</th>
+                                                <th colspan="1" class="text-left">Total Number of Installment</th>
                                                 <td colspan="2">{{ editData.total_quarter }}</td>
                                             </tr>
                                             <tr>
@@ -765,7 +765,7 @@
                                                 </th>
                                             </tr>
                                             <tr>
-                                                <th class="text-right table-title">Quarter No.</th>
+                                                <th class="text-right table-title">Installment No.</th>
                                                 <th class="text-right table-title">Date</th>
                                                 <th class="text-right table-title">Interest Rate</th>
                                                 <th class="text-right table-title">Interest</th>
@@ -1113,7 +1113,7 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "Total Quarter",
+                        title: "Total Installments",
                         type: "text",
                         key: "total_quarter",
                         isVisible: true,

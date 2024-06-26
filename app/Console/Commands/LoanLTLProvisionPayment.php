@@ -7,8 +7,6 @@ use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use App\Services\Finance\LTLService;
-use App\Models\PmsModels\Accounts\Loan;
 use App\Models\PmsModels\Accounts\Entry;
 use App\Services\Finance\FinanceService;
 use App\Exceptions\UserDisplayableException;
@@ -16,11 +14,7 @@ use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\PmsModels\Accounts\EntryType;
 use App\Models\PmsModels\Accounts\FiscalYear;
 use App\Models\PmsModels\Accounts\BankAccount;
-use App\Models\PmsModels\Accounts\LoanInterest;
 use App\Models\PmsModels\Accounts\LTLInstallment;
-use App\Models\PmsModels\Accounts\LTLMonthlyInterest;
-use App\Models\PmsModels\Accounts\LTLMonthlyPrincipal;
-use App\Models\PmsModels\Accounts\LoanInterestProvision;
 
 class LoanLTLProvisionPayment extends Command
 {
@@ -60,7 +54,7 @@ class LoanLTLProvisionPayment extends Command
     {
         DB::beginTransaction();
         $now = Carbon::now()->format('Y-m-d');
-        // $now = '2025-02-26';
+        $now = '2024-06-26';
         
         try {
             $installments = LTLInstallment::with('ltl')->where('installment_date', $now);
@@ -155,6 +149,7 @@ class LoanLTLProvisionPayment extends Command
                 ['key'=> 'DRAW DATE','value'=> $installemnt->ltl->start_date],
                 ['key'=> 'MATURITY DATE','value'=> $installemnt->ltl->end_date],
                 ['key'=> 'CURRENCY','value'=> $installemnt->ltl->currency],
+                ['key'=> 'LOAN TYPE','value'=> $installemnt->ltl->loan_type],
             ],
             'subject_id' => $installemnt->id,
             'subject_type' => 'ltl installment'
@@ -256,6 +251,7 @@ class LoanLTLProvisionPayment extends Command
                 ['key'=> 'DRAW DATE','value'=> $installemnt->ltl->start_date],
                 ['key'=> 'MATURITY DATE','value'=> $installemnt->ltl->end_date],
                 ['key'=> 'CURRENCY','value'=> $installemnt->ltl->currency],
+                ['key'=> 'LOAN TYPE','value'=> $installemnt->ltl->loan_type],
             ],
             'subject_id' => $installemnt->id,
             'subject_type' => 'ltl installment'
@@ -294,7 +290,7 @@ class LoanLTLProvisionPayment extends Command
                                         0, 
                                         0, 
                                         0, 
-                                        $cost_center ? $cost_center->id : null, 
+                                        getCostCentreCompany($cost_center->id), 
                                         $json_data);
 
         Log::debug(print_r($x, true));

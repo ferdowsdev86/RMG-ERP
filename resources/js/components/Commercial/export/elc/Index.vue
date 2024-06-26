@@ -146,9 +146,6 @@
                                                 <template v-else-if="column.type === 'object'">
                                                     {{ column.modifier(row[column.key], row) }}
                                                 </template>
-                                                <template v-else-if="column.type === 'component'">
-                                                    <component :is="column.componentName" :value="row[column.key]" />
-                                                </template>
 
                                                 <template v-else-if="column.type === 'action'">
                                                     <div class="btn-group">

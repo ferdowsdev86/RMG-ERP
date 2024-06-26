@@ -922,7 +922,9 @@ Route::get("merch/order_booking/{id}/edit", "Merch\OrderBooking\OrderBookingCont
 
 
 #-------------------------------------------------------------#
-Route::get("merch/order_po_booking", "Merch\OrderBooking\OrderPoBookingController@showList");
+Route::get("merch/order_po_booking_new", "Merch\OrderBooking\OrderPoBookingController@showList");
+Route::get("merch/order_po_booking", "Merch\OrderBooking\OrderPoBookingController@showListNew");
+Route::get("merch/order_po_booking/getPoOrderListDataNew", "Merch\OrderBooking\OrderPoBookingController@getPoOrderListDataNew");
 Route::get("merch/order_sample_tracking", "Merch\OrderBooking\OrderPoBookingController@showTrackingList");
 
 Route::get("merch/order_po_booking/getSupOrderList", "Merch\OrderBooking\OrderPoBookingController@getSupOrderList");

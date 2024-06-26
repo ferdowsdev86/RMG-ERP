@@ -16,11 +16,14 @@ use App\Repository\Merch\PoBomRepository;
 use App\Exports\Merch\OrderPOBookingReportExcel;
 use App\Exports\Merch\OrderPOBookingReportThreadExcel;
 use App\Exports\Merch\OrderPOBookingReportOtherExcel;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\Merch\MrBooking;
 use App\Models\Merch\MrBookingDetail;
 use App\Models\Merch\MrBookingMaster;
 use Barryvdh\DomPDF\Facade as PDF;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Session;
+use Rap2hpoutre\FastExcel\FastExcel;
 
 class OrderPoBookingController extends Controller
 {
@@ -61,6 +64,20 @@ class OrderPoBookingController extends Controller
         } catch (\Exception $e) {
             return $e->getMessage();
         }
+    }
+    
+    public function showListNew()
+    {   
+        $data['edit_booking'] = auth()->user()->can("Edit Booking");
+        $data['create_assort_booking'] = auth()->user()->can("Create Assort Booking");
+        $data['view_booking'] = auth()->user()->can("View Booking");
+        $data['delete_sales_contract'] = auth()->user()->can("Delete Sales Contract");
+        $data['delete_booking'] = auth()->user()->can("Delete Booking");
+        $data['new_booking_po'] = auth()->user()->can("New Booking");
+        $data['create_pi'] = auth()->user()->can("Create PI Booking");
+        $data['userId'] = auth()->user()->id;
+        $data['superAdmin'] = auth()->user()->hasRole("Super Admin");
+        return view("merch.order_booking.order_po_booking.order_po_booking_list_new", compact('data'));
     }
 
     public function showTrackingList()
@@ -379,6 +396,247 @@ class OrderPoBookingController extends Controller
                 "hidden_action",
             ])
             ->make(true);
+    }
+
+    public function getPoOrderListDataNew(Request $request)
+    {
+        $item = item_by_id();
+
+        // Query to get booking details
+        $bookingDetails = DB::table("mr_booking as b")
+            ->select(
+                "b.mr_cat_item_id",
+                "b.mr_booking_id",
+                "b.order_id",
+                "b.qty",
+                "o.order_code",
+                "o.order_qty",
+                "s.stl_no"
+            )
+            ->leftJoin("mr_order_entry as o", "o.order_id", "b.order_id")
+            ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
+            ->where('b.tracking_status', 0)
+            ->get()
+            ->groupBy('mr_booking_id');
+
+        // Query to get booking masters data
+        $query = DB::table('mr_booking_masters as mbm')
+            ->select(
+                'mbm.id',
+                'mbm.category',
+                'mbm.mr_booking_id',
+                'mbm.mr_buyer_b_id',
+                'mbm.mr_supplier_sup_id',
+                'mbm.total_booking_qty',
+                'mbm.ref_date',
+                'mbm.delivery_date',
+                'mbm.created_at',
+                'mbm.status',
+            )
+            ->whereIn('mbm.mr_buyer_b_id', auth()->user()->buyer_permissions())
+            ->orderBy("mbm.id", "DESC")
+            ->when($request->filled('search'), function ($q) use ($request, $bookingDetails, $item) {
+                $search = $request->search;
+                $mr_booking_ids = $bookingDetails->filter(function($items) use ($search) {
+                    return collect($items)->pluck('order_code')->contains($search);
+                })->keys();
+                $mr_booking_stl_ids = $bookingDetails->filter(function($items) use ($search) {
+                    return collect($items)->pluck('stl_no')->contains($search);
+                })->keys();
+                $supplierList = collect(supplier_by_id())->pluck('sup_name', 'sup_id');
+                $filteredSupplierIds = $supplierList->filter(function ($shortname) use ($search) {
+                    return stripos($shortname, $search) !== false;
+                })->keys()->toArray();
+                $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+                $filteredBuyerIds = $buyerList->filter(function ($shortname) use ($search) {
+                    return stripos($shortname, $search) !== false;
+                })->keys()->toArray();
+                $q->whereIn('mbm.mr_booking_id', $mr_booking_ids)
+                  ->orWhereIn('mbm.mr_booking_id', $mr_booking_stl_ids)
+                  ->orWhereIn('mbm.mr_supplier_sup_id', $filteredSupplierIds)
+                  ->whereIn('mbm.mr_buyer_b_id', $filteredBuyerIds)
+                  ->orWhere('mbm.mr_booking_id', 'like', "%{$search}%");
+            })
+            ->when($request->filled('filter'), function ($q) use ($request, $bookingDetails, $item) {
+                $filter = json_decode($request->filter, true);                
+                if ($filter) {
+                    foreach ($filter as $name => $value) {
+                        $value = trim($value);
+                        if (!empty($value)) {
+                            switch ($name) {
+                                case 'supplier':
+                                    $supplierList = collect(supplier_by_id())->pluck('sup_name', 'sup_id');
+                                    $filteredSupplierIds = $supplierList->filter(function ($shortname) use ($value) {
+                                        return stripos($shortname, $value) !== false;
+                                    })->keys()->toArray();
+                                    $q->whereIn('mbm.mr_supplier_sup_id', $filteredSupplierIds);
+                                    break;
+                                case 'buyer':
+                                    $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+                                    $filteredBuyerIds = $buyerList->filter(function ($shortname) use ($value) {
+                                        return stripos($shortname, $value) !== false;
+                                    })->keys()->toArray();
+                                    $q->whereIn('mbm.mr_buyer_b_id', $filteredBuyerIds);
+                                    break;
+                                case 'item_name':
+                                    $mr_booking_ids = $bookingDetails->filter(function($items) use ($value, $item) {
+                                        return collect($items)->pluck('mr_cat_item_id')->contains(function($mr_cat_item_id) use ($value, $item) {
+                                            return isset($item[$mr_cat_item_id]) && stripos($item[$mr_cat_item_id]->item_name, $value) !== false;
+                                        });
+                                    })->keys();
+                                    $q->whereIn('mbm.mr_booking_id', $mr_booking_ids);
+                                    break;
+                                case 'mr_booking_id':
+                                    $q->where('mbm.mr_booking_id', $value);
+                                    break;
+                               case 'style_no':
+                                    $mr_booking_ids = $bookingDetails->filter(function($items) use ($value) {
+                                        return collect($items)->pluck('stl_no')->contains($value);
+                                    })->keys();
+                                    $q->whereIn('mbm.mr_booking_id', $mr_booking_ids);
+                                    break;
+                                case 'order_no':
+                                    $mr_booking_ids = $bookingDetails->filter(function($items) use ($value) {
+                                        return collect($items)->pluck('order_code')->contains($value);
+                                    })->keys();
+                                    $q->whereIn('mbm.mr_booking_id', $mr_booking_ids);
+                                    break;
+                                case 'refDate':
+                                    $value = str_replace("\t", "", $value);
+                                    $q->where(function ($query) use ($value) {
+                                        $query->where(function ($subQuery) use ($value) {
+                                            $subQuery->where('mbm.category', 'Greige')
+                                                ->whereNull('mbm.booking_ref_id')
+                                                ->whereDate('mbm.ref_date', 'like', "{$value}%");
+                                        })
+                                        ->orWhere(function ($subQuery) use ($value) {
+                                            $subQuery->where(function ($subQuery2) use ($value) {
+                                                $subQuery2->where('mbm.category', '!=', 'Greige')
+                                                    ->orWhereNotNull('mbm.booking_ref_id');
+                                            })
+                                            ->whereDate('mbm.created_at', 'like', "{$value}%");
+                                        });
+                                    });
+                                    break;
+                                default:
+                                    $q->where($name, 'like', "%{$value}%");
+                                    break;
+                            }
+                        }
+                    }
+                }                
+            });
+
+        if ($request->export == 'excel') {
+            return $this->exportToExcel($query, $bookingDetails, $item);
+        }    
+
+        // Paginate results based on request input
+        $perPage = $request->input('per_page', 20);
+        $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
+        // return $results['data'];
+        
+        // Process the booking masters data
+        $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+        $suppliers = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
+        $results->getCollection()->transform(function ($q) use ($bookingDetails, $item, $buyerList, $suppliers) {
+            if (isset($bookingDetails[$q->mr_booking_id])) {
+                $getItems = $bookingDetails[$q->mr_booking_id] ?? "";
+                $garment_qty = collect($getItems)->unique("order_id")->sum("qty");
+                $stl_no = collect($getItems)->pluck("stl_no")->first();
+
+                // $q->getItems = $getItems;
+                $refDate = ($q->category == "Greige" && (!property_exists($q, 'booking_ref_id') || $q->booking_ref_id == null))
+                ? $q->ref_date
+                : $q->created_at;
+                
+                $q->refDate = $refDate;
+                $q->garment_qty = $garment_qty;
+                $q->style_no = $stl_no;
+                $q->buyer = $buyerList[$q->mr_buyer_b_id] ?? '';
+                $supplierName = $suppliers[$q->mr_supplier_sup_id] ?? '';
+                $q->supplier = strlen($supplierName) > 15 ? substr($supplierName, 0, 15) . '...' : $supplierName;
+
+                $addition = count($getItems) > 4 ? "..." : "";
+                $getItems = collect($getItems)->take(4);
+
+                $orderCode = [];
+                $nameList = [];
+                collect($getItems)->map(function ($value) use ($item, &$nameList, &$orderCode) {
+                    $nameList[] = $item[$value->mr_cat_item_id]->item_name;
+                    $orderCode[] = $value->order_code;
+                });
+
+                $q->item_name = implode(", ", array_unique($nameList)) . $addition;
+                $q->order_no = implode(", ", array_unique($orderCode)) . $addition;
+            }
+
+            return $q;
+        });
+
+        return new QueryBuilderBaseDataTableCollection($results);
+    }
+
+    private function exportToExcel($query, $bookingDetails, $item)
+    {        
+        $filename = 'Booking-List.xlsx';
+        $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($bookingDetails,$item) {
+            $stl_no = '';
+            $refDate = '';
+            $order_no = '';
+            $item_name = '';
+            $buyer = '';
+            $supplier = '';
+            $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+            $suppliers = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
+            if (isset($bookingDetails[$row->mr_booking_id])) {
+                $getItems = $bookingDetails[$row->mr_booking_id] ?? "";
+                $garment_qty = collect($getItems)->unique("order_id")->sum("qty");
+                $stl_no = collect($getItems)->pluck("stl_no")->first();
+
+                if($row->category == "Greige" && $row->booking_ref_id == null){
+                    $refDate = $row->ref_date;
+                }else{
+                    $refDate = $row->created_at;
+                }
+                $row->refDate = $refDate;
+                $row->garment_qty = $garment_qty;
+                $row->style_no = $stl_no;
+                $buyer = $buyerList[$row->mr_buyer_b_id] ?? '';
+                $supplierName = $suppliers[$row->mr_supplier_sup_id] ?? '';
+                $supplier = strlen($supplierName) > 15 ? substr($supplierName, 0, 15) . '...' : $supplierName;
+
+                $addition = count($getItems) > 4 ? "..." : "";
+                $getItems = collect($getItems)->take(4);
+
+                $orderCode = [];
+                $nameList = [];
+                collect($getItems)->map(function ($value) use ($item, &$nameList, &$orderCode) {
+                    $nameList[] = $item[$value->mr_cat_item_id]->item_name;
+                    $orderCode[] = $value->order_code;
+                });
+
+                $item_name = implode(", ", array_unique($nameList)) . $addition;
+                $order_no = implode(", ", array_unique($orderCode)) . $addition;
+            }
+            return [
+                'Category' => $row->category,
+                'Booking Reference' => $row->mr_booking_id,
+                'Style' => $stl_no,
+                'Order' => $order_no,
+                'Items' => $item_name,
+                'Buyer' => $buyer,
+                'Supplier' => $supplier,
+                'Booking Qty' => $row->total_booking_qty,
+                'Garment Qty' => $garment_qty,
+                'Assort date' => $refDate,
+                'Delivery Date' => $row->delivery_date,
+            ];
+        });
+        
+        $explodedPath = explode('/', $exportedFilePath);
+        $fileName = end($explodedPath);
+        return response()->json(['download' => config('app.url') . '/' . $fileName]);
     }
 
     public function getSampleOrderListData()

@@ -426,7 +426,7 @@ class OrderPoBookingController extends Controller
                 'mbm.category',
                 'mbm.mr_booking_id',
                 'mbm.mr_buyer_b_id',
-                'mbm.mr_supplier_sup_id',
+                'mbm.booking_supplier_id',
                 'mbm.total_booking_qty',
                 'mbm.ref_date',
                 'mbm.delivery_date',
@@ -453,8 +453,9 @@ class OrderPoBookingController extends Controller
                 })->keys()->toArray();
                 $q->whereIn('mbm.mr_booking_id', $mr_booking_ids)
                   ->orWhereIn('mbm.mr_booking_id', $mr_booking_stl_ids)
-                  ->orWhereIn('mbm.mr_supplier_sup_id', $filteredSupplierIds)
-                  ->whereIn('mbm.mr_buyer_b_id', $filteredBuyerIds)
+                  ->orWhereIn('mbm.booking_supplier_id', $filteredSupplierIds)
+                  ->orWhereIn('mbm.mr_buyer_b_id', $filteredBuyerIds)
+                  ->orWhere('mbm.delivery_date', 'like', "%{$search}%")
                   ->orWhere('mbm.mr_booking_id', 'like', "%{$search}%");
             })
             ->when($request->filled('filter'), function ($q) use ($request, $bookingDetails, $item) {
@@ -469,7 +470,7 @@ class OrderPoBookingController extends Controller
                                     $filteredSupplierIds = $supplierList->filter(function ($shortname) use ($value) {
                                         return stripos($shortname, $value) !== false;
                                     })->keys()->toArray();
-                                    $q->whereIn('mbm.mr_supplier_sup_id', $filteredSupplierIds);
+                                    $q->whereIn('mbm.booking_supplier_id', $filteredSupplierIds);
                                     break;
                                 case 'buyer':
                                     $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
@@ -554,7 +555,7 @@ class OrderPoBookingController extends Controller
                 $q->garment_qty = $garment_qty;
                 $q->style_no = $stl_no;
                 $q->buyer = $buyerList[$q->mr_buyer_b_id] ?? '';
-                $supplierName = $suppliers[$q->mr_supplier_sup_id] ?? '';
+                $supplierName = $suppliers[$q->booking_supplier_id] ?? '';
                 $q->supplier = strlen($supplierName) > 15 ? substr($supplierName, 0, 15) . '...' : $supplierName;
 
                 $addition = count($getItems) > 4 ? "..." : "";
@@ -567,8 +568,8 @@ class OrderPoBookingController extends Controller
                     $orderCode[] = $value->order_code;
                 });
 
-                $q->item_name = implode(", ", array_unique($nameList)) . $addition;
-                $q->order_no = implode(", ", array_unique($orderCode)) . $addition;
+                $q->item_name = implode("<br /> ", array_unique($nameList)) . $addition;
+                $q->order_no = implode("<br /> ", array_unique($orderCode)) . $addition;
             }
 
             return $q;
@@ -603,7 +604,7 @@ class OrderPoBookingController extends Controller
                 $row->garment_qty = $garment_qty;
                 $row->style_no = $stl_no;
                 $buyer = $buyerList[$row->mr_buyer_b_id] ?? '';
-                $supplierName = $suppliers[$row->mr_supplier_sup_id] ?? '';
+                $supplierName = $suppliers[$row->booking_supplier_id] ?? '';
                 $supplier = strlen($supplierName) > 15 ? substr($supplierName, 0, 15) . '...' : $supplierName;
 
                 $addition = count($getItems) > 4 ? "..." : "";

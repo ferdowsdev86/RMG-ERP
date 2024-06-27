@@ -1314,11 +1314,11 @@ export default {
         effectChangeOnInstallments(key) {
             console.log("fires: " + key)
 
-            if(this.editData.payment_frequency == 'quarterly'){
+            if(this.editData.payment_frequency == 'quarterly') {
                 this.payment_frequency_limit = 90;
             }
 
-            if(this.editData.payment_frequency == 'monthly'){
+            if(this.editData.payment_frequency == 'monthly') {
                 this.payment_frequency_limit = 30;
             }
 

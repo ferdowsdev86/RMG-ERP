@@ -52,12 +52,15 @@ class FDRService
     {
         $query = DB::table('pms.fdr as f')
         ->leftJoin('pms.fdr as rf','f.renewal_ref_id','rf.id')
-        ->selectRaw("f.id, f.code, CAST(f.unit_id AS UNSIGNED) as unit_id, f.db_id, f.cb_id, f.lb_id, f.lien_purpose, f.opening_date,
+        ->selectRaw("f.id, f.code,f.bank_ref_no, CAST(f.unit_id AS UNSIGNED) as unit_id, f.db_id, f.cb_id, f.lb_id, f.lien_purpose, f.opening_date,
         f.maturity_date, f.tenor_days, f.amount, f.interest_rate, f.interest_amount,
         f.final_interest_amount, CAST(f.owner_type AS UNSIGNED) as owner_type, f.encash_type, f.fund_source, (CASE
         WHEN (f.maturity_date < CONVERT_TZ(CURDATE(), '+00:00', '+06:00') AND f.encash_type = '1') THEN 1 ELSE 0 END) as renew_alert,f.renewal_ref_id,rf.code as reference_fdr")
         ->when(isset($request->code) && !empty($request->code),function($q) use ($request){
             $q->where('f.code','LIKE',"%{$request->code}%");
+        })
+        ->when(isset($request->bank_ref_no) && !empty($request->bank_ref_no),function($q) use ($request){
+            $q->where('f.bank_ref_no','LIKE',"%{$request->bank_ref_no}%");
         })
         ->when(isset($request->unit_id) && !empty($request->unit_id),function($q) use ($request){
             $q->whereIn('f.unit_id',$request->unit_id);

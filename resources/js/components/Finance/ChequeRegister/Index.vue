@@ -433,7 +433,7 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "Supplier",
+                        title: "Receiver",
                         type: "text",
                         key: "supplier",
                         isVisible: true,

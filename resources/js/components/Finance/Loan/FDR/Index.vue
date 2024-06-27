@@ -290,6 +290,12 @@
                                                 <label for="lien_purpose">Lien Purpose</label>
                                             </div>
                                         </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="form-group has-float-label">
+                                                <input type="text" v-model="fields.bank_ref_no" class="form-control" id="bank_ref_no">
+                                                <label for="bank_ref_no">Reference No.</label>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="row pt-3">
@@ -729,6 +735,14 @@ export default {
                         textAlign:'center'
                     },
                     {
+                        title: "Reference No.",
+                        type: "text",
+                        key: 'bank_ref_no',
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
                         title: "Unit",
                         type: "text",
                         key: 'unit_name',
@@ -991,7 +1005,8 @@ export default {
                 interest_amount:'',
                 owner_type:1,
                 fund_source:'',
-                per_day_interest:''
+                per_day_interest:'',
+                bank_ref_no:''
             };
         },
         addFDR()

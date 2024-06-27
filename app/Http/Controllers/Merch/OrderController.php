@@ -719,7 +719,7 @@ class OrderController extends Controller
                 'res_year' => $input['order_year'],
                 'prd_type_id' => $ordId->style->prd_type_id,
             ])->first();
-            $ordId->update([
+            $data['updatedData'] = [
                 "order_month" => $input["order_month"],
                 "res_id" => $reservation->id,
                 "order_year" => $input["order_year"],
@@ -733,7 +733,13 @@ class OrderController extends Controller
                 "lsa_status" => $input["lsa_status"] ?? "",
                 "product_no" => $input["product_no"],
                 "updated_by" => auth()->user()->id,
-            ]);
+            ];
+            
+            $updated = $ordId->update($data['updatedData']);
+
+            if($updated){
+                $data['updatedData']['id'] = $id;
+            }
             // dd($ordId);
             // dd($id);
             // $this->logFileWrite("Order Data Updated", $ordId->order_id);

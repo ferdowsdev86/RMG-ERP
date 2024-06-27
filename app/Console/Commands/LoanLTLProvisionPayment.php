@@ -54,7 +54,7 @@ class LoanLTLProvisionPayment extends Command
     {
         DB::beginTransaction();
         $now = Carbon::now()->format('Y-m-d');
-        $now = '2024-06-26';
+        // $now = '2024-06-26';
         
         try {
             $installments = LTLInstallment::with('ltl')->where('installment_date', $now);

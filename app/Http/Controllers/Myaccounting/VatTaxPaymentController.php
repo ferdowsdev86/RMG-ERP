@@ -1,0 +1,405 @@
+<?php
+namespace App\Http\Controllers\Myaccounting;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Models\PmsModels\Suppliers;
+use App\Http\Controllers\Controller;
+use App\Models\Inventory\MrSupplier;
+use App\Models\Transport\TrSupplier;
+use App\Models\PmsModels\BillingMaster;
+use App\Models\BillTracking\BillReceive;
+use App\Services\Finance\FinanceService;
+use App\Models\Commercial\Setup\CnfAgent;
+use App\Models\PmsModels\SupplierLedgers;
+use App\Models\Commercial\InsuranceCompany;
+use App\Models\PmsModels\Accounts\BankAccount;
+use App\Models\Commercial\Setup\ExportForwarder;
+use App\Models\Commercial\Setup\ShippingCompany;
+use App\Models\PmsModels\Accounts\ChequeBookPage;
+use App\Models\PmsModels\Accounts\ChequeRegister;
+
+class VatTaxPaymentController extends Controller
+{
+    protected $financeService;
+    public function __construct(FinanceService $financeService)
+    {
+        $this->financeService = $financeService;
+    }
+    public function index()
+    {
+        if(auth()->user()->canany(['Vat & Tax']))
+        {
+            $data = [];
+            $data['bank_accounts'] = collect(BankAccount::with([
+                'currency','unit','chequeBooks.pages'
+            ])
+            ->whereHas('chequeBooks.pages')
+            ->orderBy('id','desc')
+            ->get())->map(function($q){
+                $cheque_book_pages = collect($q->chequeBooks)->map(function($c){
+                    return collect($c->pages)->whereNull('entry_id')->count();
+                })->sum();
+                return (Object)[
+                    'id' => $q->id,
+                    'name' => $q->bank_name.' ('.$q->number.') ['.$q->unit->hr_unit_short_name.'] [Cheque Book Pages: '.$cheque_book_pages.']'
+                ];
+            })->values();
+            $data['cost_centers'] = unitWiseCostCenters(0,'no');
+            $data['units'] = DB::table('hr_unit')->select('hr_unit_short_name','hr_unit_id')->get();
+
+            return view('accounting.backend.pages.vat-tax.index', compact('data'));
+        }else{
+            return $this->backWithError('Don\'t have permission to access this page!');
+        }
+    }
+
+    public function paymentData(Request $request)
+    {
+        $bills = [];
+        $units = DB::table('hr_unit')->pluck('hr_unit_short_name','hr_unit_id')->toArray();
+        // $costCenters = collect(DB::table('pms.cost_centres')->select('id','hr_unit_id','hr_department_id')->get())->groupBy('hr_unit_id')->map(function($q){
+        //     return collect($q)->pluck('id','hr_department_id')->all();
+        // })->all();
+
+        if(empty($request->bill_type) || $request->bill_type == 1)
+        {
+            $purchase_bills = BillingMaster::with('purchase_order','supplier')
+            ->when($request->type == 1,function($q){
+                $q->where('vat_amount','>',0)->where('vat_payment_status','<>',1);
+            })
+            ->when($request->type == 2,function($q){
+                $q->where('tax_amount','>',0)->where('tax_payment_status','<>',1);
+            })
+            ->when($request->bill_no,function($q) use ($request){
+                $q->where('bill_no','LIKE',"%".$request->bill_no."%");
+            })
+            ->when($request->supplier_id,function($q) use ($request){
+                $q->where('supplier_id',$request->supplier_id);
+            })
+            ->when($request->unit_id,function($q) use ($request){
+                $q->whereHas('purchase_order',function($p) use ($request){
+                    $p->where('hr_unit_id',$request->unit_id);
+                });
+            })
+            ->get();
+            if(!$purchase_bills->isEmpty())
+            {
+                foreach ($purchase_bills as $bill) {
+                    $bills[] = (Object)[
+                        'key' => 'PB#'.$bill->id,
+                        // 'cost_center_id' => $bill->purchase_order->cost_centre_id,
+                        'unit_id' => $bill->purchase_order->hr_unit_id,
+                        'unit_name' => $units[$bill->purchase_order->hr_unit_id] ?? null,
+                        'bill_id' => $bill->id,
+                        'bill_no' => $bill->bill_no,
+                        'bill_date' => $bill->bill_date,
+                        'bill_amount' => $bill->bill_amount,
+                        'bill_type' => 'Purchase Bill',
+                        'supplier'  => $bill->supplier->name,
+                        'supplier_id'  => $bill->supplier_id,
+                        'supplier_type'  => 2,
+                        'po_no' => $bill->purchase_order->reference_no,
+                        'bill_amount' => $bill->bill_amount,
+                        'payable_amount' => $request->type == 1 ? $bill->vat_amount : $bill->tax_amount
+                    ];
+                }
+            }
+        }
+        if(empty($request->bill_type) || $request->bill_type == 2)
+        {
+            $service_bills = BillReceive::with('bill','supplier')
+            ->when($request->type == 1,function($q){
+                $q->where('vat_amount','>',0)->where('vat_payment_status','<>',1);
+            })
+            ->when($request->type == 2,function($q){
+                $q->where('tax_amount','>',0)->where('tax_payment_status','<>',1);
+            })
+            ->when($request->bill_no,function($q) use ($request){
+                $q->where('invoice_no','LIKE',"%".$request->bill_no."%");
+            })
+            ->when($request->unit_id,function($q) use ($request){
+                $q->where('unit_id',$request->unit_id);
+            })
+            ->when($request->supplier_id && $request->supplier_type,function($q) use ($request){
+                $q->where('supplier_id',$request->supplier_id)->where('supplier_type',$this->supplierNameSpace($request->supplier_type));
+            })
+            ->get();
+
+            if(!$service_bills->isEmpty())
+            {
+                foreach ($service_bills as $bill) {
+                    $bills[] = (Object)[
+                        'key' => 'SB#'.$bill->id,
+                        // 'cost_center_id' => $costCenters[$bill->unit_id][$bill->department_id],
+                        'unit_id' => $bill->unit_id,
+                        'unit_name' => $units[$bill->unit_id] ?? null,
+                        'bill_id' => $bill->id,
+                        'bill_no' => $bill->invoice_no,
+                        'bill_date' => $bill->bill_of_date,
+                        'bill_amount' => $bill->amount,
+                        'bill_type' => $bill->bill->bill_type,
+                        'supplier'  => $this->supplier($bill),
+                        'supplier_id'  => $bill->supplier_id,
+                        'supplier_type'  => $this->supplierType($bill),
+                        'po_no' => null,
+                        'bill_amount' => $bill->amount,
+                        'payable_amount' => $request->type == 1 ? $bill->vat_amount : $bill->tax_amount
+                    ];
+                }
+            }
+        }
+        return response()->json($bills);
+    }
+
+    protected function supplier($bill)
+    {
+        $type = $bill->supplier_type ? preg_replace('/\\\\/', '-', $bill->supplier_type) : 'Default';
+        switch ($type) {
+            case 'App-Models-Merch-Supplier':
+                return optional($bill->supplier)->sup_name;
+            case 'App-Models-Transport-TrSupplier':
+                return optional($bill->supplier)->name;
+            case 'App-Models-Transport-TrVehicle':
+                return optional($bill->supplier)->vehicle_no;
+            case 'App-Models-Commercial-Setup-ShippingCompany':
+                return optional($bill->supplier)->ship_company_name;
+            case 'App-Models-Commercial-Setup-ExportForwarder':
+                return optional($bill->supplier)->name;
+            case 'App-Models-Commercial-Setup-InsuranceCompanyName':
+                return optional($bill->supplier)->company_name;
+            case 'App-Models-Commercial-Setup-CnfAgent':
+                return optional($bill->supplier)->agent_name;
+            case 'App-Models-PmsModels-Suppliers':
+                return optional($bill->supplier)->name;
+            default:
+                return $bill->supplier_name;
+        }
+    }
+
+    protected function supplierType($bill)
+    {
+        $type = $bill->supplier_type ? preg_replace('/\\\\/', '-', $bill->supplier_type) : 'Default';
+        switch ($type) {
+            case 'App-Models-Merch-Supplier':
+                return 1;
+            case 'App-Models-PmsModels-Suppliers':
+                return 2;
+            case 'App-Models-Transport-TrSupplier':
+                return 3;
+            case 'App-Models-Commercial-Setup-ShippingCompany':
+                return 4;
+            case 'App-Models-Commercial-Setup-ExportForwarder':
+                return 5;
+            case 'App-Models-Commercial-Setup-InsuranceCompanyName':
+                return 6;
+            case 'App-Models-Transport-TrVehicle':
+                return 7;
+            case 'App-Models-Commercial-Setup-CnfAgent':
+                return 8;
+        }
+    }
+
+    protected function supplierNameSpace($type)
+    {
+        switch ($type) {
+            case 1:
+                return 'App\Models\Merch\Supplier';
+            case 2:
+                return 'App\Models\PmsModels\Suppliers';
+            case 3:
+                return 'App\Models\Transport\TrSupplier';
+            case 4:
+                return 'App\Models\Commercial\Setup\ShippingCompany';
+            case 5:
+                return 'App\Models\Commercial\Setup\ExportForwarder';
+            case 6:
+                return 'App\Models\Commercial\Setup\InsuranceCompanyName';
+            case 7:
+                return 'App\Models\Transport\TrVehicle';
+            case 8:
+                return 'App\Models\Commercial\Setup\CnfAgent';
+        }
+    }
+
+    public function store(Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $multi_unit_exist = collect($request->bills)->pluck('unit_id')->unique()->count() > 1 ? true  : false;
+            if($multi_unit_exist)
+            {
+                $data['message'] = "Multiple unit payment not possbile!";
+                return response()->json($data);
+            }
+            $purchaseBills = collect($request->bills)->where('bill_type','Purchase Bill')->pluck('bill_id')->all();
+            $serviceBills  = collect($request->bills)->where('bill_type','<>','Purchase Bill')->pluck('bill_id')->all();
+            if(count($purchaseBills) > 0)
+            {
+                $request->type == 1 ? BillingMaster::whereIn('id',$purchaseBills)->update(['vat_payment_status' => 1]) : BillingMaster::whereIn('id',$purchaseBills)->update(['tax_payment_status' => 1]);
+            }
+            if(count($serviceBills) > 0)
+            {
+                $request->type == 1 ? BillReceive::whereIn('id',$serviceBills)->update(['vat_payment_status' => 1]) : BillReceive::whereIn('id',$serviceBills)->update(['tax_payment_status' => 1]);
+            }
+            $cost_center_id = $request->cost_center_id;
+            $accountDefaultSettings = accountDefaultSettings();
+            $debit_account = $request->type == 1 ? $accountDefaultSettings['vat_payable'] : $accountDefaultSettings['tax_payable'];
+            if($request->payment_type == 1){
+                $credit_account = $accountDefaultSettings['cash_in_hand_account'];
+            }else{
+                $bankAccount = BankAccount::find($request->bank_account_id);
+                $credit_account = $bankAccount->chart_of_account_id ? $bankAccount->chart_of_account_id : $accountDefaultSettings['bank_account'];
+            }
+            $json_data = (object)[
+                'source_point' => 'SUPPLIER PAYMENT',
+                'show_json_data' => 1,
+                'details' => [
+                    ['key'=> 'BILL NO.','value'=> implode(', ',collect($request->bills)->pluck('bill_no')->unique()->filter()->all())],
+                    ['key'=> 'PO NO.','value'=> implode(', ',collect($request->bills)->pluck('po_no')->unique()->filter()->all())],
+                    ['key'=> 'AMOUNT','value'=> 'BDT '.number_format($request->total_amount,2,'.',',')],
+                    ['key'=> 'DATE','value'=> date('d-M-Y',strtotime($request->date))],
+                ],
+                'subject_id' => null,
+                'subject_type' => $request->type == 1 ? 'vat-payment' : 'tax-payment'
+            ];
+            $items = [
+                [
+                    'cost_centre_id' => $cost_center_id,
+                    'chart_of_account_id' => $debit_account,
+                    'debit' => $request->total_amount,
+                    'credit' => 0,
+                    'narration' => ($request->type == 1 ? 'Vat' : 'Tax').' Payment :: Debit',
+                    'type' => $request->type == 1 ? 'vat-payment' : 'tax-payment',
+                    'source' => null
+                ],
+                [
+                    'cost_centre_id' => $cost_center_id,
+                    'chart_of_account_id' => $credit_account,
+                    'debit' => 0,
+                    'credit' => $request->total_amount,
+                    'narration' => ($request->payment_type == 1 ? 'Cash' : 'Bank').' Payment :: Credit',
+                    'type' => $request->type == 1 ? 'vat-payment' : 'tax-payment',
+                    'source' => null
+                ]
+            ];
+            $rate = getExchangeRates(1, date('Y-m-d'), date('H:i:s'));
+            $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
+            $journal = saveLedgerEntries(4, $request->date, 1, '', ($request->type == 1 ? 'Vat Payment' : 'Tax Payment'), $items,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_center_id),$json_data);
+            if($journal['success'] == true)
+            {
+                if($request->payment_type == 2)
+                {
+
+                    $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
+                                ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+                                ->where('cb.bank_account_id',$request->bank_account_id)
+                                ->whereNull('cbp.entry_id')
+                                ->where('cb.status',1)
+                                ->select('cbp.id')
+                                ->orderBy('cbp.id','asc')
+                                ->first();
+                    if($cheque_book_page)
+                    {
+                        $cheque_register = ChequeRegister::create([
+                            'bank_account_id' => $request->bank_account_id,
+                            'entry_id' =>  $journal['entry']->id,
+                            'supplier_ledger_id' => null,
+                            'cheque_number' => null,
+                            'cheque_date' => $request->date,
+                            'source' => 'payment',
+                            'type' => 'cash',
+                            'debit_credit' => 'C',
+                            'amount' => $request->total_amount,
+                            'narration' => $request->type == 1 ? 'Vat Payment' : 'Tax Payment',
+                            'cheque_book_page_id' => $cheque_book_page->id,
+                            'subject_type' => null,
+                            'subject_id' => null,
+                        ]);
+                        if($cheque_register)
+                        {
+                            ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$journal['entry']->id]);
+                        }else{
+                            DB::rollBack();
+                            $data['message'] = 'Failed to register cheque book';
+                            return response()->json($data);
+                        }
+                    }else{
+                        DB::rollBack();
+                        $data['message'] = 'No cheque book page available for this bank. Please add a new cheque book.';
+                        return response()->json($data);
+                    }
+                }
+                foreach ($request->bills as $bill)
+                {
+                    if($bill['supplier_id'])
+                    {
+                        $supplier_ledger = SupplierLedgers::updateOrCreate([
+                            'supplier_id' => $bill['supplier_id'],
+                            'supplier_payment_id' => $bill['bill_id'],
+                            'debit' => $bill['payable_amount'],
+                            'entry_id' => $journal['entry']->id,
+                        ],[
+                            'supplier_id' => $bill['supplier_id'],
+                            'supplier_payment_id' => $bill['bill_id'],
+                            'date' => $request->date,
+                            'exchange_rate_id' => $exchangeRateId,
+                            'opening_balance' => 0,
+                            'debit' => $bill['payable_amount'],
+                            'credit' => 0,
+                            'closing_balance' => 0,
+                            'payment_type' => $request->payment_typ == 1 ? 'cash' : 'cheque',
+                            'payment_details' => $request->type == 1 ? 'Vat Payment' : 'Tax Payment',
+                            'notes' => $bill['bill_type'].$request->type == 1 ? ' Vat Payment' : ' Tax Payment',
+                            'bank_account_id' => $request->bank_account_id ?? 0,
+                            'supplier_type' => $bill['supplier_type'],
+                            'entry_id' => $journal['entry']->id,
+                            'created_by' => auth()->user()->id,
+                            'created_at' => date('Y-m-d H:i:s')
+                        ]);
+                        if(!$supplier_ledger)
+                        {
+                            DB::rollback();
+                            $data['message'] = 'Failed to create supplier ledger';
+                            return response()->json($data);
+                        }
+                    }
+                }
+                DB::commit();
+                $data['entry'] = $journal['entry'];
+                $data['status'] = 'success';
+                $data['message'] = 'Payment data has been saved successfully';
+            }else{
+                DB::rollback();
+                $data['message'] = 'Failed to create journal';
+                return response()->json($data);
+            }
+        } catch (\Throwable $th) {
+            DB::rollback();;
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function supplierList()
+    {
+        $pms_suppliers = Suppliers::where('status', 'Active')->whereHas('supplierLedgers')->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get()->toArray();
+        $merch_supplier = MrSupplier::where('status', 1)->whereHas('supplierLedgers')->select('sup_id as id', 'sup_name as name', 'sup_code as code')->selectRaw("'1' AS supplier_type")->get()->toArray();
+        $transport_supplier = TrSupplier::where('status', 1)->whereHas('supplierLedgers')->select('id', 'name', 'code')->selectRaw("'3' AS supplier_type")->get()->toArray();
+        $shipping_supplier = ShippingCompany::whereHas('supplierLedgers')->select('id', 'ship_company_name as name', DB::raw("null as code"))->selectRaw("'4' AS supplier_type")->get()->toArray();
+        $export_forwarder = ExportForwarder::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'5' AS supplier_type")->get()->toArray();
+        $insurance_company = InsuranceCompany::whereHas('supplierLedgers')->select('id', 'company_name as name', DB::raw("null as code"))->selectRaw("'6' AS supplier_type")->get()->toArray();
+        $cnf_agents = CnfAgent::whereHas('supplierLedgers')->select('id', 'agent_name as name', DB::raw("null as code"))->selectRaw("'8' AS supplier_type")->get()->toArray();
+        $counter = 0;
+        $suppliers = collect(array_merge($pms_suppliers, $merch_supplier, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder,$cnf_agents))
+        ->map(function($q) use (&$counter){
+            $counter++;
+            $q['id'] = $q['id'].'-'.$counter;
+            $q['key'] = $counter;
+            $q['name'] = trim($q['name']);
+            return $q;
+        })->sortBy('name')->values();
+        return response()->json($suppliers);
+    }
+}

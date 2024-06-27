@@ -604,11 +604,21 @@ $(document).on('click', '#itemBtn', function(event) {
           // console.log(response)
           $.notify(response.message, response.type);
           if(response.type === 'success'){
-            setTimeout(function(){
-              // window.location.href=response.url;
               $('.close').click();
-              dt.draw();
-            }, 1000);
+              if (response.updatedData && response.updatedData.id) {
+                const orderTypeMap = {
+                  "1": "Bulk",
+                  "2": "Sample",
+                  "3": "Combine",
+                  "4": "Chemical",
+                  "5": "SMS"
+                };
+                const order_type = orderTypeMap[response.updatedData.order_type] || '';
+                $('#id_' + response.updatedData.id + ' .order_qty').html(response.updatedData.order_qty);
+                $('#id_' + response.updatedData.id + ' .pcd').html(response.updatedData.pcd);
+                $('#id_' + response.updatedData.id + ' .order_delivery_date').html(response.updatedData.order_delivery_date);
+                $('#id_' + response.updatedData.id + ' .order_type').html(order_type);
+              }
           }else{
             if(typeof response.error_type !== 'undefined'){
               if(response.error_type === 'pcd'){

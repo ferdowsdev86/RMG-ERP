@@ -285,7 +285,7 @@ class ExportEntryController extends Controller
         }
     }
     public function store(ExportEntryRequest $request)
-    {
+    {   
         $data['type'] = 'error';
 
         DB::beginTransaction();
@@ -296,7 +296,7 @@ class ExportEntryController extends Controller
                 "fabric_description", "garment_description", "mr_port_id", "total_po_qty", "pli_discount", "spl_discount", "total_discount_amount","discount_remarks",
                 "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address_id", "country_dccode_id",
                 "warehouse_address_id","size_group_status","cm_shipping_documents_id","invoice_value","inspection_charge","elc_no","elc_date",
-                "pli_discount_amount","spl_discount_amount","io_no","file_id","lc_type","buyer_id","buyer_address_id","master_lc","master_lc_dt"
+                "pli_discount_amount","spl_discount_amount","io_no","file_id","lc_type","buyer_id","buyer_address_id","master_lc","master_lc_dt","transport_charge","transport_value"
             ])->merge([
                 'invoice_no' => $invoice_no,
                 'cm_sales_contract_id' => $request->lc_type != 2 ? $request->elc_id : '',
@@ -601,7 +601,7 @@ class ExportEntryController extends Controller
     }
 
     public function update(ExportEntryRequest $request, int $id)
-    {
+    {   
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -617,7 +617,7 @@ class ExportEntryController extends Controller
                     "fabric_description", "garment_description", "mr_port_id", "total_po_qty", "pli_discount", "spl_discount", "total_discount_amount","discount_remarks",
                     "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address_id",
                     "country_dccode_id","warehouse_address_id","size_group_status","cm_shipping_documents_id","invoice_value","inspection_charge",
-                    "pli_discount_amount","spl_discount_amount","io_no","buyer_address_id","master_lc","master_lc_dt"
+                    "pli_discount_amount","spl_discount_amount","io_no","buyer_address_id","master_lc","master_lc_dt","transport_charge","transport_value"
                 ])->merge([
                     'notify_party_contact_id' => rtrim(implode(',', $request->notify_party_contact_id), ','),
                     'updated_by' => auth()->user()->id,

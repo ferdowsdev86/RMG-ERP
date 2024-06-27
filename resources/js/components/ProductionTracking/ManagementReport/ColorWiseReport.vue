@@ -36,46 +36,46 @@
                             <table class="table table-bordered table-hover table-sm" border="1" cellpadding="5" id="example">
                                 <thead>
                                     <tr class="sticky-head-top">
-                                        <th style="text-align: center;" class="bg-primary text-white" colspan="8"><b>Order Information</b></th>
-                                        <th style="text-align: center;" class="bg-primary text-white" colspan="3"><b>Cutting</b></th>
-                                        <th style="text-align: center;" class="bg-primary text-white" colspan="3"><b>Input</b></th>
-                                        <th style="text-align: center;" class="bg-primary text-white" colspan="3"><b>Sewing</b></th>
-                                        <th style="text-align: center;" class="bg-primary text-white" colspan="6"><b>Washing</b></th>
-                                        <th style="text-align: center;" class="bg-primary text-white" colspan="3"><b>Finishing</b></th>
+                                        <th style="font-size:10px;text-align: center;" class="bg-primary text-white custom-border" colspan="8"><b style="font-size:10px;">Order Information</b></th>
+                                        <th style="font-size:10px;text-align: center;" class="bg-primary text-white custom-border" colspan="3"><b style="font-size:10px;">Cutting</b></th>
+                                        <th style="font-size:10px;text-align: center;" class="bg-primary text-white custom-border" colspan="3"><b style="font-size:10px;">Input</b></th>
+                                        <th style="font-size:10px;text-align: center;" class="bg-primary text-white custom-border" colspan="3"><b style="font-size:10px;">Sewing</b></th>
+                                        <th style="font-size:10px;text-align: center;" class="bg-primary text-white custom-border" colspan="6"><b style="font-size:10px;">Washing</b></th>
+                                        <th style="font-size:10px;text-align: center;" class="bg-primary text-white custom-border" colspan="3"><b style="font-size:10px;">Finishing</b></th>
                                     </tr>
                                     <tr class="sticky-head-bottom">
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>Buyer</b></th>
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>Style</b></th>
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>MBM NO</b></th>
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>PO NO</b></th>
-                                        <th style="text-align: center;" class="bg-primary text-white"><b>Color</b></th>
+                                        <th style="font-size:10px;text-align: center;width: 100px;" class="bg-primary text-white custom-border"><b style="font-size:10px;">Buyer</b></th>
+                                        <th style="font-size:10px;text-align: center;width: 120px;" class="bg-primary text-white custom-border"><b style="font-size:10px;">Style</b></th>
+                                        <th style="font-size:10px;text-align: center;width: 100px;" class="bg-primary text-white custom-border"><b style="font-size:10px;">MBM NO</b></th>
+                                        <th style="font-size:10px;text-align: center;width: 100px;" class="bg-primary text-white custom-border"><b style="font-size:10px;">PO NO</b></th>
+                                        <th style="font-size:10px;text-align: center;width: 100px;" class="bg-primary text-white custom-border"><b style="font-size:10px;">Color</b></th>
 
-                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Order Qty</b></th>
-                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Plan Qty</b></th>
-                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Plan %</b></th>
+                                        <th style="font-size:10px;text-align: center;white-space: nowrap;" class="bg-primary text-white custom-border"><b style="font-size:10px;">Order Qty</b></th>
+                                        <th style="font-size:10px;text-align: center;" class="bg-primary text-white custom-border"><b style="font-size:10px;">Plan Qty</b></th>
+                                        <th style="font-size:10px;text-align: center;" class="bg-primary text-white custom-border"><b style="font-size:10px;">Plan %</b></th>
 
-                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Cutting Day</b></th>
-                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Cutting Total</b></th>
-                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Cutting %</b></th>
+                                        <th style="font-size:10px;text-align: center;white-space: nowrap;" class="bg-primary text-white custom-border"><b style="font-size:10px;">Cutting Day</b></th>
+                                        <th style="font-size:10px;text-align: center;white-space: nowrap;" class="bg-primary text-white custom-border"><b style="font-size:10px;">Cutting Total</b></th>
+                                        <th style="font-size:10px;text-align: center;white-space: nowrap;" class="bg-primary text-white custom-border"><b style="font-size:10px;">Cutting %</b></th>
 
-                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Input Day</b></th>
-                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Input Total</b></th>
-                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Input Bal.</b></th>
+                                        <th style="font-size:10px;text-align: center;white-space: nowrap;" class="bg-primary text-white custom-border"><b style="font-size:10px;">Input Day</b></th>
+                                        <th style="font-size:10px;text-align: center;white-space: nowrap;" class="bg-primary text-white custom-border"><b style="font-size:10px;">Input Total</b></th>
+                                        <th style="font-size:10px;text-align: center;white-space: nowrap;" class="bg-primary text-white custom-border"><b style="font-size:10px;">Input Bal.</b></th>
 
-                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Sewing Day</b></th>
-                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Sewing Total</b></th>
-                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Sewing WIP</b></th>
+                                        <th style="font-size:10px;text-align: center;white-space: nowrap;" class="bg-primary text-white custom-border"><b style="font-size:10px;">Sewing Day</b></th>
+                                        <th style="font-size:10px;text-align: center;white-space: nowrap;" class="bg-primary text-white custom-border"><b style="font-size:10px;">Sewing Total</b></th>
+                                        <th style="font-size:10px;text-align: center;white-space: nowrap;" class="bg-primary text-white custom-border"><b style="font-size:10px;">Sewing WIP</b></th>
 
-                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Day Wash<br>Sent</b></th>
-                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Total Wash<br> Sent</b></th>
-                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Sent to <br>Wash WIP</b></th>
-                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Washing Recv<br> Day</b></th>
-                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Washing Recv<br> Total</b></th>
-                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Wash Recv<br> WIP</b></th>
+                                        <th style="font-size:10px;text-align: center;white-space: nowrap;" class="bg-primary text-white custom-border"><b style="font-size:10px;">Day Wash<br>Sent</b></th>
+                                        <th style="font-size:10px;text-align: center;white-space: nowrap;" class="bg-primary text-white custom-border"><b style="font-size:10px;">Total Wash<br> Sent</b></th>
+                                        <th style="font-size:10px;text-align: center;white-space: nowrap;" class="bg-primary text-white custom-border"><b style="font-size:10px;">Sent to <br>Wash WIP</b></th>
+                                        <th style="font-size:10px;text-align: center;white-space: nowrap;" class="bg-primary text-white custom-border"><b style="font-size:10px;">Washing Recv<br> Day</b></th>
+                                        <th style="font-size:10px;text-align: center;white-space: nowrap;" class="bg-primary text-white custom-border"><b style="font-size:10px;">Washing Recv<br> Total</b></th>
+                                        <th style="font-size:10px;text-align: center;white-space: nowrap;" class="bg-primary text-white custom-border"><b style="font-size:10px;">Wash Recv<br> WIP</b></th>
 
-                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Finishing Day</b></th>
-                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Finishing Total</b></th>
-                                        <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white"><b>Finishing WIP</b></th>
+                                        <th style="font-size:10px;text-align: center;white-space: nowrap;" class="bg-primary text-white custom-border"><b style="font-size:10px;">Finishing Day</b></th>
+                                        <th style="font-size:10px;text-align: center;white-space: nowrap;" class="bg-primary text-white custom-border"><b style="font-size:10px;">Finishing Total</b></th>
+                                        <th style="font-size:10px;text-align: center;white-space: nowrap;" class="bg-primary text-white custom-border"><b style="font-size:10px;">Finishing WIP</b></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -84,34 +84,34 @@
                                                 <template v-for="(style,j) in buyer.styles">
                                                     <template v-for="(order,k) in style.orders">
                                                         <tr v-for="(po,l) in order.po_list" :key="i+'_'+j+'_'+k+'_'+l">
-                                                            <td v-if="l === 0 && k === 0 && j === 0" :rowspan="parseInt(buyer.total_row)+parseInt(buyer.total_style)+parseInt(buyer.styles.reduce((total,stl) => parseInt(total)+parseInt(stl.total_order||0),0))" style="text-align: center;vertical-align: top;">{{ buyer.b_shortname }}</td>
-                                                            <td v-if="l === 0 && k === 0" :rowspan="parseInt(style.total_row)+parseInt(style.total_order)" style="text-align: center;vertical-align: top;white-space: nowrap;">{{ style.stl_no }}</td>
-                                                            <td v-if="l === 0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;white-space: nowrap;">{{ order.order_no }}</td>
-                                                            <td style="text-align: center;vertical-align: top;white-space: nowrap;">{{ po.po_no }}</td>
-                                                            <td style="text-align: center;vertical-align: top;white-space: nowrap;">{{ po.clr_name }}</td>
-                                                            <td style="text-align: center;vertical-align: top;">{{ po.po_qty }}</td>
-                                                            <td style="text-align: center;vertical-align: top;">{{ po.plan_qty }}</td>
-                                                            <td style="text-align: center;vertical-align: top;">{{ po.plan_pct }}%</td>
-                                                            <td style="text-align: center;vertical-align: top;background: #DEF5E5;">{{ po.cutting_out }}</td>
-                                                            <td style="text-align: center;vertical-align: top;background: #DEF5E5;">{{ po.total_cutting_out }}</td>
-                                                            <td style="text-align: center;vertical-align: top;background: #DEF5E5;">{{ po.cutting_pct }}%</td>
-                                                            <td style="text-align: center;vertical-align: top;background: #FFFFD2;">{{ po.sewing_in }}</td>
-                                                            <td style="text-align: center;vertical-align: top;background: #FFFFD2;">{{ po.total_sewing_in }}</td>
-                                                            <td style="text-align: center;vertical-align: top;background: #FFFFD2;">{{ po.sewing_in_wip }}</td>
-                                                            <td style="text-align: center;vertical-align: top;background: #eff7f8;">{{ po.sewing_out }}</td>
-                                                            <td style="text-align: center;vertical-align: top;background: #eff7f8;">{{ po.total_sewing_out }}</td>
-                                                            <td style="text-align: center;vertical-align: top;background: #eff7f8;">{{ po.sewing_out_wip }}</td>
-                                                            <td style="text-align: center;vertical-align: top;background: #E3FCBF;">{{ po.wash_in }}</td>
-                                                            <td style="text-align: center;vertical-align: top;background: #E3FCBF;">{{ po.total_wash_in }}</td>
-                                                            <td style="text-align: center;vertical-align: top;background: #E3FCBF;">{{ po.wash_in_wip }}</td>
-                                                            <td style="text-align: center;vertical-align: top;background: #E3FCBF;">{{ po.wash_out }}</td>
-                                                            <td style="text-align: center;vertical-align: top;background: #E3FCBF;">{{ po.total_wash_out }}</td>
-                                                            <td style="text-align: center;vertical-align: top;background: #E3FCBF;">{{ po.wash_out_wip }}</td>
-                                                            <td style="text-align: center;vertical-align: top;background: #ccf3ff;">{{ po.finish_out }}</td>
-                                                            <td style="text-align: center;vertical-align: top;background: #ccf3ff;">{{ po.total_finish }}</td>
-                                                            <td style="text-align: center;vertical-align: top;background: #ccf3ff;">{{ po.finish_wip }}</td>
+                                                            <td v-if="l === 0 && k === 0 && j === 0" :rowspan="parseInt(buyer.total_row)+parseInt(buyer.total_style)" style="font-size:10px;text-align: center;vertical-align: top;width: 100px;">{{ buyer.b_shortname }}</td>
+                                                            <td v-if="l === 0 && k === 0" :rowspan="parseInt(style.total_row)" style="font-size:10px;text-align: center;vertical-align: top;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;width: 120px;">{{ style.stl_no }}</td>
+                                                            <td style="font-size:10px;text-align: center;vertical-align: top;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;width: 100px;">{{ order.order_no }}</td>
+                                                            <td style="font-size:10px;text-align: center;vertical-align: top;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;width: 100px;">{{ po.po_no }}</td>
+                                                            <td style="font-size:10px;text-align: center;vertical-align: top;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;width: 100px;">{{ po.clr_name }}</td>
+                                                            <td style="font-size:10px;text-align: center;vertical-align: top;">{{ po.po_qty }}</td>
+                                                            <td style="font-size:10px;text-align: center;vertical-align: top;">{{ po.plan_qty }}</td>
+                                                            <td style="font-size:10px;text-align: center;vertical-align: top;">{{ po.plan_pct }}%</td>
+                                                            <td style="font-size:10px;text-align: center;vertical-align: top;background: #DEF5E5;">{{ po.cutting_out }}</td>
+                                                            <td style="font-size:10px;text-align: center;vertical-align: top;background: #DEF5E5;">{{ po.total_cutting_out }}</td>
+                                                            <td style="font-size:10px;text-align: center;vertical-align: top;background: #DEF5E5;">{{ po.cutting_pct }}%</td>
+                                                            <td style="font-size:10px;text-align: center;vertical-align: top;background: #FFFFD2;">{{ po.sewing_in }}</td>
+                                                            <td style="font-size:10px;text-align: center;vertical-align: top;background: #FFFFD2;">{{ po.total_sewing_in }}</td>
+                                                            <td style="font-size:10px;text-align: center;vertical-align: top;background: #FFFFD2;">{{ po.sewing_in_wip }}</td>
+                                                            <td style="font-size:10px;text-align: center;vertical-align: top;background: #eff7f8;">{{ po.sewing_out }}</td>
+                                                            <td style="font-size:10px;text-align: center;vertical-align: top;background: #eff7f8;">{{ po.total_sewing_out }}</td>
+                                                            <td style="font-size:10px;text-align: center;vertical-align: top;background: #eff7f8;">{{ po.sewing_out_wip }}</td>
+                                                            <td style="font-size:10px;text-align: center;vertical-align: top;background: #E3FCBF;">{{ po.wash_in }}</td>
+                                                            <td style="font-size:10px;text-align: center;vertical-align: top;background: #E3FCBF;">{{ po.total_wash_in }}</td>
+                                                            <td style="font-size:10px;text-align: center;vertical-align: top;background: #E3FCBF;">{{ po.wash_in_wip }}</td>
+                                                            <td style="font-size:10px;text-align: center;vertical-align: top;background: #E3FCBF;">{{ po.wash_out }}</td>
+                                                            <td style="font-size:10px;text-align: center;vertical-align: top;background: #E3FCBF;">{{ po.total_wash_out }}</td>
+                                                            <td style="font-size:10px;text-align: center;vertical-align: top;background: #E3FCBF;">{{ po.wash_out_wip }}</td>
+                                                            <td style="font-size:10px;text-align: center;vertical-align: top;background: #ccf3ff;">{{ po.finish_out }}</td>
+                                                            <td style="font-size:10px;text-align: center;vertical-align: top;background: #ccf3ff;">{{ po.total_finish }}</td>
+                                                            <td style="font-size:10px;text-align: center;vertical-align: top;background: #ccf3ff;">{{ po.finish_wip }}</td>
                                                         </tr>
-                                                        <tr :key="i+'_'+j+'_'+k">
+                                                        <!-- <tr :key="i+'_'+j+'_'+k">
                                                             <td colspan="3" style="text-align: left;"><b>{{ order.order_no }} Total</b></td>
                                                             <td style="text-align: center;"><b>{{ order.po_list.reduce((total,po) => parseFloat(total) + parseFloat(po.po_qty||0),0) }}</b></td>
                                                             <td style="text-align: center;"><b>{{ order.po_list.reduce((total,po) => parseFloat(total) + parseFloat(po.plan_qty||0),0) }}</b></td>
@@ -134,81 +134,81 @@
                                                             <td style="text-align: center;background: #ccf3ff;"><b>{{ order.po_list.reduce((total,po) => parseFloat(total) + parseFloat(po.finish_out||0),0)  }}</b></td>
                                                             <td style="text-align: center;background: #ccf3ff;"><b>{{ order.po_list.reduce((total,po) => parseFloat(total) + parseFloat(po.total_finish||0),0)  }}</b></td>
                                                             <td style="text-align: center;background: #ccf3ff;"><b>{{ order.po_list.reduce((total,po) => parseFloat(total) + parseFloat(po.finish_wip||0),0)  }}</b></td>
-                                                        </tr>
+                                                        </tr> -->
                                                     </template>
                                                     <tr :key="i+'_'+j">
-                                                        <td colspan="4" style="text-align: left;"><b>{{ style.stl_no }} Total</b></td>
-                                                        <td style="text-align: center;"><b>{{ style.total.order_qty }}</b></td>
-                                                        <td style="text-align: center;"><b>{{ style.total.plan_qty }}</b></td>
-                                                        <td style="text-align: center;"><b>{{ stylePlanPct(style) }}%</b></td>
-                                                        <td style="text-align: center;background: #DEF5E5;"><b>{{ style.total.cutting_out }}</b></td>
-                                                        <td style="text-align: center;background: #DEF5E5;"><b>{{ style.total.total_cutting_out }}</b></td>
-                                                        <td style="text-align: center;background: #DEF5E5;"><b>{{ styleCuttingPct(style) }}%</b></td>
-                                                        <td style="text-align: center;background: #FFFFD2;"><b>{{ style.total.sewing_in }}</b></td>
-                                                        <td style="text-align: center;background: #FFFFD2;"><b>{{ style.total.total_sewing_in }}</b></td>
-                                                        <td style="text-align: center;background: #FFFFD2;"><b>{{ style.total.sewing_in_wip }}</b></td>
-                                                        <td style="text-align: center;background: #eff7f8;"><b>{{ style.total.sewing_out }}</b></td>
-                                                        <td style="text-align: center;background: #eff7f8;"><b>{{ style.total.total_sewing_out }}</b></td>
-                                                        <td style="text-align: center;background: #eff7f8;"><b>{{ style.total.sewing_out_wip }}</b></td>
-                                                        <td style="text-align: center;background: #E3FCBF;"><b>{{ style.total.wash_in }}</b></td>
-                                                        <td style="text-align: center;background: #E3FCBF;"><b>{{ style.total.total_wash_in }}</b></td>
-                                                        <td style="text-align: center;background: #E3FCBF;"><b>{{ style.total.wash_in_wip }}</b></td>
-                                                        <td style="text-align: center;background: #E3FCBF;"><b>{{ style.total.wash_out }}</b></td>
-                                                        <td style="text-align: center;background: #E3FCBF;"><b>{{ style.total.total_wash_out }}</b></td>
-                                                        <td style="text-align: center;background: #E3FCBF;"><b>{{ style.total.wash_out_wip }}</b></td>
-                                                        <td style="text-align: center;background: #ccf3ff;"><b>{{ style.total.finish_out }}</b></td>
-                                                        <td style="text-align: center;background: #ccf3ff;"><b>{{ style.total.total_finish }}</b></td>
-                                                        <td style="text-align: center;background: #ccf3ff;"><b>{{ style.total.finish_wip }}</b></td>
+                                                        <td colspan="4" style="font-size:10px;text-align: left;"><b style="font-size:10px;">{{ style.stl_no }} Total</b></td>
+                                                        <td style="font-size:10px;text-align: center;"><b style="font-size:10px;">{{ style.total.order_qty }}</b></td>
+                                                        <td style="font-size:10px;text-align: center;"><b style="font-size:10px;">{{ style.total.plan_qty }}</b></td>
+                                                        <td style="font-size:10px;text-align: center;"><b style="font-size:10px;">{{ stylePlanPct(style) }}%</b></td>
+                                                        <td style="font-size:10px;text-align: center;background: #DEF5E5;"><b style="font-size:10px;">{{ style.total.cutting_out }}</b></td>
+                                                        <td style="font-size:10px;text-align: center;background: #DEF5E5;"><b style="font-size:10px;">{{ style.total.total_cutting_out }}</b></td>
+                                                        <td style="font-size:10px;text-align: center;background: #DEF5E5;"><b style="font-size:10px;">{{ styleCuttingPct(style) }}%</b></td>
+                                                        <td style="font-size:10px;text-align: center;background: #FFFFD2;"><b style="font-size:10px;">{{ style.total.sewing_in }}</b></td>
+                                                        <td style="font-size:10px;text-align: center;background: #FFFFD2;"><b style="font-size:10px;">{{ style.total.total_sewing_in }}</b></td>
+                                                        <td style="font-size:10px;text-align: center;background: #FFFFD2;"><b style="font-size:10px;">{{ style.total.sewing_in_wip }}</b></td>
+                                                        <td style="font-size:10px;text-align: center;background: #eff7f8;"><b style="font-size:10px;">{{ style.total.sewing_out }}</b></td>
+                                                        <td style="font-size:10px;text-align: center;background: #eff7f8;"><b style="font-size:10px;">{{ style.total.total_sewing_out }}</b></td>
+                                                        <td style="font-size:10px;text-align: center;background: #eff7f8;"><b style="font-size:10px;">{{ style.total.sewing_out_wip }}</b></td>
+                                                        <td style="font-size:10px;text-align: center;background: #E3FCBF;"><b style="font-size:10px;">{{ style.total.wash_in }}</b></td>
+                                                        <td style="font-size:10px;text-align: center;background: #E3FCBF;"><b style="font-size:10px;">{{ style.total.total_wash_in }}</b></td>
+                                                        <td style="font-size:10px;text-align: center;background: #E3FCBF;"><b style="font-size:10px;">{{ style.total.wash_in_wip }}</b></td>
+                                                        <td style="font-size:10px;text-align: center;background: #E3FCBF;"><b style="font-size:10px;">{{ style.total.wash_out }}</b></td>
+                                                        <td style="font-size:10px;text-align: center;background: #E3FCBF;"><b style="font-size:10px;">{{ style.total.total_wash_out }}</b></td>
+                                                        <td style="font-size:10px;text-align: center;background: #E3FCBF;"><b style="font-size:10px;">{{ style.total.wash_out_wip }}</b></td>
+                                                        <td style="font-size:10px;text-align: center;background: #ccf3ff;"><b style="font-size:10px;">{{ style.total.finish_out }}</b></td>
+                                                        <td style="font-size:10px;text-align: center;background: #ccf3ff;"><b style="font-size:10px;">{{ style.total.total_finish }}</b></td>
+                                                        <td style="font-size:10px;text-align: center;background: #ccf3ff;"><b style="font-size:10px;">{{ style.total.finish_wip }}</b></td>
                                                     </tr>
                                                 </template>
                                                 <tr :key="i">
-                                                    <td colspan="5" style="text-align: left;"><b>{{ buyer.b_shortname }} Total</b></td>
-                                                    <td style="text-align: center;"><b>{{ buyer.total.order_qty }}</b></td>
-                                                    <td style="text-align: center;"><b>{{ buyer.total.plan_qty }}</b></td>
-                                                    <td style="text-align: center;"><b>{{ buyerPlanPct(buyer) }}%</b></td>
-                                                    <td style="text-align: center;background: #DEF5E5;"><b>{{ buyer.total.cutting_out }}</b></td>
-                                                    <td style="text-align: center;background: #DEF5E5;"><b>{{ buyer.total.total_cutting_out }}</b></td>
-                                                    <td style="text-align: center;background: #DEF5E5;"><b>{{ buyerCuttingPct(buyer) }}%</b></td>
-                                                    <td style="text-align: center;background: #FFFFD2;"><b>{{ buyer.total.sewing_in }}</b></td>
-                                                    <td style="text-align: center;background: #FFFFD2;"><b>{{ buyer.total.total_sewing_in }}</b></td>
-                                                    <td style="text-align: center;background: #FFFFD2;"><b>{{ buyer.total.sewing_in_wip }}</b></td>
-                                                    <td style="text-align: center;background: #eff7f8;"><b>{{ buyer.total.sewing_out }}</b></td>
-                                                    <td style="text-align: center;background: #eff7f8;"><b>{{ buyer.total.total_sewing_out }}</b></td>
-                                                    <td style="text-align: center;background: #eff7f8;"><b>{{ buyer.total.sewing_out_wip }}</b></td>
-                                                    <td style="text-align: center;background: #E3FCBF;"><b>{{ buyer.total.wash_in }}</b></td>
-                                                    <td style="text-align: center;background: #E3FCBF;"><b>{{ buyer.total.total_wash_in }}</b></td>
-                                                    <td style="text-align: center;background: #E3FCBF;"><b>{{ buyer.total.wash_in_wip }}</b></td>
-                                                    <td style="text-align: center;background: #E3FCBF;"><b>{{ buyer.total.wash_out }}</b></td>
-                                                    <td style="text-align: center;background: #E3FCBF;"><b>{{ buyer.total.total_wash_out }}</b></td>
-                                                    <td style="text-align: center;background: #E3FCBF;"><b>{{ buyer.total.wash_out_wip }}</b></td>
-                                                    <td style="text-align: center;background: #ccf3ff;"><b>{{ buyer.total.finish_out }}</b></td>
-                                                    <td style="text-align: center;background: #ccf3ff;"><b>{{ buyer.total.total_finish }}</b></td>
-                                                    <td style="text-align: center;background: #ccf3ff;"><b>{{ buyer.total.finish_wip }}</b></td>
+                                                    <td colspan="5" style="font-size:10px;text-align: left;"><b style="font-size:10px;">{{ buyer.b_shortname }} Total</b></td>
+                                                    <td style="font-size:10px;text-align: center;"><b style="font-size:10px;">{{ buyer.total.order_qty }}</b></td>
+                                                    <td style="font-size:10px;text-align: center;"><b style="font-size:10px;">{{ buyer.total.plan_qty }}</b></td>
+                                                    <td style="font-size:10px;text-align: center;"><b style="font-size:10px;">{{ buyerPlanPct(buyer) }}%</b></td>
+                                                    <td style="font-size:10px;text-align: center;background: #DEF5E5;"><b style="font-size:10px;">{{ buyer.total.cutting_out }}</b></td>
+                                                    <td style="font-size:10px;text-align: center;background: #DEF5E5;"><b style="font-size:10px;">{{ buyer.total.total_cutting_out }}</b></td>
+                                                    <td style="font-size:10px;text-align: center;background: #DEF5E5;"><b style="font-size:10px;">{{ buyerCuttingPct(buyer) }}%</b></td>
+                                                    <td style="font-size:10px;text-align: center;background: #FFFFD2;"><b style="font-size:10px;">{{ buyer.total.sewing_in }}</b></td>
+                                                    <td style="font-size:10px;text-align: center;background: #FFFFD2;"><b style="font-size:10px;">{{ buyer.total.total_sewing_in }}</b></td>
+                                                    <td style="font-size:10px;text-align: center;background: #FFFFD2;"><b style="font-size:10px;">{{ buyer.total.sewing_in_wip }}</b></td>
+                                                    <td style="font-size:10px;text-align: center;background: #eff7f8;"><b style="font-size:10px;">{{ buyer.total.sewing_out }}</b></td>
+                                                    <td style="font-size:10px;text-align: center;background: #eff7f8;"><b style="font-size:10px;">{{ buyer.total.total_sewing_out }}</b></td>
+                                                    <td style="font-size:10px;text-align: center;background: #eff7f8;"><b style="font-size:10px;">{{ buyer.total.sewing_out_wip }}</b></td>
+                                                    <td style="font-size:10px;text-align: center;background: #E3FCBF;"><b style="font-size:10px;">{{ buyer.total.wash_in }}</b></td>
+                                                    <td style="font-size:10px;text-align: center;background: #E3FCBF;"><b style="font-size:10px;">{{ buyer.total.total_wash_in }}</b></td>
+                                                    <td style="font-size:10px;text-align: center;background: #E3FCBF;"><b style="font-size:10px;">{{ buyer.total.wash_in_wip }}</b></td>
+                                                    <td style="font-size:10px;text-align: center;background: #E3FCBF;"><b style="font-size:10px;">{{ buyer.total.wash_out }}</b></td>
+                                                    <td style="font-size:10px;text-align: center;background: #E3FCBF;"><b style="font-size:10px;">{{ buyer.total.total_wash_out }}</b></td>
+                                                    <td style="font-size:10px;text-align: center;background: #E3FCBF;"><b style="font-size:10px;">{{ buyer.total.wash_out_wip }}</b></td>
+                                                    <td style="font-size:10px;text-align: center;background: #ccf3ff;"><b style="font-size:10px;">{{ buyer.total.finish_out }}</b></td>
+                                                    <td style="font-size:10px;text-align: center;background: #ccf3ff;"><b style="font-size:10px;">{{ buyer.total.total_finish }}</b></td>
+                                                    <td style="font-size:10px;text-align: center;background: #ccf3ff;"><b style="font-size:10px;">{{ buyer.total.finish_wip }}</b></td>
                                                 </tr>
                                             </template>
                                             <tr class="sticky-footer">
-                                                <td colspan="5" style="text-align: left;background: white;"><b>Grand Total</b></td>
-                                                <td style="text-align: center;background: white;"><b>{{ totalOrderQty }}</b></td>
-                                                <td style="text-align: center;background: white;"><b>{{ totalPlanQty }}</b></td>
-                                                <td style="text-align: center;background: white;"><b>{{totalPlanPct}}%</b></td>
-                                                <td style="text-align: center;background: #DEF5E5;"><b>{{ cutting }}</b></td>
-                                                <td style="text-align: center;background: #DEF5E5;"><b>{{ totalCutting }}</b></td>
-                                                <td style="text-align: center;background: #DEF5E5;"><b>{{ totalCuttingPct }}%</b></td>
-                                                <td style="text-align: center;background: #FFFFD2;"><b>{{ sewingIn }}</b></td>
-                                                <td style="text-align: center;background: #FFFFD2;"><b>{{ totalSewingIn }}</b></td>
-                                                <td style="text-align: center;background: #FFFFD2;"><b>{{ totalSewingInWIP }}</b></td>
-                                                <td style="text-align: center;background: #eff7f8;"><b>{{ sewingOut }}</b></td>
-                                                <td style="text-align: center;background: #eff7f8;"><b>{{ totalSewingOut }}</b></td>
-                                                <td style="text-align: center;background: #eff7f8;"><b>{{ totalSewingOutWIP }}</b></td>
-                                                <td style="text-align: center;background: #E3FCBF;"><b>{{ washIn }}</b></td>
-                                                <td style="text-align: center;background: #E3FCBF;"><b>{{ totalWashIn }}</b></td>
-                                                <td style="text-align: center;background: #E3FCBF;"><b>{{ totalWashInWIP }}</b></td>
-                                                <td style="text-align: center;background: #E3FCBF;"><b>{{ washOut }}</b></td>
-                                                <td style="text-align: center;background: #E3FCBF;"><b>{{ totalWashOut }}</b></td>
-                                                <td style="text-align: center;background: #E3FCBF;"><b>{{ totalWashOutWIP }}</b></td>
-                                                <td style="text-align: center;background: #ccf3ff;"><b>{{ finishOut }}</b></td>
-                                                <td style="text-align: center;background: #ccf3ff;"><b>{{ totalFinishOut }}</b></td>
-                                                <td style="text-align: center;background: #ccf3ff;"><b>{{ totalFinishWIP }}</b></td>
+                                                <td colspan="5" style="font-size:10px;text-align: left;background: white;"><b style="font-size:10px;">Grand Total</b></td>
+                                                <td style="font-size:10px;text-align: center;background: white;"><b style="font-size:10px;">{{ totalOrderQty }}</b></td>
+                                                <td style="font-size:10px;text-align: center;background: white;"><b style="font-size:10px;">{{ totalPlanQty }}</b></td>
+                                                <td style="font-size:10px;text-align: center;background: white;"><b style="font-size:10px;">{{totalPlanPct}}%</b></td>
+                                                <td style="font-size:10px;text-align: center;background: #DEF5E5;"><b style="font-size:10px;">{{ cutting }}</b></td>
+                                                <td style="font-size:10px;text-align: center;background: #DEF5E5;"><b style="font-size:10px;">{{ totalCutting }}</b></td>
+                                                <td style="font-size:10px;text-align: center;background: #DEF5E5;"><b style="font-size:10px;">{{ totalCuttingPct }}%</b></td>
+                                                <td style="font-size:10px;text-align: center;background: #FFFFD2;"><b style="font-size:10px;">{{ sewingIn }}</b></td>
+                                                <td style="font-size:10px;text-align: center;background: #FFFFD2;"><b style="font-size:10px;">{{ totalSewingIn }}</b></td>
+                                                <td style="font-size:10px;text-align: center;background: #FFFFD2;"><b style="font-size:10px;">{{ totalSewingInWIP }}</b></td>
+                                                <td style="font-size:10px;text-align: center;background: #eff7f8;"><b style="font-size:10px;">{{ sewingOut }}</b></td>
+                                                <td style="font-size:10px;text-align: center;background: #eff7f8;"><b style="font-size:10px;">{{ totalSewingOut }}</b></td>
+                                                <td style="font-size:10px;text-align: center;background: #eff7f8;"><b style="font-size:10px;">{{ totalSewingOutWIP }}</b></td>
+                                                <td style="font-size:10px;text-align: center;background: #E3FCBF;"><b style="font-size:10px;">{{ washIn }}</b></td>
+                                                <td style="font-size:10px;text-align: center;background: #E3FCBF;"><b style="font-size:10px;">{{ totalWashIn }}</b></td>
+                                                <td style="font-size:10px;text-align: center;background: #E3FCBF;"><b style="font-size:10px;">{{ totalWashInWIP }}</b></td>
+                                                <td style="font-size:10px;text-align: center;background: #E3FCBF;"><b style="font-size:10px;">{{ washOut }}</b></td>
+                                                <td style="font-size:10px;text-align: center;background: #E3FCBF;"><b style="font-size:10px;">{{ totalWashOut }}</b></td>
+                                                <td style="font-size:10px;text-align: center;background: #E3FCBF;"><b style="font-size:10px;">{{ totalWashOutWIP }}</b></td>
+                                                <td style="font-size:10px;text-align: center;background: #ccf3ff;"><b style="font-size:10px;">{{ finishOut }}</b></td>
+                                                <td style="font-size:10px;text-align: center;background: #ccf3ff;"><b style="font-size:10px;">{{ totalFinishOut }}</b></td>
+                                                <td style="font-size:10px;text-align: center;background: #ccf3ff;"><b style="font-size:10px;">{{ totalFinishWIP }}</b></td>
                                             </tr>
                                     </template>
                                     <template v-else>
@@ -767,16 +767,31 @@ export default {
     position: sticky;
     top: 0;
     z-index:999;
+    border-bottom: 1px solid #09a1b1 !important;
+    border-top: 1px solid #09a1b1 !important;
+    border-left: 1px solid #09a1b1 !important;
+    border-right: 1px solid #09a1b1 !important;
 }
 .sticky-head-bottom{
     position: sticky;
-    top: 33px;
+    top: 28px;
     z-index:999;
+    border-bottom: 1px solid #09a1b1 !important;
+    border-top: 1px solid #09a1b1 !important;
+    border-left: 1px solid #09a1b1 !important;
+    border-right: 1px solid #09a1b1 !important;
 }
 .sticky-footer{
     position: sticky;
     bottom:0;
     z-index: 999;
+    background: #099fb0;
+}
+.custom-border{
+    border-bottom: 1px solid #09a1b1 !important;
+    border-top: 1px solid #09a1b1 !important;
+    border-left: 1px solid #09a1b1 !important;
+    border-right: 1px solid #09a1b1 !important;
 }
 
 </style>

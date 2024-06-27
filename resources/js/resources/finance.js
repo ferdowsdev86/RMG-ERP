@@ -9,4 +9,5 @@ Vue.component('loan-fdr', require('./../components/Finance/Loan/FDR/Index.vue').
 Vue.component('loan-lease', require('./../components/Finance/Loan/Lease/Index.vue').default);
 Vue.component('trial-balance', require('./../components/Finance/TrialBalance/Index.vue').default);
 Vue.component('loan-ltl', require('./../components/Finance/Loan/LTL/Index.vue').default);
-Vue.component('service-bill-adjustment', require('./../components/Finance/ServiceBillAdjustment/index.vue').default); 
+Vue.component('service-bill-adjustment', require('./../components/Finance/ServiceBillAdjustment/index.vue').default);
+Vue.component('vat-tax-payment', require('./../components/Finance/VatTax/Index.vue').default);

@@ -150,7 +150,7 @@
                             </thead>
                             <tbody>
                                 <loader v-if="options.loader" :columns="columns" />
-                                <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index"
+                                <tr v-else v-for="(row, row_index) in options.responseData" :id="row.order_id ? 'id_' + row.order_id : undefined" :key="row_index"
                                     :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
                                     <td :style="`text-align:${column.textAlign || 'center'}`" @click="closeOption" @contextmenu="openDropDown($event, row_index)"
                                         v-for="(column, column_index) in columns" v-if="column.isVisible" :key="column_index">
@@ -174,7 +174,7 @@
                                             <span :class="column.className" v-else-if="column.limit">
                                                 {{ row[column.key] ? (row[column.key].length > column.limit ? row[column.key].substring(0, column.limit) + '...' : row[column.key]) : '' }}
                                             </span>
-                                            <span :class="column.className" v-else
+                                            <span :class="[column.className, column.key]" v-else
                                             >{{ row[column.key] }}</span>
                                         </template>
                                         <template v-else-if="column.type === 'link'">
@@ -236,7 +236,7 @@
                                         <template v-else-if="column.type === 'custom-html'">
                                             <span :class="column.className">
                                                 <template v-if="typeof column.render === 'function'">
-                                                    <span v-html="column.render(row)"></span>
+                                                    <span :class="[column.className, column.key]" v-html="column.render(row)"></span>
                                                 </template>
                                             </span>
                                         </template>
@@ -388,8 +388,7 @@ export default {
                 menus.forEach((menu) => menu.classList.remove('show'));
                 var left = $(window).width() - (event.clientX + 90);
                 
-
-                if(this.dataUrl.includes('getPIListDataNew')){
+                if(this.dataUrl.includes('getPIListDataNew') || this.dataUrl.includes('getPoOrderListDataNew') || this.dataUrl.includes('getPoOrderListDataNew')){
                     const scrollableElement = this.$refs.scrollableElement;
                     if(scrollableElement.scrollLeft == 0){
                         left = left + 200;

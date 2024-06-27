@@ -158,7 +158,7 @@ $(document).on("change", "#hr_unit_id", function(){
 
         },
         success: function(rsp){
-            //console.log(rsp);
+            console.log(rsp);
             var cost_centers_html = '<option value="">Select</option>';
             $(rsp).each(function(){
                 cost_centers_html += '<option value="'+this+'">'+ this +'</option>';

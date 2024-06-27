@@ -130,6 +130,9 @@
                                                                         <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                             @click="editItem(row)"><i class="ace-icon fa fa-edit text-info bigger-120"></i> <span class="text-black">Edit</span>
                                                                         </a>
+                                                                        <a href="javascript:" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                            @click="viewItem(row, 1)"><i class="ace-icon fa fa-exchange text-success bigger-120"></i> <span class="text-black">Early Settlement</span>
+                                                                        </a>
                                                                     </div>
                                                                 </div>
                                                                 <!-- </center> -->
@@ -509,7 +512,7 @@
                                             </tr>
                                         </tbody>
                                     </table>
-                                    <table class="table table-bordered table-sm">
+                                    <table class="table table-bordered table-sm" v-if="!early_settlement_view">
                                         <thead>
                                             <tr>
                                                 <th class="text-right table-title">Installment No.</th>
@@ -560,6 +563,19 @@
                                             
                                         </tbody>
                                     </table>
+                                </div>
+
+                                <div class="row pt-3"> 
+                                    <label class="col-md-4 col-form-label text-right">Settlement Date</label>
+                                    <div class="col-md-8">
+                                        <input type="date" class="form-control" v-model="early_settlement_date">
+                                    </div>
+                                </div>
+                                <div class="row pt-2">
+                                    <label class="col-md-4 col-form-label text-right">Excise Due</label>
+                                    <div class="col-md-8">
+                                        <input class="form-control" v-model="excise_duty">
+                                    </div>
                                 </div>
                                 <div class="row pt-3">
                                     <div class="col-md-12 text-right">
@@ -957,9 +973,13 @@ export default {
                 grace_period: 1.5,
                 only_interest_payable_quarter: '',
                 interest_amount: '',
-                currency_id: ''
+                currency_id: '',
+                early_settlement_date: '',
+                excise_duty: '',
+
             },
             payment_frequency_limit: 90,
+            early_settlement_view: '',
             viewData: {},
             viewDrawsData: {},
             editData: {},
@@ -1870,7 +1890,11 @@ export default {
                     console.log(err)
                 })
         },
-        viewItem(data) {
+        viewItem(data, ev_sts = null) {
+            console.log(ev_sts);
+            if(ev_sts){
+                this.early_settlement_view = ev_sts;
+            }
             this.viewData = {};
             this.modalType = 'Details';
             this.modalTitle = `LTL ${data.code} Details`;

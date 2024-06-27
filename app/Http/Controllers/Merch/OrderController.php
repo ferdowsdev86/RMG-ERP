@@ -2022,6 +2022,13 @@ class OrderController extends Controller
             $poBomNCosting = DB::table("mr_order_bom_costing_booking")
                 ->where("order_id", $id)
                 ->get();
+            // pi
+            $getPI = DB::table('cm_pi_details as pd')
+                ->select('pd.pi_qty', 'pd.pi_value', 'pd.mr_order_bom_costing_booking_id as bom_id', 'pm.pi_no', 'pm.id')
+                ->leftJoin('cm_pi_master as pm', 'pd.pi_id', 'pm.id')
+                ->where('pd.order_id', $id)
+                ->get()
+                ->groupBy('bom_id', true);
             $materialCategory = collect(item_category_by_id());
             $catItem = collect(item_by_id());
             $supplier = collect(supplier_by_id());
@@ -2029,81 +2036,45 @@ class OrderController extends Controller
             $materialColor = collect(material_color_by_id());
 
             if ($poBomNCosting != null) {
-                $poBomNCosting = $poBomNCosting->map(function ($item) use (
-                    $materialCategory,
-                    $catItem,
-                    $supplier,
-                    $article,
-                    $materialColor
-                ) {
+                $poBomNCosting = $poBomNCosting->map(function ($item) use ($materialCategory, $catItem, $supplier, $article, $materialColor, $getPI) {
                     $q = collect($item)->toArray();
-                    $q["mcat_id"] =
-                        $materialCategory[$q["mr_material_category_mcat_id"]]
+                    $q["mcat_id"] = $materialCategory[$q["mr_material_category_mcat_id"]]
                         ->mcat_id ?? "0";
-                    $q["mcat_name"] =
-                        $materialCategory[$q["mr_material_category_mcat_id"]]
+                    $q["mcat_name"] = $materialCategory[$q["mr_material_category_mcat_id"]]
                         ->mcat_name ?? "";
+                    $q["item_name"] = $catItem[$q["mr_cat_item_id"]]->item_name ?? "";
+                    $q["item_code"] = $catItem[$q["mr_cat_item_id"]]->item_code ?? "";
+                    $q["dependent_on"] = $catItem[$q["mr_cat_item_id"]]->dependent_on ?? "";
+                    $q["mr_material_sub_cat_id"] = $catItem[$q["mr_cat_item_id"]]->mr_material_sub_cat_id ?? "";
+                    $q["description"] = $catItem[$q["mr_cat_item_id"]]->description ?? "";
+                    $q["tab_index"] = $catItem[$q["mr_cat_item_id"]]->tab_index ?? "";
 
-                    $q["item_name"] =
-                        $catItem[$q["mr_cat_item_id"]]->item_name ?? "";
-                    $q["item_code"] =
-                        $catItem[$q["mr_cat_item_id"]]->item_code ?? "";
-                    $q["dependent_on"] =
-                        $catItem[$q["mr_cat_item_id"]]->dependent_on ?? "";
-                    $q["mr_material_sub_cat_id"] =
-                        $catItem[$q["mr_cat_item_id"]]
-                        ->mr_material_sub_cat_id ?? "";
-                    $q["description"] =
-                        $catItem[$q["mr_cat_item_id"]]->description ?? "";
-                    $q["tab_index"] =
-                        $catItem[$q["mr_cat_item_id"]]->tab_index ?? "";
+                    $q["sup_id"] = $supplier[$q["mr_supplier_sup_id"]]->sup_id ?? "";
+                    $q["cnt_id"] = $supplier[$q["mr_supplier_sup_id"]]->cnt_id ?? "";
+                    $q["sup_name"] = $supplier[$q["mr_supplier_sup_id"]]->sup_name ?? "";
+                    $q["sup_address"] = $supplier[$q["mr_supplier_sup_id"]]->sup_address ?? "";
+                    $q["sup_type"] = $supplier[$q["mr_supplier_sup_id"]]->sup_type ?? "";
+                    $q["status"] = $supplier[$q["mr_supplier_sup_id"]]->status ?? "";
+                    $q["unit_id"] = $supplier[$q["mr_supplier_sup_id"]]->unit_id ?? "";
 
-                    $q["sup_id"] =
-                        $supplier[$q["mr_supplier_sup_id"]]->sup_id ?? "";
-                    $q["cnt_id"] =
-                        $supplier[$q["mr_supplier_sup_id"]]->cnt_id ?? "";
-                    $q["sup_name"] =
-                        $supplier[$q["mr_supplier_sup_id"]]->sup_name ?? "";
-                    $q["sup_address"] =
-                        $supplier[$q["mr_supplier_sup_id"]]->sup_address ?? "";
-                    $q["sup_type"] =
-                        $supplier[$q["mr_supplier_sup_id"]]->sup_type ?? "";
-                    $q["status"] =
-                        $supplier[$q["mr_supplier_sup_id"]]->status ?? "";
-                    $q["unit_id"] =
-                        $supplier[$q["mr_supplier_sup_id"]]->unit_id ?? "";
+                    $q["art_name"] = $article[$q["mr_article_id"]]->art_name ?? "";
+                    $q["composition"] = $article[$q["mr_article_id"]]->composition ?? "";
+                    $q["construction"] = $article[$q["mr_article_id"]]->construction ?? "";
 
-                    $q["art_name"] =
-                        $article[$q["mr_article_id"]]->art_name ?? "";
-                    $q["composition"] =
-                        $article[$q["mr_article_id"]]->composition ?? "";
-                    $q["construction"] =
-                        $article[$q["mr_article_id"]]->construction ?? "";
-
-                    $q["clr_name"] =
-                        $materialColor[$q["clr_id"]]->clr_name ?? "";
-                    $q["clr_code"] =
-                        $materialColor[$q["clr_id"]]->clr_code ?? "";
-                    $q["clr_description"] =
-                        $materialColor[$q["clr_id"]]->clr_description ?? "";
-
+                    $q["clr_name"] = $materialColor[$q["clr_id"]]->clr_name ?? "";
+                    $q["clr_code"] = $materialColor[$q["clr_id"]]->clr_code ?? "";
+                    $q["clr_description"] = $materialColor[$q["clr_id"]]->clr_description ?? "";
+                    $q['pi_value'] = isset($getPI[$q['id']])?$getPI[$q['id']]->sum('pi_value'):0;
+                    $q['pi_info'] = $getPI[$q['id']]??[];
                     return $q;
                 });
             }
+            
             $orderBomCost = collect($poBomNCosting)->groupBy("mcat_name", true);
 
-            $poCatMcatFabs = $poBomNCosting->where(
-                "mr_material_category_mcat_id",
-                1
-            );
-            $poCatMcatSwings = $poBomNCosting->where(
-                "mr_material_category_mcat_id",
-                2
-            );
-            $poCatMcatFinishing = $poBomNCosting->where(
-                "mr_material_category_mcat_id",
-                3
-            );
+            $poCatMcatFabs = $poBomNCosting->where("mr_material_category_mcat_id", 1);
+            $poCatMcatSwings = $poBomNCosting->where("mr_material_category_mcat_id", 2);
+            $poCatMcatFinishing = $poBomNCosting->where("mr_material_category_mcat_id", 3);
 
             $special_operations = DB::table("mr_order_operation_n_cost AS oc")
                 ->leftJoin(
@@ -2168,6 +2139,7 @@ class OrderController extends Controller
         } catch (\Exception $e) {
             $data["type"] = "error";
             $data["message"] = $e->getMessage();
+            // dd($data);
             return "error";
         }
     }

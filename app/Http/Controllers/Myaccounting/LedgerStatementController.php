@@ -114,7 +114,7 @@ class LedgerStatementController extends Controller
             ->get();
 
             //$opening_balance = ledgerClosingBalance($account->accountGroup, $account, $fiscalYear->start, date('Y-m-d', strtotime($from.' -1 days')), $currency_id, $exchangeRates, $entryItems, $all, auth()->user()->costCentre->company_id, $activeFiscalYear->id);
-            //$opening_balance = ledgerClosingBalance2($account->accountGroup, $account, $from, date('Y-m-d', strtotime($from.' -1 days')), $currency_id, $exchangeRates, $entryItems, $all, 3, '');
+            //$opening_balance = unit_opening_balance($account->accountGroup, $account, $from, date('Y-m-d', strtotime($from.' -1 days')), $currency_id, $exchangeRates, $entryItems, $all, 3, '');
             //return $opening_balance;
 
             $entries = Entry::with([
@@ -182,6 +182,7 @@ class LedgerStatementController extends Controller
                 'entryItems' => $entryItems,
                 'unit_ids' => $hr_unit_id,
                 'currency_id' => $currency_id,
+                'cost_center_id' => $cost_center,
                 'units' => Unit::select('hr_unit_name', 'hr_unit_id')->where('hr_unit_id','<>',5)->get(),
                 'pdf_link' => url('accounting/ledger-statement?report_type=pdf&cost_centre='.$cost_center.'&sub_cost_center_id='.$sub_cost_center_id.'&currency_id='.$currency_id.'&chart_of_account_id='.$chart_of_account_id.'&from='.$from.'&to='.$to.'&hr_unit_id='. rtrim($unit_ids, ','))
             ];

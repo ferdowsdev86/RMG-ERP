@@ -160,7 +160,7 @@
                     <tbody>
                     	<tr>
 	                        <th>Unit</th>
-	                        <td>: {{$unit[$approvedBy->as_unit_id]['hr_unit_name']}}</td>
+	                        <td>: {{$unit[$approvedBy->as_unit_id]['hr_unit_name']??''}}</td>
 	                    </tr>
 	                    <tr>
 	                        <th>Name</th>
@@ -168,7 +168,7 @@
 	                    </tr>
 	                    <tr>
 	                        <th>Designation</th>
-	                        <td>: {{ $designation[$approvedBy->as_designation_id]['hr_designation_name'] }}</td>
+	                        <td>: {{ $designation[$approvedBy->as_designation_id]['hr_designation_name']??'' }}</td>
 	                    </tr>
 	                    <tr>
 	                        <th>Card No</th>
@@ -176,7 +176,7 @@
 	                    </tr>
 	                    <tr>
 	                        <th>Department </th>
-	                        <td>: {{ $department[$approvedBy->as_department_id]['hr_department_name'] }}</td>
+	                        <td>: {{ $department[$approvedBy->as_department_id]['hr_department_name']??'' }}</td>
 	                    </tr>
 	                    
 	                    <tr>

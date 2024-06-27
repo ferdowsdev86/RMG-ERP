@@ -619,25 +619,20 @@
 
                                                         <div class="carousel-inner" role="listbox">
                                                             @foreach ($styleImages as $styleImage)
-                                                                <div
-                                                                    class=" carousel-item {{ $loop->first ? 'active' : '' }}">
-                                                                    <div
-                                                                        class="d-flex justify-content-center w-100 h-100 img-thumbnail">
+                                                                <div class=" carousel-item {{ $loop->first ? 'active' : '' }}">
+                                                                    <div class="d-flex justify-content-center w-100 h-100 img-thumbnail">
                                                                         <img class="img-fluid align-middle slide-image"
-                                                                            src="{{ asset(!empty($styleImage->image) ? $styleImage->image : 'assets/files/style/placeholder.png') }}"
-                                                                            alt="No Image">
+                                                                            src="{{ asset(!empty($styleImage->image) ? $styleImage->image : 'assets/files/style/placeholder.png') }}" alt="No Image" onerror="this.onerror=null;this.src='{{ asset("assets/files/style/placeholder.png") }}';">
                                                                     </div>
                                                                 </div>
                                                             @endforeach
                                                         </div>
-                                                        <a class="carousel-control-prev" href="#carouselExampleControls"
-                                                            role="button" data-slide="prev">
+                                                        <a class="carousel-control-prev" href="#carouselExampleControls" role="button" data-slide="prev">
                                                             <span class="carousel-control-prev-icon"
                                                                 aria-hidden="true"></span>
 
                                                         </a>
-                                                        <a class="carousel-control-next" href="#carouselExampleControls"
-                                                            role="button" data-slide="next">
+                                                        <a class="carousel-control-next" href="#carouselExampleControls" role="button" data-slide="next">
                                                             <span class="carousel-control-next-icon"
                                                                 aria-hidden="true"></span>
 
@@ -649,9 +644,7 @@
                                                         <div class="carousel-inner" role="listbox">
                                                             <div class="carousel-item active">
                                                                 <div class="d-flex justify-content-center w-100 h-100">
-                                                                    <img class="d-block img-fluid align-middle slide-image"
-                                                                        src="{{ asset(!empty($order->style->stl_img_link) ? $order->style->stl_img_link : 'assets/files/style/placeholder.png') }}"
-                                                                        alt="No Image">
+                                                                    <img class="d-block img-fluid align-middle slide-image" src="{{ asset(!empty($order->style->stl_img_link) ? $order->style->stl_img_link : 'assets/files/style/placeholder.png') }}" alt="No Image" onerror="this.onerror=null;this.src='{{ asset("assets/files/style/placeholder.png") }}';">
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -673,16 +666,19 @@
                                             <table id="bomCostingTable" class="custom-font-table table table-bordered m-0" >
                                             <thead class="sticky-top" style="background: aliceblue;">
                                                 <tr>
-                                                    <th >Item</th>
-                                                    <th >Item<br>Description</th>
-                                                    <th >Supplier</th>
-                                                    <th >Article<br>No</th>
-                                                    <th >Total<br>Consumption</th>
-                                                    <th >UOM</th>
-                                                    <th >Unit<br>Price</th>
-                                                    <th>Total<br>Price</th>
-                                                    <th >Required<br>Qty</th>
-                                                    <th >Total<br>Value</th>
+                                                    <th width="6%" class="text-center">Item</th>
+                                                    <th width="20%" class="text-center">Item&nbsp;Description</th>
+                                                    <th width="9%" class="text-center">Supplier</th>
+                                                    <th width="8%" class="text-center">Article&nbsp;No</th>
+                                                    <th width="6%" class="text-center">Unit&nbsp;Cons.</th>
+                                                    <th width="4%" class="text-center">UOM</th>
+                                                    <th width="4%" class="text-center">Unit&nbsp;Price</th>
+                                                    <th width="7%" class="text-center">Total&nbsp;Price</th>
+                                                    <th width="7%" class="text-center">Req.&nbsp;Qty</th>
+                                                    <th width="7%" class="text-center">Total&nbsp;Value</th>
+                                                    <th width="6%" class="text-center">PI&nbsp;Value</th>
+                                                    <th width="10%" class="text-center">PI&nbsp;</th>
+                                                    <th width="6%" class="text-center">Balance</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -705,16 +701,16 @@
                                                                         {{ $poCatMcat['item_name'] }}
                                                                     </td>
 
-                                                                    <td style="font-size: 8px!important;">
+                                                                    <td style="font-size: 8px!important; word-wrap: break-word;">
                                                                         {{ $poCatMcat['item_description'] }} <br>
                                                                         {{ $poCatMcat['composition'] }}
                                                                         {{ $poCatMcat['construction']?', '.$poCatMcat['construction']:'' }}
 
                                                                     </td>
-                                                                    <td width="80">
+                                                                    <td width="80" style="word-wrap: break-word;">
                                                                         {{ $poCatMcat['sup_name'] }}
                                                                     </td>
-                                                                    <td width="80">
+                                                                    <td width="80" style="word-wrap: break-word;">
                                                                         {{ $poCatMcat['art_name'] }}
                                                                     </td>
 
@@ -729,9 +725,23 @@
 
                                                                     <td>{{ $thisUnit }}</td>
                                                                     <th>{{ round($thisTotal,4) }}</th>
-                                                                    <td width="80"> {{-- $poCatMcat['precost_req_qty'] --}}
+                                                                    <td width="80"> {{ $poCatMcat['precost_req_qty'] }}
                                                                         </td>
-                                                                    <td width="80"> {{-- $poCatMcat['precost_value'] --}}</td>
+                                                                    <td width="80"> {{ $poCatMcat['precost_value'] }}</td>
+                                                                    <td>
+                                                                        {{ $poCatMcat['pi_value'] }}
+                                                                    </td>
+                                                                    <td>
+                                                                        @foreach($poCatMcat['pi_info'] as $pi)
+                                                                        <a class="text-primary" target="_blank" href='{{ url("/merch/proforma_invoice/pi_report/$pi->id") }}'>{{ \Str::limit($pi->pi_no, 15, '...') }}&nbsp;({{ $pi->pi_value }})</a><br>
+                                                                        @endforeach
+                                                                    </td>
+                                                                    <td>
+                                                                        @if($poCatMcat['pi_value'] > 0)
+                                                                        <a class="{{ $poCatMcat['precost_value'] - $poCatMcat['pi_value'] > 0?'text-success':'text-red' }}">{{ number_format($poCatMcat['precost_value'] - $poCatMcat['pi_value'], 2, '.', '') }}</a>
+
+                                                                        @endif
+                                                                    </td>
  
                                                                 </tr>
                                                             @endforeach
@@ -739,6 +749,9 @@
                                                                 <th colspan="7" class="text-center"> Total Fabric Price
                                                                 </th>
                                                                 <th>{{ round($netFab,4) }}</th>
+                                                                <td></td>
+                                                                <td></td>
+                                                                <td></td>
                                                                 <td></td>
                                                                 <td></td>
                                                             </tr>
@@ -781,15 +794,31 @@
                                                                     <td>
                                                                         {{ $thisUnit }} </td>
                                                                     <th>{{ round($thisTotal,4) }}</th>
-                                                                    <td width="80"> {{-- $poCatMcat['precost_req_qty'] --}}</td>
-                                                                    <td width="80"> {{-- $poCatMcat['precost_value'] --}}</td>
+                                                                    <td width="80"> {{ $poCatMcat['precost_req_qty'] }}</td>
+                                                                    <td width="80"> {{ $poCatMcat['precost_value'] }}</td>
+                                                                    <td>
+                                                                        {{ $poCatMcat['pi_value'] }}
+                                                                    </td>
+                                                                    <td>
+                                                                        @foreach($poCatMcat['pi_info'] as $pi)
+                                                                        <a class="text-primary" target="_blank" href='{{ url("/merch/proforma_invoice/pi_report/$pi->id") }}'>{{ \Str::limit($pi->pi_no, 15, '...') }}&nbsp;({{ $pi->pi_value }})</a><br>
+                                                                        @endforeach
+                                                                    </td>
+                                                                    <td>
+                                                                        @if($poCatMcat['pi_value'] > 0)
+                                                                        <a class="{{ $poCatMcat['precost_value'] - $poCatMcat['pi_value'] > 0?'text-success':'text-red' }}">{{ number_format($poCatMcat['precost_value'] - $poCatMcat['pi_value'], 2, '.', '') }}</a>
 
+                                                                        @endif
+                                                                    </td>
                                                                 </tr>
                                                             @endforeach
                                                             <tr>
                                                                 <th colspan="7" class="text-center"> Total Sewing Accessories Price
                                                                 </th>
                                                                 <th>{{ round($netSwings,4) }}</th>
+                                                                <td></td>
+                                                                <td></td>
+                                                                <td></td>
                                                                 <td></td>
                                                                 <td></td>
                                                             </tr>
@@ -827,8 +856,22 @@
 
                                                                     <td>{{ $thisUnit }} </td>
                                                                     <th>{{ round($thisTotal,4) }}</th>
-                                                                    <td width="80"> {{-- $poCatMcat['precost_req_qty'] --}}</td>
-                                                                    <td width="80"> {{-- $poCatMcat['precost_value'] --}}</td>
+                                                                    <td width="80"> {{ $poCatMcat['precost_req_qty'] }}</td>
+                                                                    <td width="80"> {{ $poCatMcat['precost_value'] }}</td>
+                                                                    <td>
+                                                                        {{ $poCatMcat['pi_value'] }}
+                                                                    </td>
+                                                                    <td>
+                                                                        @foreach($poCatMcat['pi_info'] as $pi)
+                                                                        <a class="text-primary" target="_blank" href='{{ url("/merch/proforma_invoice/pi_report/$pi->id") }}'>{{ \Str::limit($pi->pi_no, 15, '...') }}&nbsp;({{ $pi->pi_value }})</a><br>
+                                                                        @endforeach
+                                                                    </td>
+                                                                    <td>
+                                                                        @if($poCatMcat['pi_value'] > 0)
+                                                                        <a class="{{ $poCatMcat['precost_value'] - $poCatMcat['pi_value'] > 0?'text-success':'text-red' }}">{{ number_format($poCatMcat['precost_value'] - $poCatMcat['pi_value'], 2, '.', '') }}</a>
+
+                                                                        @endif
+                                                                    </td>
                                                                 </tr>
                                                             @endforeach
                                                             <tr>
@@ -836,6 +879,9 @@
                                                                     Total Finishing Price
                                                                 </th>
                                                                 <th>{{ round($netFinishing,4) }}</th>
+                                                                <td></td>
+                                                                <td></td>
+                                                                <td></td>
                                                                 <td></td>
                                                                 <td></td>
                                                             </tr>
@@ -860,6 +906,9 @@
                                                                     </th>
                                                                     <td></td>
                                                                     <td></td>
+                                                                    <td></td>
+                                                                    <td></td>
+                                                                    <td></td>
                                                                 </tr>
                                                             @endforeach
                                                         @endif
@@ -878,6 +927,9 @@
                                                             </th>
                                                             <td></td>
                                                             <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
                                                         </tr>
                                                         <tr>
                                                             <td colspan="5" class="text-center">CM
@@ -894,6 +946,9 @@
                                                             </th>
                                                             <td></td>
                                                             <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
                                                         </tr>
                                                         <tr>
                                                             <td colspan="5" class="text-center">
@@ -907,6 +962,9 @@
                                                             </th>
                                                             <td></td>
                                                             <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
                                                         </tr>
                                                         <tr>
                                                             <th colspan="7" class="text-center">Net FOB
@@ -914,6 +972,9 @@
                                                             <th>
                                                                 {{ isset($other_cost->net_fob) ? round($other_cost->net_fob,4) : '' }}
                                                             </th>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
                                                             <td></td>
                                                             <td></td>
                                                         </tr>
@@ -935,6 +996,9 @@
                                                             </th>
                                                                 <td></td>
                                                             <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
                                                         </tr>
                                                         <tr>
                                                             <th colspan="7" class="text-center">Buyer FOB
@@ -942,6 +1006,9 @@
                                                             <th>
                                                                 {{ isset($other_cost->buyer_fob) ? round($other_cost->buyer_fob,4) : '' }}
                                                             </th>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
                                                             <td></td>
                                                             <td></td>
                                                         </tr>
@@ -961,6 +1028,9 @@
                                                             </th>
                                                             <td></td>
                                                             <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
                                                         </tr>
                                                         <tr>
                                                             <th colspan="7" class="text-center">Agent FOB
@@ -968,6 +1038,9 @@
                                                             <th>
                                                                 {{ isset($other_cost->agent_fob) ? $other_cost->agent_fob : '' }}
                                                             </th>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
                                                             <td></td>
                                                             <td></td>
                                                         </tr>
@@ -979,10 +1052,13 @@
                                                             </th>
                                                             <td></td>
                                                             <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
                                                         </tr>
                                                     @else
                                                         <tr>
-                                                            <td colspan="9">
+                                                            <td colspan="13">
                                                                 <h4 class="text-center">No
                                                                     Costing found for this
                                                                     style</h4>
@@ -991,7 +1067,7 @@
                                                     @endif
                                                 @else
                                                     <tr>
-                                                        <td colspan="9">
+                                                        <td colspan="13">
                                                             <h4 class="text-center">No
                                                                 BOM & Costing found for this
                                                                 PO</h4>

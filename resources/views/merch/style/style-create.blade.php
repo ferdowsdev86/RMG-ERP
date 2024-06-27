@@ -779,7 +779,7 @@
 {{-- modal --}}
 <div class="modal fade apps-modal" id="file-details" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
     <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content" style="max-height: 265px;width: 400px;left: 25%;top: 0px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;">
+        <div class="modal-content" style="max-height: 300px;width: 400px;left: 25%;top: 0px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;">
             
             <div class="panel">
                 <div class="panel-heading">
@@ -799,6 +799,16 @@
                                       Please select buyer!
                                    </div>
                                 </div> -->
+                                <div class="form-group has-float-label select-search-group" id="choose-device">
+                                    <div class="div">
+                                        
+                                        {{ Form::select('file_type', ['1' => 'Old', '2' => 'New'], 2, ['placeholder'=>'Select File Type', 'id'=>'file_type', 'class'=> 'form-control' ]) }}  
+                                    </div>
+                                    <label  for="file_type"> Select File Type  </label>
+                                    <div class="invalid-feedback" role="alert">
+                                        Select a File Type
+                                    </div>
+                                </div>
                                 <div class="form-group has-required file-zone">
                                     <label  for="file"> Costing File </label>
                                     <input type="file" name="file" class="file-type-validation" data-file-allow='["csv", "txt", "xlsx", "xls"]' autocomplete="off" required />

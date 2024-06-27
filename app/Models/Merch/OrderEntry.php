@@ -117,7 +117,7 @@ class OrderEntry extends Model
     public static function orderInfoWithStyle($id)
     {
         return OrderEntry::with(['style'])
-            ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
+            //->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
             ->where("order_id", $id)
             ->first();
     }

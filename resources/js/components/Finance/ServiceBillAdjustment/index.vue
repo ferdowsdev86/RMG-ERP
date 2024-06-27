@@ -1129,7 +1129,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
 
                 console.log('adj: '+adjustment+', tax: '+tax_amount+', vat: '+vat_amount+', rcv: '+receive_amount+', iou amount: '+total_iou_amount+', bill amount: '+amount+', cash: '+cash_amount+', amount paid: '+amount_paid+', iou balance: '+iou_balance);
 
-                if(parseFloat(cash_amount) <= 0){
+                if(parseFloat(cash_amount) < 0){
                     this.fieldsConfirm.payable_amount = Math.abs(cash_amount);// parseFloat(cash_amount.replace(/-/g, '')).toFixed(2) ;
                 } else if(parseFloat(cash_amount) >= 0){
                     this.fieldsConfirm.receivable_amount = parseFloat(adjustment).toFixed(2);

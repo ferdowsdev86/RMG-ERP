@@ -394,6 +394,7 @@ function getAllGroupAndLedgers2($terms){
         'ca.id as ca_id',
     )
     ->where("ca.name", "like", "%".$terms."%")
+    ->orWhere("ca.code", "like", "%".$terms)
     ->groupBy("ca.account_group_id")
     ->get();
 

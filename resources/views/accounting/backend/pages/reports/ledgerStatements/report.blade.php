@@ -136,7 +136,7 @@
         <td colspan="9" class="text-right"><strong>Closing Balance</strong></td>
         <td></td>
         <td></td>
-        <td class="text-right"><strong>{{ $global_balance < 0 ? systemMoneyFormat($global_balance) : '' }}</strong></td>
+        <td class="text-right"><strong>{{ systemMoneyFormat($global_balance) }}</strong></td>
     </tr>
 </table>
 

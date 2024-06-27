@@ -36,7 +36,7 @@
                             </div>
                         </template>
                         <template v-else>
-                            <div class="row table-responsive">
+                            <div class="col-md-12 table-responsive" style="height:500px;">
                                 <table class="table table-sm table-bordered">
                                     <thead>
                                         <tr>
@@ -107,10 +107,6 @@
                             </div>
                         </template>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
-                        @click="hideModal"><i class="las la-times"></i> Close</button>
                 </div>
             </div>
         </div>

@@ -52,12 +52,15 @@ class FDRService
     {
         $query = DB::table('pms.fdr as f')
         ->leftJoin('pms.fdr as rf','f.renewal_ref_id','rf.id')
-        ->selectRaw("f.id, f.code, CAST(f.unit_id AS UNSIGNED) as unit_id, f.db_id, f.cb_id, f.lb_id, f.lien_purpose, f.opening_date,
+        ->selectRaw("f.id, f.code,f.bank_ref_no, CAST(f.unit_id AS UNSIGNED) as unit_id, f.db_id, f.cb_id, f.lb_id, f.lien_purpose, f.opening_date,
         f.maturity_date, f.tenor_days, f.amount, f.interest_rate, f.interest_amount,
         f.final_interest_amount, CAST(f.owner_type AS UNSIGNED) as owner_type, f.encash_type, f.fund_source, (CASE
         WHEN (f.maturity_date < CONVERT_TZ(CURDATE(), '+00:00', '+06:00') AND f.encash_type = '1') THEN 1 ELSE 0 END) as renew_alert,f.renewal_ref_id,rf.code as reference_fdr")
         ->when(isset($request->code) && !empty($request->code),function($q) use ($request){
             $q->where('f.code','LIKE',"%{$request->code}%");
+        })
+        ->when(isset($request->bank_ref_no) && !empty($request->bank_ref_no),function($q) use ($request){
+            $q->where('f.bank_ref_no','LIKE',"%{$request->bank_ref_no}%");
         })
         ->when(isset($request->unit_id) && !empty($request->unit_id),function($q) use ($request){
             $q->whereIn('f.unit_id',$request->unit_id);
@@ -274,13 +277,11 @@ class FDRService
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            $amount = number_format($request->amount + ($request->interest_amount - (($request->ait_amount ?? 0) + ($request->excise_duty ?? 0))),2,'.','');
+            $amount = number_format($request->amount + ($request->bank_interest_amount - (($request->ait_amount ?? 0) + ($request->excise_duty ?? 0))),2,'.','');
             $interest_rate = $request->renew_interest_rate ?? $request->interest_rate;
             $per_day_interest = ($amount * ($interest_rate/100))/360;
             $interest_amount = number_format($request->tenor_days * $per_day_interest,2,'.','');
-
             $old_fdr = Fdr::find($request->id);
-
             $old_fdr->update([
                 "ait_rate" => $request->ait_rate,
                 "ait_amount" => $request->ait_amount ?? 0,
@@ -290,7 +291,6 @@ class FDRService
                 "encash_type" => 3,//Renew
                 "updated_by"  => auth()->user()->id
             ]);
-
 
             $new_fdr = Fdr::create(collect($request->all())->only([
                 "unit_id","db_id","cb_id","lb_id","lien_purpose","tenor_days","owner_type","fund_source"
@@ -340,13 +340,13 @@ class FDRService
             $cost_center = $this->financeService->cost_center_by_unit_dept($new_fdr->unit_id,$creator->employee['as_department_id']);
             $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
-            //Settle Remaining Interest Provision of current month
-            $interest_provision = LoanInterestProvision::with('subject')->where([['subject_id',$old_fdr->id],['source',4],['status','<>',1]])->first();
+            //Delete Remaining Interest Provision of current month
+            $interest_provision = LoanInterestProvision::with('subject')->where([['subject_id',$old_fdr->id],['source',4],['status','<>',1]])->delete();
 
-            if($interest_provision)
-            {
-                $this->settled_interest_provision($interest_provision,$cost_center,$exchangeRateId);
-            }
+            // if($interest_provision)
+            // {
+            //     $this->settled_interest_provision($interest_provision,$cost_center,$exchangeRateId);
+            // }
 
             $debit_bank = BankAccount::with('chartOfAccount')->find($new_fdr->db_id);
             $fdr_bank = $this->fdr_account($debit_bank->bank_id,$debit_bank->unit_id);
@@ -354,7 +354,8 @@ class FDRService
             if($fdr_bank->fdr_acc_id && $fdr_bank->fdr_int_rcvbl_acc_id)
             {
                 $total_provision_interest_income = Entry::where([['subject_id',$old_fdr->id],['subject_type','provision_interest']])->sum('credit');
-                $interest_difference = number_format($total_provision_interest_income - $old_fdr->interest_amount,2,'.','');
+                $total_provision_interest_income = $total_provision_interest_income > 0 ? number_format($total_provision_interest_income,2,'.','') : 0;
+                $interest_difference = number_format($total_provision_interest_income - $old_fdr->bank_interest_amount,2,'.','');
                 $json_data = (object)[
                     'source_point' => 'FDR RENEWED',
                     'show_json_data' => 1,
@@ -368,7 +369,6 @@ class FDRService
                         ['key'=> 'AIT AMOUNT','value'=> $old_fdr->ait_amount ?? 0],
                         ['key'=> 'PREVIOUS OPENING DATE','value'=> date('d-M-Y',strtotime($old_fdr->opening_date))],
                         ['key'=> 'PREVIOUS MATURITY DATE','value'=> date('d-M-Y',strtotime($old_fdr->maturity_date))],
-
                         ['key'=> 'NEW ERP CODE','value'=> $new_fdr->code],
                         ['key'=> 'NEW AMOUNT','value'=> $new_fdr->amount],
                         ['key'=> 'NEW INTEREST RATE','value'=> $new_fdr->interest_rate.'%'],
@@ -445,22 +445,28 @@ class FDRService
                     'cost_centre_id' => $cost_center ? $cost_center->id : null,
                     'chart_of_account_id' => $fdr_bank->fdr_int_rcvbl_acc_id,
                     'debit' => 0,
-                    'credit' => $total_amount,
+                    'credit' => $total_provision_interest_income,
                     'narration' => "",
                     'type' => 'fdr_renewed',
                     'source' => $new_fdr->id,
                 ]);
-                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($new_fdr->opening_date)), 1, '', 'FDR RENEWED', $item_data, $exchangeRateId, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
-                if($journal['success'] == true)
+                // dd($item_data,collect($item_data)->sum('debit'),collect($item_data)->sum('credit'));
+                if(collect($item_data)->sum('debit') == collect($item_data)->sum('credit'))
                 {
-                    $loan_interest_provisions = $this->fdr_interest_provision($new_fdr,$fdr_bank);
-                    if(count($loan_interest_provisions) > 0)
+                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($new_fdr->opening_date)), 1, '', 'FDR RENEWED', $item_data, $exchangeRateId, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                    if($journal['success'] == true)
                     {
-                        LoanInterestProvision::insert($loan_interest_provisions);
+                        $loan_interest_provisions = $this->fdr_interest_provision($new_fdr,$fdr_bank);
+                        if(count($loan_interest_provisions) > 0)
+                        {
+                            LoanInterestProvision::insert($loan_interest_provisions);
+                        }
+                        $data['status'] = 'success';
+                    }else{
+                        $data['message'] = 'Failed!';
                     }
-                    $data['status'] = 'success';
                 }else{
-                    $data['message'] = 'Failed!';
+                    $data['message'] = 'Total debit and credit blalance mismatch';
                 }
             }else{
                 $data['message'] = 'Chart of account data found!';
@@ -486,11 +492,12 @@ class FDRService
                 "ait_amount" => $request->ait_amount ?? 0,
                 "excise_duty" => $request->excise_duty ?? 0,
                 'bank_interest_amount' => $request->bank_interest_amount,
-                'final_interest_amount' => number_format($request->bank_interest_amount - (($request->ait_amount ?? 0) + ($request->excise_duty ?? 0)),2,'.',''),
+                'final_interest_amount' => $request->bank_interest_amount > 0 ? number_format($request->bank_interest_amount - (($request->ait_amount ?? 0) + ($request->excise_duty ?? 0)),2,'.','') : 0,
                 'eb_id' => $request->eb_id,
                 "encash_type" => 2,//Renew
                 "updated_by"  => auth()->user()->id
             ]);
+
             if($fdr->owner_type == 1)
             {
                 $journal = $this->encash_journal($fdr);
@@ -525,13 +532,13 @@ class FDRService
             $cost_center = $this->financeService->cost_center_by_unit_dept($fdr->unit_id,$creator->employee['as_department_id']);
             $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
-            //Settle Remaining Interest Provision of current month
-            $interest_provision = LoanInterestProvision::with('subject')->where([['subject_id',$fdr->id],['source',4],['status','<>',1]])->first();
+            //Delete Remaining Interest Provision of current month
+            $interest_provision = LoanInterestProvision::with('subject')->where([['subject_id',$fdr->id],['source',4],['status','<>',1]])->delete();
 
-            if($interest_provision)
-            {
-                $this->settled_interest_provision($interest_provision,$cost_center,$exchangeRateId);
-            }
+            // if($interest_provision)
+            // {
+            //     $this->settled_interest_provision($interest_provision,$cost_center,$exchangeRateId);
+            // }
 
             $bank_accounts = BankAccount::with('chartOfAccount')->whereIn('id',[$fdr->db_id,$fdr->eb_id])->get()->keyBy('id');
             $debit_bank = $bank_accounts[$fdr->db_id];
@@ -541,7 +548,10 @@ class FDRService
             if($fdr_bank->fdr_acc_id && $fdr_bank->fdr_int_rcvbl_acc_id)
             {
                 $total_provision_interest_income = Entry::where([['subject_id',$fdr->id],['subject_type','provision_interest']])->sum('credit');
-                $interest_difference = number_format($total_provision_interest_income - $fdr->interest_amount,2,'.','');
+                $total_provision_interest_income = $total_provision_interest_income > 0 ? number_format($total_provision_interest_income,2,'.','') : 0;
+
+                $interest_difference = number_format($total_provision_interest_income - $fdr->bank_interest_amount,2,'.','');
+                // dd($total_provision_interest_income,$interest_difference);
                 $json_data = (object)[
                     'source_point' => 'FDR ENCASHED',
                     'show_json_data' => 1,
@@ -561,7 +571,7 @@ class FDRService
                     'subject_type' => 'fdr_encashed'
                 ];
                 $total_amount = 0;
-                $amount = number_format($fdr->amount + $fdr->final_interest_amount,2,'.','');
+                $amount = $fdr->final_interest_amount > 0 ? number_format($fdr->amount + $fdr->final_interest_amount,2,'.','') : number_format($fdr->amount - $fdr->excise_duty,2,'.','');
                 $item_data = [];
                 array_push($item_data, [
                     'cost_centre_id' => $cost_center ? $cost_center->id : null,
@@ -572,7 +582,7 @@ class FDRService
                     'type' => 'fdr_encashed',
                     'source' => $fdr->id,
                 ]);
-                $total_amount += $amount;
+                // $total_amount += $amount;
                 if($fdr->excise_duty > 0 && $fdr_bank->bank_charge_acc)
                 {
                     array_push($item_data, [
@@ -584,7 +594,7 @@ class FDRService
                         'type' => 'fdr_encashed',
                         'source' => $fdr->id,
                     ]);
-                    $total_amount += $fdr->excise_duty;
+                    // $total_amount += $fdr->excise_duty;
                 }
                 if($fdr->ait_amount > 0 && $fdr_bank->fdr_ait_acc_id)
                 {
@@ -597,7 +607,7 @@ class FDRService
                         'type' => 'fdr_encashed',
                         'source' => $fdr->id,
                     ]);
-                    $total_amount += $fdr->ait_amount;
+                    // $total_amount += $fdr->ait_amount;
                 }
                 if($interest_difference > 0 && $fdr_bank->fdr_int_income_acc_id)
                 {
@@ -610,7 +620,7 @@ class FDRService
                         'type' => 'fdr_encashed',
                         'source' => $fdr->id,
                     ]);
-                    $total_amount += $interest_difference;
+                    // $total_amount += $interest_difference;
                 }elseif ($interest_difference < 0 && $fdr_bank->fdr_int_income_acc_id) {
                     array_push($item_data, [
                         'cost_centre_id' => $cost_center ? $cost_center->id : null,
@@ -635,19 +645,25 @@ class FDRService
                     'cost_centre_id' => $cost_center ? $cost_center->id : null,
                     'chart_of_account_id' => $fdr_bank->fdr_int_rcvbl_acc_id,
                     'debit' => 0,
-                    'credit' => number_format($total_amount - $fdr->amount,2,'.',''),
+                    'credit' => $total_provision_interest_income,
                     'narration' => "",
                     'type' => 'fdr_encashed',
                     'source' => $fdr->id,
                 ]);
-
-                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($fdr->maturity_date)), 1, '', 'FDR ENCASHED', $item_data, $exchangeRateId, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
-                if($journal['success'] == true)
+                // dd($item_data,collect($item_data)->sum('debit'),collect($item_data)->sum('credit'));
+                if(collect($item_data)->sum('debit') == collect($item_data)->sum('credit'))
                 {
-                    $data['status'] = 'success';
+                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($fdr->maturity_date)), 1, '', 'FDR ENCASHED', $item_data, $exchangeRateId, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                    if($journal['success'] == true)
+                    {
+                        $data['status'] = 'success';
+                    }else{
+                        $data['message'] = 'Failed!';
+                    }
                 }else{
-                    $data['message'] = 'Failed!';
+                    $data['message'] = 'Total debit and credit blalance mismatch';
                 }
+
             }else{
                 $data['message'] = 'Chart of account data found!';
             }

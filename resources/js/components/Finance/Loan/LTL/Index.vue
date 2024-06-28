@@ -130,6 +130,9 @@
                                                                         <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                             @click="editItem(row)"><i class="ace-icon fa fa-edit text-info bigger-120"></i> <span class="text-black">Edit</span>
                                                                         </a>
+                                                                        <a href="javascript:" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                            @click="viewItem(row, 1)"><i class="ace-icon fa fa-exchange text-success bigger-120"></i> <span class="text-black">Early Settlement</span>
+                                                                        </a>
                                                                     </div>
                                                                 </div>
                                                                 <!-- </center> -->
@@ -317,7 +320,7 @@
                                         <div class="col-md-3 mb-3">
                                             <div class="form-group has-float-label has-required">
                                                 <input type="number" v-model="fields.only_interest_payable_quarter" readonly class="form-control text-right" min="1" id="only_interest_payable_quarter">
-                                                <label for="only_interest_payable_quarter">{{ fields.payment_frequency == 'quarterly' ? 'Only Interest Payable Quarter' : 'Monthly Interest Payable' }}</label>
+                                                <label for="only_interest_payable_quarter">{{ fields.payment_frequency == 'quarterly' ? 'Only Interest Payable' : 'Monthly Interest Payable' }}</label>
                                                 <small v-if="errors.only_interest_payable_quarter" class="text-danger">{{ errors.only_interest_payable_quarter[0] }}</small>
                                             </div>
                                         </div>
@@ -368,7 +371,7 @@
                                                 <td colspan="2">{{ currencyFormat(this.totalInterestAmount, currencyCode, 'en-US') }}</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="1" class="text-left">{{ fields.payment_frequency == 'quarterly' ? 'Only Interest Payable Quarter' : 'Monthly Interset Payable' }}</th>
+                                                <th colspan="1" class="text-left">{{ fields.payment_frequency == 'quarterly' ? 'Only Interest Payable' : 'Monthly Interset Payable' }}</th>
                                                 <td colspan="2">{{ quarterTillGracePeriod }}</td>
                                                 <th colspan="1" class="text-left">Total Number of Instalments</th>
                                                 <td colspan="2">{{ totalNumberOfQuarter }}</td>
@@ -378,7 +381,7 @@
                                     <table class="table table-bordered table-sm">
                                         <thead>
                                             <tr>
-                                                <th class="text-right table-title">Quarter No.</th>
+                                                <th class="text-right table-title">Installment No.</th>
                                                 <th class="text-right table-title">Date</th>
                                                 <th class="text-right table-title">Interest</th>
                                                 <th class="text-right table-title">Principal</th>
@@ -496,9 +499,9 @@
                                                 <td colspan="2">{{ currencyFormat(viewData.interest_amount, viewData.currency, 'en-US') }}</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="1" class="text-left">Only Interest Payable Quarter</th>
+                                                <th colspan="1" class="text-left">Only Interest Payable</th>
                                                 <td colspan="2">{{ viewData.grace_period_quarter }}</td>
-                                                <th colspan="1" class="text-left">Total Number of Quarter</th>
+                                                <th colspan="1" class="text-left">Total Number of Installment</th>
                                                 <td colspan="2">{{ viewData.total_quarter }}</td>
                                             </tr>
                                             <tr>
@@ -509,10 +512,10 @@
                                             </tr>
                                         </tbody>
                                     </table>
-                                    <table class="table table-bordered table-sm">
+                                    <table class="table table-bordered table-sm" v-if="!early_settlement_view">
                                         <thead>
                                             <tr>
-                                                <th class="text-right table-title">Quarter No.</th>
+                                                <th class="text-right table-title">Installment No.</th>
                                                 <th class="text-right table-title">Date</th>
                                                 <th class="text-right table-title">Interest Rate</th>
                                                 <th class="text-right table-title">Interest</th>
@@ -560,6 +563,19 @@
                                             
                                         </tbody>
                                     </table>
+                                </div>
+
+                                <div class="row pt-3"> 
+                                    <label class="col-md-4 col-form-label text-right">Settlement Date</label>
+                                    <div class="col-md-8">
+                                        <input type="date" class="form-control" v-model="early_settlement_date">
+                                    </div>
+                                </div>
+                                <div class="row pt-2">
+                                    <label class="col-md-4 col-form-label text-right">Excise Due</label>
+                                    <div class="col-md-8">
+                                        <input class="form-control" v-model="excise_duty">
+                                    </div>
                                 </div>
                                 <div class="row pt-3">
                                     <div class="col-md-12 text-right">
@@ -625,9 +641,9 @@
                                                 <td colspan="2">{{ currencyFormat(viewDrawsData.interest_amount, viewDrawsData.currency, 'en-US') }}</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="1" class="text-left">Only Interest Payable Quarter</th>
+                                                <th colspan="1" class="text-left">Only Interest Payable</th>
                                                 <td colspan="2">{{ viewDrawsData.grace_period_quarter }}</td>
-                                                <th colspan="1" class="text-left">Total Number of Quarter</th>
+                                                <th colspan="1" class="text-left">Total Number of Installment</th>
                                                 <td colspan="2">{{ viewDrawsData.total_quarter }}</td>
                                             </tr>
                                             <tr>
@@ -744,9 +760,9 @@
                                                 <td colspan="2">{{ currencyFormat(editData.interest_amount, editData.currency, 'en-US') }}</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="1" class="text-left">Only Interest Payable Quarter</th>
+                                                <th colspan="1" class="text-left">Only Interest Payable</th>
                                                 <td colspan="2">{{ editData.grace_period_quarter }}</td>
-                                                <th colspan="1" class="text-left">Total Number of Quarter</th>
+                                                <th colspan="1" class="text-left">Total Number of Installment</th>
                                                 <td colspan="2">{{ editData.total_quarter }}</td>
                                             </tr>
                                             <tr>
@@ -765,7 +781,7 @@
                                                 </th>
                                             </tr>
                                             <tr>
-                                                <th class="text-right table-title">Quarter No.</th>
+                                                <th class="text-right table-title">Installment No.</th>
                                                 <th class="text-right table-title">Date</th>
                                                 <th class="text-right table-title">Interest Rate</th>
                                                 <th class="text-right table-title">Interest</th>
@@ -957,9 +973,13 @@ export default {
                 grace_period: 1.5,
                 only_interest_payable_quarter: '',
                 interest_amount: '',
-                currency_id: ''
+                currency_id: '',
+                early_settlement_date: '',
+                excise_duty: '',
+
             },
             payment_frequency_limit: 90,
+            early_settlement_view: '',
             viewData: {},
             viewDrawsData: {},
             editData: {},
@@ -1113,7 +1133,7 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "Total Quarter",
+                        title: "Total Installments",
                         type: "text",
                         key: "total_quarter",
                         isVisible: true,
@@ -1325,11 +1345,11 @@ export default {
             console.log(this.editData.payment_frequency);
 
             // let data = Object.values(this.editData);
-            let prevKey = key - 1;
-            let installments = this.editData.installments;
+            let prevKey = key > 0 ? key - 1 : 0;
+            let installments = this.editData.installments;            
 
             let previousQuarter = installments[prevKey];
-            let previousQuarterDate = previousQuarter.installment_date;
+            let previousQuarterDate = key == 0 ? this.editData.start_date : previousQuarter.installment_date;
             let momentifyPreviousQuarterDate = moment(previousQuarterDate);
 
             let currentQuarter = installments[key];
@@ -1368,14 +1388,14 @@ export default {
             // let installments = this.editData.installments;
 
             let interestRate = this.editData.installments[key].interest_rate;
-            let interestAmount = (parseFloat(this.editData.installments[key - 1].outstanding) * parseFloat(interestRate) / 100) / 360 * currentQuarterDays
+            let interestAmount = (parseFloat(this.editData.installments[key > 0 ? key - 1 : 0].outstanding) * parseFloat(interestRate) / 100) / 360 * currentQuarterDays
             this.editData.installments[key].interest = this.floating2Point(interestAmount);
 
             this.editData.installments[key].is_changed = true;
 
             let lastKey = installments.length - 1
             for(let x = key + 1; x <= lastKey; x++) {
-                let prevKey = x - 1;
+                let prevKey = x > 0 ? x - 1 : 0;
                 let previousQuarter = installments[prevKey];
                 let previousQuarterDate = previousQuarter.installment_date;
                 let momentifyPreviousQuarterDate = moment(previousQuarterDate);
@@ -1870,7 +1890,11 @@ export default {
                     console.log(err)
                 })
         },
-        viewItem(data) {
+        viewItem(data, ev_sts = null) {
+            console.log(ev_sts);
+            if(ev_sts){
+                this.early_settlement_view = ev_sts;
+            }
             this.viewData = {};
             this.modalType = 'Details';
             this.modalTitle = `LTL ${data.code} Details`;

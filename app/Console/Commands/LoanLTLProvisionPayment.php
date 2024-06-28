@@ -54,7 +54,7 @@ class LoanLTLProvisionPayment extends Command
     {
         DB::beginTransaction();
         $now = Carbon::now()->format('Y-m-d');
-        // $now = '2024-06-26';
+        // $now = '2023-04-11';
         
         try {
             $installments = LTLInstallment::with('ltl')->where('installment_date', $now);
@@ -72,6 +72,7 @@ class LoanLTLProvisionPayment extends Command
                     }
 
                     if ($installment->principal > 0 && is_null($installment->principal_journal_master_id)) {
+                        // dd('dsafasd');
                         $journalEntry = $this->_processQuarterlyPrincipalPayment($installment, $installment->principal);
                         
                         $installment->principal_journal_master_id = $journalEntry['entry']->id;
@@ -99,7 +100,7 @@ class LoanLTLProvisionPayment extends Command
     {
         $bank = BankAccount::with('chartOfAccount')->findOrFail($installemnt->ltl->bank_id);
         $bank_loan_account =  DB::table('bank_coa as b')
-                                ->leftJoin('pms.chart_of_accounts as coa','b.stl_acc_id','coa.id')
+                                ->leftJoin('pms.chart_of_accounts as coa','b.ltl_acc_id','coa.id')
                                 ->where([['b.bank_id',$bank->bank_id],['b.unit_id',$bank->unit_id]])
                                 ->select('b.*','coa.name','coa.code')
                                 ->first();
@@ -200,7 +201,7 @@ class LoanLTLProvisionPayment extends Command
         $bank = BankAccount::with('chartOfAccount')->findOrFail($installemnt->ltl->bank_id);
         
         $bank_loan_account =  DB::table('bank_coa as b')
-                                ->leftJoin('pms.chart_of_accounts as coa','b.stl_acc_id','coa.id')
+                                ->leftJoin('pms.chart_of_accounts as coa','b.ltl_acc_id','coa.id')
                                 ->where([['b.bank_id',$bank->bank_id],['b.unit_id',$bank->unit_id]])
                                 ->select('b.*','coa.name','coa.code')
                                 ->first();

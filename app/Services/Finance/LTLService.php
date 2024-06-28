@@ -324,7 +324,7 @@ class LTLService
         $bank = BankAccount::with('chartOfAccount')->findOrFail($ltl->bank_id);
         // dd($bank);
         $bank_loan_account =  DB::table('bank_coa as b')
-                                ->leftJoin('pms.chart_of_accounts as coa','b.stl_acc_id','coa.id')
+                                ->leftJoin('pms.chart_of_accounts as coa','b.ltl_acc_id','coa.id')
                                 ->where([['b.bank_id',$bank->bank_id],['b.unit_id',$bank->unit_id]])
                                 ->select('b.*','coa.name','coa.code')
                                 ->first();

@@ -272,7 +272,7 @@ class LeaseService
             $lease_bank = $this->lease_account($credit_bank->bank_id,$credit_bank->unit_id);
             $payment_data = [];
             $interest_provisions = [];
-            if($lease_bank->int_exp_acc_id && $lease_bank->int_lease_liability_acc_id)
+            if($lease_bank->int_exp_acc_id && $lease_bank->int_lease_finance_acc_id)
             {
 
                 $created_at = date('Y-m-d H:i:s');
@@ -281,7 +281,7 @@ class LeaseService
                     $payment['lease_id'] = $lease->id;
                     $payment['created_at'] = $created_at;
 
-                    $start_date = date('Y-m-d',strtotime($payment['start_date'].' +1 day'));
+                    $start_date = $payment['start_date'];
                     $month_end_date = date('Y-m-t',strtotime($payment['start_date']));
                     if($month_end_date !== $payment['end_date'])
                     {
@@ -289,7 +289,7 @@ class LeaseService
 
                         $provision_interest_amount = number_format($payment['per_day_interest'] * $days,2,'.','');
                         $payment['remaining_interest_amount'] = $payment['interest_amount'] - $provision_interest_amount;
-
+                        // dd($start_date,$month_end_date,$days, $provision_interest_amount,$payment['remaining_interest_amount']);
                         $interest_provisions[] = [
                             'subject_id' =>  $lease->id,
                             'subject_type' => 'App\Models\PmsModels\Accounts\Lease',
@@ -298,7 +298,7 @@ class LeaseService
                             'interest_rate' => $payment['per_day_interest'],
                             'interest_amount' => $provision_interest_amount,
                             'debit_acc' => $lease_bank->int_exp_acc_id,
-                            'credit_acc' => $lease_bank->int_lease_liability_acc_id,
+                            'credit_acc' => $lease_bank->int_lease_finance_acc_id,
                             'created_at' => $created_at,
                             'form_date' => $start_date,
                             'to_date' => $month_end_date,
@@ -313,7 +313,7 @@ class LeaseService
                 if(!$lease_bank->int_exp_acc_id)
                 {
                     $data['message'] = 'Interest expense chart of account data not found';
-                }elseif (!$lease_bank->int_lease_liability_acc_id) {
+                }elseif (!$lease_bank->int_lease_finance_acc_id) {
                     $data['message'] = 'Interest on lease liability chart of account data not found';
                 }else{
                     $data['message'] = 'Interest expense and interest on lease liability chart of account data not found';
@@ -355,7 +355,7 @@ class LeaseService
             $interest_provisions = [];
             foreach ($installments as $key => $payment) {
 
-                $start_date = date('Y-m-d',strtotime($payment['start_date'].' +1 day'));
+                $start_date = $payment['start_date'];
                 $month_end_date = date('Y-m-t',strtotime($payment['start_date']));
                 $counter = 0;
                 if($month_end_date !== $payment['end_date'])
@@ -364,7 +364,7 @@ class LeaseService
 
                     $provision_interest_amount = number_format($payment['per_day_interest'] * $days,2,'.','');
                     $payment['remaining_interest_amount'] = $payment['interest_amount'] - $provision_interest_amount;
-
+                    // dd($start_date,$month_end_date,$days, $provision_interest_amount,$payment['remaining_interest_amount']);
                     $interest_provisions[] = [
                         'subject_id' =>  $payment['lease_id'],
                         'subject_type' => 'App\Models\PmsModels\Accounts\Lease',
@@ -373,7 +373,7 @@ class LeaseService
                         'interest_rate' => $payment['per_day_interest'],
                         'interest_amount' => $provision_interest_amount,
                         'debit_acc' => $lease_bank->int_exp_acc_id,
-                        'credit_acc' => $lease_bank->int_lease_liability_acc_id,
+                        'credit_acc' => $lease_bank->int_lease_finance_acc_id,
                         'created_at' => date('Y-m-d H:i:s'),
                         'form_date' => $start_date,
                         'to_date' => $month_end_date,
@@ -431,13 +431,13 @@ class LeaseService
                         ['key'=> 'ERP CODE','value'=> $request->code],
                         ['key'=> 'REFERENCE CODE','value'=> $request->reference_code],
                         ['key'=> 'LEASE AMOUNT','value'=> number_format($request->amount,2,'.',',')],
-                        ['key'=> 'INTEREST RATE','value'=> $request->interest_rate.'%'],
                         ['key'=> 'INSTALLMENT NO.','value'=> $request->serial],
                         ['key'=> 'OPENING AMOUNT','value'=> number_format($request->opening_amount,2,'.',',')],
                         ['key'=> 'INSTALLMENT AMOUNT','value'=> number_format($request->installment_amount,2,'.',',')],
                         ['key'=> 'PRINCIPLE AMOUNT','value'=> number_format($request->principle_amount,2,'.',',')],
                         ['key'=> 'INTEREST AMOUNT','value'=> number_format($request->interest_amount,2,'.',',')],
                         ['key'=> 'CLOSING AMOUNT','value'=>number_format( $request->closing_amount,2,'.',',')],
+                        ['key'=> 'INTEREST RATE','value'=> $request->interest_rate.'%'],
                         ['key'=> 'PAYMENT TYPE','value'=> $request->payment_type == 1 ? 'CHEQUE' : 'BANK TRANSFER'],
                         ['key'=> 'PAYMENT DATE','value'=> date('d-M-Y',strtotime($request->end_date))],
                         ['key'=> 'CURRENCY','value'=> 'BDT'],
@@ -448,11 +448,11 @@ class LeaseService
                 $item_data = [];
                 $total_amount = 0;
                 $provision_interest = $request->interest_amount - $request->remaining_interest_amount;
-                if($provision_interest > 0 && $lease_bank->int_lease_liability_acc_id)
+                if($provision_interest > 0 && $lease_bank->int_lease_pbl_acc_id)
                 {
                     array_push($item_data, [
                         'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                        'chart_of_account_id' => $lease_bank->int_lease_liability_acc_id,
+                        'chart_of_account_id' => $lease_bank->int_lease_pbl_acc_id,
                         'debit' => $provision_interest,
                         'credit' => 0,
                         'narration' => "",
@@ -461,11 +461,11 @@ class LeaseService
                     ]);
                     $total_amount += $provision_interest;
                 }
-                if($request->remaining_interest_amount > 0 && $lease_bank->int_exp_acc_id)
+                if($request->remaining_interest_amount > 0 && $lease_bank->int_lease_finance_acc_id)
                 {
                     array_push($item_data, [
                         'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                        'chart_of_account_id' => $lease_bank->int_exp_acc_id,
+                        'chart_of_account_id' => $lease_bank->int_lease_finance_acc_id,
                         'debit' => $request->remaining_interest_amount,
                         'credit' => 0,
                         'narration' => "",
@@ -493,6 +493,7 @@ class LeaseService
                     'type' => 'lease_payment',
                     'source' => $request->id
                 ]);
+                // dd($item_data);
                 $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($request->end_date)), 1, '', 'LEASE PAYMENT', $item_data, $exchangeRateId, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
                 if($journal['success'] == true)
                 {
@@ -525,6 +526,10 @@ class LeaseService
                             $cheque_register_id = $register->id;
                             ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$journal['entry']->id]);
                             $data['cheque_msg'] = 'New cheque registered and page number is '.$cheque_book_page->page_number;
+                        }else{
+                            DB::rollBack();
+                            $data['message'] = 'No cheque book page found';
+                            return $data;
                         }
                     }
                     $result = LeaseInstallment::find($request->id)->update([

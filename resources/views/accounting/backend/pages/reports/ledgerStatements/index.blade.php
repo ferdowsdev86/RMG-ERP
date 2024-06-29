@@ -158,7 +158,7 @@ $(document).on("change", "#hr_unit_id", function(){
 
         },
         success: function(rsp){
-            console.log(rsp);
+            //console.log(rsp);
             var cost_centers_html = '<option value="">Select</option>';
             $(rsp).each(function(){
                 cost_centers_html += '<option value="'+this+'">'+ this +'</option>';
@@ -173,27 +173,27 @@ $(document).on("change", "#hr_unit_id", function(){
     });
 });
 
-// $(document).on("keyup", "input[aria-controls=select2-chart_of_account_id-results]", function(){
-//     var val = $(this).val();
-//     var ts = $(this);
-//     $.ajax({
-//         url: "{{ url('accounting/get-ledgers-by-search') }}",
-//         type: "GET",
-//         data: {
-//             term: val
-//         },
-//         beforeSend: function(){
-//             console.log(2);
-//         },
-//         success: function (rsp) {
-//             //console.log(rsp);
-//             ts.parent('.select2-search').next(".select2-results").find(".select2-results__options").html(rsp);
-//         },
-//         error: function(err){
-//             console.log(err);
-//         }
-//     });
-// });
+$(document).on("keyup", "input[aria-controls=select2-chart_of_account_id-results]", function(){
+    var val = $(this).val();
+    var ts = $(this);
+    $.ajax({
+        url: "{{ url('accounting/get-ledgers-by-search') }}",
+        type: "GET",
+        data: {
+            term: val
+        },
+        beforeSend: function(){
+            console.log(2);
+        },
+        success: function (rsp) {
+            //console.log(rsp);
+            ts.parent('.select2-search').next(".select2-results").find(".select2-results__options").html(rsp);
+        },
+        error: function(err){
+            console.log(err);
+        }
+    });
+});
 
 $(document).on("click", ".select2-results__option", function(){
     var id = $(this).data('rid');

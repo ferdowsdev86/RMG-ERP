@@ -512,7 +512,7 @@
                                             </tr>
                                         </tbody>
                                     </table>
-                                    <table class="table table-bordered table-sm" v-if="!early_settlement_view">
+                                    <table class="table table-bordered table-sm" v-if="early_settlement_view == ''">
                                         <thead>
                                             <tr>
                                                 <th class="text-right table-title">Installment No.</th>
@@ -565,18 +565,21 @@
                                     </table>
                                 </div>
 
-                                <div class="row pt-3"> 
-                                    <label class="col-md-4 col-form-label text-right">Settlement Date</label>
-                                    <div class="col-md-8">
-                                        <input type="date" class="form-control" v-model="fields.early_settlement_date">
+                                <template v-if="early_settlement_view">
+                                    <div class="row pt-3"> 
+                                        <label class="col-md-4 col-form-label text-right">Settlement Date</label>
+                                        <div class="col-md-8">
+                                            <input type="date" class="form-control" v-model="fields.early_settlement_date">
+                                        </div>
                                     </div>
-                                </div>
-                                <div class="row pt-2">
-                                    <label class="col-md-4 col-form-label text-right">Excise Due</label>
-                                    <div class="col-md-8">
-                                        <input class="form-control" v-model="fields.excise_duty">
-                                    </div>
-                                </div>
+                                    <div class="row pt-2">
+                                        <label class="col-md-4 col-form-label text-right">Excise Due</label>
+                                        <div class="col-md-8">
+                                            <input class="form-control" v-model="fields.excise_duty">
+                                        </div>
+                                    </div>    
+                                </template>
+                                
                                 <div class="row pt-3">
                                     <div class="col-md-12 text-right">
                                         <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="viewModal = false"><i class="las la-times"></i> Close</button>
@@ -1903,7 +1906,10 @@ export default {
             console.log(ev_sts);
             if(ev_sts){
                 this.early_settlement_view = ev_sts;
+            } else {
+                this.early_settlement_view = '';
             }
+
             this.viewData = {};
             this.modalType = 'Details';
             this.modalTitle = `LTL ${data.code} Details`;

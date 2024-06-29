@@ -58,26 +58,28 @@ class LoanLTLMonthlyProvision extends Command
         
         try {
             $today = Carbon::now()->format('Y-m-d');
-            // $today = '2031-01-08';
+            $today = '2025-12-31';
             $intetestInstallments = LTLMonthlyInterest::where('porvision_date', '<=', $today)
                                                         ->where('amount', '>', 0)
                                                         ->where('journal_master_id', NULL)
                                                         // ->where('ltl_id', 51)
-                                                        ->with('loan')->get();
+                                                        ->with('loan')
+                                                        ->get();
             
             Log::info("interest provitionables row: " . $intetestInstallments->count());
-
+//dd( $intetestInstallments);
             $serial = 1;
             $intetestInstallments->map(function($intetestInstallment) use (&$serial) {
                 // dd($intetestInstallment);
                 // dump($intetestInstallment->toArray());
                 $bank = BankAccount::with('chartOfAccount')->findOrFail($intetestInstallment->loan->bank_id);
+               
                 $bank_loan_account =  DB::table('bank_coa as b')
                                         ->leftJoin('pms.chart_of_accounts as coa','b.ltl_interest_acc_id','coa.id')
                                         ->where([['b.bank_id',$bank->bank_id],['b.unit_id',$bank->unit_id]])
                                         ->select('b.*','coa.name','coa.code')
                                         ->first();
-
+                //dd($bank_loan_account);
                 if (is_null($bank_loan_account)) {
                     throw new UserDisplayableException("Bank COA not set up yet.");
                 }

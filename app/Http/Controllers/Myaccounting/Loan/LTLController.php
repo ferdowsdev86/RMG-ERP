@@ -14,6 +14,7 @@ use App\Models\PmsModels\Accounts\LTL;
 use App\Http\Requests\Finance\FDRFormRequest;
 use App\Http\Requests\Finance\LTLFormRequest;
 use App\Models\PmsModels\Accounts\LTLInstallment;
+use App\Models\PmsModels\Accounts\LTLMonthlyInterest;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -236,13 +237,85 @@ class LTLController extends Controller
             //     throw new UserDisplayableException('Early Settlement Date is missing.');
             // }
 
-            $payments = LTLInstallment::where('ltl_id', $id)
-                ->select(
-                    DB::raw('sum(CASE WHEN interest_journal_master_id THEN interest ELSE 0 END) as interest_paid'), 
-                    DB::raw('sum(CASE WHEN principal_journal_master_id THEN principal ELSE 0 END) as principal_paid')
-                )
-                ->first();
-            return $payments;
+            $ltl = LTL::findOrFail($id);
+
+            if (!is_null($ltl->settlement_journal_master_id)) {
+                throw new UserDisplayableException('This loan is already been settled');
+            }
+
+            if ($ltl->draws->count() == 0) {
+                throw new UserDisplayableException('You can not settle this load as there is no draw amount.');
+            }
+
+            if (!$request->has('early_settlement_date') || !$request->early_settlement_date) {
+                throw new UserDisplayableException('Settlement date required');
+            }
+
+            $loanDrawAmount = $ltl->principal;
+            $paidInstallmentAmount = $ltl->installments->where('principal_journal_master_id', '!=', NULL)->sum('principal'); // already paid
+            $paidInterestAmount = $ltl->installments->where('interest_journal_master_id', '!=', NULL)->sum('interest');
+
+            $lastInterestProvision = LTLMonthlyInterest::whereLtlId($id)->whereNotNull('journal_master_id')->orderBy('id', 'desc')->first();
+            $startDate = Carbon::parse($lastInterestProvision->porvision_date);
+            $endDate = Carbon::parse($request->early_settlement_date);
+
+            $outstanding_payable = $ltl->installments->whereNotNull('interest_journal_master_id')->min('outstanding');
+
+            //find difference 
+            $dateDifferent = $startDate->diffInDays($endDate);
+            //calculation of interest payable
+            $interest_payable = $lastInterestProvision->amount / $lastInterestProvision->number_of_days * $dateDifferent;
+            //$interest_payable = ($outstanding_payable * ($ltl->interest_rate/100)) / 360 * $dateDifferent;
+
+            $data['interest_payable'] = $interest_payable;
+            $data['outstanding_payable'] = $outstanding_payable;
+            $data['excise_duty'] = $excise_duty;
+            $data['payment_amount'] = $excise_duty + $outstanding_payable + $interest_payable + $paidInterestAmount;
+            $data['settlement_date'] = $early_settlement_date;
+            $data['paid_interest_amount'] = $paidInterestAmount;
+
+            $journalEntry = $this->ltlService->processEarlySettle($ltl, $data);
+            //dd($journalEntry);
+
+            $ltl->sattlement_date = $early_settlement_date;
+            $ltl->settlement_journal_master_id = $journalEntry['entry']->id;
+            $ltl->save();
+
+            DB::commit();
+
+            return response()->json(['message' => 'Principal installment payment successful!', 'type' => 'success', 'data' => $ltl], 200);
+            
+            // // calculate interest till endDate
+            // $actual_interest_amount = $loanDrawAmount * ($ltl->interest_rate/100) *  $ltl->loan_period;
+            //$actual_interest_amount = $ltl->loan_period;
+            //$dateDifferent;
+            // substract the paidInterestAmount
+            //$interest_payable = number_format($actual_interest_amount - $paidInterestAmount, 2);
+            //$drawPayable = $loanDrawAmount - $paidInstallmentAmount;
+            
+            //return $data;
+
+            
+
+            // $remainingPrincipalAmount = $loanDrawAmount - $paidInstallmentAmount;
+
+            // $journalEntry = $this->ltlService->processEarlySettle($loan_info, $balance);
+
+            // $payments = LTLInstallment::where('ltl_id', $id)
+            //     ->select(
+            //         DB::raw('sum(CASE WHEN interest_journal_master_id THEN interest ELSE 0 END) as interest_paid'), 
+            //         DB::raw('sum(CASE WHEN principal_journal_master_id THEN principal ELSE 0 END) as principal_paid')
+            //     )
+            //     ->first();
+
+            // $loan_info = LTL::find($id);
+            // $total_draws = $loan_info->interest_amount + $loan_info->draw_amount;
+            // $total_paid = $payments->interest_paid + $payments->principal_paid;
+            // $balance = $total_draws - $total_paid;
+            
+            // $journalEntry = $this->ltlService->processEarlySettle($loan_info, $balance);
+
+            // return $loan_info;
         } catch (Exception $exception) {
             DB::rollBack();
             return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);

@@ -48,6 +48,7 @@ class Kernel extends ConsoleKernel
         Commands\ExportRmgOracleTransfer::class,
         Commands\ExportTaxOracleTransfer::class,
         Commands\DadOracleTransfer::class,
+        Commands\LeaseProvisionJournal::class,
 
         // Commands\InsertProductStatusReportData::class,
         // Commands\FundPositionReport::class,
@@ -139,6 +140,7 @@ class Kernel extends ConsoleKernel
 
         $schedule->command('loan:stl-monthly-provision')->lastDayOfMonth('05:50');
         $schedule->command('loan:monthly-provision-journal')->lastDayOfMonth('06:10');
+        $schedule->command('lease:monthly-provision-journal')->lastDayOfMonth('08:10');
         // $schedule->command('loan:update-ltl-principla-with-draw-amount')->lastDayOfMonth('06:20');
         // $schedule->command('loan:ltl-monthly-provision')->lastDayOfMonth('06:30');
         // $schedule->command('loan:ltl-provision-payment')->lastDayOfMonth('07:00');

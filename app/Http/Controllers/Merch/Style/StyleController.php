@@ -1036,7 +1036,7 @@ class StyleController extends Controller
             compact("buyerList", "seasonList")
         );
     }
-    
+
     public function showListNew()
     {
         $seasonList = Season::pluck("se_name", "se_id");
@@ -1060,7 +1060,7 @@ class StyleController extends Controller
 
         return view(
             "merch.style.style_list_new",
-            compact("buyerList", 
+            compact("buyerList",
             "seasonList",
             "productList",
             "brandList",
@@ -1426,7 +1426,7 @@ class StyleController extends Controller
             ])
             ->make(true);
     }
-    
+
     public function getDataNew(Request $request)
     {
         $query = DB::table('mr_style')
@@ -1453,7 +1453,7 @@ class StyleController extends Controller
             }
         })
         ->when($request->filled('filter'), function ($q) use ($request) {
-            $filter = json_decode($request->filter, true);                
+            $filter = json_decode($request->filter, true);
             if ($filter) {
                 foreach ($filter as $name => $value) {
                     $value = trim($value);
@@ -1511,7 +1511,7 @@ class StyleController extends Controller
                         }
                     }
                 }
-            }                
+            }
         })
         ->orderBy('stl_id', 'DESC');
         if ($request->export == 'excel') {
@@ -1531,7 +1531,7 @@ class StyleController extends Controller
         $styleFob = DB::table("mr_stl_bom_other_costing")->pluck("agent_fob", "mr_style_stl_id");
         $agents = collect(agents_by_id())->pluck('agent_name','id');
         $filename = 'Style-List.xlsx';
-        
+
         $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($seasonList, $productList, $buyerList, $brandList, $styleFob, $agents) {
             $styleStatus = "pending";
             if($row->stl_smv == 0){
@@ -1560,7 +1560,7 @@ class StyleController extends Controller
                 'Style Status' => $styleStatus
             ];
         });
-        
+
         $explodedPath = explode('/', $exportedFilePath);
         $fileName = end($explodedPath);
         return response()->json(['download' => config('app.url') . '/' . $fileName]);
@@ -4865,7 +4865,7 @@ class StyleController extends Controller
             } else {
                 $uploaded_techpack = $exploded[4] . "." . end($exploded);
             }
-            //dd($uploaded_techpack);
+            // dd($uploaded_techpack);
             $sampleTypeList = SampleType::where("b_id", $style->b_id)->pluck(
                 "sample_name",
                 "sample_id"
@@ -5001,14 +5001,20 @@ class StyleController extends Controller
                 "prd_type_name",
                 "prd_type_id"
             );
-            //dd($style->prd_type_id);exit;
-            $sizegroupList = ProductSizeGroup::where("b_id", $style->b_id)
+            // dd($style->prd_type_id);
+            if(isset($pdSizeList[$style->prd_type_id]))
+            {
+                $sizegroupList = ProductSizeGroup::where("b_id", $style->b_id)
                 ->where(
                     "size_grp_product_type",
                     $pdSizeList[$style->prd_type_id]
                 )
                 ->select("size_grp_name", "id")
                 ->get();
+            }else{
+                $sizegroupList = collect([]);
+            }
+
 
             $stl_sz_g = DB::table("mr_stl_size_group")
                 ->where("mr_style_stl_id", $id)

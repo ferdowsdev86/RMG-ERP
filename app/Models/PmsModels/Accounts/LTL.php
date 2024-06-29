@@ -38,7 +38,8 @@ class LTL extends Model
         'total_quarter',
         'grace_period_quarter',
         'last_drawable_date',
-        'created_by'
+        'created_by',
+        'reference_no',
     ];
     protected $dates = [
         'created_at', 'updated_at'

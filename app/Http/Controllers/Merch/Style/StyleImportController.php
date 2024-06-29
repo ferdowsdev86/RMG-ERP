@@ -91,8 +91,8 @@ class StyleImportController extends Controller
                         DB::rollback();
                         return $style_data;
                     }
-                    // dd($style_data);
                     $style_info = $style_data['value'];
+                    // dd($style_info);
                     
                     unset($data['styleInfo'], $data['otherInfo']);
                     $bom_data = $this->makeStyleBomInfo($data['bomInfo'], $bom_libraries, $pkey);
@@ -426,6 +426,19 @@ class StyleImportController extends Controller
 
     public function makeNewStyleStructure($pages,$libraries, $getColor, $pkey)
     {
+        $style['stl_order_type'] = 'Development';
+        $style['stl_type'] = 'Development';
+        $style['b_id'] = '49';
+        $style['mr_brand_br_id'] = '66';
+        $style['ie_unit'] = '2';
+        $style['stl_smv'] = '0';
+        $style['style_img'] = '/assets/files/style/placeholder.png';
+        $style['opr_id'] = [1,2,3,4,5];
+        $style['opr_type'] = [1,1,1,1,1];
+        $style['operation_smv'] = [0];
+        $style['smv_opr_id'] = [2];
+        $style['product_type'] = [2];
+        $style['stl_year'] = date('Y');
         $libraries['item'] = $this->getItemLibraries();
         $itemFlag = 0;
         $styles = [];
@@ -460,30 +473,59 @@ class StyleImportController extends Controller
                         $styleName = $row[$columnKeys['styleNameKey']];
                         $seasonYear = explode('-', $row[$columnKeys['seasonYearKey']])[0];
                         $seasonQuarterKey = $row[$columnKeys['seasonQuarterKey']];
-                        $style['stl_order_type'] = 'Development';
-                        $style['stl_type'] = 'Development';
-                        $style['b_id'] = '49';
-                        $style['mr_brand_br_id'] = '66';
-                        $style['ie_unit'] = '2';
-                        $style['stl_smv'] = '0';
-                        $style['style_img'] = '/assets/files/style/placeholder.png';
-                        $style['wash'] = [];
-                        $style['opr_id'] = [1,2,3,4,5];
-                        $style['opr_type'] = [1,1,1,1,1];
-                        $style['operation_smv'] = [0];
-                        $style['smv_opr_id'] = [2];
-                        $style['product_type'] = [2];
-
-                        $styles[$columnKeys['styleNameKey']]['style_info'] = [
-                            'style_name' => $styleName,
-                            'product_type' => $row[$columnKeys['productTypeKey']]??'',
-                            'garment_type' => $row[$columnKeys['garmentTypeKey']]??'',
-                            'season' => $seasonYear.'-'.$seasonQuarterKey,
-                            'gender' => $row[$columnKeys['genderKey']]??'',
-                        ];
+                        $slt1st = explode("-", $styleName);
+                        if(count($slt1st) != 3){
+                            return [
+                                'type' => 'error',
+                                'message' => $styleName.' style name not correct!'
+                            ];
+                        }
+                        $style['stlPreFix'] = $slt1st[0].'-'.$slt1st[1];
+                        $styleColor = $slt1st[2]??'';
+                        if($styleColor != ''){
+                            $colorId = $getColor[$styleColor] ?? '';
+                            if ($colorId == '') {
+                                $colorId = $this->po->insertColor($styleColor);
+                                $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
+                            }
+                            $style['color_id'] = [$colorId];
+                        }
+                        $style['stl_no'] = $styleName;
+                        $style['gender'] = $row[$columnKeys['genderKey']]??'';                
+                        $style['stl_garment_description'] = $row[$columnKeys['garmentDescriptionKey']]??'';           
+                        $style['stl_description'] = $row[$columnKeys['garmentDescriptionKey']]??'';
+                        $seasonName = $seasonYear.$seasonQuarterKey; 
+                        $style['se_id'] = $libraries['season'][$seasonName]??'';
+                        $prodType = $row[$columnKeys['productTypeKey']];           
+                        $gmtType = $row[$columnKeys['garmentTypeKey']];
+                        $style['prd_type_id'] = $libraries['prodType'][$prodType]??'';          
+                        $style['gmt_id'] = $libraries['gmtType'][$gmtType]??'';     
+                        $style['wash'] = [];     
+                        $styles[$columnKeys['styleNameKey']]['style_info'] = $style;
+                        // dd($prodType, $gmtType, $style);
                     }
-                    // dd($styleName);
-                    $itemName = $row[$columnKeys['itemNameKey']]??'';
+                    $itemCategory = $row[$columnKeys['itemCatKey']];
+                    // dd($itemCategory);
+                    if(in_array($itemCategory, ['WASH'])){
+                        $wash_name = $row[$columnKeys['itemCatKey']+1];
+                        $washFlag = strpos($wash_name, 'No wash') !== false?0:1;
+                        $oprName = 'Wash';
+                        $washInfo = $libraries['operation'][$oprName];
+                        $type = strtolower(str_replace(["\n", ' ', '-', "'", '"'], '', $wash_name));
+                        $values[] = [
+                            'opr_name' => $oprName,
+                            'mr_operation_opr_id' => $washInfo->opr_id,
+                            'opr_type' => $washInfo->opr_type,
+                            'uom' => 'Piece',
+                            'unit_price' => $row[$columnKeys['totalPriceKey']]??0,
+                            'type' => $type,
+                            
+                        ];
+                    }else{
+                        continue;
+                    }
+                    dd($style);
+                    /*$itemName = $row[$columnKeys['itemNameKey']]??'';
                     if(($row[$columnKeys['itemCodeKey']] != null || $row[$columnKeys['itemCodeKey']] != '') && $itemName != '' && !in_array($itemName, ['Thread', 'D-CORE', 'Zipper', 'Hidden Zipper', 'Drawcord'])){
                         $itemName = $row[$columnKeys['itemCodeKey']].'-'.$itemName;
                     }
@@ -555,14 +597,14 @@ class StyleImportController extends Controller
                             'unit_consumption' => $unit_consumption,
                             'total' => $total,
                         ];
-                    }
+                    }*/
 
                     // $styles[$columnKeys['styleNameKey']]['bom_info'] = [
                     //     'style_info' =
                     // ]; 
                 }
                 
-                dd($columnKeys, $row);
+                // dd($columnKeys, $row);
             }
         }
         dd($styles);

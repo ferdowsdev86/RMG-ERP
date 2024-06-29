@@ -111,8 +111,11 @@
                                                             <template v-else-if="column.key === 'int_exp_acc_id'">
                                                                 {{ row.int_exp_acc_id ? '['+attributes.coa[row.int_exp_acc_id].code+'] '+attributes.coa[row.int_exp_acc_id].name : '' }}
                                                             </template>
-                                                            <template v-else-if="column.key === 'int_lease_liability_acc_id'">
-                                                                {{ row.int_lease_liability_acc_id ? '['+attributes.coa[row.int_lease_liability_acc_id].code+'] '+attributes.coa[row.int_lease_liability_acc_id].name : '' }}
+                                                            <template v-else-if="column.key === 'int_lease_finance_acc_id'">
+                                                                {{ row.int_lease_finance_acc_id ? '['+attributes.coa[row.int_lease_finance_acc_id].code+'] '+attributes.coa[row.int_lease_finance_acc_id].name : '' }}
+                                                            </template>
+                                                            <template v-else-if="column.key === 'int_lease_pbl_acc_id'">
+                                                                {{ row.int_lease_pbl_acc_id ? '['+attributes.coa[row.int_lease_pbl_acc_id].code+'] '+attributes.coa[row.int_lease_pbl_acc_id].name : '' }}
                                                             </template>
                                                             <template v-else-if="column.key === 'epp_acc_id'">
                                                                 {{ row.epp_acc_id ? '['+attributes.coa[row.epp_acc_id].code+'] '+attributes.coa[row.epp_acc_id].name : '' }}
@@ -439,12 +442,22 @@
                                         </div>
                                         <div class="col-md-6">
                                             <div class="form-group has-float-label">
-                                                <v-select v-model="fields.int_lease_liability_acc_id"
+                                                <v-select v-model="fields.int_lease_finance_acc_id"
                                                     :options="Object.values(attributes.chart_of_accounts)" label="value"
                                                     :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
                                                     placeholder="Select Account...">
                                                 </v-select>
-                                                <label for="int_lease_liability_acc_id">Interest On Lease Liability</label>
+                                                <label for="int_lease_finance_acc_id">Interest On Lease Liability</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fields.int_lease_pbl_acc_id"
+                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                    placeholder="Select Account...">
+                                                </v-select>
+                                                <label for="int_lease_pbl_acc_id">Interest Lease Payable</label>
                                             </div>
                                         </div>
                                         <!-- End :: Lease -->
@@ -695,7 +708,15 @@ export default {
                     {
                         title: "Interest On Lease Liability",
                         type: "text",
-                        key: "int_lease_liability_acc_id",
+                        key: "int_lease_finance_acc_id",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "Interest Lease Payable",
+                        type: "text",
+                        key: "int_lease_pbl_acc_id",
                         isVisible: true,
                         orderable: true,
                         textAlign: 'center'
@@ -876,7 +897,8 @@ export default {
                 bank_charge_acc: null,
                 lease_acc_id: null,
                 int_exp_acc_id: null,
-                int_lease_liability_acc_id: null,
+                int_lease_finance_acc_id: null,
+                int_lease_pbl_acc_id: null,
                 lc_commission: null,
                 acceptance_commission: null,
                 min_charge: null,
@@ -942,7 +964,8 @@ export default {
                 bank_charge_acc: data.bank_charge_acc ? parseInt(data.bank_charge_acc) : null,
                 lease_acc_id: data.lease_acc_id ? parseInt(data.lease_acc_id) : null,
                 int_exp_acc_id: data.int_exp_acc_id ? parseInt(data.int_exp_acc_id) : null,
-                int_lease_liability_acc_id: data.int_lease_liability_acc_id ? parseInt(data.int_lease_liability_acc_id) : null,
+                int_lease_finance_acc_id: data.int_lease_finance_acc_id ? parseInt(data.int_lease_finance_acc_id) : null,
+                int_lease_pbl_acc_id: data.int_lease_pbl_acc_id ? parseInt(data.int_lease_pbl_acc_id) : null,
                 lc_commission: data.lc_commission,
                 acceptance_commission: data.acceptance_commission,
                 min_charge: data.min_charge,

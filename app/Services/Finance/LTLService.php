@@ -94,7 +94,8 @@ class LTLService
                 'adjustment' => $request->adjustment,
                 'total_quarter' => $request->total_number_of_quarter,
                 'grace_period_quarter' => $request->only_interest_payable_quarter,
-                'last_drawable_date' => $lastDrawableDate
+                'last_drawable_date' => $lastDrawableDate,
+                'reference_no' => $request->reference_no,
             ]);
 
             foreach ($request->payment_table as $payment) {
@@ -140,7 +141,7 @@ class LTLService
                 $draw->save();
             }
 
-            $this->_placeMonthlyProvisionables($ltl);
+            $this->_placeMonthlyProvisionables2($ltl);
 
             $data['status'] = 'success';
             $data['message'] = 'Data has been saved';
@@ -211,6 +212,86 @@ class LTLService
             
             $startDate = Carbon::parse($installment->installment_date)->addDay()->format('Y-m-d');
         });
+
+        DB::table('pms.ltl_interest_provisions')->insert($insterestProvisions);
+        DB::table('pms.ltl_principal_provisions')->insert($principalProvisions);
+    }
+
+    private function _placeMonthlyProvisionables2(LTL $ltl)
+    {
+        $quarterlyInstallments = DB::table("pms.ltl_installments")->where('ltl_id', $ltl->id)->get();
+
+        $insterestProvisions = [];
+        $principalProvisions = [];
+        
+        $startDate = $ltl->start_date;
+        $startDate = date('Y-m-d', strtotime($ltl->start_date.' +1 day'));
+        $ltlId = $ltl->id;
+        
+        $provisionNo = 1;
+        $quarterlyInstallments->map(function($installment) use ($ltl, &$insterestProvisions, &$principalProvisions, &$startDate, &$provisionNo, $ltlId) {
+            $_startDate = $startDate;
+            
+            $dates = [];
+            $totalDaysInQuarter = 0;
+            do {
+                $monthEnd = Carbon::parse($_startDate)->endOfMonth();
+                // $monthEnd = Carbon::parse($_startDate)->endOfMonth()->gte(Carbon::parse($installment->installment_date)) 
+                //                 ? Carbon::parse($installment->installment_date) 
+                //                 : Carbon::parse($_startDate)->endOfMonth();
+
+                $date1 = new DateTime(date('Y-m-d',strtotime($_startDate)));
+                $date2 = new DateTime(date('Y-m-d',strtotime($monthEnd.' +1 day')));
+                $days  = $date2->diff($date1)->format('%a');
+                $totalDaysInQuarter += $days;
+
+                $perDayInterest = (float)$installment->interest / 90;
+                $perDayPrincipal = (float)$installment->principal / 90;
+
+                // if (isset($insterestProvisions[$monthEnd->format('Y-m-d')])) {
+                //     continue;
+                // }
+
+                if (!isset($insterestProvisions[$monthEnd->format('Y-m-d')])) {
+                    $insterestProvisions[$monthEnd->format('Y-m-d')] = [
+                        'ltl_id' => $ltlId,
+                        'provision_no' => $provisionNo,
+                        'ltl_installment_id' => $installment->id,
+                        'porvision_date' => $monthEnd->format('Y-m-d'),
+                        'number_of_days' => $days,
+                        'interest_rate' => $ltl->interest_rate,
+                        'amount' => $days * $perDayInterest,
+                        'journal_master_id' => NULL
+                    ];
+                }
+
+                
+
+                // if (isset($principalProvisions[$monthEnd->format('Y-m-d')])) {
+                //     continue;
+                // }
+
+                if (!isset($principalProvisions[$monthEnd->format('Y-m-d')])) {
+                    $principalProvisions[$monthEnd->format('Y-m-d')] = [
+                        'ltl_id' => $ltlId,
+                        'provision_no' => $provisionNo,
+                        'ltl_installment_id' => $installment->id,
+                        'porvision_date' => $monthEnd->format('Y-m-d'),
+                        'number_of_days' => $days,
+                        'amount' => $days * $perDayPrincipal,
+                        'journal_master_id' => NULL
+                    ];
+                }
+                
+
+                $dates[] = $monthEnd->format('Y-m-d');
+                $_startDate = $monthEnd->addDay()->format('Y-m-d');
+                $provisionNo++;
+            } while (Carbon::parse($_startDate)->lte(Carbon::parse($installment->installment_date)));
+            
+            $startDate = Carbon::parse($installment->installment_date)->addDay()->format('Y-m-d');
+        });
+        // dd($insterestProvisions);
 
         DB::table('pms.ltl_interest_provisions')->insert($insterestProvisions);
         DB::table('pms.ltl_principal_provisions')->insert($principalProvisions);
@@ -377,6 +458,7 @@ class LTLService
                 ['key'=> 'DRAW DATE','value'=> $ltl->start_date],
                 ['key'=> 'MATURITY DATE','value'=> $ltl->end_date],
                 ['key'=> 'CURRENCY','value'=> $ltl->currency],
+                ['key'=> 'BANK REFERENCE NO','value'=> $ltl->reference_no],
             ],
             'subject_id' => $draw->id,
             'subject_type' => 'ltl draw'

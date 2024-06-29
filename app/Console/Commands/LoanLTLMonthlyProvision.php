@@ -58,13 +58,13 @@ class LoanLTLMonthlyProvision extends Command
         
         try {
             $today = Carbon::now()->format('Y-m-d');
-            // $today = '2023-04-11';
+            // $today = '2031-01-08';
             $intetestInstallments = LTLMonthlyInterest::where('porvision_date', '<=', $today)
                                                         ->where('amount', '>', 0)
                                                         ->where('journal_master_id', NULL)
+                                                        // ->where('ltl_id', 51)
                                                         ->with('loan')->get();
             
-            // dump($intetestInstallments);
             Log::info("interest provitionables row: " . $intetestInstallments->count());
 
             $serial = 1;

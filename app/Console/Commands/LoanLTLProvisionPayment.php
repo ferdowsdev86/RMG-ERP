@@ -15,6 +15,7 @@ use App\Models\PmsModels\Accounts\EntryType;
 use App\Models\PmsModels\Accounts\FiscalYear;
 use App\Models\PmsModels\Accounts\BankAccount;
 use App\Models\PmsModels\Accounts\LTLInstallment;
+use App\Models\PmsModels\Accounts\LTLMonthlyInterest;
 
 class LoanLTLProvisionPayment extends Command
 {
@@ -54,16 +55,42 @@ class LoanLTLProvisionPayment extends Command
     {
         DB::beginTransaction();
         $now = Carbon::now()->format('Y-m-d');
-        // $now = '2023-04-11';
+        // $now = '2031-01-08';
         
         try {
-            $installments = LTLInstallment::with('ltl')->where('installment_date', $now);
-          
+            $installments = LTLInstallment::with(['ltl', 'ltl.installments'])
+                                            // ->where('ltl_id', 51)
+                                            ->where('installment_date', $now);
+                                            // ->where('installment_date', '<=', $now);
+                                            // dd($installments->get()->toArray());
+            // dd($installments->exists());
             if ($installments->exists()) {
-                $installments->get()->map(function($installment) {
+                $installments->get()->map(function($installment, $key) use ($installments)  {
+                    // dd();
+                    // dd($installment->interest);
                     if ($installment->interest > 0 && is_null($installment->interest_journal_master_id)) {
+                        // if installment is 1
+                        // $startDate = $installment->installment_no == 1 ? $installment->ltl->start_date : $installments->toArray()[$key]->installment_date;
+                        if ($installment->installment_no == 1) {
+                            $startDate = $installment->ltl->start_date;
+                        } else {
+                            $lastInstallment = collect($installment->toArray()['ltl']['installments'])->where('installment_no', $installment->installment_no - 1);
+                            // dd($lastInstallment->first()['installment_date']);
+                            $startDate = $lastInstallment->first()['installment_date'];
+                        // dd($startDate);
+                        }
 
-                        $journalEntry = $this->_processQuarterlyInterestPayment($installment, $installment->interest);
+                        $endDate = $installment->installment_date;
+
+                        // dd($startDate, $endDate);
+
+                        $provisiondAmount = LTLMonthlyInterest::whereBetween('porvision_date', [$startDate, $endDate])->where('ltl_id', $installment->ltl_id)->get()->sum('amount');
+
+                        // dd($provisiondAmount, $installment->interest);
+
+                        // if installment is greater than 1
+
+                        $journalEntry = $this->_processQuarterlyInterestPayment($installment, $installment->interest, $provisiondAmount);
                         $installment->interest_journal_master_id = $journalEntry['entry']->id;
 
                         $installment->save();
@@ -83,7 +110,7 @@ class LoanLTLProvisionPayment extends Command
                     }
                 });
             }
-            
+            // dd('hh');
             DB::commit();
         } catch (Exception $exception) {
             DB::rollback();
@@ -96,7 +123,7 @@ class LoanLTLProvisionPayment extends Command
         return true;
     }
 
-    private function _processQuarterlyInterestPayment(LTLInstallment $installemnt, $paymentAmount)
+    private function _processQuarterlyInterestPayment(LTLInstallment $installemnt, $paymentAmount, $provisionAmount)
     {
         $bank = BankAccount::with('chartOfAccount')->findOrFail($installemnt->ltl->bank_id);
         $bank_loan_account =  DB::table('bank_coa as b')
@@ -158,16 +185,66 @@ class LoanLTLProvisionPayment extends Command
         $loanCode = $installemnt->ltl->code;
 
         $item_data = [];
-        array_push($item_data, [
-            'cost_centre_id' => $cost_center ? $cost_center->id : null,
-            'chart_of_account_id' => $bank_loan_account->ltl_interest_payable_acc_id,
-            'debit' => $paymentAmount,
-            'credit' => 0,
-            'narration' => "LTL :: Code-$loanCode  @ ".$bank->chartOfAccount->name." [".$bank->chartOfAccount->code."]",
-            'type' => 'ltl installment',
-            'source' => $installemnt->id,
-        ]);
-        
+
+        // dd('payment: '.$paymentAmount, 'provision: '.$provisionAmount);
+        if ($paymentAmount > $provisionAmount) {
+            $adjustAmount = abs($paymentAmount - $provisionAmount);
+            array_push($item_data, [
+                'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                'chart_of_account_id' => $bank->chart_of_account_id,
+                'debit' => $adjustAmount,
+                'credit' => 0,
+                'narration' => "LTL :: $loanCode @ ".$bank_loan_account->name." [".$bank_loan_account->code."]",
+                'type' => 'ltl installment',
+                'source' => $installemnt->id
+            ]);
+
+            array_push($item_data, [
+                'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                'chart_of_account_id' => $bank_loan_account->ltl_interest_payable_acc_id,
+                'debit' => $paymentAmount - $adjustAmount,
+                'credit' => 0,
+                'narration' => "LTL :: Code-$loanCode  @ ".$bank->chartOfAccount->name." [".$bank->chartOfAccount->code."]",
+                'type' => 'ltl installment',
+                'source' => $installemnt->id,
+            ]);
+        }
+
+        if ($paymentAmount < $provisionAmount) {
+            $adjustAmount = abs($paymentAmount - $provisionAmount);
+            array_push($item_data, [
+                'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                'chart_of_account_id' => $bank_loan_account->ltl_interest_acc_id,
+                'debit' => 0,
+                'credit' => $adjustAmount,
+                'narration' => "LTL :: $loanCode @ ".$bank_loan_account->name." [".$bank_loan_account->code."]",
+                'type' => 'ltl installment',
+                'source' => $installemnt->id
+            ]);
+
+            array_push($item_data, [
+                'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                'chart_of_account_id' => $bank_loan_account->ltl_interest_payable_acc_id,
+                'debit' => $provisionAmount,
+                'credit' => 0,
+                'narration' => "LTL :: Code-$loanCode  @ ".$bank->chartOfAccount->name." [".$bank->chartOfAccount->code."]",
+                'type' => 'ltl installment',
+                'source' => $installemnt->id,
+            ]);
+        }
+
+        if ($paymentAmount == $provisionAmount) {
+            array_push($item_data, [
+                'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                'chart_of_account_id' => $bank_loan_account->ltl_interest_payable_acc_id,
+                'debit' => $provisionAmount,
+                'credit' => 0,
+                'narration' => "LTL :: Code-$loanCode  @ ".$bank->chartOfAccount->name." [".$bank->chartOfAccount->code."]",
+                'type' => 'ltl installment',
+                'source' => $installemnt->id,
+            ]);
+        }
+
         array_push($item_data, [
             'cost_centre_id' => $cost_center ? $cost_center->id : null,
             'chart_of_account_id' => $bank->chart_of_account_id,

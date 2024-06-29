@@ -325,11 +325,11 @@
                                             </div>
                                         </div>
                                         <div class="col-md-3 mb-3">
-                                            <!-- <div class="form-group has-float-label has-required">
-                                                <input type="number" v-model="fields.interest_amount" readonly class="form-control text-right" min="1" id="interest_amount">
-                                                <label for="interest_amount">Interest Amount</label>
-                                                <small v-if="errors.interest_amount" class="text-danger">{{ errors.interest_amount[0] }}</small>
-                                            </div> -->
+                                            <div class="form-group has-float-label has-required">
+                                                <input type="text" v-model="fields.reference_no" class="form-control" id="reference_no">
+                                                <label for="reference_no">Referance No.</label>
+                                                <small v-if="errors.reference_no" class="text-danger">{{ errors.reference_no[0] }}</small>
+                                            </div>
                                         </div>
                                         <div class="col-md-3 mb-3">
                                             <button type="button" class="btn btn-sm btn-primary" @click="generate"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i> Generate</button>
@@ -436,7 +436,7 @@
                                 <div class="row pt-3">
                                     <div class="col-md-12 text-right">
                                         <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false"><i class="las la-times"></i> Close</button>
-                                        <button type="button" class="btn btn-sm btn-primary"  @click="save()" :disabled="paymentTable.length == 0"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i> Save</button>
+                                        <button type="button" class="btn btn-sm btn-primary"  @click="save()" :disabled="btnLoader"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i> Save</button>
                                     </div>
                                 </div>
                             </div>
@@ -976,7 +976,7 @@ export default {
                 currency_id: '',
                 early_settlement_date: '',
                 excise_duty: '',
-
+                reference_no: '',
             },
             payment_frequency_limit: 90,
             early_settlement_view: '',
@@ -1016,6 +1016,14 @@ export default {
                         title: "Loan Code",
                         type: "text",
                         key: 'code',
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Bank Reference",
+                        type: "text",
+                        key: 'reference_no',
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'

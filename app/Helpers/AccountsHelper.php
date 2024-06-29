@@ -395,38 +395,55 @@ function getAllGroupAndLedgers2($terms){
     )
     ->where("ca.name", "like", "%".$terms."%")
     ->orWhere("ca.code", "like", "%".$terms)
-    ->groupBy("ca.account_group_id")
+    //->groupBy("ca.account_group_id")
     ->get();
 
     //return $qry;
 
-    $results = "";
+    $results = $testing_rslt = "";
+    $n0 = [];
+    $n1 = [];
+    $n2 = [];
+    $n3 = [];
     foreach($qry as $k => $ftc){
-        $spaces = "";
-        if($ftc->n_0){
+        $spaces = $test_spaces = "";
+        if($ftc->n_0 && !in_array($ftc->n_0, $n0)){
+            $testing_rslt .= '['.$ftc->c_0.']'.$ftc->n_0;
             $results .= '<li class="select2-results__option" id="select2-chart_of_account_id-result-lx0p-['.$ftc->c_0.'] '.$ftc->n_0.'" role="option" aria-disabled="true" data-select2-id="select2-chart_of_account_id-result-lx0p-['.$ftc->c_0.'] '.$ftc->n_0.'">['.$ftc->c_0.'] '.$ftc->n_0.'</li>';
             $spaces = "ml-2";
+            $test_spaces = "--";
+            array_push($n0, $ftc->n_0);
         }
 
-        if($ftc->n_1){
+        if($ftc->n_1 && !in_array($ftc->n_1, $n1)){
+            $testing_rslt .= '-['.$ftc->c_1.']'.$ftc->n_1;
             $results .= '<li class="select2-results__option ml-2" id="select2-chart_of_account_id-result-lx0p-['.$ftc->c_1.'] '.$ftc->n_1.'" role="option" aria-disabled="true" data-select2-id="select2-chart_of_account_id-result-lx0p-['.$ftc->c_1.'] '.$ftc->n_1.'">&nbsp;&nbsp;['.$ftc->c_1.'] '.$ftc->n_1.'</li>';
             $spaces = "ml-3";
+            $test_spaces = "---";
+            array_push($n1, $ftc->n_1);
         }
 
-        if($ftc->n_2){
+        if($ftc->n_2 && !in_array($ftc->n_2, $n2)){
+            $testing_rslt .= '--['.$ftc->c_2.']'.$ftc->n_2;
             $results .= '<li class="select2-results__option ml-3" id="select2-chart_of_account_id-result-lx0p-['.$ftc->c_2.'] '.$ftc->n_2.'" role="option" aria-disabled="true" data-select2-id="select2-chart_of_account_id-result-lx0p-['.$ftc->c_2.'] '.$ftc->n_2.'">&nbsp;&nbsp;&nbsp;&nbsp;['.$ftc->c_2.'] '.$ftc->n_2.'</li>';
             $spaces = "ml-4";
+            $test_spaces = "----";
+            array_push($n2, $ftc->n_2);
         }
 
-        if($ftc->n_3){
+        if($ftc->n_3 && !in_array($ftc->n_3, $n3)){
+            $testing_rslt .= '---['.$ftc->c_3.']'.$ftc->n_3;
             $results .= '<li class="select2-results__option ml-4" id="select2-chart_of_account_id-result-lx0p-['.$ftc->c_3.'] '.$ftc->n_3.'" role="option" aria-disabled="true" data-select2-id="select2-chart_of_account_id-result-lx0p-['.$ftc->c_3.'] '.$ftc->n_3.'">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;['.$ftc->c_3.'] '.$ftc->n_3.'</li>';
             $spaces = "ml-5";
+            $test_spaces = "-----";
+            array_push($n3, $ftc->n_3);
         }
 
+        //$testing_rslt .= $test_spaces.$ftc->ca_name;
         $results .= '<li class="select2-results__option '.$spaces.' cursor-pointer" data-rid="'.$ftc->ca_id.'" id="select2-chart_of_account_id-result-iivy-'.$ftc->ca_id.'" role="option" data-select2-id="select2-chart_of_account_id-result-iivy-'.$ftc->ca_id.'">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;['.$ftc->ca_code.'] '.$ftc->ca_name.'</li>';
     };
 
-    return $results;
+    return $testing_rslt;
 
     return [
         'groups' => AccountGroup::with(['parent', 'accountClass', 'chartOfAccounts'])->get(),

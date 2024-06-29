@@ -227,6 +227,28 @@ class LTLController extends Controller
         }
     }
 
+    public function earlySettle(Request $request, $id){
+        $early_settlement_date = $request->early_settlement_date;
+        $excise_duty = $request->excise_duty;
+        DB::beginTransaction();
+        try {
+            // if (!$early_settlement_date) {
+            //     throw new UserDisplayableException('Early Settlement Date is missing.');
+            // }
+
+            $payments = LTLInstallment::where('ltl_id', $id)
+                ->select(
+                    DB::raw('sum(CASE WHEN interest_journal_master_id THEN interest ELSE 0 END) as interest_paid'), 
+                    DB::raw('sum(CASE WHEN principal_journal_master_id THEN principal ELSE 0 END) as principal_paid')
+                )
+                ->first();
+            return $payments;
+        } catch (Exception $exception) {
+            DB::rollBack();
+            return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
+        }
+    }
+
     public function quarterlyPrincipalPayment(Request $request)
     {
         DB::beginTransaction();

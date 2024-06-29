@@ -57,6 +57,7 @@ class LoanProvisionJournal extends Command
             $monthEnd = date('Y-m-d');
             // dd($monthEnd);
             $provisions = LoanInterestProvision::with('subject')->whereBetween('interest_date', [$monthEnd.' 00:00:00', $monthEnd.' 23:59:59'])->where('status', LoanInterestProvision::STATUS_DRAFT)->get();
+            // $provisions = LoanInterestProvision::with('subject')->whereBetween('interest_date', ['2023-12-01 00:00:00', '2024-04-31 23:59:59'])->where('status', LoanInterestProvision::STATUS_DRAFT)->get();
             // dd($provisions->toArray());
             $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s')); //1=BDT
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;

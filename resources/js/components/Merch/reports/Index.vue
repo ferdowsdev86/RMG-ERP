@@ -53,6 +53,8 @@
                                                         fields.report_type ==
                                                             'production_status' ||
                                                         fields.report_type ==
+                                                            'order_reconciliation' ||
+                                                        fields.report_type ==
                                                             'order_details' ||
                                                         fields.report_type ==
                                                             'pcd_incorrect' ||
@@ -608,6 +610,7 @@
                                         class="custom-control custom-radio custom-control-inline"
                                         v-if="
                                             fields.report_type !=
+                                                'order_reconciliation' && fields.report_type !=
                                                 'order_details' &&
                                             fields.report_type !=
                                                 'pcd_incorrect' &&
@@ -788,8 +791,7 @@
                                 <label for="ex_factory_date">Ex Factory Date</label>
                             </div> -->
                             <!-- End :: Ex Factory Date Input Box -->
-                            <div
-                                class="form-group has-float-label select-search-group"
+                            <div class="form-group has-float-label select-search-group"
                                 v-if="(fields.report_type === 'order_details' && attributes.role === true)"
                             >
                                 <v-select
@@ -1060,6 +1062,7 @@ export default {
             getType: [
                 { key: "Style Details", value: "style_details" },
                 { key: "Capacity Utilization", value: "capacity_utilization" },
+                // { key: "Order Reconciliation", value: "order_reconciliation" },
                 { key: "Order Details", value: "order_details" },
                 { key: "Order PO Details", value: "order_po_details" },
                 { key: "Shipment Schedule", value: "shipment_schedule" },
@@ -1591,6 +1594,47 @@ export default {
                     { sl: 20, name: "wash_type" },
                     { sl: 21, name: "total_fob" },
                     { sl: 22, name: "sah" },
+                    { sl: 23, name: "style_description" },
+                    { sl: 24, name: "lsa_status" },
+                ];
+            } else if (this.fields.report_type === "order_reconciliation") {
+                this.brandSection = true;
+                this.styleSection = true;
+                this.orderSection = true;
+                this.monthSection = true;
+                this.exFactoryDateSection = true;
+                this.styles = styles;
+                this.orders = orders;
+                this.fields.columns = [
+                    { sl: 1, name: "unit" },
+                    { sl: 16, name: "ex_factory_date" },
+                    { sl: 5, name: "month_year" },
+                    { sl: 7, name: "buyer" },
+                    { sl: 9, name: "style" },
+                    { sl: 2, name: "order_no" },
+                    { sl: 2, name: "order_qty" },
+                    { sl: 10, name: "product_type" },
+                    { sl: 12, name: "garment_type" },
+                    { sl: 8, name: "brand" },
+                    { sl: 13, name: "season" },
+                    { sl: 11, name: "gender" },
+                    { sl: 3, name: "sewing_sam" }, // sewing_sam(production)
+                    { sl: 4, name: "sewing_qty" },
+                    { sl: 14, name: "working_hour" },
+                    { sl: 14, name: "produced_hour" },
+                    { sl: 15, name: "man_hours" },
+                    { sl: 17, name: "day_eff" },
+                    { sl: 18, name: "unit_fob" },
+                    { sl: 19, name: "total_fob" },
+                    { sl: 20, name: "unit_pre_cm" },
+                    { sl: 20, name: "total_pre_cm" },
+                    { sl: 20, name: "unit_post_cm" },
+                    { sl: 20, name: "total_post_cm" },
+                    { sl: 21, name: "cpm_ww" },
+                    { sl: 22, name: "production_cost" },
+                    { sl: 22, name: "unit_cost" },
+                    { sl: 22, name: "profit_loss" },
+                    { sl: 22, name: "unit_pnl" },
                     { sl: 23, name: "style_description" },
                     { sl: 24, name: "lsa_status" },
                 ];

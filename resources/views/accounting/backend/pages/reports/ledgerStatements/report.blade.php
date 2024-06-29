@@ -1,12 +1,10 @@
-
-
 @php $global_balance = 0; @endphp
 @for($i = 0; $i < count($unit_ids); $i++)
     @foreach($units as $unit_name22)
         @if($unit_ids[$i] == $unit_name22->hr_unit_id)
-                @php 
-                $global_balance += @ledgerClosingBalance2($account->accountGroup, $account, $from, date('Y-m-d', strtotime($from.' -1 days')), @$currency_id, $exchangeRates, $entryItems, $all, $unit_name22->hr_unit_id, '')['balance'];
-                @endphp
+            @php
+            $global_balance += unit_opening_balance($unit_name22->hr_unit_id, $cost_center_id, date('Y-m-d', strtotime($from.' -1 days')), $chart_of_account_id)['opening_balance'];
+            @endphp
         @endif
     @endforeach
 @endfor
@@ -44,8 +42,8 @@
         <td style="width: 14%" class="text-right"><strong>Closing Balance ({{ @$currency->code }})</strong></td>
     </tr>
     
-    @if(isset($entries[0]))
     @php $grand_debit = $grand_credit = 0; @endphp
+    @if(isset($entries[0]))    
     @for($i = 0; $i < count($unit_ids); $i++)
         @php
             $total_debit = 0;
@@ -58,9 +56,6 @@
                 @if($unit_ids[$i] == $unit_name->hr_unit_id)
                     <h4 class="py-2 font-weight-bold">
                         {{ $unit_name->hr_unit_name }}
-                        @php 
-                        $closing_balance = @ledgerClosingBalance2($account->accountGroup, $account, $from, date('Y-m-d', strtotime($from.' -1 days')), @$currency_id, $exchangeRates, $entryItems, $all, $unit_name->hr_unit_id, '')['balance'];
-                        @endphp
                     </h4>
                 @endif
             @endforeach
@@ -141,7 +136,7 @@
         <td colspan="9" class="text-right"><strong>Closing Balance</strong></td>
         <td></td>
         <td></td>
-        <td class="text-right"><strong>{{ $global_balance < 0 ? systemMoneyFormat($global_balance) : '' }}</strong></td>
+        <td class="text-right"><strong>{{ systemMoneyFormat($global_balance) }}</strong></td>
     </tr>
 </table>
 

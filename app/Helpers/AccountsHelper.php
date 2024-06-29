@@ -394,6 +394,7 @@ function getAllGroupAndLedgers2($terms){
         'ca.id as ca_id',
     )
     ->where("ca.name", "like", "%".$terms."%")
+    ->orWhere("ca.code", "like", "%".$terms)
     ->groupBy("ca.account_group_id")
     ->get();
 
@@ -614,26 +615,58 @@ function ledgerClosingBalance($group, $account, $from = false, $to = false, $cur
     ];
 }
 
-function ledgerClosingBalance2($group, $account, $from = false, $to = false, $currency_id = 1, $exchangeRates = [], $entryItems = [], $all = [], $company_id = 0, $fiscal_year_id = 0, $carryForwarded = []){
-    $opening_balance = 0;
-    $debit = 0;
-    $credit = 0;
-    if(isset($account->id)){
-        $opening_balance = ledgerOpeningBalance($group, $account, $currency_id, $company_id, 0, $carryForwarded);
+function unit_opening_balance($unit_id, $cost_center = null, $date_up_to, $chart_of_account_id){
+    $cost_center_id = $cost_center;
+    $qry = EntryItem::with(['entry', 'costCentre.unit'])
+    ->whereHas('entry', function($query) use($date_up_to){
+        return $query->whereDate('date', '<=', $date_up_to); //2024-04-30
+    })
+    ->whereHas('costCentre', function($query) use($unit_id){
+        return $query->where('hr_unit_id', $unit_id); //1, 2 and so on
+    })
+    ->where('chart_of_account_id', $chart_of_account_id); //647
 
-        $opening_debit = ledgerBalance($group, $account, 'D', $from, date('Y-m-d', strtotime($from.' -1 days')), $currency_id, $exchangeRates, $entryItems, $all, $company_id, 0, $carryForwarded);
-        $opening_credit = ledgerBalance($group, $account, 'C', $from, date('Y-m-d', strtotime($from.' -1 days')), $currency_id, $exchangeRates, $entryItems, $all, $company_id, 0, $carryForwarded);
-
-        $debit = ledgerBalance($group, $account, 'D', $from, $to, $currency_id, $exchangeRates, $entryItems, $all, $company_id, 0, $carryForwarded);
-        $credit = ledgerBalance($group, $account, 'C', $from, $to, $currency_id, $exchangeRates, $entryItems, $all, $company_id, 0, $carryForwarded);
+    if($cost_center){
+        //ict = 22
+        $cost_center_id = DB::table('pms.cost_centres')->where("hr_unit_id", $unit_id)->where('name', $cost_center)->first()->id;
+        $qry = $qry->where('cost_centre_id', $cost_center_id);
     }
 
+    $qry = $qry->select(
+        DB::raw('(sum(CASE WHEN debit_credit = "D" THEN amount ELSE 0 END) - sum(CASE WHEN debit_credit = "C" THEN amount ELSE 0 END)) as op_balance')
+    )->first();
+
+    //$qry = $qry->sum('amount');
+
+    // $qry = DB::table('entries as e')->join('entry_items as ei', 'ei.entry_id', 'e.id')
+    //     ->where('ei.cost_centre_id', $cost_center_id)
+    //     ->where('ei.chart_of_account_id', $chart_of_account_id)
+    //     ->whereDate('date', '<=', $date_up_to)
+    //     ->get();
+
     return [
-        'opening_balance' => $opening_balance+$opening_debit+$opening_credit,
-        'debit' => $debit,
-        'credit' => $credit,
-        'balance' => $debit+$credit+($opening_balance+$opening_debit+$opening_credit),
+        'opening_balance' => $qry->op_balance
     ];
+
+    // $opening_balance = 0;
+    // $debit = 0;
+    // $credit = 0;
+    // if(isset($account->id)){
+    //     $opening_balance = ledgerOpeningBalance($group, $account, $currency_id, $company_id, 0, $carryForwarded);
+
+    //    $opening_debit = ledgerBalance($group, $account, 'D', $from, date('Y-m-d', strtotime($from.' -1 days')), $currency_id, $exchangeRates, $entryItems, $all, $company_id, 0, $carryForwarded);
+    //     $opening_credit = ledgerBalance($group, $account, 'C', $from, date('Y-m-d', strtotime($from.' -1 days')), $currency_id, $exchangeRates, $entryItems, $all, $company_id, 0, $carryForwarded);
+
+    //     $debit = ledgerBalance($group, $account, 'D', $from, $to, $currency_id, $exchangeRates, $entryItems, $all, $company_id, 0, $carryForwarded);
+    //     $credit = ledgerBalance($group, $account, 'C', $from, $to, $currency_id, $exchangeRates, $entryItems, $all, $company_id, 0, $carryForwarded);
+    // }
+
+    // return [
+    //     'opening_balance' => $opening_balance+$opening_debit+$opening_credit,
+    //     'debit' => $debit,
+    //     'credit' => $credit,
+    //     'balance' => $debit+$credit+($opening_balance+$opening_debit+$opening_credit),
+    // ];
 }
 
 function getGroupAmount($group, $accounts, $type, $currency_id, $exchangeRates = [], $all = [], $company_id = 0, $fiscal_year_id = 0, $carryForwarded = []){

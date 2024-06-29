@@ -120,6 +120,9 @@
                                                                 <!-- <a v-if="parseInt(row.encash_type) === 1 && parseInt(row.renew_alert) !== 1" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     @click="editItem(row,options.responseData.indexOf(row))"><i class="ace-icon fa fa-edit text-primary bigger-120"></i> <span class="text-black">Edit</span>
                                                                 </a> -->
+                                                                <a type="button" v-if="parseInt(row.encash_type) === 1" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="encashItem(row)"><i class="ace-icon fa fa-money text-success bigger-120"></i> <span class="text-black">Encash</span>
+                                                                </a>
                                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     @click="viewItem(row)"><i class="ace-icon fa fa-eye text-warning bigger-120"></i> <span class="text-black">View</span>
                                                                 </a>
@@ -287,6 +290,12 @@
                                                 <label for="lien_purpose">Lien Purpose</label>
                                             </div>
                                         </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="form-group has-float-label">
+                                                <input type="text" v-model="fields.bank_ref_no" class="form-control" id="bank_ref_no">
+                                                <label for="bank_ref_no">Reference No.</label>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="row pt-3">
@@ -327,6 +336,7 @@
                 </div>
             </div>
         </div>
+
         <div id="splTrack-modal" v-if="renewCodeModal" tabindex="-1"  role="dialog" aria-labelledby="sizeLabel" class="modal fade show"
              style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;z-index: 999999 !important;"
              aria-modal="true">
@@ -350,6 +360,7 @@
             </div>
         </div>
 
+        <!-- Start :: Renew/Encash Alert Modal-->
         <div id="right_modal_item" v-if="renewAlertModal" role="dialog" aria-labelledby="right_modal_item"
             class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
             <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
@@ -455,9 +466,212 @@
                 </div>
             </div>
         </div>
+        <!-- End :: Renew/Encash Alert Modal-->
 
+        <!-- Start :: Encash Modal-->
+        <div id="right_modal_item" v-if="encashModal" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white text-left">
+                        <div class="col-md-5 d-flex">
+                            <a class="view prev_btn-job text-white" @click="encashModal = false" title="Hide Modal">
+                            <i class="las la-chevron-left text-white" style="border: 1px solid #ffffff;"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize text-white" id="modal-title-right">FDR Encash</h5>
+                        </div>
+                    </div>
+                    <div class="modal-body" style="padding: 0px 15px;">
+                        <div class="container-fluid pt-3">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <table class="table table-sm table-bordered" style="width: 100%;">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center">ERP Code</th>
+                                                <th class="text-center">Unit</th>
+                                                <th class="text-center">Bank</th>
+                                                <th class="text-center">FDR Create To</th>
+                                                <th class="text-center">Opening Date</th>
+                                                <th class="text-center">FDR Amount (BDT)</th>
+                                                <th class="text-center">Interest Rate</th>
+                                                <th class="text-center">Tenor Days</th>
+                                                <th class="text-center">Interest Amount (BDT)</th>
+                                                <th class="text-center">Maturity Date</th>
+                                                <th class="text-center">Owner</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td class="text-center" style="white-space: nowrap;"><span class="text-primary font-weight-bold">{{ encashData.code }}</span></td>
+                                                <td class="text-center" style="white-space: nowrap;">{{ attributes.units[encashData.unit_id].hr_unit_short_name }}</td>
+                                                <td class="text-center" style="white-space: nowrap;">{{ attributes.banks[encashData.cb_id].bank }}</td>
+                                                <td class="text-center" style="white-space: nowrap;">{{ attributes.banks[encashData.db_id].bank }}</td>
+                                                <td class="text-center" style="white-space: nowrap;">{{ dateFormat(encashData.opening_date) }}</td>
+                                                <td style="white-space: nowrap;">{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(encashData.amount) }}</td>
+                                                <td class="text-right">{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(encashData.interest_rate) }}%</td>
+                                                <td class="text-center">{{ encashData.tenor_days }}</td>
+                                                <td style="white-space: nowrap;">
+                                                    {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(encashData.interest_amount) }}
+                                                </td>
+                                                <td class="text-center" style="white-space: nowrap;">{{ dateFormat(encashData.maturity_date) }}</td>
+                                                <td class="text-center">
+                                                    <span :class="parseInt(encashData.owner_type) === 1 ? 'warningLabel' : 'dangerLabel'">{{ parseInt(encashData.owner_type) === 1 ? 'Company' : 'Md. Sir' }}</span>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <br>
+                                    <table class="table table-sm table-bordered" style="width: 100%;">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center">Final Interest Amount (BDT)</th>
+                                                <th class="text-center">AIT Rate</th>
+                                                <th class="text-center">AIT Amount (BDT)</th>
+                                                <th class="text-center">Excise Duty (BDT)</th>
+                                                <th class="text-center">Encash To</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>
+                                                    <input type="number" v-model="encashData.bank_interest_amount" @input="calculateAitAmount(encashData)" class="form-control text-right"  />
+                                                </td>
+                                                <td>
+                                                    <input type="number" v-model="encashData.ait_rate" @input="calculateAitAmount(encashData)" class="form-control text-right"  />
+                                                </td>
+                                                <td>
+                                                    <input type="number" v-model="encashData.ait_amount" class="form-control text-right"  />
+                                                </td>
+                                                <td>
+                                                    <input type="number" v-model="encashData.excise_duty" class="form-control text-right"  />
+                                                </td>
+                                                <td>
+                                                <v-select v-model="encashData.eb_id" :value="encashData.cb_id" :options="Object.values(attributes.banks).filter(item => parseInt(item.unit_id) === parseInt(encashData.unit_id))" label="bank"
+                                                :reduce="(bank) => bank.id" id="eb_id" placeholder="Select Please" style="width: 300px;">
+                                                </v-select>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title=""
+                            data-original-title="Back" class="btn btn-danger btn-sm" @click="encashModal = false">
+                            <i class="fa fa-window-close"></i> Close
+                        </button>
+                        <button type="button" class="btn btn-primary btn-sm" :disabled="encashBtnDisable" @click="saveEncash()">
+                            <i v-if="encashBtnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-check-square"></i> Save
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Encash Modal-->
 
-
+        <!-- Start :: Encash Modal-->
+        <div id="right_modal_item" v-if="viewModal" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white text-left">
+                        <div class="col-md-5 d-flex">
+                            <a class="view prev_btn-job text-white" @click="viewModal = false" title="Hide Modal">
+                            <i class="las la-chevron-left text-white" style="border: 1px solid #ffffff;"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize text-white" id="modal-title-right">FDR Encash</h5>
+                        </div>
+                    </div>
+                    <div class="modal-body" style="padding: 0px 15px;">
+                        <div class="container-fluid pt-3">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <table class="table table-sm table-bordered" style="width: 100%;">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center">ERP Code</th>
+                                                <th class="text-center">Unit</th>
+                                                <th class="text-center">Bank</th>
+                                                <th class="text-center">FDR Create To</th>
+                                                <th class="text-center">Opening Date</th>
+                                                <th class="text-center">FDR Amount (BDT)</th>
+                                                <th class="text-center">Interest Rate</th>
+                                                <th class="text-center">Tenor Days</th>
+                                                <th class="text-center">Interest Amount (BDT)</th>
+                                                <th class="text-center">Maturity Date</th>
+                                                <th class="text-center">Owner</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td class="text-center" style="white-space: nowrap;"><span class="text-primary font-weight-bold">{{ encashData.code }}</span></td>
+                                                <td class="text-center" style="white-space: nowrap;">{{ attributes.units[encashData.unit_id].hr_unit_short_name }}</td>
+                                                <td class="text-center" style="white-space: nowrap;">{{ attributes.banks[encashData.cb_id].bank }}</td>
+                                                <td class="text-center" style="white-space: nowrap;">{{ attributes.banks[encashData.db_id].bank }}</td>
+                                                <td class="text-center" style="white-space: nowrap;">{{ dateFormat(encashData.opening_date) }}</td>
+                                                <td style="white-space: nowrap;">{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(encashData.amount) }}</td>
+                                                <td class="text-right">{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(encashData.interest_rate) }}%</td>
+                                                <td class="text-center">{{ encashData.tenor_days }}</td>
+                                                <td style="white-space: nowrap;">
+                                                    {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(encashData.interest_amount) }}
+                                                </td>
+                                                <td class="text-center" style="white-space: nowrap;">{{ dateFormat(encashData.maturity_date) }}</td>
+                                                <td class="text-center">
+                                                    <span :class="parseInt(encashData.owner_type) === 1 ? 'warningLabel' : 'dangerLabel'">{{ parseInt(encashData.owner_type) === 1 ? 'Company' : 'Md. Sir' }}</span>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <br>
+                                    <table class="table table-sm table-bordered" style="width: 100%;">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center">Final Interest Amount (BDT)</th>
+                                                <th class="text-center">AIT Rate</th>
+                                                <th class="text-center">AIT Amount (BDT)</th>
+                                                <th class="text-center">Excise Duty (BDT)</th>
+                                                <th class="text-center">Encash To</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>
+                                                    <input type="number" v-model="encashData.bank_interest_amount" @input="calculateAitAmount(encashData)" class="form-control text-right"  />
+                                                </td>
+                                                <td>
+                                                    <input type="number" v-model="encashData.ait_rate" @input="calculateAitAmount(encashData)" class="form-control text-right"  />
+                                                </td>
+                                                <td>
+                                                    <input type="number" v-model="encashData.ait_amount" class="form-control text-right"  />
+                                                </td>
+                                                <td>
+                                                    <input type="number" v-model="encashData.excise_duty" class="form-control text-right"  />
+                                                </td>
+                                                <td>
+                                                <v-select v-model="encashData.eb_id" :value="encashData.cb_id" :options="Object.values(attributes.banks).filter(item => parseInt(item.unit_id) === parseInt(encashData.unit_id))" label="bank"
+                                                :reduce="(bank) => bank.id" id="eb_id" placeholder="Select Please" style="width: 300px;">
+                                                </v-select>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title=""
+                            data-original-title="Back" class="btn btn-danger btn-sm" @click="viewModal = false">
+                            <i class="fa fa-window-close"></i> Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Encash Modal-->
     </div>
 </template>
 
@@ -475,6 +689,10 @@ export default {
             viewModal: false,
             renewAlertModal: false,
             confirmModal: false,
+            encashModal:false,
+            encashBtnDisable:false,
+            encashBtnLoader:false,
+            encashData:{},
             renewalData:[],
             modalType:'Add',
             modalTitle:'',
@@ -512,6 +730,14 @@ export default {
                         title: "ERP Code",
                         type: "text",
                         key: 'code',
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Reference No.",
+                        type: "text",
+                        key: 'bank_ref_no',
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'
@@ -779,7 +1005,8 @@ export default {
                 interest_amount:'',
                 owner_type:1,
                 fund_source:'',
-                per_day_interest:''
+                per_day_interest:'',
+                bank_ref_no:''
             };
         },
         addFDR()
@@ -829,6 +1056,52 @@ export default {
             this.dialog = true;
             this.modalType = 'Edit';
             this.modalTitle = `FDR ${data.code} Edit`;
+        },
+        encashItem(data){
+            this.encashData = {};
+            this.encashData = {...data,bank_interest_amount:'',ait_rate:'',ait_amount:'',excise_duty:'',eb_id:''};
+            this.encashModal = true;
+            this.encashBtnDisable = false;
+            this.encashBtnLoader = false;
+        },
+        async saveEncash()
+        {
+            if(this.encashBtnDisable)
+            {
+                return;
+            }
+            let flag = false;
+            if(!this.encashData.bank_interest_amount)
+            {
+                flag = true;
+                $.notify('Please enter bank interest amount','error');
+            }
+            if(!this.encashData.eb_id)
+            {
+                flag = true;
+                $.notify('Please select encash to amount','error');
+            }
+            if(!flag){
+                this.encashBtnDisable = true;
+                this.encashBtnLoader = true;
+                // const url = parseInt(this.updateType) === 1 ? 'fdr-encash' : 'fdr-renew';
+                await axios.post('fdr-encash',this.encashData)
+                .then(res => {
+                    this.encashBtnDisable = false;
+                    this.encashBtnLoader = false;
+                    $.notify(res.data.message,res.data.status);
+                    if(res.data.status === 'success')
+                    {
+                        this.getListData();
+                        this.encashData = {};
+                        this.encashModal = false;
+                    }
+                })
+                .catch(err=>{
+                    console.log(err);
+                });
+            }
+
         },
         viewItem(data){
             this.viewData = {};

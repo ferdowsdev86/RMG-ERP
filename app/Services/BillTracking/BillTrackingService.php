@@ -74,9 +74,9 @@ class BillTrackingService
         try {
             $default_coa = accountDefaultSettings();
             $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
-            $rate = getExchangeRates($billReceive->currencyData->pms_currency->id, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
+            $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
-            $exchangeRate = $billReceive->currencyData->pms_currency->code != 'BDT' ? $rate['rates'][$billReceive->currencyData->pms_currency->id] : 0;
+            $exchangeRate = $billReceive->currencyData->pms_currency->code != 'BDT' ? $rate['rates'][$billReceive->currencyData->pms_currency->id]['rate'] : 0;
 
             $vat_amount = $billReceive->vat_amount > 0 && $exchangeRate > 0 ? number_format($billReceive->vat_amount *  $exchangeRate,2,'.','') : $billReceive->vat_amount;
             $tax_amount = $billReceive->tax_amount > 0 && $exchangeRate > 0 ? number_format($billReceive->tax_amount *  $exchangeRate,2,'.','') : $billReceive->tax_amount;
@@ -766,11 +766,14 @@ class BillTrackingService
         try {
             $default_coa = accountDefaultSettings();
             $cost_center = $this->financeService->cost_center_by_unit_dept($billReceive->unit_id,$billReceive->department_id);
-            $rate = getExchangeRates($billReceive->currencyData->pms_currency->id, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
+            $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
-            $exchangeRate = $billReceive->currencyData->pms_currency->code != 'BDT' ? $rate['rates'][$billReceive->currencyData->pms_currency->id] : 0;
+
+            $exchangeRate = $billReceive->currencyData->pms_currency->code != 'BDT' ? $rate['rates'][$billReceive->currencyData->pms_currency->id]['rate'] : 0;
+
             $bill_amount =  $exchangeRate > 0 ? number_format($billReceive->amount *  $exchangeRate,2,'.','') : $billReceive->amount;
             $supplier = $this->supplier_info($billReceive);
+
             $debit_acc_id = $credit_acc_id = '';
             if(in_array($billReceive->bill_receive_type,[13]))
             {
@@ -932,6 +935,7 @@ class BillTrackingService
             }else{
                 $data['message'] = 'Failed! No Ledger Account Found';
             }
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

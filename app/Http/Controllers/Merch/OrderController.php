@@ -1944,11 +1944,9 @@ class OrderController extends Controller
     {
         try {
             $order = OrderEntry::orderInfoWithStyle($id);
-            $order->style->prd_type_name =
-                product_type_by_id()[(int) $order->style->prd_type_id]
+            $order->style->prd_type_name = product_type_by_id()[(int) $order->style->prd_type_id]
                 ->prd_type_name ?? null;
-            $order->wash_name =
-                DB::table("mr_stl_wash_type as a")
+            $order->wash_name = DB::table("mr_stl_wash_type as a")
                 ->leftjoin("mr_wash_type as b", "a.mr_wash_type_id", "b.id")
                 ->where("a.mr_style_stl_id", $order->style->stl_id)
                 ->select("b.wash_name")
@@ -2024,11 +2022,23 @@ class OrderController extends Controller
                 ->get();
             // pi
             $getPI = DB::table('cm_pi_details as pd')
-                ->select('pd.pi_qty', 'pd.pi_value', 'pd.mr_order_bom_costing_booking_id as bom_id', 'pm.pi_no', 'pm.id')
+                ->select('pd.pi_qty', 'pd.pi_value', 'pd.mr_order_bom_costing_booking_id as bom_id', 'pd.consumption', 'pm.pi_no', 'pm.id')
                 ->leftJoin('cm_pi_master as pm', 'pd.pi_id', 'pm.id')
                 ->where('pd.order_id', $id)
+                ->where('pd.pi_value', '>', 0)
                 ->get()
                 ->groupBy('bom_id', true);
+            // sales contract and file
+            $getSCF = DB::table('cm_sales_contract as sc')
+                ->select('sc.lc_contract_no', 'cm.file_no')
+                ->leftJoin('cm_file as cm', 'sc.file_no_id', 'cm.id')
+                ->where('sc.id', $order->sales_contract_id)
+                ->first()??'';
+            if($getSCF != ''){
+                $order->sales_contract_no = $getSCF->lc_contract_no??'';
+                $order->file_no = $getSCF->file_no??'';
+            }
+
             $materialCategory = collect(item_category_by_id());
             $catItem = collect(item_by_id());
             $supplier = collect(supplier_by_id());
@@ -2065,6 +2075,20 @@ class OrderController extends Controller
                     $q["clr_code"] = $materialColor[$q["clr_id"]]->clr_code ?? "";
                     $q["clr_description"] = $materialColor[$q["clr_id"]]->clr_description ?? "";
                     $q['pi_value'] = isset($getPI[$q['id']])?$getPI[$q['id']]->sum('pi_value'):0;
+                    $q['pi_consumption'] = isset($getPI[$q['id']])?$getPI[$q['id']]->avg('consumption'):0;
+                    $q['pi_unit_price'] = 0;
+                    $q['pi_total_price'] = 0;
+                    if(isset($getPI[$q['id']])){
+                        $piCount = count($getPI[$q['id']]);
+                        $totalPrice = 0;
+                        foreach ($getPI[$q['id']] as $key => $pi) {
+                            $totalPrice += ($pi->pi_value/$pi->pi_qty);
+                        }
+                        if($totalPrice > 0){
+                            $q['pi_unit_price'] = number_format($totalPrice/$piCount, 4, '.', '');
+                            $q['pi_total_price'] = number_format($q['pi_unit_price']*$q['pi_consumption'], 4, '.', '')??0;
+                        }
+                    }
                     $q['pi_info'] = $getPI[$q['id']]??[];
                     return $q;
                 });
@@ -2090,6 +2114,7 @@ class OrderController extends Controller
             $other_cost = DB::table("mr_order_bom_other_costing")
                 ->where("mr_order_entry_order_id", $id)
                 ->first();
+
             $styleImages = DB::table("mr_style_image")
                 ->where("mr_stl_id", $order->mr_style_stl_id)
                 ->get();

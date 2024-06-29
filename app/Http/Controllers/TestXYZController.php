@@ -5751,6 +5751,10 @@ class TestXYZController extends Controller
             ->where('leave_status',1)
             ->get()
             ->keyBy('leave_ass_id');
+        $getAbsent = DB::table('hr_absent')
+            ->where('as_unit_id', $unit)
+            ->where('date', $date)
+            ->delete();
         $getAbsents = DB::table('hr_absent')
             ->select('associate_id', 'date')
             ->where('date', $date)
@@ -5870,7 +5874,7 @@ class TestXYZController extends Controller
         }
 
         // undo absent
-        $getAtt = DB::table($tableName.' as m')
+        /*$getAtt = DB::table($tableName.' as m')
             ->where('in_date', $date)
             ->where('remarks', '!=', 'DSI')
             ->leftJoin('hr_as_basic_info as b', 'm.as_id', 'b.as_id')
@@ -5878,7 +5882,7 @@ class TestXYZController extends Controller
         $getAbsent = DB::table('hr_absent')
             ->whereIn('associate_id', $getAtt)
             ->where('date', $date)
-            ->delete();
+            ->delete();*/
         // update cache
         cache_daily_operation($request->unit);
         return 'done';

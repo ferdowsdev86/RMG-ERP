@@ -3058,7 +3058,34 @@
                                                     <b>{{ item.currency_symbol }} {{ parseFloat(item.spl_discount_amount).toFixed(2) }}</b>
                                                 </td>
                                             </tr>
-                                            <tr>
+                                            <template v-if="parseFloat(item.transport_charge) > 0">
+                                                <tr>
+                                                <td colspan="9" style="text-transform:uppercase;text-align:right;">
+                                                <b>TOTAL INVOICE VALUE</b>
+                                                </td>
+                                                <td style="text-transform:uppercase;text-align:right;">
+                                                    <b>{{ item.currency_symbol }} {{ (parseFloat(item.total_invoice_value) - parseFloat(item.transport_value)).toFixed(2) }}</b>
+                                                </td>
+                                            </tr>
+                                                <tr>
+                                                    <td colspan="9" style="text-transform:uppercase;text-align:right;">
+                                                    Inland Transport Charge @ {{ item.currency_symbol }} {{item.transport_charge}}/pc
+                                                    </td>
+                                                    <td style="text-transform:uppercase;text-align:right;">
+                                                        <b>{{ item.currency_symbol }} {{ parseFloat(item.transport_value).toFixed(2) }}</b>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                <td colspan="9" style="text-transform:uppercase;text-align:right;">
+                                                <b>TOTAL</b>
+                                                </td>
+                                                <td style="text-transform:uppercase;text-align:right;">
+                                                    <b>{{ item.currency_symbol }} {{ parseFloat(item.total_invoice_value).toFixed(2) }}</b>
+                                                </td>
+                                            </tr>
+                                            </template>
+                                            <template v-else>
+                                                <tr>
                                                 <td colspan="9" style="text-transform:uppercase;text-align:right;">
                                                 <b>TOTAL INVOICE VALUE</b>
                                                 </td>
@@ -3066,6 +3093,9 @@
                                                     <b>{{ item.currency_symbol }} {{ parseFloat(item.total_invoice_value).toFixed(2) }}</b>
                                                 </td>
                                             </tr>
+                                            </template>
+
+
                                         </template>
                                         <template v-else>
                                             <template v-if="parseFloat(item.total_discount_amount) > 0">

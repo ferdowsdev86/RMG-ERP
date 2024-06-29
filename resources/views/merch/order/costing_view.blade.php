@@ -550,43 +550,44 @@
                                                     cellspacing="0" border="0">
 
                                                         <tr class="border">
-                                                            <td class="py-1" >Unit&nbsp;:</td>
+                                                            <td class="py-1 table-active font-weight-bold" >Unit&nbsp;</td>
                                                             <th class="border-right py-1">{{ $getUnit[$order->unit_id]['hr_unit_name'] ?? '' }}</th>
 
-                                                            <td  class="border-0 py-1">Order Quantity&nbsp;:</td>
+                                                            <td class="border-0 py-1 table-active font-weight-bold">Order Quantity&nbsp;</td>
                                                             <th class="border-right py-1">
                                                                 {{ !empty($order->order_qty) ? $order->order_qty : null }}</th>
                                                         </tr>
                                                         <tr class="border">
-                                                            <td  class="border-0 py-1">Buyer&nbsp;:</td>
+                                                            <td  class="border-0 py-1 table-active font-weight-bold">Buyer&nbsp;</td>
                                                             <th class="border-right py-1">{!! $getBuyer[$order->mr_buyer_b_id]->b_name ?? '' !!}</th>
-                                                            <td  class="border-0 py-1">SMV&nbsp;:</td>
+                                                            <td  class="border-0 py-1 table-active font-weight-bold">SMV&nbsp;</td>
                                                             <th class="border-right py-1">
                                                                 {{$order->style->stl_smv}}
                                                             </th>
                                                         </tr>
                                                         <tr class="border">
-                                                            <td class="py-1">Style&nbsp;:</td>
+                                                            <td class="py-1 table-active font-weight-bold">Style&nbsp;</td>
                                                             <th class="border-right py-1">{!! $order->style->stl_no ?? '' !!}</th>
-                                                            <td class="py-1">Season&nbsp;:</td>
+                                                            <td class="py-1 table-active font-weight-bold">Season&nbsp;</td>
                                                             <th class="border-right py-1">{!! $getSeason[$order->style->mr_season_se_id]->se_name !!} - {{ $order->style->stl_year ?? '' }}</th>
                                                         </tr>
                                                         <tr class="border">
-                                                            <td  class="border-0 py-1">Order&nbsp;No&nbsp;:</td>
+                                                            <td  class="border-0 py-1 table-active font-weight-bold">Order&nbsp;No&nbsp;</td>
                                                             <th id="order_code" class="border-right py-1">
                                                                 {{ !empty($order->order_code) ? $order->order_code : null }}</th>
-                                                            <td class="py-1">Delivery Date&nbsp;:</td>
+                                                            <td class="py-1 table-active font-weight-bold">Delivery Date&nbsp;</td>
                                                             <th class="border-right py-1">{{ custom_date_format($order->order_delivery_date) }}</th>
                                                         </tr>
+                                                        @php
+                                                            $numOfWashItems = count($order->wash_name)??null;
+                                                            $washIndex = 0;
+                                                        @endphp
                                                         <tr class="border">
-                                                            <td class="py-1">Item&nbsp;:</td>
+                                                            <td class="py-1 table-active font-weight-bold">Item&nbsp;</td>
                                                             <th class="border-right py-1">{!! $order->style->gender ?? '' !!} {!! $order->style->prd_type_name ?? '' !!}</th>
-                                                            <td class="border-0 py-1">Wash&nbsp;Type&nbsp;:</td>
+                                                            <td class="border-0 py-1 table-active font-weight-bold">Wash&nbsp;Type&nbsp;</td>
                                                             <th class="border-right py-1" style="width: 300px">
-                                                                @php
-                                                                    $numOfWashItems = count($order->wash_name)??null;
-                                                                    $washIndex = 0;
-                                                                @endphp
+                                                                
                                                                 @foreach ($order->wash_name as $wash)
                                                                     {{$wash->wash_name}}
                                                                     @if (++$washIndex != $numOfWashItems)
@@ -596,13 +597,37 @@
                                                             </th>
                                                         </tr>
                                                         <tr class="border">
-                                                            <td class="py-1">File&nbsp;:</td>
-                                                            <th class="border-right py-1"></th>
-                                                            <td class="py-1">Total&nbsp;Fob:</td>
+                                                            <td class="py-1 table-active font-weight-bold">File&nbsp;</td>
+                                                            <th class="border-right py-1">
+                                                                {{ $order->file_no }}
+                                                            </th>
+                                                            <td class="py-1 table-active font-weight-bold">Total&nbsp;Fob</td>
                                                             <th class="border-right py-1">
                                                                 {{ isset($other_cost->agent_fob) ? round($other_cost->agent_fob,4) : '' }}
                                                             </th>
                                                         </tr>
+                                                        <tr class="border">
+                                                            <td class="py-1 table-active font-weight-bold">Sales Contract&nbsp;</td>
+                                                            <th class="border-right py-1">
+                                                                {{ $order->sales_contract_no }}
+                                                            </th>
+                                                            <td class="py-1 table-active font-weight-bold">CM</td>
+                                                            <th class="border-right py-1">
+                                                                {{ $other_cost->cm }}
+                                                            </th>
+                                                        </tr>
+
+                                                        <tr class="border">
+                                                            <td class="py-1 table-active font-weight-bold">Concern Merchandiser&nbsp;</td>
+                                                            <th class="border-right py-1">
+                                                               {{ $order->prepared_by->name??'' }} 
+                                                            </th>
+                                                            <td class="py-1 table-active font-weight-bold">WASH</td>
+                                                            <th class="border-right py-1">
+                                                                {{ collect($special_operations)->where('opr_name', 'Wash')->pluck('unit_price')->first()??0 }}
+                                                            </th>
+                                                        </tr>
+
                                                     </table>
                                                 </div>
                                             </div>
@@ -676,25 +701,28 @@
                                                     <th width="7%" class="text-center">Total&nbsp;Price</th>
                                                     <th width="7%" class="text-center">Req.&nbsp;Qty</th>
                                                     <th width="7%" class="text-center">Total&nbsp;Value</th>
-                                                    <th width="6%" class="text-center">PI&nbsp;Value</th>
+                                                    <th width="6%" class="text-center">POST&nbsp;Cons.</th>
+                                                    <th width="6%" class="text-center">PI&nbsp;Unit<br>Price</th>
+                                                    <th width="6%" class="text-center">PI&nbsp;Total<br>Price</th>
+                                                    <th width="6%" class="text-center">Savings</th>
                                                     <th width="10%" class="text-center">PI&nbsp;</th>
-                                                    <th width="6%" class="text-center">Balance</th>
+                                                    <th width="6%" class="text-center">PI&nbsp;Value</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
-
                                                 @if (!empty($other_cost))
-
                                                     @if ($other_cost->agent_fob != 0)
                                                         @if (count($poCatMcatFabs) > 0)
                                                             @php
                                                                 $netFab = 0;
+                                                                $postCM = 0;
                                                             @endphp
                                                             @foreach ($poCatMcatFabs as $poCatMcat)
                                                                 @php
                                                                     $thisUnit = $poCatMcat['precost_unit_price'];
                                                                     $thisTotal = ($thisUnit + $thisUnit * ($poCatMcat['extra_percent'] / 100)) * $poCatMcat['consumption'];
                                                                     $netFab = $netFab + $thisTotal;
+                                                                    $totalPrice = round($thisTotal,4);
                                                                 @endphp
                                                                 <tr>
                                                                     <td>
@@ -705,7 +733,6 @@
                                                                         {{ $poCatMcat['item_description'] }} <br>
                                                                         {{ $poCatMcat['composition'] }}
                                                                         {{ $poCatMcat['construction']?', '.$poCatMcat['construction']:'' }}
-
                                                                     </td>
                                                                     <td width="80" style="word-wrap: break-word;">
                                                                         {{ $poCatMcat['sup_name'] }}
@@ -724,12 +751,32 @@
                                                                     <td width="80"> {{ $poCatMcat['uom'] }}</td>
 
                                                                     <td>{{ $thisUnit }}</td>
-                                                                    <th>{{ round($thisTotal,4) }}</th>
+                                                                    <th>{{ $totalPrice }}</th>
                                                                     <td width="80"> {{ $poCatMcat['precost_req_qty'] }}
                                                                         </td>
                                                                     <td width="80"> {{ $poCatMcat['precost_value'] }}</td>
+                                                                    
                                                                     <td>
-                                                                        {{ $poCatMcat['pi_value'] }}
+                                                                        {{ $poCatMcat['pi_consumption'] }}
+                                                                    </td>
+                                                                    <td>
+                                                                        {{ $poCatMcat['pi_unit_price'] }}
+                                                                    </td>
+                                                                    <td>
+                                                                        {{ $poCatMcat['pi_total_price'] }}
+                                                                    </td>
+                                                                    <td>
+                                                                        @if($poCatMcat['pi_total_price'] > 0)
+                                                                            @if($totalPrice - $poCatMcat['pi_total_price'] == 0)
+                                                                            0.0000
+                                                                            @else
+                                                                            <a class="{{ $totalPrice - $poCatMcat['pi_total_price'] >= 0?'text-success':'text-red' }}">
+                                                                                {{ round($totalPrice - $poCatMcat['pi_total_price'], 4) }}
+                                                                            </a>
+                                                                            @endif
+                                                                        @else
+                                                                            0.0000
+                                                                        @endif
                                                                     </td>
                                                                     <td>
                                                                         @foreach($poCatMcat['pi_info'] as $pi)
@@ -737,12 +784,8 @@
                                                                         @endforeach
                                                                     </td>
                                                                     <td>
-                                                                        @if($poCatMcat['pi_value'] > 0)
-                                                                        <a class="{{ $poCatMcat['precost_value'] - $poCatMcat['pi_value'] > 0?'text-success':'text-red' }}">{{ number_format($poCatMcat['precost_value'] - $poCatMcat['pi_value'], 2, '.', '') }}</a>
-
-                                                                        @endif
+                                                                        {{ $poCatMcat['pi_value'] }}
                                                                     </td>
- 
                                                                 </tr>
                                                             @endforeach
                                                             <tr>
@@ -753,7 +796,7 @@
                                                                 <td></td>
                                                                 <td></td>
                                                                 <td></td>
-                                                                <td></td>
+                                                                <td colspan="3"></td>
                                                             </tr>
                                                         @endif
                                                         @if (count($poCatMcatSwings) > 0)
@@ -765,6 +808,7 @@
                                                                     $thisUnit = $poCatMcat['precost_unit_price'];
                                                                     $thisTotal = ($thisUnit + $thisUnit * ($poCatMcat['extra_percent'] / 100)) * $poCatMcat['consumption'];
                                                                     $netSwings = $netSwings + $thisTotal;
+                                                                    $totalPrice = round($thisTotal,4);
                                                                 @endphp
                                                                 <tr>
                                                                     <td>
@@ -793,11 +837,33 @@
 
                                                                     <td>
                                                                         {{ $thisUnit }} </td>
-                                                                    <th>{{ round($thisTotal,4) }}</th>
+                                                                    <th>{{ $totalPrice }}</th>
                                                                     <td width="80"> {{ $poCatMcat['precost_req_qty'] }}</td>
                                                                     <td width="80"> {{ $poCatMcat['precost_value'] }}</td>
                                                                     <td>
-                                                                        {{ $poCatMcat['pi_value'] }}
+                                                                        {{ $poCatMcat['pi_consumption'] }}
+                                                                    </td>
+                                                                    <td>
+                                                                        {{ $poCatMcat['pi_unit_price'] }}
+                                                                    </td>
+                                                                    <td>
+                                                                        {{ $poCatMcat['pi_total_price'] }}
+                                                                    </td>
+                                                                    <td>
+                                                                        @if($poCatMcat['pi_total_price'] > 0)
+                                                                            @if($totalPrice - $poCatMcat['pi_total_price'] == 0)
+                                                                            0.0000
+                                                                            @else
+                                                                            <a class="{{ $totalPrice - $poCatMcat['pi_total_price'] >= 0?'text-success':'text-red' }}">
+                                                                                @php
+                                                                                    $postCM += round($totalPrice - $poCatMcat['pi_total_price'], 4);
+                                                                                @endphp
+                                                                                {{ round($totalPrice - $poCatMcat['pi_total_price'], 4) }}
+                                                                            </a>
+                                                                            @endif
+                                                                        @else
+                                                                            0.0000
+                                                                        @endif
                                                                     </td>
                                                                     <td>
                                                                         @foreach($poCatMcat['pi_info'] as $pi)
@@ -805,10 +871,7 @@
                                                                         @endforeach
                                                                     </td>
                                                                     <td>
-                                                                        @if($poCatMcat['pi_value'] > 0)
-                                                                        <a class="{{ $poCatMcat['precost_value'] - $poCatMcat['pi_value'] > 0?'text-success':'text-red' }}">{{ number_format($poCatMcat['precost_value'] - $poCatMcat['pi_value'], 2, '.', '') }}</a>
-
-                                                                        @endif
+                                                                        {{ $poCatMcat['pi_value'] }}
                                                                     </td>
                                                                 </tr>
                                                             @endforeach
@@ -832,6 +895,7 @@
                                                                     $thisUnit = $poCatMcat['precost_unit_price'];
                                                                     $thisTotal = ($thisUnit + $thisUnit * ($poCatMcat['extra_percent'] / 100)) * $poCatMcat['consumption'];
                                                                     $netFinishing = $netFinishing + $thisTotal;
+                                                                    $totalPrice = round($thisTotal,4);
                                                                 @endphp
                                                                 <tr>
                                                                     <td>{{ $poCatMcat['item_name'] }}</td>
@@ -855,11 +919,30 @@
                                                                     <td width="80">{{ $poCatMcat['uom'] }}</td>
 
                                                                     <td>{{ $thisUnit }} </td>
-                                                                    <th>{{ round($thisTotal,4) }}</th>
+                                                                    <th>{{ $totalPrice }}</th>
                                                                     <td width="80"> {{ $poCatMcat['precost_req_qty'] }}</td>
                                                                     <td width="80"> {{ $poCatMcat['precost_value'] }}</td>
                                                                     <td>
-                                                                        {{ $poCatMcat['pi_value'] }}
+                                                                        {{ $poCatMcat['pi_consumption'] }}
+                                                                    </td>
+                                                                    <td>
+                                                                        {{ $poCatMcat['pi_unit_price'] }}
+                                                                    </td>
+                                                                    <td>
+                                                                        {{ $poCatMcat['pi_total_price'] }}
+                                                                    </td>
+                                                                    <td>
+                                                                        @if($poCatMcat['pi_total_price'] > 0)
+                                                                            @if($totalPrice - $poCatMcat['pi_total_price'] == 0)
+                                                                            0.0000
+                                                                            @else
+                                                                            <a class="{{ $totalPrice - $poCatMcat['pi_total_price'] >= 0?'text-success':'text-red' }}">
+                                                                                {{ round($totalPrice - $poCatMcat['pi_total_price'], 4) }}
+                                                                            </a>
+                                                                            @endif
+                                                                        @else
+                                                                            0.0000
+                                                                        @endif
                                                                     </td>
                                                                     <td>
                                                                         @foreach($poCatMcat['pi_info'] as $pi)
@@ -867,10 +950,7 @@
                                                                         @endforeach
                                                                     </td>
                                                                     <td>
-                                                                        @if($poCatMcat['pi_value'] > 0)
-                                                                        <a class="{{ $poCatMcat['precost_value'] - $poCatMcat['pi_value'] > 0?'text-success':'text-red' }}">{{ number_format($poCatMcat['precost_value'] - $poCatMcat['pi_value'], 2, '.', '') }}</a>
-
-                                                                        @endif
+                                                                        {{ $poCatMcat['pi_value'] }}
                                                                     </td>
                                                                 </tr>
                                                             @endforeach
@@ -949,6 +1029,9 @@
                                                             <td></td>
                                                             <td></td>
                                                             <td></td>
+                                                            <td>{{ round($postCM,4) }}</td>
+                                                            <td class="text-center">POST CM</td>
+                                                            <td class="text-center fwb">{{ round($other_cost->cm,4) + round($postCM,4) }}</td>
                                                         </tr>
                                                         <tr>
                                                             <td colspan="5" class="text-center">

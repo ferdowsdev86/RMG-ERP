@@ -55,13 +55,13 @@ class LoanLTLProvisionPayment extends Command
     {
         DB::beginTransaction();
         $now = Carbon::now()->format('Y-m-d');
-        $now = '2026-01-05';
+        // $now = '2026-02-23';
         
         try {
             $installments = LTLInstallment::with(['ltl', 'ltl.installments'])
                                             // ->where('ltl_id', 51)
-                                            //->where('installment_date', $now);
-                                            ->where('installment_date', '<=', $now);
+                                            ->where('installment_date', $now);
+                                            // ->where('installment_date', '<=', $now);
                                             // dd($installments->get()->toArray());
             // dd($installments->exists());
             if ($installments->exists()) {
@@ -84,7 +84,7 @@ class LoanLTLProvisionPayment extends Command
 
                         // dd($startDate, $endDate);
 
-                        $provisiondAmount = LTLMonthlyInterest::whereBetween('porvision_date', [$startDate, $endDate])->where('ltl_id', $installment->ltl_id)->get()->sum('amount');
+                        $provisiondAmount = LTLMonthlyInterest::whereBetween('porvision_date', [$startDate, $endDate])->where('ltl_id', $installment->ltl_id)->where('journal_master_id', '<>', NULL)->get()->sum('amount');
 
                         // dd($provisiondAmount, $installment->interest);
 
@@ -191,7 +191,7 @@ class LoanLTLProvisionPayment extends Command
             $adjustAmount = abs($paymentAmount - $provisionAmount);
             array_push($item_data, [
                 'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                'chart_of_account_id' => $bank->chart_of_account_id,
+                'chart_of_account_id' => $bank_loan_account->ltl_interest_acc_id,
                 'debit' => $adjustAmount,
                 'credit' => 0,
                 'narration' => "LTL :: $loanCode @ ".$bank_loan_account->name." [".$bank_loan_account->code."]",
@@ -255,6 +255,7 @@ class LoanLTLProvisionPayment extends Command
             'source' => $installemnt->id
         ]);
 
+        // dd($item_data);
         $x = $this->_saveLedgerEntries(5, 
                                         date('Y-m-d H:i:s',strtotime($installemnt->ltl->start_date)), 
                                         1, 

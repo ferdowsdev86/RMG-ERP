@@ -125,7 +125,7 @@
                                                                             @click="viewDraws(row)"><i class="ace-icon fa fa-eye text-success bigger-120"></i> <span class="text-black">Draws</span>
                                                                         </a>
                                                                         <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                            @click="viewItem(row)"><i class="ace-icon fa fa-eye text-warning bigger-120"></i> <span class="text-black">View</span>
+                                                                            @click="viewItem(row, '')"><i class="ace-icon fa fa-eye text-warning bigger-120"></i> <span class="text-black">View</span>
                                                                         </a>
                                                                         <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                             @click="editItem(row)"><i class="ace-icon fa fa-edit text-info bigger-120"></i> <span class="text-black">Edit</span>
@@ -583,7 +583,7 @@
                                 <div class="row pt-3">
                                     <div class="col-md-12 text-right">
                                         <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="viewModal = false"><i class="las la-times"></i> Close</button>
-                                        <button type="button" class="btn btn-success" @click="earlySettle" v-if="early_settlement_view">Save</button>
+                                        <button type="button" class="btn btn-success" @click="earlySettle" v-if="early_settlement_view == 1">Save</button>
                                     </div>
                                 </div>
                             </div>
@@ -1904,11 +1904,7 @@ export default {
         },
         viewItem(data, ev_sts = null) {
             console.log(ev_sts);
-            if(ev_sts){
-                this.early_settlement_view = ev_sts;
-            } else {
-                this.early_settlement_view = '';
-            }
+            this.early_settlement_view = ev_sts;
 
             this.viewData = {};
             this.modalType = 'Details';

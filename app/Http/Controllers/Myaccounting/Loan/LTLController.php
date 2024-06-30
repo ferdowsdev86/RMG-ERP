@@ -289,7 +289,7 @@ class LTLController extends Controller
 
             DB::commit();
 
-            return response()->json(['message' => 'Principal installment payment successful!', 'type' => 'success', 'data' => $ltl], 200);
+            return response()->json(['message' => 'Early settlement is successful!', 'type' => 'success', 'data' => $ltl], 200);
             
             // // calculate interest till endDate
             // $actual_interest_amount = $loanDrawAmount * ($ltl->interest_rate/100) *  $ltl->loan_period;

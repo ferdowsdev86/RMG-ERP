@@ -1947,7 +1947,7 @@ export default {
             })
                 .then(res => {
                     console.log(res);
-                    if (res.data.status == 'success' && res.status == 200) {
+                    if (res.type == 'success') {
                         $.notify(res.data.message, res.data.status);
 
                         this.viewModal = false;

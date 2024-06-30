@@ -45,7 +45,7 @@ class LTL extends Model
         'created_at', 'updated_at'
     ];
 
-    protected $appends = ['unit_name', 'bank_name', 'currency', 'status', 'draw_amount'];
+    protected $appends = ['unit_name', 'bank_name', 'currency', 'status', 'draw_amount', 'is_settled'];
 
     const LOAN_TYPE_DEG = 'deg';
     const LOAN_TYPE_NON_DEG = 'non deg';
@@ -79,6 +79,22 @@ class LTL extends Model
     public function getDrawAmountAttribute()
     {
         return $this->draws->sum('draw_amount');
+    }
+
+    public function getIsSettledAttribute()
+    {
+
+        if (!is_null($this->settlement_journal_master_id)) {
+            return true;
+        } else {
+            $lastInstallment = $this->installments->last();
+            
+            if (!is_null($lastInstallment->interest_journal_master_id) && !is_null($lastInstallment->principal_journal_master_id)) {
+                return true;
+            }
+        }
+        
+        return false;
     }
 
     /**

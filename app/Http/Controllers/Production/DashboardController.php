@@ -1906,7 +1906,7 @@ class DashboardController extends Controller
             $endDate = $date;
             $getWeeks = $this->getWeekByDateRange([], $startDate, $endDate);
             $shipmentPlan = DB::table('mr_purchase_order as po')
-                ->select('po.po_qty', 'po.po_ex_fty', 'o.unit_id', 'po.selling_fob')
+                ->select('po.po_qty', 'po.po_ex_fty', 'o.unit_id', DB::raw('(po_qty*selling_fob) as selling_fob'))
                 ->join('mr_order_entry as o', 'o.order_id', 'po.mr_order_entry_order_id')
                 ->whereIn('o.unit_id', [1, 2, 3])
                 ->whereBetween("po_ex_fty", [$startDate, $request->date])
@@ -1928,7 +1928,7 @@ class DashboardController extends Controller
                 });
 
             $shipmentAchieve = DB::table("mbm_production.pr_challan_master as c")
-                ->select('d.shift_qty', 'c.challan_date', 'c.unit_id', 'p.selling_fob')
+                ->select('d.shift_qty', 'c.challan_date', 'c.unit_id', DB::raw('(shift_qty*selling_fob) as selling_fob'))
                 ->join('mbm_production.pr_challan_child as d', 'c.id', 'd.pr_challan_master_id')
                 ->leftJoin('mr_purchase_order as p', 'd.po_id', 'p.po_id')
                 // ->leftJoin('mr_po_bom_other_costing as pob', 'pob.po_id', 'd.po_id')

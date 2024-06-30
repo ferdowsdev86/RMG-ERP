@@ -509,10 +509,10 @@ class LTLService
     {
         $bank = BankAccount::with('chartOfAccount')->findOrFail($installemnt->ltl->bank_id);
         $bank_loan_account =  DB::table('bank_coa as b')
-                                ->leftJoin('pms.chart_of_accounts as coa','b.stl_acc_id','coa.id')
-                                ->where([['b.bank_id',$bank->bank_id],['b.unit_id',$bank->unit_id]])
-                                ->select('b.*','coa.name','coa.code')
-                                ->first();
+            ->leftJoin('pms.chart_of_accounts as coa','b.stl_acc_id','coa.id')
+            ->where([['b.bank_id',$bank->bank_id],['b.unit_id',$bank->unit_id]])
+            ->select('b.*','coa.name','coa.code')
+            ->first();
 
         if (is_null($bank_loan_account)) {
             throw new UserDisplayableException("Bank COA not set up yet.");
@@ -602,6 +602,192 @@ class LTLService
         Log::debug(print_r($x, true));
 
         return $x;
+    }
+
+    public function processEarlySettle(LTL $ltl, $data) {
+        //dd($data);
+        $bank = BankAccount::with('chartOfAccount')->findOrFail($ltl->bank_id);
+        $bank_loan_account =  DB::table('bank_coa as b')
+            ->leftJoin('pms.chart_of_accounts as coa','b.ltl_acc_id','coa.id')
+            ->leftJoin('pms.chart_of_accounts as coa1','b.ltl_interest_acc_id','coa1.id')
+            ->leftJoin('pms.chart_of_accounts as coa2','b.ltl_interest_payable_acc_id','coa2.id')
+            ->leftJoin('pms.chart_of_accounts as coa3','b.bank_charge_acc','coa3.id')
+            ->where([['b.bank_id',$bank->bank_id],['b.unit_id',$bank->unit_id]])
+            ->select('b.*','coa.name','coa.code','coa1.name as name1','coa1.code as code1','coa2.name as name2','coa2.code as code2','coa3.name as name3','coa3.code as code3')
+            ->first();
+        //dd($bank_loan_account);
+
+        if (is_null($bank_loan_account)) {
+            throw new UserDisplayableException("Bank COA not set up yet.");
+        }
+        
+        foreach (['ltl_acc_id', 'ltl_interest_acc_id', 'ltl_interest_payable_acc_id'] as $o => $key) {
+            if (is_null(collect($bank_loan_account)->toArray()[$key]) || collect($bank_loan_account)->toArray()[$key] == '') {
+                throw new UserDisplayableException("Long term loan ledger account is not set up yet.");
+            }
+        }
+
+        $rate = getExchangeRates($ltl->currency_id, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
+        
+        $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
+        $exchangeRate = isset($rate['rates'][$exchangeRateId]['rate']) ? $rate['rates'][$exchangeRateId]['rate'] : 1;
+
+        $principal = number_format((int)$ltl->principal * $exchangeRate,2,'.','');        
+
+        if (!auth()->user()) {
+            $departmentId = User::find($ltl->created_by)->employee['as_department_id'];
+        } else {
+            $departmentId = auth()->user()->employee['as_department_id'];
+        }        
+
+        $cost_center = $this->financeService->cost_center_by_unit_dept($bank->unit_id, $departmentId);
+        
+        $json_data = (object)[
+            'source_point' => 'LONG TERM LOAN',
+            'show_json_data' => 1,
+            'details' => [
+                ['key'=> 'LOAN CODE','value'=> $ltl->code],
+                ['key'=> 'BANK','value'=> $bank->bank_name],
+                ['key'=> 'PRINCIPAL AMOUNT','value'=> $principal],
+                ['key'=> 'INTEREST RATE','value'=> $ltl->interest_rate],
+                ['key'=> 'INSTALLMENT TYPE','value'=> $ltl->payment_frequency],
+                ['key'=> 'Settlement DATE','value'=> $data['settlement_date']],
+                ['key'=> 'PAYMENT TYPE','value'=> 'Early Settlement'],
+                ['key'=> 'PAYMENT AMOUNT','value'=> $data['payment_amount']],
+                ['key'=> 'TOTAL QUARTER','value'=> $ltl->total_quarter],
+                ['key'=> 'ONLY INTEREST QUARTER','value'=> $ltl->grace_period_quarter],
+                ['key'=> 'INITIAL TOTAL INTEREST AMOUNT','value'=> $ltl->interest_amount],
+                ['key'=> 'GRACE PERIOD','value'=> $ltl->grace_period],
+                ['key'=> 'LOAN PERIOD','value'=> $ltl->loan_period],
+                ['key'=> 'DRAW DATE','value'=> $ltl->start_date],
+                ['key'=> 'MATURITY DATE','value'=> $ltl->end_date],
+                ['key'=> 'CURRENCY','value'=> $ltl->currency],
+                ['key'=> 'LOAN TYPE','value'=> $ltl->loan_type]
+            ],
+            'subject_id' => $ltl->id,
+            'subject_type' => 'ltl early settlement'
+        ];
+        $loanCode = $ltl->code;
+
+        $item_data = [];
+
+        // dd('payment: '.$paymentAmount, 'provision: '.$provisionAmount);
+        array_push($item_data, [
+            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+            'chart_of_account_id' => $bank_loan_account->bank_charge_acc,
+            'debit' => $data['excise_duty'],
+            'credit' => 0,
+            'narration' => "LTL :: Code-$loanCode (Excise Duty) @ ".$bank_loan_account->name3." [".$bank_loan_account->code3."]",
+            'type' => 'ltl installment',
+            'source' => $ltl->id,
+        ]); 
+
+        array_push($item_data, [
+            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+            'chart_of_account_id' => $bank_loan_account->ltl_acc_id,
+            'debit' => $data['outstanding_payable'],
+            'credit' => 0,
+            'narration' => "LTL :: Code-$loanCode  @ ".$bank_loan_account->name." [".$bank_loan_account->code."]",
+            'type' => 'ltl installment',
+            'source' => $ltl->id,
+        ]);
+
+        array_push($item_data, [
+            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+            'chart_of_account_id' => $bank_loan_account->ltl_interest_payable_acc_id,
+            'debit' => $data['paid_interest_amount'],
+            'credit' => 0,
+            'narration' => "LTL :: Code-$loanCode  @ ".$bank_loan_account->name2." [".$bank_loan_account->code2."]",
+            'type' => 'ltl installment',
+            'source' => $ltl->id,
+        ]);
+        
+        array_push($item_data, [
+            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+            'chart_of_account_id' => $bank_loan_account->ltl_interest_acc_id,
+            'debit' => $data['interest_payable'],
+            'credit' => 0,
+            'narration' => "LTL :: $loanCode @ ".$bank_loan_account->name1." [".$bank_loan_account->code1."]",
+            'type' => 'ltl installemtn',
+            'source' => $ltl->id
+        ]); 
+        
+        array_push($item_data, [
+            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+            'chart_of_account_id' => $bank->chartOfAccount->id,
+            'debit' => 0,
+            'credit' => $data['payment_amount'],
+            'narration' => "LTL :: $loanCode @ ".$bank->chartOfAccount->name." [".$bank->chartOfAccount->code."]",
+            'type' => 'ltl installemtn',
+            'source' => $ltl->id
+        ]); 
+
+        // array_push($item_data, [
+        //     'cost_centre_id' => $cost_center ? $cost_center->id : null,
+        //     'chart_of_account_id' => $bank_loan_account->ltl_interest_acc_id,
+        //     'debit' => $data['outstanding_payable'],
+        //     'credit' => 0,
+        //     'narration' => "LTL :: $loanCode @ ".$bank_loan_account->name." [".$bank_loan_account->code."]",
+        //     'type' => 'ltl early settlement',
+        //     'source' => $ltl->id
+        // ]);
+
+        // array_push($item_data, [
+        //     'cost_centre_id' => $cost_center ? $cost_center->id : null,
+        //     'chart_of_account_id' => $bank->chart_of_account_id,
+        //     'debit' => 0,
+        //     'credit' => $data['excise_duty'],
+        //     'narration' => "LTL :: $loanCode @ ".$bank_loan_account->name." [".$bank_loan_account->code."]",
+        //     'type' => 'ltl early settlement',
+        //     'source' => $ltl->id
+        // ]);
+
+        // array_push($item_data, [
+        //     'cost_centre_id' => $cost_center ? $cost_center->id : null,
+        //     'chart_of_account_id' => $bank_loan_account->ltl_interest_payable_acc_id,
+        //     'debit' => 0,
+        //     'credit' => $data['interest_payable'],
+        //     'narration' => "LTL :: Code-$loanCode  @ ".$bank->chartOfAccount->name." [".$bank->chartOfAccount->code."]",
+        //     'type' => 'ltl early settlement',
+        //     'source' => $ltl->id,
+        // ]);
+
+        // array_push($item_data, [
+        //     'cost_centre_id' => $cost_center ? $cost_center->id : null,
+        //     'chart_of_account_id' => $bank_loan_account->ltl_interest_payable_acc_id,
+        //     'debit' => $provisionAmount,
+        //     'credit' => 0,
+        //     'narration' => "LTL :: Code-$loanCode  @ ".$bank->chartOfAccount->name." [".$bank->chartOfAccount->code."]",
+        //     'type' => 'ltl early settlement',
+        //     'source' => $ltl->id,
+        // ]);
+
+        // array_push($item_data, [
+        //     'cost_centre_id' => $cost_center ? $cost_center->id : null,
+        //     'chart_of_account_id' => $bank->chart_of_account_id,
+        //     'debit' => 0,
+        //     'credit' => $paymentAmount,
+        //     'narration' => "LTL :: $loanCode @ ".$bank_loan_account->name." [".$bank_loan_account->code."]",
+        //     'type' => 'ltl early settlement',
+        //     'source' => $ltl->id
+        // ]);
+
+        //dd($item_data);
+
+        $x = $this->financeService->saveLedgerEntries(5, 
+            date('Y-m-d H:i:s', strtotime($ltl->start_date)), 
+            1, 
+            '', 
+            "LTL Early Settlement", 
+            $item_data,
+            $exchangeRateId, 
+            0, 
+            0, 
+            0, 
+            getCostCentreCompany($cost_center->id),
+            $json_data);
+
+            return $x;
     }
 
     public function processQuarterlyPrincipalPayment(LTLInstallment $installemnt, $paymentAmount)

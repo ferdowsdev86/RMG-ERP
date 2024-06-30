@@ -164,6 +164,7 @@ class ManagementReportBuilderController extends Controller
                 ->select('po_id', 'mr_operation_type_id')
                 ->where('prod_date', date('Y-m-d',strtotime($from_date)))
                 ->where('prod_unit_id', $input['unit_id'])
+                ->where('prod_qty', '>', 0)
                 // ->distinct()
                 ->groupBy('po_id')
                 ->pluck('mr_operation_type_id', 'po_id');

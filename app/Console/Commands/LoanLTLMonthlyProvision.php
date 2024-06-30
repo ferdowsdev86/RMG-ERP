@@ -58,6 +58,7 @@ class LoanLTLMonthlyProvision extends Command
         
         try {
             $today = Carbon::now()->format('Y-m-d');
+
             // $today = '2026-01-31';
             // check month end date is not the quater end date
             
@@ -66,10 +67,12 @@ class LoanLTLMonthlyProvision extends Command
                                                         ->where('journal_master_id', NULL)
                                                         // ->where('ltl_id', 51)
                                                         ->with(['loan', 'loan.installments'])->get();
+
             
             Log::info("interest provitionables row: " . $intetestInstallments->count());
-
+//dd( $intetestInstallments);
             $serial = 1;
+
             $intetestInstallments->map(function($intetestInstallment) use (&$serial, $today) {  
                 // dd(collect($intetestInstallment->loan->installments)->where('installment_date', $today)->count() == 0);
                 if (collect($intetestInstallment->loan->installments)->where('installment_date', $today)->count() == 0) {
@@ -83,6 +86,7 @@ class LoanLTLMonthlyProvision extends Command
 
                     if (is_null($bank_loan_account)) {
                         throw new UserDisplayableException("Bank COA not set up yet.");
+
                     }
                     
                     foreach (['ltl_acc_id', 'ltl_interest_acc_id', 'ltl_interest_payable_acc_id'] as $o => $key) {

@@ -3,6 +3,7 @@
 namespace App\Models\PmsModels\Accounts;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\PmsModels\Accounts\Lease;
 
 class LeaseInstallment extends Model
 {
@@ -13,4 +14,9 @@ class LeaseInstallment extends Model
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+    public function lease()
+    {
+        return $this->belongsTo(Lease::class,'lease_id','id');
+    }
 }

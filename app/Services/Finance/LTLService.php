@@ -154,6 +154,7 @@ class LTLService
         }
         return $data;
     }
+
     private function _placeMonthlyProvisionables(LTL $ltl)
     {
         $quarterlyInstallments = DB::table("pms.ltl_installments")->where('ltl_id', $ltl->id)->get();

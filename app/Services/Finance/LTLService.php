@@ -650,7 +650,7 @@ class LTLService
                 ['key'=> 'LOAN CODE','value'=> $ltl->code],
                 ['key'=> 'BANK','value'=> $bank->bank_name],
                 ['key'=> 'PRINCIPAL AMOUNT','value'=> $principal],
-                ['key'=> 'INTEREST RATE','value'=> $ltl->interest_rate],
+                ['key'=> 'INTEREST RATE','value'=> $data['interest_rate']],
                 ['key'=> 'INSTALLMENT TYPE','value'=> $ltl->payment_frequency],
                 ['key'=> 'Settlement DATE','value'=> $data['settlement_date']],
                 ['key'=> 'PAYMENT TYPE','value'=> 'Early Settlement'],

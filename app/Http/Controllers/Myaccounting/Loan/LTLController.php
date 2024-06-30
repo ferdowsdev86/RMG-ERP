@@ -186,6 +186,7 @@ class LTLController extends Controller
         $ltl = LTL::find($request->loan);
 
         $ltl->load('installments', 'monthlyInterests', 'monthlyPrincipals');
+        // $ltl->load('installments');
 
         return new JsonResource($ltl);
     }

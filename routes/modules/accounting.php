@@ -177,6 +177,8 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('ltl/{ltl}/draws', 'Myaccounting\Loan\LTLController@createDraw');
     Route::get('ltl-data', 'Myaccounting\Loan\LTLController@dataTable');
 
+    Route::post('/ltl/early-settle/{id}', 'Myaccounting\Loan\LTLController@earlySettle');//nuk
+
 
     //Lease Route
     Route::resource('lease','Myaccounting\Loan\LeaseController');

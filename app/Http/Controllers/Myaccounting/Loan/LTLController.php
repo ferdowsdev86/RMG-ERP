@@ -77,9 +77,21 @@ class LTLController extends Controller
 
         try {
             DB::beginTransaction();
-
+            $installment_no = $ex_find = $ex_id = 0;
             foreach($request->all() as $item) {
                 $installment = LTLInstallment::find($item['id']);
+                if($installment->installment_date != $item['installment_date'] && !$ex_find){
+                    $installment_no = $installment->installment_no - 1;
+                    $ex_find = 1;
+                }
+                if($installment->interest_rate != $item['interest_rate'] && !$ex_find){
+                    $installment_no = $installment->installment_no - 1;
+                    $ex_find = 1;
+                }
+                if($installment->interest != $item['interest'] && !$ex_find){
+                    $installment_no = $installment->installment_no - 1;
+                    $ex_find = 1;
+                }
                 $installment->installment_date = $item['installment_date'];
                 $installment->interest = $item['interest'];
                 $installment->interest_rate = $item['interest_rate'];
@@ -110,14 +122,83 @@ class LTLController extends Controller
             $ltl->updated_at = Carbon::now();
             $ltl->updated_by = auth()->user()->id;
             $ltl->save();
+
+            $first = LTLInstallment::where('installment_no', $installment_no)->where('ltl_id', $ltl->id)->first();
+            $installments = LTLInstallment::where('installment_no', '>', $installment_no)->where('ltl_id', $ltl->id)->get();
+            $data['ltl'] = [
+                'start_date' => $first->installment_date,
+                'id' => $first->ltl_id,
+                'interest_rate' => $installments[0]['interest_rate'],
+                'interest' => $installments[0]['interest'],
+                'installment_no' => $installment_no,
+                'installment_id' => $installments[0]['id']
+            ];
+
+            $rsp = $this->updateMonthlyInterestProvisions($data);
             // DB::rollBack();
             DB::commit();
 
-            return response()->json(['status' => 'success', 'message' => 'Update operation successful!']);
+            return response()->json(['status' => 'success', 'message' => 'Update operation successful!', 'data' => $rsp]);
         } catch (Exception $exception) {
             DB::rollBack();
 
             return response()->json(['status' => 'error', 'message' => 'Update operation failed!']);
+        }
+    }
+
+    public function updateMonthlyInterestProvisions($data){
+        $ltl = (object) $data['ltl'];
+        DB::table("pms.ltl_interest_provisions")->where('ltl_installment_id', '>=', $ltl->installment_id)->delete();
+        
+        $quarterlyInstallments = DB::table("pms.ltl_installments")->where('ltl_id', $ltl->id)->where('id', '>=', $ltl->installment_id)->get();
+        
+        $insterestProvisions = [];
+        
+        $startDate = $ltl->start_date;
+        $startDate = date('Y-m-d', strtotime($ltl->start_date.' +1 day'));
+        $ltlId = $ltl->id;
+        
+        $max_provision_no = DB::table("pms.ltl_interest_provisions")->where('ltl_id', $ltlId)->max('provision_no');
+        $provisionNo = $max_provision_no + 1;
+        
+        //return $quarterlyInstallments;
+        $quarterlyInstallments->map(function($installment) use ($ltl, &$insterestProvisions, &$startDate, &$provisionNo, $ltlId) {
+            $_startDate = $startDate;
+            
+            $dates = [];
+            do {                
+                $monthEnd = Carbon::parse($_startDate)->endOfMonth()->gte(Carbon::parse($installment->installment_date)) 
+                                 ? Carbon::parse($installment->installment_date) 
+                                 : Carbon::parse($_startDate)->endOfMonth();
+
+                $date1 = new \DateTime(date('Y-m-d',strtotime($_startDate)));
+                $date2 = new \DateTime(date('Y-m-d',strtotime($monthEnd.' +1 day')));
+                $days  = $date2->diff($date1)->format('%a');
+
+                $perDayInterest = (float)$installment->interest / 90;
+                $insterestProvisions[] = [
+                    'ltl_id' => $ltlId,
+                    'provision_no' => $provisionNo,
+                    'ltl_installment_id' => $installment->id,
+                    'porvision_date' => $monthEnd->format('Y-m-d'),
+                    'number_of_days' => $days,
+                    'interest_rate' => $ltl->interest_rate,
+                    'amount' => $days * $perDayInterest,
+                    'journal_master_id' => NULL
+                ];
+
+                $dates[] = $monthEnd->format('Y-m-d');
+                $_startDate = $monthEnd->addDay()->format('Y-m-d');
+                $provisionNo++;
+            } while (Carbon::parse($_startDate)->lte(Carbon::parse($installment->installment_date)));
+            
+            $startDate = Carbon::parse($installment->installment_date)->addDay()->format('Y-m-d');
+        });
+
+        DB::table('pms.ltl_interest_provisions')->insert($insterestProvisions);
+        $qry = DB::table('pms.ltl_interest_provisions')->select('ltl_installment_id as id', DB::raw("sum(amount) as amount"))->where('ltl_installment_id', '>=', $ltl->installment_id)->groupBy('ltl_installment_id')->get();
+        foreach($qry as $ftc){
+            DB::table("pms.ltl_installments")->where('id', $ftc->id)->update(['interest' => number_format($ftc->amount, 2, '.', '')]);
         }
     }
 
@@ -291,7 +372,7 @@ class LTLController extends Controller
 
             DB::commit();
 
-            return response()->json(['message' => 'Principal installment payment successful!', 'type' => 'success', 'data' => $ltl], 200);
+            return response()->json(['message' => 'Early settlement is successful!', 'type' => 'success', 'status' => 200, 'data' => $ltl], 200);
             
             // // calculate interest till endDate
             // $actual_interest_amount = $loanDrawAmount * ($ltl->interest_rate/100) *  $ltl->loan_period;

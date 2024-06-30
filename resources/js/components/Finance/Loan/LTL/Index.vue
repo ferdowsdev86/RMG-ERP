@@ -583,7 +583,7 @@
                                 <div class="row pt-3">
                                     <div class="col-md-12 text-right">
                                         <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="viewModal = false"><i class="las la-times"></i> Close</button>
-                                        <button type="button" class="btn btn-success" @click="earlySettle" v-if="early_settlement_view == 1">Save</button>
+                                        <button type="button" class="btn btn-sm btn-success"  @click="earlySettle()" :disabled="btnLoader" v-if="early_settlement_view == 1"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i> Save</button>
                                     </div>
                                 </div>
                             </div>
@@ -1941,17 +1941,22 @@ export default {
         async earlySettle(){
             //console.log(this.fields.early_settlement_date+", "+this.fields.excise_duty+", "+this.viewData.id);
 
+            this.btnLoader = true;
+            this.btnDisable = true;
+
             await axios.post(`ltl/early-settle/${this.viewData.id}`, {
                 'early_settlement_date': this.fields.early_settlement_date,
                 'excise_duty': this.fields.excise_duty
             })
                 .then(res => {
-                    console.log(res);
-                    if (res.type == 'success') {
-                        $.notify(res.data.message, res.data.status);
-
+                    if (res.data.type == 'success' && res.status == 200) {
+                        $.notify(res.data.message, res.data.type);
+                        this.viewData = {};
                         this.viewModal = false;
-                        this.viewModal = {};
+
+                        this.btnLoader = false;
+                        this.btnDisable = false;  
+                        this.getListData();
                     }
                 })
                 .catch(err => {

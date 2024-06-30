@@ -1912,6 +1912,7 @@ export default {
 
             axios.get(`ltl/${data.id}`)
                 .then(res => {
+                    console.log(res);
                     this.viewData = res.data
                     this.viewModal = true;
                 })
@@ -1949,8 +1950,8 @@ export default {
                     if (res.data.status == 'success' && res.status == 200) {
                         $.notify(res.data.message, res.data.status);
 
-                        //this.viewModal = false;
-                        //this.viewModal = {};
+                        this.viewModal = false;
+                        this.viewModal = {};
                     }
                 })
                 .catch(err => {

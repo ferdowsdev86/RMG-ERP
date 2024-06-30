@@ -268,12 +268,17 @@ class LTLController extends Controller
             $interest_payable = $lastInterestProvision->amount / $lastInterestProvision->number_of_days * $dateDifferent;
             //$interest_payable = ($outstanding_payable * ($ltl->interest_rate/100)) / 360 * $dateDifferent;
 
+            $last_instalment_date = $ltl->installments->whereNotNull('interest_journal_master_id')->max('installment_date');
+            $interest_provision = LTLMonthlyInterest::whereLtlId($id)->whereNull('journal_master_id')->whereBetween('porvision_date', [$last_instalment_date, $early_settlement_date])->sum('amount');
+            //dd($interest_provision);
+
+
             $data['interest_payable'] = $interest_payable;
             $data['outstanding_payable'] = $outstanding_payable;
             $data['excise_duty'] = $excise_duty;
-            $data['payment_amount'] = $excise_duty + $outstanding_payable + $interest_payable + $paidInterestAmount;
+            $data['payment_amount'] = $excise_duty + $outstanding_payable + $interest_payable + $interest_provision;
             $data['settlement_date'] = $early_settlement_date;
-            $data['paid_interest_amount'] = $paidInterestAmount;
+            $data['interest_provision'] = $interest_provision;//$paidInterestAmount;
 
             $journalEntry = $this->ltlService->processEarlySettle($ltl, $data);
             //dd($journalEntry);

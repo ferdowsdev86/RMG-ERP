@@ -695,7 +695,7 @@ class LTLService
         array_push($item_data, [
             'cost_centre_id' => $cost_center ? $cost_center->id : null,
             'chart_of_account_id' => $bank_loan_account->ltl_interest_payable_acc_id,
-            'debit' => $data['paid_interest_amount'],
+            'debit' => $data['interest_provision'],
             'credit' => 0,
             'narration' => "LTL :: Code-$loanCode  @ ".$bank_loan_account->name2." [".$bank_loan_account->code2."]",
             'type' => 'ltl installment',

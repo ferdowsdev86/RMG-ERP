@@ -53,10 +53,13 @@ class LeaseProvisionJournal extends Command
     {
         DB::beginTransaction();
         try {
-            $monthStart = date('Y-m-01');
-            $monthEnd = date('Y-m-t');
+            // $monthStart = date('Y-m-01');
+            // $monthEnd = date('Y-m-t');
+            $monthStart = date('2024-05-01');
+            $monthEnd = date('2024-05-31');
 
             $provisions = LeaseInstallment::with('lease')->whereBetween('start_date', [$monthStart, $monthEnd])->where('prov_jrnl_status','<>',1)->get();
+
             $rate = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s')); //1=BDT
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
             $logs = [];
@@ -65,8 +68,8 @@ class LeaseProvisionJournal extends Command
                 foreach ($provisions as $key => $value) {
                     $lease = $value->lease;
                     $creator = User::with('employee')->find($lease->created_by);
-                    $month_end_date = date('Y-m-t',strtotime($value['start_date']));
-                    $days = Carbon::parse(date('Y-m-d',strtotime($month_end_date.' +1 day')))->diffInDays(Carbon::parse($value['start_date']));
+                    $month_end_date = date('Y-m-t',strtotime($value->start_date));
+                    $days = Carbon::parse(date('Y-m-d',strtotime($month_end_date.' +1 day')))->diffInDays(Carbon::parse($value->start_date));
                     $cost_center = $this->_financeService->cost_center_by_unit_dept($lease->unit_id,$creator->employee['as_department_id']);
                     $provision_interest = $value->interest_amount - $value->remaining_interest_amount;
                     $leaseBank = BankAccount::with('chartOfAccount')->find($lease->cb_id);
@@ -90,7 +93,7 @@ class LeaseProvisionJournal extends Command
                                 ['key'=> 'PROVISION INTEREST AMOUNT','value'=> $provision_interest],
                                 ['key'=> 'INTEREST RATE','value'=> $value->interest_rate.'%'],
                                 ['key'=> 'DAYS','value'=> $days],
-                                ['key'=> 'FROM DATE','value'=> date('d-M-Y',strtotime($value['start_date']))],
+                                ['key'=> 'FROM DATE','value'=> date('d-M-Y',strtotime($value->start_date))],
                                 ['key'=> 'TO DATE','value'=> date('d-M-Y',strtotime($month_end_date))],
                                 ['key'=> 'CURRENCY','value'=> 'BDT'],
                             ],

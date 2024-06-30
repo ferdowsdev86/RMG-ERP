@@ -232,6 +232,7 @@ class LTLController extends Controller
     public function earlySettle(Request $request, $id){
         $early_settlement_date = $request->early_settlement_date;
         $excise_duty = $request->excise_duty;
+        // dd($request->all());
         DB::beginTransaction();
         try {
             // if (!$early_settlement_date) {
@@ -268,9 +269,10 @@ class LTLController extends Controller
             $interest_payable = $lastInterestProvision->amount / $lastInterestProvision->number_of_days * $dateDifferent;
             //$interest_payable = ($outstanding_payable * ($ltl->interest_rate/100)) / 360 * $dateDifferent;
 
-            $last_instalment_date = $ltl->installments->whereNotNull('interest_journal_master_id')->max('installment_date');
-            $interest_provision = LTLMonthlyInterest::whereLtlId($id)->whereNull('journal_master_id')->whereBetween('porvision_date', [$last_instalment_date, $early_settlement_date])->sum('amount');
-            //dd($interest_provision);
+            $last_instalment_date = Carbon::parse($ltl->installments->where('interest_journal_master_id', '!=', NULL)->max('installment_date'))->addDay()->format('Y-m-d');
+            // dd($last_instalment_date);
+            $interest_provision = LTLMonthlyInterest::whereLtlId($id)->where('journal_master_id', '!=', NULL)->whereBetween('porvision_date', [$last_instalment_date, $early_settlement_date])->sum('amount');
+            // dd($interest_provision);
 
 
             $data['interest_payable'] = $interest_payable;

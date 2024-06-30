@@ -58,122 +58,127 @@ class LoanLTLMonthlyProvision extends Command
         
         try {
             $today = Carbon::now()->format('Y-m-d');
-            // $today = '2031-01-08';
-            $intetestInstallments = LTLMonthlyInterest::where('porvision_date', '<=', $today)
+            // $today = '2026-01-31';
+            // check month end date is not the quater end date
+            
+            $intetestInstallments = LTLMonthlyInterest::where('porvision_date', $today)
                                                         ->where('amount', '>', 0)
                                                         ->where('journal_master_id', NULL)
                                                         // ->where('ltl_id', 51)
-                                                        ->with('loan')->get();
+                                                        ->with(['loan', 'loan.installments'])->get();
             
             Log::info("interest provitionables row: " . $intetestInstallments->count());
 
             $serial = 1;
-            $intetestInstallments->map(function($intetestInstallment) use (&$serial) {
-                // dd($intetestInstallment);
-                // dump($intetestInstallment->toArray());
-                $bank = BankAccount::with('chartOfAccount')->findOrFail($intetestInstallment->loan->bank_id);
-                $bank_loan_account =  DB::table('bank_coa as b')
-                                        ->leftJoin('pms.chart_of_accounts as coa','b.ltl_interest_acc_id','coa.id')
-                                        ->where([['b.bank_id',$bank->bank_id],['b.unit_id',$bank->unit_id]])
-                                        ->select('b.*','coa.name','coa.code')
-                                        ->first();
+            $intetestInstallments->map(function($intetestInstallment) use (&$serial, $today) {  
+                // dd(collect($intetestInstallment->loan->installments)->where('installment_date', $today)->count() == 0);
+                if (collect($intetestInstallment->loan->installments)->where('installment_date', $today)->count() == 0) {
+                    // dump($intetestInstallment->toArray());
+                    $bank = BankAccount::with('chartOfAccount')->findOrFail($intetestInstallment->loan->bank_id);
+                    $bank_loan_account =  DB::table('bank_coa as b')
+                                            ->leftJoin('pms.chart_of_accounts as coa','b.ltl_interest_acc_id','coa.id')
+                                            ->where([['b.bank_id',$bank->bank_id],['b.unit_id',$bank->unit_id]])
+                                            ->select('b.*','coa.name','coa.code')
+                                            ->first();
 
-                if (is_null($bank_loan_account)) {
-                    throw new UserDisplayableException("Bank COA not set up yet.");
-                }
-                
-                foreach (['ltl_acc_id', 'ltl_interest_acc_id', 'ltl_interest_payable_acc_id'] as $o => $key) {
-                    if (is_null(collect($bank_loan_account)->toArray()[$key]) || collect($bank_loan_account)->toArray()[$key] == '') {
-                        throw new UserDisplayableException("Long term loan ledger account is not set up yet.");
+                    if (is_null($bank_loan_account)) {
+                        throw new UserDisplayableException("Bank COA not set up yet.");
                     }
+                    
+                    foreach (['ltl_acc_id', 'ltl_interest_acc_id', 'ltl_interest_payable_acc_id'] as $o => $key) {
+                        if (is_null(collect($bank_loan_account)->toArray()[$key]) || collect($bank_loan_account)->toArray()[$key] == '') {
+                            throw new UserDisplayableException("Long term loan ledger account is not set up yet.");
+                        }
+                    }
+
+                    $rate = getExchangeRates($intetestInstallment->loan->currency_id, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
+                    $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
+                    $exchangeRate = isset($rate['rates'][$exchangeRateId]['rate']) ? $rate['rates'][$exchangeRateId]['rate'] : 1;
+
+                    $principal = number_format((int)$intetestInstallment->loan->principal * $exchangeRate,2,'.','');
+
+                    if (!auth()->user()) {
+                        $departmentId = User::find($intetestInstallment->loan->created_by)->employee['as_department_id'];
+                    } else {
+                        $departmentId = auth()->user()->employee['as_department_id'];
+                    }
+            
+                    $cost_center = $this->financeService->cost_center_by_unit_dept($bank->unit_id, $departmentId);
+
+                    $json_data = (object)[
+                        'source_point' => 'LONG TERM LOAN',
+                        'show_json_data' => 1,
+                        'details' => [
+                            ['key'=> 'LOAN CODE','value'=> $intetestInstallment->loan->code],
+                            ['key'=> 'BANK','value'=> $bank->bank_name],
+                            ['key'=> 'PRINCIPAL AMOUNT','value'=> $principal],
+                            ['key'=> 'INTEREST RATE','value'=> $intetestInstallment->loan->interest_rate],
+                            ['key'=> 'PROVISION TYPE','value'=> 'MONTHLY'],
+                            ['key'=> 'PROVISION NO','value'=> $intetestInstallment->provision_no],
+                            ['key'=> 'PROVISION DATE','value'=> $intetestInstallment->porvision_date],
+                            ['key'=> 'NUMBER OF DAYS','value'=> $intetestInstallment->number_of_days],
+                            ['key'=> 'PROVISION TYPE','value'=> 'INTEREST PROVISION'],
+                            ['key'=> 'PROVISION AMOUNT','value'=> $intetestInstallment->amount],
+                            ['key'=> 'TOTAL QUARTER','value'=> $intetestInstallment->loan->total_quarter],
+                            ['key'=> 'ONLY INTEREST QUARTER','value'=> $intetestInstallment->loan->grace_period_quarter],
+                            ['key'=> 'INITIAL TOTAL INTEREST AMOUNT','value'=> $intetestInstallment->loan->interest_amount],
+                            ['key'=> 'GRACE PERIOD','value'=> $intetestInstallment->loan->grace_period],
+                            ['key'=> 'LOAN PERIOD','value'=> $intetestInstallment->loan->loan_period],
+                            ['key'=> 'DRAW DATE','value'=> $intetestInstallment->loan->start_date],
+                            ['key'=> 'MATURITY DATE','value'=> $intetestInstallment->loan->end_date],
+                            ['key'=> 'CURRENCY','value'=> $intetestInstallment->loan->currency],
+                            ['key'=> 'LOAN TYPE','value'=> $intetestInstallment->loan->loan_type],
+                        ],
+                        'subject_id' => $intetestInstallment->id,
+                        'subject_type' => 'ltl monthly interest provision'
+                    ];
+
+                    $loanCode = $intetestInstallment->loan->code;
+
+                    $item_data = [];
+                    array_push($item_data, [
+                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                        'chart_of_account_id' => $bank_loan_account->ltl_interest_acc_id,
+                        'debit' => $intetestInstallment->amount,
+                        'credit' => 0,
+                        'narration' => "LTL :: Code-$loanCode  @ ".$bank->chartOfAccount->name." [".$bank->chartOfAccount->code."]",
+                        'type' => 'ltl installment',
+                        'source' => $intetestInstallment->id,
+                    ]);
+                    
+                    array_push($item_data, [
+                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                        'chart_of_account_id' => $bank_loan_account->ltl_interest_payable_acc_id,
+                        'debit' => 0,
+                        'credit' => $intetestInstallment->amount,
+                        'narration' => "LTL :: $loanCode @ ".$bank_loan_account->name." [".$bank_loan_account->code."]",
+                        'type' => 'ltl installemtn',
+                        'source' => $intetestInstallment->id
+                    ]);
+                    $x = $this->_saveLedgerEntries(5, 
+                                                    date('Y-m-d H:i:s',strtotime($intetestInstallment->loan->start_date)), 
+                                                    1, 
+                                                    '', 
+                                                    "LTL Monthly Interest Provision", 
+                                                    $item_data,
+                                                    $exchangeRateId, 
+                                                    0, 
+                                                    0, 
+                                                    0, 
+                                                    getCostCentreCompany($cost_center->id), 
+                                                    $json_data);
+                    Log::info("SL: " . $serial . ' | ' . $x['entry']->id . ' Loan Code: ' . $intetestInstallment->loan->code . ' | interest');
+                    $serial++;
+
+                    $intetestInstallment->journal_master_id = $x['entry']->id;
+
+                    $intetestInstallment->save();
+
+                    Log::debug(print_r($x, true));
+
+                    return $x;
                 }
-
-                $rate = getExchangeRates($intetestInstallment->loan->currency_id, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
-                $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
-                $exchangeRate = isset($rate['rates'][$exchangeRateId]['rate']) ? $rate['rates'][$exchangeRateId]['rate'] : 1;
-
-                $principal = number_format((int)$intetestInstallment->loan->principal * $exchangeRate,2,'.','');
-
-                if (!auth()->user()) {
-                    $departmentId = User::find($intetestInstallment->loan->created_by)->employee['as_department_id'];
-                } else {
-                    $departmentId = auth()->user()->employee['as_department_id'];
-                }
-        
-                $cost_center = $this->financeService->cost_center_by_unit_dept($bank->unit_id, $departmentId);
-
-                $json_data = (object)[
-                    'source_point' => 'LONG TERM LOAN',
-                    'show_json_data' => 1,
-                    'details' => [
-                        ['key'=> 'LOAN CODE','value'=> $intetestInstallment->loan->code],
-                        ['key'=> 'BANK','value'=> $bank->bank_name],
-                        ['key'=> 'PRINCIPAL AMOUNT','value'=> $principal],
-                        ['key'=> 'INTEREST RATE','value'=> $intetestInstallment->loan->interest_rate],
-                        ['key'=> 'PROVISION TYPE','value'=> 'MONTHLY'],
-                        ['key'=> 'PROVISION NO','value'=> $intetestInstallment->provision_no],
-                        ['key'=> 'PROVISION DATE','value'=> $intetestInstallment->porvision_date],
-                        ['key'=> 'NUMBER OF DAYS','value'=> $intetestInstallment->number_of_days],
-                        ['key'=> 'PROVISION TYPE','value'=> 'INTEREST PROVISION'],
-                        ['key'=> 'PROVISION AMOUNT','value'=> $intetestInstallment->amount],
-                        ['key'=> 'TOTAL QUARTER','value'=> $intetestInstallment->loan->total_quarter],
-                        ['key'=> 'ONLY INTEREST QUARTER','value'=> $intetestInstallment->loan->grace_period_quarter],
-                        ['key'=> 'INITIAL TOTAL INTEREST AMOUNT','value'=> $intetestInstallment->loan->interest_amount],
-                        ['key'=> 'GRACE PERIOD','value'=> $intetestInstallment->loan->grace_period],
-                        ['key'=> 'LOAN PERIOD','value'=> $intetestInstallment->loan->loan_period],
-                        ['key'=> 'DRAW DATE','value'=> $intetestInstallment->loan->start_date],
-                        ['key'=> 'MATURITY DATE','value'=> $intetestInstallment->loan->end_date],
-                        ['key'=> 'CURRENCY','value'=> $intetestInstallment->loan->currency],
-                        ['key'=> 'LOAN TYPE','value'=> $intetestInstallment->loan->loan_type],
-                    ],
-                    'subject_id' => $intetestInstallment->id,
-                    'subject_type' => 'ltl monthly interest provision'
-                ];
-
-                $loanCode = $intetestInstallment->loan->code;
-
-                $item_data = [];
-                array_push($item_data, [
-                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                    'chart_of_account_id' => $bank_loan_account->ltl_interest_acc_id,
-                    'debit' => $intetestInstallment->amount,
-                    'credit' => 0,
-                    'narration' => "LTL :: Code-$loanCode  @ ".$bank->chartOfAccount->name." [".$bank->chartOfAccount->code."]",
-                    'type' => 'ltl installment',
-                    'source' => $intetestInstallment->id,
-                ]);
                 
-                array_push($item_data, [
-                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                    'chart_of_account_id' => $bank_loan_account->ltl_interest_payable_acc_id,
-                    'debit' => 0,
-                    'credit' => $intetestInstallment->amount,
-                    'narration' => "LTL :: $loanCode @ ".$bank_loan_account->name." [".$bank_loan_account->code."]",
-                    'type' => 'ltl installemtn',
-                    'source' => $intetestInstallment->id
-                ]);
-                $x = $this->_saveLedgerEntries(5, 
-                                                date('Y-m-d H:i:s',strtotime($intetestInstallment->loan->start_date)), 
-                                                1, 
-                                                '', 
-                                                "LTL Monthly Interest Provision", 
-                                                $item_data,
-                                                $exchangeRateId, 
-                                                0, 
-                                                0, 
-                                                0, 
-                                                getCostCentreCompany($cost_center->id), 
-                                                $json_data);
-                Log::info("SL: " . $serial . ' | ' . $x['entry']->id . ' Loan Code: ' . $intetestInstallment->loan->code . ' | interest');
-                $serial++;
-
-                $intetestInstallment->journal_master_id = $x['entry']->id;
-
-                $intetestInstallment->save();
-
-                Log::debug(print_r($x, true));
-
-                return $x;
             });
             // dump($intetestInstallment);
 

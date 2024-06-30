@@ -141,7 +141,7 @@ class LTLService
                 $draw->save();
             }
 
-            $this->_placeMonthlyProvisionables2($ltl);
+            $this->_placeMonthlyProvisionables($ltl);
 
             $data['status'] = 'success';
             $data['message'] = 'Data has been saved';

@@ -597,8 +597,14 @@ class StyleController extends Controller
                 $onJsonValue = ((array)json_decode($stl->unit_wise_stl_smv))[$ieUnit];
                 if ((float)$onJsonValue > 0 && (float)$stl->stl_smv != (float)$onJsonValue) {
                     $stl->stl_smv = (float)$onJsonValue;
-                    $stl->save();
                 }
+
+                $onJsonValue = ((array)json_decode($stl->unit_wise_production_smv))[$ieUnit];
+                if ((float)$onJsonValue > 0 && (float)$stl->production_smv != (float)$onJsonValue) {
+                    $stl->production_smv = (float)$onJsonValue;
+                }
+                
+                $stl->save();
             }
 
             // dd($stl);

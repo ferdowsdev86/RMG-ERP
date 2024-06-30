@@ -20,9 +20,9 @@
 
                             <div class="form-group mr-3">
                                 
-                                <a class="btn btn-primary btn-sm" href="ltl/process-payments">
+                                <!-- <a class="btn btn-primary btn-sm" href="ltl/process-payments">
                                     <i class="las la-plus-circle"></i> Installment Payment
-                                </a>
+                                </a> -->
                             </div>
                             <div class="form-group mr-3">
                                 
@@ -130,7 +130,7 @@
                                                                         <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                             @click="editItem(row)"><i class="ace-icon fa fa-edit text-info bigger-120"></i> <span class="text-black">Edit</span>
                                                                         </a>
-                                                                        <a href="javascript:" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        <a v-if="!row.is_settled" href="javascript:" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                             @click="viewItem(row, 1)"><i class="ace-icon fa fa-exchange text-success bigger-120"></i> <span class="text-black">Early Settlement</span>
                                                                         </a>
                                                                     </div>

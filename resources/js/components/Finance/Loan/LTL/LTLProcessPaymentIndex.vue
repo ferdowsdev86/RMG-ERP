@@ -100,7 +100,7 @@
                     </thead>
                 </table>
                 <template v-if="loan">
-                    <table class="table table-sm table-bordered">
+                    <table class="table table-sm table-bordered" v-if="loan.monthly_interests">
                         <thead>
                             <tr>
                                 <th class="text-center" colspan="6">
@@ -144,7 +144,7 @@
                             </template>
                         </tbody>
                     </table>
-                    <table class="table table-sm table-bordered">
+                    <table class="table table-sm table-bordered" v-if="loan.monthly_principals != undefined">
                         <thead>
                             <tr>
                                 <th class="text-center" colspan="6">

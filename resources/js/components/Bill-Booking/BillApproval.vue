@@ -107,7 +107,7 @@
                                                     </template>
                                                     <template v-else-if="column.type === 'text'">
                                                         <template v-if="column.key === 'unit'">
-                                                            {{ row.subject.unit.hr_unit_short_name }}
+                                                            {{ row.subject?.unit?.hr_unit_short_name || '' }}
                                                         </template>
                                                         <template v-else-if="column.key === 'department'">
                                                             {{ row.subject.department.hr_department_name }}

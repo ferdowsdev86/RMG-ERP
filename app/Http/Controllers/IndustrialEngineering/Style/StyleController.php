@@ -570,7 +570,7 @@ class StyleController extends Controller
                 'is_critical' => $request->is_critical,
                 'bulletin_file' => $filePath,
             ];
-            
+
             if ((int)$stl->stl_smv == 0) {
                 $updateData['stl_smv'] = $request->total_style_smv;
             } else if ($stl->ie_unit_id == $request->total_style_smv_unit){
@@ -579,9 +579,34 @@ class StyleController extends Controller
                 $updateData['stl_smv'] = $request->unit_wise_stl_smv[$unit];
             }   
             
-            $stl->update($updateData);            
-
+            $stl->update($updateData);
             
+            switch($stl->ie_unit_id) {
+                case 1:
+                    $ieUnit = 'mbm';
+                    break;
+                case 2:
+                    $ieUnit = 'ceil';
+                    break;
+                case 3:
+                    $ieUnit = 'aql';
+                    break;
+            }
+
+            if (isset($ieUnit)) {
+                $onJsonValue = ((array)json_decode($stl->unit_wise_stl_smv))[$ieUnit];
+                if ((float)$onJsonValue > 0 && (float)$stl->stl_smv != (float)$onJsonValue) {
+                    $stl->stl_smv = (float)$onJsonValue;
+                }
+
+                $onJsonValue = ((array)json_decode($stl->unit_wise_production_smv))[$ieUnit];
+                if ((float)$onJsonValue > 0 && (float)$stl->production_smv != (float)$onJsonValue) {
+                    $stl->production_smv = (float)$onJsonValue;
+                }
+                
+                $stl->save();
+            }
+
             // dd($stl);
             $notifyData["btn_link"] = url("merch/style/style_profile/" . $style_id);
 

@@ -720,57 +720,7 @@ class LTLService
             'narration' => "LTL :: $loanCode @ ".$bank->chartOfAccount->name." [".$bank->chartOfAccount->code."]",
             'type' => 'ltl installemtn',
             'source' => $ltl->id
-        ]); 
-
-        // array_push($item_data, [
-        //     'cost_centre_id' => $cost_center ? $cost_center->id : null,
-        //     'chart_of_account_id' => $bank_loan_account->ltl_interest_acc_id,
-        //     'debit' => $data['outstanding_payable'],
-        //     'credit' => 0,
-        //     'narration' => "LTL :: $loanCode @ ".$bank_loan_account->name." [".$bank_loan_account->code."]",
-        //     'type' => 'ltl early settlement',
-        //     'source' => $ltl->id
-        // ]);
-
-        // array_push($item_data, [
-        //     'cost_centre_id' => $cost_center ? $cost_center->id : null,
-        //     'chart_of_account_id' => $bank->chart_of_account_id,
-        //     'debit' => 0,
-        //     'credit' => $data['excise_duty'],
-        //     'narration' => "LTL :: $loanCode @ ".$bank_loan_account->name." [".$bank_loan_account->code."]",
-        //     'type' => 'ltl early settlement',
-        //     'source' => $ltl->id
-        // ]);
-
-        // array_push($item_data, [
-        //     'cost_centre_id' => $cost_center ? $cost_center->id : null,
-        //     'chart_of_account_id' => $bank_loan_account->ltl_interest_payable_acc_id,
-        //     'debit' => 0,
-        //     'credit' => $data['interest_payable'],
-        //     'narration' => "LTL :: Code-$loanCode  @ ".$bank->chartOfAccount->name." [".$bank->chartOfAccount->code."]",
-        //     'type' => 'ltl early settlement',
-        //     'source' => $ltl->id,
-        // ]);
-
-        // array_push($item_data, [
-        //     'cost_centre_id' => $cost_center ? $cost_center->id : null,
-        //     'chart_of_account_id' => $bank_loan_account->ltl_interest_payable_acc_id,
-        //     'debit' => $provisionAmount,
-        //     'credit' => 0,
-        //     'narration' => "LTL :: Code-$loanCode  @ ".$bank->chartOfAccount->name." [".$bank->chartOfAccount->code."]",
-        //     'type' => 'ltl early settlement',
-        //     'source' => $ltl->id,
-        // ]);
-
-        // array_push($item_data, [
-        //     'cost_centre_id' => $cost_center ? $cost_center->id : null,
-        //     'chart_of_account_id' => $bank->chart_of_account_id,
-        //     'debit' => 0,
-        //     'credit' => $paymentAmount,
-        //     'narration' => "LTL :: $loanCode @ ".$bank_loan_account->name." [".$bank_loan_account->code."]",
-        //     'type' => 'ltl early settlement',
-        //     'source' => $ltl->id
-        // ]);
+        ]);
 
         //dd($item_data);
 

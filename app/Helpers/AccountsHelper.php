@@ -443,7 +443,7 @@ function getAllGroupAndLedgers2($terms){
         $results .= '<li class="select2-results__option '.$spaces.' cursor-pointer" data-rid="'.$ftc->ca_id.'" id="select2-chart_of_account_id-result-iivy-'.$ftc->ca_id.'" role="option" data-select2-id="select2-chart_of_account_id-result-iivy-'.$ftc->ca_id.'">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;['.$ftc->ca_code.'] '.$ftc->ca_name.'</li>';
     };
 
-    return $testing_rslt;
+    return $results;
 
     return [
         'groups' => AccountGroup::with(['parent', 'accountClass', 'chartOfAccounts'])->get(),

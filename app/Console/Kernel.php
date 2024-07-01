@@ -49,6 +49,7 @@ class Kernel extends ConsoleKernel
         Commands\ExportTaxOracleTransfer::class,
         Commands\DadOracleTransfer::class,
         Commands\LeaseProvisionJournal::class,
+        Commands\CheckUnsatisfiedComplaints::class,
 
         // Commands\InsertProductStatusReportData::class,
         // Commands\FundPositionReport::class,
@@ -144,6 +145,8 @@ class Kernel extends ConsoleKernel
         // $schedule->command('loan:update-ltl-principla-with-draw-amount')->lastDayOfMonth('06:20');
         // $schedule->command('loan:ltl-monthly-provision')->lastDayOfMonth('06:30');
         // $schedule->command('loan:ltl-provision-payment')->lastDayOfMonth('07:00');
+
+        $schedule->command('complaints:check-unsatisfied')->daily();
     }
 
     /**

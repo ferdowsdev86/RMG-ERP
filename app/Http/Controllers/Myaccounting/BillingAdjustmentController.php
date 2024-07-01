@@ -12,6 +12,7 @@ use App\Models\PmsModels\EmployeeLedger;
 use App\Services\Finance\FinanceService;
 use App\Models\PmsModels\BillIOUAdjustment;
 use App\Models\PmsModels\Accounts\BillAdjustment;
+use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\PmsModels\HrDepartment;
 
 class BillingAdjustmentController extends BaseController
@@ -275,6 +276,7 @@ class BillingAdjustmentController extends BaseController
                 $ijo_no = implode(', ',$ijoData->pluck('ijo_no')->all());
                 $employee = collect($bills)->first()->creator;
                 $created_by = collect($bills)->first()->created_by;
+                $department_id = User::with('employee')->find($created_by)->employee->as_department_id;
                 $default_coa = accountDefaultSettings();
                 $grir_acc_id  = $default_coa['grir_account'];
                 $cash_acc_id  = $default_coa['cash_in_hand_account'];
@@ -510,7 +512,8 @@ class BillingAdjustmentController extends BaseController
                                 $lastIndex = end($unitIndex);
                                 $bill_list = [];
                                 foreach ($unit_wise_bills as $key => $unit_bills) {
-                                    $cost_center_id = $billsData[collect($unit_bills)->first()['id']]->ijo->cost_centre_id;
+
+                                    $cost_center_id = CostCentre::where(['hr_unit_id'=>$key,'hr_department_id'=>$department_id])->first()->id;
 
                                     foreach ($unit_bills as $bill) {
                                         $billData = $billsData[$bill['id']] ?? [];

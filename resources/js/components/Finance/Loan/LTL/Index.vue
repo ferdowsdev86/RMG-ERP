@@ -1969,11 +1969,12 @@ export default {
         {
             await axios.put(`ltl/${this.editData.id}`, this.editData.installments)
                         .then(res => {
+                            console.log(res); 
                             if (res.data.status == 'success' && res.status == 200) {
                                 $.notify(res.data.message, res.data.status);
 
                                 this.editModal = false;
-                                this.editData = {};
+                                this.editData = {}; 
                             }
                             // this.btnLoader = false;
                             // this.btnDisable = false;

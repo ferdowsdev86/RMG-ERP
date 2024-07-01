@@ -189,16 +189,6 @@ export default {
                     width: '12px',
                 },
                 {
-                    title: "ID",
-                    type: "text",
-                    key: "associate_id",
-                    isVisible: true,
-                    isFilter: false,
-                    orderable: true,
-                    textAlign: 'center',
-                    width: '70px',
-                },
-                {
                     title: "Name",
                     type: "text",
                     key: "associate_id",
@@ -255,6 +245,25 @@ export default {
                     render: row => row.publish_personal_info == 'Yes' ? 'Agree' : 'Disagree',
                 },
                 {
+                    title: "Feedback",
+                    type: "text",
+                    key: "satisfied",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                },
+                {
+                    title: "Sent Management",
+                    type: "text",
+                    key: "send_to_management",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                    render: row => row.send_to_management == 'Yes' ? 'Yes' : 'No',
+                },
+                {
                     title: "Status",
                     type: "custom-html",
                     key: "status",
@@ -283,6 +292,12 @@ export default {
                             label: "Comments",
                             icon: "fa-comments",
                             action: this.commentAction,
+                            disabled: row => false
+                        },
+                        {
+                            label: "Send To Management",
+                            icon: "fa-send",
+                            action: this.sendToManagement,
                             disabled: row => false
                         },
                     ]
@@ -315,17 +330,33 @@ export default {
         complainStatus(row) {
             if (row.status != null) {
                 if (row.status === 'Approved') {
-                    return `<button type="button" class="btn btn-success btn-sm">${row.status}</button>`;
+                    return `<button type="button" class="btn btn-success btn-sm">Accepted</button>`;
                 } else if (row.status === 'Declined') {
                     return `<button type="button" class="btn btn-danger" btn-sm>${row.status}</button>`;
                 } else {
                     return `<select id="status-${row.id}" class="form-control">
                             <option value="0">Pending</option>
-                            <option value="1">Approve</option>
+                            <option value="1">Accept</option>
                             <option value="2">Decline</option>
                         </select>`;
                 }
             }
+        },
+        sendToManagement(row) {
+            const url = `complain-status-send/${row.id}`;
+            axios.get(url)
+                .then(response => {
+                    if (response.status == 200) {
+                        $.notify('Status updated successfully','success');
+                        $('#id_' + row.id + ' .send_to_management').html('Yes');
+                    }else{
+                        $.notify('Failed to update','failed')
+                    }
+                })
+                .catch(error => {
+                    $.notify('Failed to update','failed')
+                    console.error('Error updating status:', error.message);
+                });
         },
         updateStatus(id, newStatus) {
             const url = `update-complain-status/${id}/${newStatus}`;

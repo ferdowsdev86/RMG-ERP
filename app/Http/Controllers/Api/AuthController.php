@@ -116,6 +116,10 @@ class AuthController extends Controller
 
     public function notification()
     {   
+        $bnNameById = DB::table('hr_employee_bengali as heb')
+                        ->select('u.id as user_id', 'heb.hr_bn_associate_name')
+                        ->leftJoin('users as u', 'u.associate_id', 'heb.hr_bn_associate_id')
+                        ->pluck('hr_bn_associate_name','user_id');
         $habi = DB::table('hr_as_basic_info')->where('associate_id', auth()->user()->associate_id)->first();
         $pending = DB::table('hr_leave_approval')
                             ->select('properties')
@@ -151,39 +155,66 @@ class AuthController extends Controller
         foreach ($approved as $approvedItem) {
             $approvedData = json_decode($approvedItem);
 
-            if (is_object($approvedData) && property_exists($approvedData, 'data') && is_object($approvedData->data)) {
+            if (is_object($approvedData) && property_exists($approvedData, 'data')) {
                 $notification = new \stdClass();
                 $notifiableId = $approvedData->notifiable_id;
                 $notifiableType = $approvedData->notifiable_type;
                 $data = $approvedData->data;
-                $createdBy = $this->user_by_id($data->created_by);
+                $createdByEn = isset($data->created_by) ? $this->user_by_id($data->created_by) : null;
+                $approvedByEn = isset($data->approved_by) ? $this->user_by_id($data->approved_by) : null;
+                $declinedByEn = isset($data->declined_by) ? $this->user_by_id($data->declined_by) : null;
 
                 switch ($notifiableType) {
                     case 'complain_comments':
                         $complain = Complain::find($notifiableId);
-                        $previousComments = $this->previousCommentsByComplain($complain->id, $data->id) ?? [];
-                        $notification->title = "$createdBy comments on your complain about {$complain->emp_name}.";
+                        $emp_name = $complain->emp_name ?? '';
+                        if (is_object($complain) && isset($complain->id)) {
+                            $previousComments = $this->previousCommentsByComplain($complain->id, $data->id) ?? []; 
+                        } else {
+                            $previousComments = [];
+                        }                        
+                        $notification->title = "$createdByEn comments on your complain about {$emp_name}.";
+                        $notification->title_bn = "{$bnNameById[$data->created_by]} মন্তব্য করেছেন আপনার অভিযোগের উপর {$emp_name} সম্পর্কে।";
                         $data->previousComments = $previousComments;
                         break;
 
+                    case 'complain_comments_create':
+                        $complain = Complain::find($notifiableId);
+                        $emp_name = $complain->emp_name ?? '';
+                        $notification->title = "Dear user, Thank you for reaching out to us. We have received your complain and are working on it. We will soon update you on the progress.";
+                        $notification->title_bn = "প্রিয় সহকর্মী, আমাদের সাথে যোগাযোগ করার জন্য আপনাকে ধন্যবাদ। আমরা আপনার অভিযোগটি নিয়ে কাজ করছি। খুব দ্রুত, আমাদের পরবর্তী পদক্ষেপ আপনাকে জানিয়ে দেয়া হবে।";
+                        break;
+                        
                     case 'complain_comments_approve':
                         $complain = Complain::find($notifiableId);
-                        $notification->title = "$createdBy approved your complain about {$complain->emp_name}.";
+                        $emp_name = $complain->emp_name ?? '';
+                        $notification->title = "Dear User, We have started an investigation on your complaint we will soon update you on the findings and the result of the investigation.";
+                        $approvedBy = $data->approved_by ?? '';
+                        $notification->title_bn = "প্রিয় সহকর্মী, আমরা আপনার অভিযোগটির উপর ভিত্তি করে একটি তদন্ত শুরু করেছি। খুব শিঘ্রই আপনাকে তদন্তের ফলাফল জানিয়ে দেয়া হবে।";
                         break;
 
                     case 'complain_comments_decline':
                         $complain = Complain::find($notifiableId);
-                        $notification->title = "$createdBy declined your complain about {$complain->emp_name}.";
+                        $declinedByEn = isset($complain->declined_by) ? $this->user_by_id($complain->declined_by) : null;
+                        $emp_name = $complain->emp_name ?? '';
+                        $notification->title = "$declinedByEn declined your complain about {$emp_name}.";
+                        $declinedBy = $complain->declined_by ?? '';
+                        $notification->title_bn = "{$bnNameById[$declinedBy]}, {$emp_name} সম্পর্কে আপনার অভিযোগ বাতিল করেছেন.";
                         break;
 
-                    case 'leave_approval':
-                        $leave = LeaveApproval::find($notifiableId);
-                        if ($leave->status == 1) {
-                            $notification->title = "$createdBy approved your leave of {$data->start_date}.";
-                        } elseif ($leave->status == 2) {
-                            $notification->title = "$createdBy declined your leave of {$data->start_date}.";
-                        }
-                        break;
+                        case 'leave_approval':
+                            $leave = LeaveApproval::find($notifiableId);
+                            $createdBy = $data->created_by ?? '';                            
+                            $createdByBn = isset($bnNameById[$createdBy]) ? $bnNameById[$createdBy] : '';
+                        
+                            if ($leave->status == 1) {
+                                $notification->title = "$createdByEn approved your leave of {$data->start_date}.";
+                                $notification->title_bn = "{$createdByBn} আপনার {$data->start_date} তারিখের ছুটি অনুমোদন করেছেন।";
+                            } elseif ($leave->status == 2) {
+                                $notification->title = "$createdByEn declined your leave of {$data->start_date}.";
+                                $notification->title_bn = "{$createdByBn} আপনার {$data->start_date} তারিখের ছুটি বাতিল করেছেন।";
+                            }
+                            break;                        
 
                     default:
                         continue 2; // Skip this iteration if notifiable_type is not recognized

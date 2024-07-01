@@ -55,13 +55,13 @@ class LoanLTLProvisionPayment extends Command
     {
         DB::beginTransaction();
         $now = Carbon::now()->format('Y-m-d');
-        // $now = '2026-02-23';
+        //$now = '2024-12-26';
         
         try {
             $installments = LTLInstallment::with(['ltl', 'ltl.installments'])
                                             // ->where('ltl_id', 51)
                                             ->where('installment_date', $now);
-                                            // ->where('installment_date', '<=', $now);
+                                            //->where('installment_date', '<=', $now);
                                             // dd($installments->get()->toArray());
             // dd($installments->exists());
             if ($installments->exists()) {
@@ -163,8 +163,9 @@ class LoanLTLProvisionPayment extends Command
                 ['key'=> 'LOAN CODE','value'=> $installemnt->ltl->code],
                 ['key'=> 'BANK','value'=> $bank->bank_name],
                 ['key'=> 'PRINCIPAL AMOUNT','value'=> $principal],
-                ['key'=> 'INTEREST RATE','value'=> $installemnt->ltl->interest_rate],
-                ['key'=> 'INSTALLMENT TYPE','value'=> 'Quarterly'],
+                ['key'=> 'INTEREST RATE','value'=> $installemnt->interest_rate],
+                ['key'=> 'NUMBER OF DAYS','value'=> $installemnt->number_of_days],
+                ['key'=> 'INSTALLMENT TYPE','value'=> strtoupper($installemnt->ltl->payment_frequency)],
                 ['key'=> 'INSTALLMENT NO','value'=> $installemnt->installment_no],
                 ['key'=> 'INSTALLMENT DATE','value'=> $installemnt->installment_date],
                 ['key'=> 'PAYMENT TYPE','value'=> 'INTEREST PAYMENT'],
@@ -315,7 +316,7 @@ class LoanLTLProvisionPayment extends Command
                 ['key'=> 'LOAN CODE','value'=> $installemnt->ltl->code],
                 ['key'=> 'BANK','value'=> $bank->bank_name],
                 ['key'=> 'PRINCIPAL AMOUNT','value'=> $principal],
-                ['key'=> 'INTEREST RATE','value'=> $installemnt->ltl->interest_rate],
+                ['key'=> 'INTEREST RATE','value'=> $installemnt->interest_rate],
                 ['key'=> 'INSTALLMENT TYPE','value'=> 'Quarterly'],
                 ['key'=> 'INSTALLMENT NO','value'=> $installemnt->installment_no],
                 ['key'=> 'INSTALLMENT DATE','value'=> $installemnt->installment_date],

@@ -87,7 +87,7 @@
                                         <th>Category</th>
                                         <th>Product</th>
                                         <th>UOM</th>
-                                        <th>Unit Price</th>
+                                        {{-- <th>Unit Price</th> --}}
                                         <th>Po Qty</th>
                                         <th>Prv.Rcv Qty</th>
                                         <th>Challan Qty</th>

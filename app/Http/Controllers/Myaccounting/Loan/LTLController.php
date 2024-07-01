@@ -199,12 +199,12 @@ class LTLController extends Controller
         });
 
         DB::table('pms.ltl_interest_provisions')->insert($insterestProvisions);
-        if($ltl->payment_frequency == 'quarterly'){
-            $qry = DB::table('pms.ltl_interest_provisions')->select('ltl_installment_id as id', DB::raw("sum(amount) as amount"))->where('ltl_installment_id', '>=', $ltl->installment_id)->groupBy('ltl_installment_id')->get();
-            foreach($qry as $ftc){
-                DB::table("pms.ltl_installments")->where('id', $ftc->id)->update(['interest' => number_format($ftc->amount, 2, '.', '')]);
-            }    
-        }        
+        // if($ltl->payment_frequency == 'quarterly'){
+        //     $qry = DB::table('pms.ltl_interest_provisions')->select('ltl_installment_id as id', DB::raw("sum(amount) as amount"))->where('ltl_installment_id', '>=', $ltl->installment_id)->groupBy('ltl_installment_id')->get();
+        //     foreach($qry as $ftc){
+        //         DB::table("pms.ltl_installments")->where('id', $ftc->id)->update(['interest' => number_format($ftc->amount, 2, '.', '')]);
+        //     }
+        // }
     }
 
     public function activate(LTL $ltl) 

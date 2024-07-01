@@ -176,7 +176,9 @@ class LTLController extends Controller
                 $date2 = new \DateTime(date('Y-m-d',strtotime($monthEnd.' +1 day')));
                 $days  = $date2->diff($date1)->format('%a');
 
-                $perDayInterest = (float)$installment->interest / ($ltl->payment_frequency == 'monthly' ? 30 : ($ltl->payment_frequency == 'quarterly' ? 90 : 0));
+                $payment_frequency = ($ltl->payment_frequency == 'monthly' ? 30 : ($ltl->payment_frequency == 'quarterly' ? 90 : 0));
+
+                $perDayInterest = (float)$installment->interest / $payment_frequency;
                 $insterestProvisions[] = [
                     'ltl_id' => $ltlId,
                     'provision_no' => $provisionNo,

@@ -182,8 +182,10 @@ class LTLService
                 $days  = $date2->diff($date1)->format('%a');
                 $totalDaysInQuarter += $days;
 
-                $perDayInterest = (float)$installment->interest / 90;
-                $perDayPrincipal = (float)$installment->principal / 90;
+                $payment_frequency = ($ltl->payment_frequency == 'monthly' ? 30 : ($ltl->payment_frequency == 'quarterly' ? 90 : 0));
+
+                $perDayInterest = (float)$installment->interest / $payment_frequency;
+                $perDayPrincipal = (float)$installment->principal / $payment_frequency;
 
                 $insterestProvisions[] = [
                     'ltl_id' => $ltlId,
@@ -246,8 +248,10 @@ class LTLService
                 $days  = $date2->diff($date1)->format('%a');
                 $totalDaysInQuarter += $days;
 
-                $perDayInterest = (float)$installment->interest / 90;
-                $perDayPrincipal = (float)$installment->principal / 90;
+                $payment_frequency = ($ltl->payment_frequency == 'monthly' ? 30 : ($ltl->payment_frequency == 'quarterly' ? 90 : 0));
+
+                $perDayInterest = (float)$installment->interest / $payment_frequency;
+                $perDayPrincipal = (float)$installment->principal / $payment_frequency;
 
                 // if (isset($insterestProvisions[$monthEnd->format('Y-m-d')])) {
                 //     continue;
@@ -709,7 +713,7 @@ class LTLService
             'debit' => $data['interest_payable'],
             'credit' => 0,
             'narration' => "LTL :: $loanCode @ ".$bank_loan_account->name1." [".$bank_loan_account->code1."]",
-            'type' => 'ltl installemtn',
+            'type' => 'ltl installment',
             'source' => $ltl->id
         ]); 
         

@@ -160,7 +160,7 @@ class LoanLTLMonthlyProvision extends Command
                         'source' => $intetestInstallment->id
                     ]);
                     $x = $this->_saveLedgerEntries(5, 
-                                                    date('Y-m-d H:i:s',strtotime($intetestInstallment->loan->start_date)), 
+                                                    date('Y-m-d H:i:s',strtotime($today)), 
                                                     1, 
                                                     '', 
                                                     "LTL Monthly Interest Provision", 

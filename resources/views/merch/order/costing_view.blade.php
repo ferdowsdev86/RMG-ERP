@@ -710,12 +710,12 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
+                                                @php $postCM = 0; @endphp
                                                 @if (!empty($other_cost))
                                                     @if ($other_cost->agent_fob != 0)
                                                         @if (count($poCatMcatFabs) > 0)
                                                             @php
                                                                 $netFab = 0;
-                                                                $postCM = 0;
                                                             @endphp
                                                             @foreach ($poCatMcatFabs as $poCatMcat)
                                                                 @php
@@ -750,7 +750,7 @@
                                                                     </td>
                                                                     <td width="80"> {{ $poCatMcat['uom'] }}</td>
 
-                                                                    <td>{{ $thisUnit }}</td>
+                                                                    <td>{{ round($thisUnit,4) }}</td>
                                                                     <th>{{ $totalPrice }}</th>
                                                                     <td width="80"> {{ $poCatMcat['precost_req_qty'] }}
                                                                         </td>
@@ -771,6 +771,9 @@
                                                                             0.0000
                                                                             @else
                                                                             <a class="{{ $totalPrice - $poCatMcat['pi_total_price'] >= 0?'text-success':'text-red' }}">
+                                                                                @php
+                                                                                    $postCM += round($totalPrice - $poCatMcat['pi_total_price'], 4);
+                                                                                @endphp
                                                                                 {{ round($totalPrice - $poCatMcat['pi_total_price'], 4) }}
                                                                             </a>
                                                                             @endif
@@ -835,8 +838,7 @@
                                                                     <td width="80">
                                                                         {{ $poCatMcat['uom'] }}</td>
 
-                                                                    <td>
-                                                                        {{ $thisUnit }} </td>
+                                                                    <td>{{ round($thisUnit,4) }}</td>
                                                                     <th>{{ $totalPrice }}</th>
                                                                     <td width="80"> {{ $poCatMcat['precost_req_qty'] }}</td>
                                                                     <td width="80"> {{ $poCatMcat['precost_value'] }}</td>
@@ -918,7 +920,7 @@
                                                                     </td>
                                                                     <td width="80">{{ $poCatMcat['uom'] }}</td>
 
-                                                                    <td>{{ $thisUnit }} </td>
+                                                                    <td>{{ round($thisUnit,4) }}</td>
                                                                     <th>{{ $totalPrice }}</th>
                                                                     <td width="80"> {{ $poCatMcat['precost_req_qty'] }}</td>
                                                                     <td width="80"> {{ $poCatMcat['precost_value'] }}</td>
@@ -937,6 +939,9 @@
                                                                             0.0000
                                                                             @else
                                                                             <a class="{{ $totalPrice - $poCatMcat['pi_total_price'] >= 0?'text-success':'text-red' }}">
+                                                                                @php
+                                                                                    $postCM += round($totalPrice - $poCatMcat['pi_total_price'], 4);
+                                                                                @endphp
                                                                                 {{ round($totalPrice - $poCatMcat['pi_total_price'], 4) }}
                                                                             </a>
                                                                             @endif

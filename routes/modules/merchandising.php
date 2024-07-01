@@ -1199,3 +1199,10 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::get('/sub-contract-order-list', 'SubContractController@orderList');
 });
 /*End :: Sub Contract*/
+
+// reconciliation
+Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+    Route::resource('/reconciliation', 'ReconciliationController');
+    Route::post('/reconciliation-report', 'ReconciliationController@report');
+});
+

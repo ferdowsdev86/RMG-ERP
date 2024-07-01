@@ -131,6 +131,7 @@ class LTLController extends Controller
                 'interest_rate' => $installments[0]['interest_rate'],
                 'interest' => $installments[0]['interest'],
                 'installment_no' => $installment_no,
+                'payment_frequency' => $ltl->payment_frequency,
                 'installment_id' => $installments[0]['id']
             ];
 
@@ -175,7 +176,9 @@ class LTLController extends Controller
                 $date2 = new \DateTime(date('Y-m-d',strtotime($monthEnd.' +1 day')));
                 $days  = $date2->diff($date1)->format('%a');
 
-                $perDayInterest = (float)$installment->interest / 90;
+                $payment_frequency = ($ltl->payment_frequency == 'monthly' ? 30 : ($ltl->payment_frequency == 'quarterly' ? 90 : 0));
+
+                $perDayInterest = (float)$installment->interest / $payment_frequency;
                 $insterestProvisions[] = [
                     'ltl_id' => $ltlId,
                     'provision_no' => $provisionNo,
@@ -196,10 +199,12 @@ class LTLController extends Controller
         });
 
         DB::table('pms.ltl_interest_provisions')->insert($insterestProvisions);
-        $qry = DB::table('pms.ltl_interest_provisions')->select('ltl_installment_id as id', DB::raw("sum(amount) as amount"))->where('ltl_installment_id', '>=', $ltl->installment_id)->groupBy('ltl_installment_id')->get();
-        foreach($qry as $ftc){
-            DB::table("pms.ltl_installments")->where('id', $ftc->id)->update(['interest' => number_format($ftc->amount, 2, '.', '')]);
-        }
+        // if($ltl->payment_frequency == 'quarterly'){
+        //     $qry = DB::table('pms.ltl_interest_provisions')->select('ltl_installment_id as id', DB::raw("sum(amount) as amount"))->where('ltl_installment_id', '>=', $ltl->installment_id)->groupBy('ltl_installment_id')->get();
+        //     foreach($qry as $ftc){
+        //         DB::table("pms.ltl_installments")->where('id', $ftc->id)->update(['interest' => number_format($ftc->amount, 2, '.', '')]);
+        //     }
+        // }
     }
 
     public function activate(LTL $ltl) 
@@ -338,8 +343,10 @@ class LTLController extends Controller
             $paidInstallmentAmount = $ltl->installments->where('principal_journal_master_id', '!=', NULL)->sum('principal'); // already paid
             $paidInterestAmount = $ltl->installments->where('interest_journal_master_id', '!=', NULL)->sum('interest');
 
-            $lastInterestProvision = LTLMonthlyInterest::whereLtlId($id)->whereNotNull('journal_master_id')->orderBy('id', 'desc')->first();
-            $startDate = Carbon::parse($lastInterestProvision->porvision_date);
+            $last_instalment_date = Carbon::parse($ltl->installments->where('interest_journal_master_id', '!=', NULL)->max('installment_date'))->format('Y-m-d');
+
+            $lastInterestProvision = LTLMonthlyInterest::whereLtlId($id)->whereNull('journal_master_id')->orderBy('id', 'asc')->first();
+            $startDate = Carbon::parse($last_instalment_date);
             $endDate = Carbon::parse($request->early_settlement_date);
 
             $outstanding_payable = $ltl->installments->whereNotNull('interest_journal_master_id')->min('outstanding');
@@ -348,21 +355,22 @@ class LTLController extends Controller
             $dateDifferent = $startDate->diffInDays($endDate);
             //calculation of interest payable
             $interest_payable = $lastInterestProvision->amount / $lastInterestProvision->number_of_days * $dateDifferent;
+            //dd($lastInterestProvision->amount.' '.$lastInterestProvision->number_of_days.' '.$dateDifferent);
             //$interest_payable = ($outstanding_payable * ($ltl->interest_rate/100)) / 360 * $dateDifferent;
 
-            $last_instalment_date = Carbon::parse($ltl->installments->where('interest_journal_master_id', '!=', NULL)->max('installment_date'))->addDay()->format('Y-m-d');
+            $last_instalment_date2 = Carbon::parse($ltl->installments->where('interest_journal_master_id', '!=', NULL)->max('installment_date'))->addDay()->format('Y-m-d');
             // dd($last_instalment_date);
-            $interest_provision = LTLMonthlyInterest::whereLtlId($id)->where('journal_master_id', '!=', NULL)->whereBetween('porvision_date', [$last_instalment_date, $early_settlement_date])->sum('amount');
+            $interest_provision = LTLMonthlyInterest::whereLtlId($id)->where('journal_master_id', '!=', NULL)->whereBetween('porvision_date', [$last_instalment_date2, $early_settlement_date])->sum('amount');
             // dd($interest_provision);
 
 
             $data['interest_rate'] = $lastInterestProvision->interest_rate;
             $data['interest_payable'] = $interest_payable;
             $data['outstanding_payable'] = $outstanding_payable;
-            $data['excise_duty'] = $excise_duty;
-            $data['payment_amount'] = $excise_duty + $outstanding_payable + $interest_payable + $interest_provision;
+            $data['excise_duty'] = $excise_duty;            
             $data['settlement_date'] = $early_settlement_date;
             $data['interest_provision'] = $interest_provision;//$paidInterestAmount;
+            $data['payment_amount'] = $excise_duty + $outstanding_payable + $interest_payable + $interest_provision;
 
             $journalEntry = $this->ltlService->processEarlySettle($ltl, $data);
             //dd($journalEntry);
@@ -474,7 +482,8 @@ class LTLController extends Controller
         try {
             $lastDrawableDate = Carbon::parse($ltl->start_date)->addDays($ltl->grace_period * 360);
             
-            if ($lastDrawableDate->lt(Carbon::now())) {  // if last drawable date is less than current date
+            //if ($lastDrawableDate->lt(Carbon::now())) {  // if last drawable date is less than current date
+            if ($request['draw_date'] > $lastDrawableDate) {  // if last drawable date is less than current date
                 throw new UserDisplayableException('You can not be able to draw amount a the last drawable date is: ' . $lastDrawableDate->format('Y-m-d'));
             }
 

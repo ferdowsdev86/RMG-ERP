@@ -164,7 +164,6 @@ class LoanLTLProvisionPayment extends Command
                 ['key'=> 'BANK','value'=> $bank->bank_name],
                 ['key'=> 'PRINCIPAL AMOUNT','value'=> $principal],
                 ['key'=> 'INTEREST RATE','value'=> $installemnt->interest_rate],
-                ['key'=> 'NUMBER OF DAYS','value'=> $installemnt->number_of_days],
                 ['key'=> 'INSTALLMENT TYPE','value'=> strtoupper($installemnt->ltl->payment_frequency)],
                 ['key'=> 'INSTALLMENT NO','value'=> $installemnt->installment_no],
                 ['key'=> 'INSTALLMENT DATE','value'=> $installemnt->installment_date],

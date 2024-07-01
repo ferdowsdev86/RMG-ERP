@@ -190,7 +190,7 @@ class BillApprovalController extends Controller
                             $bill_status = $request->status == 5 ? 21 : 20;
                             $comment = $request->status == 5 ? ($request->comment ? $request->comment : 'Approved') : 'Rejected';
                         }
-                        if(auth()->user()->canany(['TT RTGS Level Four']) && $billReceive->status == 21)
+                        if(auth()->user()->canany(['TT RTGS Level Four']) && in_array($billReceive->status,[19,21]))
                         {
                             $approval_status = $request->status == 5 ? 1 : 2;
                             $bill_status = $request->status == 5 ? 22 : 23;

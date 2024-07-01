@@ -20,9 +20,9 @@
 
                             <div class="form-group mr-3">
                                 
-                                <a class="btn btn-primary btn-sm" href="ltl/process-payments">
+                                <!-- <a class="btn btn-primary btn-sm" href="ltl/process-payments">
                                     <i class="las la-plus-circle"></i> Installment Payment
-                                </a>
+                                </a> -->
                             </div>
                             <div class="form-group mr-3">
                                 
@@ -125,12 +125,12 @@
                                                                             @click="viewDraws(row)"><i class="ace-icon fa fa-eye text-success bigger-120"></i> <span class="text-black">Draws</span>
                                                                         </a>
                                                                         <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                            @click="viewItem(row)"><i class="ace-icon fa fa-eye text-warning bigger-120"></i> <span class="text-black">View</span>
+                                                                            @click="viewItem(row, '')"><i class="ace-icon fa fa-eye text-warning bigger-120"></i> <span class="text-black">View</span>
                                                                         </a>
                                                                         <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                             @click="editItem(row)"><i class="ace-icon fa fa-edit text-info bigger-120"></i> <span class="text-black">Edit</span>
                                                                         </a>
-                                                                        <a href="javascript:" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        <a v-if="!row.is_settled" href="javascript:" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                             @click="viewItem(row, 1)"><i class="ace-icon fa fa-exchange text-success bigger-120"></i> <span class="text-black">Early Settlement</span>
                                                                         </a>
                                                                     </div>
@@ -512,7 +512,7 @@
                                             </tr>
                                         </tbody>
                                     </table>
-                                    <table class="table table-bordered table-sm" v-if="!early_settlement_view">
+                                    <table class="table table-bordered table-sm" v-if="early_settlement_view == ''">
                                         <thead>
                                             <tr>
                                                 <th class="text-right table-title">Installment No.</th>
@@ -565,21 +565,25 @@
                                     </table>
                                 </div>
 
-                                <div class="row pt-3"> 
-                                    <label class="col-md-4 col-form-label text-right">Settlement Date</label>
-                                    <div class="col-md-8">
-                                        <input type="date" class="form-control" v-model="early_settlement_date">
+                                <template v-if="early_settlement_view">
+                                    <div class="row pt-3"> 
+                                        <label class="col-md-4 col-form-label text-right">Settlement Date</label>
+                                        <div class="col-md-8">
+                                            <input type="date" class="form-control" v-model="fields.early_settlement_date">
+                                        </div>
                                     </div>
-                                </div>
-                                <div class="row pt-2">
-                                    <label class="col-md-4 col-form-label text-right">Excise Due</label>
-                                    <div class="col-md-8">
-                                        <input class="form-control" v-model="excise_duty">
-                                    </div>
-                                </div>
+                                    <div class="row pt-2">
+                                        <label class="col-md-4 col-form-label text-right">Excise Due</label>
+                                        <div class="col-md-8">
+                                            <input class="form-control" v-model="fields.excise_duty">
+                                        </div>
+                                    </div>    
+                                </template>
+                                
                                 <div class="row pt-3">
                                     <div class="col-md-12 text-right">
                                         <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="viewModal = false"><i class="las la-times"></i> Close</button>
+                                        <button type="button" class="btn btn-sm btn-success"  @click="earlySettle()" :disabled="btnLoader" v-if="early_settlement_view == 1"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i> Save</button>
                                     </div>
                                 </div>
                             </div>
@@ -1900,15 +1904,15 @@ export default {
         },
         viewItem(data, ev_sts = null) {
             console.log(ev_sts);
-            if(ev_sts){
-                this.early_settlement_view = ev_sts;
-            }
+            this.early_settlement_view = ev_sts;
+
             this.viewData = {};
             this.modalType = 'Details';
             this.modalTitle = `LTL ${data.code} Details`;
 
             axios.get(`ltl/${data.id}`)
                 .then(res => {
+                    console.log(res);
                     this.viewData = res.data
                     this.viewModal = true;
                 })
@@ -1934,15 +1938,43 @@ export default {
                     console.log(err)
                 })
         },
+        async earlySettle(){
+            //console.log(this.fields.early_settlement_date+", "+this.fields.excise_duty+", "+this.viewData.id);
+
+            this.btnLoader = true;
+            this.btnDisable = true;
+
+            await axios.post(`ltl/early-settle/${this.viewData.id}`, {
+                'early_settlement_date': this.fields.early_settlement_date,
+                'excise_duty': this.fields.excise_duty
+            })
+                .then(res => {
+                    if (res.data.type == 'success' && res.status == 200) {
+                        $.notify(res.data.message, res.data.type);
+                        this.viewData = {};
+                        this.viewModal = false;
+
+                        this.btnLoader = false;
+                        this.btnDisable = false;  
+                        this.getListData();
+                    }
+                })
+                .catch(err => {
+                    $.notify('Unable to update', 'error')
+                    console.log(err);
+                });
+
+        },
         async update()
         {
             await axios.put(`ltl/${this.editData.id}`, this.editData.installments)
                         .then(res => {
+                            console.log(res); 
                             if (res.data.status == 'success' && res.status == 200) {
                                 $.notify(res.data.message, res.data.status);
 
                                 this.editModal = false;
-                                this.editData = {};
+                                this.editData = {}; 
                             }
                             // this.btnLoader = false;
                             // this.btnDisable = false;

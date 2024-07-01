@@ -44,7 +44,7 @@ class BillingMasterController extends BaseController
     public function bill_po_list()
     {
         $regularPurchase = PurchaseOrder::whereHas('relGoodReceiveNote')->with('relQuotation.relSuppliers')->where([['bill_status','<>',1],['is_send','yes']])->get();
-        $servicePurchase = PurchaseOrder::with(['relQuotation.relSuppliers'])->where([['bill_status','<>',1],['is_send','yes']])->get();
+        $servicePurchase = PurchaseOrder::with(['relQuotation.relSuppliers'])->where([['bill_status','<>',1],['is_send','yes'],['type',2]])->get();
         $purchaseOrders  = collect($regularPurchase)->merge($servicePurchase);
         return response()->json($purchaseOrders);
     }

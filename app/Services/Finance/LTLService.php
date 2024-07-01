@@ -652,7 +652,7 @@ class LTLService
                 ['key'=> 'PRINCIPAL AMOUNT','value'=> $principal],
                 ['key'=> 'INTEREST RATE','value'=> $data['interest_rate']],
                 ['key'=> 'INSTALLMENT TYPE','value'=> $ltl->payment_frequency],
-                ['key'=> 'Settlement DATE','value'=> $data['settlement_date']],
+                ['key'=> 'SETTLEMENT DATE','value'=> $data['settlement_date']],
                 ['key'=> 'PAYMENT TYPE','value'=> 'Early Settlement'],
                 ['key'=> 'PAYMENT AMOUNT','value'=> $data['payment_amount']],
                 ['key'=> 'TOTAL QUARTER','value'=> $ltl->total_quarter],

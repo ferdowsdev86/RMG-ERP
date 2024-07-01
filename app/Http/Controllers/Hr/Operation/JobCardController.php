@@ -253,14 +253,17 @@ class JobCardController extends Controller
     public function getLateStartTime($unit,$shift_name,$date,$intime,$shift_start)
     {
         $getLateCount = HrLateCount::getUnitShiftIdWiseDateCheckExists($unit, $shift_name, $date);
-        // dd($getLateCount);
+        
         if($getLateCount == null){
             $getLateCount = hrLateCountCustomize::getUnitShiftWiseDateCheckExists($unit, $shift_name, $date);
             if($getLateCount != null){
                 $getLateCount->value = $getLateCount->time;
             }
         }
-        
+        if($getLateCount == null){
+            $getLateCount = HrLateCount::getUnitShiftIdWiseCheckExists($unit, $shift_name);
+        }
+
         if($getLateCount != null){
             if(date('Y-m-d', strtotime($date))>= $getLateCount->date_from && date('Y-m-d', strtotime($date)) <= $getLateCount->date_to){
                 $lateTime = $getLateCount->value;

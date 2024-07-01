@@ -2527,7 +2527,7 @@
         </div>
         <!-- End :: Order Po Details Report -->
 
-        <!-- Start :: TNA Report (Arman)-->
+        <!-- Start :: TNA Report -->
         <div v-else-if="fields.report_type === 'tna'">
             <div class="row" v-if="loader">
                 <div class="col">
@@ -2899,7 +2899,7 @@
             </div>
         </div>
         <!-- End :: TNA Report -->
-        <!-- Start :: BOM Monitoring Report (Fuad)-->
+        <!-- Start :: BOM Monitoring Report -->
         <div v-else-if="fields.report_type === 'bom_monitoring'">
             <div class="row" v-if="loader">
                 <div class="col">
@@ -2932,7 +2932,7 @@
         </div>
         <!-- End :: BOM Monitoring Report -->
 
-        <!-- Start :: BOM Monitoring Details Report (Fuad)-->
+        <!-- Start :: BOM Monitoring Details Report -->
         <div v-else-if="fields.report_type === 'bom_monitoring_detail_report'">
             <div class="row" v-if="loader">
                 <div class="col">
@@ -3223,7 +3223,7 @@
                                         <th class="sticky-head bg-primary" style="text-align:center;" v-if="resultData.category === '2'">PO Ex-Fty Date</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;" v-if="resultData.category === '2'">PO Qty</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Cutting</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;">Sweing</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Sewing</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Wash</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Finishing</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Packing</th>

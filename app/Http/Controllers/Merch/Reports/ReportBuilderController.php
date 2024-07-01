@@ -303,7 +303,7 @@ class ReportBuilderController extends Controller
                 }
             }
 
-            if ($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'order_details' || $input['report_type'] == 'pcd_incorrect' || $input['report_type'] == 'style_details' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'pi_details' || $input['report_type'] == 'shipment_plan') {
+            if ($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'order_details' || $input['report_type'] == 'order_reconciliation' || $input['report_type'] == 'pcd_incorrect' || $input['report_type'] == 'style_details' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'pi_details' || $input['report_type'] == 'shipment_plan') {
                 $getData = $data;
             } else {
                 $getData = $this->getFilterAll($input, $data);
@@ -1175,7 +1175,7 @@ class ReportBuilderController extends Controller
         }
 
         $erpOrders = collect(DB::table('mr_order_entry as a')
-            ->select('a.unit_id as unit', 'a.unit_change_status','a.order_id', 'a.bom_status','a.costing_status', 'a.order_code as order_no', 'a.order_qty', 'a.order_id', 'a.order_delivery_date as ex_factory_date', 'a.mr_season_se_id as season', 'c.stl_no as style', 'c.stl_img_link', 'a.mr_brand_br_id as brand', 'c.stl_smv as s_smv','c.production_smv as p_smv', 'bc.cm', 'a.order_month as month', 'a.order_year', 'a.lsa_status', 'a.pcd as pcd_date', DB::raw('substring(a.order_year,3,2) as year'), 'a.mr_buyer_b_id as buyer', 'a.order_id', 'c.stl_id', 'c.prd_type_id', 'c.gmt_id', 'a.mr_buyer_b_id as b_id','c.gender', 'c.stl_description as style_description', 'a.sales_contract_id',
+            ->select('a.unit_id as unit', 'a.unit_change_status','a.order_id', 'a.bom_status','a.costing_status', 'a.order_code as order_no', 'a.order_qty', 'a.order_id', 'a.order_delivery_date as ex_factory_date', 'a.mr_season_se_id as season', 'c.stl_no as style_name', 'c.stl_img_link', 'a.mr_brand_br_id as brand', 'c.stl_smv as s_smv','c.production_smv as p_smv', 'bc.cm as unit_pre_cm', 'bc.agent_fob as unit_fob', 'a.order_month as month', 'a.order_year', 'a.lsa_status', 'a.pcd as pcd_date', DB::raw('substring(a.order_year,3,2) as year'), 'a.mr_buyer_b_id as buyer', 'a.order_id', 'c.stl_id', 'c.prd_type_id', 'c.gmt_id', 'a.mr_buyer_b_id as b_id','c.gender', 'c.stl_description as style_description', 'a.sales_contract_id',
                 'c.unit_wise_stl_smv as stl_smv',
                 'c.unit_wise_production_smv as production_smv',
             )
@@ -1230,35 +1230,36 @@ class ReportBuilderController extends Controller
         
 
         $orderData = collect($erpOrders)->map(function ($q) use ($input,$units,$brands,$buyers,$seasons, $productType, $gmtType) {
+            $q->unit_id = $q->unit;
             $q->unit = isset($units[$q->unit]) ? $units[$q->unit]['hr_unit_short_name'] : $q->unit;
             $q->unit_name = isset($units[$q->unit]) ? $units[$q->unit]['hr_unit_name'] : $q->unit;
             $unitLower = strtolower($q->unit);
             $q->stl_smv = json_decode($q->stl_smv)->$unitLower??$q->s_smv;
             $q->production_smv = json_decode($q->production_smv)->$unitLower??$q->p_smv;
-
-            /*$q->buyer = isset($buyers[$q->buyer]) ? $buyers[$q->buyer]->b_shortname : $q->buyer;
+            $q->sewing_smv = $q->production_smv;
+            $q->buyer = isset($buyers[$q->buyer]) ? $buyers[$q->buyer]->b_shortname : $q->buyer;
             $q->buyer_name = isset($buyers[$q->buyer]) ? $buyers[$q->buyer]->b_name : $q->buyer;
             $q->brand = isset($brands[$q->brand]) ? $brands[$q->brand]->br_name : $q->brand;
             $q->season = isset($seasons[$q->season]) ? $seasons[$q->season]->se_name : $q->season;
             $q->product_type = $productType[$q->prd_type_id]->prd_type_name??'';
             $q->garment_type = $gmtType[$q->gmt_id]->gmt_name??'';
-            $q->orderCM = $orderFob[$q->order_id]->orderCM ?? 0;
-            $q->total_fob = $orderFob[$q->order_id]->orderFob ?? 0;
+            $q->total_fob = $q->unit_fob;
             $q->total_order_fob = $q->order_qty * $q->total_fob;
+            $q->cm = $q->unit_pre_cm;
             $q->total_order_cm = $q->order_qty * $q->cm;
             $q->month_year = $q->month.'-'.$q->year;
             // $q->wash_cm = $washCost[$q->order_id]->unit_price ?? 'N/A';
             // $q->wash = $washCost[$q->order_id]->unit_price ?? 0;
-            $q->total_order_wash = $q->order_qty * $q->wash;
-            $q->wash_type = '';
-            $q->wash_type_data = '';
+            // $q->total_order_wash = $q->order_qty * $q->wash;
+            // $q->wash_type = '';
+            // $q->wash_type_data = '';
             $q->ex_factory_date = ($q->ex_factory_date != null && $q->ex_factory_date != '')?date('Y-m-d', strtotime($q->ex_factory_date)):'';
-            $erp_file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
-            $q->sales_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
-            $q->file_no = !empty($erp_file_no)  ? $erp_file_no : '';
+            // $erp_file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
+            // $q->sales_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
+            // $q->file_no = !empty($erp_file_no)  ? $erp_file_no : '';
             if(isset($q->stl_id))
             {
-                if (isset($wash_types[$q->stl_id])) {
+                /*if (isset($wash_types[$q->stl_id])) {
                     if (isset($input['export']) && $input['export'] == 'excel') {
                         $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function ($c, $key) {
                             return rtrim(implode(', ', collect($c)->pluck('wash_name')->values()->all()), ',');
@@ -1273,7 +1274,7 @@ class ReportBuilderController extends Controller
                         })->values()->all();
                         $q->wash_type = rtrim(implode(', ', collect($q->wash_type_data)->pluck('name')->all()), ',');
                     }
-                }
+                }*/
             }
             if(file_exists( public_path().$q->stl_img_link)){
                 $q->stl_img_link = $q->stl_img_link;
@@ -1307,21 +1308,12 @@ class ReportBuilderController extends Controller
 
             $poliClass = '';
             $poliDisble = '';
-            if($totalPoQty == 0){
-                $poliClass = 'disabled-color';
-                $poliDisble = 'disabled';
-            }
+            
             $button .= '<a data-type="PO List" data-orderid="'.$q->order_id.'" class="dropdown-item btn btn-md iq-header popover-text order-new '.$poliClass.'"'.$poliDisble.'><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  PO List</a>';
 
             $button .= '<a data-type="Booking Report" data-orderid="'.$q->order_id.'" class="dropdown-item btn btn-md iq-header popover-text order-new"><i class="ace-icon las la-file-invoice icon-color-edit bigger-120"></i>  Booking Report</a>';
 
-            $unlClass = 'disabled-color';
-            $unlDisble = 'disabled';
-            if($totalPoQty == 0 && $q->costing_status == 1){
-                $unlClass = '';
-                $unlDisble = '';
-            }
-            $q->button = $button;*/
+            $q->button = $button;
             return $q;
         })->keyBy('order_id');
         
@@ -1349,7 +1341,6 @@ class ReportBuilderController extends Controller
         if (isset($input['file_no'])) {
             $file_no = $input['file_no'];
             $orderData = collect($orderData)->where('file_no',$file_no);
-
         }
         
         $orderId = collect($orderData)->pluck('order_id')->unique()->filter()->toArray();
@@ -1358,16 +1349,18 @@ class ReportBuilderController extends Controller
             ->select(
                 'd.pt_daily_line_target_id',
                 'd.order_id',
-                DB::raw('SUM(d.prod_qty) as prod_qty'),
+                DB::raw('SUM(d.prod_qty) as sewing_qty'),
                 'd.po_id',
                 'd.clr_id',
                 'd.mr_operation_type_id',
-                'd.prod_date',
+                'd.prod_date as production_date',
                 'd.stl_id',
+                'd.e_po_no as po_no',
+                'd.clr_qty as po_qty',
                 'pt.hr_line_id',
                 'pt.hr_floor_id',
                 DB::raw("CONCAT_WS('-', pt_daily_line_target_id, po_id) as po_key"),
-                'pt.act_hour', 'pt.act_worker'
+                'pt.total_man_hrs as man_hours', DB::raw("mo+helper+iron_man as man_power"),
             )
             ->whereIn('d.order_id', $orderId)
             ->where('d.mr_operation_type_id', Line::OPR_SEWING)
@@ -1377,18 +1370,53 @@ class ReportBuilderController extends Controller
             ->orderBy('order_id', 'asc')
             ->get();
         //
-        dd($prodData);
+        // dd($prodData);
+        $lines = line_by_id();
+        $floors = floor_by_id();
         $prodData = collect($prodData)
-            ->map(function($q)use($orderData){
+            ->map(function($q)use($orderData, $lines, $floors){
                 $order = $orderData[$q->order_id]??'';
                 if($order != ''){
                     $p = (object) array_merge((array) $q, (array) $order);
-                    dd($p);
+                    $p->line = $lines[$p->hr_line_id]['hr_line_name']??'';
+                    $p->floor = $floors[$p->hr_floor_id]['hr_floor_name']??'';
+                    $p->working_hour = 0;
+                    $p->day_eff = 0;
+                    $p->production_cost = 0;
+                    $p->unit_cost = 0; // post unit cost
+                    $p->total_fob = round($p->sewing_qty*$p->unit_fob, 2);
+                    $p->total_pre_cm = round($p->sewing_qty*$p->unit_pre_cm, 2);
+                    $p->unit_post_cm = $p->unit_pre_cm;
+                    $p->total_post_cm = round($p->sewing_qty*$p->unit_post_cm, 2);
+                    // $p->cpm = $p->unit_post_cm > 0 && $p->production_smv > 0?round($p->unit_post_cm/$p->production_smv,2):0;
+                    $p->cpm_ww = 0.04;
+                    if($p->unit_id == 3){
+                        $p->cpm_ww = 0.055;
+                    }elseif($p->unit_id == 1){
+                        $p->cpm_ww = 0.05;
+                    }
+                    if($p->man_hours > 0 && $p->man_power > 0){
+                        $p->working_hour = round($p->man_hours/$p->man_power, 2);
+                        $p->production_cost = round(($p->man_hours*60)*$p->cpm_ww, 2);
+                        if($p->production_cost > 0){
+                            $p->unit_cost = round($p->production_cost/$p->sewing_qty,2);
+                        }
+                        if($p->production_smv > 0){
+                            $sah = ($p->sewing_qty*$p->production_smv)/60;
+                            if($p->man_hours > 0){
+                                $p->day_eff = round((($sah/$p->man_hours)*100), 2);
+                            }
+                        }
+                        
+                    }
+                    $p->produced_hour = round($sah)??0;
+                    $p->profit_loss = round($p->total_post_cm-$p->production_cost, 2);
+                    $p->unit_p_l = round($p->profit_loss > 0?$p->profit_loss/$p->sewing_qty:0, 2);
+                    return $p;
                 }
                 
-            });
-        dd($prodData);
-        return $report_data;
+            })->values();
+        return $prodData;
     }
 
     protected function orderPODetailsReportData($input)

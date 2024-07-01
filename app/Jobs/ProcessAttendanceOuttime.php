@@ -93,6 +93,10 @@ class ProcessAttendanceOuttime implements ShouldQueue
                         $getLateCount->value = $getLateCount->time;
                     }
                 }
+
+                if($getLateCount == null){
+                    $getLateCount = HrLateCount::getUnitShiftIdWiseCheckExists($getEmployee->as_unit_id, $getEmployee->shift['hr_shift_name']);
+                }
                 
                 if($getLateCount != null){
                     if($today >= $getLateCount->date_from && $today <= $getLateCount->date_to){

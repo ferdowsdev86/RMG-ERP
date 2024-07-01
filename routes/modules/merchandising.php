@@ -1190,3 +1190,10 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 });
 
 Route::get('merch/get-order-details', 'Merch\TestController@orderWiseItem');
+
+// reconciliation
+Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+    Route::resource('/reconciliation', 'ReconciliationController');
+    Route::post('/reconciliation-report', 'ReconciliationController@report');
+});
+

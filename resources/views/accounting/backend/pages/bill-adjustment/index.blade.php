@@ -187,6 +187,7 @@
                                     <tr>
                                         <th class="text-center">SL</th>
                                         <th class="text-center">Bill No.</th>
+                                        <th class="text-center">Unit</th>
                                         <th class="text-center">Reference No.</th>
                                         <th class="text-center">IOU No.</th>
                                         <th class="text-center" style="width: 150px !important;">Amount (BDT)</th>
@@ -201,35 +202,35 @@
                                 </tbody>
                                 <tfoot>
                                     <tr>
-                                        <td colspan="7"></td>
+                                        <td colspan="8"></td>
                                         <td class="text-right font-weight-bold pr-2">Total</td>
                                         <td class="text-right">
                                             <input type="text" style="width: 150px !important;" readonly class="form-control text-right bg-white font-weight-bold" name="sub_total_amount" id="sub_total_amount" />
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td colspan="7"></td>
+                                        <td colspan="8"></td>
                                         <td class="text-right font-weight-bold pr-2">(+) Vat</td>
                                         <td class="text-right font-weight-bold">
                                             <input type="text" style="width: 150px !important;" readonly class="form-control text-right bg-white font-weight-bold" name="total_vat_amount" id="total_vat_amount" />
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td colspan="7"></td>
+                                        <td colspan="8"></td>
                                         <td class="text-right font-weight-bold pr-2">(+) Tax</td>
                                         <td class="text-right font-weight-bold">
                                             <input type="text" style="width: 150px !important;" readonly class="form-control text-right bg-white font-weight-bold" name="total_tax_amount" id="total_tax_amount" />
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td colspan="7"></td>
+                                        <td colspan="8"></td>
                                         <td class="text-right font-weight-bold pr-2">Grand Total</td>
                                         <td class="text-right font-weight-bold">
                                             <input type="text" style="width: 150px !important;" readonly class="form-control text-right bg-white font-weight-bold" name="total_bill_amount" id="total_bill_amount" />
                                         </td>
                                     </tr>
                                     <tr class="total_iou_amount">
-                                        <td colspan="7"></td>
+                                        <td colspan="8"></td>
                                         <td class="text-right font-weight-bold pr-2">IOU Amount</td>
                                         <td class="text-right font-weight-bold">
                                             <input type="text" readonly class="form-control text-right bg-white font-weight-bold" name="total_iou_amount" id="total_iou_amount" />
@@ -237,14 +238,14 @@
                                         </td>
                                     </tr>
                                     <tr class="total_receivable_amount d-none">
-                                        <td colspan="7"></td>
+                                        <td colspan="8"></td>
                                         <td class="text-right font-weight-bold pr-2">Received Amount</td>
                                         <td class="text-right font-weight-bold">
                                             <input type="text" style="width: 150px !important;" class="form-control text-right bg-white font-weight-bold" name="total_receivable_amount" onkeyup="dueAmount()" id="total_receivable_amount" />
                                         </td>
                                     </tr>
                                     <tr class="total_due_amount">
-                                        <td colspan="7">
+                                        <td colspan="8">
                                             <div class="form-group receive_cash d-none mb-0 pl-2" style="display: flex;align-items: center;">
                                                 <input type="checkbox" name="receive_cash" id="receive_cash" onchange="receiveCash()"> <b class="ml-2">Received Cash</b>
                                             </div>
@@ -256,14 +257,14 @@
                                     </tr>
 
                                     <tr class="total_payable_amount d-none">
-                                        <td colspan="7"></td>
+                                        <td colspan="8"></td>
                                         <td class="text-right font-weight-bold pr-2">Payable Amount</td>
                                         <td class="text-right font-weight-bold">
                                             <input type="text" style="width: 150px !important;" class="form-control text-right bg-white font-weight-bold" name="total_payable_amount" id="total_payable_amount" />
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td colspan="9">
+                                        <td colspan="10">
                                             <div class="form-group has-float-label mt-3">
                                                 <textarea class="form-control" id="remarks" name="remarks" rows="2"></textarea>
                                                 <label>Remarks</label>
@@ -306,7 +307,6 @@
     </div>
 </div>
 <!-- End :: PO Modal -->
-
 
 <!-- Start :: Search Modal -->
 <div class="modal right fade" id="right_modal_navbar" data-keyboard="false" data-backdrop="static" role="dialog" aria-labelledby="right_modal_navbar">
@@ -465,12 +465,30 @@
 </div>
 <!-- End :: Search Modal -->
 
+<!-- Start :: Bill Details Modal -->
+<div id="journalModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade d-none" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+    <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">
+                    <i class="fa fa-angle-left"  data-dismiss="modal" style="border:1px solid #bababa;padding:5px 10px;border-radius:5px;cursor:pointer;font-weight:bold;" onclick="$('#journalModal').addClass('d-none');$('#journalModal').removeClass('show');"></i>
+                    Journal Details
+                </h4>
+                <button type="button" class="btn btn-danger" onclick="$('#journalModal').addClass('d-none');$('#journalModal').removeClass('show');" data-dismiss="modal"><i class="fa fa-times-circle"></i> Close</button>
+            </div>
+            <div class="modal-body">
 
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End :: Bill Detail Modal -->
 @endsection
 
 @section('page-script')
 <script src="{{ asset('assets/js/simple-print.min.js') }}"></script>
 <script src="{{asset('assets/js/jquery-ui.js')}}"></script>
+<script src="{{ asset('assets/js/moment.min.js')}}"></script>
 <script>
 var table;
 let ids = [];
@@ -708,7 +726,13 @@ $(document).ready(function(){
                                             ${item.bill_no}
                                             <input type="hidden" name="bills[${key}][id]" value="${item.id}" />
                                         </td>
+                                        <td class="text-center">
+                                            ${item.ijo.unit.hr_unit_short_name}
+                                            <input type="hidden" name="bills[${key}][unit_id]" value="${item.ijo.hr_unit_id}" />
+                                            <input type="hidden" name="bills[${key}][bill_no]" value="${item.bill_no}" />
+                                        </td>
                                         <td class="text-center">${item.ijo.reference_no}</td>
+
                                         <td class="text-center">${item.ijo.iou_id !== null ? item.ijo.iou.iou_code : ''}</td>
                                         <td class="text-right">
                                             <input type="text" readonly value="${item.sub_total_amount ? item.sub_total_amount : 0}" data-key="${key}" class="form-control w-100 bg-white sub_total_amount text-right"
@@ -941,6 +965,7 @@ function store_data(){
                 $('#save-btn i').addClass('fa-floppy-o');
             },
             success: function (data) {
+                console.log(data);
                 btnDisable = false;
                 $.notify(data.message,data.status);
                 if (data.status == 'success') {
@@ -950,14 +975,15 @@ function store_data(){
                     $('.reject-btn').addClass('d-none');
                     table.ajax.reload(null, false);
                     $('#billModal').modal('hide');
-                    $.dialog({
-                        title: "Voucher #"+data.entry.code,
-                        content: "url:{{ url('accounting/entries') }}/"+data.entry.id+"?short-details",
-                        animation: 'scale',
-                        columnClass: 'col-md-12',
-                        closeAnimation: 'scale',
-                        backgroundDismiss: true
-                    });
+                    paymentJournal(data);
+                    // $.dialog({
+                    //     title: "Voucher #"+data.entry.code,
+                    //     content: "url:{{ url('/accounting/payment-journal') }}/"+data.entry.id+"?short-details",
+                    //     animation: 'scale',
+                    //     columnClass: 'col-md-12',
+                    //     closeAnimation: 'scale',
+                    //     backgroundDismiss: true
+                    // });
                 }
             },
             error: function (xhr, ajaxOption, thrownError) {
@@ -966,6 +992,119 @@ function store_data(){
         });
     }
 
+}
+
+function paymentJournal(data)
+{
+    $.ajax({
+            url: "{{ url('/accounting/payment-journal') }}",
+            type: "POST",
+            data: {entry_ids:data.journals,_token:"{{csrf_token()}}"},
+            success: function (data) {
+                let content ='';
+                Object.values(data).forEach((entry,key) => {
+                    content += `<div style="width: 100%;margin-bottom:50px;">
+                                        <table class="table table-borderless table-sm" style="width: 100%;">
+                                            <tbody>
+                                                <tr>
+                                                    <td style="text-align: center;padding-bottom:15px;">
+                                                        <span style="border: 2px solid black;border-radius:5px;padding:5px 10px;font-weight:bold;">${entry.notes} Voucher</span>
+                                                    </td>
+                                                </tr>
+                                                <tr><td style="border-bottom: 1px dashed black;"></td></tr>
+                                            </tbody>
+                                        </table>
+                                        <table class="table table-borderless" style="width:100%;">
+                                            <tbody>
+                                                <tr>
+                                                    <td style="width: 15%;border-top: none !important;font-weight:bold;">Code:</td>
+                                                    <td style="width: 10%;border-top: none !important;font-weight:bold;">Date:</td>
+                                                    <td style="width: 15%;border-top: none !important;font-weight:bold;">Unit:</td>
+                                                    <td style="width: 30%;border-top: none !important;font-weight:bold;">Fiscal Year:</td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width: 15%;border-top: none !important;">${entry.code}</td>
+                                                    <td style="width: 10%;border-top: none !important;">${dateFormat(entry.date)} </td>
+                                                    <td style="width: 15%;border-top: none !important;">${entry.items[0].cost_centre.unit.hr_unit_name}</td>
+                                                    <td style="width: 30%;border-top: none !important;">
+                                                    ${entry.fiscal_year.title ? entry.fiscal_year.title : '' }&nbsp;|&nbsp;${dateFormat(entry.fiscal_year.start)+' To '+dateFormat(entry.fiscal_year.end)}
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                        <table class="table table-bordered" style="width:100%;margin-top:20px;">
+                                            <thead>
+                                                <tr>
+                                                    <th style="text-align: center;">Cost Centre</th>
+                                                    <th style="text-align: center;">Group</th>
+                                                    <th style="text-align: center;">Ledger</th>
+                                                    <th style="text-align: center;">Debit (BDT)</th>
+                                                    <th style="text-align: center;">Credit (BDT)</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>`;
+                                                Object.values(entry.items).forEach((entry_item,key) => {
+
+                                                    content +=    `<tr>
+                                                        <td>${entry_item.cost_centre ? '['+entry_item.cost_centre.code+'] '+entry_item.cost_centre.name : '' }</td>
+                                                        <td>${entry_item.chart_of_account ? '['+entry_item.chart_of_account.account_group.code+'] '+entry_item.chart_of_account.account_group.name : ''}</td>
+                                                        <td>
+                                                            <a class="${entry.show_json_data == 1 ? 'text-primary' : ''}" style="${entry.show_json_data == 1 ?  'cursor: pointer;' : ''}" >
+                                                                ${ entry_item.chart_of_account ? '['+entry_item.chart_of_account.code+'] '+entry_item.chart_of_account.name : '' }
+                                                            </a>
+                                                            <br>${entry_item.narration}
+                                                        </td>
+                                                        <td class="text-right" style="text-align:right;">${ entry_item.debit_credit == "D" ? new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(entry_item.amount) : '' }</td>
+                                                        <td class="text-right" style="text-align:right;">${ entry_item.debit_credit == "C" ? new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(entry_item.amount) : '' }</td>
+                                                    </tr>`;
+                                                });
+
+                                        content +=    `</tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <td colspan="3" style="text-align:right;">
+                                                        <b>Total</b>
+                                                    </td>
+                                                    <td style="font-weight: bold;text-align:right;" class="text-right total-debit ${diffCheck(entry) == true ? 'bg-danger' : 'bg-success'}">
+                                                        ${new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(entry.items.filter(item =>  item.debit_credit == "D").reduce((total,item)=> parseFloat(total) + parseFloat(item.amount||0),0)) }
+                                                    </td>
+                                                    <td style="font-weight: bold;text-align:right;" class="text-right total-credit ${diffCheck(entry) == true ? 'bg-danger' : 'bg-success'}">
+                                                        ${ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(entry.items.filter(item =>item.debit_credit == "C").reduce((total,item)=> parseFloat(total) + parseFloat(item.amount||0),0)) }
+                                                    </td>
+                                                </tr>`;
+                                                if(diffCheck(entry) == true)
+                                                {
+                                                    content += `<tr v-if="diffCheck(entry) == true">
+                                                    <td colspan="3" style="text-align:right;">
+                                                        <b>Difference</b>
+                                                    </td>
+                                                    <td style="font-weight: bold;text-align:right;" class="text-right debit-difference">
+                                                        ${diffAmount(entry,'D')}
+                                                    </td>
+                                                    <td style="font-weight: bold;text-align:right;" class="text-right credit-difference">
+                                                        ${diffAmount(entry,'C')}
+                                                    </td>
+                                                </tr>`;
+                                                }
+                                        content += `</tfoot>
+                                                </table>
+                                                <h6 class="mb-2" style="text-transform:capitalize;margin:0 0 5px 0;font-weight:bold;">In words (BDT): ${convertNumberToWords(entry.debit,'BDT')} only.</h6>
+                                                <h5 style="font-weight:bold;margin:0;">Narration:</h5>
+                                                <h6 style="font-weight:normal;">${entry.notes}</h6>
+                                            </div>`;
+                });
+                $('#journalModal .modal-body').empty().html(content);
+                $('#journalModal').modal({
+                    keyboard: false,
+                    backdrop: 'static',
+                });
+                $('#journalModal').removeClass('d-none');
+                $('#journalModal').addClass('show');
+            },
+            error: function (xhr, ajaxOption, thrownError) {
+                console.log(thrownError + '\r\n' + xhr.statusText + '\r\n' + xhr.responseText);
+            }
+        });
 }
 function receiveCash()
 {
@@ -1385,6 +1524,191 @@ function calculateTotalBill()
 //         $.notify('Something went wrong!','error');
 //     });
 // }
+    function dateFormat(date)
+    {
+        return moment(date).format('DD-MMM-YY');
+    }
+    function diffCheck(entry)
+    {
+        const debit = entry.items.filter(item => item.debit_credit == "D").reduce((total,item)=> parseFloat(total) + parseFloat(item.amount||0),0);
+        const credit = entry.items.filter(item => item.debit_credit == "C").reduce((total,item)=> parseFloat(total) + parseFloat(item.amount||0),0);
+        if(parseFloat(debit).toFixed(2) !== parseFloat(credit).toFixed(2))
+        {
+            return true;
+        }
+        return false;
+    }
+    function diffAmount(entry,type)
+    {
+        const debit = entry.items.filter(item => item.debit_credit == "D").reduce((total,item)=> parseFloat(total) + parseFloat(item.amount||0),0);
+        const credit = entry.items.filter(item => item.debit_credit == "C").reduce((total,item)=> parseFloat(total) + parseFloat(item.amount||0),0);
+        if(type == 'D' && parseFloat(debit).toFixed(2) > parseFloat(credit).toFixed(2))
+        {
+            return new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(parseFloat(debit) - parseFloat(credit));
+        }else if(type == 'C' && parseFloat(debit).toFixed(2) < parseFloat(credit).toFixed(2)){
+            return new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(parseFloat(credit) - parseFloat(debit));
+        }
+        return null;
+    }
+    function isNumeric(value) {
+        return !isNaN(parseFloat(value)) && isFinite(value);
+    }
+    function convertNumberToWords(number, currency) {
+            const hyphen = ' ';
+            const conjunction = ' and ';
+            const separator = ' ';
+            const negative = 'negative ';
+            const decimal = ' point ';
+
+            let cents;
+            switch (currency) {
+                case "USD":
+                case "GBP":
+                case "EUR":
+                cents = ' cent';
+                break;
+                case "TK":
+                case "BDT":
+                cents = ' poysha';
+                break;
+                default:
+                cents = ' cent';
+            }
+
+            const dictionary = {
+                0: 'zero',
+                1: 'one',
+                2: 'two',
+                3: 'three',
+                4: 'four',
+                5: 'five',
+                6: 'six',
+                7: 'seven',
+                8: 'eight',
+                9: 'nine',
+                10: 'ten',
+                11: 'eleven',
+                12: 'twelve',
+                13: 'thirteen',
+                14: 'fourteen',
+                15: 'fifteen',
+                16: 'sixteen',
+                17: 'seventeen',
+                18: 'eighteen',
+                19: 'nineteen',
+                20: 'twenty',
+                30: 'thirty',
+                40: 'forty', // Corrected the spelling error from 'fourty' to 'forty'
+                50: 'fifty',
+                60: 'sixty',
+                70: 'seventy',
+                80: 'eighty',
+                90: 'ninety',
+                100: 'hundred',
+                1000: 'thousand',
+                1000000: 'million',
+                1000000000: 'billion',
+                1000000000000: 'trillion',
+                1000000000000000: 'quadrillion',
+                1000000000000000000: 'quintillion'
+            };
+
+            if (!isNumeric(number)) {
+                return false;
+            }
+
+            if ((number >= 0 && parseInt(number) < 0) || parseInt(number) < 0 - Number.MAX_SAFE_INTEGER) {
+                // overflow
+                console.error('convertNumberToWords only accepts numbers between -' + Number.MAX_SAFE_INTEGER + ' and ' + Number.MAX_SAFE_INTEGER);
+                return false;
+            }
+
+            if (number < 0) {
+                return negative + convertNumberToWords(Math.abs(number), currency);
+            }
+
+            // Format number with 2 decimal places
+            number = parseFloat(number).toFixed(2);
+
+            let string = '';
+            let fraction = null;
+
+            if (number.toString().includes('.')) {
+                [number, fraction] = number.toString().split('.');
+            }
+
+            switch (true) {
+                case number < 21:
+                string = dictionary[number];
+                break;
+                case number < 100:
+                const tens = Math.floor(number / 10) * 10;
+                const units = number % 10;
+                string = dictionary[tens];
+                if (units) {
+                    string += hyphen + dictionary[units];
+                }
+                break;
+                case number < 1000:
+                const hundreds = Math.floor(number / 100);
+                const remainder1 = number % 100;
+                string = dictionary[hundreds] + ' ' + dictionary[100];
+                if (remainder1) {
+                    string += ' ' + convertNumberToWords(remainder1, currency);
+                }
+                break;
+                default:
+                const baseUnit = Math.pow(1000, Math.floor(Math.log(number) / Math.log(1000)));
+                const numBaseUnits = Math.floor(number / baseUnit);
+                const remainder2 = number % baseUnit;
+                string = convertNumberToWords(numBaseUnits, currency) + ' ' + dictionary[baseUnit];
+                if (remainder2) {
+                    string += separator + convertNumberToWords(remainder2, currency);
+                }
+            }
+
+            if (fraction !== null && isNumeric(fraction)) {
+                // Check if the decimal part is .00 and exclude it
+                if (fraction === '00' || fraction === '0') {
+                // Do nothing
+                } else {
+                string += conjunction;
+
+                const isZero = fraction.toString().charAt(0) === '0';
+
+                if (isZero) {
+                    const words = Array.from(fraction.toString()).map(number => dictionary[number]);
+                    string += words.join(' ');
+                } else {
+                    switch (true) {
+                    case fraction < 21:
+                        string += dictionary[fraction];
+                        break;
+                    case fraction < 100:
+                        const tens = Math.floor(fraction / 10) * 10;
+                        const units = fraction % 10;
+                        string += dictionary[tens];
+                        if (units) {
+                        string += hyphen + dictionary[units];
+                        }
+                        break;
+                    }
+                }
+
+                if (currency !== 'BDT' && currency !== 'TK') {
+                    if (fraction < 10) {
+                    string += cents;
+                    } else {
+                    string += cents + 's';
+                    }
+                } else {
+                    string += cents;
+                }
+                }
+            }
+
+            return string;
+        }
 </script>
 @endsection
 

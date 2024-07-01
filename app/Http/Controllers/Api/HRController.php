@@ -466,18 +466,23 @@ class HRController extends Controller
         }
     
         $notificationData = [
-            'data' => $complain,
             'notifiable_id' => $complainId,
         ];
     
         switch ($status) {
             case 1:
                 $notificationData['notifiable_type'] = 'complain_comments_approve';
+                $notificationData['data'] = [
+                    'en' => 'Dear User, We have started an investigation on your complaint we will soon update you on the findings and the result of the investigation.',
+                    'bn' => 'প্রিয় সহকর্মী, আমরা আপনার অভিযোগটির উপর ভিত্তি করে একটি তদন্ত শুরু করেছি। খুব শিঘ্রই আপনাকে তদন্তের ফলাফল জানিয়ে দেয়া হবে।',
+                ];
                 $complain->status = 'Approved';
+                $complain->approved_by = auth()->user()->id;
                 break;
             case 2:
                 $notificationData['notifiable_type'] = 'complain_comments_decline';
                 $complain->status = 'Declined';
+                $complain->declined_by = auth()->user()->id;
                 break;
             default:
                 return response()->json(["status" => 'failed', "message" => 'Invalid status']);
@@ -501,10 +506,11 @@ class HRController extends Controller
             "description" => $request->description,
             "complain_id" => $request->complain_id,
             "created_by" => auth()->user()->id,
-        ]);    
+        ]);
+        $complain = DB::table('complains')->where('id', $request->complain_id)->first();
         $newComment = DB::table('complain_comments')->where('id', $id)->first();
-        //send notification
-        $user = User::Where('associate_id', auth()->user()->associate_id)->first();
+        //send notification to the complain creator
+        $user = User::find($complain->created_by);
         if($user){
             $notification_data['data'] = $newComment;
             $notification_data['notifiable_id'] = $request->complain_id;
@@ -639,6 +645,17 @@ class HRController extends Controller
             'subject_type' => 'App\Models\Complain',
             'file' => $supporting_file,
         ]);
+
+        $notificationData = [
+            'data' => [
+                'en' => 'Dear user, Thank you for reaching out to us. We have received your complain and are working on it. We will soon update you on the progress.',
+                'bn' => 'প্রিয় সহকর্মী, আমাদের সাথে যোগাযোগ করার জন্য আপনাকে ধন্যবাদ। আমরা আপনার অভিযোগটি নিয়ে কাজ করছি। খুব দ্রুত, আমাদের পরবর্তী পদক্ষেপ আপনাকে জানিয়ে দেয়া হবে। ',
+            ],
+            'notifiable_id' => $complain->id,
+            'notifiable_type' => 'complain_comments_create',
+        ];
+        $user = User::find($complain->created_by);
+        $user->notify((new LeaveApprovalNotification($notificationData))->delay(now()->addSeconds(2)));
     
         // Return a JSON response
         if ($complain) {

@@ -66,6 +66,7 @@ Route::get('users', 'Api\AuthController@index');
     Route::get('announcements', 'Api\HRController@announcements');
     Route::get('menus', 'Api\HRController@menus');
     Route::post('complain', 'Api\HRController@complainSubmit');
+    Route::post('complain-satisfied', 'Hr\Operation\ComplainController@complainSatisfied');
     Route::get('comments/{complainId}', 'Api\HRController@commentList');
     Route::post('comments', 'Api\HRController@comments');
     Route::post('attendance', 'Api\HRController@attendance');

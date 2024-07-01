@@ -131,7 +131,7 @@ class LTLController extends Controller
                 'interest_rate' => $installments[0]['interest_rate'],
                 'interest' => $installments[0]['interest'],
                 'installment_no' => $installment_no,
-                'payment_frequency' => $first->payment_frequency,
+                'payment_frequency' => $ltl->payment_frequency,
                 'installment_id' => $installments[0]['id']
             ];
 

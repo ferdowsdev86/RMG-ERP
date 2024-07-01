@@ -552,7 +552,7 @@ class BillingAdjustmentController extends BaseController
                                         'show_json_data' => 1,
                                         'details' => [
                                             ['key'=> 'BILL NO.','value'=> implode(', ',collect($unit_bills)->pluck('bill_no')->all())],
-                                            ['key'=> 'IJO NO.','value'=> $ijo_no],
+                                            // ['key'=> 'IJO NO.','value'=> $ijo_no],
                                             ['key'=> 'EMPLOYEE','value'=> $employee->name.' ['.$employee->associate_id.']'],
                                         ],
                                         'subject_id' => $bill_adjustment->id,
@@ -564,7 +564,7 @@ class BillingAdjustmentController extends BaseController
                                         'show_json_data' => 1,
                                         'details' => [
                                             ['key'=> 'BILL NO.','value'=> implode(', ',collect($unit_bills)->pluck('bill_no')->all())],
-                                            ['key'=> 'IJO NO.','value'=> $ijo_no],
+                                            // ['key'=> 'IJO NO.','value'=> $ijo_no],
                                         ],
                                         'subject_id' => $bill_adjustment->id,
                                         'subject_type' => 'bill_vat_tax'

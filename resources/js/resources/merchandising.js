@@ -74,3 +74,4 @@ Vue.component('support_bom', require('./../components/Merch/support/Bom.vue').de
 
 // po modify
 Vue.component('po-modify', require('./../components/Merch/po/Modify.vue').default);
+Vue.component('sub-contract', require('./../components/Merch/SubContract/Index.vue').default);

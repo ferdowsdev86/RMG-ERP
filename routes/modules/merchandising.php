@@ -578,7 +578,7 @@ Route::group(['prefix' => 'merch/setup', 'namespace' => 'Merch\Setup'], function
 
     // thread_tex_consumption
     Route::resource('thread_tex_consumption', 'ThreadTexConsumptionController');
-    Route::post('thread_tex_consumption_color_existence_check', 'ThreadTexConsumptionController@checkColorExistence'); 
+    Route::post('thread_tex_consumption_color_existence_check', 'ThreadTexConsumptionController@checkColorExistence');
     Route::get('get_supplier_by_id', 'ThreadTexConsumptionController@get_supplier_by_id');
 
     Route::get('thread_tex_consumption_get', 'ThreadTexConsumptionController@get_data');
@@ -1190,3 +1190,12 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 });
 
 Route::get('merch/get-order-details', 'Merch\TestController@orderWiseItem');
+
+
+/*Start :: Sub Contract*/
+Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+    Route::resource('/sub-contract', 'SubContractController');
+    Route::get('/sub-contract-data', 'SubContractController@dataTable');
+    Route::get('/sub-contract-order-list', 'SubContractController@orderList');
+});
+/*End :: Sub Contract*/

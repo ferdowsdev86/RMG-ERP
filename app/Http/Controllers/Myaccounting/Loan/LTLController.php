@@ -483,7 +483,7 @@ class LTLController extends Controller
             $lastDrawableDate = Carbon::parse($ltl->start_date)->addDays($ltl->grace_period * 360);
             
             //if ($lastDrawableDate->lt(Carbon::now())) {  // if last drawable date is less than current date
-            if ($lastDrawableDate->lt($lastDrawableDate)) {  // if last drawable date is less than current date
+            if ($request['draw_date'] > $lastDrawableDate) {  // if last drawable date is less than current date
                 throw new UserDisplayableException('You can not be able to draw amount a the last drawable date is: ' . $lastDrawableDate->format('Y-m-d'));
             }
 

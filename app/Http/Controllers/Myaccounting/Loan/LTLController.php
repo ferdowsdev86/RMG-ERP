@@ -356,6 +356,7 @@ class LTLController extends Controller
             // dd($interest_provision);
 
 
+            $data['interest_rate'] = $lastInterestProvision->interest_rate;
             $data['interest_payable'] = $interest_payable;
             $data['outstanding_payable'] = $outstanding_payable;
             $data['excise_duty'] = $excise_duty;

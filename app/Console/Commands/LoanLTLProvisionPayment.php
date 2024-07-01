@@ -55,17 +55,17 @@ class LoanLTLProvisionPayment extends Command
     {
         DB::beginTransaction();
         $now = Carbon::now()->format('Y-m-d');
-        // $now = '2026-02-23';
-        
+
+        //$now = '2024-12-26';
         try {
             $installments = LTLInstallment::with(['ltl', 'ltl.installments'])
                                             // ->where('ltl_id', 51)
                                             ->where('installment_date', $now);
-                                            // ->where('installment_date', '<=', $now);
+                                            //->where('installment_date', '<=', $now);
                                             // dd($installments->get()->toArray());
             // dd($installments->exists());
             if ($installments->exists()) {
-                $installments->get()->map(function($installment, $key) use ($installments)  {
+                $installments->get()->map(function($installment, $key) use ($installments, $now)  {
                     // dd();
                     // dd($installment->interest);
                     if ($installment->interest > 0 && is_null($installment->interest_journal_master_id)) {
@@ -90,7 +90,7 @@ class LoanLTLProvisionPayment extends Command
 
                         // if installment is greater than 1
 
-                        $journalEntry = $this->_processQuarterlyInterestPayment($installment, $installment->interest, $provisiondAmount);
+                        $journalEntry = $this->_processQuarterlyInterestPayment($installment, $installment->interest, $provisiondAmount, $now);
                         $installment->interest_journal_master_id = $journalEntry['entry']->id;
 
                         $installment->save();
@@ -100,7 +100,7 @@ class LoanLTLProvisionPayment extends Command
 
                     if ($installment->principal > 0 && is_null($installment->principal_journal_master_id)) {
                         // dd('dsafasd');
-                        $journalEntry = $this->_processQuarterlyPrincipalPayment($installment, $installment->principal);
+                        $journalEntry = $this->_processQuarterlyPrincipalPayment($installment, $installment->principal, $now);
                         
                         $installment->principal_journal_master_id = $journalEntry['entry']->id;
 
@@ -123,7 +123,7 @@ class LoanLTLProvisionPayment extends Command
         return true;
     }
 
-    private function _processQuarterlyInterestPayment(LTLInstallment $installemnt, $paymentAmount, $provisionAmount)
+    private function _processQuarterlyInterestPayment(LTLInstallment $installemnt, $paymentAmount, $provisionAmount, $now)
     {
         $bank = BankAccount::with('chartOfAccount')->findOrFail($installemnt->ltl->bank_id);
         $bank_loan_account =  DB::table('bank_coa as b')
@@ -163,8 +163,8 @@ class LoanLTLProvisionPayment extends Command
                 ['key'=> 'LOAN CODE','value'=> $installemnt->ltl->code],
                 ['key'=> 'BANK','value'=> $bank->bank_name],
                 ['key'=> 'PRINCIPAL AMOUNT','value'=> $principal],
-                ['key'=> 'INTEREST RATE','value'=> $installemnt->ltl->interest_rate],
-                ['key'=> 'INSTALLMENT TYPE','value'=> 'Quarterly'],
+                ['key'=> 'INTEREST RATE','value'=> $installemnt->interest_rate],
+                ['key'=> 'INSTALLMENT TYPE','value'=> strtoupper($installemnt->ltl->payment_frequency)],
                 ['key'=> 'INSTALLMENT NO','value'=> $installemnt->installment_no],
                 ['key'=> 'INSTALLMENT DATE','value'=> $installemnt->installment_date],
                 ['key'=> 'PAYMENT TYPE','value'=> 'INTEREST PAYMENT'],
@@ -257,7 +257,7 @@ class LoanLTLProvisionPayment extends Command
 
         // dd($item_data);
         $x = $this->_saveLedgerEntries(5, 
-                                        date('Y-m-d H:i:s',strtotime($installemnt->ltl->start_date)), 
+                                        date('Y-m-d H:i:s',strtotime($now)), 
                                         1, 
                                         '', 
                                         "LTL Interest Payment", 
@@ -274,7 +274,7 @@ class LoanLTLProvisionPayment extends Command
         return $x;
     }
 
-    private function _processQuarterlyPrincipalPayment(LTLInstallment $installemnt, $paymentAmount)
+    private function _processQuarterlyPrincipalPayment(LTLInstallment $installemnt, $paymentAmount, $now)
     {
         $bank = BankAccount::with('chartOfAccount')->findOrFail($installemnt->ltl->bank_id);
         
@@ -315,7 +315,7 @@ class LoanLTLProvisionPayment extends Command
                 ['key'=> 'LOAN CODE','value'=> $installemnt->ltl->code],
                 ['key'=> 'BANK','value'=> $bank->bank_name],
                 ['key'=> 'PRINCIPAL AMOUNT','value'=> $principal],
-                ['key'=> 'INTEREST RATE','value'=> $installemnt->ltl->interest_rate],
+                ['key'=> 'INTEREST RATE','value'=> $installemnt->interest_rate],
                 ['key'=> 'INSTALLMENT TYPE','value'=> 'Quarterly'],
                 ['key'=> 'INSTALLMENT NO','value'=> $installemnt->installment_no],
                 ['key'=> 'INSTALLMENT DATE','value'=> $installemnt->installment_date],
@@ -360,7 +360,7 @@ class LoanLTLProvisionPayment extends Command
         ]);
 
         $x = $this->_saveLedgerEntries(5, 
-                                        date('Y-m-d H:i:s',strtotime($installemnt->ltl->start_date)), 
+                                        date('Y-m-d H:i:s',strtotime($now)), 
                                         1, 
                                         '', 
                                         "LTL Principal Payment", 

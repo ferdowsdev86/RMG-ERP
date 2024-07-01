@@ -321,6 +321,9 @@ class TransferInventoryService
                                 $color_orders =  collect($color_orders)->map(function($o) use ($orderQty){
                                     $o->receive_qty = isset($orderQty[$o->order_id]) ? ($o->receive_qty - $orderQty[$o->order_id]['receive_qty']) : $o->receive_qty;
                                     $o->total_roll = isset($orderQty[$o->order_id]) ? ($o->total_roll - $orderQty[$o->order_id]['total_roll']) : $o->total_roll;
+                                    if (!isset($o->disable)) {
+                                        $o->disable = 0;
+                                    }
                                     $o->disable = isset($orderQty[$o->order_id]) ? ($o->disable - (isset($orderQty[$o->order_id]['disable']) ? $orderQty[$o->order_id]['disable'] : 0)) : $o->disable;
                                     return $o;
                                 })->values()->all();

@@ -66,7 +66,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        return $this->partialSalary();
+        // return $this->outTimeSecUpdate();
 
         // return $this->_convertPlanSMV2NewStyle2();
         // $d = $this->attSyn->ceilLineDeviceSyn();
@@ -7556,7 +7556,20 @@ class TestXYZController extends Controller
 
     public function outTimeSecUpdate($value='')
     {
-        $data = [3750,2767,1731,3743,2756,2987,1741,3753,1727,2853,2859,1837,2854,38,3742,2761,2774,1728,3744,2883,3745,1838,8137,22671,23839,23854,24889,28352,28502,28503,30317,32369,32971,33131,3737,2771,2941,2948,2842,3739];
+        $data = [2767,
+            3743,
+            2756,
+            1837,
+            38,
+            2768,
+            2761,
+            2774,
+            3745,
+            1838,
+            8137,
+            23839,
+            28502,
+            33131,2771];
         $unit = 1;
         $tableName = get_att_table($unit);
         $monthYear = '2024-05';

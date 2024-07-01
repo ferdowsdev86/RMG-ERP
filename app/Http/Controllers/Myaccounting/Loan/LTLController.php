@@ -343,8 +343,10 @@ class LTLController extends Controller
             $paidInstallmentAmount = $ltl->installments->where('principal_journal_master_id', '!=', NULL)->sum('principal'); // already paid
             $paidInterestAmount = $ltl->installments->where('interest_journal_master_id', '!=', NULL)->sum('interest');
 
-            $lastInterestProvision = LTLMonthlyInterest::whereLtlId($id)->whereNotNull('journal_master_id')->orderBy('id', 'desc')->first();
-            $startDate = Carbon::parse($lastInterestProvision->porvision_date);
+            $last_instalment_date = Carbon::parse($ltl->installments->where('interest_journal_master_id', '!=', NULL)->max('installment_date'))->format('Y-m-d');
+
+            $lastInterestProvision = LTLMonthlyInterest::whereLtlId($id)->whereNull('journal_master_id')->orderBy('id', 'asc')->first();
+            $startDate = Carbon::parse($last_instalment_date);
             $endDate = Carbon::parse($request->early_settlement_date);
 
             $outstanding_payable = $ltl->installments->whereNotNull('interest_journal_master_id')->min('outstanding');
@@ -353,11 +355,12 @@ class LTLController extends Controller
             $dateDifferent = $startDate->diffInDays($endDate);
             //calculation of interest payable
             $interest_payable = $lastInterestProvision->amount / $lastInterestProvision->number_of_days * $dateDifferent;
+            //dd($lastInterestProvision->amount.' '.$lastInterestProvision->number_of_days.' '.$dateDifferent);
             //$interest_payable = ($outstanding_payable * ($ltl->interest_rate/100)) / 360 * $dateDifferent;
 
-            $last_instalment_date = Carbon::parse($ltl->installments->where('interest_journal_master_id', '!=', NULL)->max('installment_date'))->addDay()->format('Y-m-d');
+            $last_instalment_date2 = Carbon::parse($ltl->installments->where('interest_journal_master_id', '!=', NULL)->max('installment_date'))->addDay()->format('Y-m-d');
             // dd($last_instalment_date);
-            $interest_provision = LTLMonthlyInterest::whereLtlId($id)->where('journal_master_id', '!=', NULL)->whereBetween('porvision_date', [$last_instalment_date, $early_settlement_date])->sum('amount');
+            $interest_provision = LTLMonthlyInterest::whereLtlId($id)->where('journal_master_id', '!=', NULL)->whereBetween('porvision_date', [$last_instalment_date2, $early_settlement_date])->sum('amount');
             // dd($interest_provision);
 
 

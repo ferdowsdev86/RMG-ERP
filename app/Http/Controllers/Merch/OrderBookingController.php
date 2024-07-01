@@ -2704,6 +2704,8 @@ class OrderBookingController extends Controller
                         $ps->req_qty = (int)ceil($ps->qty + 3);
                     } elseif ($ps->qty > 30 && $ps->qty <= 100) {
                         $ps->req_qty = (int)ceil($ps->qty + 5);
+                    }else{
+                        $ps->req_qty = (int)ceil($ps->qty);
                     }
                     $mr_costing_booking = MrBooking::where(['order_id' => $bd->order_id])->where('booking_status', 3);
                     if ($mr_costing_booking->count() && $cs) {

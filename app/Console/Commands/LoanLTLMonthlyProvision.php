@@ -59,7 +59,7 @@ class LoanLTLMonthlyProvision extends Command
         try {
             $today = Carbon::now()->format('Y-m-d');
 
-            // $today = '2026-01-31';
+            // $today = '2024-05-31';
             // check month end date is not the quater end date
             
             $intetestInstallments = LTLMonthlyInterest::where('porvision_date', $today)
@@ -160,7 +160,7 @@ class LoanLTLMonthlyProvision extends Command
                         'source' => $intetestInstallment->id
                     ]);
                     $x = $this->_saveLedgerEntries(5, 
-                                                    date('Y-m-d H:i:s',strtotime($intetestInstallment->loan->start_date)), 
+                                                    date('Y-m-d H:i:s',strtotime($today)), 
                                                     1, 
                                                     '', 
                                                     "LTL Monthly Interest Provision", 

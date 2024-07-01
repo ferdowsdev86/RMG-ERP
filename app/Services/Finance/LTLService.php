@@ -489,7 +489,7 @@ class LTLService
         ]);
 
         $x = $this->financeService->saveLedgerEntries(5, 
-                                                    date('Y-m-d H:i:s',strtotime($ltl->start_date)), 
+                                                    date('Y-m-d H:i:s',strtotime($draw->draw_date)), 
                                                     1, 
                                                     '', 
                                                     "LTL | DRAW :: Code-$ltl->code  @ ".$bank->chartOfAccount->name." [".$bank->chartOfAccount->code."]", 
@@ -726,7 +726,7 @@ class LTLService
         //dd($item_data);
 
         $x = $this->financeService->saveLedgerEntries(5, 
-            date('Y-m-d H:i:s', strtotime($ltl->start_date)), 
+            Carbon::now()->format('Y-m-d H:i:s'), 
             1, 
             '', 
             "LTL Early Settlement", 

@@ -234,6 +234,14 @@
     </script>
     <script src="{{ asset('assets/js/custom.js') }}"></script>
     {{-- <script src="{{ asset('js/custom.js') }}"></script> --}}
-
+   @php
+      if (config('app.env') == 'local' && auth()->user()->hasRole('Developer')) {
+         $database = 'LIVE';
+         if (config('database.connections.mysql.database') == 'erp_dev') {
+            $database = 'Local';
+         }
+         echo "<div style=\"position: absolute; bottom: 10px; right: 10px; background: black; color: white; font-weight: bold;padding: 6px 12px; border-radius: 4px;\">Database: $database<div>";
+      }
+   @endphp
 </body>
 </html>

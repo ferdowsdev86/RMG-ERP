@@ -364,10 +364,10 @@ class LTLController extends Controller
             $data['interest_rate'] = $lastInterestProvision->interest_rate;
             $data['interest_payable'] = $interest_payable;
             $data['outstanding_payable'] = $outstanding_payable;
-            $data['excise_duty'] = $excise_duty;
-            $data['payment_amount'] = $excise_duty + $outstanding_payable + $interest_payable + $interest_provision;
+            $data['excise_duty'] = $excise_duty;            
             $data['settlement_date'] = $early_settlement_date;
             $data['interest_provision'] = $interest_provision;//$paidInterestAmount;
+            $data['payment_amount'] = $excise_duty + $outstanding_payable + $interest_payable + $interest_provision;
 
             $journalEntry = $this->ltlService->processEarlySettle($ltl, $data);
             //dd($journalEntry);

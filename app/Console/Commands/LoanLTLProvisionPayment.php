@@ -56,7 +56,7 @@ class LoanLTLProvisionPayment extends Command
         DB::beginTransaction();
         $now = Carbon::now()->format('Y-m-d');
 
-        //$now = '2024-12-26';
+        $now = '2024-08-15';
         try {
             $installments = LTLInstallment::with(['ltl', 'ltl.installments'])
                                             // ->where('ltl_id', 51)
@@ -91,9 +91,12 @@ class LoanLTLProvisionPayment extends Command
                         // if installment is greater than 1
 
                         $journalEntry = $this->_processQuarterlyInterestPayment($installment, $installment->interest, $provisiondAmount, $now);
-                        $installment->interest_journal_master_id = $journalEntry['entry']->id;
-
+                        $installment->interest_journal_master_id = $journalEntry['entry']->id;                        
                         $installment->save();
+
+                        LTLMonthlyInterest::where('ltl_id', $installment->ltl_id)->where('porvision_date', $endDate)->update([
+                            "journal_master_id" => $journalEntry['entry']->id
+                        ]);
 
                         Log::info("Interest Payment of Code: " . $installment->ltl->code . " installment " . $installment->installment_no . " has been paid with journal id: " . $journalEntry['entry']->id);
                     }

@@ -483,6 +483,7 @@ class DailyProductionController extends Controller
 
     public function getPo(Request $request)
     {
+        // $request->input['production_date'];
         $data['type'] = 'success';
         // $turnOfSize = false;
         try {
@@ -561,6 +562,8 @@ class DailyProductionController extends Controller
                         if (!is_null($request->search['date'])) {
                             $query = $query->where('p.po_ex_fty', $request->search['date']);
                         }
+                        // $query = $query->where("p.closing_date", NULL)->orWhere("p.closing_date");
+                        $query = $query->whereRaw("p.closing_date IS NULL OR p.closing_date >= $request->input['production_date']");
                         $getPo = $query->orderBy('p.po_ex_fty', 'asc')->get();
                     }
 
@@ -607,23 +610,28 @@ class DailyProductionController extends Controller
                     // dd($getPurchaseIds);
                     /*$lineLoadingPlan = DB::table('line_loading_plan')->select('id', 'po_id')->whereIn('po_id', $getPurchaseIds)->pluck('id', 'po_id');*/
                     $lineLoadingPlan = [];
-                    $getOrdIds = array_unique(array_column($getDailyProdRec->toArray(), 'order_id'));
+                    // $getOrdIds = array_unique(array_column($getDailyProdRec->toArray(), 'order_id'));
+                                                    // dd($getOrdIds);
                     // DB::enableQueryLog();
                     $query = DB::table('mr_purchase_order as p')
                                 ->select('p.po_id', 'p.mr_order_entry_order_id as order_id', 'o.order_code', 'stl.stl_no',
                                         DB::raw('CASE WHEN p.ref_po_no IS NOT NULL THEN p.ref_po_no ELSE p.po_no END as po_no'),
-                                        'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'p.remarks', 'p.created_at')
+                                        'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'p.remarks', 'p.created_at');
                                 // ->leftJoin('mbmcomm.export_child_po_info as expo', 'expo.mr_purchase_order_id', 'p.po_id')
                                 // ->leftJoin('mbmcomm.export_master as em', 'em.id', 'expo.export_master_id')
                                 // ->where('export_status', '!=', 1)
                                 // ->where('em.ex_factory_date', '>', $request->input['production_date'])
                                 // ->orWhereNull('em.ex_factory_date')
-                                ->whereIn('p.po_id', $getPurchaseIds);
+                                // ->whereIn('p.po_id', $getPurchaseIds);
 
+                                // dd("p.closing_date IS NULL OR p.closing_date >= " . $request->input['production_date']);
+                    // $query = $query->whereRaw("p.closing_date IS NULL OR p.closing_date >= " . $request->input['production_date']);
+
+                    $query = $query->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id');
                     if($poIds != '') {
                         $query->whereNotIn('p.po_id', $poIds);
                     }
-                    $query = $query->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id');
+                    $query = $query->where("p.closing_date", NULL)->orWhere("p.closing_date", ">=", $request->input['production_date']);
 
                     // dd(DB::getQueryLog());
                     // $getPo = $query->get();
@@ -658,6 +666,7 @@ class DailyProductionController extends Controller
                             // $query = $query->where('p.po_ex_fty', $request->search['date']);
                         }
                     }
+                // dd(DB::getQueryLog());
                 }
 
                 // get export information

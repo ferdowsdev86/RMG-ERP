@@ -107,8 +107,15 @@
                               <td style="text-align:center;" v-if="params.mode == 'list'">{{ order.floor }}</td>
                               <td style="text-align:center;" v-if="params.mode == 'list'">{{ order.line }}</td>
                               <td style="text-align:center;">{{ order.buyer }}</td>
-                              <td style="text-align:center;">{{ order.style_name }}</td>
-                              <td style="text-align:center;">{{ order.order_no }}</td>
+                              <td style="text-align:center;">{{ order.stl_no }}</td>
+                              <td style="text-align:center;">
+                                <a v-if="params.mode == 'list'" @click="orderHistory(order)" style="cursor: pointer" class="text-success">
+                                  {{ order.order_no }}
+                                </a>
+                                <p v-else>
+                                  {{ order.order_no }}
+                                </p>
+                              </td>
                               <td style="text-align:center;">{{ order.order_qty }}</td>
                               <td style="text-align:center;" v-if="params.mode !== 'list'">
                                 <span class="badge " :class="order.order_status == 'Active'?'badge-success':'badge-warning'">{{ order.order_status }}</span>
@@ -130,7 +137,9 @@
                                 <td style="text-align:center;">{{ order.total_fob }}</td>
                                 <td style="text-align:center;">{{ order.unit_pre_cm }}</td>
                                 <td style="text-align:center;">{{ order.total_pre_cm }}</td>
-                                <td style="text-align:center;">{{ order.unit_post_cm }}</td>
+                                <td style="text-align:center;">
+                                  <a :class="order.unit_post_cm >= 0?'text-success':'text-red'" target="_blank" :href="url+'/merch/orders/costingView/'+order.order_id+'/view'">{{ order.unit_post_cm }}</a>
+                                </td>
                                 <td style="text-align:center;">{{ order.total_post_cm }}</td>
                                 <td style="text-align:center;">{{ order.cpm_ww }}</td>
                                 <td style="text-align:center;">{{ order.unit_cost }}</td>
@@ -171,22 +180,32 @@
             </div>
           </div>
         </div>
+        <OrderSummaryModal
+            v-if="orderSummaryFlag"
+            :item="invoice_data"
+            @hideModal="orderSummaryFlag = false"
+        />
 	</div>
 </template>
 
 <script>
+    import OrderSummaryModal from "./../reports/OrderSummaryModal.vue";
     export default {
         name: "ReconciliationReport",
         data() {
           return {
+            url: window.location.origin,
             loader:true,
+            orderSummaryFlag: false,
             result_data:[],
             isCheckAll: false,
+            invoice_data:{},
             order_ids:[],
             activity_status:null,
             statusList:['Active','Closed']
           }
         },
+        components:{OrderSummaryModal},
         props:['params', 'attributes'],
         created(){
           this.reportPreview();
@@ -276,6 +295,10 @@
             }else{
               $.notify(msg, 'error');
             }
+          },
+          orderHistory(data){
+            this.invoice_data = data;
+            this.orderSummaryFlag = true;
           }
         },
         mounted(){

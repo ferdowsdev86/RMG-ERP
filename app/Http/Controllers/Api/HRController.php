@@ -692,7 +692,12 @@ class HRController extends Controller
                     ->orwhere([['status', 'Active'], ['unit_id', null]]);
         $dataEn = $query->pluck('title')->toArray();
         $dataBn = $query->pluck('title_bn')->toArray();
-        return response()->json(['en' => $dataEn, 'bn' => $dataBn]);
+        $noti_count = DB::table('notifications')
+                            ->where('notifiable_id', auth()->user()->id)
+                            ->where('type', 'App\Notifications\HR\LeaveApprovalNotification')
+                            ->whereNull('app_read_at')
+                            ->count();
+        return response()->json(['en' => $dataEn, 'bn' => $dataBn, 'noti_count' => $noti_count]);
     }
     
     public function menus(){

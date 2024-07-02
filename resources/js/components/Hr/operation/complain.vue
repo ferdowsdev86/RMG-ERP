@@ -254,7 +254,7 @@ export default {
                     textAlign: 'center',
                 },
                 {
-                    title: "Sent Management",
+                    title: "Escalation status",
                     type: "text",
                     key: "send_to_management",
                     isVisible: true,

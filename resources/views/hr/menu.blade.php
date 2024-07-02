@@ -449,6 +449,10 @@
               <li class="@if($segment3 == 'complain') active @endif"><a href="{{ url('hr/operation/complain') }}"><i class="las la-comment-alt"></i>Complain</a></li>
             @endif
             
+            @if($user->can('Top Complain'))
+              <li class="@if($segment3 == 'complain') active @endif"><a href="{{ url('hr/operation/complain-top') }}"><i class="las la-comment-alt"></i>Top Complain</a></li>
+            @endif
+            
             @if($user->can('Announcement'))
               <li class="@if($segment3 == 'announcement') active @endif"><a href="{{ url('hr/operation/announcement') }}"><i class="las la-comment-alt"></i>Announcement</a></li>
             @endif

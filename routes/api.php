@@ -46,7 +46,8 @@ Route::middleware(['auth:api'])->group(function () {
 Route::get('users', 'Api\AuthController@index');
     Route::post('password-reset', 'Api\AuthController@passwordReset');
     Route::get('profile', 'Api\AuthController@profile');
-    Route::get('notification', 'Api\AuthController@notification');
+    Route::get('notification', 'Api\AppNotificationController@index');
+    Route::post('notification-read', 'Api\AppNotificationController@read');
     Route::get('approvals/{user_agent}', 'Merch\ApprovalSectionController@index');
     Route::get('approvals/{user_agent}/{approval_name}', 'Merch\ApprovalSectionController@index');
     Route::get('order_costing_approval/{approval_id}', 'Api\ApprovalController@orderCosting');

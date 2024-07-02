@@ -150,7 +150,7 @@
                             </thead>
                             <tbody>
                                 <loader v-if="options.loader" :columns="columns" />
-                                <tr v-else v-for="(row, row_index) in options.responseData" :id="row.order_id ? 'id_' + row.order_id : undefined" :key="row_index"
+                                <tr v-else v-for="(row, row_index) in options.responseData" :id="row.order_id ? 'id_' + row.order_id : (row.id ? 'id_' + row.id : undefined)" :key="row_index"
                                     :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
                                     <td :style="`text-align:${column.textAlign || 'center'}`" @click="closeOption" @contextmenu="openDropDown($event, row_index)"
                                         v-for="(column, column_index) in columns" v-if="column.isVisible" :key="column_index">
@@ -169,9 +169,9 @@
                                                 }}</span>
                                         </template>
                                         <template v-else-if="column.type === 'text' || column.type === 'select' || column.type === 'daterange'|| column.type === 'date'">
-                                            <span :class="column.className" v-if="typeof column.render === 'function'" v-html="column.render(row)"
+                                            <span :class="[column.className, column.key]" v-if="typeof column.render === 'function'" v-html="column.render(row)"
                                             ></span>
-                                            <span :class="column.className" v-else-if="column.limit">
+                                            <span :class="[column.className, column.key]" v-else-if="column.limit">
                                                 {{ row[column.key] ? (row[column.key].length > column.limit ? row[column.key].substring(0, column.limit) + '...' : row[column.key]) : '' }}
                                             </span>
                                             <span :class="[column.className, column.key]" v-else

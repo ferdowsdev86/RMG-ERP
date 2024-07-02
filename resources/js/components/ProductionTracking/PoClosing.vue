@@ -22,7 +22,7 @@
                                 </div>
                             </div>
                             <div class="col-2 pb-0">
-                                <div class="form-group has-float-label has-required select-search-group">
+                                <div class="form-group has-float-label select-search-group">
                                     <v-select v-model="fields.buyer_id" label="label"
                                         :reduce="buyer => buyer.value"
                                         :filterable="false" :options="attributes.buyers" id="buyer"
@@ -33,7 +33,7 @@
                                 </div>
                             </div>
                             <div class="col-2 pb-0">
-                                <div class="form-group has-float-label has-required select-search-group">
+                                <div class="form-group has-float-label select-search-group">
                                     <input type="text" class="form-control" id="po" v-model="fields.po_no" @input="fields.page = 1">
                                     <!-- <v-select v-model="fields.po_id" label="po_no"
                                         :reduce="po => po.po_id"
@@ -44,13 +44,13 @@
                                 </div>
                             </div>
                             <div class="col-2 pb-0">
-                                <div class="form-group has-float-label has-required select-search-group">
+                                <div class="form-group has-float-label select-search-group">
                                     <input type="date" class="form-control" id="exfty" v-model="fields.ex_fty_from" @input="fields.page = 1">
                                     <label for="exfty"> Ex Factory (From)</label>
                                 </div>
                             </div>
                             <div class="col-2 pb-0">
-                                <div class="form-group has-float-label has-required select-search-group">
+                                <div class="form-group has-float-label select-search-group">
                                     <input type="date" class="form-control" id="exfty" v-model="fields.ex_fty_to" @input="fields.page = 1">
                                     <label for="exfty"> Ex Factory (To)</label>
                                 </div>
@@ -122,12 +122,19 @@
                                             <td>{{ d.color }}</td>
                                             <td>{{ d.country }}</td>
                                             <td>{{ d.po_ex_fty }}</td>
-                                            <td>{{ d.closing_date ?? '-' }}</td>
+                                            <td>
+                                                <template v-if="d.is_closed == false">
+                                                    {{ d.closing_date ?? '-' }}
+                                                </template>
+                                                <template v-else>
+                                                    <input type="date" name="closing_date" v-model="d.closing_date">
+                                                </template>
+                                            </td>
                                         </tr>
                                     </template>
                                     <template v-else>
                                         <tr>
-                                            <td colspan="10" class="text-center">No record found!</td>
+                                            <td colspan="11" class="text-center">No record found!</td>
                                         </tr>
                                     </template>
                                 </template>
@@ -178,6 +185,7 @@ export default {
                     closed.push({
                         po_id: d.po_id,
                         is_closed: d.is_closed,
+                        closing_date: d.closing_date
                     })
                 // }
             })

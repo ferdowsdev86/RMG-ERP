@@ -221,8 +221,11 @@ class DailyProductionListService extends BaseService
             $pts = []; // pt_sewing_daily_line_targets id
             $dpIds = [];
 
-
-            $ignoreLines = [471, 480];
+            $ignoreLines = [];
+            if (!auth()->user()->hasPermissionTo('Special Production Entry', 'web')) {
+                $ignoreLines[] = 480;
+                $ignoreLines[] = 471;
+            }
 
             foreach ($request['data'] as $key => $floorWise) {
                 foreach ($floorWise as $key => $lineWise) {
@@ -307,7 +310,6 @@ class DailyProductionListService extends BaseService
                     ];
                 }
             }
-            // dd($create);
 
             $ptIds = [];
             collect($create)->map(function($u) use (&$ptIds) {
@@ -366,13 +368,13 @@ class DailyProductionListService extends BaseService
             // if (($oprId == Line::OPR_FINISHING) && $status == 'Out') {
             //     dd($poIds);
             // }
-
             if (in_array((int)$oprId, [Line::OPR_SEWING, Line::OPR_WASH]) && $status == 'Out') {
                 // total in till date
+                // DB::enableQueryLog();
                 $totalInQtyTillDate = DB::table('daily_productions as dp')
                                                 ->select(DB::raw('SUM(`prod_qty`) as total_prod_qty'), 'pt.hr_line_id', DB::raw("CONCAT_WS('-', pt.hr_line_id, dp.po_id, dp.clr_id) as grp_key"))
                                                 ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
-                                                ->where('dp.hr_unit_id', $request['input']['unit_id'])
+                                                ->where('dp.prod_unit_id', $request['input']['unit_id'])
                                                 ->where('dp.mr_operation_type_id', $oprId)
                                                 ->where('dp.status', 'In')
                                                 ->where('dp.prod_unit_id', $request['input']['unit_id'])
@@ -387,7 +389,7 @@ class DailyProductionListService extends BaseService
                 $totalOutQtyTillDate = DB::table('daily_productions as dp')
                                                 ->select(DB::raw('SUM(`prod_qty`) as total_prod_qty'), 'pt.hr_line_id', DB::raw("CONCAT_WS('-', pt.hr_line_id, dp.po_id, dp.clr_id) as grp_key"))
                                                 ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
-                                                ->where('dp.hr_unit_id', $request['input']['unit_id'])
+                                                ->where('dp.prod_unit_id', $request['input']['unit_id'])
                                                 ->where('dp.mr_operation_type_id', $oprId)
                                                 ->where('dp.status', 'Out')
                                                 ->where('dp.prod_unit_id', $request['input']['unit_id'])

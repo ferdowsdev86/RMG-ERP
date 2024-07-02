@@ -24,10 +24,10 @@
             </li>
         @endif
         @if(auth()->user()->canany(['Order Reconciliation', 'Order Close']))
-            <li class="@if($segment1 == 'mkt') active @endif">
-                <a href="#style-sample" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-recycle"></i><span>Reconciliation</span><i
+            <li class="@if($segment2 == 'reconciliation') active @endif">
+                <a href="#order-reconciliation" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-recycle"></i><span>Reconciliation</span><i
                         class="las la-angle-right iq-arrow-right"></i></a>
-                <ul id="style-sample" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                <ul id="order-reconciliation" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                     @if($user->canany(['Order Close']))
                         <li class="@if($segment2 == 'reconciliation' && $segment3=='create') active @endif">
                             <a href="{{ url('merch/reconciliation?mode=close_open') }}"><i class="las la-folder-open"></i> Order Close/Open</a>

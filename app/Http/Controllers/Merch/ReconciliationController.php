@@ -67,7 +67,7 @@ class ReconciliationController extends Controller
             $getBom = DB::table('mr_order_bom_costing_booking as bom')
                 ->select('bom.order_id', 'bom.id as bom_id', DB::raw('(bom.precost_unit_price * ((bom.consumption*bom.extra_percent)/100 + bom.consumption)) AS total_price'), 'bom.precost_unit_price as unit_price')
                 ->whereIn('bom.order_id', $input['order_ids'])
-                ->where('bom.precost_fob', '>', 0)
+                // ->where('bom.precost_fob', '>', 0)
                 ->get()
                 ->groupBy('order_id', true);
             // dd($getBom);
@@ -95,7 +95,11 @@ class ReconciliationController extends Controller
                             }
                             if($totalPrice > 0){
                                 $pi_unit_price = number_format($totalPrice/$piCount, 4, '.', '');
-                                $pi_total_price = number_format($pi_unit_price*$pi_consumption, 4, '.', '')??0;
+                                if($pi_consumption > 0){
+                                    $pi_total_price = number_format($pi_unit_price*$pi_consumption, 4, '.', '')??0;
+                                }else{
+                                    $pi_total_price = number_format($pi_unit_price, 4, '.', '')??0;
+                                }
                             }
                             return [
                                 'unit_price' => $pi_unit_price,
@@ -103,10 +107,12 @@ class ReconciliationController extends Controller
                             ];
                         });
                     $postCm = 0;
+                    // dd($getBom[$ord_id], $piData);
                     foreach ($getBom[$ord_id] as $key => $value) {
                         $prePrice = isset($piData[$value->bom_id])?$piData[$value->bom_id]['total_price']:0;
-                        $postCm += round($value->total_price, 4) - round($prePrice, 4);
+                        $postCm += round(round($value->total_price, 4) - round($prePrice, 4), 4);
                     }
+                    
                     $preCm = $orderList[$ord_id]->cm??0;
                     $postUnitCm = $preCm+$postCm;
                     $otherCostId = $orderList[$ord_id]->other_costing_id??'';
@@ -217,7 +223,7 @@ class ReconciliationController extends Controller
             }
 
             $queryOrder = DB::table('mr_order_entry as a')
-                ->select('a.unit_id as unit', 'a.unit_change_status','a.order_id', 'a.bom_status','a.costing_status', 'a.order_code as order_no', 'a.order_qty', 'a.order_id', 'a.order_delivery_date as ex_factory_date', 'a.mr_season_se_id as season', 'c.stl_no as style_name', 'c.stl_img_link', 'a.mr_brand_br_id as brand', 'c.stl_smv as s_smv','c.production_smv as p_smv', 'bc.cm as unit_pre_cm', 'bc.post_cm as unit_post_cm', 'bc.agent_fob as unit_fob', 'a.order_month as month', 'a.order_year', 'a.lsa_status', 'a.pcd as pcd_date', DB::raw('substring(a.order_year,3,2) as year'), 'a.mr_buyer_b_id as buyer', 'a.order_id', 'c.stl_id', 'c.prd_type_id', 'c.gmt_id', 'a.mr_buyer_b_id as b_id','c.gender', 'c.stl_description as style_description', 'a.sales_contract_id', 'c.unit_wise_stl_smv as stl_smv',
+                ->select('a.unit_id as unit', 'a.unit_change_status','a.order_id', 'a.bom_status','a.costing_status', 'a.order_code as order_no', 'a.order_qty', 'a.order_id', 'a.order_delivery_date as ex_factory_date', 'a.mr_season_se_id as season', 'c.stl_no', 'c.stl_img_link', 'a.mr_brand_br_id as brand', 'c.stl_smv as s_smv','c.production_smv as p_smv', 'bc.cm as unit_pre_cm', 'bc.post_cm as unit_post_cm', 'bc.agent_fob as unit_fob', 'a.order_month as month', 'a.order_year', 'a.lsa_status', 'a.pcd as pcd_date', DB::raw('substring(a.order_year,3,2) as year'), 'a.mr_buyer_b_id as buyer', 'a.order_id', 'c.stl_id', 'c.prd_type_id', 'c.gmt_id', 'a.mr_buyer_b_id as b_id','c.gender', 'c.stl_description as style_description', 'a.sales_contract_id', 'c.unit_wise_stl_smv as stl_smv',
                     'c.unit_wise_production_smv as production_smv',
                     'a.order_status'
                 )

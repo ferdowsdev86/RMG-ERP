@@ -720,7 +720,8 @@
                                                             @foreach ($poCatMcatFabs as $poCatMcat)
                                                                 @php
                                                                     $thisUnit = $poCatMcat['precost_unit_price'];
-                                                                    $thisTotal = ($thisUnit + $thisUnit * ($poCatMcat['extra_percent'] / 100)) * $poCatMcat['consumption'];
+                                                                    
+                                                                    $thisTotal = round($poCatMcat['total_price'],4);
                                                                     $netFab = $netFab + $thisTotal;
                                                                     $totalPrice = round($thisTotal,4);
                                                                 @endphp
@@ -766,19 +767,15 @@
                                                                         {{ $poCatMcat['pi_total_price'] }}
                                                                     </td>
                                                                     <td>
-                                                                        @if($poCatMcat['pi_total_price'] > 0)
-                                                                            @if($totalPrice - $poCatMcat['pi_total_price'] == 0)
-                                                                            0.0000
-                                                                            @else
-                                                                            <a class="{{ $totalPrice - $poCatMcat['pi_total_price'] >= 0?'text-success':'text-red' }}">
-                                                                                @php
-                                                                                    $postCM += round($totalPrice - $poCatMcat['pi_total_price'], 4);
-                                                                                @endphp
-                                                                                {{ round($totalPrice - $poCatMcat['pi_total_price'], 4) }}
-                                                                            </a>
-                                                                            @endif
+                                                                        @php
+                                                                            $postCM += round($totalPrice - (float)$poCatMcat['pi_total_price'], 4);
+                                                                        @endphp
+                                                                        @if($totalPrice - $poCatMcat['pi_total_price'] == 0)
+                                                                        0.0000
                                                                         @else
-                                                                            0.0000
+                                                                        <a class="{{ $totalPrice - $poCatMcat['pi_total_price'] >= 0?'text-success':'text-red' }}">
+                                                                            {{ round($totalPrice - $poCatMcat['pi_total_price'], 4) }}
+                                                                        </a>
                                                                         @endif
                                                                     </td>
                                                                     <td>
@@ -809,8 +806,9 @@
                                                             @foreach ($poCatMcatSwings as $poCatMcat)
                                                                 @php
                                                                     $thisUnit = $poCatMcat['precost_unit_price'];
-                                                                    $thisTotal = ($thisUnit + $thisUnit * ($poCatMcat['extra_percent'] / 100)) * $poCatMcat['consumption'];
-                                                                    $netSwings = $netSwings + $thisTotal;
+                                                                    
+                                                                    $thisTotal = round($poCatMcat['total_price'],4);
+                                                                    $netFab = $netFab + $thisTotal;
                                                                     $totalPrice = round($thisTotal,4);
                                                                 @endphp
                                                                 <tr>
@@ -852,19 +850,15 @@
                                                                         {{ $poCatMcat['pi_total_price'] }}
                                                                     </td>
                                                                     <td>
-                                                                        @if($poCatMcat['pi_total_price'] > 0)
-                                                                            @if($totalPrice - $poCatMcat['pi_total_price'] == 0)
-                                                                            0.0000
-                                                                            @else
-                                                                            <a class="{{ $totalPrice - $poCatMcat['pi_total_price'] >= 0?'text-success':'text-red' }}">
-                                                                                @php
-                                                                                    $postCM += round($totalPrice - $poCatMcat['pi_total_price'], 4);
-                                                                                @endphp
-                                                                                {{ round($totalPrice - $poCatMcat['pi_total_price'], 4) }}
-                                                                            </a>
-                                                                            @endif
+                                                                        @php
+                                                                            $postCM += round($totalPrice - (float)$poCatMcat['pi_total_price'], 4);
+                                                                        @endphp
+                                                                        @if($totalPrice - $poCatMcat['pi_total_price'] == 0)
+                                                                        0.0000
                                                                         @else
-                                                                            0.0000
+                                                                        <a class="{{ $totalPrice - $poCatMcat['pi_total_price'] >= 0?'text-success':'text-red' }}">
+                                                                            {{ round($totalPrice - $poCatMcat['pi_total_price'], 4) }}
+                                                                        </a>
                                                                         @endif
                                                                     </td>
                                                                     <td>
@@ -895,8 +889,9 @@
                                                             @foreach ($poCatMcatFinishing as $poCatMcat)
                                                                 @php
                                                                     $thisUnit = $poCatMcat['precost_unit_price'];
-                                                                    $thisTotal = ($thisUnit + $thisUnit * ($poCatMcat['extra_percent'] / 100)) * $poCatMcat['consumption'];
-                                                                    $netFinishing = $netFinishing + $thisTotal;
+                                                                    
+                                                                    $thisTotal = round($poCatMcat['total_price'],4);
+                                                                    $netFab = $netFab + $thisTotal;
                                                                     $totalPrice = round($thisTotal,4);
                                                                 @endphp
                                                                 <tr>
@@ -934,19 +929,15 @@
                                                                         {{ $poCatMcat['pi_total_price'] }}
                                                                     </td>
                                                                     <td>
-                                                                        @if($poCatMcat['pi_total_price'] > 0)
-                                                                            @if($totalPrice - $poCatMcat['pi_total_price'] == 0)
-                                                                            0.0000
-                                                                            @else
-                                                                            <a class="{{ $totalPrice - $poCatMcat['pi_total_price'] >= 0?'text-success':'text-red' }}">
-                                                                                @php
-                                                                                    $postCM += round($totalPrice - $poCatMcat['pi_total_price'], 4);
-                                                                                @endphp
-                                                                                {{ round($totalPrice - $poCatMcat['pi_total_price'], 4) }}
-                                                                            </a>
-                                                                            @endif
+                                                                        @php
+                                                                            $postCM += round($totalPrice - (float)$poCatMcat['pi_total_price'], 4);
+                                                                        @endphp
+                                                                        @if($totalPrice - $poCatMcat['pi_total_price'] == 0)
+                                                                        0.0000
                                                                         @else
-                                                                            0.0000
+                                                                        <a class="{{ $totalPrice - $poCatMcat['pi_total_price'] >= 0?'text-success':'text-red' }}">
+                                                                            {{ round($totalPrice - $poCatMcat['pi_total_price'], 4) }}
+                                                                        </a>
                                                                         @endif
                                                                     </td>
                                                                     <td>

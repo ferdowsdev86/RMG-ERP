@@ -34,15 +34,23 @@
                 <td colspan="2" style="text-align: right; position:relative;">
                     <!-- <img style="margin: 0px auto; width: 130px; height: 130px; display: block; object-fit: contain; border-radius: 20%; margin-top: 27px;"  src="{{ url('assets/idcard/head/check.png') }}" > -->
                     <img style="margin: 0px auto; width: 130px; height: 130px; display: block; object-fit: contain; border-radius: 20%; margin-top: 27px;" src="{{url(emp_profile_picture($associate))}}" >
-
+                    @if($associate->as_unit_id == 10)
+                    <img style="position: absolute;width: 100%;top: -2px;right: 2px;" 
+                        src="{{ url('assets/idcard/head/fcl_head.png') }}" alt="Logo">
+                    @else
                     <img style="position: absolute;width: 100%;top: -2px;right: -2.1px;" 
                         src="{{ url('assets/idcard/head/common_head.png') }}" alt="Logo">
+                    @endif
                 </td>
             </tr>
             
             <tr>
                 <td colspan="2" style="text-align: center;">
-                    <span style="display:block;font-size:8.37pt; margin-top: 1px; font-family:Helvetica-Regular;">{{$associate->as_name}}</span>
+                    @if($associate->as_unit_id == 10)
+                    <span style="display:block;font-size:8.37pt; margin-top: 2px; font-family:Helvetica-Regular;">{{$associate->as_name}}</span>
+                    @else
+                    <span style="display:block;font-size:8.37pt; margin-top: 4px; font-family:Helvetica-Regular;">{{$associate->as_name}}</span>
+                    @endif
                     <span style="display:block; font-size:6.7pt; font-family:Helvetica-Regular;">
                         {{$associate->hr_designation_name}} 
                         @if($associate->as_level != null)

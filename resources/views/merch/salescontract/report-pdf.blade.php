@@ -241,11 +241,13 @@
                             <table class="table table-borderless" style="width:200px;">
                                 <tbody>
                                     <tr><td style="text-align: center;height: 100px;vertical-align: bottom;">
+                                        @if($sales->mr_buyer->b_id != 157)
                                         <p style="width:100%;margin:0;"><b>{{ optional($sales->approver)->name }}</b>
                                             @if($sales->contract_issue_date)
                                             <br>
                                             {{ date('d-m-Y',strtotime($sales->contract_issue_date)) }}
-                                            @endif</p>    
+                                            @endif</p>
+                                        @endif
                                     </td></tr>
                                     <tr><td style="text-align: center;border-top: 1px solid black;">
                                         Authorized Signature
@@ -259,11 +261,13 @@
                             <table class="table table-borderless" style="width:200px;">
                                 <tbody>
                                     <tr><td style="text-align: center;height: 100px;vertical-align: bottom;">
+                                        @if($sales->mr_buyer->b_id != 157)
                                         <p style="width:100%;margin:0;"><b>{{ optional($sales->buyer_contact)->bcontact_person }}</b>
                                             @if($sales->contract_issue_date)
                                             <br>
                                             {{ date('d-m-Y',strtotime($sales->contract_issue_date)) }}
-                                            @endif</p>    
+                                            @endif</p>
+                                        @endif    
                                     </td></tr>
                                     <tr><td style="text-align: center;border-top: 1px solid black;">
                                         Authorized Signature

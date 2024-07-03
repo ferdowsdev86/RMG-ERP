@@ -66,7 +66,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        return $this->billUpdate();
+        // return $this->aqlBillCheck();
 
         // return $this->_convertPlanSMV2NewStyle2();
         // $d = $this->attSyn->ceilLineDeviceSyn();
@@ -1430,12 +1430,12 @@ class TestXYZController extends Controller
     }
     public function aqlBillCheck()
     {
-        $date = '2024-05-';
+        $date = '2024-06-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2024-05-01', '2024-05-31'])
+            ->whereBetween('bill_date', ['2024-06-01', '2024-06-30'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
@@ -1454,9 +1454,9 @@ class TestXYZController extends Controller
             // })
             ->where('m.in_date', $day)
             // ->where('m.out_time', '<=', $addEndDate.' 01:00:00')
-            ->where('m.out_time', '>', $day.' 20:59:59')
-            ->where('m.out_time', '<=', $day.' 22:59:59')
-            ->where('m.shift_start', '=', $day.' 08:00:00')
+            ->where('m.out_time', '>', $day.' 23:59:59')
+            // ->where('m.out_time', '<=', $day.' 23:59:59')
+            ->where('m.shift_start', '=', $day.' 09:00:00')
             // ->where('s.hr_shift_night_flag', 0)
             ->whereIn('b.as_location', [9])
             //->whereNotIn('b.as_location', [12,13])
@@ -1474,7 +1474,7 @@ class TestXYZController extends Controller
                         'as_id' => $att->as_id,
                         'bill_date' => $att->in_date,
                         'bill_type' => 1,
-                        'amount' => 20,  // 20/35
+                        'amount' => 35,  // 20/35
                         'pay_status' => 0
                     ];
                 
@@ -1483,7 +1483,7 @@ class TestXYZController extends Controller
             }
 
         }
-        // dd($insert);
+        dd($data);
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(200);
             foreach ($chunk as $key => $n) {        
@@ -4436,12 +4436,52 @@ class TestXYZController extends Controller
 
     public function bonusArea()
     {
-        $month = '05';
+        $month = '06';
         $year = '2024';
         
-        $ruleId = 43;
+        $ruleId = 45;
         $flag = 0;
-        $associateId = ['19D103149N'];
+        $associateId = ['17K104516N',
+            '18G103965N',
+            '14M104790N',
+            '21L116761N',
+            '22D118645N',
+            '22H120579N',
+            '22H120580N',
+            '22H120166N',
+            '23L125003N',
+            '23J123981N',
+            '23E123214N',
+            '22A117555N',
+            '21L116501N',
+            '21H113897N',
+            '22E119018N',
+            '19F105662N',
+            '19F103300N',
+            '21F112458N',
+            '21F112449N',
+            '23F123614N',
+            '21F112400N',
+            '24E126065N',
+            '22M122248N',
+            '23B122634N',
+            '22B118082N',
+            '22H120426N',
+            '23J124379N',
+            '23J123964N',
+            '22D118543N',
+            '16G104242N',
+            '21A108914N',
+            '23L124940N',
+            '22H120390N',
+            '22J121198N',
+            '21D111427N',
+            '23C122884N',
+            '23E123105N',
+            '22G119940N',
+            '22A117665N',
+            '23L124925N',
+            '22F119327N'];
         // dd($associateId);
         $data = DB::table('hr_bonus_sheet')
             ->select('associate_id', 'net_payable as amount')
@@ -4480,7 +4520,7 @@ class TestXYZController extends Controller
                 $master->save();
                 $insert[] = [
                     'salary_adjust_master_id' => $master->id,
-                    'date' => '2024-05-01',
+                    'date' => '2024-06-01',
                     'type' => 4,
                     'amount' => number_format((float) $remaining, 2, '.', ''),
                     'comment' => 'Bonus Area',

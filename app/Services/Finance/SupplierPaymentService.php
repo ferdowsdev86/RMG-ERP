@@ -117,7 +117,7 @@ class SupplierPaymentService
 
     public function store($request)
     {
-        // dd($request->all());
+
 
         $data['status'] = 'error';
         DB::beginTransaction();
@@ -125,10 +125,10 @@ class SupplierPaymentService
             $rate = getExchangeRates(1, date('Y-m-d'), date('H:i:s'));
             $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
 
-            // if(collect($request->bills)->groupBy('bill_type')->count() > 1)
-            // {
-            //     $data['message'] = 'Bill type must be same!';
-            // }else{
+            if(collect($request->bills)->pluck('unit')->unique()->count() > 1)
+            {
+                $data['message'] = 'Bill Unit can\'t be different!';
+            }else{
                 // $bill_type= collect($request->bills)->pluck('bill_type')->unique()->filter()->values()[0]['bill_type'];
                 $bill_type = $request->bill_type;
                 $accountDefaultSettings = accountDefaultSettings();
@@ -166,7 +166,7 @@ class SupplierPaymentService
                     $items[] = [
                         'cost_centre_id' => $cost_center_id,
                         'chart_of_account_id' => $debit_account,
-                        'debit' => $request->sub_total_amount + $request->vat_amount + $request->tax_amount,
+                        'debit' => $request->sub_total_amount,
                         'credit' => 0,
                         'narration' => 'Supplier Payment :: Advance Debit',
                         'type' => 'advance-payment',
@@ -179,7 +179,7 @@ class SupplierPaymentService
                     $items[] = [
                         'cost_centre_id' => $cost_center_id,
                         'chart_of_account_id' => $debit_account,
-                        'debit' => $request->sub_total_amount + $request->vat_amount + $request->tax_amount,
+                        'debit' => $request->sub_total_amount,
                         'credit' => 0,
                         'narration' => 'Supplier Payment :: Payable Debit',
                         'type' => 'supplier-payment',
@@ -187,31 +187,7 @@ class SupplierPaymentService
                     ];
                 }
 
-                if($request->vat_amount > 0){
-                    $items[] = [
-                        'cost_centre_id' => $cost_center_id,
-                        'chart_of_account_id' => $accountDefaultSettings['vat_payable'],
-                        'debit' => 0,
-                        'credit' => $request->vat_amount,
-                        'narration' => 'Supplier Payment :: Vat Credit',
-                        'type' => 'supplier-payment',
-                        'source' => null
-                    ];
-                    $json_data->details[] = ['key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($request->vat_amount,2,'.',',')];
-                }
 
-                if($request->tax_amount > 0){
-                    $items[] = [
-                        'cost_centre_id' =>  $cost_center_id,
-                        'chart_of_account_id' => $accountDefaultSettings['tax_payable'],
-                        'debit' => 0,
-                        'credit' => $request->tax_amount,
-                        'narration' => 'Supplier Payment :: Tax Credit',
-                        'type' => 'supplier-payment',
-                        'source' => null
-                    ];
-                    $json_data->details[] = ['key'=> 'TAX AMOUNT','value'=> 'BDT '.number_format($request->tax_amount,2,'.',',')];
-                }
 
                 if($request->payment_type == 'Cash & Cheque')
                 {
@@ -256,153 +232,217 @@ class SupplierPaymentService
                 $json_data->details[] = ['key'=> 'PAID AMOUNT','value'=> ($request->sub_total_amount + $request->vat_amount + $request->tax_amount)];
                 $json_data->details[] = ['key'=> 'DATE','value'=> date('d-M-Y',strtotime($request->date_time))];
 
-                $journal = saveLedgerEntries(4, date('Y-m-d',strtotime($request->date_time)), 1, '', 'Supplier Payment', $items,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_center_id),$json_data);
-                // dd($journal['entry']->id);
-                if($journal['success'] == true)
+                if(collect($items)->sum('debit') == collect($items)->sum('credit'))
                 {
-                    if(in_array($request->payment_type,['Cheque','Cash & Cheque']))
+                    $journal = saveLedgerEntries(4, date('Y-m-d',strtotime($request->date_time)), 1, '', 'Supplier Payment', $items,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_center_id),$json_data);
+                    // dd($journal['entry']->id);
+                    if($journal['success'] == true)
                     {
-                        $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
-                        ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
-                        ->where('cb.bank_account_id',$request->bank_account_id)
-                        ->whereNull('cbp.entry_id')
-                        ->where('cb.status',1)
-                        ->select('cbp.id')
-                        ->orderBy('cbp.id','asc')
-                        ->first();
-                        if($cheque_book_page)
+                        $data['entry'][] = $journal['entry']->id;
+                        if($request->vat_amount > 0 || $request->tax_amount > 0)
                         {
-                            $cheque_register = ChequeRegister::create([
-                                'bank_account_id' => $request->bank_account_id,
-                                'entry_id' =>  $journal['entry']->id,
-                                'supplier_ledger_id' => null,
-                                'cheque_number' => null,
-                                'cheque_date' => $request->date_time ? date('Y-m-d',strtotime($request->date_time)) : date('Y-m-d'),
-                                'source' => 'payment',
-                                'type' => $request->cheque_type == 'Cash' ? 'cash' : 'cheque',
-                                'debit_credit' => 'C',
-                                'amount' => $request->payment_type == 'Cheque' ? $request->sub_total_amount : $request->cheque_amount,
-                                'narration' => $request->notes,
-                                'cheque_book_page_id' => $cheque_book_page->id,
-                                'subject_type' => 'App\Models\PmsModels\Suppliers',
-                                'subject_id' => $request->supplier_id,
-                            ]);
-                            if($cheque_register)
-                            {
-                                ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$journal['entry']->id]);
-                            }else{
-                                DB::rollBack();
-                                $data['message'] = 'Failed to register cheque book';
-                                return $data;
+                            $vat_tax_json_data = (object)[
+                                'source_point' => 'BILL VAT & TAX',
+                                'show_json_data' => 1,
+                                'details' => [
+                                    ['key'=> 'SUPPLIER','value'=> $supplier->name],
+                                    ['key'=> 'BILL TYPE','value'=> $bill_type],
+                                    ['key'=> 'BILL NO.','value'=> implode(', ',collect($request->bills)->filter(function ($bill) {
+                                                return $bill['vat_amount'] > 0 || $bill['tax_amount'] > 0;
+                                            })->pluck('bill_no')->unique()->filter()->all())],
+                                    ['key'=> 'PO NO.','value'=> implode(', ',collect($request->bills)->filter(function ($bill) {
+                                            return $bill['vat_amount'] > 0 || $bill['tax_amount'] > 0;
+                                        })->pluck('po_no')->unique()->filter()->all())],
+                                ],
+                                'subject_id' => null,
+                                'subject_type' => 'bill_vat_tax'
+                            ];
+
+                            $vat_tax_data = [];
+                            $vat_tax_data[] = [
+                                'cost_centre_id' => $cost_center_id,
+                                'chart_of_account_id' => $debit_account,
+                                'debit' => $request->vat_amount+$request->tax_amount,
+                                'credit' => 0,
+                                'narration' => 'Supplier Payment :: Payable Debit',
+                                'type' => 'supplier-payment',
+                                'source' => null
+                            ];
+                            if($request->vat_amount > 0){
+                                $vat_tax_data[] = [
+                                    'cost_centre_id' => $cost_center_id,
+                                    'chart_of_account_id' => $accountDefaultSettings['vat_payable'],
+                                    'debit' => 0,
+                                    'credit' => $request->vat_amount,
+                                    'narration' => 'Supplier Payment :: Vat Credit',
+                                    'type' => 'supplier-payment',
+                                    'source' => null
+                                ];
+                                $vat_tax_json_data->details[] = ['key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($request->vat_amount,2,'.',',')];
                             }
-                        }else{
-                            DB::rollBack();
-                            $data['message'] = 'No cheque book page available for this bank. Please add a new cheque book.';
-                            return $data;
-                        }
-                    }
-                    // $supplier_ledgers = [];
-                    $bill_list = [];
-                    foreach ($request->bills as $key => $bill) {
-                        $supplier_bill = SupplierPayment::find($bill['id']);
-                        $bill_advance_amount = 0;
-                        if($supplier_bill->bill_type == 'po')
-                        {
-                            $bill_advance_amount = SupplierPayment::where([['bill_type','po-advance'],['purchase_order_id',$supplier_bill->purchase_order_id]])
-                            ->whereIn('payment_status',[1,2])->sum('paid_amount');
-                        }
-                        if($bill['vat_amount'])
-                        {
-                            $supplier_bill->vat_paid = $bill['vat_amount'];
+
+                            if($request->tax_amount > 0){
+                                $vat_tax_data[] = [
+                                    'cost_centre_id' =>  $cost_center_id,
+                                    'chart_of_account_id' => $accountDefaultSettings['tax_payable'],
+                                    'debit' => 0,
+                                    'credit' => $request->tax_amount,
+                                    'narration' => 'Supplier Payment :: Tax Credit',
+                                    'type' => 'supplier-payment',
+                                    'source' => null
+                                ];
+                                $vat_tax_json_data->details[] = ['key'=> 'TAX AMOUNT','value'=> 'BDT '.number_format($request->tax_amount,2,'.',',')];
+                            }
+                            // dd($vat_tax_json_data);
+                            $vat_journal = saveLedgerEntries(4, date('Y-m-d',strtotime($request->date_time)), 1, '', 'Bill Vat & Tax', $vat_tax_data,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_center_id),$vat_tax_json_data);
+                            if($vat_journal['success'] == true)
+                            {
+                                $data['entry'][] = $vat_journal['entry']->id;
+                            }
+
                         }
 
-                        if($bill['tax_pct'] > 0)
+                        if(in_array($request->payment_type,['Cheque','Cash & Cheque']))
                         {
-                            $supplier_bill->tax_pct = $bill['tax_pct'];
-                        }
-                        if($bill['tax_amount'] > 0)
-                        {
-                            $supplier_bill->tax_amount = $bill['tax_amount'];
-                            $supplier_bill->tax_paid = $bill['tax_amount'];
-                        }
-                        $paid_amount = ($supplier_bill->paid_amount ?? 0) +  $bill['payable_amount'];
-                        $supplier_bill->paid_amount = $paid_amount;
-                        $supplier_bill->payment_status = ($paid_amount+$bill_advance_amount) >= ($bill['sub_total_amount'] - ($supplier_bill->tax_paid ?? 0)) ? 2 : 1;
-                        $supplier_bill->update();
-                        // dd($supplier_bill);
-                        if(!empty($bill['bill_id']))
-                        {
-                            $billing_master = BillingMaster::find($bill['bill_id']);
-                            if($billing_master)
+                            $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
+                            ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
+                            ->where('cb.bank_account_id',$request->bank_account_id)
+                            ->whereNull('cbp.entry_id')
+                            ->where('cb.status',1)
+                            ->select('cbp.id')
+                            ->orderBy('cbp.id','asc')
+                            ->first();
+                            if($cheque_book_page)
                             {
-                                $history = json_decode($billing_master->history);
-                                if($bill['tax_amount'] > 0)
+                                $cheque_register = ChequeRegister::create([
+                                    'bank_account_id' => $request->bank_account_id,
+                                    'entry_id' =>  $journal['entry']->id,
+                                    'supplier_ledger_id' => null,
+                                    'cheque_number' => null,
+                                    'cheque_date' => $request->date_time ? date('Y-m-d',strtotime($request->date_time)) : date('Y-m-d'),
+                                    'source' => 'payment',
+                                    'type' => $request->cheque_type == 'Cash' ? 'cash' : 'cheque',
+                                    'debit_credit' => 'C',
+                                    'amount' => $request->payment_type == 'Cheque' ? $request->sub_total_amount : $request->cheque_amount,
+                                    'narration' => $request->notes,
+                                    'cheque_book_page_id' => $cheque_book_page->id,
+                                    'subject_type' => 'App\Models\PmsModels\Suppliers',
+                                    'subject_id' => $request->supplier_id,
+                                ]);
+                                if($cheque_register)
                                 {
-                                    $billing_master->tax_amount = $bill['tax_amount'];
+                                    ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$journal['entry']->id]);
+                                }else{
+                                    DB::rollBack();
+                                    $data['message'] = 'Failed to register cheque book';
+                                    return $data;
                                 }
-                                if($bill['tax_pct'] > 0)
-                                {
-                                    $billing_master->tax_pct = $bill['tax_pct'];
-                                }
-                                $billing_master->paid_amount = ($billing_master->paid_amount ?? 0) + $bill['payable_amount'];
-                                $billing_master->payment_status = $billing_master->paid_amount + $bill_advance_amount >= ($billing_master->sub_total_amount - ($billing_master->tax_amount)) ? '2' : '1';
-                                $billing_master->settled_by = auth()->user()->id;
-                                $history[] = (Object)[
-                                    'status' => 1,
-                                    'name' => auth()->user()->name.' ('.auth()->user()->associate_id.')',
-                                    'remarks' => $request->notes ?? '',
-                                    'message' => 'Bill '.($billing_master->payment_status == 2 ? 'fully' : 'partially').' adjusted',
-                                    'date' => date('d-M-Y h:i:s A',strtotime($request->date_time)),
-                                ];
-                                $billing_master->history = json_encode($history);
-                                if($billing_master->payment_status == 2)
-                                {
-                                    $billing_master->paid_amount = $billing_master->sub_total_amount;
-                                }
-                                $billing_master->update();
+                            }else{
+                                DB::rollBack();
+                                $data['message'] = 'No cheque book page available for this bank. Please add a new cheque book.';
+                                return $data;
                             }
-                            $bill_list[] = [
-                                'bill_id' => $bill['bill_id'],
-                                'bill_no' => $bill['bill_no'],
-                                'amount' => $bill['bill_amount'],
-                            ];
                         }
-                        $supplier_ledger = SupplierLedgers::updateOrCreate([
-                            'supplier_id' => $request->supplier_id,
-                            'supplier_payment_id' => $bill['id'],
-                            'debit' => $request->sub_total_amount,
-                            'entry_id' => $journal['entry']->id,
-                        ],[
-                            'supplier_id' => $request->supplier_id,
-                            'supplier_payment_id' => $bill['id'],
-                            'date' => date('Y-m-d',strtotime($request->date_time)),
-                            'exchange_rate_id' => $exchangeRateId,
-                            'opening_balance' => 0,
-                            'debit' => $request->sub_total_amount,
-                            'credit' => 0,
-                            'closing_balance' => 0,
-                            'payment_type' => strtolower(str_replace(' & ','-',$request->payment_type)),
-                            'payment_details' => 'Supplier Payment',
-                            'notes' => $request->notes,
-                            'bank_account_id' => $request->bank_account_id ?? 0,
-                            'supplier_type' => 2,
-                            'entry_id' => $journal['entry']->id,
-                            'created_by' => auth()->user()->id,
-                            'created_at' => date('Y-m-d H:i:s')
-                        ]);
-                        if(!$supplier_ledger)
-                        {
-                            DB::rollback();
-                            $data['message'] = 'Failed to create supplier ledger';
-                            return $data;
+                        // $supplier_ledgers = [];
+                        $bill_list = [];
+                        foreach ($request->bills as $key => $bill) {
+                            $supplier_bill = SupplierPayment::find($bill['id']);
+                            $bill_advance_amount = 0;
+                            if($supplier_bill->bill_type == 'po')
+                            {
+                                $bill_advance_amount = SupplierPayment::where([['bill_type','po-advance'],['purchase_order_id',$supplier_bill->purchase_order_id]])
+                                ->whereIn('payment_status',[1,2])->sum('paid_amount');
+                            }
+                            if($bill['vat_amount'])
+                            {
+                                $supplier_bill->vat_paid = $bill['vat_amount'];
+                            }
+
+                            if($bill['tax_pct'] > 0)
+                            {
+                                $supplier_bill->tax_pct = $bill['tax_pct'];
+                            }
+                            if($bill['tax_amount'] > 0)
+                            {
+                                $supplier_bill->tax_amount = $bill['tax_amount'];
+                                $supplier_bill->tax_paid = $bill['tax_amount'];
+                            }
+                            $paid_amount = ($supplier_bill->paid_amount ?? 0) +  $bill['payable_amount'];
+                            $supplier_bill->paid_amount = $paid_amount;
+                            $supplier_bill->payment_status = ($paid_amount+$bill_advance_amount) >= ($bill['sub_total_amount'] - ($supplier_bill->tax_paid ?? 0)) ? 2 : 1;
+                            $supplier_bill->update();
+                            // dd($supplier_bill);
+                            if(!empty($bill['bill_id']))
+                            {
+                                $billing_master = BillingMaster::find($bill['bill_id']);
+                                if($billing_master)
+                                {
+                                    $history = json_decode($billing_master->history);
+                                    if($bill['tax_amount'] > 0)
+                                    {
+                                        $billing_master->tax_amount = $bill['tax_amount'];
+                                    }
+                                    if($bill['tax_pct'] > 0)
+                                    {
+                                        $billing_master->tax_pct = $bill['tax_pct'];
+                                    }
+                                    $billing_master->paid_amount = ($billing_master->paid_amount ?? 0) + $bill['payable_amount'];
+                                    $billing_master->payment_status = $billing_master->paid_amount + $bill_advance_amount >= ($billing_master->sub_total_amount - ($billing_master->tax_amount)) ? '2' : '1';
+                                    $billing_master->settled_by = auth()->user()->id;
+                                    $history[] = (Object)[
+                                        'status' => 1,
+                                        'name' => auth()->user()->name.' ('.auth()->user()->associate_id.')',
+                                        'remarks' => $request->notes ?? '',
+                                        'message' => 'Bill '.($billing_master->payment_status == 2 ? 'fully' : 'partially').' adjusted',
+                                        'date' => date('d-M-Y h:i:s A',strtotime($request->date_time)),
+                                    ];
+                                    $billing_master->history = json_encode($history);
+                                    if($billing_master->payment_status == 2)
+                                    {
+                                        $billing_master->paid_amount = $billing_master->sub_total_amount;
+                                    }
+                                    $billing_master->update();
+                                }
+                                $bill_list[] = [
+                                    'bill_id' => $bill['bill_id'],
+                                    'bill_no' => $bill['bill_no'],
+                                    'amount' => $bill['bill_amount'],
+                                ];
+                            }
+                            $supplier_ledger = SupplierLedgers::updateOrCreate([
+                                'supplier_id' => $request->supplier_id,
+                                'supplier_payment_id' => $bill['id'],
+                                'debit' => $request->sub_total_amount,
+                                'entry_id' => $journal['entry']->id,
+                            ],[
+                                'supplier_id' => $request->supplier_id,
+                                'supplier_payment_id' => $bill['id'],
+                                'date' => date('Y-m-d',strtotime($request->date_time)),
+                                'exchange_rate_id' => $exchangeRateId,
+                                'opening_balance' => 0,
+                                'debit' => $request->sub_total_amount,
+                                'credit' => 0,
+                                'closing_balance' => 0,
+                                'payment_type' => strtolower(str_replace(' & ','-',$request->payment_type)),
+                                'payment_details' => 'Supplier Payment',
+                                'notes' => $request->notes,
+                                'bank_account_id' => $request->bank_account_id ?? 0,
+                                'supplier_type' => 2,
+                                'entry_id' => $journal['entry']->id,
+                                'created_by' => auth()->user()->id,
+                                'created_at' => date('Y-m-d H:i:s')
+                            ]);
+                            if(!$supplier_ledger)
+                            {
+                                DB::rollback();
+                                $data['message'] = 'Failed to create supplier ledger';
+                                return $data;
+                            }
                         }
-                    }
-                    // if(count($supplier_ledgers))
-                    // {
-                        // SupplierLedgers::insert($supplier_ledgers);
+
                         if($bill_type == 'PO Bill')
                         {
-                            BillAdjustment::create([
+                            $billingAdjustment = BillAdjustment::create([
                                 'code' => date('ymdHis').rand(11,99),
                                 'type' => $request->payment_type == 'Cash' ? 3 :( $request->payment_type == 'Cheque' ? 4 : 5),
                                 "sub_total_amount" => $request->sub_total_amount,
@@ -416,30 +456,33 @@ class SupplierPaymentService
                                 "iou" => json_encode([]),
                                 "created_by" => auth()->user()->id,
                             ]);
+                            Entry::whereIn('id',$data['entry'])->update(['subject_id' => $billingAdjustment->id]);
+
                         }
 
-                    // }else{
-                    //     DB::rollback();
-                    //     $data['message'] = 'Failed to create supplier ledger';
-                    //     return $data;
-                    // }
-                    DB::commit();
-                    $data['entry'] = $journal['entry'];
-                    $data['status'] = 'success';
-                    $data['message'] = 'Data has been saved successfully';
+                        DB::commit();
+
+                        $data['status'] = 'success';
+                        $data['message'] = 'Data has been saved successfully';
+                    }else{
+                        DB::rollback();
+                        $data['message'] = 'Failed to create journal';
+                        return $data;
+                    }
                 }else{
                     DB::rollback();
-                    $data['message'] = 'Failed to create journal';
+                    $data['message'] = 'Failed to create bill journal beacuse debit and credit balance mismatch!';
                     return $data;
                 }
 
-            // }
-            // dd('ok');
+            }
+
 
         } catch (\Throwable $th) {
             DB::rollback();
             $data['message'] = $th->getMessage();
         }
+
         return $data;
     }
 

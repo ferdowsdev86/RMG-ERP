@@ -387,6 +387,7 @@
                                                         <th class="text-center" width="15%">Style</th>
                                                         @if ($sales['mr_buyer_b_id'] == 68)
                                                         <th class="text-center" width="10%">Destination</th>
+                                                        <th class="text-center" width="10%">Affiliate</th>
                                                         @endif
                                                         <th class="text-center" width="10%">FOB</th>
                                                         @if ($sales['mr_buyer_b_id'] == 68)
@@ -407,6 +408,7 @@
                                                           <td class="text-center" width="10%">{{$data->stl_no??''}}</td>
                                                           @if ($sales['mr_buyer_b_id'] == 68)
                                                           <td class="text-center" width="10%">{{$data->destination??''}}</td>
+                                                          <td class="text-center" width="10%">{{$data->lsa_status??''}}</td>
                                                           <td class="text-center" width="10%">{{$data->order_fob??0}}</td>
                                                           <td class="text-center" width="10%">{{$data->additional_cost??0}}</td>
                                                           <td class="text-center" width="10%">{{$data->contract_fob??0}}</td>

@@ -349,11 +349,11 @@
 
         @endif
 
-        {{-- @if(auth()->user()->canany(['Manage Contract PI']) || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Sub Contract']) || $user->hasRole('Super Admin'))
         <li class="{{ $segment2 == 'contract-pi'?'active':'' }}">
-            <a href="{{url('merch/contract-pi')}}" class="iq-waves-effect"><i class="las la-share-square"></i><span>Contract PI</span></a>
+            <a href="{{url('merch/sub-contract')}}" class="iq-waves-effect"><i class="las la-share-square"></i><span>Sub Contract</span></a>
         </li>
-        @endif --}}
+        @endif
 
         @if(auth()->user()->canany(['Manage Report','Load Vs Capacity','Capacity Utilization','Style Details','Production Status','Order Details','Order & Po Details']) || $user->hasRole('Super Admin'))
 
@@ -422,13 +422,13 @@
                             <a href="{{url('merch/support/support_bom')}}"><i
                                     class="las la-file-invoice"></i>BOM</a>
                         </li>
-                  @endif 
+                  @endif
                </ul>
             </li>
         @endif
 
-        
-      
+
+
         @if(auth()->user()->canany(['Manage Setup', 'Buyer Manage', 'Buyer List', 'Buyer Agent Manage', 'Buyer Agent List', 'Sea Port Manage', 'Sea Port List', 'Brand Manage', 'Brand List', 'Sample Type Manage', 'Sample Type List', 'Size Group Manage', 'Size Group List', 'Product Type Manage', 'Product Type List', 'Germents Type Manage', 'Germents Type List', 'Season Manage', 'Season List', 'Supplier Manage', 'Supplier List', 'Item Manage', 'Item List', 'Color Manage', 'Color List', 'Article Manage', 'Article List', 'Operation Manage', 'Operation List', 'Special Machine Manage', 'Special Machine List', 'Wash Category Manage', 'Wash Category List', 'Wash Type Manage', 'Wash Type List', 'Booking Terms Manage', 'Booking Terms List', 'TNA Libray Manage', 'TNA Libray List', 'TNA Template Manage', 'TNA Template List']) || $user->hasRole('Super Admin'))
 
             <li class="@if($segment2 == 'setup') active @endif">

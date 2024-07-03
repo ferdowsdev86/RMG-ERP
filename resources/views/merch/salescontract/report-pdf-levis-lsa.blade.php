@@ -232,6 +232,7 @@
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">FAB. Art.</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Quantity in pcs</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Destination</th>
+                    <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Affiliate</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Ex-Factory Date</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">FOB Price (US$)</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">FOR RFID TAG</th>
@@ -254,6 +255,7 @@
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item->fabric_art_name??''}}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item->order_qty??'' }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item->destination??''}}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item->lsa_status??''}}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{ date('d-M-Y',strtotime($item->order_exfactory_date??'')) }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">${{ number_format($item->order_fob,2,'.',',') }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item->additional_cost??''}}</td>

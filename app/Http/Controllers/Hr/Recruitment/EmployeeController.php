@@ -1928,6 +1928,7 @@ class EmployeeController extends Controller
         $employees = DB::table('hr_as_basic_info AS b')
             ->select(
                 'b.as_id',
+                'b.as_location',
                 'b.associate_id',
                 'b.as_oracle_code',
                 'b.as_emp_type_id',
@@ -1940,7 +1941,10 @@ class EmployeeController extends Controller
                 'u.hr_unit_logo',
                 'u.hr_unit_authorized_signature',
                 'u.hr_unit_address_bn',
+                'u.hr_unit_address',
                 'u.hr_unit_telephone',
+                'u.hr_unit_email',
+                'u.hr_unit_emergency_contract',
                 'b.as_name',
                 'b.as_contact',
                 'b.as_level',

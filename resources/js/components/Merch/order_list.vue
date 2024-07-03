@@ -173,7 +173,7 @@ export default {
                     title: "Sales Contract No",
                     type: "text",
                     key: "sales_contract_id",
-                    isVisible: false,
+                    isVisible: this.buyer_permission.includes('68'),
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
@@ -232,7 +232,7 @@ export default {
                     width: '60px',
                 },
                 {
-                    title: "LSA",
+                    title: "Affiliate",
                     type: "text",
                     key: "lsa_status",
                     isVisible: this.buyer_permission.includes('68'),

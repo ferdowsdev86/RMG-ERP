@@ -29,7 +29,7 @@ class AttSalTransferController extends Controller
 
     public function index()
     {
-        // return $this->salaryTransfer();
+        return $this->attTransfer();
     }
 
     public function salaryTransfer()
@@ -56,15 +56,15 @@ class AttSalTransferController extends Controller
 
     public function attTransfer()
     {
-        $table_columns = Schema::getColumnListing('hr_attendance_cew');
+        $table_columns = Schema::getColumnListing('hr_attendance_ceil');
         // $tableName = 'hr_attendance_cew';
         $exclude_columns = ['id'];
         $select = array_diff($table_columns, (array) $exclude_columns);
-        $startDate = date('Y-m-d', strtotime('2024-06-01'));
+        $startDate = date('Y-m-d', strtotime('2024-06-29'));
         $endDate = date('Y-m-d', strtotime('2024-06-30'));
         // $endDate = date('Y-m-t', strtotime($startDate));
 
-        $getAttendance = AttCEW::select($select)
+        $getAttendance = AttCEIL::select($select)
             ->whereBetween('in_date', [$startDate, $endDate])
             ->get()
             ->toArray();

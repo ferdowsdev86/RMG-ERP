@@ -66,7 +66,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        // return $this->aqlBillCheck();
+        // return $this->bonusArea();
 
         // return $this->_convertPlanSMV2NewStyle2();
         // $d = $this->attSyn->ceilLineDeviceSyn();
@@ -4439,49 +4439,14 @@ class TestXYZController extends Controller
         $month = '06';
         $year = '2024';
         
-        $ruleId = 45;
+        $ruleId = 48;
         $flag = 0;
-        $associateId = ['17K104516N',
-            '18G103965N',
-            '14M104790N',
-            '21L116761N',
-            '22D118645N',
-            '22H120579N',
-            '22H120580N',
-            '22H120166N',
-            '23L125003N',
-            '23J123981N',
-            '23E123214N',
-            '22A117555N',
-            '21L116501N',
-            '21H113897N',
-            '22E119018N',
-            '19F105662N',
-            '19F103300N',
-            '21F112458N',
-            '21F112449N',
-            '23F123614N',
-            '21F112400N',
-            '24E126065N',
-            '22M122248N',
-            '23B122634N',
-            '22B118082N',
-            '22H120426N',
-            '23J124379N',
-            '23J123964N',
-            '22D118543N',
-            '16G104242N',
-            '21A108914N',
-            '23L124940N',
-            '22H120390N',
-            '22J121198N',
-            '21D111427N',
-            '23C122884N',
-            '23E123105N',
-            '22G119940N',
-            '22A117665N',
-            '23L124925N',
-            '22F119327N'];
+        $associateId = ['21F112494N',
+            '21F113292N',
+            '21F113493N',
+            '24A125283N',
+            '24B125462N',
+            '24E126192N'];
         // dd($associateId);
         $data = DB::table('hr_bonus_sheet')
             ->select('associate_id', 'net_payable as amount')

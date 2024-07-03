@@ -116,13 +116,14 @@ class LeaveApprovalController extends Controller
         $input = $request->all();
         DB::beginTransaction();
         try {
-            $leaveStatus = 0;
             $getLeaveApproval = LeaveApproval::findOrFail($input['id']);
             if($input['type'] == 'approval'){
                 // leave for pending
-                $leaveStatus = 1;
+                $leaveAppStatus = 1;
+                $leaveStatus = 0;
             }else{
                 // leave for reject
+                $leaveAppStatus = 2;
                 $leaveStatus = 2;
             }
             $getLeave = Leave::where('laid', $getLeaveApproval->laid)
@@ -131,7 +132,7 @@ class LeaveApprovalController extends Controller
                     'updated_by' => auth()->user()->id
                 ]);
             // get leave approval
-            $getLeaveApproval->update(['status'=>$leaveStatus]);
+            $getLeaveApproval->update(['status'=>$leaveAppStatus]);
             Cache::forget('leave_approval_count');
             DB::commit();
             $msg = 'Successfully Done!';

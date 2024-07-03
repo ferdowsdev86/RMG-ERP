@@ -183,6 +183,7 @@
         data() {
 
             return {
+                url: window.location.origin,
                 fields: {
                     buyer:null,
                     unit:null,

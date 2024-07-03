@@ -105,16 +105,23 @@ class DailyProductionController extends Controller
                 $line = line_by_id();
                 $color = material_color_by_id();
 
-                $ignoreLines = [471, 480];
+                $ignoreLines = [];
+                if (!auth()->user()->hasPermissionTo('Special Production Entry', 'web')) {
+                    $ignoreLines[] = 480;
+                    $ignoreLines[] = 471;
+                }
 
                 $todaysProduction = DB::table('daily_productions as p')
                                         ->select('p.id', 'p.hr_unit_id', 't.hr_line_id', 'p.stl_id', 'p.order_id', 'p.mr_operation_type_id', 'p.po_id', 'p.clr_id', 'p.prod_qty', 'p.prod_qty as prev_qty', 'p.status', DB::raw("CONCAT_WS('-',t.hr_line_id, p.prod_unit_id, p.po_id, p.clr_id, p.mr_operation_type_id) as group_key"))
                                         ->leftJoin('pt_sewing_daily_line_targets as t', 'p.pt_daily_line_target_id', 't.id')
                                         ->where('p.prod_date', '=', $request->production_date)
                                         ->where('p.prod_unit_id', $request->unit_id)
-                                        ->where('p.mr_operation_type_id', $oprId)
-                                        ->whereNotIn('t.hr_line_id', $ignoreLines);
+                                        ->where('p.mr_operation_type_id', $oprId);
 
+                if (count($ignoreLines) > 0) {
+                    $todaysProduction = $todaysProduction->whereNotIn('t.hr_line_id', $ignoreLines);
+                }
+                                        
                 if (isset($request->floors) && count($request->floors) > 0) {
                     if (!in_array('all', $request->floors)) {
                         $todaysProduction = $todaysProduction->whereIn('t.hr_floor_id', $request->floors);
@@ -132,8 +139,11 @@ class DailyProductionController extends Controller
                                                 ->where('p.prod_date', '<=', $request->production_date)
                                                 ->whereIn('p.po_id', $poIds)
                                                 ->where('p.prod_unit_id', $request->unit_id)
-                                                ->whereIn('t.hr_line_id', $lineIds)
-                                                ->whereNotIn('t.hr_line_id', $ignoreLines);
+                                                ->whereIn('t.hr_line_id', $lineIds);
+
+                if (count($ignoreLines) > 0) {
+                    $getDailyProductionAllData = $getDailyProductionAllData->whereNotIn('t.hr_line_id', $ignoreLines);
+                }
 
                 if (isset($request->floors) && count($request->floors) > 0) {
                     if (!in_array('all', $request->floors)) {
@@ -149,28 +159,32 @@ class DailyProductionController extends Controller
                 //                                 ->where('p.prod_date', '<=', $request->production_date)
                 //                                 ->get();
 
+                $outSideLines = [641,642,643];
+
                 $groupProdSum = [];
                 if($oprId == Line::OPR_CUTTING) {
                     $groupProdSum['Out'] = collect($getDailyProductionAllData)->where('mr_operation_type_id', Line::OPR_CUTTING)->where('status', DailyProduction::STATUS_OUT)->groupBy('group_key', true)->map(function($q) {
                         return $q->sum('prod_qty') ?? 0;
                     });
                 } else {
-                    $groupProdSum['In'] = collect($getDailyProductionAllData)->where('status', DailyProduction::STATUS_IN)->whereNotIn('hr_line_id', [641,642,643])->groupBy('group_key', true)->map(function($q) {
+                    $groupProdSum['In'] = collect($getDailyProductionAllData)->where('status', DailyProduction::STATUS_IN)->whereNotIn('hr_line_id', $outSideLines)->groupBy('group_key', true)->map(function($q) {
                         return $q->sum('prod_qty') ?? 0;
                     });
 
                     if($status == DailyProduction::STATUS_OUT) {
-                        $groupProdSum['Out'] = collect($getDailyProductionAllData)->where('status', DailyProduction::STATUS_OUT)->whereNotIn('hr_line_id', [641,642,643])->groupBy('group_key', true)->map(function($q) {
+                        $groupProdSum['Out'] = collect($getDailyProductionAllData)->where('status', DailyProduction::STATUS_OUT)->whereNotIn('hr_line_id', $outSideLines)->groupBy('group_key', true)->map(function($q) {
                             return $q->sum('prod_qty') ?? 0;
                         });
                     }
                 }
 
+                $protectedLines = array_merge($outSideLines, $ignoreLines); // contains outside line and ignore lines like 21 of MBM and 29 of CEIL
+
                 $target = DB::table('pt_sewing_daily_line_targets')
                                 ->select('id','hr_unit_id', 'hr_floor_id', 'hr_line_id', 'production_date', 'hour', 'target_qty')
                                 ->where(['hr_unit_id'=>$request->unit_id, 'production_date'=>$request->production_date])
                                 ->where('opr_id', $request->opr_id)
-                                ->whereNotIn('hr_line_id', ["641", "642", "643", "471", "480"]);
+                                ->whereNotIn('hr_line_id', $protectedLines);
             
                 if (isset($request->floors) && count($request->floors) > 0) {
                     if (!in_array('all', $request->floors)) {
@@ -208,7 +222,7 @@ class DailyProductionController extends Controller
                                 ->leftJoin('mr_order_entry as o', 'p.order_id', 'o.order_id')
                                 ->leftJoin('mr_purchase_order as po', 'p.po_id', 'po.po_id')
                                 ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id', 't.id')
-                                ->whereNotIn('hr_line_id', ["641", "642", "643", "471", "480"])
+                                ->whereNotIn('hr_line_id', $protectedLines)
                                 ->whereIn('p.pt_daily_line_target_id', $targetId)
                                 ->where('p.mr_operation_type_id', $request->opr_id)
                                 ->where('p.prod_unit_id', $request->unit_id);
@@ -231,12 +245,12 @@ class DailyProductionController extends Controller
                 $poIds2ChkAlreadyLocked = $getProduction->pluck('po_id')->toArray();
 
                 $lockPo = DB::table('daily_productions as dp')
-                    ->select('pt.hr_line_id','dp.po_id', 'dp.prod_date', DB::raw("CONCAT_WS('-',dp.po_id, dp.pt_daily_line_target_id) as key_prod"), DB::raw("CONCAT_WS('-',dp.po_id, pt.hr_line_id) as po_line_key"))
-                    ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
-                    ->whereIn('po_id', $poIds2ChkAlreadyLocked)
-                    ->where('dp.out_status', 1)
-                    ->get()
-                    ->keyBy('po_line_key');
+                            ->select('pt.hr_line_id','dp.po_id', 'dp.prod_date', DB::raw("CONCAT_WS('-',dp.po_id, dp.pt_daily_line_target_id) as key_prod"), DB::raw("CONCAT_WS('-',dp.po_id, pt.hr_line_id) as po_line_key"))
+                            ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                            ->whereIn('po_id', $poIds2ChkAlreadyLocked)
+                            ->where('dp.out_status', 1)
+                            ->get()
+                            ->keyBy('po_line_key');
                 // dd($lockPo);
 
                 $maxProductionDates = null;
@@ -249,13 +263,13 @@ class DailyProductionController extends Controller
                     });
 
                     $maxProductionDates = DB::table('daily_productions as dp')
-                        ->select('pt.hr_line_id', 'dp.po_id', DB::raw('MAX(dp.prod_date) as last_production_at'), DB::raw("CONCAT_WS('-',pt.hr_line_id, dp.po_id) as group_key"))
-                        ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
-                        ->where('dp.mr_operation_type_id', $request->opr_id)
-                        ->whereIn('dp.po_id', $pos)
-                        ->whereIn('pt.hr_line_id', $lines)
-                        ->whereNotIn('hr_line_id', ["641", "642", "643", "471", "480"])
-                        ->groupBy("group_key")->get()->keyBy('group_key');
+                                            ->select('pt.hr_line_id', 'dp.po_id', DB::raw('MAX(dp.prod_date) as last_production_at'), DB::raw("CONCAT_WS('-',pt.hr_line_id, dp.po_id) as group_key"))
+                                            ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                                            ->where('dp.mr_operation_type_id', $request->opr_id)
+                                            ->whereIn('dp.po_id', $pos)
+                                            ->whereIn('pt.hr_line_id', $lines)
+                                            ->whereNotIn('hr_line_id', $protectedLines)
+                                            ->groupBy("group_key")->get()->keyBy('group_key');
                 }
 
 
@@ -272,10 +286,10 @@ class DailyProductionController extends Controller
                 if ($request->status == DailyProduction::STATUS_OUT && (intval($oprId) == Line::OPR_SEWING)) {
                     $productionIds = collect($getProduction)->pluck('id');
                     $lineLoading = DB::table('daily_production_target as pt')
-                            ->select('t.id as target_id', 'p.line', 'p.order_no', 'p.po_no', 't.plan_date', 't.plan_target', 'pt.production_id')
-                            ->join('line_loading_target as t', 'pt.target_id', 't.id')
-                            ->join('line_loading_plan as p', 't.line_loading_id', 'p.id')
-                            ->whereIn('pt.production_id', $productionIds);
+                                        ->select('t.id as target_id', 'p.line', 'p.order_no', 'p.po_no', 't.plan_date', 't.plan_target', 'pt.production_id')
+                                        ->join('line_loading_target as t', 'pt.target_id', 't.id')
+                                        ->join('line_loading_plan as p', 't.line_loading_id', 'p.id')
+                                        ->whereIn('pt.production_id', $productionIds);
 
                     // if (isset($request->floors) && count($request->floors) > 0) {
                     //     if (!in_array('all', $request->floors)) {
@@ -469,6 +483,7 @@ class DailyProductionController extends Controller
 
     public function getPo(Request $request)
     {
+        // $request->input['production_date'];
         $data['type'] = 'success';
         // $turnOfSize = false;
         try {
@@ -547,6 +562,8 @@ class DailyProductionController extends Controller
                         if (!is_null($request->search['date'])) {
                             $query = $query->where('p.po_ex_fty', $request->search['date']);
                         }
+                        // $query = $query->where("p.closing_date", NULL)->orWhere("p.closing_date");
+                        $query = $query->whereRaw("p.closing_date IS NULL OR p.closing_date >= $request->input['production_date']");
                         $getPo = $query->orderBy('p.po_ex_fty', 'asc')->get();
                     }
 
@@ -593,23 +610,28 @@ class DailyProductionController extends Controller
                     // dd($getPurchaseIds);
                     /*$lineLoadingPlan = DB::table('line_loading_plan')->select('id', 'po_id')->whereIn('po_id', $getPurchaseIds)->pluck('id', 'po_id');*/
                     $lineLoadingPlan = [];
-                    $getOrdIds = array_unique(array_column($getDailyProdRec->toArray(), 'order_id'));
+                    // $getOrdIds = array_unique(array_column($getDailyProdRec->toArray(), 'order_id'));
+                                                    // dd($getOrdIds);
                     // DB::enableQueryLog();
                     $query = DB::table('mr_purchase_order as p')
                                 ->select('p.po_id', 'p.mr_order_entry_order_id as order_id', 'o.order_code', 'stl.stl_no',
                                         DB::raw('CASE WHEN p.ref_po_no IS NOT NULL THEN p.ref_po_no ELSE p.po_no END as po_no'),
-                                        'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'p.remarks', 'p.created_at')
+                                        'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'p.remarks', 'p.created_at');
                                 // ->leftJoin('mbmcomm.export_child_po_info as expo', 'expo.mr_purchase_order_id', 'p.po_id')
                                 // ->leftJoin('mbmcomm.export_master as em', 'em.id', 'expo.export_master_id')
                                 // ->where('export_status', '!=', 1)
                                 // ->where('em.ex_factory_date', '>', $request->input['production_date'])
                                 // ->orWhereNull('em.ex_factory_date')
-                                ->whereIn('p.po_id', $getPurchaseIds);
+                                // ->whereIn('p.po_id', $getPurchaseIds);
 
+                                // dd("p.closing_date IS NULL OR p.closing_date >= " . $request->input['production_date']);
+                    // $query = $query->whereRaw("p.closing_date IS NULL OR p.closing_date >= " . $request->input['production_date']);
+
+                    $query = $query->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id');
                     if($poIds != '') {
                         $query->whereNotIn('p.po_id', $poIds);
                     }
-                    $query = $query->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id');
+                    $query = $query->where("p.closing_date", NULL)->orWhere("p.closing_date", ">=", $request->input['production_date']);
 
                     // dd(DB::getQueryLog());
                     // $getPo = $query->get();
@@ -644,6 +666,7 @@ class DailyProductionController extends Controller
                             // $query = $query->where('p.po_ex_fty', $request->search['date']);
                         }
                     }
+                // dd(DB::getQueryLog());
                 }
 
                 // get export information

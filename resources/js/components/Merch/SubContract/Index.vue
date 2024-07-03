@@ -40,26 +40,73 @@
                                     <table class="table table-bordered table-sm" id="app-table">
                                         <thead>
                                             <tr>
-                                                <th class="text-center table-title"
-                                                    v-for="(column, index) in options.columns" v-if="column.isVisible"
-                                                    :key="index">
-                                                    {{ column.title }}
+                                                <th class="text-center table-title" v-for="(column, index) in options.columns" :key="index">
+                                                    <template v-if="column.orderable && index == 1">
+                                                        <v-select
+                                                            :options="attributes.units"
+                                                            label="hr_unit_short_name"
+                                                            :placeholder="column.title"
+                                                            class="table-select text-custom"
+                                                                        :reduce="(unit) => unit.hr_unit_id"
 
-                                                    <template v-if="column.orderable">
-                                                        <span class="pull-right cursor-pointer"
-                                                            v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
-                                                            @click.prevent="orderable(column)">
-                                                            &#8595;
-                                                        </span>
-                                                        <span class="pull-right cursor-pointer"
-                                                            v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
-                                                            @click.prevent="orderable(column)">
-                                                            &#8593;
-                                                        </span>
-                                                        <span class="pull-right cursor-pointer" v-else
-                                                            @click.prevent="orderable(column)">
-                                                            &#8593; &#8595;
-                                                        </span>
+                                                            v-model="options.filter.unit_id"
+                                                        ></v-select>
+                                                    </template>
+                                                    <template v-else-if="column.orderable && index == 2">
+                                                        <input type="text" name="filter" id="filter_category" v-model="options.filter.contract_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+
+                                                    </template>
+                                                    <!-- <template v-else-if="column.orderable && index == 3">
+                                                        <v-select
+                                                            :options="type"
+                                                            label="key"
+                                                            :placeholder="column.title"
+                                                            class="table-select text-custom"
+                                                                        :reduce="(t) => t.value"
+                                                            v-model="options.filter.type"
+                                                        ></v-select>
+                                                    </template> -->
+                                                    <template v-else-if="column.orderable && index == 3">
+                                                        <v-select
+                                                            :options="Object.values(attributes.suppliers)"
+                                                            label="sup_name"
+                                                            :placeholder="column.title"
+                                                            class="table-select text-custom"
+                                                                        :reduce="(sup) => sup.sup_id"
+                                                            v-model="options.filter.supplier_id"
+                                                        ></v-select>
+                                                    </template>
+                                                    <template v-else-if="column.orderable && index == 4">
+                                                        <div class="btn-group column-hide-show" role="group">
+                                                            <a id="per-page-dropdown" type="button" class="dropdown-toggle bg-white text-custom" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                {{ column.title }} <i class="fa fa-calendar"></i>
+                                                            </a>
+                                                            <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px;width:250px;">
+                                                                <div class="dropdown-item">
+                                                                    <div class="row">
+                                                                        <div class="col-md-3">
+                                                                            <label for="from" class="text-dark" style="font-weight: bold;">From:</label>
+                                                                        </div>
+                                                                        <div class="col-md-9 text-right">
+                                                                            <input type="date" id="from" name="from" v-model="options.filter.from_contract_date">
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="row my-2">
+                                                                        <div class="col-md-3">
+                                                                            <label for="to" class="text-dark" style="font-weight: bold;">To:</label>
+                                                                        </div>
+                                                                        <div class="col-md-9 text-right">
+                                                                            <input type="date" id="to" name="to" v-model="options.filter.to_contract_date">
+                                                                        </div>
+                                                                    </div>
+                                                                    <button class="btn btn-sm btn-success float-left" type="button" @click="refreshTable()">Clear</button>
+                                                                    <button class="btn btn-sm btn-primary float-right" type="button" @click="getListData()">Submit</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </template>
+                                                    <template v-else>
+                                                        {{ column.title }}
                                                     </template>
                                                 </th>
                                             </tr>
@@ -67,7 +114,7 @@
                                         <tbody>
                                             <loader v-if="options.loader" :columns="options.columns" />
                                             <tr v-else v-for="(row, row_index) in options.responseData"
-                                                :key="row_index">
+                                                :key="row_index" :style="`background: ${parseInt(row.type) === 1 ? '#fff' : '#ffffc7'}` ">
                                                 <td :style="`text-align:${column.textAlign}`"
                                                     v-for="(column, column_index) in options.columns"
                                                     :key="column_index">
@@ -79,7 +126,7 @@
                                                             {{ row.unit_id ? attributes.units.find(unit => parseInt(unit.hr_unit_id) === parseInt(row.unit_id)).hr_unit_short_name : null }}
                                                         </template>
                                                         <template v-else-if="column.key === 'sup_name'">
-                                                            {{ row.supplier_id ? Object.values(attributes.suppliers).find(sup => parseInt(sup.sup_id) === parseInt(row.supplier_id)).sup_name : null }}
+                                                            {{ row.supplier_id ? Object.values(attributes.suppliers).find(sup => parseInt(sup.sup_id) === parseInt(row.supplier_id)).sup_name : 'N/A' }}
                                                         </template>
                                                         <template v-else-if="column.key === 'total_qty'">
                                                             {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.total_qty) }}
@@ -87,10 +134,10 @@
                                                         <template v-else-if="column.key === 'total_value'">
                                                             {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.total_value) }}
                                                         </template>
-                                                        <template v-else-if="column.key === 'type'">
-                                                            <span v-if="parseInt(row.status) === 1"  class="badge badge-primary">Official</span>
+                                                        <!-- <template v-else-if="column.key === 'type'">
+                                                            <span v-if="parseInt(row.type) === 1"  class="badge badge-primary">Official</span>
                                                             <span v-else class="badge badge-warning">Unofficial</span>
-                                                        </template>
+                                                        </template> -->
                                                         <template v-else-if="column.key === 'status'">
                                                             <span v-if="parseInt(row.status) === 1"  class="badge badge-danger">Closed</span>
                                                             <span v-else class="badge badge-success">Open</span>
@@ -114,7 +161,7 @@
                                                                 <i class="las la-cog icon-action action-icon-group"></i>
                                                             </a>
                                                             <div class="dropdown-menu dropdown-button-menu">
-                                                                <a v-if="parseInt(row.status) === 1" type="button"
+                                                                <a v-if="parseInt(row.status) !== 1" type="button"
                                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     @click="editItem(row,options.responseData.indexOf(row))"><i
                                                                         class="ace-icon fa fa-edit text-primary bigger-120"></i>
@@ -208,11 +255,11 @@
                     </div>
                     <div class="modal-body" style="padding: 0px 15px;">
                         <div class="container-fluid pt-3" style="padding-bottom: 100px;">
-                            <div class="row"  style="display: grid; grid-template-columns: repeat(6, 1fr);">
+                            <div class="row"  style="display: grid;" :style="fields.id ? 'grid-template-columns: repeat(7, 1fr);' : 'grid-template-columns: repeat(6, 1fr);'">
                                 <div class="col mb-3">
                                     <div class="form-group has-float-label has-required">
                                         <v-select v-model="fields.unit_id" :disabled="fields.id ? true : false"
-                                            :options="Object.values(attributes.units)" label="hr_unit_name"
+                                            :options="Object.values(attributes.units)" label="hr_unit_short_name"
                                             :reduce="(unit) => unit.hr_unit_id" id="unit_id"
                                             placeholder="Select Please">
                                         </v-select>
@@ -238,17 +285,7 @@
                                         <small v-if="errors.type" class="text-danger">{{ errors.type[0] }}</small>
                                     </div>
                                 </div>
-                                <div class="col mb-3" v-if="fields.type && fields.type === 2">
-                                    <div class="form-group has-float-label has-required">
-                                        <v-select v-model="fields.line_ids" multiple :options="Object.values(attributes.unit_wise_lines.filter(item => parseInt(item.hr_line_unit_id) === parseInt(fields.unit_id)))"
-                                            label="hr_line_name" :reduce="(line) => line.hr_line_id" id="line_ids"
-                                            placeholder="Select Please">
-                                        </v-select>
-                                        <label for="line_ids">Lines</label>
-                                        <small v-if="errors.line_ids" class="text-danger">{{ errors.line_ids[0] }}</small>
-                                    </div>
-                                </div>
-                                <div class="col mb-3" v-if="fields.type && fields.type === 1">
+                                <div class="col mb-3">
                                     <div class="form-group has-float-label has-required">
                                         <v-select v-model="fields.supplier_id"
                                             :options="Object.values(attributes.suppliers)"
@@ -259,9 +296,20 @@
                                         <small v-if="errors.supplier_id" class="text-danger">{{ errors.supplier_id[0] }}</small>
                                     </div>
                                 </div>
+                                <div class="col mb-3" v-if="fields.type && fields.type === 2">
+                                    <div class="form-group has-float-label has-required">
+                                        <v-select v-model="fields.hr_line_id" :options="Object.values(attributes.unit_wise_lines).filter(item => parseInt(item.hr_line_unit_id) === parseInt(fields.unit_id))"
+                                            label="hr_line_name" :reduce="(line) => line.hr_line_id" id="line_ids"
+                                            placeholder="Select Please">
+                                        </v-select>
+                                        <label for="line_ids">Lines</label>
+                                        <small v-if="errors.line_ids" class="text-danger">{{ errors.line_ids[0] }}</small>
+                                    </div>
+                                </div>
+
                                 <div class="col mb-3">
                                     <div class="form-group has-float-label has-required">
-                                        <input type="date" v-model="fields.contract_date"  :disabled="fields.id ? true : false" class="form-control"
+                                        <input type="date" v-model="fields.contract_date" class="form-control"
                                              id="contract_date">
                                         <label for="contract_date">Contract Date</label>
                                         <small v-if="errors.contract_date"
@@ -269,26 +317,28 @@
                                     </div>
                                 </div>
                                 <div class="col mb-3">
-                                    <div class="form-group has-float-label has-required">
-                                        <input type="date" v-model="fields.expiry_date"  :disabled="fields.id ? true : false" class="form-control" id="expiry_date">
+                                    <div class="form-group has-float-label">
+                                        <input type="date" v-model="fields.expiry_date" class="form-control" id="expiry_date">
                                         <label for="expiry_date">Expiry Date</label>
                                         <small v-if="errors.expiry_date"
                                             class="text-danger">{{ errors.expiry_date[0] }}</small>
                                     </div>
                                 </div>
 
-                            </div>
-                            <div class="row">
-                                <div class="col-md-2 mb-3">
+                                <div class="col mb-3" v-if="fields.id">
                                     <div class="form-group has-float-label">
-                                        <v-select v-model="order_id" :filterable="true" :options="orderData" @input="selectOrder" label="order_code" :reduce="(order) =>order.order_id" id="order_id" @search="onOrderSearch" placeholder="Search order No. ...">
-                                            <template slot="no-options">
-                                                Type to search Order No. ...
-                                            </template>
+                                        <v-select v-model="fields.status"
+                                            :options="status"
+                                            label="key" :reduce="(t) => t.value" id="type"
+                                            placeholder="Select Please">
                                         </v-select>
-                                        <label for="remarks">Order</label>
+                                        <label for="status">Status</label>
+                                        <small v-if="errors.status" class="text-danger">{{ errors.status[0] }}</small>
                                     </div>
                                 </div>
+
+                            </div>
+                            <div class="row">
 
                                 <div class="col-md-12 table-responsive" style="max-height: calc(100vh - 250px);">
                                     <table class="table table-sm table-bordered">
@@ -301,36 +351,37 @@
                                                 <th class="text-center">Delivery Date</th>
                                                 <th class="text-center">Quantity</th>
                                                 <th class="text-center">CM</th>
-                                                <th class="text-center">Value</th>
-                                                <th class="text-center"><button class="btn btn-danger btn-sm" @click="removeAllOrder()"><i class="fa fa-trash"></i></button></th>
+                                                <th class="text-center">Value ($)</th>
+                                                <th class="text-center"><button class="btn btn-danger btn-sm" @click="removeAllOrder()" title="Remove All"><i class="fa fa-trash"></i></button></th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <template v-if="fields.order_list.length > 0">
                                                 <tr v-for="(data,i) in fields.order_list" :key="i">
-
                                                     <td class="text-center">{{ i+1 }}</td>
                                                     <td class="text-center">{{ data.b_shortname }}</td>
                                                     <td class="text-center">{{ data.stl_no }}</td>
                                                     <td class="text-center">{{ data.order_code }}</td>
                                                     <td class="text-center" style="white-space: nowrap;">{{ dateFormat(data.order_delivery_date) }}</td>
-                                                    <td class="text-center">{{ data.order_qty }}
-                                                        <!-- <input type="text" class="form-control" v-model="data.order_qty" :id="`order_qty_${i}`" style="width:120px;text-align: center;"> -->
+                                                    <td class="text-center">{{ data.order_qty }}</td>
+                                                    <td class="text-center">
+                                                        <input type="text" class="form-control" v-model="data.order_cm" :id="`order_cm_${i}`" style="width:120px;text-align: center;">
                                                     </td>
-                                                    <td class="text-center">{{ data.order_cm }}</td>
                                                     <td class="text-right">
                                                         {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(data.value) }}
                                                     </td>
                                                     <td class="text-center"><button class="btn btn-danger btn-sm" @click="removeOrder(data,i)"><i class="fa fa-trash"></i></button></td>
                                                 </tr>
-                                                <tr class="sticky-footer">
-                                                    <td colspan="5" class="text-right"><b>Total</b></td>
+
+                                            </template>
+                                            <tr class="sticky-footer">
+                                                    <td class="text-center"><button type="button" class="btn btn-warning btn-sm" @click="orderModal=true"><i class="fa fa-th-list"></i></button></td>
+                                                    <td colspan="4" class="text-right"><b>Total</b></td>
                                                     <td class="text-center"><b>{{ new Intl.NumberFormat('en-IN').format(fields.total_qty) }}</b></td>
                                                     <td class="text-center"><b>{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 4 }).format(fields.total_cm) }}</b></td>
                                                     <td class="text-right"><b>{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(fields.total_value) }}</b></td>
                                                     <td></td>
                                                 </tr>
-                                            </template>
                                         </tbody>
                                     </table>
                                 </div>
@@ -347,6 +398,101 @@
                 </div>
             </div>
         </div>
+         <!-- Start :: Order Selecteion Modal -->
+         <div id="splTrack-modal" v-if="orderModal" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
+            <div role="document" class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">Order List</h4>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="padding: 0px 15px;">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="row">
+                                        <div class="col-md-3 my-3">
+                                            <div class="form-group has-float-label">
+                                                <input type="text" v-model="search.stl_no" class="form-control" id="stl_no">
+                                                <label for="expiry_date">Style No.</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 my-3">
+                                            <div class="form-group has-float-label">
+                                                <input type="text" v-model="search.order_code" class="form-control" id="order_code">
+                                                <label for="expiry_date">Order No.</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 py-3">
+                                            <div class="form-group has-required has-float-label">
+                                                <label>Date</label>
+                                                <div class="custom-input-div">
+                                                    <input class="form-control float-right" id="from_date" type="date" placeholder="From Delivery Date" v-model="search.from_date" style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                                    <input class="form-control float-right" id="to_date" type="date" placeholder="To Delivery Date" v-model="search.to_date" style="height: 28px !important;margin-top: 5px;"  />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 my-3">
+                                            <div class="form-group has-required has-float-label">
+                                                <button type="button" class="btn btn-sm btn-outline-success mr-3" @click="searchOrder"><i class="fa fa-search"></i></button>
+                                                <button type="button" class="btn btn-sm btn-outline-danger" title="Reset All" @click="resetOrder"><i class="fa fa-refresh"></i></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <table class="table table-sm table-bordered">
+                                        <thead>
+                                            <tr class="bg-primary sticky-head">
+                                                <th class="text-center">
+                                                    <div class="custom-control custom-checkbox">
+                                                        <input type="checkbox" class="custom-control-input" id="select_all" v-model="selectAll" @click="select_all()">
+                                                        <label class="custom-control-label" for="select_all"></label>
+                                                    </div>
+                                                </th>
+                                                <th class="text-center">Buyer</th>
+                                                <th class="text-center">Style</th>
+                                                <th class="text-center">Order</th>
+                                                <th class="text-center">Delivery Date</th>
+                                                <th class="text-center">Quantity</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-if="orderLoader">
+                                                <tr><td colspan="6" class="text-center"><i class="fa fa-spin fa-spinner fa-3x text-primary"></i></td></tr>
+                                            </template>
+
+                                            <template v-else>
+                                                <template v-if="orderData.length > 0">
+                                                    <tr v-for="(data,i) in orderData" :key="i">
+                                                        <td class="text-center">
+                                                            <div class="custom-control custom-checkbox">
+                                                                <input type="checkbox" class="custom-control-input" :id="`select_all_${data.order_id}`" @change="select_single_item()" v-model="selectedData" :value="data">
+                                                                <label class="custom-control-label" :for="`select_all_${data.order_id}`"></label>
+                                                            </div>
+                                                        </td>
+                                                        <td class="text-center">{{ data.b_shortname }}</td>
+                                                        <td class="text-center">{{ data.stl_no }}</td>
+                                                        <td class="text-center">{{ data.order_code }}</td>
+                                                        <td class="text-center" style="white-space: nowrap;">{{ dateFormat(data.order_delivery_date) }}</td>
+                                                        <td class="text-center">{{ data.order_qty }}</td>
+
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="border-top: 1px solid #d7dbda;padding: 10px 30px;text-align: right;">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="orderModal = false">Close</button>
+                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="addOrder()">Confirm</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- End :: PI Amend Info Modal -->
         <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false" />
     </div>
 </template>
@@ -366,8 +512,8 @@ export default {
             btnDisable:false,
             dialog: false,
             viewModal: false,
-            paymentModal: false,
-            newInterestModal: false,
+            orderModal: false,
+            orderLoader:false,
             orderData:[],
             order_id:'',
             modalType:'Add',
@@ -375,7 +521,11 @@ export default {
             fields:{},
             viewData:{},
             errors:{},
+            selectedData:[],
+            selectAll:false,
+
             type:[{key:'Official',value:1},{key:'Unofficial',value:2}],
+            status:[{key:'Open',value:0},{key:'Close',value:1}],
             editIndex:'',
             total_principle_amount:'',
             delayTimeout:null,
@@ -403,7 +553,7 @@ export default {
                         type: "text",
                         key: 'unit_name',
                         isVisible: true,
-                        orderable: false,
+                        orderable: true,
                         textAlign:'center'
                     },
                     {
@@ -411,24 +561,24 @@ export default {
                         type: "text",
                         key: 'contract_no',
                         isVisible: true,
-                        orderable: false,
+                        orderable: true,
                         textAlign:'center'
                     },
 
-                    {
-                        title: "Type",
-                        type: "text",
-                        key: 'type',
-                        isVisible: true,
-                        orderable: false,
-                        textAlign:'center'
-                    },
+                    // {
+                    //     title: "Type",
+                    //     type: "text",
+                    //     key: 'type',
+                    //     isVisible: true,
+                    //     orderable: true,
+                    //     textAlign:'center'
+                    // },
                     {
                         title: "Supplier",
                         type: "text",
                         key: 'sup_name',
                         isVisible: true,
-                        orderable: false,
+                        orderable: true,
                         textAlign:'center'
                     },
                     {
@@ -436,7 +586,7 @@ export default {
                         type: "text",
                         key: "contract_date",
                         isVisible: true,
-                        orderable: false,
+                        orderable: true,
                         textAlign:'center'
                     },
                     {
@@ -496,9 +646,21 @@ export default {
                     pdf: "",
                     print: "",
                 },
-                filter: {},
+                filter: {
+                    unit_id:'',
+                    contract_no:'',
+                    type:'',
+                    supplier_id:'',
+                    from_contract_date:'',
+                    to_contract_date:''
+                },
             },
-
+            search:{
+                stl_no:'',
+                order_code:'',
+                from_date:'',
+                to_date:''
+            }
         };
     },
     props: ['attributes'],
@@ -520,6 +682,18 @@ export default {
                     this.getListData();
                 }, 700);
         },
+        "options.filter.contract_no": function () {
+                this.getListData();
+            },
+        "options.filter.unit_id": function () {
+                this.getListData();
+            },
+        "options.filter.type": function () {
+                this.getListData();
+            },
+        "options.filter.supplier_id": function () {
+                this.getListData();
+            },
 
     },
 
@@ -594,6 +768,26 @@ export default {
             }
         },
         //End::DataTable
+        select_all()
+        {
+            this.selectAll = !this.selectAll;
+            this.selectedData = [];
+            if(this.selectAll)
+            {
+                this.selectedData = this.orderData;
+            }
+        },
+        select_single_item()
+        {
+            this.selectAll = this.selectedData.length === this.orderData.length ? true : false;
+        },
+        addOrder()
+        {
+            this.fields.order_list.push(this.selectedData);
+            this.selectedData = [];
+            this.orderData    = [];
+            this.selectAll    = false;
+        },
         removeAllOrder()
         {
             if(confirm('Are sure to remove all orders?'))
@@ -622,7 +816,7 @@ export default {
                 expiry_date: '',
                 type:'',
                 supplier_id:'',
-                lines:[],
+                hr_line_id:'',
                 total_qty:'',
                 total_cm:'',
                 total_value:'',
@@ -665,7 +859,51 @@ export default {
             {
                 return;
             }
+            let flag = false;
+            if(!this.fields.unit_id)
+            {
+                flag = true;
+                $.notify('Unit is required','error');
+            }
+            if(!this.fields.contract_no)
+            {
+                flag = true;
+                $.notify('Contract no is required','error');
+            }
+            if(!this.fields.type)
+            {
+                flag = true;
+                $.notify('Type is required','error');
+            }else{
+                if(this.fields.type === 1)
+                {
+                    if(!this.fields.supplier_id)
+                    {
+                        flag = true;
+                        $.notify('Supplier is required','error');
+                    }
+                }else{
+                    if(this.fields.lines.length === 0)
+                    {
+                        flag = true;
+                        $.notify('Line is required','error');
+                    }
+                }
+            }
+            if(!this.fields.contract_date)
+            {
+                flag = true;
+                $.notify('Contract date is required','error');
+            }
 
+            if(this.fields.order_list.length === 0)
+            {
+                flag = true;
+                $.notify('Please select order','error');
+            }
+
+            if(!flag)
+            {
                 this.errors = {};
                 this.btnDisable = true;
                 this.btnLoader = true;
@@ -687,17 +925,29 @@ export default {
                 .catch(err=>{
                     console.log(err);
                 });
+            }
 
 
         },
 
-        editItem(data,index)
+        async editItem(data,index)
         {
             this.orderData = [];
             this.btnLoader=false;
             this.btnDisable=false;
             this.editIndex = index;
-            this.fields = {...data};
+            this.fields = {...data,order_list:[]};
+            this.fields.unit_id = parseInt(data.unit_id);
+            this.fields.type = parseInt(data.type);
+            this.fields.status = parseInt(data.status);
+            this.fields.hr_line_id = parseInt(data.hr_line_id);
+            await axios.get(`/merch/sub-contract/${this.fields.id}`)
+            .then(res => {
+                this.fields.order_list = res.data.order_list;
+            })
+            .catch(err=>{
+                console.log(err);
+            });
             this.dialog = true;
             this.modalType = 'Edit';
             this.modalTitle = `Sub Contract ${data.contract_no} Edit`;
@@ -709,31 +959,88 @@ export default {
             {
                 return;
             }
-            this.errors = {};
-            this.btnDisable = true;
-            this.btnLoader = true;
-
-            await axios.patch(`/merch/sub-contract/${this.fields.id}`,this.fields)
-            .then(res => {
-                this.btnLoader = false;
-                this.btnDisable = false;
-                $.notify(res.data.message,res.data.status);
-                if(res.data.status === 'success')
+            let flag = false;
+            if(!this.fields.unit_id)
+            {
+                flag = true;
+                $.notify('Unit is required','error');
+            }
+            if(!this.fields.contract_no)
+            {
+                flag = true;
+                $.notify('Contract no is required','error');
+            }
+            if(!this.fields.type)
+            {
+                flag = true;
+                $.notify('Type is required','error');
+            }else{
+                if(this.fields.type === 1)
                 {
-                    this.getListData();
-                    this.resetForm();
-                    this.dialog = false;
+                    if(!this.fields.supplier_id)
+                    {
+                        flag = true;
+                        $.notify('Supplier is required','error');
+                    }
                 }else{
-                    this.errors = res.data.hasOwnProperty('errors') ? res.data.errors : {};
+                    if(this.fields.lines.length === 0)
+                    {
+                        flag = true;
+                        $.notify('Line is required','error');
+                    }
                 }
+            }
+            if(!this.fields.contract_date)
+            {
+                flag = true;
+                $.notify('Contract date is required','error');
+            }
+
+            if(this.fields.order_list.length === 0)
+            {
+                flag = true;
+                $.notify('Please select order','error');
+            }
+
+            if(!flag)
+            {
+                this.errors = {};
+                this.btnDisable = true;
+                this.btnLoader = true;
+
+                await axios.patch(`/merch/sub-contract/${this.fields.id}`,this.fields)
+                .then((res) => {
+                    this.btnLoader = false;
+                    this.btnDisable = false;
+                    $.notify(res.data.message,res.data.status);
+                    if(res.data.status === 'success')
+                    {
+                        this.getListData();
+                        this.resetForm();
+                        this.dialog = false;
+                    }else{
+                        this.errors = res.data.hasOwnProperty('errors') ? res.data.errors : {};
+                    }
+                })
+                .catch(err=>{
+                    console.log(err);
+                });
+            }
+        },
+
+        async viewItem(data){
+            this.viewData = {...data,order_list:[]};
+            this.viewData.unit_id = parseInt(data.unit_id);
+            this.viewData.type = parseInt(data.type);
+            this.viewData.status = parseInt(data.status);
+            this.viewData.hr_line_id = parseInt(data.hr_line_id);
+            await axios.get(`/merch/sub-contract/${this.viewData.id}`)
+            .then(res => {
+                this.viewData.order_list = res.data.order_list;
             })
             .catch(err=>{
                 console.log(err);
             });
-        },
-
-        viewItem(data){
-            this.viewData = {...data};
             this.viewModal = true;
         },
 
@@ -742,15 +1049,15 @@ export default {
             return moment(date).format('DD-MMM-YYYY');
         },
 
-        onOrderSearch(search, loading) {
-            if (search.length) {
-                clearTimeout(this.delayTimeout);
-                this.delayTimeout = setTimeout(() => {
-                    loading(true);
-                    this.order_list = [];
-                    axios.get(`/merch/sub-contract-order-list?search_text=${search}`)
+        searchOrder() {
+            if (this.search.stl_no || this.search.order_code || this.search.from_date || this.search.to_date) {
+
+                    this.orderData = [];
+                    this.orderLoader = true;
+                    axios.post(`/merch/sub-contract-order-list`,this.search)
                         .then((response) => {
                             this.orderData = response.data;
+                            this.orderLoader = false;
                         })
                         .catch((error) => {
                             console.log(error);
@@ -759,9 +1066,18 @@ export default {
                         .finally(() => {
                             loading(false);
                         });
-                }, 1000);
             }
         },
+        resetOrder()
+        {
+            this.orderData = [];
+            this.search = {
+                stl_no:'',
+                order_code:'',
+                from_date:'',
+                to_date:''
+            };
+        }
 
     }
 }
@@ -1150,4 +1466,71 @@ table#app-table tr th {
     border-bottom-left-radius: calc(0.3rem - 1px);
 }
 #app-table th,#app-table td{white-space: nowrap !important;}
+
+th {
+    white-space: nowrap !important;
+}
+td {
+    white-space: nowrap !important;
+}
+span.pull-right.cursor-pointer {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    color: #6a6a6a;
+}
+th.text-center.table-title {
+    vertical-align: middle;
+}
+table th input {
+    width: 100%;
+}
+div#challan_type_name div#vs1__combobox {
+    padding: 0px !important;
+}
+.text-custom {
+color: #827979;
+}
+
+a#per-page-dropdown {
+    padding: 0 5px;
+    height: 30px !important;
+    border: 1px solid #c4e5e8;
+    border-radius: 5px !important;
+    line-height: 30px;
+}
+a#per-page-dropdown:hover {
+    background-color: white;
+}
+.dropdown-menu {
+    margin: 0.4rem 0 0;
+    padding-left: 0px !important;
+}
+.dropdown-button-menu div:not(:last-child) {
+    border-bottom: 1px solid #ccc;
+}
+.dropdown-menu .btn i {
+    padding-right: 10px;
+    margin: 0;
+}
+.dropdown-menu span.text-black {
+    line-height: 35px;
+    font-size: 14px;
+}
+span.pull-right.cursor-pointer.position-absolute {
+    position: absolute;
+    right: 0;
+    top: 20%;
+}
+a.dropdown-item.btn:hover {
+    background: #f1f1f1;
+}
+.custom-input-div {
+        border: 1px solid #d7dbda;
+        border-radius: 5px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 5px;
+    }
 </style>

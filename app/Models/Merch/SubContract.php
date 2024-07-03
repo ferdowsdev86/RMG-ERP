@@ -50,7 +50,7 @@ class SubContract extends Model
         $this->attributes['lines'] = json_encode($value);
     }
 
-    public function getLineAttribute($value)
+    public function getLinesAttribute($value)
     {
         return json_decode($value);
     }

@@ -58,7 +58,7 @@ class LeaveApprovalNotification extends Notification
         return [
             'notifiable_id' => $this->data['notifiable_id'],
             'notifiable_type' => $this->data['notifiable_type'],
-            'data' => $this->data['data']
+            'data' => $this->data['data'] ?? []
         ];
     }
 }

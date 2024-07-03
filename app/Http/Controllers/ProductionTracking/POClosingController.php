@@ -58,18 +58,17 @@ class POClosingController extends Controller
         }
         
         try {
-
             foreach($request->po_ids as $key => $value) {
                 $data = [];
                 $po = DB::table('mr_purchase_order')->where('po_id', $value['po_id'])->first();
 
-                if ($po->is_closed != $value['is_closed']) {
-                    if ($value['is_closed']) {
-                        DB::table('mr_purchase_order')->where('po_id', $value['po_id'])->update(['is_closed' => true, 'closing_date' => Carbon::now(), 'closed_by' => auth()->user()->id]);
-                    } else {
-                        DB::table('mr_purchase_order')->where('po_id', $value['po_id'])->update(['is_closed' => false, 'closing_date' => null, 'closed_by' => auth()->user()->id]);
-                    }
+                // if ($po->is_closed != $value['is_closed']) {
+                if ($value['is_closed']) {
+                    DB::table('mr_purchase_order')->where('po_id', $value['po_id'])->update(['is_closed' => true, 'closing_date' => $value['closing_date'], 'closed_by' => auth()->user()->id]);
+                } else {
+                    DB::table('mr_purchase_order')->where('po_id', $value['po_id'])->update(['is_closed' => false, 'closing_date' => null, 'closed_by' => auth()->user()->id]);
                 }
+                // }
             }
 
             DB::commit();

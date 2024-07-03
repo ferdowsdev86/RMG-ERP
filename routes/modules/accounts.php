@@ -18,7 +18,7 @@ Route::prefix('/accounts')->as('accounts.')->group(function (){
         'as'=>'billing.list',
         'uses'=>'Accounts\SupplierPaymentController@billingList'
     ]);
-    Route::get('payment-journal/{id}',[
+    Route::post('payment-journal',[
         'uses'=>'Accounts\SupplierPaymentController@paymentJournal'
     ]);
 

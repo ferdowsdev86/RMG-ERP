@@ -2017,7 +2017,8 @@ class OrderController extends Controller
             $pagesize = "";
 
             // bom and costing information;
-            $poBomNCosting = DB::table("mr_order_bom_costing_booking")
+            $poBomNCosting = DB::table("mr_order_bom_costing_booking as bom")
+                ->select('bom.*', DB::raw('(bom.precost_unit_price * ((bom.consumption*bom.extra_percent)/100 + bom.consumption)) AS total_price'))
                 ->where("order_id", $id)
                 ->get();
             // pi
@@ -2086,7 +2087,11 @@ class OrderController extends Controller
                         }
                         if($totalPrice > 0){
                             $q['pi_unit_price'] = number_format($totalPrice/$piCount, 4, '.', '');
-                            $q['pi_total_price'] = number_format($q['pi_unit_price']*$q['pi_consumption'], 4, '.', '')??0;
+                            if($q['pi_consumption'] > 0){
+                                $q['pi_total_price'] = number_format($q['pi_unit_price']*$q['pi_consumption'], 4, '.', '')??0;
+                            }else{
+                                $q['pi_total_price'] = number_format($q['pi_unit_price'], 4, '.', '')??0;
+                            }
                         }
                     }
                     $q['pi_info'] = $getPI[$q['id']]??[];

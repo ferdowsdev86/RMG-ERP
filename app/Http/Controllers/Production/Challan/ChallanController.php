@@ -1282,89 +1282,92 @@ class ChallanController extends Controller
         $challan_type = isset($request->challan_type) ? $request->challan_type : null;
         $units = Unit::where('hr_unit_id','<>',5)->pluck('hr_unit_short_name','hr_unit_id');
         if(!empty($po_no) || !empty($stl_no) || !empty($clr_name)){
+            // DB::enableQueryLog();
             $purchase_orders = DB::table('mr_purchase_order as po')
-            ->leftJoin('mr_material_color as mmc', 'po.clr_id', '=', 'mmc.clr_id')
-            ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
-            ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
-            ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
-            ->when($stl_no,function($q) use ($stl_no){
-                $q->where('s.stl_no','like',"%{$stl_no}%");
-            })
-            ->when($clr_name,function($q) use ($clr_name){
-                $q->where(function($c) use ($clr_name){
-                    $c->where('mmc.clr_name','like',"%{$clr_name}%")
-                    ->orWhere('mmc.clr_code','like',"%{$clr_name}%")
-                    ->orWhere('mmc.clr_addt_name','like',"%{$clr_name}%");
-                });
-            })
-            ->when($po_no,function($q) use ($po_no){
-                $q->where('po.po_no','like',"%{$po_no}%");
-            })
-            ->select('po.po_id','po.po_no','po.po_qty','o.order_code','s.stl_no',
-            'po_delivery_country as country_id','b.b_id','b.b_name','po.po_ex_fty')
-            ->get()->keyBy('po_id');
+                                    ->leftJoin('mr_material_color as mmc', 'po.clr_id', '=', 'mmc.clr_id')
+                                    ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+                                    ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+                                    ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
+                                    ->when($stl_no,function($q) use ($stl_no){
+                                        $q->where('s.stl_no','like',"%{$stl_no}%");
+                                    })
+                                    ->when($clr_name,function($q) use ($clr_name){
+                                        $q->where(function($c) use ($clr_name){
+                                            $c->where('mmc.clr_name','like',"%{$clr_name}%")
+                                            ->orWhere('mmc.clr_code','like',"%{$clr_name}%")
+                                            ->orWhere('mmc.clr_addt_name','like',"%{$clr_name}%");
+                                        });
+                                    })
+                                    ->when($po_no,function($q) use ($po_no){
+                                        $q->where('po.po_no','like',"%{$po_no}%");
+                                    });
+            $purchase_orders = $purchase_orders->where("po.closing_date", NULL)->orWhere("po.closing_date", ">=", $request->challan_date);
+            $purchase_orders = $purchase_orders->select('po.po_id','po.po_no','po.po_qty','o.order_code','s.stl_no',
+                                                        'po_delivery_country as country_id','b.b_id','b.b_name','po.po_ex_fty')
+                                                        ->get()->keyBy('po_id');
+
+            // dd(DB::getQueryLog());
         }
+        $po_rewash = [];
         if($challan_type == 2)
         {
             if(in_array($unit_id,[8,17]))
             {
                 $query = DB::table('daily_productions as dp')
-                // ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 9],['dp.status', 'In'],['dp.prod_qty','>',0]])
-                ->where([['dp.mr_operation_type_id', 2],['dp.status', 'Out'],['dp.prod_qty','>',0]])
-                ->whereIn('dp.po_id',collect($purchase_orders)->pluck('po_id')->unique()->all())
-                ->selectRaw("dp.po_id,dp.pt_daily_line_target_id,dp.hr_unit_id,dp.prod_unit_id,SUM(dp.prod_qty) as prod_qty,
-                dp.order_id,dp.stl_id,dp.clr_id")
-                ->groupBy('dp.po_id');
+                            // ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 9],['dp.status', 'In'],['dp.prod_qty','>',0]])
+                            ->where([['dp.mr_operation_type_id', 2],['dp.status', 'Out'],['dp.prod_qty','>',0]])
+                            ->whereIn('dp.po_id',collect($purchase_orders)->pluck('po_id')->unique()->all())
+                            ->selectRaw("dp.po_id,dp.pt_daily_line_target_id,dp.hr_unit_id,dp.prod_unit_id,SUM(dp.prod_qty) as prod_qty,
+                            dp.order_id,dp.stl_id,dp.clr_id")
+                            ->groupBy('dp.po_id');
                 $po_data = $query->get();
 
                 if(!$po_data->isEmpty())
                 {
                     $po_wash = DB::table('daily_productions')
-                        ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'Out'],['prod_qty','>',0]])
-                        ->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
-                        ->selectRaw("po_id,SUM(prod_qty) as prod_qty")
-                        ->groupBy('po_id')
-                        ->get()
-                        ->keyBy('po_id');
+                                    ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'Out'],['prod_qty','>',0]])
+                                    ->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
+                                    ->selectRaw("po_id,SUM(prod_qty) as prod_qty")
+                                    ->groupBy('po_id')
+                                    ->get()
+                                    ->keyBy('po_id');
 
                     $po_rewash = DB::table('daily_productions')
-                        ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'Out'],['rewash_qty','>',0]])
-                        ->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
-                        ->selectRaw("po_id,SUM(rewash_qty) as rewash_qty")
-                        ->groupBy('po_id')
-                        ->get()
-                        ->keyBy('po_id');
+                                    ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'Out'],['rewash_qty','>',0]])
+                                    ->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
+                                    ->selectRaw("po_id,SUM(rewash_qty) as rewash_qty")
+                                    ->groupBy('po_id')
+                                    ->get()
+                                    ->keyBy('po_id');
 
                 }
-            }else{
+            } else {
 
                 $query = DB::table('daily_productions as dp')
-                // ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 2],['dp.status', 'Out'],['dp.prod_qty','>',0]])
-                ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 1],['dp.status', 'Out'],['dp.prod_qty','>',0]])
-                ->whereIn('dp.po_id',collect($purchase_orders)->pluck('po_id')->unique()->all())
-                ->selectRaw("dp.po_id,dp.pt_daily_line_target_id,dp.hr_unit_id,dp.prod_unit_id,SUM(dp.prod_qty) as prod_qty,
-                dp.order_id,dp.stl_id,dp.clr_id")
-                ->groupBy('dp.po_id');
+                            // ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 2],['dp.status', 'Out'],['dp.prod_qty','>',0]])
+                            ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 1],['dp.status', 'Out'],['dp.prod_qty','>',0]])
+                            ->whereIn('dp.po_id',collect($purchase_orders)->pluck('po_id')->unique()->all())
+                            ->selectRaw("dp.po_id,dp.pt_daily_line_target_id,dp.hr_unit_id,dp.prod_unit_id,SUM(dp.prod_qty) as prod_qty,
+                            dp.order_id,dp.stl_id,dp.clr_id")
+                            ->groupBy('dp.po_id');
                 $po_data = $query->get();
 
                 if(!$po_data->isEmpty())
                 {
                     $po_wash = DB::table('daily_productions')
-                        ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'In'],['prod_qty','>',0]])
-                        ->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
-                        ->selectRaw("po_id,SUM(prod_qty) as prod_qty")
-                        ->groupBy('po_id')
-                        ->get()->keyBy('po_id');
+                                    ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'In'],['prod_qty','>',0]])
+                                    ->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
+                                    ->selectRaw("po_id,SUM(prod_qty) as prod_qty")
+                                    ->groupBy('po_id')
+                                    ->get()->keyBy('po_id');
 
                     $po_rewash = DB::table('daily_productions')
-                        ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'In'],['rewash_qty','>',0]])
-                        ->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
-                        ->selectRaw("po_id,SUM(rewash_qty) as rewash_qty")
-                        ->groupBy('po_id')
-                        ->get()->keyBy('po_id');
-
+                                    ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'In'],['rewash_qty','>',0]])
+                                    ->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
+                                    ->selectRaw("po_id,SUM(rewash_qty) as rewash_qty")
+                                    ->groupBy('po_id')
+                                    ->get()->keyBy('po_id');
                 }
-
             }
             $countries = DB::table('mr_country')->whereIn('cnt_id',collect($purchase_orders)->pluck('country_id')->unique()->all())->pluck('cnt_name','cnt_id');
             $colors = DB::table('mr_material_color')->whereIn('clr_id',collect($po_data)->pluck('clr_id')->unique()->all())

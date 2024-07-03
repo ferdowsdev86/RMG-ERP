@@ -1301,7 +1301,11 @@ class ChallanController extends Controller
                                     ->when($po_no,function($q) use ($po_no){
                                         $q->where('po.po_no','like',"%{$po_no}%");
                                     });
-            $purchase_orders = $purchase_orders->where("po.closing_date", NULL)->orWhere("po.closing_date", ">=", $request->challan_date);
+
+            if ($challan_type == 3 || $challan_type == 4) { // 3 => Wash, 4 => Re Wash
+                $purchase_orders = $purchase_orders->where("po.closing_date", NULL)->orWhere("po.closing_date", ">=", $request->challan_date);
+            }
+            
             $purchase_orders = $purchase_orders->select('po.po_id','po.po_no','po.po_qty','o.order_code','s.stl_no',
                                                         'po_delivery_country as country_id','b.b_id','b.b_name','po.po_ex_fty')
                                                         ->get()->keyBy('po_id');

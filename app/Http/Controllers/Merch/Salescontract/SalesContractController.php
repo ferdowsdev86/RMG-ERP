@@ -1897,8 +1897,8 @@ class SalesContractController extends Controller
     
             $item->btb_value = $btb_value;
             $item->percentage = $percentage;
-            $item->buyer = $buyerList[$item->mr_buyer_b_id];
-            $item->unit = $unitList[$item->hr_unit_id];
+            $item->buyer = $buyerList[$item->mr_buyer_b_id] ?? '';
+            $item->unit = $unitList[$item->hr_unit_id] ?? '';
             $item->file = $files[$item->file_no_id] ?? '';
             $item->contract_qty = $contractQtySubquery[$item->id] ?? '';
             $item->contract_value = $contractValueSubquery[$item->id] ?? '';
@@ -2077,7 +2077,8 @@ class SalesContractController extends Controller
         // $total_value = collect($amend)->sum('contract_value');
 
         $sales_order = DB::table("cm_sales_contract_order AS co")
-            ->select(["co.*"])
+            ->select("co.*", "moe.lsa_status")
+            ->leftJoin('mr_order_entry as moe', 'moe.order_id','co.mr_order_entry_order_id')
             ->where("cm_sales_contract_id", $id)
             ->orderBy("co.cm_sales_contract_amend_id", "ASC")
             ->get()
@@ -2916,7 +2917,7 @@ class SalesContractController extends Controller
     }
 
     public function download_report_pdf(int $id,Request $request)
-    {
+    {   
         $type = $request['type'];
         $sales = SalesContract::with("mr_buyer","mr_unit","approver", "buyer_contact")
             ->where("id", $id)
@@ -3466,11 +3467,12 @@ class SalesContractController extends Controller
         }
         elseif ($sales->mr_buyer_b_id == 68) {
             $sales_order = DB::table("cm_sales_contract_order AS co")
-                ->select(["co.*"])
-                ->orderBy("order_exfactory_date", "ASC")
-                ->where("cm_sales_contract_id", $id)
-                ->where("cm_sales_contract_amend_id", $last_amend_id)
-                ->where("order_type",'!=', 2)
+                ->select(["co.*","moe.lsa_status"])
+                ->leftJoin('mr_order_entry as moe','moe.order_id','co.mr_order_entry_order_id')
+                ->orderBy("co.order_exfactory_date", "ASC")
+                ->where("co.cm_sales_contract_id", $id)
+                ->where("co.cm_sales_contract_amend_id", $last_amend_id)
+                ->where("co.order_type",'!=', 2)
                 ->get();
         } else {
             $sales_order = DB::table("cm_sales_contract_order AS co")

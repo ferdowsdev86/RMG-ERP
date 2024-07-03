@@ -563,7 +563,7 @@ class DailyProductionController extends Controller
                             $query = $query->where('p.po_ex_fty', $request->search['date']);
                         }
                         // $query = $query->where("p.closing_date", NULL)->orWhere("p.closing_date");
-                        $query = $query->whereRaw("p.closing_date IS NULL OR p.closing_date >= $request->input['production_date']");
+                        $query = $query->where("p.closing_date", NULL)->orWhere("p.closing_date", ">=", $request->input['production_date']);
                         $getPo = $query->orderBy('p.po_ex_fty', 'asc')->get();
                     }
 

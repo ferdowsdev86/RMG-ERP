@@ -66,7 +66,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        // return $this->billUpdate();
+        return $this->billUpdate();
 
         // return $this->_convertPlanSMV2NewStyle2();
         // $d = $this->attSyn->ceilLineDeviceSyn();
@@ -1517,11 +1517,11 @@ class TestXYZController extends Controller
             // })
             ->where('m.in_date', $day)
             // ->where('m.out_time', '>', $addEndDate.' 02:44:59') //04:44:59, 02:44:59
-            // ->where('m.out_time', '>', $addEndDate.' 02:59:59')
-            // ->where('m.out_time', '<=', $addEndDate .' 01:59:59')
-            ->where('m.out_time', '>', $day.' 20:59:59')
-            ->where('m.out_time', '<=', $day.' 22:59:59')
-            ->where('m.shift_start', '=', $day.' 06:00:00')
+            ->where('m.out_time', '>', $addEndDate.' 03:59:59')
+            // ->where('m.out_time', '<=', $addEndDate .' 05:59:59')
+            // ->where('m.out_time', '>', $day.' 23:59:59')
+            // ->where('m.out_time', '<=', $day.' 22:59:59')
+            ->where('m.shift_start', '=', $day.' 11:00:00')
             // ->where('m.shift_start', '=', $day.' 18:00:00') // 20, 18 - 50
             // ->where('m.shift_start', '<=', $day.' 06:30:00')
             // ->where('m.in_time', '<', $day.' 10:00:00')
@@ -1545,7 +1545,7 @@ class TestXYZController extends Controller
                         'as_id' => $att->as_id,
                         'bill_date' => $att->in_date,
                         'bill_type' => 1,
-                        'amount' => 30,
+                        'amount' => 70,
                         'pay_status' => 0
                     ];
                 
@@ -1746,13 +1746,13 @@ class TestXYZController extends Controller
         ->leftJoin('hr_as_basic_info AS b', function($q){
             $q->on('b.as_id', 't.as_id');
         })
-        ->whereIn('t.bill_type', [1,2])
+        ->whereIn('t.bill_type', [1])
         ->whereIn('b.as_unit_id', [2])
         //->where('b.as_subsection_id', 108)
         // ->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
-        ->where('t.bill_date', '>=', '2024-05-01')
-        ->where('t.bill_date', '<=', '2024-05-31')
+        ->where('t.bill_date', '>=', '2024-06-01')
+        ->where('t.bill_date', '<=', '2024-06-30')
         //->where('t.created_at', '>', '2021-06-02 15:00:00')
         //->whereIn('b.as_subsection_id', [185,108])
         //->whereIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])
@@ -1784,9 +1784,9 @@ class TestXYZController extends Controller
         //->where('t.pay_status', 1)
         //->groupBy('as_id', true);
         ->whereIn('b.as_location', [7])
-        ->where('t.amount', 20)
+        ->where('t.amount', 30)
         //->get();
-        ->update(['amount' => 25]);
+        ->update(['amount' => 40]);
         return ($getBill);
 
     }

@@ -29,7 +29,7 @@ class AttSalTransferController extends Controller
 
     public function index()
     {
-        return $this->dataModify();
+        // return $this->salaryTransfer();
     }
 
     public function salaryTransfer()
@@ -40,8 +40,8 @@ class AttSalTransferController extends Controller
         // $endDate = date('Y-m-t', strtotime($startDate));
         $getSalary = HrMonthlySalary::select($select)
             ->where('year', 2024)
-            ->where('month', '05')
-            ->whereIn('unit_id', [2, 8])
+            ->where('month', '06')
+            ->whereIn('unit_id', [8])
             // ->where('ot_status', 0)
             ->get()
             ->toArray();
@@ -56,15 +56,15 @@ class AttSalTransferController extends Controller
 
     public function attTransfer()
     {
-        $table_columns = Schema::getColumnListing('hr_attendance_ceil');
+        $table_columns = Schema::getColumnListing('hr_attendance_cew');
         // $tableName = 'hr_attendance_cew';
         $exclude_columns = ['id'];
         $select = array_diff($table_columns, (array) $exclude_columns);
-        $startDate = date('Y-m-d', strtotime('2024-05-27'));
-        $endDate = date('Y-m-d', strtotime('2024-05-31'));
+        $startDate = date('Y-m-d', strtotime('2024-06-01'));
+        $endDate = date('Y-m-d', strtotime('2024-06-30'));
         // $endDate = date('Y-m-t', strtotime($startDate));
 
-        $getAttendance = AttCEIL::select($select)
+        $getAttendance = AttCEW::select($select)
             ->whereBetween('in_date', [$startDate, $endDate])
             ->get()
             ->toArray();
@@ -79,8 +79,8 @@ class AttSalTransferController extends Controller
     public function dataModify()
     {
         $shift_out_limit = 5;
-        $startDate = date('Y-m-d', strtotime('2024-05-01'));
-        $endDate = date('Y-m-d', strtotime('2024-05-31'));
+        $startDate = date('Y-m-d', strtotime('2024-06-01'));
+        $endDate = date('Y-m-d', strtotime('2024-06-30'));
         // $endDate = date('Y-m-t', strtotime($startDate));
         $tableName = 'hr_attendance_cew';
         $getAttendance = DB::table($tableName)

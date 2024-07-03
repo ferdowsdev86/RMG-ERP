@@ -514,10 +514,11 @@ class SalaryProcessController extends Controller
                 $aduitHistory['year_month'] = $aduitHistory['year'].'-'.$aduitHistory['month'];
                 if($aduitHistory['stage'] == 2){
                     // provision journal
-                    // $this->makeHrSalaryJournal($aduitHistory);
-                    // dd($aduitHistory);
+                    $d = $this->makeHrSalaryJournal($aduitHistory);
+                    // dd($d, $aduitHistory);
                 } else if($aduitHistory['stage'] == 3){
                     // final journal
+                    // $d = $this->makeHrSalaryJournal($aduitHistory);
                     // dd($aduitHistory);
                 }
             }
@@ -601,12 +602,13 @@ class SalaryProcessController extends Controller
     public function makeHrSalaryJournal($request='')
     {
         $getSalary = $this->salary->getSalaryByMonthForUnitJournal($request);
-        // dd($getSalary);
+        
         $sum  = (object)[];
         // $sum->totalOt           = $getSalary->where('ot_status', 1)->count();
         // $sum->totalNonot        = $getSalary->where('ot_status', 0)->count();
         $sum->totalOtAdjust     = $getSalary->where('ot_status', 1)->sum('others_adjust')??0;
         $sum->totalNonOtAdjust  = $getSalary->where('ot_status', 0)->sum('others_adjust')??0;
+        $sum->totalAttBonus     = $getSalary->sum('attendance_bonus')??0;
         $sum->totalNonotAmount  = $getSalary->where('ot_status', 0)->sum('total_payable')-$sum->totalNonOtAdjust;
         // $sum->totalOtHour       = $getSalary->where('ot_status', 1)->sum('ot_hour');
         // $sum->totalGrossPay     = $getSalary->sum('gross');
@@ -616,13 +618,13 @@ class SalaryProcessController extends Controller
         $sum->totalBankSalary   = $getSalary->sum('bank_payable');
         $sum->totalStamp        = $getSalary->sum('stamp');
         $sum->totalTax          = $getSalary->sum('tds');
-        $sum->totalAttBonus     = $getSalary->sum('attendance_bonus');
+        
         $sum->totalEmployees    = $getSalary->count();
         $sum->totalAdjust       = $getSalary->sum('others_adjust')??0;
         $sum->totalOTHourAmount = $getSalary->sum(function ($s) {
                                     return ($s->ot_hour * $s->ot_rate);
                                   });
-        $sum->totalOtAmount     = $getSalary->where('ot_status', 1)->sum('total_payable') - ($sum->totalOTHourAmount+$sum->totalOtAdjust);
+        $sum->totalOtAmount     = $getSalary->where('ot_status', 1)->sum('total_payable') - ($sum->totalOTHourAmount+$sum->totalOtAdjust + $sum->totalAttBonus);
         // department wise staff
         $sum->factoryOtherAdj = $getSalary->where('ot_status', 0)->where('department_id', 65)->sum('others_adjust')??0; // 65 department production
         $sum->mktOtherAdj = $getSalary->where('ot_status', 0)->where('department_id', 53)->sum('others_adjust')??0; // 53 department MARKETING & MERCHANDISING
@@ -630,7 +632,7 @@ class SalaryProcessController extends Controller
         $sum->factoryAmount = $getSalary->where('ot_status', 0)->where('department_id', 65)->sum('total_payable')-$sum->factoryOtherAdj??0;
         $sum->mktAmount = $getSalary->where('ot_status', 0)->where('department_id', 53)->sum('total_payable')-$sum->mktOtherAdj??0;
         $sum->adminAmount = $getSalary->where('ot_status', 0)->whereNotIn('department_id', [65, 53])->sum('total_payable')-$sum->adminOtherAdj??0;
-        // dd($sum);
+        
         // 
         $getUnit = unit_by_id();
         

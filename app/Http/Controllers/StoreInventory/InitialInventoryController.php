@@ -3186,11 +3186,11 @@ class InitialInventoryController extends Controller
         if($type == 1)
         {
             $rolls_data = DB::table('mbm_store_inventory.st_inspection_fabric as sti')
-            ->join('mbm_store_inventory.st_inspection_master as im', 'sti.inspection_id', 'im.id', 'sti.shade')
-            ->leftJoin('mr_style as s', 'sti.stl_id', 's.stl_id')
-            ->where('im.gi_id', $gi_id)
-            ->select('sti.*', 'im.gi_id', DB::raw("CONCAT(REPLACE(sti.clr_name,' ','_'),'_',sti.reference_clr_code) as ref_code"),'s.stl_no', 'sti.shade')
-            ->orderBy('sti.id', 'asc')->get();
+                                ->join('mbm_store_inventory.st_inspection_master as im', 'sti.inspection_id', 'im.id', 'sti.shade')
+                                ->leftJoin('mr_style as s', 'sti.stl_id', 's.stl_id')
+                                ->where('im.gi_id', $gi_id)
+                                ->select('sti.*', 'im.gi_id', DB::raw("CONCAT(REPLACE(sti.clr_name,' ','_'),'_',sti.reference_clr_code) as ref_code"),'s.stl_no', 'sti.shade')
+                                ->orderBy('sti.id', 'asc')->get();
 
             if (count($rolls_data) > 0) {
                 $rolls = collect($rolls_data)->groupBy('ref_code')->map(function ($q) {
@@ -3281,19 +3281,20 @@ class InitialInventoryController extends Controller
             }
         } else {
             $rolls_data = DB::table('mbm_store_inventory.st_inspection_fabric as sti')
-            ->join('mbm_store_inventory.st_inspection_master as im', 'sti.inspection_id', 'im.id', 'sti.shade')
-            ->leftJoin('mr_style as s', 'sti.stl_id', 's.stl_id')
-            ->where('im.gi_id', $gi_id)
-            ->select('sti.*', 'im.gi_id', 's.stl_no',DB::raw("CONCAT(REPLACE(sti.clr_group_name,' ','_'),'_',sti.clr_group_code) as ref_code"))
-            ->orderBy('sti.id', 'asc')->get();
+                                ->join('mbm_store_inventory.st_inspection_master as im', 'sti.inspection_id', 'im.id', 'sti.shade')
+                                ->leftJoin('mr_style as s', 'sti.stl_id', 's.stl_id')
+                                ->where('im.gi_id', $gi_id)
+                                ->select('sti.*', 'im.gi_id', DB::raw("CONCAT(REPLACE(sti.clr_name,' ','_'),'_',sti.reference_clr_code) as ref_code"), 's.stl_no', 'sti.shade')
+                                ->orderBy('sti.id', 'asc')->get();
+
             if (count($rolls_data) > 0) {
                 $rolls = collect($rolls_data)->groupBy('ref_code')->map(function ($q) {
                     $clr_data = collect($q)->first();
                     $color = (object)[];
                     $color->gi_id = $clr_data->gi_id;
-                    $color->clr_id = $clr_data->clr_group_id;
-                    $color->clr_name = $clr_data->clr_group_name;
-                    $color->code = $clr_data->clr_group_code;
+                    $color->clr_id = $clr_data->reference_clr_id;
+                    $color->clr_name = $clr_data->clr_name;
+                    $color->code = $clr_data->reference_clr_code;
                     $color->width = collect($q)->first()->cutable_witdh;
                     $color->total_roll = collect($q)->count();
                     $color->total_roll_qty = number_format(collect($q)->sum('inv_yds'), 2, '.', '');

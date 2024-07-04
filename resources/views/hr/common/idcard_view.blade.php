@@ -33,7 +33,7 @@
             }
         @endphp
         @if($associate->as_emp_type_id != 3)
-        <table border="0" style="float:left;margin: 20px 10px;width: 200px;height: 290px;background:white;border:1px solid #999;margin-right: 0; border-collapse: unset; border-radius: 12.4px;">
+        <table border="0" style="float:left;margin: 20px 10px;width: 200px;height: 319px;background:white;border:1px solid #999;margin-right: 0; border-collapse: unset; border-radius: 12.4px;">
             <tr>
                 <td colspan="2" style="text-align: right; position:relative;">
                     <!-- <img style="margin: 0px auto; width: 130px; height: 130px; display: block; object-fit: contain; border-radius: 20%; margin-top: 27px;"  src="{{ url('assets/idcard/head/check.png') }}" > -->
@@ -51,24 +51,24 @@
             <tr>
                 <td colspan="2" style="text-align: center;">
                     @if($associate->as_unit_id == 10)
-                    <span style="display:block;font-size:8.37pt; margin-top: 2px; font-family:Helvetica-Regular; color: #59595B;">{{$associate->as_name}}</span>
+                    <span style="display:block;font-size:8.37pt; margin-top: 4px; font-family:Helvetica-Regular; color: #59595B;line-height: 15px;">{{$associate->as_name}}</span>
                     @else
-                    <span style="display:block;font-size:8.37pt; margin-top: 4px; font-family:Helvetica-Regular; color: #59595B;">{{$associate->as_name}}</span>
+                    <span style="display:block;font-size:8.37pt; margin-top: 5px; font-family:Helvetica-Regular; color: #59595B;line-height: 15px;">{{$associate->as_name}}</span>
                     @endif
-                    <span style="display:block; font-size:6.7pt; font-family:Helvetica-Regular; color: #59595B;">
+                    <span style="display:block; font-size:6.7pt; font-family:Helvetica-Regular; color: #59595B;line-height: 12px;">
                         {{$associate->hr_designation_name}} 
                         @if($associate->as_level != null)
                             - {{ $associate->as_level }}
                         @endif
                     </span>
-                    <span style="display:block; font-size:6.7pt; font-family:Helvetica-Regular; color: #59595B;">{{$associate->hr_department_name}}</span>
+                    <span style="display:block; font-size:6.7pt; font-family:Helvetica-Regular; color: #59595B;line-height: 12px;">{{$associate->hr_department_name}}</span>
                     
                 </td>
             </tr>
             <tr>
                 <td colspan="2" style="padding-left: 5px; position: relative; text-align:center;">
-                    <p style="display:block; font-family:Helvetica-Condensed; font-size:6.7pt; color: #59595B;">Employee ID</p>
-                    <span style="display:block; font-weight:700; font-family:Helvetica-Medium; font-size:6.7pt; color: #59595B;">
+                    <p style="display:block; font-family:Helvetica-Condensed; font-size:6.7pt; color: #59595B;line-height: 13px; margin-top: 5px;">Employee ID</p>
+                    <span style="display:block; font-weight:700; font-family:Helvetica-Medium; font-size:6.7pt; color: #59595B;line-height: 15px;">
                         @php
                             $strId = (!empty($associate->associate_id)?
                         (substr_replace($associate->associate_id, "<big style='font-size:8.37pt'>".$associate->temp_id."</big>", 3, 6)):
@@ -83,24 +83,24 @@
             <tr>
                 <td colspan="2" style="text-align: center;">
                     @if(in_array($associate->as_unit_id, [2, 8]))
-                    <img style="width: auto; height: 43px; margin-bottom: 7px; margin-top: 0px;" src="{{url(!empty($associate->hr_unit_logo)?$associate->hr_unit_logo:'')}}" alt="{{ $associate->hr_unit_name }}">
+                    <img style="width: auto; height: 50px; margin-bottom: 10px; margin-top: 0px;" src="{{url(!empty($associate->hr_unit_logo)?$associate->hr_unit_logo:'')}}" alt="{{ $associate->hr_unit_name }}">
                     @else
-                    <img style="width: auto; height: 30px; margin-bottom: 8px; margin-top: 8px;" src="{{url(!empty($associate->hr_unit_logo)?$associate->hr_unit_logo:'')}}" alt="{{ $associate->hr_unit_name }}">
+                    <img style="width: auto; height: 42px; margin-bottom: 10px; margin-top: 8px;" src="{{url(!empty($associate->hr_unit_logo)?$associate->hr_unit_logo:'')}}" alt="{{ $associate->hr_unit_name }}">
                     @endif
                 </td>
             </tr>
         </table>
-        <table border="0" style="float:left;margin: 20px 10px;width: 200px;height: 290px;background:white;border:1px solid #999;margin-right: 0; border-collapse: unset; border-radius: 12px;">
+        <table border="0" style="float:left;margin: 20px 10px;width: 200px;height: 319px;background:white;border:1px solid #999;margin-right: 0; border-collapse: unset; border-radius: 12px;">
             <tr style="position:relative; height: 35px; width:100%;">
                 <td colspan="2" style="text-align: center;background: #59595B;width: 200px;color: #fff;position: absolute;left: -3px;border-radius: 11px 11px 0px 0px;top: -3px;padding: 10px;">
-                    <p style="display:block; font-family:Helvetica-Condensed; font-size: 5.4pt;">
+                    <p style="display:block; font-family:Helvetica-Condensed; font-size: 5.4pt; line-height: 12px;">
                         THIS IDENTITY CARD IS NOT TRANSFERABLE.<br>
                         IF LOST IT MUST BE REPORTED TO THE ISSUING AUTHORITY
                     </p>
                 </td>
             </tr>
             <tr>
-                <td colspan="2" style="padding-left: 5px; position: relative; text-align:center; padding-top: 15px;">
+                <td colspan="2" style="padding-left: 5px; position: relative; text-align:center; padding-top: 30px;">
                     <p style="display: block; font-family: Helvetica-Medium; font-size: 8.48pt; padding: 5px 5px; background: #59595B; color: #fff; border-radius: 4px; margin-left: 18px; margin-right: 18px; font-weight: 600;">
                         IF FOUND PLEASE RETURN TO:
                     </p>

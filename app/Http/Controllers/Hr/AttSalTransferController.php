@@ -29,7 +29,7 @@ class AttSalTransferController extends Controller
 
     public function index()
     {
-        return $this->dataModify();
+        // return $this->dataModify();
     }
 
     public function salaryTransfer()
@@ -40,8 +40,8 @@ class AttSalTransferController extends Controller
         // $endDate = date('Y-m-t', strtotime($startDate));
         $getSalary = HrMonthlySalary::select($select)
             ->where('year', 2024)
-            ->where('month', '05')
-            ->whereIn('unit_id', [2, 8])
+            ->where('month', '06')
+            ->whereIn('unit_id', [2])
             // ->where('ot_status', 0)
             ->get()
             ->toArray();
@@ -60,8 +60,8 @@ class AttSalTransferController extends Controller
         // $tableName = 'hr_attendance_cew';
         $exclude_columns = ['id'];
         $select = array_diff($table_columns, (array) $exclude_columns);
-        $startDate = date('Y-m-d', strtotime('2024-05-27'));
-        $endDate = date('Y-m-d', strtotime('2024-05-31'));
+        $startDate = date('Y-m-d', strtotime('2024-06-29'));
+        $endDate = date('Y-m-d', strtotime('2024-06-30'));
         // $endDate = date('Y-m-t', strtotime($startDate));
 
         $getAttendance = AttCEIL::select($select)
@@ -79,10 +79,10 @@ class AttSalTransferController extends Controller
     public function dataModify()
     {
         $shift_out_limit = 5;
-        $startDate = date('Y-m-d', strtotime('2024-05-01'));
-        $endDate = date('Y-m-d', strtotime('2024-05-31'));
+        $startDate = date('Y-m-d', strtotime('2024-06-16'));
+        $endDate = date('Y-m-d', strtotime('2024-06-30'));
         // $endDate = date('Y-m-t', strtotime($startDate));
-        $tableName = 'hr_attendance_cew';
+        $tableName = 'hr_attendance_ceil';
         $getAttendance = DB::table($tableName)
             ->select('id', 'as_id', 'in_date', 'in_time', 'out_time', 'hr_shift_code', 'ot_hour', 'remarks', 'night_flag', 'shift_end', 'break_minute')
             ->whereBetween('in_date', [$startDate, $endDate])

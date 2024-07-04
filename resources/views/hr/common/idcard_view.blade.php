@@ -109,16 +109,16 @@
             @if($associate->as_location == 12)
             <tr>
                 <td colspan="2" style="text-align: center;padding-top: 10px;">
-                    <span style="display:block; font-family: Helvetica-Medium; font-size: 8.6pt; font-weight: bold; margin-top: 2px; color:#59595B;">MBM Group (Corporate Office)</span>
+                    <span style="display:block; font-family: Helvetica-Medium; font-size: 10pt; font-weight: 600; margin-top: 2px; color:#59595B;">MBM Group (Corporate Office)</span>
                 </td>
             </tr>
             <tr>
                 <td colspan="2" style="text-align: center;padding-top: 5px;">
-                    <p style=" font-family: Helvetica-Condensed; font-size: 6.8pt; margin-top: 0px; margin-left: 10px; margin-right: 10px; color:#59595B;">
+                    <p style=" font-family: Helvetica-Condensed; font-size: 7pt; margin-top: 0px; margin-left: 10px; margin-right: 10px; color:#59595B;">
                         House - 1358, Avenue - 11, Mirpur DOHS,<br> Dhaka - 1216.
                     </p>
-                    <p style=" font-family: Helvetica-Condensed; font-size: 6.8pt; margin-top: 2px; margin-left: 12px; margin-right: 12px; color:#59595B;">Phone: +88 096 7841 1412 (Ext. - 1131)</p>
-                    <p style=" font-family: Helvetica-Condensed; font-size: 6.8pt; margin-top: 1px; margin-left: 12px; margin-right: 12px; color:#59595B;">Email: hr@mbm.group</p>
+                    <p style=" font-family: Helvetica-Condensed; font-size: 7pt; margin-top: 2px; margin-left: 12px; margin-right: 12px; color:#59595B;">Phone: +88 096 7841 1412 (Ext. - 1131)</p>
+                    <p style=" font-family: Helvetica-Condensed; font-size: 7pt; margin-top: 1px; margin-left: 12px; margin-right: 12px; color:#59595B;">Email: hr@mbm.group</p>
                 </td>
             </tr>
             <tr>
@@ -140,16 +140,16 @@
             @else
             <tr>
                 <td colspan="2" style="text-align: center;padding-top: 10px;">
-                    <span style="display:block; font-family: Helvetica-Medium; font-size: 8pt; font-weight: 600; margin-top: 2px; color:#59595B;">{{$associate->hr_unit_name}}</span>
+                    <span style="display:block; font-family: Helvetica-Medium; font-size: 9pt; font-weight: 600; margin-top: 2px; color:#59595B;">{{$associate->hr_unit_name}}</span>
                 </td>
             </tr>
             <tr>
                 <td colspan="2" style="text-align: center; @if($associate->as_unit_id == 8) padding-top: 1px; @else padding-top: 5px; @endif">
-                    <p style=" font-family: Helvetica-Condensed; font-size: 6.8pt; margin-top: 0px; margin-left: 10px; margin-right: 10px; color:#59595B;">
+                    <p style=" font-family: Helvetica-Condensed; font-size: 7pt; margin-top: 0px; margin-left: 10px; margin-right: 10px; color:#59595B;">
                         {{$associate->hr_unit_address}}
                     </p>
-                    <p style=" font-family: Helvetica-Condensed; font-size: 6.8pt; margin-top: 2px; margin-left: 12px; margin-right: 12px; color:#59595B;">Phone: {{$associate->hr_unit_telephone}}</p>
-                    <p style=" font-family: Helvetica-Condensed; font-size: 6.8pt; margin-top: 1px; margin-left: 12px; margin-right: 12px; color:#59595B;">Email: {{$associate->hr_unit_email}}</p>
+                    <p style=" font-family: Helvetica-Condensed; font-size: 7pt; margin-top: 2px; margin-left: 12px; margin-right: 12px; color:#59595B;">Phone: {{$associate->hr_unit_telephone}}</p>
+                    <p style=" font-family: Helvetica-Condensed; font-size: 7pt; margin-top: 1px; margin-left: 12px; margin-right: 12px; color:#59595B;">Email: {{$associate->hr_unit_email}}</p>
                 </td>
             </tr>
             <tr>

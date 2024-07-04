@@ -51,24 +51,24 @@
             <tr>
                 <td colspan="2" style="text-align: center;">
                     @if($associate->as_unit_id == 10)
-                    <span style="display:block;font-size:8.37pt; margin-top: 2px; font-family:Helvetica-Regular;">{{$associate->as_name}}</span>
+                    <span style="display:block;font-size:8.37pt; margin-top: 2px; font-family:Helvetica-Regular; color: #59595B;">{{$associate->as_name}}</span>
                     @else
-                    <span style="display:block;font-size:8.37pt; margin-top: 4px; font-family:Helvetica-Regular;">{{$associate->as_name}}</span>
+                    <span style="display:block;font-size:8.37pt; margin-top: 4px; font-family:Helvetica-Regular; color: #59595B;">{{$associate->as_name}}</span>
                     @endif
-                    <span style="display:block; font-size:6.7pt; font-family:Helvetica-Regular;">
+                    <span style="display:block; font-size:6.7pt; font-family:Helvetica-Regular; color: #59595B;">
                         {{$associate->hr_designation_name}} 
                         @if($associate->as_level != null)
                             - {{ $associate->as_level }}
                         @endif
                     </span>
-                    <span style="display:block; font-size:6.7pt; font-family:Helvetica-Regular;">{{$associate->hr_department_name}}</span>
+                    <span style="display:block; font-size:6.7pt; font-family:Helvetica-Regular; color: #59595B;">{{$associate->hr_department_name}}</span>
                     
                 </td>
             </tr>
             <tr>
                 <td colspan="2" style="padding-left: 5px; position: relative; text-align:center;">
-                    <p style="display:block; font-family:Helvetica-Condensed; font-size:6.7pt;">Employee ID</p>
-                    <span style="display:block; font-weight:700; font-family:Helvetica-Medium; font-size:6.7pt;">
+                    <p style="display:block; font-family:Helvetica-Condensed; font-size:6.7pt; color: #59595B;">Employee ID</p>
+                    <span style="display:block; font-weight:700; font-family:Helvetica-Medium; font-size:6.7pt; color: #59595B;">
                         @php
                             $strId = (!empty($associate->associate_id)?
                         (substr_replace($associate->associate_id, "<big style='font-size:8.37pt'>".$associate->temp_id."</big>", 3, 6)):
@@ -76,7 +76,7 @@
                         @endphp
                         {!!$strId!!}
                     </span>
-                    <span style="display:block; font-weight:700; font-family:Helvetica-Medium; font-size: 7.19pt;">Blood Group: {{$associate->med_blood_group}} (ve)</span>
+                    <span style="display:block; font-weight:700; font-family:Helvetica-Medium; font-size: 7.19pt; color: #59595B;">Blood Group: {{$associate->med_blood_group}} (ve)</span>
                     
                 </td>
             </tr>
@@ -92,8 +92,8 @@
         </table>
         <table border="0" style="float:left;margin: 20px 10px;width: 200px;height: 290px;background:white;border:1px solid #999;margin-right: 0; border-collapse: unset; border-radius: 12px;">
             <tr style="position:relative; height: 35px; width:100%;">
-                <td colspan="2" style="text-align: center;background: #58585A;width: 200px;color: #fff;position: absolute;left: -3px;border-radius: 11px 11px 0px 0px;top: -3px;padding: 10px;">
-                    <p style="display:block; font-family:Helvetica-Condensed; font-size: 4.6pt;">
+                <td colspan="2" style="text-align: center;background: #59595B;width: 200px;color: #fff;position: absolute;left: -3px;border-radius: 11px 11px 0px 0px;top: -3px;padding: 10px;">
+                    <p style="display:block; font-family:Helvetica-Condensed; font-size: 5.3pt;">
                         THIS IDENTITY CARD IS NOT TRANSFERABLE.<br>
                         IF LOST IT MUST BE REPORTED TO THE ISSUING AUTHORITY
                     </p>
@@ -101,7 +101,7 @@
             </tr>
             <tr>
                 <td colspan="2" style="padding-left: 5px; position: relative; text-align:center; padding-top: 15px;">
-                    <p style="display: block; font-family: Helvetica-Medium; font-size: 7.6pt; padding: 5px 5px; background: #58585a; color: #fff; border-radius: 4px; margin-left: 18px; margin-right: 18px;">
+                    <p style="display: block; font-family: Helvetica-Medium; font-size: 8.48pt; padding: 5px 5px; background: #59595B; color: #fff; border-radius: 4px; margin-left: 18px; margin-right: 18px;">
                         IF FOUND PLEASE RETURN TO:
                     </p>
                 </td>
@@ -109,21 +109,21 @@
             @if($associate->as_location == 12)
             <tr>
                 <td colspan="2" style="text-align: center;padding-top: 10px;">
-                    <span style="display:block; font-family: Helvetica-Medium; font-size: 8.6pt; font-weight: bold; margin-top: 2px;">MBM Group (Corporate Office)</span>
+                    <span style="display:block; font-family: Helvetica-Medium; font-size: 8.6pt; font-weight: bold; margin-top: 2px; color:#59595B;">MBM Group (Corporate Office)</span>
                 </td>
             </tr>
             <tr>
                 <td colspan="2" style="text-align: center;padding-top: 5px;">
-                    <p style=" font-family: Helvetica-Condensed; font-size: 6.8pt; margin-top: 0px; margin-left: 10px; margin-right: 10px;">
+                    <p style=" font-family: Helvetica-Condensed; font-size: 6.8pt; margin-top: 0px; margin-left: 10px; margin-right: 10px; color:#59595B;">
                         House - 1358, Avenue - 11, Mirpur DOHS,<br> Dhaka - 1216.
                     </p>
-                    <p style=" font-family: Helvetica-Condensed; font-size: 6.8pt; margin-top: 2px; margin-left: 12px; margin-right: 12px;">Phone: +88 096 7841 1412 (Ext. - 1131)</p>
-                    <p style=" font-family: Helvetica-Condensed; font-size: 6.8pt; margin-top: 1px; margin-left: 12px; margin-right: 12px;">Email: hr@mbm.group</p>
+                    <p style=" font-family: Helvetica-Condensed; font-size: 6.8pt; margin-top: 2px; margin-left: 12px; margin-right: 12px; color:#59595B;">Phone: +88 096 7841 1412 (Ext. - 1131)</p>
+                    <p style=" font-family: Helvetica-Condensed; font-size: 6.8pt; margin-top: 1px; margin-left: 12px; margin-right: 12px; color:#59595B;">Email: hr@mbm.group</p>
                 </td>
             </tr>
             <tr>
                 <td colspan="2" style="text-align: center;padding-top: 0px;">
-                    <span style="display:block;font-family: Helvetica-Condensed; font-size: 7pt;font-weight:bold; margin-top: 0px;">ON EMERGENCY: +88 0170-937-9800</span>
+                    <span style="display:block;font-family: Helvetica-Condensed; font-size: 7pt;font-weight:600; margin-top: 0px; color:#59595B;">ON EMERGENCY: +88 0170-937-9800</span>
                 </td>
             </tr>
             <tr>
@@ -133,28 +133,28 @@
             </tr>
             <tr>
                 <td colspan="2" style="text-align: center;">
-                    <span style="font-family: Helvetica-Condensed; font-size: 6pt; border-top: 1px solid #ccc; padding-left: 15px; padding-right: 15px; padding-top: 3px;">Unit Head Of HR</span>
+                    <span style="font-family: Helvetica-Condensed; font-size: 6pt; border-top: 1px solid #ccc; padding-left: 15px; padding-right: 15px; padding-top: 3px; color:#59595B;">Unit Head Of HR</span>
                 </td>
             </tr>
             
             @else
             <tr>
                 <td colspan="2" style="text-align: center;padding-top: 10px;">
-                    <span style="display:block; font-family: Helvetica-Medium; font-size: 8pt; font-weight: 600; margin-top: 2px;">{{$associate->hr_unit_name}}</span>
+                    <span style="display:block; font-family: Helvetica-Medium; font-size: 8pt; font-weight: 600; margin-top: 2px; color:#59595B;">{{$associate->hr_unit_name}}</span>
                 </td>
             </tr>
             <tr>
                 <td colspan="2" style="text-align: center; @if($associate->as_unit_id == 8) padding-top: 1px; @else padding-top: 5px; @endif">
-                    <p style=" font-family: Helvetica-Condensed; font-size: 6.8pt; margin-top: 0px; margin-left: 10px; margin-right: 10px;">
+                    <p style=" font-family: Helvetica-Condensed; font-size: 6.8pt; margin-top: 0px; margin-left: 10px; margin-right: 10px; color:#59595B;">
                         {{$associate->hr_unit_address}}
                     </p>
-                    <p style=" font-family: Helvetica-Condensed; font-size: 6.8pt; margin-top: 2px; margin-left: 12px; margin-right: 12px;">Phone: {{$associate->hr_unit_telephone}}</p>
-                    <p style=" font-family: Helvetica-Condensed; font-size: 6.8pt; margin-top: 1px; margin-left: 12px; margin-right: 12px;">Email: {{$associate->hr_unit_email}}</p>
+                    <p style=" font-family: Helvetica-Condensed; font-size: 6.8pt; margin-top: 2px; margin-left: 12px; margin-right: 12px; color:#59595B;">Phone: {{$associate->hr_unit_telephone}}</p>
+                    <p style=" font-family: Helvetica-Condensed; font-size: 6.8pt; margin-top: 1px; margin-left: 12px; margin-right: 12px; color:#59595B;">Email: {{$associate->hr_unit_email}}</p>
                 </td>
             </tr>
             <tr>
                 <td colspan="2" style="text-align: center;padding-top: 0px;">
-                    <span style="display:block;font-family: Helvetica-Condensed; font-size: 7pt;font-weight:bold; margin-top: 0px;">ON EMERGENCY: {{ $associate->hr_unit_emergency_contract }}</span>
+                    <span style="display:block;font-family: Helvetica-Condensed; font-size: 7pt;font-weight:600; margin-top: 0px; color:#59595B;">ON EMERGENCY: {{ $associate->hr_unit_emergency_contract }}</span>
                 </td>
             </tr>
             <tr>
@@ -168,7 +168,7 @@
             </tr>
             <tr>
                 <td colspan="2" style="text-align: center;">
-                    <span style="font-family: Helvetica-Condensed; font-size: 6pt; border-top: 1px solid #ccc; padding-left: 15px; padding-right: 15px; padding-top: 3px;">Unit Head Of HR</span>
+                    <span style="font-family: Helvetica-Condensed; font-size: 6pt; border-top: 1px solid #ccc; padding-left: 15px; padding-right: 15px; padding-top: 3px; color:#59595B;">Unit Head Of HR</span>
                 </td>
             </tr>
             @endif

@@ -93,7 +93,7 @@
         <table border="0" style="float:left;margin: 20px 10px;width: 200px;height: 290px;background:white;border:1px solid #999;margin-right: 0; border-collapse: unset; border-radius: 12px;">
             <tr style="position:relative; height: 35px; width:100%;">
                 <td colspan="2" style="text-align: center;background: #59595B;width: 200px;color: #fff;position: absolute;left: -3px;border-radius: 11px 11px 0px 0px;top: -3px;padding: 10px;">
-                    <p style="display:block; font-family:Helvetica-Condensed; font-size: 5.3pt;">
+                    <p style="display:block; font-family:Helvetica-Condensed; font-size: 5.4pt;">
                         THIS IDENTITY CARD IS NOT TRANSFERABLE.<br>
                         IF LOST IT MUST BE REPORTED TO THE ISSUING AUTHORITY
                     </p>

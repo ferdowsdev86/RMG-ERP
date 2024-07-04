@@ -215,7 +215,28 @@
                                         </select>
                                     </div>
                                 </div>
-
+                                <div class="col-md-12 mt-3">
+                                <div class="row pr-3">
+                                    <div class="col-md-6">
+                                        <label for="inventory_account_id"><strong>Inventory Accounts</strong></label>
+                                        <div class="input-group input-group-md mb-3 d-">
+                                            <select name="inventory_account_id" id="inventory_account_id" class="form-control select-me rounded" data-selected="{{ $product->inventory_account_id }}">
+                                                <option value="">Select Please</option>
+                                                {!! $chartOfAccountsOptions !!}
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="cwip_asset_account_id"><strong>CWIP to Asset Account</strong></label>
+                                        <div class="input-group input-group-md mb-3 d-">
+                                            <select name="cwip_asset_account_id" id="cwip_asset_account_id" class="form-control select-me rounded" data-selected="{{ $product->cwip_asset_account_id }}">
+                                                <option value="">Select Please</option>
+                                                {!! $chartOfAccountsOptions !!}
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                </div>
                                {{--  <div class="col-md-12 mt-3">
                                     <div class="row pr-3">
                                         <div class="col-md-3">
@@ -255,7 +276,7 @@
                                     </div>
                                 </div> --}}
 
-                                <div class="col-md-12 mt-3" style="display: none">
+                                {{-- <div class="col-md-12 mt-3" style="display: none">
                                     <div class="row pr-3">
                                         <div class="col-md-4 ledgers-div inventory-div">
                                             <label for="inventory_account_id"><strong><span id="inventory-title">Inventory Accounts</span>:</strong></label>
@@ -288,9 +309,9 @@
                                         </div>
 
                                     </div>
-                                </div>
+                                </div> --}}
 
-                                <div class="col-md-12 mb-4 mt-4 fixed-asset-info" style="display: none">
+                                {{-- <div class="col-md-12 mb-4 mt-4 fixed-asset-info" style="display: none">
                                     <div class="card">
                                         <div class="card-body bordered">
                                             <h5 class="floating-title">Fixed Asset Information</h5>
@@ -308,14 +329,14 @@
                                                 </div>
                                                 <div class="col-md-10">
                                                     <div class="row">
-                                                        {{-- <div class="col-md-4">
+                                                        <div class="col-md-4">
                                                             <label for="sales_account_id"><strong>{{ __('Sales Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                             <div class="input-group input-group-md mb-3 d-">
                                                                 <select name="sales_account_id" id="sales_account_id" class="form-control select-me rounded" data-selected="{{ $product->sales_account_id }}">
                                                                     {!! $chartOfAccountsOptions !!}
                                                                 </select>
                                                             </div>
-                                                        </div> --}}
+                                                        </div>
                                                         <div class="col-md-4">
                                                             <label for="depreciation_cost_account_id"><strong>{{ __('Depreciation Account') }}:</strong></label>
                                                             <div class="input-group input-group-md mb-3 d-">
@@ -372,15 +393,15 @@
                                                         </select>
                                                     </div>
                                                 </div>
-                                                {{-- <div class="col-md-2">
+                                               <div class="col-md-2">
                                                     <label for="depreciation_start_date"><strong>Depreciation Start:</strong></label>
                                                     <input type="date" name="depreciation_start_date" id="depreciation_start_date" value="{{ date('Y-m-d', strtotime($product->depreciation_start_date)) }}" class="form-control">
-                                                </div> --}}
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                            </div> --}}
                           {{-- </div>
                           <div class="tab-pane fade" id="nav-attributes" role="tabpanel" aria-labelledby="nav-attributes-tab"> --}}
 

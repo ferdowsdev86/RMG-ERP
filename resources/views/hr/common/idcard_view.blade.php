@@ -101,7 +101,7 @@
             </tr>
             <tr>
                 <td colspan="2" style="padding-left: 5px; position: relative; text-align:center; padding-top: 15px;">
-                    <p style="display: block; font-family: Helvetica-Medium; font-size: 8.48pt; padding: 5px 5px; background: #59595B; color: #fff; border-radius: 4px; margin-left: 18px; margin-right: 18px;">
+                    <p style="display: block; font-family: Helvetica-Medium; font-size: 8.48pt; padding: 5px 5px; background: #59595B; color: #fff; border-radius: 4px; margin-left: 18px; margin-right: 18px; font-weight: 600;">
                         IF FOUND PLEASE RETURN TO:
                     </p>
                 </td>

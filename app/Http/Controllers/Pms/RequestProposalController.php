@@ -333,6 +333,7 @@ class RequestProposalController extends Controller
                 return $query->whereDate('requisition_date', '<=', $to);
             })
             ->when($department_id>0, function($query) use($department_id){
+
                 return $query->whereHas('relUsersList.employee', function($query) use($department_id){
                     return $query->where('as_department_id', $department_id);
                 });
@@ -1349,6 +1350,28 @@ class RequestProposalController extends Controller
                 array_push($getProductIds,$data->product_id);
             }
 
+            $countProductDoesntHaveCoa = 0;
+            foreach ($requisition as $key => $item) {
+                $account_id = '';
+                $coa_type = '';
+                if($req->type == 3){
+                    $account_id= $item->material->inventory_account_id;
+                    $coa_type = 1;
+                }else{
+                    $account_id = $item->product->inventory_account_id > 0  ? $item->product->inventory_account_id : ($item->product->cwip_asset_account_id > 0 ? $item->product->cwip_asset_account_id : null);
+                    $coa_type = $item->product->inventory_account_id > 0  ? 1 : ($item->product->cwip_asset_account_id > 0 ? 2 : '');
+                }
+                $item['account_id'] = $account_id;
+                $item['coa_type'] = $coa_type;
+                $item['bg_color'] = '#fff';
+                if(empty($account_id))
+                {
+                    $countProductDoesntHaveCoa++;
+                    $item['bg_color'] = '#ffd5d5';
+                }
+
+            }
+
             $selectSupplierIds=DB::table('pms.products_supplier')
             ->whereIn('product_id',$getProductIds)
             ->groupBy('supplier_id')
@@ -1365,7 +1388,7 @@ class RequestProposalController extends Controller
             $supplier = Suppliers::where('deletable', 'no')->first();
             $chartOfAccountsOptions = chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers());
             if ($requisition->count() > 0) {
-                return view('pms.backend.pages.store.store-inventory-purchase', compact('title','req','requisition','req_id','supplierList','prefix','requisitionIds', 'currencyTypes', 'supplier','chartOfAccountsOptions'));
+                return view('pms.backend.pages.store.store-inventory-purchase', compact('title','req','requisition','req_id','supplierList','prefix','requisitionIds', 'currencyTypes', 'supplier','chartOfAccountsOptions','countProductDoesntHaveCoa'));
             }else{
                 return $this->backWithError('Already purchase this requisition.');
             }
@@ -1503,7 +1526,7 @@ class RequestProposalController extends Controller
         // Transaction Start Here
         DB::beginTransaction();
         try {
-
+            // dd($request->all());
             $requisition = Requisition::with('unit')->where(['id'=>$request->requisition_id,'status'=>1,'approved_id'=>1,'is_send_to_rfp'=>'yes','delivery_status'=>'processing'])->first();
             $prefix = $request->prefix;
             $prefix = collect(explode('-',$request->prefix))->filter()->all();
@@ -1576,7 +1599,7 @@ class RequestProposalController extends Controller
                 'vat'             => $request->vat==null?0:$request->vat,
                 'estimate_gross_price' => $request->gross_price,
                 'gross_price'     => $request->gross_price,
-                'type'     => $request->type,
+                'type'            => $request->type,
                 'created_by'      => auth()->user()->id
             ]);
 

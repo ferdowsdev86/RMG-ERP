@@ -226,7 +226,7 @@ class ProductController extends Controller
                     })
                     ->addColumn('actions', function($product) use($options){
                         $actions = '';
-                        if(!auth()->user()->hasRole('Store Manager')){
+                        // if(!auth()->user()->hasRole('Store Manager')){
                             $url = route('pms.product-management.product.edit', $product->id);
                             if(request()->has('fixed-assets')){
                                 $url = url('pms/fixed-assets/product/edit/'.$product->id).'?fixed-assets';
@@ -236,16 +236,21 @@ class ProductController extends Controller
 
                             $urlCopy = url('pms/product-management/product-copy/'.$product->id);
 
-                            if($options['product-edit']){
+                            if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Finance')){
                                 $actions .= '<a class="btn btn-xs btn-info rounded-circle ml-2" href="'.$url.'"><i class="la la-edit"></i></a>';
+                            }else{
+                                if($options['product-edit'] && $product->status == 'pending')
+                                {
+                                    $actions .= '<a class="btn btn-xs btn-info rounded-circle ml-2" href="'.$url.'"><i class="la la-edit"></i></a>';
+                                }
                             }
 
                             $actions .= '<a class="btn btn-xs btn-success rounded-circle ml-2" href="'. $urlCopy.'"><i class="la la-copy"></i></a>';
 
-                            if($options['product-delete'] && !freezeProduct($product)){
-                                $actions .= '<a class="btn btn-xs btn-danger ml-2" onclick="deleteFromCRUD($(this))" data-src="'.route('pms.product-management.product.destroy', $product->id).'"><i class="la la-trash"></i></a>';
-                            }
-                        }
+                            // if($options['product-delete'] && !freezeProduct($product)){
+                            //     $actions .= '<a class="btn btn-xs btn-danger ml-2" onclick="deleteFromCRUD($(this))" data-src="'.route('pms.product-management.product.destroy', $product->id).'"><i class="la la-trash"></i></a>';
+                            // }
+                        // }
 
                         return $actions;
                     })
@@ -589,6 +594,7 @@ class ProductController extends Controller
                     ]);
                 }
             }
+            
 
             $suppliers = $request->supplier;
             $bufferInventory = $request->buffer_inventory;
@@ -597,9 +603,9 @@ class ProductController extends Controller
             unset($inputs['_method']);
             unset($inputs['supplier']);
             unset($inputs['buffer_inventory']);
-            unset($inputs["inventory_account_id"]);
+            // unset($inputs["inventory_account_id"]);
             unset($inputs["cogs_account_id"]);
-            unset($inputs["cwip_asset_account_id"]);
+            // unset($inputs["cwip_asset_account_id"]);
             unset($inputs["depreciation_method_id"]);
             unset($inputs["depreciation_cost_account_id"]);
             unset($inputs["inventory_adjustments_account_id"]);

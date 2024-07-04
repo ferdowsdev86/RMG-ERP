@@ -33,6 +33,16 @@
      <div class="page-content">
         <div class="">
             <div class="panel panel-info">
+                @if($countProductDoesntHaveCoa > 0)
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <strong style="padding-top:5px;"><i class="fa fa-exclamation-triangle fa-3x" aria-hidden="true"></i></strong>
+                    <span class="ml-2">Please contact with finance department to set the ledger head for the red-marked product; otherwise, you won't be able to create an IJO.<br>
+                        লাল রং চিহ্নিত পণ্যের জন্য লেজার হেড সেট করতে অনুগ্রহ করে ফাইনান্স ডিপার্টমেন্ট এর সাথে যোগাযোগ করুন; অন্যথায়, আপনি আই.জে.ও. তৈরি করতে পারবেন না।</span>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                @endif
                 <form  method="post" id="updateInventoryForm" action="{{ route('pms.rfp.store-requisition.purchase') }}">
                     @csrf
                     <div class="panel-body">
@@ -100,7 +110,7 @@
                             <div class="input-group input-group-md mb-3 d-">
                                 <select name="type" id="type" class="form-control rounded" required onchange="setPOType(this.value)">
                                     <option value="">Select Please</option>
-                                    <option value="1">Regular</option>
+                                    <option value="1" selected>Product</option>
                                     <option value="2">Service</option>
                                 </select>
                             </div>
@@ -139,108 +149,70 @@
                                     $requisitionItems = json_encode($requisition);
                                 @endphp
                                 @foreach($requisition as $key=>$item)
-                                @php
-                                    $subtotal = $item->product->unit_price*$item->qty;
-                                    $sumOfSubtoal += $subtotal;
-                                    $vatCalculation = ($item->product->tax > 0 ? ($subtotal*($item->product->tax/100)) : 0);
-                                    $sumOfVat += $vatCalculation;
-                                @endphp
-                                <tr>
-                                    {{-- <td class="text-center">{{$key+1}}</td> --}}
-                                    {{-- <td>{{$item->product->category?$item->product->category->name:''}}</td> --}}
-                                    <td>
-                                        {{isset($item->product->name)?$item->product->name:''}} {{ getProductAttributesFaster($item->product) }}
-                                        <input type="hidden" name="product_id[]" class="form-control mask-money" value="{{$item->product->id}}">
-                                    </td>
-                                    <td class="text-center">
-                                        {{isset($item->product->productUnit->unit_name)?$item->product->productUnit->unit_name:''}}
-                                    </td>
-                                    {{-- <td>
-                                        <input type="text" name="unit_price[{{$item->product->id}}]" required class="form-control mask-money" onKeyPress="if(this.value.length==8) return false;"  min="0.0" step='any'  id="unitPrice{{$item->product->id}}" placeholder="0.00" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})" value="0" readonly>
-                                    </td> --}}
-                                    <td>
-                                        <input type="hidden" name="unit_price[{{$item->product->id}}]" value="0" />
-                                        <input type="text" name="estimate_unit_price[{{$item->product->id}}]" required class="form-control estimate-mask-money text-right" onKeyPress="if(this.value.length==8) return false;"  min="0" step='any'  id="estimateUnitPrice{{$item->product->id}}" placeholder="0" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})" value="0">
-                                    </td>
-                                    <td class="text-center">
-                                        {{($item->delivery_qty>0)?number_format($item->qty-$item->delivery_qty,0): $item->qty}}
-                                    </td>
-                                    <td>
-                                        <input type="number" name="qty[{{$item->product->id}}]" required class="form-control text-right bg-white"  min="0" max="{{($item->delivery_qty>0)?number_format($item->qty-$item->delivery_qty,0): $item->qty}}"
-                                        id="qty{{$item->product->id}}" onKeyPress="if(this.value.length==4) return false;" onkeyup="calculateSubtotal({{$item->product->id}})"
-                                         onchange="calculateSubtotal({{$item->product->id}})" step='any' value="{{($item->delivery_qty>0)?number_format($item->qty-$item->delivery_qty,0): $item->qty}}" >
-
-                                        <input type="hidden" name="request_qty[{{$item->product->id}}]" min="1" max="99999999" value="{{($item->delivery_qty>0)?number_format($item->qty-$item->delivery_qty,0): $item->qty}}" class="form-control rounded">
-                                    </td>
-                                    <td>
-                                        <input type="text" name="estimate_sub_total_price[{{$item->product->id}}]" required class="form-control calculateEstimateSumOfSubtotal text-right" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})" id="estimateSubTotalPrice_{{$item->product->id}}" placeholder="0.00" min="0.0" step='any'  >
-                                        <input type="hidden" name="sub_total_price[{{$item->product->id}}]" required class="form-control calculateSumOfSubtotal" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})" id="subTotalPrice_{{$item->product->id}}" placeholder="0" min="0" value="0" step='any'  >
-
-                                        <input type="hidden" name="sub_total_vat_price[{{$item->product->id}}]" required class="form-control calculateSumOfVat" readonly id="sub_total_vat_price{{$item->product->id}}" placeholder="0.00"  >
-                                    </td>
-                                    <td>
-                                        <input type="text" step='any' name="item_discount_percent[{{$item->product->id}}]" class="form-control calculateDiscount bg-white text-right" id="itemDiscountPercent{{$item->product->id}}" placeholder="0" onKeyPress="if(this.value.length==5) return false;" onkeyup="calculateItemDiscount({{$item->product->id}})"  onchange="calculateItemDiscount({{$item->product->id}})" data-id="{{$item->product->id}}" >
-
-                                        <input type="hidden" name="item_discount_amount[{{$item->product->id}}]" id="itemWiseDiscount_{{$item->product->id}}" class="itemWiseDiscount" value="0">
-                                        {{-- <input type="hidden" name="item_discount_amount[{{$item->product->id}}]" id="itemWiseDiscount_{{$item->product->id}}" class="itemWiseDiscount" value="{{systemDoubleValue($item->product->tax, 2)}}"> --}}
-                                    </td>
-                                    <td class="text-right" id="discount_amount_{{$item->product->id}}" style="padding-right: 2.25rem !important;">
-                                        0.00
-                                    </td>
-                                    <td class="text-right summation-after-discount-amount" id="after_discount_amount_{{$item->product->id}}">
-                                        0.00
-                                    </td>
-                                    <td class="text-right">
-                                        <input type="text" min="0" name="product_vat[{{$item->product->id}}]" id="product_vat_{{$item->product->id}}" value="0" class="form-control calculateProductVat mask-money"  onkeyup="calculateSumOfVatValue({{$item->product->id}}, true)"  onchange="calculateSumOfVatValue({{$item->product->id}}, true)" >
-                                    </td>
-                                    <td class="text-right" id="sub_total_vat_price{{$item->product->id}}_show" style="padding-right: 2.25rem !important;">
-                                        0.00
-                                    </td>
-                                    <td class="text-right summation-gross-amount" id="item_gross_total_{{$item->product->id}}">
-                                        0.00
-                                    </td>
-                                </tr>
-
                                     @php
-                                        $inventory_account_id = '';
-                                        if($req->type == 3){
-                                                $inventory_account_id= $item->material->inventory_account_id;
-                                        }else{
-                                                $inventory_account_id = $item->product->inventory_account_id;
-                                        }
+                                        $subtotal = $item->product->unit_price*$item->qty;
+                                        $sumOfSubtoal += $subtotal;
+                                        $vatCalculation = ($item->product->tax > 0 ? ($subtotal*($item->product->tax/100)) : 0);
+                                        $sumOfVat += $vatCalculation;
                                     @endphp
+                                    <tr style="background: {{$item->bg_color}}">
+                                        {{-- <td class="text-center">{{$key+1}}</td> --}}
+                                        {{-- <td>{{$item->product->category?$item->product->category->name:''}}</td> --}}
+                                        <td>
+                                            {{isset($item->product->name)?$item->product->name:''}} {{ getProductAttributesFaster($item->product) }}
+                                            <input type="hidden" name="product_id[]" class="form-control mask-money" value="{{$item->product->id}}">
+                                        </td>
+                                        <td class="text-center">
+                                            {{isset($item->product->productUnit->unit_name)?$item->product->productUnit->unit_name:''}}
+                                        </td>
+                                        {{-- <td>
+                                            <input type="text" name="unit_price[{{$item->product->id}}]" required class="form-control mask-money" onKeyPress="if(this.value.length==8) return false;"  min="0.0" step='any'  id="unitPrice{{$item->product->id}}" placeholder="0.00" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})" value="0" readonly>
+                                        </td> --}}
+                                        <td>
+                                            <input type="hidden" id="coa_type-{{ $item->id }}" data-coatype="{{$item->coa_type}}" name="po_items[{{$item->product->id}}][coa_type]" value="{{$item->coa_type}}" class="coa_type" />
+                                            <input type="hidden" id="account_id-{{ $item->id }}" name="po_items[{{$item->product->id}}][account_id]" class="account_id" value="{{$item->account_id}}" />
+                                            <input type="hidden" name="unit_price[{{$item->product->id}}]" value="0" />
+                                            <input type="text" name="estimate_unit_price[{{$item->product->id}}]" required class="form-control estimate-mask-money text-right" onKeyPress="if(this.value.length==8) return false;"  min="0" step='any'  id="estimateUnitPrice{{$item->product->id}}" placeholder="0" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})" value="0">
+                                        </td>
+                                        <td class="text-center">
+                                            {{($item->delivery_qty>0)?number_format($item->qty-$item->delivery_qty,0): $item->qty}}
+                                        </td>
+                                        <td>
+                                            <input type="number" name="qty[{{$item->product->id}}]" required class="form-control text-right bg-white"  min="0" max="{{($item->delivery_qty>0)?number_format($item->qty-$item->delivery_qty,0): $item->qty}}"
+                                            id="qty{{$item->product->id}}" onKeyPress="if(this.value.length==4) return false;" onkeyup="calculateSubtotal({{$item->product->id}})"
+                                            onchange="calculateSubtotal({{$item->product->id}})" step='any' value="{{($item->delivery_qty>0)?number_format($item->qty-$item->delivery_qty,0): $item->qty}}" >
 
-                                    @if(empty($inventory_account_id))
-                                    <tr>
-                                        <td colspan="4" style="padding: 10px;">
-                                            <div class="form-group has-float-label has-required select-search-group">
-                                                <select name="po_items[{{$item->product->id}}][coa_type]" onchange="setCOA({{ $item->product_id }})" id="coa_type-{{ $item->product_id }}" class="form-control select2 coa_type" style="width:80%;">
-                                                    <option value="">Choose Type</option>
-                                                    <option value="1">Inventory</option>
-                                                    <option value="2">Asset</option>
-                                                    <option value="3">Service</option>
-                                                </select>
-                                                <label for="coa_type-{{ $item->product_id }}">Type</label>
-                                            </div>
+                                            <input type="hidden" name="request_qty[{{$item->product->id}}]" min="1" max="99999999" value="{{($item->delivery_qty>0)?number_format($item->qty-$item->delivery_qty,0): $item->qty}}" class="form-control rounded">
                                         </td>
-                                        <td colspan="12" style="padding: 10px;">
-                                            <div class="form-group has-float-label has-required select-search-group accountHead-{{ $item->product_id }}" style="width:60% !important;">
-                                                <select name="po_items[{{$item->product->id}}][account_id]" id="account_id-{{ $item->product_id }}" class="form-control select2 account_id" style="width:60% !important;">
-                                                    <option value="">Select Please</option>
-                                                    {!! $chartOfAccountsOptions !!}
-                                                </select>
-                                                <label for="account_id-{{ $item->product_id }}" id="accountLabel-{{ $item->product_id }}">Inventory Account</label>
-                                            </div>
+                                        <td>
+                                            <input type="text" name="estimate_sub_total_price[{{$item->product->id}}]" required class="form-control calculateEstimateSumOfSubtotal text-right" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})" id="estimateSubTotalPrice_{{$item->product->id}}" placeholder="0.00" min="0.0" step='any'  >
+                                            <input type="hidden" name="sub_total_price[{{$item->product->id}}]" required class="form-control calculateSumOfSubtotal" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})" id="subTotalPrice_{{$item->product->id}}" placeholder="0" min="0" value="0" step='any'  >
+
+                                            <input type="hidden" name="sub_total_vat_price[{{$item->product->id}}]" required class="form-control calculateSumOfVat" readonly id="sub_total_vat_price{{$item->product->id}}" placeholder="0.00"  >
+                                        </td>
+                                        <td>
+                                            <input type="text" step='any' name="item_discount_percent[{{$item->product->id}}]" class="form-control calculateDiscount bg-white text-right" id="itemDiscountPercent{{$item->product->id}}" placeholder="0" onKeyPress="if(this.value.length==5) return false;" onkeyup="calculateItemDiscount({{$item->product->id}})"  onchange="calculateItemDiscount({{$item->product->id}})" data-id="{{$item->product->id}}" >
+
+                                            <input type="hidden" name="item_discount_amount[{{$item->product->id}}]" id="itemWiseDiscount_{{$item->product->id}}" class="itemWiseDiscount" value="0">
+                                            {{-- <input type="hidden" name="item_discount_amount[{{$item->product->id}}]" id="itemWiseDiscount_{{$item->product->id}}" class="itemWiseDiscount" value="{{systemDoubleValue($item->product->tax, 2)}}"> --}}
+                                        </td>
+                                        <td class="text-right" id="discount_amount_{{$item->product->id}}" style="padding-right: 2.25rem !important;">
+                                            0.00
+                                        </td>
+                                        <td class="text-right summation-after-discount-amount" id="after_discount_amount_{{$item->product->id}}">
+                                            0.00
+                                        </td>
+                                        <td class="text-right">
+                                            <input type="text" min="0" name="product_vat[{{$item->product->id}}]" id="product_vat_{{$item->product->id}}" value="0" class="form-control calculateProductVat mask-money"  onkeyup="calculateSumOfVatValue({{$item->product->id}}, true)"  onchange="calculateSumOfVatValue({{$item->product->id}}, true)" >
+                                        </td>
+                                        <td class="text-right" id="sub_total_vat_price{{$item->product->id}}_show" style="padding-right: 2.25rem !important;">
+                                            0.00
+                                        </td>
+                                        <td class="text-right summation-gross-amount" id="item_gross_total_{{$item->product->id}}">
+                                            0.00
                                         </td>
                                     </tr>
-                                    @else
-                                    <tr class="d-none">
-                                        <td colspan="16">
-                                            <input type="hidden" id="coa_type-{{ $item->id }}" name="po_items[{{$item->product->id}}][coa_type]" value="1" class="coa_type" />
-                                            <input type="hidden" id="account_id-{{ $item->id }}" name="po_items[{{$item->product->id}}][account_id]" class="account_id" value="{{$inventory_account_id}}" />
-                                        </td>
-                                    </tr>
-                                    @endif
+
                                 @endforeach
                                 @endif
 
@@ -298,7 +270,9 @@
                     <div class="form-row">
                         <input type="hidden" name="requisition_id" value="{{$req_id}}">
                         <div class="col-12 text-right">
+                            @if($countProductDoesntHaveCoa == 0)
                             <button type="submit" class="btn btn-success rounded">Create IJO</button>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -337,7 +311,9 @@
         summation();
         return false;
     }
-
+    $(document).ready(function(){
+        $('body').addClass('sidebar-main');
+    });
     $('#discount_percent').on('change', function () {
         distributeDiscount();
     });
@@ -514,13 +490,12 @@
 
     function setPOType(type)
     {
-        const requisitionItems = @json($requisitionItems);
-        Object.values(JSON.parse(requisitionItems)).forEach((value,key) => {
+        $('.coa_type').each(function(){
             if(parseInt(type) == 2)
             {
-                $(`#coa_type-${value.product_id}`).val(3).trigger("change");
+                $(this).val(3).trigger("change");
             }else{
-                $(`#coa_type-${value.product_id}`).val('').trigger("change");
+                $(this).val($(this).data('coatype')).trigger("change");
             }
         });
     }

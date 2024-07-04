@@ -63,6 +63,12 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     // TRANSFER RECEIVES
     Route::get('/transfer-receives', 'TransferReceiveController@index');
     Route::get('/transfer-receives/list', 'TransferReceiveController@listData');
+    Route::get('/transfer-receives/export-csv', 'TransferReceiveController@exportCsv');
+    Route::get('/transfer-receives/export-excel', 'TransferReceiveController@exportExcel');
+    Route::get('/transfer-receives/export-pdf', 'TransferReceiveController@exportPdf');
+    Route::get('/transfer-receives/export-print', 'TransferReceiveController@exportPrint');
+    // Route::get('/transfer-receives/download-details', 'GateInController@downloadDetails')->middleware('verify_same_origin');
+    Route::put('/transfer-receives/{id}/receive', 'TransferReceiveController@receive');
 
     Route::group(['prefix' => 'challan_received'], function () {
         Route::resource('/', ChallanReceivedController::class);

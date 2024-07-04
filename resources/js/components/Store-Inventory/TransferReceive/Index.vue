@@ -97,18 +97,18 @@
                                   class="btn btn-outline-dark btn-sm rounded-pill mr-1">{{ export_info.toUpperCase() }}</a>
 
                            </template>
-                           <a href="javascript:void(0)"
+                           <!-- <a href="javascript:void(0)"
                               @click.prevent="refreshTable"
                               class="btn btn-primary btn-sm rounded-pill mr-1">
                                <i class="la la-refresh"></i> Refresh
-                           </a>
-                            <a href="/store_inventory/gate_in/download-details"
+                           </a> -->
+                            <!-- <a href="/store_inventory/gate_in/download-details"
                                 target="_blank"
                                 class="btn btn-outline-dark btn-sm rounded-pill" 
                                 @click="downloanDetails">
                                 <i class="las la-cloud-download-alt"></i> 
                                 EXCEL DETAILS
-                            </a>
+                            </a> -->
                        </div>
                        <div class="col-sm-12 col-md-2">
                            <div class="form-group has-search">
@@ -174,7 +174,7 @@
                                                    <a :href="column.url">{{ row[column.key] }}</a>
                                                </template>
                                                <template v-else-if="column.type === 'object'">
-                                                   {{ column.modifier(row[column.key], row) }}
+                                                    <span v-html="displayObject(row[column.key])"></span>
                                                </template>
                                                <template v-else-if="column.type === 'component'">
                                                    <component
@@ -414,7 +414,7 @@
 <script>
 import slip_print from "./SlipPrint.vue";
 export default {
-    name: "GateInList",
+    name: "TransferReceiveList",
     components: {
         slip_print,
     },
@@ -459,78 +459,57 @@ export default {
                 columns: [
                     {
                         title: 'SL',
-                        type: 'sl',
-                        isVisible: false,
-                        orderable:false
-                    },
-                    {
-                        title: 'ILC No',
                         type: 'text',
-                        key: 'lc_number',
-                        isVisible: true,
-                        orderable:true
-                    },
-                    {
-                        title: 'Invoice No',
-                        type: 'text',
-                        key: 'inv_no',
-                        /*key: 'imp_code',*/
-                        isVisible: true,
-                        orderable:true
-                    },
-                    {
-                        title: 'Gate In No',
-                        type: 'text',
-                        key: 'gate_in_code',
+                        key: 'serial',
                         isVisible: true,
                         orderable:false
                     },
                     {
-                        title: 'PKG Qty',
-                        type: 'button',
-                        key: 'package',
+                        title: 'Date',
+                        type: 'text',
+                        key: 'challan_date',
                         isVisible: true,
                         orderable:true
                     },
                     {
-                        title: 'PKG Uom',
+                        title: 'Transfer Challan No',
                         type: 'text',
-                        key: 'pkg_uom',
+                        key: 'transfer_challan_no',
+                        isVisible: true,
+                        orderable:true
+                    },
+                    {
+                        title: 'Supplier Challan',
+                        type: 'text',
+                        key: 'gate_in_challan_no',
+                        isVisible: true,
+                        orderable:true
+                    },
+                    {
+                        title: 'Soruce',
+                        type: 'object',
+                        key: 'source',
+                        isVisible: true,
+                        orderable:true
+                    },
+                    {
+                        title: 'Destination',
+                        type: 'object',
+                        key: 'destination',
+                        isVisible: true,
+                        orderable:true
+                    },
+                    {
+                        title: 'Total Rolls',
+                        type: 'text',
+                        key: 'total_rolls',
                         isVisible: true,
                         orderable:false
                     },
                     {
-                        title: 'Value',
+                        title: 'Total Roll Qty',
                         type: 'text',
-                        key: 'pkg_value',
-                        isVisible: true,
-                        orderable:false
-                    },
-                    {
-                        title: 'Ship Mode',
-                        type: 'text',
-                        key: 'shipping_mode_name',
-                        isVisible: true,
-                        orderable:true
-                    },
-                    {
-                        title: 'BL No',
-                        type: 'text',
-                        key: 'transp_doc_no1',
-                        isVisible: true,
-                        orderable:true
-                    },
-                    {
-                        title: 'BL Date',
-                        type: 'text',
-                        key: 'transp_doc_date',
-                        isVisible: true,
-                        orderable:true
-                    },
-                    {
-                        title: 'Supplier',
-                        type: 'text',
-                        key: 'sup_name',
+                        key: 'total_roll_qty',
                         isVisible: true,
                         orderable:true
                     },
@@ -540,7 +519,7 @@ export default {
                         key: 'receipt',
                         isVisible: true,
                         orderable:true,
-                        componentName:'gate-in-print-slip'
+                        componentName:'transfer-receives-print-slip'
                     },
                 ],
                 meta: {},
@@ -552,10 +531,10 @@ export default {
                     orderDir: ""
                 },
                 exports: {
-                    csv: window.location.origin+'/store_inventory/gate_in/gate-in-export-csv',
-                    excel:window.location.origin+'/store_inventory/gate_in/gate-in-export-excel',
-                    pdf: window.location.origin+'/store_inventory/gate_in/gate-in-export-pdf',
-                    print: window.location.origin+'/store_inventory/gate_in/gate-in-export-print',
+                    csv: window.location.origin+'/store_inventory/transfer-receives/export-csv',
+                    excel:window.location.origin+'/store_inventory/transfer-receives/export-excel',
+                    pdf: window.location.origin+'/store_inventory/transfer-receives/export-pdf',
+                    print: window.location.origin+'/store_inventory/transfer-receives/export-print',
                 },
                 filter:{
 
@@ -583,8 +562,13 @@ export default {
         },
     },
     methods: {
+        displayObject(data) {
+            let x = Object.assign({}, data);
+
+            return "<span><b>Unit: </b>" + x.unit + "</span><br /><span><b>Gate In: </b>" + x.gate_in + "</span>";
+        },
         async downloanDetails() {
-            await axios.get('store_inventory/gate_in/download-details')
+            await axios.get('store_inventory/transfer-receives/download-details')
 
         },
         async getListData(url) {
@@ -704,15 +688,37 @@ export default {
                 console.log(e);
             }
         },
-        printSlip(item){
+        receive(item){
+            
             this.printDialog=false;
             axios
-                .get(this.url + "/store_inventory/gate_in/slip_data/"+item.id)
+                .put(`${this.url}/store_inventory/transfer-receives/${item.new_gi_id}/receive`)
                 .then((response) => {
-                    this.slip_data.challan_no=item.challan_no;
-                    this.slip_data.gate_in_code=item.gate_in_code;
-                    this.printDialog=true;
-                    this.options.responseData.splice(this.options.responseData.indexOf(item), 1);
+                    if (response.status == 200) {
+                        $.notify("This challan has been received successfully!", "success");
+                    }
+                    
+                    // console.log(this.options.responseData[index]);
+                    this.$nextTick(() => {
+                        let data = response.data.data;
+                        let index = this.options.responseData.findIndex(x => x.new_gi_id == data.id);
+                        console.log(index)
+                        if (index != -1) {
+                            this.options.responseData[index].is_received = '1';
+                            this.options.responseData[index].status = 1;
+                        }
+                    });
+
+                    // this.slip_data.challan_no=item.challan_no;
+                    // this.slip_data.gate_in_code=item.gate_in_code;
+                    // // this.printDialog=true;
+                    // this.options.responseData.splice(this.options.responseData.indexOf(item), 1);
+                })
+                .catch((error) => {
+                    console.log(error.response.status);
+                    if (error && error.response && error.response.data &&  error.response.data.message && error.response.status && error.response.status == 400) {
+                        $.notify(error.response.data.message, "error");
+                    }
                 });
         },
         modalClose(){

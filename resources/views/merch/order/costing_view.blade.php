@@ -808,7 +808,7 @@
                                                                     $thisUnit = $poCatMcat['precost_unit_price'];
                                                                     
                                                                     $thisTotal = round($poCatMcat['total_price'],4);
-                                                                    $netFab = $netFab + $thisTotal;
+                                                                    $netSwings = $netSwings + $thisTotal;
                                                                     $totalPrice = round($thisTotal,4);
                                                                 @endphp
                                                                 <tr>
@@ -891,7 +891,7 @@
                                                                     $thisUnit = $poCatMcat['precost_unit_price'];
                                                                     
                                                                     $thisTotal = round($poCatMcat['total_price'],4);
-                                                                    $netFab = $netFab + $thisTotal;
+                                                                    $netFinishing = $netFinishing + $thisTotal;
                                                                     $totalPrice = round($thisTotal,4);
                                                                 @endphp
                                                                 <tr>

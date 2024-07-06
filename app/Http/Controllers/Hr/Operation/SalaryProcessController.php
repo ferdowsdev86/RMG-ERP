@@ -790,7 +790,7 @@ class SalaryProcessController extends Controller
         if($sum->totalTiffinAmount > 0){
             $journalInfo['debit'] = [];
             $journalInfo['credit'] = [];
-            $journalInfo['name'] = 'Production Incentive';
+            $journalInfo['name'] = 'Tiffin Bill';
             $journalInfo['debit'][0]['debit_account_id'] = coa_info('501010211')->id;
             $journalInfo['debit'][0]['debit_amount'] = $sum->totalTiffinAmount;
             $journalInfo['credit'][0]['credit_account_id'] = coa_info('3020308')->id;
@@ -805,7 +805,7 @@ class SalaryProcessController extends Controller
         if($sum->totalDinnerAmount > 0){
             $journalInfo['debit'] = [];
             $journalInfo['credit'] = [];
-            $journalInfo['name'] = 'Production Incentive';
+            $journalInfo['name'] = 'Dinner Bill';
             $journalInfo['debit'][0]['debit_account_id'] = coa_info('501010212')->id;
             $journalInfo['debit'][0]['debit_amount'] = $sum->totalDinnerAmount;
             $journalInfo['credit'][0]['credit_account_id'] = coa_info('3020309')->id;
@@ -820,7 +820,7 @@ class SalaryProcessController extends Controller
         if($sum->totalIftarAmount > 0){
             $journalInfo['debit'] = [];
             $journalInfo['credit'] = [];
-            $journalInfo['name'] = 'Production Incentive';
+            $journalInfo['name'] = 'Iftar Bill';
             $journalInfo['debit'][0]['debit_account_id'] = coa_info('501010213')->id;
             $journalInfo['debit'][0]['debit_amount'] = $sum->totalIftarAmount;
             $journalInfo['credit'][0]['credit_account_id'] = coa_info('3020310')->id;

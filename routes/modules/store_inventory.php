@@ -54,6 +54,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/gate-in-export-excel', 'GateInController@exportExcel');
         Route::get('/gate-in-export-pdf', 'GateInController@exportPdf');
         Route::get('/gate-in-export-print', 'GateInController@exportPrint');
+        Route::get('/search_already_gate_in_info', 'GateInController@searchAlreadyGateInInfo');
 
         Route::get('/slip_data/{master_id}', 'GateInController@slip_data');
         Route::put('/{id}', 'GateInController@update');

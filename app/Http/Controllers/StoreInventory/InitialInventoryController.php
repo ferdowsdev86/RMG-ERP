@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
+use Exception;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Models\Merch\CmPiDetail;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use function GuzzleHttp\Promise\all;
 use Maatwebsite\Excel\Facades\Excel;
+use Rap2hpoutre\FastExcel\FastExcel;
+use App\Models\Commercial\CmPiMaster;
 use App\Models\StoreInventory\GateIn;
 use App\Services\Common\CommonService;
 use App\Exports\StoreInventory\HeadCut;
@@ -19,17 +23,14 @@ use App\Models\StoreInventory\GateInDetails;
 use App\Models\PmsModels\Accounts\ExchangeRate;
 use App\Models\StoreInventory\InspectionFabric;
 use App\Models\StoreInventory\InspectionMaster;
+
 use App\Models\StoreInventory\StAccessoriesDetail;
 use App\Models\StoreInventory\InspectionFabricDraft;
 use App\Models\StoreInventory\InspectionMasterDraft;
 use App\Exports\StoreInventory\InitialInventoryExport;
-
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\StoreInventory\AccessoriesInspectionSummary;
 use App\Http\Resources\StoreInventory\InitialInventoryDataTableCollection;
-use App\Models\Commercial\CmPiMaster;
-use App\Models\Merch\CmPiDetail;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use Rap2hpoutre\FastExcel\FastExcel;
 
 class InitialInventoryController extends Controller
 {
@@ -693,7 +694,8 @@ class InitialInventoryController extends Controller
                     'im.pkg_uom_id',
                     'fu.measurement_short_name as fabric_uom',
                     'au.measurement_short_name as acc_uom',
-                    'pu.measurement_short_name as pkg_uom'
+                    'pu.measurement_short_name as pkg_uom',
+                    DB::raw("CASE WHEN ref_gi_id > 0 THEN true ELSE false END as is_transfered")
                 )
                 ->where('gi.id', $gate_id)
                 ->first();
@@ -3018,6 +3020,61 @@ class InitialInventoryController extends Controller
         // } catch (\Exception $e) {
         //     return [];
         // }
+    }
+
+    public function transfer_data_save(Request $request)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            collect($request->colors)->map(function ($color) {
+                collect($color['rolls'])->map(function ($roll) {
+                    $fabricRoll = InspectionFabric::find($roll['id']);
+                    $fabricRoll->cutable_witdh = $roll['cutable_width'];
+                    $fabricRoll->inv_width = $roll['inv_width'];
+                    $fabricRoll->act_width = $roll['act_width'];
+                    $fabricRoll->inv_yds = $roll['inv_yds'];
+                    $fabricRoll->inv_mtr = $roll['inv_mtr'];
+                    $fabricRoll->lot_no = $roll['lot_no'];
+                    
+                    $fabricRoll->save();
+                });
+            });
+
+            $data['type'] = 'success';
+
+            DB::commit();
+
+            $data['message'] = "Roll data has been updated!";
+
+            return response()->json($data, 200);
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            $data['message'] = $e->getMessage();
+        
+            return response()->json($data, 400);
+        }
+    }
+
+    public function transfer_data_next(Request $request)
+    {
+        try {
+            $gateIn = GateIn::findOrFail($request->gate_in);
+            // $gateIn->inspection_master->first()->id;
+            $rollCount = InspectionFabric::where('inspection_id', $gateIn->inspection_master->first()->id)->count();
+            // dd($rollCount);
+            $gateIn->total_roll_qty = $rollCount;
+            $gateIn->total_receive_qty = $rollCount;
+            $gateIn->status = 2;
+            $gateIn->gi_type = 2;
+
+            $gateIn->save();
+
+            return response()->json(['message' => 'Data saved successfully!', 'status' => 'success', 'data' => $gateIn->inspection_master->first()->id], 200);
+        } catch (Exception $exception) {
+            return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
+        }
     }
 
     public function package_roll_draft(Request $request)

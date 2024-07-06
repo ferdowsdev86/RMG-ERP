@@ -94,6 +94,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::post('/manual_package_store', 'InitialInventoryController@manual_package_store');
         Route::post('/manual_package_update', 'InitialInventoryController@manual_package_update');
         Route::post('/roll_store', 'InitialInventoryController@roll_store');
+        Route::post('/transfer_data_save', 'InitialInventoryController@transfer_data_save');
+        Route::post('/transfer_data_next', 'InitialInventoryController@transfer_data_next');
         Route::post('/package_roll_draft', 'InitialInventoryController@package_roll_draft');
         Route::post('/package_roll_store', 'InitialInventoryController@package_roll_store');
         Route::post('/head_cut_roll_data_update', 'InitialInventoryController@head_cut_roll_data_update');

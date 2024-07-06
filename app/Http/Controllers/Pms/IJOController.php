@@ -169,7 +169,7 @@ class IJOController extends BaseController
                     }else{
                         DB::rollback();
                         $data['message'] = 'Please kindly set ledger account head!';
-                        break;
+                        return response()->json($data);
                     }
 
                 }

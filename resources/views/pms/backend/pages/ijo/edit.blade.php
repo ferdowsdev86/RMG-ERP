@@ -146,6 +146,8 @@
                                                     <input type="number" name="po_items[{{$key}}][qty]" required class="form-control text-center bg-white" style="width:100px;"  min="0" id="qty{{$item->product_id}}" onkeyup="calculateSubtotal({{$item->product_id}})" onchange="calculateSubtotal({{$item->product_id}})" value="{{ $item->qty}}" >
 
                                                     <input type="hidden" name="po_items[{{$key}}][request_qty]" min="1" max="99999999" value="{{ $item->qty}}" class="form-control rounded">
+                                                    <input type="hidden" id="coa_type-{{ $item->id }}" data-coatype="{{$item->coa_type}}" name="po_items[{{$key}}][coa_type]" value="{{$item->coa_type}}" class="coa_type" />
+                                                    <input type="hidden" id="account_id-{{ $item->id }}" name="po_items[{{$key}}][account_id]" class="account_id" value="{{$account_id}}" />
                                                 </td>
                                                 <td class="text-right">
                                                     {{$item->estimate_sub_total_price}}
@@ -177,11 +179,9 @@
                                                 </td>
                                                 <td class="text-right summation-gross-amount" id="item_gross_total_{{$item->product_id}}">
                                                     {{ $item->total_price }}
-                                                    <input type="hidden" id="coa_type-{{ $item->id }}" data-coatype="{{$item->coa_type}}" name="po_items[{{$key}}][coa_type]" value="{{$item->coa_type}}" class="coa_type" />
-                                                    <input type="hidden" id="account_id-{{ $item->id }}" name="po_items[{{$key}}][account_id]" class="account_id" value="{{$account_id}}" />
                                                 </td>
-                                            </tr>
 
+                                            </tr>
                                             @endforeach
                                             @endif
 

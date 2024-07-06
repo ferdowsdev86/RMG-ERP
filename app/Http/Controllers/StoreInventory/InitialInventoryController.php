@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
+use Exception;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Models\Merch\CmPiDetail;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use function GuzzleHttp\Promise\all;
 use Maatwebsite\Excel\Facades\Excel;
+use Rap2hpoutre\FastExcel\FastExcel;
+use App\Models\Commercial\CmPiMaster;
 use App\Models\StoreInventory\GateIn;
 use App\Services\Common\CommonService;
 use App\Exports\StoreInventory\HeadCut;
@@ -19,17 +23,14 @@ use App\Models\StoreInventory\GateInDetails;
 use App\Models\PmsModels\Accounts\ExchangeRate;
 use App\Models\StoreInventory\InspectionFabric;
 use App\Models\StoreInventory\InspectionMaster;
+
 use App\Models\StoreInventory\StAccessoriesDetail;
 use App\Models\StoreInventory\InspectionFabricDraft;
 use App\Models\StoreInventory\InspectionMasterDraft;
 use App\Exports\StoreInventory\InitialInventoryExport;
-
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\StoreInventory\AccessoriesInspectionSummary;
 use App\Http\Resources\StoreInventory\InitialInventoryDataTableCollection;
-use App\Models\Commercial\CmPiMaster;
-use App\Models\Merch\CmPiDetail;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use Rap2hpoutre\FastExcel\FastExcel;
 
 class InitialInventoryController extends Controller
 {
@@ -693,7 +694,8 @@ class InitialInventoryController extends Controller
                     'im.pkg_uom_id',
                     'fu.measurement_short_name as fabric_uom',
                     'au.measurement_short_name as acc_uom',
-                    'pu.measurement_short_name as pkg_uom'
+                    'pu.measurement_short_name as pkg_uom',
+                    DB::raw("CASE WHEN ref_gi_id > 0 THEN true ELSE false END as is_transfered")
                 )
                 ->where('gi.id', $gate_id)
                 ->first();
@@ -3020,6 +3022,61 @@ class InitialInventoryController extends Controller
         // }
     }
 
+    public function transfer_data_save(Request $request)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            collect($request->colors)->map(function ($color) {
+                collect($color['rolls'])->map(function ($roll) {
+                    $fabricRoll = InspectionFabric::find($roll['id']);
+                    $fabricRoll->cutable_witdh = $roll['cutable_width'];
+                    $fabricRoll->inv_width = $roll['inv_width'];
+                    $fabricRoll->act_width = $roll['act_width'];
+                    $fabricRoll->inv_yds = $roll['inv_yds'];
+                    $fabricRoll->inv_mtr = $roll['inv_mtr'];
+                    $fabricRoll->lot_no = $roll['lot_no'];
+                    
+                    $fabricRoll->save();
+                });
+            });
+
+            $data['type'] = 'success';
+
+            DB::commit();
+
+            $data['message'] = "Roll data has been updated!";
+
+            return response()->json($data, 200);
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            $data['message'] = $e->getMessage();
+        
+            return response()->json($data, 400);
+        }
+    }
+
+    public function transfer_data_next(Request $request)
+    {
+        try {
+            $gateIn = GateIn::findOrFail($request->gate_in);
+            // $gateIn->inspection_master->first()->id;
+            $rollCount = InspectionFabric::where('inspection_id', $gateIn->inspection_master->first()->id)->count();
+            // dd($rollCount);
+            $gateIn->total_roll_qty = $rollCount;
+            $gateIn->total_receive_qty = $rollCount;
+            $gateIn->status = 2;
+            $gateIn->gi_type = 2;
+
+            $gateIn->save();
+
+            return response()->json(['message' => 'Data saved successfully!', 'status' => 'success', 'data' => $gateIn->inspection_master->first()->id], 200);
+        } catch (Exception $exception) {
+            return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
+        }
+    }
+
     public function package_roll_draft(Request $request)
     {
         // return $request->all();
@@ -3186,11 +3243,11 @@ class InitialInventoryController extends Controller
         if($type == 1)
         {
             $rolls_data = DB::table('mbm_store_inventory.st_inspection_fabric as sti')
-            ->join('mbm_store_inventory.st_inspection_master as im', 'sti.inspection_id', 'im.id', 'sti.shade')
-            ->leftJoin('mr_style as s', 'sti.stl_id', 's.stl_id')
-            ->where('im.gi_id', $gi_id)
-            ->select('sti.*', 'im.gi_id', DB::raw("CONCAT(REPLACE(sti.clr_name,' ','_'),'_',sti.reference_clr_code) as ref_code"),'s.stl_no', 'sti.shade')
-            ->orderBy('sti.id', 'asc')->get();
+                                ->join('mbm_store_inventory.st_inspection_master as im', 'sti.inspection_id', 'im.id', 'sti.shade')
+                                ->leftJoin('mr_style as s', 'sti.stl_id', 's.stl_id')
+                                ->where('im.gi_id', $gi_id)
+                                ->select('sti.*', 'im.gi_id', DB::raw("CONCAT(REPLACE(sti.clr_name,' ','_'),'_',sti.reference_clr_code) as ref_code"),'s.stl_no', 'sti.shade')
+                                ->orderBy('sti.id', 'asc')->get();
 
             if (count($rolls_data) > 0) {
                 $rolls = collect($rolls_data)->groupBy('ref_code')->map(function ($q) {
@@ -3281,19 +3338,20 @@ class InitialInventoryController extends Controller
             }
         } else {
             $rolls_data = DB::table('mbm_store_inventory.st_inspection_fabric as sti')
-            ->join('mbm_store_inventory.st_inspection_master as im', 'sti.inspection_id', 'im.id', 'sti.shade')
-            ->leftJoin('mr_style as s', 'sti.stl_id', 's.stl_id')
-            ->where('im.gi_id', $gi_id)
-            ->select('sti.*', 'im.gi_id', 's.stl_no',DB::raw("CONCAT(REPLACE(sti.clr_group_name,' ','_'),'_',sti.clr_group_code) as ref_code"))
-            ->orderBy('sti.id', 'asc')->get();
+                                ->join('mbm_store_inventory.st_inspection_master as im', 'sti.inspection_id', 'im.id', 'sti.shade')
+                                ->leftJoin('mr_style as s', 'sti.stl_id', 's.stl_id')
+                                ->where('im.gi_id', $gi_id)
+                                ->select('sti.*', 'im.gi_id', DB::raw("CONCAT(REPLACE(sti.clr_name,' ','_'),'_',sti.reference_clr_code) as ref_code"), 's.stl_no', 'sti.shade')
+                                ->orderBy('sti.id', 'asc')->get();
+
             if (count($rolls_data) > 0) {
                 $rolls = collect($rolls_data)->groupBy('ref_code')->map(function ($q) {
                     $clr_data = collect($q)->first();
                     $color = (object)[];
                     $color->gi_id = $clr_data->gi_id;
-                    $color->clr_id = $clr_data->clr_group_id;
-                    $color->clr_name = $clr_data->clr_group_name;
-                    $color->code = $clr_data->clr_group_code;
+                    $color->clr_id = $clr_data->reference_clr_id;
+                    $color->clr_name = $clr_data->clr_name;
+                    $color->code = $clr_data->reference_clr_code;
                     $color->width = collect($q)->first()->cutable_witdh;
                     $color->total_roll = collect($q)->count();
                     $color->total_roll_qty = number_format(collect($q)->sum('inv_yds'), 2, '.', '');

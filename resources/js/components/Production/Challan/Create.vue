@@ -895,7 +895,7 @@ export default {
                     this.order = [];
                     if (this.search_po_no.length > 0 || this.search_clr.length > 0 || this.search_style_no.length > 0) {
                         this.orderLoader = true;
-                        data = { params: { 'po_no': this.search_po_no,'stl_no' : this.search_style_no,'clr_name':this.search_clr,'challan_type':this.inputField.challan_type } }
+                        data = { params: { 'po_no': this.search_po_no,'stl_no' : this.search_style_no,'clr_name':this.search_clr,'challan_type':this.inputField.challan_type, 'challan_date': this.inputField.challan_date } }
                         axios.get(`/production/challan/wash-transfer-po-list/${this.inputField.unit}`, data)
                         .then((response) => {
                             this.order = response.data;

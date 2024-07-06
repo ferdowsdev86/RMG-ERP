@@ -530,12 +530,12 @@
                                                                                         Color:
                                                                                         <span style="font-weight: 600;">{{ color.clr_name ? color.clr_name : k }}</span>
                                                                                     </a>
-                                                                                    <button v-if="k !== 0 && k === (colors.length - 1)" type="button" class="btn btn-danger btn-sm" @click="removeColor(k)" :title="`Remove Color: ${k}`" style="position: absolute;top: -10px; right: -10px;border-radius: 50%;padding: 0px;width: 25px;height: 25px;"><i class="fa fa-close"></i></button>
+                                                                                    <button v-if="k !== 0 && k === (colors.length - 1) && fields.is_transfered == '0'" type="button" class="btn btn-danger btn-sm" @click="removeColor(k)" :title="`Remove Color: ${k}`" style="position: absolute;top: -10px; right: -10px;border-radius: 50%;padding: 0px;width: 25px;height: 25px;"><i class="fa fa-close"></i></button>
                                                                                 </li>
                                                                             </ul>
                                                                         </div>
                                                                         <div class="col-md-1 mt-0 text-right sticky-top1">
-                                                                            <button type="button" class="btn btn-success btn-sm mt-1" @click="addMoreColor" title="Add More Amend"><i class="fa fa-plus-circle"></i></button>
+                                                                            <button v-if="fields.is_transfered == '0'" type="button" class="btn btn-success btn-sm mt-1" @click="addMoreColor" title="Add More Amend"><i class="fa fa-plus-circle"></i></button>
                                                                         </div>
                                                                         <hr/>
                                                                         <div class="col-md-12 pt-5">
@@ -1343,16 +1343,23 @@
                                             <i class="fa fa-times-circle-o" aria-hidden="true"></i> Close
                                         </v-btn>
                                         <template v-if="package_color === false">
-                                            <v-btn color="green darken-1" v-if="fields.pi_or_color_wise === 'package'" style="color: white;margin-right:10px;" @click="saveRoll(2)">
-                                                <i v-if="draftBtnLoader === true" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-floppy-o" aria-hidden="true"></i> Save As Draft
-                                            </v-btn>
-                                            <v-btn color="blue darken-1" style="color: white;" @click="fields.pi_or_color_wise === 'package' ? saveRollModal = true : save()">
+                                            <template v-if="fields.is_transfered == '1'"> <!-- If the gate in is generated from transfered -->
+                                                <button type="button" class="btn btn-success" @click="saveRoll(3)"><i v-if="transferBtnLoader === true" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-floppy-o" aria-hidden="true"></i> Save</button>
+                                                <button type="button" class="btn btn-info" @click="saveTransferRolls"><i class="fa fa-arrow-circle-right" aria-hidden="true"></i> Next</button>
+                                            </template>
+                                            <template v-else>
+                                                <v-btn color="green darken-1" v-if="fields.pi_or_color_wise === 'package'" style="color: white;margin-right:10px;" @click="saveRoll(2)">
+                                                    <i v-if="draftBtnLoader === true" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-floppy-o" aria-hidden="true"></i> Save As Draft
+                                                </v-btn>
+                                                <v-btn color="blue darken-1" style="color: white;" @click="fields.pi_or_color_wise === 'package' ? saveRollModal = true : save()">
 
-                                                    <i v-if="fields.pi_or_color_wise === 'package'" class="fa fa-arrow-circle-right" aria-hidden="true"></i>
-                                                    <i v-else class="fa fa-floppy-o" aria-hidden="true"></i>
+                                                        <i v-if="fields.pi_or_color_wise === 'package'" class="fa fa-arrow-circle-right" aria-hidden="true"></i>
+                                                        <i v-else class="fa fa-floppy-o" aria-hidden="true"></i>
 
-                                                {{ fields.pi_or_color_wise === 'package' ? 'Next' : 'Save' }}
-                                            </v-btn>
+                                                    {{ fields.pi_or_color_wise === 'package' ? 'Next' : 'Save' }}
+                                                </v-btn>
+                                            </template>
+                                            
                                         </template>
                                         <template v-else>
                                             <template v-if="parseInt(fields.receive_status) !== 1">
@@ -1430,6 +1437,7 @@ export default {
             accEntrySelectedItem: null,
             btnLoader:false,
             draftBtnLoader:false,
+            transferBtnLoader: false,
             nextBtnLoader:false,
             saveRollModal:false,
             savePkgModal:false,
@@ -2149,6 +2157,21 @@ export default {
             }
 
         },
+        saveTransferRolls() {
+            axios.post('/store_inventory/initial_inventory/transfer_data_next', {gate_in: this.fields.id })
+                .then(res => {
+                    $.notify(res.data.message, 'success');
+                    this.fields.inspection_id = res.data.data;
+                    this.fields.gi_type = 2;
+                    this.package_rolls(this.fields.id);
+                    this.package_color = true;
+                })
+                .catch(err => {
+                    if (err && err.response && err.response.data && err.response.data.message) {
+                        $.notify(err.response.data.message, 'error');
+                    }
+                })
+        },
         saveRoll(type)
         {
             let selected_uom = Object.values(this.uoms).filter(uom => uom.id == this.fields.pkg_uom_id);
@@ -2156,8 +2179,32 @@ export default {
             this.fields.type = type;
             formData.append("inputs", JSON.stringify(this.fields));
             formData.append("colors", JSON.stringify(this.colors));
-            if(type === 2)
-            {
+            if (type === 3) {
+                // console.log(this.fields, this.colors)
+                this.transferBtnLoader = true;
+                axios.post("/store_inventory/initial_inventory/transfer_data_save", { type: type, gate_in: this.fields.id, colors: this.colors })
+                    .then((response) => {
+                        this.transferBtnLoader = false;
+                        $.notify(response.data.message, response.data.type);
+                        if (response.data.type === "success") {
+                            this.options.responseData[
+                                this.inputField.selected_index
+                            ].package = this.fields.package;
+                            this.options.responseData[
+                                this.inputField.selected_index
+                            ].pkg_uom = selected_uom.length>0 ? selected_uom[0].measurement_short_name : null;
+                            this.options.responseData[
+                                this.inputField.selected_index
+                            ].pkg_uom_id = this.fields.pkg_uom_id;
+
+                            this.package_rolls(this.fields.id);
+                            this.package_color = false;
+                        }
+                    })
+                    .catch((err) => {
+                        console.log(err);
+                    });
+            } else if(type === 2) {
                 this.draftBtnLoader = true;
                 axios
                 .post("/store_inventory/initial_inventory/package_roll_draft", formData)
@@ -2182,7 +2229,7 @@ export default {
                 .catch((err) => {
                     console.log(err);
                 });
-            }else{
+            } else {
                 this.nextBtnLoader = true;
                 axios
                 .post("/store_inventory/initial_inventory/package_roll_store", formData)

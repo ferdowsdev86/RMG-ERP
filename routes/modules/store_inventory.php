@@ -63,6 +63,12 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     // TRANSFER RECEIVES
     Route::get('/transfer-receives', 'TransferReceiveController@index');
     Route::get('/transfer-receives/list', 'TransferReceiveController@listData');
+    Route::get('/transfer-receives/export-csv', 'TransferReceiveController@exportCsv');
+    Route::get('/transfer-receives/export-excel', 'TransferReceiveController@exportExcel');
+    Route::get('/transfer-receives/export-pdf', 'TransferReceiveController@exportPdf');
+    Route::get('/transfer-receives/export-print', 'TransferReceiveController@exportPrint');
+    // Route::get('/transfer-receives/download-details', 'GateInController@downloadDetails')->middleware('verify_same_origin');
+    Route::put('/transfer-receives/{id}/receive', 'TransferReceiveController@receive');
 
     Route::group(['prefix' => 'challan_received'], function () {
         Route::resource('/', ChallanReceivedController::class);
@@ -88,6 +94,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::post('/manual_package_store', 'InitialInventoryController@manual_package_store');
         Route::post('/manual_package_update', 'InitialInventoryController@manual_package_update');
         Route::post('/roll_store', 'InitialInventoryController@roll_store');
+        Route::post('/transfer_data_save', 'InitialInventoryController@transfer_data_save');
+        Route::post('/transfer_data_next', 'InitialInventoryController@transfer_data_next');
         Route::post('/package_roll_draft', 'InitialInventoryController@package_roll_draft');
         Route::post('/package_roll_store', 'InitialInventoryController@package_roll_store');
         Route::post('/head_cut_roll_data_update', 'InitialInventoryController@head_cut_roll_data_update');

@@ -159,52 +159,60 @@
                                        <loader v-if="options.loader" :columns="options.columns"/>
                                        <!--                            @contextmenu.prevent="openAction(row_index)"-->
                                        <!--                            @click="closeAction"-->
-                                       <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index">
-                                           <td class="text-center"
-                                               v-for="(column, column_index) in options.columns"
-                                               v-if="column.isVisible"
-                                               :key="column_index">
-                                               <template v-if="column.type === 'sl'">
-                                                   {{ (parseInt(row_index) + parseInt(1)) }}
-                                               </template>
-                                               <template v-else-if="column.type === 'text'">
-                                                   {{ row[column.key] }}
-                                               </template>
-                                               <template v-else-if="column.type === 'link'">
-                                                   <a :href="column.url">{{ row[column.key] }}</a>
-                                               </template>
-                                               <template v-else-if="column.type === 'object'">
-                                                   {{ column.modifier(row[column.key], row) }}
-                                               </template>
-                                               <template v-else-if="column.type === 'component'">
-                                                   <component
-                                                       :is="column.componentName"
-                                                       :value="row[column.key]"
-                                                       :item="row"
-                                                   />
-                                               </template>
-                                               <template v-else-if="column.type === 'action'">
-                                                   <component
-                                                       :is="column.componentName"
-                                                       :item="row"
-                                                       :value="row[column.key]"
-                                                       :row_index="row_index"
-                                                   />
-                                               </template>
-                                               <template v-else-if="column.type === 'custom-html'">
-                                            <span :class="column.className"
-                                                  v-html="column.modifier(row[column.key], row)"></span>
-                                               </template>
+                                        <template v-else>
+                                            <template v-if="records.length > 0">
+                                                <tr v-for="record in records">
+                                                    <td class="text-center" style="background: #fefed2; padding: 10px 8px;" :colspan="options.columns.length" v-html="record"></td>
+                                                </tr>
+                                            </template>
+                                            <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index">
+                                                <td class="text-center"
+                                                    v-for="(column, column_index) in options.columns"
+                                                    v-if="column.isVisible"
+                                                    :key="column_index">
+                                                    <template v-if="column.type === 'sl'">
+                                                        {{ (parseInt(row_index) + parseInt(1)) }}
+                                                    </template>
+                                                    <template v-else-if="column.type === 'text'">
+                                                        {{ row[column.key] }}
+                                                    </template>
+                                                    <template v-else-if="column.type === 'link'">
+                                                        <a :href="column.url">{{ row[column.key] }}</a>
+                                                    </template>
+                                                    <template v-else-if="column.type === 'object'">
+                                                        {{ column.modifier(row[column.key], row) }}
+                                                    </template>
+                                                    <template v-else-if="column.type === 'component'">
+                                                        <component
+                                                            :is="column.componentName"
+                                                            :value="row[column.key]"
+                                                            :item="row"
+                                                        />
+                                                    </template>
+                                                    <template v-else-if="column.type === 'action'">
+                                                        <component
+                                                            :is="column.componentName"
+                                                            :item="row"
+                                                            :value="row[column.key]"
+                                                            :row_index="row_index"
+                                                        />
+                                                    </template>
+                                                    <template v-else-if="column.type === 'custom-html'">
+                                                    <span :class="column.className"
+                                                        v-html="column.modifier(row[column.key], row)"></span>
+                                                    </template>
 
-                                               <template v-else-if="column.type === 'button'">
-                                                   <a
-                                                       style="color: #3490dc"
-                                                       @click="receive_qty(row)"
-                                                   >{{ row[column.key] }}</a
-                                                   >
-                                               </template>
-                                           </td>
-                                       </tr>
+                                                    <template v-else-if="column.type === 'button'">
+                                                        <a
+                                                            style="color: #3490dc"
+                                                            @click="receive_qty(row)"
+                                                        >{{ row[column.key] }}</a
+                                                        >
+                                                    </template>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                       
                                        </tbody>
                                    </table>
                                </div>
@@ -397,7 +405,7 @@
                                     color="blue darken-1"
                                     @click="store_receive_qty"
                                     style="color: white"
-                                    :disabled="btnLoader === true"
+                                    :disabled="btnLoader === true || inputField.gate_in_id != null"
                                 >
                                 <i v-if="btnLoader === true" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-floppy-o"></i> Done
                                 </v-btn>
@@ -562,6 +570,7 @@ export default {
 
                 },
             },
+            records: [],
         };
     },
     props: ["data"],
@@ -603,6 +612,19 @@ export default {
                 .catch(err => {
                     console.log(err)
                 })
+
+            if (this.options.request.search && this.options.request.search.length > 0) {
+                await axios.get('/store_inventory/gate_in/search_already_gate_in_info', {params: { search: this.options.request.search }})
+                            .then(res => {
+                                this.records = res.data
+                            })
+                            .catch(err => {
+                                console.log(err)
+                                if (err && err.response && err.response.data && err.response.data.message && err.response.data.message.length > 0) {
+                                    $.notify(err.response.data.message, 'error');
+                                }
+                            })
+            }
         },
         setOrderable(orderBy, orderDir) {
             this.options.request.orderBy = orderBy;

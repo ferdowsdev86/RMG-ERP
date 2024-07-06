@@ -5760,7 +5760,7 @@ class TestXYZController extends Controller
             ->get()
             ->keyBy('leave_ass_id');
         $getAbsent = DB::table('hr_absent')
-            ->where('as_unit_id', $unit)
+            ->where('hr_unit', $unit)
             ->where('date', $date)
             ->delete();
         $getAbsents = DB::table('hr_absent')

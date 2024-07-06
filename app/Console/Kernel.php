@@ -147,6 +147,9 @@ class Kernel extends ConsoleKernel
         // $schedule->command('loan:ltl-provision-payment')->lastDayOfMonth('07:00');
 
         $schedule->command('complaints:check-unsatisfied')->daily();
+
+        // salary provisions
+        // $schedule->command('provisions:salary')->monthlyOn(1, '15:00');
     }
 
     /**

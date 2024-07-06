@@ -1343,7 +1343,7 @@
                                             <i class="fa fa-times-circle-o" aria-hidden="true"></i> Close
                                         </v-btn>
                                         <template v-if="package_color === false">
-                                            <template v-if="fields.is_transfered"> <!-- If the gate in is generated from transfered -->
+                                            <template v-if="fields.is_transfered == '1'"> <!-- If the gate in is generated from transfered -->
                                                 <button type="button" class="btn btn-success" @click="saveRoll(3)"><i v-if="transferBtnLoader === true" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-floppy-o" aria-hidden="true"></i> Save</button>
                                                 <button type="button" class="btn btn-info" @click="saveTransferRolls"><i class="fa fa-arrow-circle-right" aria-hidden="true"></i> Next</button>
                                             </template>

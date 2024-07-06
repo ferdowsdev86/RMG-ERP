@@ -514,7 +514,7 @@ class SalaryProcessController extends Controller
                 $aduitHistory['year_month'] = $aduitHistory['year'].'-'.$aduitHistory['month'];
                 if($aduitHistory['stage'] == 2){
                     // provision journal
-                    // $d = $this->makeHrSalaryProvisionJournal($aduitHistory);
+                    $d = $this->makeHrSalaryProvisionJournal($aduitHistory);
                     // dd($d, $aduitHistory);
                 } else if($aduitHistory['stage'] == 3){
                     // final journal
@@ -522,6 +522,7 @@ class SalaryProcessController extends Controller
                     // dd($aduitHistory);
                 }
             }
+            // $d = $this->makeHrSalaryProvisionJournal($aduitHistory);
             // dd($d);
             $data['type'] = 'success';
             $data['message'] = 'Audit Successfully Done';
@@ -637,12 +638,24 @@ class SalaryProcessController extends Controller
         $sum->adminAmount = $getSalary->where('ot_status', 0)->whereNotIn('department_id', [65, 53])->sum('total_payable')-$sum->adminOtherAdj??0;
         // 
         $getUnit = unit_by_id();
-        dd($sum);
+        // dd($sum);
         $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
-        $costCenter = $this->financeService->cost_center_by_unit_dept($request['unit_id'], 52); // 52 = HR department
-        if($costCenter == null){
+        $costCenterProd = $this->financeService->cost_center_by_unit_dept($request['unit_id'], 65); // 52 = HR department
+        if($costCenterProd == null){
+            $data['type'] = 'error';
+            $data['message'] = 'This Unit '.$getUnit[$request['unit_id']]['hr_unit_name'].' and Department Production cost center not found, Please contract Finance/IT team';
+            return $data;
+        }
+        $costCenterHr = $this->financeService->cost_center_by_unit_dept($request['unit_id'], 52); // 52 = HR department
+        if($costCenterHr == null){
             $data['type'] = 'error';
             $data['message'] = 'This Unit '.$getUnit[$request['unit_id']]['hr_unit_name'].' and Department HR cost center not found, Please contract Finance/IT team';
+            return $data;
+        }
+        $costCenterMkt = $this->financeService->cost_center_by_unit_dept($request['unit_id'], 53); // 52 = HR department
+        if($costCenterMkt == null){
+            $data['type'] = 'error';
+            $data['message'] = 'This Unit '.$getUnit[$request['unit_id']]['hr_unit_name'].' and Department MARKETING & MERCHANDISING cost center not found, Please contract Finance/IT team';
             return $data;
         }
         $default_coa = accountDefaultSettings();
@@ -650,9 +663,8 @@ class SalaryProcessController extends Controller
         //journal
         $journalInfo = [];
         $journalInfo['unit_name'] = $getUnit[$request['unit_id']]['hr_unit_short_name'];
+        $journalInfo['unit_id'] = $request['unit_id'];
         $journalInfo['year_month'] = $request['year_month'];
-        $journalInfo['cost_centre_id'] = $costCenter->id;
-        $journalInfo['company_id'] = $costCenter->company_id??0;
         $journalInfo['exchange_rate_id'] = $systemExchangeRates->id;
         // wages
         if($sum->totalOtAmount > 0){
@@ -664,11 +676,71 @@ class SalaryProcessController extends Controller
             $journalInfo['credit'][0]['credit_account_id'] = coa_info('302030202')->id;
             $journalInfo['credit'][0]['credit_amount'] = $sum->totalOtAmount;
             $journalInfo['amount'] = $sum->totalOtAmount;
+            $journalInfo['cost_centre_id'] = $costCenterProd->id;
+            $journalInfo['company_id'] = $costCenterProd->company_id??0;
             $d = $this->processHrSalaryJournal($journalInfo);
             // dd($d);
         }
-        // Salary
-        if($sum->totalNonotAmount > 0){
+        // OT
+        if($sum->totalOTHourAmount > 0){
+            $journalInfo['debit'] = [];
+            $journalInfo['credit'] = [];
+            $journalInfo['name'] = 'OT';
+            $journalInfo['debit'][0]['debit_account_id'] = coa_info('501010202')->id;
+            $journalInfo['debit'][0]['debit_amount'] = $sum->totalOTHourAmount;
+            $journalInfo['credit'][0]['credit_account_id'] = coa_info('302030203')->id;
+            $journalInfo['credit'][0]['credit_amount'] = $sum->totalOTHourAmount;
+            $journalInfo['amount'] = $sum->totalOTHourAmount;
+            $journalInfo['cost_centre_id'] = $costCenterProd->id;
+            $journalInfo['company_id'] = $costCenterProd->company_id??0;
+            $this->processHrSalaryJournal($journalInfo);
+        }
+        // Salary for factory
+        if($sum->factoryAmount > 0){
+            $journalInfo['debit'] = [];
+            $journalInfo['credit'] = [];
+            $journalInfo['name'] = 'Salary for Factory';
+            $journalInfo['debit'][0]['debit_account_id'] = coa_info('501010301')->id; // factory
+            $journalInfo['debit'][0]['debit_amount'] = $sum->factoryAmount;
+            $journalInfo['credit'][0]['credit_account_id'] = coa_info('302030201')->id;
+            $journalInfo['credit'][0]['credit_amount'] = $sum->factoryAmount;
+            $journalInfo['amount'] = $sum->factoryAmount;
+            $journalInfo['cost_centre_id'] = $costCenterProd->id;
+            $journalInfo['company_id'] = $costCenterProd->company_id??0;
+            $this->processHrSalaryJournal($journalInfo);
+        }
+        // Salary for General and administrative
+        if($sum->adminAmount > 0){
+            $journalInfo['debit'] = [];
+            $journalInfo['credit'] = [];
+            $journalInfo['name'] = 'Salary for Admin';
+            $journalInfo['debit'][0]['debit_account_id'] = coa_info('5020101')->id; // admin
+            $journalInfo['debit'][0]['debit_amount'] = $sum->adminAmount;
+            $journalInfo['credit'][0]['credit_account_id'] = coa_info('302030201')->id;
+            $journalInfo['credit'][0]['credit_amount'] = $sum->adminAmount;
+            $journalInfo['amount'] = $sum->adminAmount;
+            $journalInfo['cost_centre_id'] = $costCenterHr->id;
+            $journalInfo['company_id'] = $costCenterHr->company_id??0;
+            $this->processHrSalaryJournal($journalInfo);
+        }
+
+        // Salary for Selling and distribution 
+        if($sum->mktAmount > 0){
+            $journalInfo['debit'] = [];
+            $journalInfo['credit'] = [];
+            $journalInfo['name'] = 'Salary for MKT';
+            $journalInfo['debit'][0]['debit_account_id'] = coa_info('5020201')->id; // mkt
+            $journalInfo['debit'][0]['debit_amount'] = $sum->mktAmount;
+            $journalInfo['credit'][0]['credit_account_id'] = coa_info('302030201')->id;
+            $journalInfo['credit'][0]['credit_amount'] = $sum->mktAmount;
+            $journalInfo['amount'] = $sum->mktAmount;
+            $journalInfo['cost_centre_id'] = $costCenterMkt->id;
+            $journalInfo['company_id'] = $costCenterMkt->company_id??0;
+            $this->processHrSalaryJournal($journalInfo);
+        }
+        
+        // Salary for all
+        /*if($sum->totalNonotAmount > 0){
             $journalInfo['debit'] = [];
             $journalInfo['credit'] = [];
             $journalInfo['name'] = 'Salary';
@@ -682,19 +754,8 @@ class SalaryProcessController extends Controller
             $journalInfo['credit'][0]['credit_amount'] = $sum->totalNonotAmount;
             $journalInfo['amount'] = $sum->totalNonotAmount;
             $this->processHrSalaryJournal($journalInfo);
-        }
-        // OT
-        if($sum->totalOTHourAmount > 0){
-            $journalInfo['debit'] = [];
-            $journalInfo['credit'] = [];
-            $journalInfo['name'] = 'OT';
-            $journalInfo['debit'][0]['debit_account_id'] = coa_info('501010202')->id;
-            $journalInfo['debit'][0]['debit_amount'] = $sum->totalOTHourAmount;
-            $journalInfo['credit'][0]['credit_account_id'] = coa_info('302030203')->id;
-            $journalInfo['credit'][0]['credit_amount'] = $sum->totalOTHourAmount;
-            $journalInfo['amount'] = $sum->totalOTHourAmount;
-            $this->processHrSalaryJournal($journalInfo);
-        }
+        }*/
+        
         // Attendance Bonus
         if($sum->totalAttBonus > 0){
             $journalInfo['debit'] = [];
@@ -705,6 +766,68 @@ class SalaryProcessController extends Controller
             $journalInfo['credit'][0]['credit_account_id'] = coa_info('302030205')->id;
             $journalInfo['credit'][0]['credit_amount'] = $sum->totalAttBonus;
             $journalInfo['amount'] = $sum->totalAttBonus;
+            $journalInfo['cost_centre_id'] = $costCenterProd->id;
+            $journalInfo['company_id'] = $costCenterProd->company_id??0;
+            $this->processHrSalaryJournal($journalInfo);
+        }
+
+        // Production Incentive
+        if($sum->totalIncentive > 0){
+            $journalInfo['debit'] = [];
+            $journalInfo['credit'] = [];
+            $journalInfo['name'] = 'Production Incentive';
+            $journalInfo['debit'][0]['debit_account_id'] = coa_info('501010203')->id;
+            $journalInfo['debit'][0]['debit_amount'] = $sum->totalIncentive;
+            $journalInfo['credit'][0]['credit_account_id'] = coa_info('302030204')->id;
+            $journalInfo['credit'][0]['credit_amount'] = $sum->totalIncentive;
+            $journalInfo['amount'] = $sum->totalIncentive;
+            $journalInfo['cost_centre_id'] = $costCenterProd->id;
+            $journalInfo['company_id'] = $costCenterProd->company_id??0;
+            $this->processHrSalaryJournal($journalInfo);
+        }
+
+        // Tiffin Bill
+        if($sum->totalTiffinAmount > 0){
+            $journalInfo['debit'] = [];
+            $journalInfo['credit'] = [];
+            $journalInfo['name'] = 'Production Incentive';
+            $journalInfo['debit'][0]['debit_account_id'] = coa_info('501010211')->id;
+            $journalInfo['debit'][0]['debit_amount'] = $sum->totalTiffinAmount;
+            $journalInfo['credit'][0]['credit_account_id'] = coa_info('3020308')->id;
+            $journalInfo['credit'][0]['credit_amount'] = $sum->totalTiffinAmount;
+            $journalInfo['amount'] = $sum->totalTiffinAmount;
+            $journalInfo['cost_centre_id'] = $costCenterProd->id;
+            $journalInfo['company_id'] = $costCenterProd->company_id??0;
+            $this->processHrSalaryJournal($journalInfo);
+        }
+
+        // Dinner Bill
+        if($sum->totalDinnerAmount > 0){
+            $journalInfo['debit'] = [];
+            $journalInfo['credit'] = [];
+            $journalInfo['name'] = 'Production Incentive';
+            $journalInfo['debit'][0]['debit_account_id'] = coa_info('501010212')->id;
+            $journalInfo['debit'][0]['debit_amount'] = $sum->totalDinnerAmount;
+            $journalInfo['credit'][0]['credit_account_id'] = coa_info('3020309')->id;
+            $journalInfo['credit'][0]['credit_amount'] = $sum->totalDinnerAmount;
+            $journalInfo['amount'] = $sum->totalDinnerAmount;
+            $journalInfo['cost_centre_id'] = $costCenterProd->id;
+            $journalInfo['company_id'] = $costCenterProd->company_id??0;
+            $this->processHrSalaryJournal($journalInfo);
+        }
+
+        // Iftar Bill
+        if($sum->totalIftarAmount > 0){
+            $journalInfo['debit'] = [];
+            $journalInfo['credit'] = [];
+            $journalInfo['name'] = 'Production Incentive';
+            $journalInfo['debit'][0]['debit_account_id'] = coa_info('501010213')->id;
+            $journalInfo['debit'][0]['debit_amount'] = $sum->totalIftarAmount;
+            $journalInfo['credit'][0]['credit_account_id'] = coa_info('3020310')->id;
+            $journalInfo['credit'][0]['credit_amount'] = $sum->totalIftarAmount;
+            $journalInfo['amount'] = $sum->totalIftarAmount;
+            $journalInfo['cost_centre_id'] = $costCenterProd->id;
+            $journalInfo['company_id'] = $costCenterProd->company_id??0;
             $this->processHrSalaryJournal($journalInfo);
         }
         
@@ -720,6 +843,9 @@ class SalaryProcessController extends Controller
             $journalInfo['des'] = $description.$journalInfo['name'];
             $journalInfo['item_details'] = [
                 [
+                    'key' => 'unit_id',
+                    'value' => $journalInfo['unit_id']
+                ],[
                     'key' => 'Unit',
                     'value' => $journalInfo['unit_name']
                 ],[
@@ -763,8 +889,11 @@ class SalaryProcessController extends Controller
                     'source' => ''
                 ]);
             }
+            $journalDate = $journalInfo['year_month'].'-01 '.date('H:i:s');
+            $date = date('Y-m-t H:i:s', strtotime($journalDate));
+            
             // dd($item_data);
-            $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $journalInfo['exchange_rate_id'], 0, 0, 0, $journalInfo['company_id'], $json_data);
+            $result = $this->financeService->saveLedgerEntries(5, $date, 1, '', $journalInfo['name'], $item_data, $journalInfo['exchange_rate_id'], 0, 0, 0, $journalInfo['company_id'], $json_data);
             
             $data['message'] = 'Successfully journal created';
         } catch (\Exception $e) {

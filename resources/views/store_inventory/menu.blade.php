@@ -131,7 +131,17 @@
             </a>
         </li>
         @endif
-         @if ($user->can(['Store Inventory Challan Received']))
+        @if ($user->can(['Transfer Receive List']))
+        <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'transfer-receives' ? 'active' : '' }}">
+            <a href="{{ url('/store_inventory/transfer-receives') }}" class="iq-waves-effect">
+                <i class="fa fa-exchange"></i>
+                <span>
+                    Transfer Receives
+                </span>
+            </a>
+        </li>
+        @endif
+        @if ($user->can(['Store Inventory Challan Received']))
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'challan_received' ? 'active' : '' }}">
             <a href="{{ url('/store_inventory/challan_received') }}" class="iq-waves-effect">
                 <i class="las la-boxes"></i>

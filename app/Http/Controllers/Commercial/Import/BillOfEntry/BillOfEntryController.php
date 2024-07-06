@@ -42,6 +42,8 @@ class BillOfEntryController extends Controller
 
             $data['bill_entry'] = [];
             $data['entry_date'] = date('Y-m-d');
+            $data['suppliers'] = DB::table('mr_supplier')->select('sup_id as id','sup_name as name')->get();
+            $data['shipmodes'] = DB::table('mbmcomm.setup_shipping_mode')->select('id','shipping_mode_name as name')->get();
             return view('commercial/import/Bill_Of_Entry/index', compact('data'));
         } catch (\Exception $e) {
             $msg = $e->getMessage();
@@ -118,33 +120,54 @@ class BillOfEntryController extends Controller
             'a.package',
             'a.id',
             DB::raw('(IFNULL(a.fab_value,0) + IFNULL(a.acc_value,0)) AS value'),
-            'b.lc_number',
-            'c.cnt_name',
-            'd.port_name',
-            'e.shipping_mode_name',
-            'f.short_name AS shipping_company_name',
+            'b.lc_number','b.mr_supplier_id','a.ship_mode_id','a.transp_doc_no1 as bl_no',
+            // 'c.cnt_name',
+            // 'd.port_name',
+            // 'e.shipping_mode_name',
+            // 'f.short_name AS shipping_company_name',
             'g.file_no',
-            's.sup_name',
-            's.sup_code',
+            // 's.sup_name',
+            // 's.sup_code',
             'bill.id as bill_id',
-            'bill.control_bank_sub_date',
+            'bill.control_bank_sub_date','bill.entry_no','bill.entry_date','bill.hs_code'
         )
         ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
-        ->join('mr_supplier AS s', 'b.mr_supplier_id', '=', 's.sup_id')
-        ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
-        ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
-        ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
-        ->leftJoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
-        ->leftJoin('cm_file AS g', 'b.file_id', 'g.id')
+        // ->join('mr_supplier AS s', 'b.mr_supplier_id', '=', 's.sup_id')
+        // ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
+        // ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
+        // ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
+        // ->leftJoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
+        ->join('cm_file AS g', 'b.file_id', 'g.id')
         ->leftJoin('mbmcomm.bill_of_entries AS bill', 'a.id', '=', 'bill.import_master_id')
+        ->when(isset($request->file_no) && !empty($request->file_no),function($q) use ($request){
+            $q->where('g.file_no','like', "%{$request->file_no}%");
+        })
+        ->when(isset($request->lc_number) && !empty($request->lc_number),function($q) use ($request){
+            $q->where('b.lc_number','like', "%{$request->lc_number}%");
+        })
+        ->when(isset($request->bl_no) && !empty($request->bl_no),function($q) use ($request){
+            $q->where('a.transp_doc_no1','like', "%{$request->bl_no}%");
+        })
+        ->when(isset($request->pkg_value) && !empty($request->pkg_value),function($q) use ($request){
+            $q->where('a.pkg_value','like', "%{$request->pkg_value}%");
+        })
+        ->when(isset($request->entry_no) && !empty($request->entry_no),function($q) use ($request){
+            $q->where('bill.entry_no','like', "%{$request->entry_no}%");
+        })
+        ->when(isset($request->supplier_id) && !empty($request->supplier_id),function($q) use ($request){
+            $q->where('b.mr_supplier_id',$request->supplier_id);
+        })
+        ->when(isset($request->shipping_mode_id) && !empty($request->shipping_mode_id),function($q) use ($request){
+            $q->where('a.ship_mode_id',$request->shipping_mode_id);
+        })
          ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('g.file_no', 'like', "%{$request->search}%")
                 ->orWhere('b.lc_number', 'like', "%{$request->search}%")
                 ->orWhere('a.pkg_value', 'like', "%{$request->search}%")
                 ->orWhere('a.package', 'like', "%{$request->search}%")
-                ->orWhere('s.sup_name', 'like', "%{$request->search}%")
-                ->orWhere('e.shipping_mode_name', 'like', "%{$request->search}%")
+                // ->orWhere('s.sup_name', 'like', "%{$request->search}%")
+                // ->orWhere('e.shipping_mode_name', 'like', "%{$request->search}%")
                 ->orWhere('bill.control_bank_sub_date', 'like', "%{$request->search}%");
             });
         })
@@ -155,7 +178,7 @@ class BillOfEntryController extends Controller
             $q->orderByDesc('a.id');
         })->get();
 
-    
+
 
         if ($request->per_page == 'All' && $query->count() > 0) {
             $per_page = $query->count();

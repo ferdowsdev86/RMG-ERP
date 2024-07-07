@@ -187,7 +187,7 @@ $(document).on("keyup", "input[aria-controls=select2-chart_of_account_id-results
         },
         success: function (rsp) {
             console.log(rsp);
-            //ts.parent('.select2-search').next(".select2-results").find(".select2-results__options").html(rsp);
+            ts.parent('.select2-search').next(".select2-results").find(".select2-results__options").html(rsp);
         },
         error: function(err){
             console.log(err);

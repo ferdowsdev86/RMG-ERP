@@ -190,14 +190,32 @@ class BillAuditController extends Controller
                         }else{
                             $current_permission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)];
                             $current_process = $approvalProcess[$current_permission];
-                            if($current_process->max_amount > 0 && ($billReceive->amount > $current_process->max_amount))
+                            if($current_process->max_amount > 0)
                             {
-                                $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
-                                $nextProcess = $approvalProcess[$nextPermission];
-                                $billReceive->status = 13;
-                                $notification_data['url'] = url('/bill-audit');
-                                $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for audit. Bill Invoice No. $billReceive->invoice_no";
-                                $comment = 'Audit Reviewer Approved And Sent For Audit Head Approval';
+                                if($billReceive->currency == 1 && $billReceive->amount > 110)//USD
+                                {
+                                    $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
+                                    $nextProcess = $approvalProcess[$nextPermission];
+                                    $billReceive->status = 13;
+                                    $notification_data['url'] = url('/bill-audit');
+                                    $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for audit. Bill Invoice No. $billReceive->invoice_no";
+                                    $comment = 'Audit Reviewer Approved And Sent For Audit Head Approval';
+                                }elseif($billReceive->amount > $current_process->max_amount){
+                                    $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1];
+                                    $nextProcess = $approvalProcess[$nextPermission];
+                                    $billReceive->status = 13;
+                                    $notification_data['url'] = url('/bill-audit');
+                                    $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for audit. Bill Invoice No. $billReceive->invoice_no";
+                                    $comment = 'Audit Reviewer Approved And Sent For Audit Head Approval';
+                                }else{
+                                    $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+2];
+                                    $nextProcess = $approvalProcess[$nextPermission];
+                                    $billReceive->status = 7;
+                                    $notification_data['url'] = url('/accounting/service-bill-adjustment');
+                                    $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for approval. Bill Invoice No. $billReceive->invoice_no";
+                                    $comment = 'Approved And Sent For Finance Approval';
+                                }
+
                             }else{
                                 $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+2];
                                 $nextProcess = $approvalProcess[$nextPermission];

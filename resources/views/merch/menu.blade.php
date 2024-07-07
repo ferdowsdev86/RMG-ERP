@@ -23,24 +23,7 @@
              <a href="{{ url('merch/reports/builder')}}" class="iq-waves-effect"><i class="las la-search"></i><span>Search</span></a>
             </li>
         @endif
-        @if(auth()->user()->canany(['Order Reconciliation', 'Order Close']))
-            <li class="@if($segment2 == 'reconciliation') active @endif">
-                <a href="#order-reconciliation" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-recycle"></i><span>Reconciliation</span><i
-                        class="las la-angle-right iq-arrow-right"></i></a>
-                <ul id="order-reconciliation" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                    @if($user->canany(['Order Close']))
-                        <li class="@if($segment2 == 'reconciliation' && $segment3=='create') active @endif">
-                            <a href="{{ url('merch/reconciliation?mode=close_open') }}"><i class="las la-folder-open"></i> Order Close/Open</a>
-                        </li>
-                    @endif
-                    @if($user->canany(['Order Reconciliation']))
-                        <li class="@if($segment2 == 'style-sample' && $segment3=='list') active @endif">
-                            <a href="{{ url('merch/reconciliation?mode=list') }}"><i class="las la-list-ol"></i> List</a>
-                        </li>
-                    @endif
-                </ul>
-            </li>
-        @endif
+        
         <!-- Merchandising Sub menu start -->
 
         @if(auth()->user()->canany(['Manage Reservation','Create Reservation','Edit Reservation','Reservation List']) || $user->hasRole('Super Admin'))
@@ -411,7 +394,7 @@
         @endif
 
 
-     @if(auth()->user()->canany(['Manage Support']) || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Manage Support']) || $user->hasRole('Super Admin'))
             <li class="@if($segment2 == 'support') active @endif">
                 <a href="#support" class="iq-waves-effect collapsed" data-toggle="collapse"
                    aria-expanded="false"><i class="fa fa-wrench"></i><span>Support</span><i
@@ -427,7 +410,24 @@
             </li>
         @endif
 
-
+        @if(auth()->user()->canany(['Order Reconciliation', 'Order Close']))
+            <li class="@if($segment2 == 'reconciliation') active @endif">
+                <a href="#order-reconciliation" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-recycle"></i><span>Reconciliation</span><i
+                        class="las la-angle-right iq-arrow-right"></i></a>
+                <ul id="order-reconciliation" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                    @if($user->canany(['Order Close']))
+                        <li class="@if($segment2 == 'reconciliation' && $segment3=='create') active @endif">
+                            <a href="{{ url('merch/reconciliation?mode=close_open') }}"><i class="las la-folder-open"></i> Order Close/Open</a>
+                        </li>
+                    @endif
+                    @if($user->canany(['Order Reconciliation']))
+                        <li class="@if($segment2 == 'style-sample' && $segment3=='list') active @endif">
+                            <a href="{{ url('merch/reconciliation?mode=list') }}"><i class="las la-list-ol"></i> List</a>
+                        </li>
+                    @endif
+                </ul>
+            </li>
+        @endif
 
         @if(auth()->user()->canany(['Manage Setup', 'Buyer Manage', 'Buyer List', 'Buyer Agent Manage', 'Buyer Agent List', 'Sea Port Manage', 'Sea Port List', 'Brand Manage', 'Brand List', 'Sample Type Manage', 'Sample Type List', 'Size Group Manage', 'Size Group List', 'Product Type Manage', 'Product Type List', 'Germents Type Manage', 'Germents Type List', 'Season Manage', 'Season List', 'Supplier Manage', 'Supplier List', 'Item Manage', 'Item List', 'Color Manage', 'Color List', 'Article Manage', 'Article List', 'Operation Manage', 'Operation List', 'Special Machine Manage', 'Special Machine List', 'Wash Category Manage', 'Wash Category List', 'Wash Type Manage', 'Wash Type List', 'Booking Terms Manage', 'Booking Terms List', 'TNA Libray Manage', 'TNA Libray List', 'TNA Template Manage', 'TNA Template List']) || $user->hasRole('Super Admin'))
 

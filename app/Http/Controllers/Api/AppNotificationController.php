@@ -83,7 +83,7 @@ class AppNotificationController extends Controller
                         }                        
                         $notification->title = $data->description;
                         $notification->title_bn = $data->description;
-                        
+                        $notification->satisfied = $complain->satisfied ?? '';                        
                         // $notification->title = "$createdByEn comments on your complain about {$emp_name}.";
                         // $notification->title_bn = "{$bnNameById[$data->created_by]} মন্তব্য করেছেন আপনার অভিযোগের উপর {$emp_name} সম্পর্কে।";
                         $data->previousComments = $previousComments;

@@ -807,7 +807,7 @@ class FabricInspectionController extends Controller
                                             )
                                             ->leftJoin('mbm_store_inventory.st_inspection_master AS im', 'f.inspection_id', 'im.id')
                                             ->leftJoin('mbm_store_inventory.gate_in AS g', 'im.gi_id', 'g.id')
-                                            ->leftJoin('mbm_store_inventory.gate_in_details AS gd', 'gd.gate_in_id', 'g.id')
+                                            // ->leftJoin('mbm_store_inventory.gate_in_details AS gd', 'gd.gate_in_id', 'g.id')
                                             // ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
                                             // ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
                                             // ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
@@ -819,7 +819,7 @@ class FabricInspectionController extends Controller
                                                 ['im.gi_id', $request->gate_in_id], ['f.after_clr_group_id', $request->reference_clr_id],
                                                 ['f.after_clr_group_code', $request->reference_clr_code], ['f.after_clr_group_name', $request->ref_clr_name],
                                                 ['f.stl_id', $request->stl_id],
-                                                ['gd.art_id', $request->art_id]
+                                                // ['gd.art_id', $request->art_id]
                                             ])
                                             ->get();
 

@@ -90,6 +90,7 @@ class GateInController extends Controller
                 $q->orderBy($request->orderBy, $request->orderDir);
             })
             ->get();
+
         $gate_in_data = DB::table('mbm_store_inventory.gate_in')
             ->whereIn('import_master_id', $data->pluck('id'))
             ->whereNotIn('status',[1,2])
@@ -118,6 +119,26 @@ class GateInController extends Controller
         $data = collect($data)->paginate($request->per_page);
 
         return new GateInDataTableCollection($data, []);
+    }
+
+    public function searchAlreadyGateInInfo(Request $request) {
+        if ($request->has('search') && $request->search != '') {
+            $alreadyGateIn = DB::table('mbm_store_inventory.gate_in as gi')
+                                ->select('u.name', 'gi.created_at', 'gi.gate_in_code', 'gi.challan_no', 'gi.package', 'gi.receiver_unit_id')
+                                ->leftJoin('users as u', 'u.id', 'gi.received_by')
+                                ->where('gi.challan_no', 'LIKE', '%'.$request->search.'%')->where('status', '2')->get();
+
+            $records = [];
+            $units = unit_by_id()->toArray();
+            $alreadyGateIn->map(function ($gateIn) use (&$records, $units) {
+                $unit = $units[$gateIn->receiver_unit_id]['hr_unit_short_name'];
+                $records[] = "The Challan '<b style=\"color: crimson;\">$gateIn->challan_no</b>' with package '<b style=\"color: crimson;\">$gateIn->package</b>' has already been received by <b>Mr. $gateIn->name</b> at <b>$gateIn->created_at</b> at <b>$unit</b> resulting gate in code: '<b>$gateIn->gate_in_code</b>'.";
+            });
+
+            return response()->json($records, 200);
+        }
+
+        return response()->json(['message' => 'No search string found!'], 400);
     }
 
     public function exportCsv(Request $request)

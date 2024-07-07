@@ -1197,6 +1197,8 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('/sub-contract', 'SubContractController');
     Route::get('/sub-contract-data', 'SubContractController@dataTable');
     Route::post('/sub-contract-order-list', 'SubContractController@orderList');
+    Route::post('/sub-contract-received', 'SubContractController@receivedStore');
+    Route::post('/sub-contract-bill-submit', 'SubContractController@billSubmit');
 });
 /*End :: Sub Contract*/
 

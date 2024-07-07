@@ -88,28 +88,18 @@ class ComplainController extends Controller
     public function complainSatisfied(Request $request)
     {
         $data = $request->json()->all();        
-
         $updatedData = [];
+        $complain = Complain::find($data['id']);
+        if (!$complain) {
+            return response()->json(["status" => 'failed', "message" => 'Complain not found!']);
+        }
 
         if ($data['status'] == '1') {
             $updatedData['satisfied'] = 'Satisfied';
         } else {
             $updatedData['satisfied'] = 'Not Satisfied';
-            // $complain = Complain::find($data['id']);
             $updatedData['send_to_management'] = 'Yes';
-            // $typeWiseRange = [
-            //     "Working Condition" => 7,
-            //     "Workplace Safety" => 4,
-            //     "Harassment" => 3,
-            //     "Others" => 7
-            // ];
-    
-            // if ($complain && isset($typeWiseRange[$complain->complain_type])) {
-            //     $days = $typeWiseRange[$complain->complain_type];
-            //     if ($complain->created_at->lt(now()->subDays($days))) {
-            //         $updatedData['send_to_management'] = 'Yes';
-            //     }
-            // }
+            
         }
 
         $updated = DB::table('complains')->where('id', $data['id'])->update($updatedData);

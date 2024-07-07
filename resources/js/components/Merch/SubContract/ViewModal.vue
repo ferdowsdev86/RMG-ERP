@@ -49,10 +49,8 @@
                                             <td><b>:</b> {{ item.contract_no }}</td>
                                             <td><b>Type</b></td>
                                             <td><b>:</b> {{ item.type === 1 ? 'Official' : 'Unofficial' }}</td>
-                                            <td v-if="item.type === 1"><b>Supplier</b></td>
-                                            <td v-if="item.type === 1"><b>:</b> {{ item.supplier_id ? Object.values($parent.attributes.suppliers).find(sup => parseInt(sup.sup_id) === parseInt(item.supplier_id)).sup_name : 'N/A' }}</td>
-                                            <td v-if="item.type === 2"><b>Lines</b></td>
-                                            <td v-if="item.type === 2"><b>:</b> {{ Object.values($parent.attributes.unit_wise_lines).filter(line => item.lines.includes(line.hr_line_id)).map(line => line.hr_line_name).join(', ').toString() }}</td>
+                                            <td><b>Supplier</b></td>
+                                            <td><b>:</b> {{ item.supplier_id ? Object.values($parent.attributes.suppliers).find(sup => parseInt(sup.sup_id) === parseInt(item.supplier_id)).sup_name : 'N/A' }}</td>
                                         </tr>
                                         <tr>
                                             <td><b>Contract Date</b></td>
@@ -61,6 +59,13 @@
                                             <td><b>:</b> {{ item.expiry_date ? $parent.dateFormat(item.expiry_date) : null }}</td>
                                             <td><b>Status</b></td>
                                             <td><b>:</b> {{ item.status === 1 ? 'Closed' : 'Open' }}</td>
+                                        </tr>
+                                        <tr>
+                                            <template v-if="item.type === 2">
+                                                <td v-if="item.type === 2"><b>Line</b></td>
+                                                <td v-if="item.type === 2"><b>:</b> {{ Object.values($parent.attributes.unit_wise_lines).find(line => parseInt(line.hr_line_id) === parseInt(item.hr_line_id)).hr_line_name }}</td>
+                                            </template>
+                                            <template v-else><td colspan="6"></td></template>
                                         </tr>
                                     </tbody>
                                  </table>
@@ -73,8 +78,12 @@
                                             <th class="text-center">Order</th>
                                             <th class="text-center">Delivery Date</th>
                                             <th class="text-center">Quantity</th>
+                                            <th class="text-center">Rcvd. Qty</th>
+                                            <th class="text-center">Remaining Qty</th>
                                             <th class="text-center">CM</th>
                                             <th class="text-center">Value ($)</th>
+                                            <th class="text-center">Rcvd. Value ($)</th>
+                                            <th class="text-center">Remaining Value ($)</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -86,16 +95,22 @@
                                                 <td class="text-center">{{ data.order_code }}</td>
                                                 <td class="text-center" style="white-space: nowrap;">{{ $parent.dateFormat(data.order_delivery_date) }}</td>
                                                 <td class="text-center">{{ data.order_qty }} </td>
+                                                <td class="text-center">{{ data.received_qty }} </td>
+                                                <td class="text-center">{{ parseInt(data.order_qty) - parseInt(data.received_qty||0) }} </td>
                                                 <td class="text-center">{{ data.order_cm }}</td>
-                                                <td class="text-right">
-                                                    {{ numberFormat(data.value,2) }}
-                                                </td>
+                                                <td class="text-right">{{ numberFormat(data.value,2) }}</td>
+                                                <td class="text-right">{{ numberFormat(parseFloat(data.received_value||0),2) }}</td>
+                                                <td class="text-right">{{ numberFormat(parseFloat(data.value) - parseFloat(data.received_value||0)) }}</td>
                                             </tr>
                                             <tr>
                                                 <td colspan="5"  style="text-align: right;"><b>Total</b></td>
                                                 <td  style="text-align: center;"><b>{{ numberFormat(item.total_qty,0) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(parseFloat(item.total_rcvd_qty||0),0) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(parseFloat(item.total_qty) - parseFloat(item.total_rcvd_qty||0),0) }}</b></td>
                                                 <td  style="text-align: center;"><b>{{ numberFormat(item.total_cm,4) }}</b></td>
                                                 <td  style="text-align: right;"><b>{{ numberFormat(item.total_value,2) }}</b></td>
+                                                <td style="text-align: right;"><b>{{ numberFormat(parseFloat(item.total_rcvd_value||0),2) }}</b></td>
+                                                <td style="text-align: right;">{{ numberFormat(parseFloat(item.total_value) - parseFloat(item.total_rcvd_value||0),2) }}</td>
                                             </tr>
                                         </template>
                                     </tbody>

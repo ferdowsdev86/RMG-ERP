@@ -62,31 +62,72 @@
                                             <thead>
                                                 <tr>
                                                     <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
-                                                        {{ column.title }}
+                                                        <template v-if="column.orderable && index == 1">
+                                                            <input type="text" name="filter" id="file_no" v-model.lazy="options.filter.file_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                        </template>
+                                                        <template v-else-if="column.orderable && index == 2">
+                                                            <input type="text" name="filter" id="lc_number" v-model.lazy="options.filter.lc_number" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                        </template>
+                                                        <template v-else-if="column.orderable && index == 3">
+                                                            <input type="text" name="filter" id="bl_no" v-model.lazy="options.filter.bl_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                        </template>
+                                                        <template v-else-if="column.orderable && index == 4">
+                                                            <v-select
+                                                                :options="attributes.suppliers"
+                                                                label="name"
+                                                                :placeholder="column.title"
+                                                                class="table-select text-custom"
+                                                                            :reduce="(sup) => sup.id"
+                                                                v-model="options.filter.supplier_id"
+                                                            ></v-select>
+                                                        </template>
+                                                        <template v-else-if="column.orderable && index == 5">
+                                                            <input type="text" name="filter" id="pkg_value" v-model.lazy="options.filter.pkg_value" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                        </template>
+                                                        <template v-else-if="column.orderable && index == 7">
+                                                            <v-select
+                                                                :options="attributes.shipmodes"
+                                                                label="name"
+                                                                :placeholder="column.title"
+                                                                class="table-select text-custom"
+                                                                            :reduce="(sup) => sup.id"
+                                                                v-model="options.filter.shipping_mode_id"
+                                                            ></v-select>
+                                                        </template>
+                                                        <template v-else-if="column.orderable && index == 8">
+                                                            <input type="text" name="filter" id="entry_no" v-model.lazy="options.filter.entry_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                        </template>
+                                                        <template v-else>
+                                                            {{ column.title }}
 
-                                                        <template v-if="column.orderable">
-                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
-                                                                &#8595;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
-                                                                &#8593;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
-                                                                &#8593; &#8595;
-                                                            </span>
                                                         </template>
                                                     </th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <loader v-if="options.loader" :columns="options.columns" />
-                                                <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
+                                                <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" >
                                                     <td :style="`text-align:${column.textAlign}`" v-if="column.isVisible" v-for="(column, column_index) in options.columns" :key="column_index">
                                                         <template v-if="column.type === 'sl'">
                                                             {{ (parseInt(row_index) + parseInt(1)) }}
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
-                                                            {{ row[column.key] }}
+                                                            <template v-if="column.key === 'supplier'">
+                                                                {{ attributes.suppliers.find(sup => parseInt(sup.id) === parseInt(row.mr_supplier_id))?.name }}
+                                                            </template>
+                                                            <template v-else-if="column.key === 'shipping_mode'">
+                                                                {{ attributes.shipmodes.find(s => parseInt(s.id) === parseInt(row.ship_mode_id))?.name }}
+                                                            </template>
+                                                            <template v-else-if="column.key === 'entry_date'">
+                                                                {{ dateFormat(row.entry_date) }}
+                                                            </template>
+                                                            <template v-else-if="column.key === 'control_bank_sub_date'">
+                                                                {{ dateFormat(row.control_bank_sub_date) }}
+                                                            </template>
+                                                            <template v-else>
+                                                                {{ row[column.key] }}
+                                                            </template>
+
                                                         </template>
                                                         <template v-else-if="column.type === 'link'">
                                                             <a :href="column.url">{{ row[column.key] }}</a>
@@ -94,9 +135,7 @@
                                                         <template v-else-if="column.type === 'object'">
                                                             {{ column.modifier(row[column.key], row) }}
                                                         </template>
-                                                        <template v-else-if="column.type === 'component'">
-                                                            <component :is="column.componentName" :value="row[column.key]" />
-                                                        </template>
+
 
                                                         <template v-else-if="column.type === 'action'">
                                                             <div class="btn-group">
@@ -409,7 +448,7 @@
                 defaultOrder: "",
                 checkPerPage: "",
                 oldRowIndex: "",
-                showPerPage: [10, 20, 30, 50, 100, "All"],
+                showPerPage: [15, 25, 50, 100, "All"],
                 dataUrl: window.location.origin + "/commercial/import/bill-of-entry-list",
                 options: {
                     loader: false,
@@ -432,9 +471,25 @@
                             textAlign: "center",
                         },
                         {
-                            title: "L/C Number",
+                            title: "L/C No.",
                             type: "text",
                             key: "lc_number",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
+                            title: "BL No.",
+                            type: "text",
+                            key: "bl_no",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
+                            title: "Supplier",
+                            type: "text",
+                            key: "supplier",
                             isVisible: true,
                             orderable: true,
                             textAlign: "center",
@@ -455,18 +510,27 @@
                             orderable: true,
                             textAlign: "center",
                         },
+
                         {
-                            title: "Supplier",
+                            title: "Ship Mode",
                             type: "text",
-                            key: "sup_name",
+                            key: "shipping_mode",
                             isVisible: true,
                             orderable: true,
                             textAlign: "center",
                         },
                         {
-                            title: "Ship Mode",
+                            title: "Entry No.",
                             type: "text",
-                            key: "shipping_mode_name",
+                            key: "entry_no",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
+                            title: "Entry Date",
+                            type: "text",
+                            key: "entry_date",
                             isVisible: true,
                             orderable: true,
                             textAlign: "center",
@@ -475,6 +539,14 @@
                             title: "Bank Sub Date",
                             type: "text",
                             key: "control_bank_sub_date",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
+                            title: "HS Code",
+                            type: "text",
+                            key: "hs_code",
                             isVisible: true,
                             orderable: true,
                             textAlign: "center",
@@ -492,7 +564,7 @@
                     meta: {},
                     links: {},
                     request: {
-                        per_page: 100,
+                        per_page: 15,
                         search: "",
                         orderBy: "",
                         orderDir: "",
@@ -506,11 +578,11 @@
                     filter: {
                         file_no: "",
                         lc_number: "",
+                        bl_no: "",
                         pkg_value: "",
-                        package: "",
-                        sup_name: "",
-                        shipping_mode_name: "",
-                        control_bank_sub_date: "",
+                        supplier_id: "",
+                        shipping_mode_id: "",
+                        entry_no: "",
                     },
                 },
                 tableData: [],
@@ -549,6 +621,24 @@
             "options.filter.file_no": function () {
                 this.getListData();
             },
+            "options.filter.lc_number": function () {
+                this.getListData();
+            },
+            "options.filter.bl_no": function () {
+                this.getListData();
+            },
+            "options.filter.pkg_value": function () {
+                this.getListData();
+            },
+            "options.filter.entry_no": function () {
+                this.getListData();
+            },
+            "options.filter.supplier_id": function () {
+                this.getListData();
+            },
+            "options.filter.shipping_mode_id": function () {
+                this.getListData();
+            },
         },
 
         mounted() {
@@ -568,6 +658,10 @@
         },
         computed: { },
         methods: {
+            dateFormat(date)
+            {
+                return date ? moment(date).format('DD-MMM-YYYY') : null;
+            },
             //Start::DataTable
             async getListData(url) {
                 this.options.loader = true;
@@ -692,7 +786,7 @@
                     (this.errors = {});
                 this.file_no = item.file_no;
                 this.lc_no = item.lc_number;
-                this.sup_name = item.sup_name;
+                this.sup_name = this.attributes.suppliers.find(sup => parseInt(sup.id) === parseInt(item.mr_supplier_id))?.name;
                 this.value = item.value;
                 this.fields.import_master_id = item.id;
                 axios
@@ -741,7 +835,7 @@
                             if (response.data.status == true) {
                                 this.file_no = item.file_no;
                                 this.lc_no = item.lc_number;
-                                this.sup_name = item.sup_name;
+                                this.sup_name = this.attributes.suppliers.find(sup => parseInt(sup.id) === parseInt(item.mr_supplier_id))?.name;
                                 this.value = item.value;
                                 this.fields.import_master_id = item.id;
                                 const data = response.data.value;
@@ -1220,4 +1314,50 @@
     td {
         white-space: nowrap !important;
     }
+    .text-custom {
+color: #827979;
+}
+
+a#per-page-dropdown {
+    padding: 0 5px;
+    height: 30px !important;
+    border: 1px solid #c4e5e8;
+    border-radius: 5px !important;
+    line-height: 30px;
+}
+a#per-page-dropdown:hover {
+    background-color: white;
+}
+.dropdown-menu {
+    margin: 0.4rem 0 0;
+    padding-left: 0px !important;
+}
+.dropdown-button-menu div:not(:last-child) {
+    border-bottom: 1px solid #ccc;
+}
+.dropdown-menu .btn i {
+    padding-right: 10px;
+    margin: 0;
+}
+.dropdown-menu span.text-black {
+    line-height: 35px;
+    font-size: 14px;
+}
+span.pull-right.cursor-pointer.position-absolute {
+    position: absolute;
+    right: 0;
+    top: 20%;
+}
+a.dropdown-item.btn:hover {
+    background: #f1f1f1;
+}
+.custom-input-div {
+        border: 1px solid #d7dbda;
+        border-radius: 5px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 5px;
+    }
+
 </style>

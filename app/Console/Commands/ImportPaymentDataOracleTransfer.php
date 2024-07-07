@@ -48,6 +48,7 @@ class ImportPaymentDataOracleTransfer extends Command
             )
             ->where([['im.bank_acceptance_status','1']])
             ->whereNotNull('ba.dad_date')
+            ->where('ba.dad_amount','>',0)
             ->where('ba.oracle_status','<>',1)
             ->where('ba.dad_time','<=',$dateTime)
             ->get();

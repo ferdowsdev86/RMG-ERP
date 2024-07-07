@@ -26,19 +26,21 @@
         @foreach($emps as $key =>$associate )
 
         @php
+            $input['issue'] = !isset($input['issue'])?date('Y-m-d'):$input['issue'];
+            $input['disburse_date'] = !isset($input['disburse_date'])?date('Y-m-d'):$input['disburse_date'];
             if($input['issue'] == 'doj'){
                 $issueDate = $associate->as_doj;
             }else{
                 $issueDate = $input['disburse_date'];
             }
         @endphp
-        @if($associate->as_emp_type_id != 3)
+        @if($associate->as_emp_type_id != 3 && $associate->as_unit_id != 10)
         <table border="0" style="float:left;margin: 20px 10px;width: 200px;height: 319px;background:white;border:1px solid #999;margin-right: 0; border-collapse: unset; border-radius: 12.4px;">
             <tr>
                 <td colspan="2" style="text-align: right; position:relative;">
                     <!-- <img style="margin: 0px auto; width: 130px; height: 130px; display: block; object-fit: contain; border-radius: 20%; margin-top: 27px;"  src="{{ url('assets/idcard/head/check.png') }}" > -->
                     <img style="margin: 0px auto; width: 130px; height: 130px; display: block; object-fit: contain; border-radius: 20%; margin-top: 27px;" src="{{url(emp_profile_picture($associate))}}" >
-                    @if($associate->as_unit_id == 10)
+                    @if($associate->as_unit_id == 9)
                     <img style="position: absolute;width: 100%;top: -2px;right: 2px;" 
                         src="{{ url('assets/idcard/head/fcl_head.png') }}" alt="Logo">
                     @else
@@ -50,7 +52,7 @@
             
             <tr>
                 <td colspan="2" style="text-align: center;">
-                    @if($associate->as_unit_id == 10)
+                    @if($associate->as_unit_id == 9)
                     <span style="display:block;font-size:8.37pt; margin-top: 4px; font-family:Helvetica-Regular; color: #59595B;line-height: 15px;">{{$associate->as_name}}</span>
                     @else
                     <span style="display:block;font-size:8.37pt; margin-top: 5px; font-family:Helvetica-Regular; color: #59595B;line-height: 15px;">{{$associate->as_name}}</span>

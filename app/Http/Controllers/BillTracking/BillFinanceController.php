@@ -295,17 +295,17 @@ class BillFinanceController extends Controller
                         }
                         if($billReceive->bill_receive_type == 1)
                         {
-                            if($billReceive->transport_bill_type == 1)
-                            {
-                                $journal = $this->billTrackingService->payable_create_journal($billReceive);
-                                if($journal['status'] == false)
-                                {
-                                    $data['type'] = 'error';
-                                    $data['message'] = $journal['message'];
-                                    DB::rollback();
-                                    return response()->json($data);
-                                }
-                            }
+                            // if($billReceive->transport_bill_type == 1)
+                            // {
+                            //     $journal = $this->billTrackingService->payable_create_journal($billReceive);
+                            //     if($journal['status'] == false)
+                            //     {
+                            //         $data['type'] = 'error';
+                            //         $data['message'] = $journal['message'];
+                            //         DB::rollback();
+                            //         return response()->json($data);
+                            //     }
+                            // }
                         }
                         $journal = $this->billTrackingService->journal($billReceive,$approval);
 

@@ -184,12 +184,12 @@
                                                                         class="ace-icon fa fa-cube text-success bigger-120"></i>
                                                                     <span class="text-black">Receive</span>
                                                                 </a>
-                                                                <!-- <a type="button" v-if="parseInt(row.status) === 1"
+                                                                <a type="button" v-if="parseInt(row.status) === 1 && parseInt(row.bill_status) === 0"
                                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     @click="submitBill(row,options.responseData.indexOf(row))"><i
                                                                         class="ace-icon fa fa-file-o text-primary bigger-120"></i>
                                                                     <span class="text-black">Submit Bill</span>
-                                                                </a> -->
+                                                                </a>
                                                             </div>
                                                         </div>
                                                         <!-- </center> -->
@@ -665,6 +665,14 @@ export default {
                         orderable: false,
                         textAlign:'center'
                     },
+                    {
+                        title: "Invoice No",
+                        type: "text",
+                        key: "invoice_no",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
 
                     {
                         title: "Action",
@@ -994,7 +1002,7 @@ export default {
             this.fields.unit_id = parseInt(data.unit_id);
             this.fields.type = parseInt(data.type);
             this.fields.status = parseInt(data.status);
-            this.fields.hr_line_id = parseInt(data.hr_line_id);
+            this.fields.hr_line_id = data.hr_line_id;
             await axios.get(`/merch/sub-contract/${this.fields.id}`)
             .then(res => {
                 this.fields.order_list = res.data.order_list;

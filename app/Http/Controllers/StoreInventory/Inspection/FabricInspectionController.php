@@ -807,6 +807,7 @@ class FabricInspectionController extends Controller
                                             )
                                             ->leftJoin('mbm_store_inventory.st_inspection_master AS im', 'f.inspection_id', 'im.id')
                                             ->leftJoin('mbm_store_inventory.gate_in AS g', 'im.gi_id', 'g.id')
+                                            ->leftJoin('mbm_store_inventory.gate_in_details AS gd', 'gd.gate_in_id', 'g.id')
                                             // ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
                                             // ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
                                             // ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
@@ -817,7 +818,8 @@ class FabricInspectionController extends Controller
                                             ->where([
                                                 ['im.gi_id', $request->gate_in_id], ['f.after_clr_group_id', $request->reference_clr_id],
                                                 ['f.after_clr_group_code', $request->reference_clr_code], ['f.after_clr_group_name', $request->ref_clr_name],
-                                                ['f.stl_id', $request->stl_id]
+                                                ['f.stl_id', $request->stl_id],
+                                                ['gd.art_id', $request->art_id]
                                             ])
                                             ->get();
 
@@ -834,7 +836,7 @@ class FabricInspectionController extends Controller
                 'cpm.pi_no',
                 'gid.order_id',
                 DB::raw("CONCAT(gst.stl_no,' | ',o.order_code) as style_order"),
-                'art.art_name', 'o.order_code', 'o.order_qty', 'art.composition', 'gst.stl_no'
+                'art.id as art_id', 'art.art_name', 'o.order_code', 'o.order_qty', 'art.composition', 'gst.stl_no'
             )
             ->get();
             $ordWiseInfo = collect($data['gate_id_details'])->keyBy('order_id');

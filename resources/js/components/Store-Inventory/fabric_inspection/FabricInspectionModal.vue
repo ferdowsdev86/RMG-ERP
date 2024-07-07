@@ -14,8 +14,8 @@
                                     </a>
                                     <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{ invoice_no }}
                                         - {{ clr_name }} -
-                                        <span style="font-size: 1.2em;" v-if="(typeof pi_list[0]) !== 'undefined'">
-                                            {{ pi_list[0].art_name }}
+                                        <span style="font-size: 1.2em;" v-if="currentArticleName !== 'undefined'">
+                                            {{ currentArticleName }}
                                         </span>
                                     </h5>
                                 </div>
@@ -747,6 +747,7 @@ export default {
             checkAll: false,
             checkedRolesForBulkAssignColor: [],
             blukColor: null,
+            currentArticleName: null,
         };
     },
     props: ["item"],
@@ -979,6 +980,7 @@ export default {
                             reference_clr_id: this.item.after_clr_group_id,
                             reference_clr_code: this.item.after_clr_group_code,
                             stl_id: this.item.stl_id,
+                            art_id: this.item.art_id
                         },
                     }
                 )
@@ -995,6 +997,12 @@ export default {
                         this.shrinkage_group_data = response.data.shrinkage_group;
                         this.filterShrinkageGroup('load');
                         this.loader = false;
+
+                        let gateIdDetails = response.data.gate_id_details;
+                        let index = gateIdDetails.findIndex(x => x.art_id == this.item.art_id)
+                        if (index != -1) {
+                            this.currentArticleName = gateIdDetails[index].art_name;
+                        }
                         if (Object.values(this.inspection_data).length > 0) {
                             this.number_of_wash = Object.values(this.inspection_data[0].wash_data).length;
                         }

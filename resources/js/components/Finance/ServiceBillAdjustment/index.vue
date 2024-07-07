@@ -383,7 +383,7 @@
                                                                 <input type="number" class="form-control text-right" v-model="fieldsConfirm.amount" min="0" disabled>
                                                             </div>
                                                         </td>
-                                                    </tr>                                                    
+                                                    </tr>
                                                     <!-- <tr v-if="parseFloat(fieldsConfirm.total_iou_amount) > 0">
                                                         <td class="text-right"><b>Adjustment Amount</b></td>
                                                         <td class="text-right"><b>{{ fieldsConfirm.currency.currency_name }} {{ new Intl.NumberFormat('en-IN').format(parseFloat(fieldsConfirm.amount) > parseFloat(fieldsConfirm.total_iou_amount) ? parseFloat(fieldsConfirm.total_iou_amount) : parseFloat(fieldsConfirm.amount)) }}</b></td>
@@ -647,7 +647,67 @@
                                         </tr>
                                     </tbody>
                                 </table>
-
+                                <template v-if="parseInt(viewData.bill_receive_type) === 94">
+                                    <table class="table table-bordered table-sm" style="width: 100%;">
+                                        <tbody>
+                                            <tr>
+                                                <td><b>Contract No.</b></td>
+                                                <td> {{ viewData.billData.contract_no }}</td>
+                                                <td><b>Type</b></td>
+                                                <td> {{ viewData.billData.type === 1 ? 'Official' : 'Unofficial' }}</td>
+                                                <td><b>Contract Date</b></td>
+                                                <td> {{ dateFormat(viewData.billData.contract_date) }}</td>
+                                                <td><b>Expiry Date</b></td>
+                                                <td> {{ viewData.billData.expiry_date ? dateFormat(viewData.billData.expiry_date) : null }}</td>
+                                            </tr>
+                                            <tr v-if="viewData.billData.type === 2">
+                                                <td v-if="viewData.billData.type === 2"><b>Line</b></td>
+                                                <td v-if="viewData.billData.type === 2"> {{ Object.values($parent.attributes.unit_wise_lines).find(line => parseInt(line.hr_line_id) === parseInt(item.hr_line_id)).hr_line_name }}</td>
+                                                <td colspan="6"></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <table class="table table-bordered table-sm" style="width: 100%;">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center">SL</th>
+                                            <th class="text-center">Buyer</th>
+                                            <th class="text-center">Style</th>
+                                            <th class="text-center">Order</th>
+                                            <th class="text-center">Delivery Date</th>
+                                            <th class="text-center">Order Qty</th>
+                                            <th class="text-center">Rcvd. Qty</th>
+                                            <th class="text-center">CM</th>
+                                            <th class="text-center">Value ($)</th>
+                                            <th class="text-center">Bill Value ($)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template v-if="viewData.billData.order_list.length > 0">
+                                            <tr v-for="(data,i) in viewData.billData.order_list" :key="i">
+                                                <td class="text-center">{{ i+1 }}</td>
+                                                <td class="text-center">{{ data.b_shortname }}</td>
+                                                <td class="text-center">{{ data.stl_no }}</td>
+                                                <td class="text-center">{{ data.order_code }}</td>
+                                                <td class="text-center" style="white-space: nowrap;">{{ dateFormat(data.order_delivery_date) }}</td>
+                                                <td class="text-center">{{ data.order_qty }} </td>
+                                                <td class="text-center">{{ data.received_qty }}</td>
+                                                <td class="text-center">{{ data.order_cm }}</td>
+                                                <td class="text-right">{{ numberFormat(data.value,2) }}</td>
+                                                <td class="text-right">{{ numberFormat(parseFloat(data.received_value||0),2) }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="5" style="text-align: right;"><b>Total</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(viewData.billData.total_qty,0) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(parseFloat(viewData.billData.total_rcvd_qty||0),0) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(viewData.billData.total_cm,4) }}</b></td>
+                                                <td style="text-align: right;"><b>{{ numberFormat(viewData.billData.total_value,2) }}</b></td>
+                                                <td style="text-align: right;"><b>{{ numberFormat(parseFloat(viewData.billData.total_rcvd_value||0),2) }}</b></td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                                </template>
                                 <table class="table table-bordered table-sm ">
                                     <tbody>
                                         <template v-if="viewData.com_invoice.length > 0">
@@ -1109,7 +1169,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 this.fieldsConfirm.receive_amount = !this.fieldsConfirm.receive_amount ? 0 : this.fieldsConfirm.receive_amount;
 
                 if(this.vat_apply_checked === false){
-                    this.fieldsConfirm.vat_amount = 0; 
+                    this.fieldsConfirm.vat_amount = 0;
                 }
 
                 if(this.tax_apply_checked === false){
@@ -1139,7 +1199,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     this.fieldsConfirm.payable_amount = this.fieldsConfirm.receivable_amount = "";
                 }
 
-                let payable_amount = parseFloat(cash_amount) < 0 ? Math.abs(cash_amount) : 0; 
+                let payable_amount = parseFloat(cash_amount) < 0 ? Math.abs(cash_amount) : 0;
 
                 this.fieldsConfirm.amount_paid = amount_paid;
                 console.log(this.fieldsConfirm.amount_paid);
@@ -1289,7 +1349,15 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                             this.viewData.billData = response.data.bill;
                             this.CNFChargeExportView = true;
                         });
-
+                }else if(parseInt(data.subject.bill_receive_type) == 94){
+                     axios.get(`/merch/sub-contract/${this.viewData.subject_id}`)
+                    .then(res => {
+                        this.viewData.billData = res.data;
+                        this.viewDialog = true;
+                    })
+                    .catch(err=>{
+                        console.log(err);
+                    });
                 }else if(parseInt(data.subject.bill_receive_type) == 13){
                     this.insuranceView = true;
                 }else{

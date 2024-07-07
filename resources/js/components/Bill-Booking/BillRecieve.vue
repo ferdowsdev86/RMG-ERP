@@ -8,12 +8,56 @@
                             <div class="row">
                                 <div class="col-md-3 pb-0">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <v-select v-model="options.filter.bill_type_id" :options="attributes.billType"
+                                        <v-select v-model="options.filter.bill_type_id" @input="set_search_bill_type()" :options="attributes.billType"
                                                     label="bill_type" :reduce="bill=>bill.id"
                                                     :id="'bill_type_id'"></v-select>
                                         <label :for="'bill_type_id'">Bill Type</label>
                                     </div>
                                 </div>
+                                <div class="col-md-2 pb-0" v-if="parseInt(options.filter.bill_type_id) === 1">
+                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                        <v-select v-model="options.filter.transport_bill_type" id="transport_bill_type" :options="attributes.transport_bill_types"
+                                                    label="name" :reduce="(bill_type) => bill_type.id"
+                                                    placeholder="Choose Bill Name..."></v-select>
+                                        <label :for="'transport_bill_type'">Bill Name</label>
+                                    </div>
+                                </div>
+                                <template v-if="insurance_search">
+                                    <div class="col-md-3 pb-0" style="position:relative;">
+                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                            <v-select v-model="options.filter.insurance_company_id" @input="fetchInsuranceList" :options="attributes.insurance_companies"
+                                            label="company_name" :reduce="company=>company.id" id="insurance_company_id">
+                                            </v-select>
+                                            <label :for="'supplier'">Insurance Company</label>
+                                        </div>
+                                        <a @click="insuranceListModal = true" class="text-success" style="position:absolute;right:20px;top:-7px;">Insurance List</a>
+                                    </div>
+
+                                </template>
+                                <template v-else>
+                                    <template v-if="options.filter.bill_receive_type">
+                                        <template v-if="options.filter.bill_type_id && parseInt(attributes.transport_bill_types.find(item => parseInt(item.id) === parseInt(options.filter.bill_type_id)).ledger_type) === 1">
+                                            <div class="col-md-3 pb-0">
+                                                <div class="form-group has-float-label has-required" >
+                                                    <v-select v-model="options.filter.supplier_id" :options="attributes.vehicles" id="vehicle_id"
+                                                            label="vehicle_no" :reduce="(vehicle) => parseInt(vehicle.id)"
+                                                            placeholder="Select Please..."></v-select>
+                                                    <label for="vehicle_id">Vehicle</label>
+                                                </div>
+                                            </div>
+                                        </template>
+                                        <template v-else>
+                                                <div class="col-md-3 pb-0">
+                                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                        <v-select v-model="options.filter.supplier_id" :options="searchBillWiseSupplierList" id="supplier_id"
+                                                                label="name" :reduce="(sup) => parseInt(sup.id)"
+                                                                placeholder="Select Please..."></v-select>
+                                                        <label for="supplier_id">Supplier</label>
+                                                    </div>
+                                                </div>
+                                        </template>
+                                    </template>
+                                </template>
                                 <div class="col-md-3 pb-0">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                         <v-select v-model="options.filter.unit_id" :options="attributes.unitList"
@@ -154,7 +198,7 @@
                                                             {{ (parseInt(options.meta.from) + (parseInt(row_index)+1)) }}
                                                         </template>
                                                         <template v-else-if="column.key === 'bill_type'">
-                                                            {{ row.bill.bill_type+ (row.tr_bill_type !== null ? ' ('+row.tr_bill_type?.name+')' : '')+(([2,3]).includes(parseInt(row.tt_rtgs)) ? (parseInt(row.tt_rtgs) === 2 ? ' (TT Payment)' : ' (RTGS Payment)') : '') }}
+                                                            {{ row.bill?.bill_type+ (row.tr_bill_type !== null ? ' ('+row.tr_bill_type?.name+')' : '')+(([2,3]).includes(parseInt(row.tt_rtgs)) ? (parseInt(row.tt_rtgs) === 2 ? ' (TT Payment)' : ' (RTGS Payment)') : '') }}
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
                                                             <template v-if="column.key === 'bill_no'">
@@ -167,11 +211,12 @@
                                                                 <template v-else>
 
                                                                     <template v-if="row.com_invoice.length > 0">
-                                                                        <span v-html="addNewLine(row.com_invoice.map(item => item.invoice_no).join(', '))"></span>
+                                                                        <div class="scrollable-cell" v-html="addNewLine(row.com_invoice.map(item => item.invoice_no).join(', '))"></div>
                                                                         <!-- {{ addNewLine(row.com_invoice.map(item => item.invoice_no).join(', ')) }} -->
                                                                     </template>
                                                                     <template v-else-if="row.invoice.length > 0">
-                                                                        {{ row.invoice.map(item => item.invoice).join(', ') }}
+                                                                        <div class="scrollable-cell">{{ row.invoice.map(item => item.invoice).join(', ') }}</div>
+
                                                                     </template>
                                                                     <template v-else>
                                                                         {{ row.code }}
@@ -195,7 +240,9 @@
                                                                 </template>
                                                             </template>
                                                             <template v-else-if="column.key === 'amount'">
-                                                                {{ row.currency_data.currency_symbol+' '+new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.amount) }}
+                                                                <span style="float:left;">{{row.currency_data.currency_symbol}}</span>
+                                                                <span style="float:right;">{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.amount) }}</span>
+
                                                             </template>
                                                             <template v-else-if="column.key === 'created_by'">
                                                                 {{ row.author_id ? row.author.name : row.submitted_by.name }}
@@ -1171,6 +1218,7 @@ export default {
             loading: true,
             custom_supplier:false,
             viewDialog:false,
+            insurance_search:false,
             totalDesserts: 0,
             // options: {},
             filterTypeInput: "",
@@ -1397,6 +1445,8 @@ export default {
                     min_amount:'',
                     max_amount:'',
                     amount:'',
+                    transport_bill_type:'',
+                    insurance_company_id:'',
                 },
             },
             timer: null,
@@ -1525,6 +1575,17 @@ export default {
             if(this.fields.bill_receive_type)
             {
                 suppliers = this.supplierList.filter((item) => parseInt(item.st) === parseInt(this.billTypeList.find(item => parseInt(item.id) === parseInt(this.fields.bill_receive_type)).supplier_type));
+            }else{
+                suppliers = this.supplierList;
+            }
+            return suppliers;
+        },
+        searchBillWiseSupplierList()
+        {
+            let suppliers = [];
+            if(this.options.filter.bill_type_id)
+            {
+                suppliers = this.supplierList.filter((item) => parseInt(item.st) === parseInt(this.billTypeList.find(item => parseInt(item.id) === parseInt(this.options.filter.bill_type_id)).supplier_type));
             }else{
                 suppliers = this.supplierList;
             }
@@ -2027,6 +2088,16 @@ export default {
                 this.setOrderable(column.key, this.defaultOrder)
             }
         },
+        set_search_bill_type(){
+            this.insurance_search = false;
+            this.options.filter.supplier_id =  '';
+            if(this.options.filter.bill_type_id !== '1'){
+               this.options.filter.transport_bill_type = '';
+            }
+            if(this.options.filter.bill_type_id == '13'){
+                this.insurance_search = true;
+            }
+        },
         set_bill_type(){
             this.insurance = false;
             this.insuranceList = false;
@@ -2135,7 +2206,8 @@ export default {
             let parts = invoices.split(', ');
 
             // Define the threshold for new line insertion
-            let threshold = containsMBLorHBL ? 2 : 3;
+            // let threshold = containsMBLorHBL ? 2 : 3;
+            let threshold = 1;
 
             // Join the parts array, adding a newline after every threshold element
             let result = parts.reduce((acc, cur, index) => {
@@ -2284,13 +2356,21 @@ export default {
     justify-content: center;
     border-radius: 10px;
 }
-#app-table tr td:nth-child(5)
+#app-table tr td:nth-child(2),
+#app-table tr td:nth-child(5),
+#app-table tr td:nth-child(7),
+#app-table tr td:nth-child(8)
 {
     white-space: nowrap !important;
 }
 #app-table tbody tr td:nth-child(7)
 {
     text-align: right !important;
+    width:115px;
 }
-
+.scrollable-cell {
+    max-height: 75px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
 </style>

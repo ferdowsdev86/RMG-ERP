@@ -143,7 +143,7 @@
                         <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
                           @click="hideModal"><i class="las la-times"></i> Close</button>
                         <button type="button" class="btn btn-sm btn-primary" :disabled="billBtnDisable" @click="saveData()"><i
-                            v-if="billBtnLoader" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i>Submit</button>
+                            v-if="billBtnLoader" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i>Save & Send To Audit</button>
                   </div>
               </div>
           </div>

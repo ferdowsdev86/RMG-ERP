@@ -66,7 +66,7 @@
         <div class="page-content">
             <div class="panel panel-info mt-3">
                 <div class="panel-boby p-3">
-                    <form action="{{ route('accounting.accounts-default-settings.store') }}" method="post" accept-charset="utf-8">
+                    <form action="{{ route('accounting.accounts-default-settings.store') }}" method="post" accept-charset="utf-8" class="custom-ledger-search">
                     @csrf
                         <div class="row pr-3 pt-3">
                             <div class="col-md-6 mb-4">
@@ -77,7 +77,7 @@
                                             <div class="col-md-12">
                                                 <label for="grir_account"><strong>{{ __('GR/IR Ledger') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
-                                                    <select name="grir_account" id="grir_account" class="form-control rounded select-me" data-selected="{{ $accountDefaultSettings['grir_account'] }}">
+                                                    <select name="grir_account" id="grir_account" class="form-control select-me picker-false selectpicker" data-live-search="true" data-selected="{{ $accountDefaultSettings['grir_account'] }}">
                                                         {!! $chartOfAccountsOptions !!}
                                                     </select>
                                                 </div>
@@ -85,7 +85,7 @@
                                             <div class="col-md-6">
                                                 <label for="supplier_payable_account"><strong>{{ __('Supplier Payable Ledger') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
-                                                    <select name="supplier_payable_account" id="supplier_payable_account" class="form-control rounded select-me" data-selected="{{ $accountDefaultSettings['supplier_payable_account'] }}">
+                                                    <select name="supplier_payable_account" id="supplier_payable_account" class="form-control rounded select-me picker-false selectpicker" data-live-search="true" data-selected="{{ $accountDefaultSettings['supplier_payable_account'] }}">
                                                         {!! $chartOfAccountsOptions !!}
                                                     </select>
                                                 </div>
@@ -93,7 +93,7 @@
                                             <div class="col-md-6">
                                                 <label for="supplier_advance_account"><strong>{{ __('Supplier Advance Ledger') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
-                                                    <select name="supplier_advance_account" id="supplier_advance_account" class="form-control rounded select-me" data-selected="{{ $accountDefaultSettings['supplier_advance_account'] }}">
+                                                    <select name="supplier_advance_account" id="supplier_advance_account" class="form-control rounded select-me picker-false selectpicker" data-live-search="true" data-selected="{{ $accountDefaultSettings['supplier_advance_account'] }}">
                                                         {!! $chartOfAccountsOptions !!}
                                                     </select>
                                                 </div>
@@ -109,7 +109,7 @@
                                             <div class="col-md-6">
                                                 <label for="inventory_account"><strong>{{ __('Inventory Ledger') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
-                                                    <select name="inventory_account" id="inventory_account" class="form-control rounded select-me" data-selected="{{ $accountDefaultSettings['inventory_account'] }}">
+                                                    <select name="inventory_account" id="inventory_account" class="form-control rounded select-me picker-false selectpicker" data-live-search="true" data-selected="{{ $accountDefaultSettings['inventory_account'] }}">
                                                         {!! $chartOfAccountsOptions !!}
                                                     </select>
                                                 </div>
@@ -117,7 +117,7 @@
                                             <div class="col-md-6">
                                                 <label for="cogs_account"><strong>{{ __('Consumption Ledger') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
-                                                    <select name="cogs_account" id="cogs_account" class="form-control rounded select-me" data-selected="{{ $accountDefaultSettings['cogs_account'] }}">
+                                                    <select name="cogs_account" id="cogs_account" class="form-control rounded select-me picker-false selectpicker" data-live-search="true" data-selected="{{ $accountDefaultSettings['cogs_account'] }}">
                                                         {!! $chartOfAccountsOptions !!}
                                                     </select>
                                                 </div>
@@ -132,7 +132,7 @@
                                             <div class="col-md-12">
                                                 <label for="cwip_account"><strong>{{ __('CWIP Ledger') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
-                                                    <select name="cwip_account" id="cwip_account" class="form-control rounded select-me" data-selected="{{ $accountDefaultSettings['cwip_account'] }}">
+                                                    <select name="cwip_account" id="cwip_account" class="form-control rounded select-me picker-false selectpicker" data-live-search="true" data-selected="{{ $accountDefaultSettings['cwip_account'] }}">
                                                         {!! $chartOfAccountsOptions !!}
                                                     </select>
                                                 </div>
@@ -140,7 +140,7 @@
                                             <div class="col-md-12">
                                                 <label for="cwip_asset_account"><strong>{{ __('Capitalization Ledger') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
-                                                    <select name="cwip_asset_account" id="cwip_asset_account" class="form-control rounded select-me" data-selected="{{ $accountDefaultSettings['cwip_asset_account'] }}">
+                                                    <select name="cwip_asset_account" id="cwip_asset_account" class="form-control rounded select-me picker-false selectpicker" data-live-search="true" data-selected="{{ $accountDefaultSettings['cwip_asset_account'] }}">
                                                         {!! $chartOfAccountsOptions !!}
                                                     </select>
                                                 </div>
@@ -148,7 +148,7 @@
                                             <div class="col-md-12">
                                                 <label for="fixed_asset_account"><strong>{{ __('Fixed Assets Ledger') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
-                                                    <select name="fixed_asset_account" id="fixed_asset_account" class="form-control rounded select-me" data-selected="{{ $accountDefaultSettings['fixed_asset_account'] }}">
+                                                    <select name="fixed_asset_account" id="fixed_asset_account" class="form-control rounded select-me picker-false selectpicker" data-live-search="true" data-selected="{{ $accountDefaultSettings['fixed_asset_account'] }}">
                                                         {!! $chartOfAccountsOptions !!}
                                                     </select>
                                                 </div>
@@ -156,7 +156,7 @@
                                             <div class="col-md-12">
                                                 <label for="depreciation_cost_account"><strong>{{ __('Depreciation Ledger') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
-                                                    <select name="depreciation_cost_account" id="depreciation_cost_account" class="form-control rounded select-me" data-selected="{{ $accountDefaultSettings['depreciation_cost_account'] }}">
+                                                    <select name="depreciation_cost_account" id="depreciation_cost_account" class="form-control rounded select-me picker-false selectpicker" data-live-search="true" data-selected="{{ $accountDefaultSettings['depreciation_cost_account'] }}">
                                                         {!! $chartOfAccountsOptions !!}
                                                     </select>
                                                 </div>
@@ -164,7 +164,7 @@
                                             <div class="col-md-12">
                                                 <label for="inventory_adjustments_account"><strong>{{ __('Accumulated Depreciation Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
-                                                    <select name="inventory_adjustments_account" id="inventory_adjustments_account" class="form-control rounded select-me" data-selected="{{ $accountDefaultSettings['inventory_adjustments_account'] }}">
+                                                    <select name="inventory_adjustments_account" id="inventory_adjustments_account" class="form-control rounded select-me picker-false selectpicker" data-live-search="true" data-selected="{{ $accountDefaultSettings['inventory_adjustments_account'] }}">
                                                         {!! $chartOfAccountsOptions !!}
                                                     </select>
                                                 </div>
@@ -172,7 +172,7 @@
                                             <div class="col-md-12">
                                                 <label for="depreciation_disposal_account"><strong>{{ __('Disposal Ledger') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
-                                                    <select name="depreciation_disposal_account" id="depreciation_disposal_account" class="form-control rounded select-me" data-selected="{{ $accountDefaultSettings['depreciation_disposal_account'] }}">
+                                                    <select name="depreciation_disposal_account" id="depreciation_disposal_account" class="form-control rounded select-me picker-false selectpicker" data-live-search="true" data-selected="{{ $accountDefaultSettings['depreciation_disposal_account'] }}">
                                                         {!! $chartOfAccountsOptions !!}
                                                     </select>
                                                 </div>
@@ -197,7 +197,7 @@
                                             <div class="col-md-6">
                                                 <label for="bank_account"><strong>{{ __('Bank Default Ledger') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
-                                                    <select name="bank_account" id="bank_account" class="form-control rounded select-me" data-selected="{{ $accountDefaultSettings['bank_account'] }}">
+                                                    <select name="bank_account" id="bank_account" class="form-control rounded select-me picker-false selectpicker" data-live-search="true" data-selected="{{ $accountDefaultSettings['bank_account'] }}">
                                                         {!! $chartOfAccountsOptions !!}
                                                     </select>
                                                 </div>
@@ -206,7 +206,7 @@
                                             <div class="col-md-6">
                                                 <label for="bank_interest_account"><strong>{{ __('Bank Interest Ledger') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
-                                                    <select name="bank_interest_account" id="bank_interest_account" class="form-control rounded select-me" data-selected="{{ $accountDefaultSettings['bank_interest_account'] }}">
+                                                    <select name="bank_interest_account" id="bank_interest_account" class="form-control rounded select-me picker-false selectpicker" data-live-search="true" data-selected="{{ $accountDefaultSettings['bank_interest_account'] }}">
                                                         {!! $chartOfAccountsOptions !!}
                                                     </select>
                                                 </div>
@@ -214,7 +214,7 @@
                                             <div class="col-md-6">
                                                 <label for="bank_charges_account"><strong>{{ __('Bank Charges Ledger') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
-                                                    <select name="bank_charges_account" id="bank_charges_account" class="form-control rounded select-me" data-selected="{{ $accountDefaultSettings['bank_charges_account'] }}">
+                                                    <select name="bank_charges_account" id="bank_charges_account" class="form-control rounded select-me picker-false selectpicker" data-live-search="true" data-selected="{{ $accountDefaultSettings['bank_charges_account'] }}">
                                                         {!! $chartOfAccountsOptions !!}
                                                     </select>
                                                 </div>
@@ -229,7 +229,7 @@
                                             <div class="col-md-6">
                                                 <label for="petty_cash_account"><strong>{{ __('Petty Cash Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
-                                                    <select name="petty_cash_account" id="petty_cash_account" class="form-control rounded select-me" data-selected="{{ $accountDefaultSettings['petty_cash_account'] }}">
+                                                    <select name="petty_cash_account" id="petty_cash_account" class="form-control rounded select-me picker-false selectpicker" data-live-search="true" data-selected="{{ $accountDefaultSettings['petty_cash_account'] }}">
                                                         {!! $chartOfAccountsOptions !!}
                                                     </select>
                                                 </div>
@@ -237,7 +237,7 @@
                                             <div class="col-md-6">
                                                 <label for="cash_in_hand_account"><strong>{{ __('Cash in hand Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
-                                                    <select name="cash_in_hand_account" id="cash_in_hand_account" class="form-control rounded select-me" data-selected="{{ $accountDefaultSettings['cash_in_hand_account'] }}">
+                                                    <select name="cash_in_hand_account" id="cash_in_hand_account" class="form-control rounded select-me picker-false selectpicker" data-live-search="true" data-selected="{{ $accountDefaultSettings['cash_in_hand_account'] }}">
                                                         {!! $chartOfAccountsOptions !!}
                                                     </select>
                                                 </div>
@@ -252,7 +252,7 @@
                                             <div class="col-md-6">
                                                 <label for="vat_payable"><strong>{{ __('VAT Payable') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
-                                                    <select name="vat_payable" id="vat_payable" class="form-control rounded select-me" data-selected="{{ $accountDefaultSettings['vat_payable'] }}">
+                                                    <select name="vat_payable" id="vat_payable" class="form-control rounded select-me picker-false selectpicker" data-live-search="true" data-selected="{{ $accountDefaultSettings['vat_payable'] }}">
                                                         {!! $chartOfAccountsOptions !!}
                                                     </select>
                                                 </div>
@@ -260,7 +260,7 @@
                                             <div class="col-md-6">
                                                 <label for="tax_payable"><strong>{{ __('TAX Payable') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
-                                                    <select name="tax_payable" id="tax_payable" class="form-control rounded select-me" data-selected="{{ $accountDefaultSettings['tax_payable'] }}">
+                                                    <select name="tax_payable" id="tax_payable" class="form-control rounded select-me picker-false selectpicker" data-live-search="true" data-selected="{{ $accountDefaultSettings['tax_payable'] }}">
                                                         {!! $chartOfAccountsOptions !!}
                                                     </select>
                                                 </div>
@@ -299,7 +299,7 @@
                                             <div class="col-md-6">
                                                 <label for="currency_carry_account"><strong>{{ __('Currency Clearing') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
-                                                    <select name="currency_carry_account" id="currency_carry_account" class="form-control rounded select-me" data-selected="{{ $accountDefaultSettings['currency_carry_account'] }}">
+                                                    <select name="currency_carry_account" id="currency_carry_account" class="form-control rounded select-me picker-false selectpicker" data-live-search="true" data-selected="{{ $accountDefaultSettings['currency_carry_account'] }}">
                                                         {!! $chartOfAccountsOptions !!}
                                                     </select>
                                                 </div>
@@ -307,7 +307,7 @@
                                             <div class="col-md-6">
                                                 <label for="currency_gain_loss_account"><strong>{{ __('Currency Gain/Loss') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
-                                                    <select name="currency_gain_loss_account" id="currency_gain_loss_account" class="form-control rounded select-me" data-selected="{{ $accountDefaultSettings['currency_gain_loss_account'] }}">
+                                                    <select name="currency_gain_loss_account" id="currency_gain_loss_account" class="form-control rounded select-me picker-false selectpicker" data-live-search="true" data-selected="{{ $accountDefaultSettings['currency_gain_loss_account'] }}">
                                                         {!! $chartOfAccountsOptions !!}
                                                     </select>
                                                 </div>
@@ -333,7 +333,7 @@
                                             <div class="col-md-6">
                                                 <label for="retained_earnings"><strong>{{ __('Retained Earnings') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
-                                                    <select name="retained_earnings" id="retained_earnings" class="form-control rounded select-me" data-selected="{{ $accountDefaultSettings['retained_earnings'] }}">
+                                                    <select name="retained_earnings" id="retained_earnings" class="form-control rounded select-me picker-false selectpicker" data-live-search="true" data-selected="{{ $accountDefaultSettings['retained_earnings'] }}">
                                                         {!! $chartOfAccountsOptions !!}
                                                     </select>
                                                 </div>
@@ -361,7 +361,8 @@
 <script type="text/javascript">
     $(document).ready(function() {
         $.each($('.select-me'), function(index, val) {
-            $(this).select2().val($(this).attr('data-selected')).trigger("change");
+            //$(this).select2().val($(this).attr('data-selected')).trigger("change");
+            $(this).val($(this).attr('data-selected')).trigger("change");
         });
     });
 </script>

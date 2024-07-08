@@ -50,11 +50,33 @@
             color: black !important;
             font-weight: bold !important;
         }
+        
+        .card{
+            position: initial
+        }
+
+        .card-body{
+            position: relative
+        }
+
+        .ml-6{
+            margin-left: 3rem;
+        }
+
+        .ml-8{
+            margin-left: 4rem;
+        }
 
         #contextMenu .item {
             cursor: pointer;
             transition: 1s;
         }
+
+        .bootstrap-select button.btn-light{
+            background: #FFF !important;
+            border: 1px solid #CCC !important;
+        }
+
         #contextMenu .item:hover{
             background: #fff5f4;
             transition: 1s;

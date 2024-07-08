@@ -62,7 +62,7 @@
                         </div>
                         <div class="col-md-3">
                             <div class="form-group" id="chart_of_account_custom_search">
-                                <select name="chart_of_account_id" id="chart_of_account_id" class="form-control">
+                                <select name="chart_of_account_id" id="chart_of_account_id" class="form-control picker-false selectpicker"  data-live-search="true">
                                     {!! chartOfAccountsOptions([], $chart_of_account_id, 0, getAllGroupAndLedgers()) !!}
                                 </select>
                                 <label for="chart_of_account_id" class="custom-input-label"><strong>Ledger Account</strong></label>
@@ -169,40 +169,6 @@ $(document).on("change", "#hr_unit_id", function(){
         },
         error: function(err){
             console.log(err);
-        }
-    });
-});
-
-$(document).on("keyup", "input[aria-controls=select2-chart_of_account_id-results]", function(){
-    var val = $(this).val();
-    var ts = $(this);
-    $.ajax({
-        url: "{{ url('accounting/get-ledgers-by-search') }}",
-        type: "GET",
-        data: {
-            term: val
-        },
-        beforeSend: function(){
-            console.log(2);
-        },
-        success: function (rsp) {
-            console.log(rsp);
-            ts.parent('.select2-search').next(".select2-results").find(".select2-results__options").html(rsp);
-        },
-        error: function(err){
-            console.log(err);
-        }
-    });
-});
-
-$(document).on("click", ".select2-results__option", function(){
-    var id = $(this).data('rid');
-    $("#chart_of_account_id option").each(function(){
-        $(this).prop("selected", false);
-        if($(this).val() == id){
-            $(this).prop("selected", true).change();
-            $(".select2-container--open:last").hide();
-            $("#chart_of_account_id").select2();
         }
     });
 });

@@ -453,7 +453,6 @@ function getAllGroupAndLedgers2($terms){
     $label_4 = [];
     $testing_rslt = "";
     foreach($master_data as $k => $ftc){
-        $spaces = $test_spaces = "";
         $main_1 = @$ftc->data->main;
         $main_2 = @$ftc->data->data->main;
         $main_3 = @$ftc->data->data->data->main;
@@ -470,18 +469,16 @@ function getAllGroupAndLedgers2($terms){
 
         if(!in_array($ftc->code, $label_1)){
             $label_1[] = $ftc->code;
-            $testing_rslt .= '<li class="select2-results__option" id="select2-chart_of_account_id-result-lx0p-['.$ftc->code.'] '.$ftc->name.'" role="option" aria-disabled="true" data-select2-id="select2-chart_of_account_id-result-lx0p-['.$ftc->code.'] '.$ftc->name.'">['.$ftc->code.'] '.$ftc->name.'</li>';
-            //$testing_rslt .= '<strong>['.$ftc->code.'] '.$ftc->name.'</strong><br>';
+            $testing_rslt .= '<li class="disabled"><a role="option" class="dropdown-item disabled" style="color: red !important;" id="bs-select-2-'.$k.'" aria-disabled="true" tabindex="-1"><span class="text">['.$ftc->code.'] '.$ftc->name.'</span></a></li>';
         }
 
         if($data_1 && gettype($data_1) == 'object' && !in_array($data_1->code, $label_2)){
             $label_2[] = $data_1->code;
-            $testing_rslt .= '<li class="select2-results__option" id="select2-chart_of_account_id-result-lx0p-['.$data_1->code.'] '.$data_1->name.'" role="option" aria-disabled="true" data-select2-id="select2-chart_of_account_id-result-lx0p-['.$data_1->code.'] '.$data_1->name.'">&nbsp;&nbsp;['.$data_1->code.'] '.$data_1->name.'</li>';
-            //$testing_rslt .= '<li><strong>-['.$data_1->code.'] '.$data_1->name .'</strong></li>';
+            $testing_rslt .= '<li class="disabled"><a role="option" class="dropdown-item disabled" style="color: red !important;" id="bs-select-2-'.$k.'" aria-disabled="true" tabindex="-1"><span class="text ml-2">['.$data_1->code.'] '.$data_1->name .'</span></a></li>';
 
             if(gettype($main_1) == 'array'){
                 foreach($main_1 as $main_1_ftc){
-                    $testing_rslt .= '<li class="select2-results__option cursor-pointer" data-rid="'.$main_1_ftc->id.'" id="select2-chart_of_account_id-result-iivy-'.$main_1_ftc->id.'" role="option" data-select2-id="select2-chart_of_account_id-result-iivy-'.$main_1_ftc->id.'">&nbsp;&nbsp;&nbsp;&nbsp;['.$main_1_ftc->code.'] '.$main_1_ftc->name.'</li>';
+                    $testing_rslt .= '<li rid="'.$main_1_ftc->id.'"><a role="option" class="dropdown-item" id="bs-select-2-'.$k.'" tabindex="0" aria-setsize="591" aria-posinset="'.$main_1_ftc->id.'"><span class="text ml-4">['.$main_1_ftc->code.'] '.$main_1_ftc->name .'</span></a></li>';
                     //$testing_rslt .= '--['.$main_1_ftc->code.'] '.$main_1_ftc->name .'<br>';
                 }
             }
@@ -489,11 +486,10 @@ function getAllGroupAndLedgers2($terms){
 
         if($data_2 && gettype($data_2) == 'object' && !in_array($data_2->code, $label_3)){
             $label_3[] = $data_2->code;
-            $testing_rslt .= '<li class="select2-results__option" id="select2-chart_of_account_id-result-lx0p-['.$data_2->code.'] '.$data_2->name.'" role="option" aria-disabled="true" data-select2-id="select2-chart_of_account_id-result-lx0p-['.$data_2->code.'] '.$data_2->name.'">&nbsp;&nbsp;&nbsp;&nbsp;['.$data_2->code.'] '.$data_2->name.'</li>';
-            //$testing_rslt .= '<li><strong>--['.$data_2->code.'] '.$data_2->name .'</strong></li>';
+            $testing_rslt .= '<li class="disabled"><a role="option" class="dropdown-item disabled" style="color: red !important;" id="bs-select-2-'.$k.'" aria-disabled="true" tabindex="-1"><span class="text ml-4">['.$data_2->code.'] '.$data_2->name.'</li>';
             if(gettype($main_2) == 'array'){
                 foreach($main_2 as $main_2_ftc){
-                    $testing_rslt .= '<li class="select2-results__option cursor-pointer" data-rid="'.$main_2_ftc->id.'" id="select2-chart_of_account_id-result-iivy-'.$main_2_ftc->id.'" role="option" data-select2-id="select2-chart_of_account_id-result-iivy-'.$main_2_ftc->id.'">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;['.$main_2_ftc->code.'] '.$main_2_ftc->name.'</li>';
+                    $testing_rslt .= '<li rid="'.$main_2_ftc->id.'"><a role="option" class="dropdown-item" id="bs-select-2-'.$k.'" tabindex="0" aria-setsize="591" aria-posinset="'.$main_2_ftc->id.'"><span class="text ml-6">['.$main_2_ftc->code.'] '.$main_2_ftc->name .'</span></a></li>';
                     //$testing_rslt .= '---['.$main_2_ftc->code.'] '.$main_2_ftc->name .'<br>';
                 }
             }
@@ -501,11 +497,10 @@ function getAllGroupAndLedgers2($terms){
 
         if($data_3 && gettype($data_3) == 'object' && !in_array($data_3->code, $label_4)){
             $label_4[] = $data_3->code;
-            $testing_rslt .= '<li class="select2-results__option" id="select2-chart_of_account_id-result-lx0p-['.$data_3->code.'] '.$data_3->name.'" role="option" aria-disabled="true" data-select2-id="select2-chart_of_account_id-result-lx0p-['.$data_3->code.'] '.$data_3->name.'">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;['.$data_3->code.'] '.$data_3->name.'</li>';
-            //$testing_rslt .= '<li><strong>---['.$data_3->code.'] '.$data_3->name .'</strong></li>';
+            $testing_rslt .= '<li class="disabled"><a role="option" class="dropdown-item disabled" style="color: red !important;" id="bs-select-2-'.$k.'" aria-disabled="true" tabindex="-1"><span class="text ml-6">['.$data_3->code.'] '.$data_3->name.'</span></a></li>';
             if(gettype($main_3) == 'array'){
                 foreach($main_3 as $main_3_ftc){
-                    $testing_rslt .= '<li class="select2-results__option cursor-pointer" data-rid="'.$main_3_ftc->id.'" id="select2-chart_of_account_id-result-iivy-'.$main_3_ftc->id.'" role="option" data-select2-id="select2-chart_of_account_id-result-iivy-'.$main_3_ftc->id.'">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;['.$main_3_ftc->code.'] '.$main_3_ftc->name.'</li>';
+                    $testing_rslt .= '<li rid="'.$main_3_ftc->id.'"><a role="option" class="dropdown-item" id="bs-select-2-'.$k.'" tabindex="0" aria-setsize="591" aria-posinset="'.$main_3_ftc->id.'"><span class="text ml-8">['.$main_3_ftc->code.'] '.$main_3_ftc->name .'</span></a></li>';
                     //$testing_rslt .= '----['.$main_3_ftc->code.'] '.$main_3_ftc->name .'<br>';
                 }
             }

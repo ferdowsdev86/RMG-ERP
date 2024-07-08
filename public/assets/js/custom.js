@@ -332,7 +332,9 @@ Index Of Script
         jQuery('.select2jsMultiSelect').select2({
             tags: true
         });
-        jQuery('select').select2({
+
+        //$('div[class^="first-"]:not(.first-bar)')
+        jQuery('select:not(.picker-false)').select2({
             allowClear: true
         });
 
@@ -648,9 +650,6 @@ Index Of Script
                 }
             });
         });
-
-
-        
     });
 
 })(jQuery);

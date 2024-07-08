@@ -1923,7 +1923,7 @@ class EmployeeController extends Controller
         if (!is_array($request->associate_id) || sizeof($request->associate_id) == 0)
             return response()->json(['idcard'=>'<div class="alert alert-danger">Please Select Associate ID</div>', 'printbutton'=>'']);
 
-
+        // dd($request->all());
         $employees = [];
         $employees = DB::table('hr_as_basic_info AS b')
             ->select(
@@ -1979,13 +1979,13 @@ class EmployeeController extends Controller
             ->whereIn('b.associate_id', $request->associate_id)
             ->get();
 
-        $type = $request->type;
+        $type = $request->type??'en';
         $districts = DB::table('hr_dist')->pluck('dis_name_bn','dis_id');
         $upzillas = DB::table('hr_upazilla')->pluck('upa_name_bn','upa_id');
-        
+        // dd($employees);
         $data['idcard'] = view('hr.common.idcard_view', compact('employees','type','districts','upzillas', 'input'))->render();
        
-
+        
         $data['printbutton'] = "";
         if (strlen($data['idcard'])>1)
         {

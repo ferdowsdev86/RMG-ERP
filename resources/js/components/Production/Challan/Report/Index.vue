@@ -69,12 +69,16 @@
                                         key: 4,
                                         label: 'Rewash',
                                     },
+                                    {
+                                        key: 5,
+                                        label: 'Wash (Outside Sewing)',
+                                    },
                                 ]" label="label" :reduce="(label) => label.key" @input="resetData()" placeholder="Select Challan Type...">
                             </v-select>
                             <label for="challan_type">Challan Type</label>
                         </div>
                     </div>
-                    <div class="col-2 py-0 my-0" v-if="fields.challan_type && [2,4].includes(parseInt(fields.challan_type))">
+                    <div class="col-2 py-0 my-0" v-if="fields.challan_type && [2,4,5].includes(parseInt(fields.challan_type))">
                         <div class="form-group has-float-label ">
                             <v-select id="challan_type" class="select-data has-required" v-model="fields.send_receive"
                                 :options="[
@@ -99,7 +103,7 @@
                             <label for="unit">Unit</label>
                         </div>
                     </div>
-                    <div class="py-0 my-0" :class="fields.challan_type && [2,4].includes(parseInt(fields.challan_type)) ? 'col-6' : 'col-8'">
+                    <div class="py-0 my-0" :class="fields.challan_type && [2,4,5].includes(parseInt(fields.challan_type)) ? 'col-6' : 'col-8'">
                         <div class="form-group text-center pull-right">
                             <button type="button" class="btn btn-success" @click="filter()">
                                 <i class="fa fa-search"></i> Generate
@@ -186,7 +190,7 @@ export default {
                 if (this.fields.to_date == "") {
                     $.notify("To date is required", "error");
                 }
-            } else if(![0,1,2,4].includes(this.fields.challan_type)){
+            } else if(![0,1,2,4,5].includes(this.fields.challan_type)){
                 $.notify("Challan type is required", "error");
             } else if(parseInt(this.fields.challan_type) === 2 && !this.fields.send_receive){
                 $.notify("Status is required", "error");

@@ -6,12 +6,12 @@
    $segment3 = request()->segment(3);
    $segment4 = request()->segment(4);
 @endphp
-
+@if(auth()->user())
 <nav class="iq-sidebar-menu">
    <ul id="iq-sidebar-toggle" class="iq-menu">
       <li>
          <a style="background: #daf0f3;color: #000;">
-            <i class="las la-city "></i>  <span> {!!permitted_units()!!} </span>
+            <i class="las la-city "></i>  <span> {!! permitted_units()??'' !!} </span>
 
          </a>
       </li>
@@ -687,3 +687,4 @@
       
    </ul>
 </nav>
+@endif

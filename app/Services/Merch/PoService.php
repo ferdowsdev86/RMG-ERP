@@ -491,7 +491,7 @@ class PoService
                         $priceExpSp = array_values(array_filter(explode(' ', $priceRemoveEx)));
                         if(count($priceExpSp) > 1){
                             if((float)$priceExpSp[0] != 0 && (float)$priceExpSp[1] != 0){
-                                $summery['selling_fob'] = (float)$priceExpSp[1]/(float)$priceExpSp[0];
+                                $summery['selling_fob'] = round((float)$priceExpSp[1]/(float)$priceExpSp[0], 2);
                             }
                         }
                     }

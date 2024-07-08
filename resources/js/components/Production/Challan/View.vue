@@ -104,7 +104,7 @@
                         <div id="excelArea">
 
                         <p style="text-align: center;margin-top: 12px;font-weight: 800;font-size: large;" v-if="[0,1].includes(parseInt(resultData.master_data.challan_type))">Delivery Challan</p>
-                        <p style="text-align: center;margin-top: 12px;font-weight: 800;font-size: large;" v-else-if="parseInt(resultData.master_data.challan_type) === 2">Wash Delivery Challan</p>
+                        <p style="text-align: center;margin-top: 12px;font-weight: 800;font-size: large;" v-else-if="parseInt(resultData.master_data.challan_type) === 2 || parseInt(resultData.master_data.challan_type) === 5">Wash Delivery Challan</p>
                         <p style="text-align: center;margin-top: 12px;font-weight: 800;font-size: large;" v-else-if="parseInt(resultData.master_data.challan_type) === 4">Rewash Delivery Challan</p>
 
                         <table class="w-100 border-none" style="display: table; line-height: 19px" :border="view_type=='excel' ? 1 : 0 ">
@@ -318,7 +318,7 @@
                                 </tr>
                             </tbody>
                         </table>
-                        <table v-if="[2,4].includes(parseInt(resultData.master_data.challan_type))"
+                        <table v-if="[2,4,5].includes(parseInt(resultData.master_data.challan_type))"
                             class="table table-sm table-bordered table-hover mt-2" style="display: table" >
                             <thead>
                                 <tr style="background: aliceblue">

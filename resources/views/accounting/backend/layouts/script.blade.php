@@ -513,3 +513,39 @@
         }
     }
 </script>
+
+<link rel="stylesheet" href="{{ asset('plugins/selectpicker/bootstrap-select.min.css') }}">
+<script src="{{ asset('plugins/selectpicker/bootstrap-select.min.js') }}"></script>
+<script type="text/javascript">
+$(document).on("keyup", ".bs-searchbox>input[type=search]", function(){
+    var ts = $(this);
+    $.ajax({
+        url: "{{ url('accounting/get-ledgers-by-search') }}",
+        type: "GET",
+        data: {
+            term: ts.val()
+        },
+        beforeSend: function(){
+            
+        },
+        success: function (rsp) {
+            console.log(rsp);
+            ts.parents('.bootstrap-select.show').find('ul.dropdown-menu.show').html(rsp);
+            //ts.parent('.select2-search').next(".select2-results").find(".select2-results__options").html(rsp);
+        },
+        error: function(err){
+            console.log(err);
+        }
+    });
+});
+
+$(document).on("click", ".bootstrap-select ul.dropdown-menu li", function(){
+    var id = $(this).attr('rid');
+    $(this).parents('.bootstrap-select').find('.selectpicker option').each(function(){
+        $(this).prop("selected", false);
+        if($(this).val() == id){
+            $(this).prop("selected", true).change();
+        }
+    });
+});
+</script>

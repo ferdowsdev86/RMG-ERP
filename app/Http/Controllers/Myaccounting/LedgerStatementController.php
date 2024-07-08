@@ -25,9 +25,7 @@ use Illuminate\Support\Facades\Auth;
 class LedgerStatementController extends Controller
 {
     public function search(Request $request){
-        $qry = getAllGroupAndLedgers2($request->term);
-        return $qry;
-        return chartOfAccountsOptions2($qry['groups'], 0, 0, $qry);
+        return getAllGroupAndLedgers2($request->term);
     }
 
     public function get_cost_centers(Request $e){

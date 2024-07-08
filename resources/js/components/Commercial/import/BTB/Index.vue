@@ -176,13 +176,22 @@
             <div class="modal-dialog modal-lg right-modal-width" role="document" >
                 <div class="modal-content">
                     <div class="modal-header">
-                        <a class="view prev_btn-job" @click="dialog = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
-                            <i class="las la-chevron-left"></i>
-                        </a>
-                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ modalTitle }} </h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                        </button>
+                        <div class="row">
+                            <div class="col-md-5 d-flex pb-0">
+                                <a class="view prev_btn-job" @click="dialog = false" data-toggle="tooltip" data-dismiss="modal"
+                                    data-placement="top" title="" data-original-title="Back to BTB List">
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
+                                    {{ modalTitle }}
+                                </h5>
+                            </div>
+                            <div class='col-md-7 pb-0' v-if="warning_msg">
+                                <div class="alert alert-danger alert-dismissible fade show m-0" style="border:1px solid white !important;" role="alert">
+                                    <marquee behavior="scroll" direction="left"><strong>{{warning_msg}}</strong></marquee>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="modal-body" style="padding-top: 0;">
                         <form id="sampleModal">
@@ -1090,6 +1099,7 @@ export default {
             isCheckAll: false,
             total_pi_qty:0,
             total_pi_value:0,
+            warning_msg:'',
             btb_types:[
                 {key:'Regular',value:0},
                 {key:'TT',value:1},
@@ -1345,6 +1355,9 @@ export default {
         "options.filter.buyer_id": function () {
             this.getListData();
         },
+        "fields.file_id": function () {
+            this.filePercentage();
+        },
     },
     created() {
         // this.tableData = this.attributes.btb_master;
@@ -1386,6 +1399,22 @@ export default {
     },
 
     methods: {
+         async filePercentage()
+         {
+            if(this.fields.file_id)
+            {
+                this.warning_msg = '';
+                await axios
+                .get('/commercial/import/btb_list/file-percentage/'+this.fields.file_id)
+                .then((res) => {
+                    this.warning_msg = res.data > 0 ? 'This file has a total usage of  '+res.data+'%' : null;
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+            }
+
+         },
          //Start::DataTable
          async getListData(url) {
             this.options.loader = true;

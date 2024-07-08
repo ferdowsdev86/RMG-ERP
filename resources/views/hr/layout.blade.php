@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/responsive.css?v=2.1') }}" media='screen,print'>
     
 </head>
-<body class="@if(request()->segment(3) =='monthly-attendance-activity' || request()->segment(3) =='salary' || request()->segment(3) =='increment-approval' || request()->segment(3) =='increment-on-approved' || request()->segment(3) =='assessment-approval' || request()->segment(3) =='assessment' || request()->segment(2) =='employee-search' || request()->segment(3) =='attendance-operation' || request()->segment(3) =='monthly-salary-adjustment' || request()->segment(3) =='monthly-salary-adjustment-list' || request()->segment(3) =='recruit' || request()->segment(2) =='reports' || request()->segment(2) =='monthly-salary-audit')) sidebar-main-menu @endif">
+<body class="@if(request()->segment(3) =='monthly-attendance-activity' || request()->segment(1) == 'id-card-access' || request()->segment(3) =='salary' || request()->segment(3) =='increment-approval' || request()->segment(3) =='increment-on-approved' || request()->segment(3) =='assessment-approval' || request()->segment(3) =='assessment' || request()->segment(2) =='employee-search' || request()->segment(3) =='attendance-operation' || request()->segment(3) =='monthly-salary-adjustment' || request()->segment(3) =='monthly-salary-adjustment-list' || request()->segment(3) =='recruit' || request()->segment(2) =='reports' || request()->segment(2) =='monthly-salary-audit'))) sidebar-main-menu @endif">
     <!-- loader Start -->
     <div id="loading">
         <div id="loading-center">
@@ -30,11 +30,14 @@
     </div>
     <!-- loader END -->
     <div id="app">
+      
         <!-- Wrapper Start -->
         <div class="wrapper">
             <!-- Sidebar  -->
+            @if(auth()->user())
             <div class="iq-sidebar">
-              <input type="hidden" value="{{ url('/') }}" id="base_url">
+               <input type="hidden" value="{{ url('/') }}" id="base_url">
+               
                 <div class="iq-sidebar-logo d-flex justify-content-between">
                    <a href="{{ url('/') }}">
                    <img src="{{ asset('images/mbm-logo-w.png') }}" class="img-fluid" alt="MBM">
@@ -53,10 +56,13 @@
                     @include('hr.menu')
                     <div class="p-3"></div>
                 </div>
+                
             </div>
+            @endif
             <!-- Page Content  -->
             <div id="content-page" class="content-page">
                 <!-- TOP Nav Bar -->
+                @if(auth()->user())
                 <div class="iq-top-navbar">
                    <div class="iq-navbar-custom">
                       <div class="iq-sidebar-logo">
@@ -88,13 +94,13 @@
                            
                             <li>
                                <a href="#" class="search-toggle iq-waves-effect d-flex align-items-center">
-                                  @if(auth()->user()->employee)
+                                  @if(auth()->user() && auth()->user()->employee)
                                   <img src='{{ emp_profile_picture(auth()->user()->employee)}}' class="img-fluid rounded mr-3" alt="{{ auth()->user()->name }}" >
                                   @else
                                     <img class="img-fluid rounded mr-3" src="{{ asset('assets/images/user/09.jpg') }} ">
                                   @endif
                                   <div class="caption">
-                                     <h6 class="mb-0 line-height">{{ auth()->user()->name }}</h6>
+                                     <h6 class="mb-0 line-height">{{ auth()->user()?auth()->user()->name:'' }}</h6>
                                      <span class="font-size-12">Available</span>
                                   </div>
                                </a>
@@ -103,10 +109,10 @@
                                   <div class="iq-card shadow-none m-0">
                                      <div class="iq-card-body p-0 ">
                                         <div class="bg-primary p-3">
-                                           <h5 class="mb-0 text-white line-height">Hello {{ auth()->user()->name }}</h5>
+                                           <h5 class="mb-0 text-white line-height">Hello {{ auth()->user()?auth()->user()->name:'' }}</h5>
                                            <span class="text-white font-size-12">Available</span>
                                         </div>
-                                        @if(auth()->user()->employee)
+                                        @if(auth()->user() && auth()->user()->employee)
                                         <a href="{{url('profile')}}" class="iq-sub-card iq-bg-primary-hover">
                                            <div class="media align-items-center">
                                               <div class="rounded iq-card-icon iq-bg-primary">
@@ -151,6 +157,7 @@
                       </nav>
                    </div>
                 </div>
+                @endif
                 {{-- main content --}}
                 <main class="">
                   <div id="main-body" class="container-fluid">
@@ -183,6 +190,7 @@
         </div>
         @include('hr.modal-menu')
         @include('hr.modal_command')
+      
     </div>
     <script src="{{ asset('js/hr_app.js') }}"></script>
     <script src="{{asset('assets/js/all.js')}}"></script>

@@ -65,7 +65,9 @@ class ReconciliationController extends Controller
                 ->keyBy('order_id');
             
             $getBom = DB::table('mr_order_bom_costing_booking as bom')
-                ->select('bom.order_id', 'bom.id as bom_id', DB::raw('(bom.precost_unit_price * ((bom.consumption*bom.extra_percent)/100 + bom.consumption)) AS total_price'), 'bom.precost_unit_price as unit_price')
+                ->select('bom.order_id', 'bom.id as bom_id','bom.precost_unit_price', 'bom.consumption', 'bom.extra_percent'
+                    //DB::raw('(bom.precost_unit_price * ((bom.consumption*bom.extra_percent)/100 + bom.consumption)) AS total_price'), 'bom.precost_unit_price as unit_price'
+                )
                 ->whereIn('bom.order_id', $input['order_ids'])
                 // ->where('bom.precost_fob', '>', 0)
                 ->get()
@@ -109,6 +111,10 @@ class ReconciliationController extends Controller
                     $postCm = 0;
                     // dd($getBom[$ord_id], $piData);
                     foreach ($getBom[$ord_id] as $key => $value) {
+                        $extraQty = ($value->consumption * $value->extra_percent)/100;
+                        $unit_consumption = number_format((float)$extraQty + $value->consumption, 4, '.', '');
+                        $value->total_price = number_format((float)($unit_consumption * $value->precost_unit_price), 4, '.', '');
+
                         $prePrice = isset($piData[$value->bom_id])?$piData[$value->bom_id]['total_price']:0;
                         $postCm += round(round($value->total_price, 4) - round($prePrice, 4), 4);
                     }

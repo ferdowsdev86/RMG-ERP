@@ -1479,4 +1479,14 @@ class BTBController extends Controller
         }
     }
 
+    public function filePercentage(int $file_id)
+    {
+        $sales_contract_value = collect(SalesContract::with('last_locked_amend')->where('file_no_id', $file_id)->get())->map(function($q){
+            return number_format(optional($q->last_locked_amend)->contract_value,2,'.','');
+        })->sum();
+        $btb_value = BTBMaster::where('file_id', $file_id)->sum('total_amend_amount');
+        $percentage = $sales_contract_value > 0 && $btb_value > 0 ? number_format(($btb_value/$sales_contract_value) * 100,2,'.','') : 0;
+        return response()->json($percentage);
+    }
+
 }

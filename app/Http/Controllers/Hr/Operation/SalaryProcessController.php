@@ -522,8 +522,6 @@ class SalaryProcessController extends Controller
                     // dd($aduitHistory);
                 }
             }
-            // $this->salary->makeHrSalaryProvisionJournal($aduitHistory);
-            // dd($d);
             $data['type'] = 'success';
             $data['message'] = 'Audit Successfully Done';
             $unit = $input['unit'];

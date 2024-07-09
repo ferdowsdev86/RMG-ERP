@@ -2018,9 +2018,10 @@ class OrderController extends Controller
 
             // bom and costing information;
             $poBomNCosting = DB::table("mr_order_bom_costing_booking as bom")
-                ->select('bom.*', DB::raw('(bom.precost_unit_price * ((bom.consumption*bom.extra_percent)/100 + bom.consumption)) AS total_price'))
+                // ->select('bom.*', DB::raw('(bom.precost_unit_price * ((bom.consumption*bom.extra_percent)/100 + bom.consumption)) AS total_price'))
                 ->where("order_id", $id)
                 ->get();
+            
             // pi
             $getPI = DB::table('cm_pi_details as pd')
                 ->select('pd.pi_qty', 'pd.pi_value', 'pd.mr_order_bom_costing_booking_id as bom_id', 'pd.consumption', 'pm.pi_no', 'pm.id')
@@ -2067,7 +2068,10 @@ class OrderController extends Controller
                     $q["sup_type"] = $supplier[$q["mr_supplier_sup_id"]]->sup_type ?? "";
                     $q["status"] = $supplier[$q["mr_supplier_sup_id"]]->status ?? "";
                     $q["unit_id"] = $supplier[$q["mr_supplier_sup_id"]]->unit_id ?? "";
-
+                    $extraQty = ($q['consumption'] * $q['extra_percent'])/100;
+                    $unit_consumption = number_format((float)$extraQty + $q['consumption'], 4, '.', '');
+                    $q['total_price'] = number_format((float)($unit_consumption * $q['precost_unit_price']), 4, '.', '');
+                    
                     $q["art_name"] = $article[$q["mr_article_id"]]->art_name ?? "";
                     $q["composition"] = $article[$q["mr_article_id"]]->composition ?? "";
                     $q["construction"] = $article[$q["mr_article_id"]]->construction ?? "";

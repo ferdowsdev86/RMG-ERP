@@ -420,12 +420,12 @@ class HourlyProductionOutputService extends BaseService
                     'status' => $request['status']??null
                 ]);
                 // save wash data
-                if(isset($request['wash_prod_id']) && $request['wash_prod_id'] != ''){
+                /*if(isset($request['wash_prod_id']) && $request['wash_prod_id'] != ''){
                     $washProduction = DailyProduction::find($request['wash_prod_id']);
                     // dd($washProduction);
                     $washProduction->prod_qty += 1;
                     $washProduction->save();
-                }
+                }*/
             }
             if(isset($request['total_qty'])){
                 $totalQty = ((int)$request['total_qty'] + 1)??1;

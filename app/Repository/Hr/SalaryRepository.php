@@ -813,39 +813,7 @@ class SalaryRepository implements SalaryInterface
     public function makeHrSalaryProvisionJournal($request='')
     {
         $getSalary = $this->getSalaryByMonthForUnitJournal($request);
-        
-        $sum  = (object)[];
-        // $sum->totalOt           = $getSalary->where('ot_status', 1)->count();
-        // $sum->totalNonot        = $getSalary->where('ot_status', 0)->count();
-        // $sum->totalOtHour       = $getSalary->where('ot_status', 1)->sum('ot_hour');
-        // $sum->totalGrossPay     = $getSalary->sum('gross');
-        $sum->totalOtAdjust     = $getSalary->where('ot_status', 1)->sum('others_adjust')??0;
-        $sum->totalNonOtAdjust  = $getSalary->where('ot_status', 0)->sum('others_adjust')??0;
-        $sum->totalNonotAmount  = $getSalary->where('ot_status', 0)->sum('total_payable')-$sum->totalNonOtAdjust;
-        $sum->totalSalary       = $getSalary->sum('total_payable');
-        $sum->tSalaryPayable    = $getSalary->sum('salary_payable');
-        $sum->totalCashSalary   = $getSalary->sum('cash_payable');
-        $sum->totalBankSalary   = $getSalary->sum('bank_payable');
-        $sum->totalStamp        = $getSalary->sum('stamp');
-        $sum->totalTax          = $getSalary->sum('tds');
-        $sum->totalEmployees    = $getSalary->count();
-        $sum->totalAdjust       = $getSalary->sum('others_adjust')??0;
-        $sum->totalOTHourAmount = $getSalary->sum(function ($s) {
-                                    return ($s->ot_hour * $s->ot_rate);
-                                });
-        $sum->totalAttBonus     = $getSalary->sum('attendance_bonus')??0;
-        $sum->totalOtAmount     = $getSalary->where('ot_status', 1)->sum('total_payable') - ($sum->totalOTHourAmount+$sum->totalOtAdjust + $sum->totalAttBonus);
-        $sum->totalIncentive    = $getSalary->sum('incentive_adjust')??0;
-        $sum->totalTiffinAmount = $getSalary->sum('tiffin_adjust')??0;
-        $sum->totalDinnerAmount = $getSalary->sum('dinner_adjust')??0;
-        $sum->totalIftarAmount  = $getSalary->sum('iftar_adjust')??0;
-        // department wise staff
-        $sum->factoryOtherAdj = $getSalary->where('ot_status', 0)->where('department_id', 65)->sum('others_adjust')??0; // 65 department production
-        $sum->mktOtherAdj = $getSalary->where('ot_status', 0)->where('department_id', 53)->sum('others_adjust')??0; // 53 department MARKETING & MERCHANDISING
-        $sum->adminOtherAdj = $getSalary->where('ot_status', 0)->whereNotIn('department_id', [65, 53])->sum('others_adjust')??0;
-        $sum->factoryAmount = $getSalary->where('ot_status', 0)->where('department_id', 65)->sum('total_payable')-$sum->factoryOtherAdj??0;
-        $sum->mktAmount = $getSalary->where('ot_status', 0)->where('department_id', 53)->sum('total_payable')-$sum->mktOtherAdj??0;
-        $sum->adminAmount = $getSalary->where('ot_status', 0)->whereNotIn('department_id', [65, 53])->sum('total_payable')-$sum->adminOtherAdj??0;
+        $sum = $this->summaryForAllJournal($getSalary);
         // 
         $getUnit = unit_by_id();
         // check already exists
@@ -963,35 +931,7 @@ class SalaryRepository implements SalaryInterface
     public function makeHrSalaryActualJournal($request='')
     {
         $getSalary = $this->getSalaryByMonthForUnitJournal($request);
-        
-        $sum  = (object)[];
-        $sum->totalOtAdjust     = $getSalary->where('ot_status', 1)->sum('others_adjust')??0;
-        $sum->totalNonOtAdjust  = $getSalary->where('ot_status', 0)->sum('others_adjust')??0;
-        $sum->totalNonotAmount  = $getSalary->where('ot_status', 0)->sum('total_payable')-$sum->totalNonOtAdjust;
-        $sum->totalSalary       = $getSalary->sum('total_payable');
-        $sum->tSalaryPayable    = $getSalary->sum('salary_payable');
-        $sum->totalCashSalary   = $getSalary->sum('cash_payable');
-        $sum->totalBankSalary   = $getSalary->sum('bank_payable');
-        $sum->totalStamp        = $getSalary->sum('stamp');
-        $sum->totalTax          = $getSalary->sum('tds');
-        $sum->totalEmployees    = $getSalary->count();
-        $sum->totalAdjust       = $getSalary->sum('others_adjust')??0;
-        $sum->totalOTHourAmount = $getSalary->sum(function ($s) {
-                                    return ($s->ot_hour * $s->ot_rate);
-                                });
-        $sum->totalAttBonus     = $getSalary->sum('attendance_bonus')??0;
-        $sum->totalOtAmount     = $getSalary->where('ot_status', 1)->sum('total_payable') - ($sum->totalOTHourAmount+$sum->totalOtAdjust + $sum->totalAttBonus);
-        $sum->totalIncentive    = $getSalary->sum('incentive_adjust')??0;
-        $sum->totalTiffinAmount = $getSalary->sum('tiffin_adjust')??0;
-        $sum->totalDinnerAmount = $getSalary->sum('dinner_adjust')??0;
-        $sum->totalIftarAmount  = $getSalary->sum('iftar_adjust')??0;
-        // department wise staff
-        $sum->factoryOtherAdj = $getSalary->where('ot_status', 0)->where('department_id', 65)->sum('others_adjust')??0; // 65 department production
-        $sum->mktOtherAdj = $getSalary->where('ot_status', 0)->where('department_id', 53)->sum('others_adjust')??0; // 53 department MARKETING & MERCHANDISING
-        $sum->adminOtherAdj = $getSalary->where('ot_status', 0)->whereNotIn('department_id', [65, 53])->sum('others_adjust')??0;
-        $sum->factoryAmount = $getSalary->where('ot_status', 0)->where('department_id', 65)->sum('total_payable')-$sum->factoryOtherAdj??0;
-        $sum->mktAmount = $getSalary->where('ot_status', 0)->where('department_id', 53)->sum('total_payable')-$sum->mktOtherAdj??0;
-        $sum->adminAmount = $getSalary->where('ot_status', 0)->whereNotIn('department_id', [65, 53])->sum('total_payable')-$sum->adminOtherAdj??0;
+        $sum = $this->summaryForAllJournal($getSalary);
         // bank part
         $sum->bankOtAdjust     = $getSalary->where('ot_status', 1)->where('pay_status', '!=', 1)->sum('others_adjust')??0;
         $sum->bankOTHourAmount = $getSalary->where('ot_status', 1)->where('pay_status', '!=', 1)->sum(function ($s) {
@@ -1007,8 +947,9 @@ class SalaryRepository implements SalaryInterface
         $sum->bankFactoryAmount = $getSalary->where('ot_status', 0)->where('department_id', 65)->sum('bank_payable')??0;
         $sum->bankMktAmount = $getSalary->where('ot_status', 0)->where('department_id', 53)->sum('bank_payable')??0;
         $sum->bankAdminAmount = $getSalary->where('ot_status', 0)->whereNotIn('department_id', [65, 53])->sum('bank_payable')??0;
-        dd($sum);
+        
         // get provision journal
+        // Retrieve system exchange rates and cost centers
         $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
         $costCenters = [
             'prod' => $this->financeService->cost_center_by_unit_dept($request['unit_id'], 65),
@@ -1016,6 +957,7 @@ class SalaryRepository implements SalaryInterface
             'mkt' => $this->financeService->cost_center_by_unit_dept($request['unit_id'], 53),
         ];
 
+        // Validate cost centers
         foreach ($costCenters as $key => $costCenter) {
             if ($costCenter === null) {
                 return [
@@ -1024,683 +966,22 @@ class SalaryRepository implements SalaryInterface
                 ];
             }
         }
+
+        // Fetch provisions
         $getProvision = DB::table('pms.entries')
             ->select('debit', 'credit', 'notes')
-            ->whereJsonContains('json_details', [['key' => 'unit_id','value' => $request['unit_id']],['key' => 'month','value' => $request['year_month']],['key' => 'category','value' => 'provision']])
+            ->whereJsonContains('json_details', [
+                ['key' => 'unit_id', 'value' => $request['unit_id']],
+                ['key' => 'month', 'value' => $request['year_month']],
+                ['key' => 'category', 'value' => 'provision']
+            ])
             ->get()
             ->keyBy('notes');
+
+        // Set provision data
         $provisions = $this->setProvisionData($sum, $costCenters);
-        //journal
-        $journalInfo = [
-            'unit_name' => $getUnit[$request['unit_id']]['hr_unit_short_name'],
-            'unit_id' => $request['unit_id'],
-            'year_month' => $request['year_month'],
-            'exchange_rate_id' => $systemExchangeRates->id,
-        ];
-        
-        // wages
-        if($sum->totalOtAmount > 0){
-            if(!isset($getProvision['Wages'])){
-                // provision
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Wages';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('501010201')->id;
-                $journalInfo['debit'][0]['debit_amount'] = $sum->totalOtAmount;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('302030202')->id;
-                $journalInfo['credit'][0]['credit_amount'] = $sum->totalOtAmount;
-                $journalInfo['amount'] = $sum->totalOtAmount;
-                $journalInfo['cost_centre_id'] = $costCenterProd->id;
-                $journalInfo['company_id'] = $costCenterProd->company_id??0;
-                $journalInfo['date'] = date('Y-m-t H:i:s', strtotime("{$request['year_month']}-01 ".date('H:i:s')));
-                $journalInfo['category'] = 'provision';
-                $this->processHrSalaryJournal($journalInfo);
-                // actual
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Wages';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('302030202')->id;
-                $journalInfo['debit'][0]['debit_amount'] = $sum->totalOtAmount;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('bankAcc')->id; // bank wages
-                $journalInfo['credit'][0]['credit_amount'] = $sum->bankOtAmount;
-                $remainOtAmount = $sum->totalOtAmount - $sum->bankOtAmount;
-                if($remainOtAmount > 10){
-                    $journalInfo['credit'][1]['credit_account_id'] = coa_info('cashOnHand')->id; // cash wages
-                    $journalInfo['credit'][1]['credit_amount'] = $remainOtAmount;
-                }
-                $journalInfo['amount'] = $sum->totalOtAmount;
-                $journalInfo['cost_centre_id'] = $costCenterProd->id;
-                $journalInfo['company_id'] = $costCenterProd->company_id??0;
-                $journalInfo['date'] = date('Y-m-d H:i:s');
-                $journalInfo['category'] = 'actual';
-                $this->processHrSalaryJournal($journalInfo);
-            }else{
-                // actual
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Wages';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('302030202')->id;
-                $journalInfo['debit'][0]['debit_amount'] = $getProvision['Wages']->debit;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('bankAcc')->id; // bank wages
-                $journalInfo['credit'][0]['credit_amount'] = $sum->bankOtAmount;
-                $remainOtAmount = $sum->totalOtAmount - $sum->bankOtAmount;
-                $provisionRemain = $getProvision['Wages']->debit - $sum->totalOtAmount;
-                if($remainOtAmount > 10){
-                    $journalInfo['credit'][1]['credit_account_id'] = coa_info('cashOnHand')->id; // cash wages
-                    $journalInfo['credit'][1]['credit_amount'] = $remainOtAmount;
-                }
-                if($provisionRemain < 0){
-                    $journalInfo['debit'][2]['debit_account_id'] = coa_info('501010201')->id;
-                    $journalInfo['debit'][2]['debit_amount'] = abs($provisionRemain);
-                }else{
-                    $journalInfo['credit'][2]['credit_account_id'] = coa_info('501010201')->id;
-                    $journalInfo['credit'][2]['credit_amount'] = abs($provisionRemain);
-                }
-                $journalInfo['amount'] = $sum->totalOtAmount;
-                $journalInfo['cost_centre_id'] = $costCenterProd->id;
-                $journalInfo['company_id'] = $costCenterProd->company_id??0;
-                $journalInfo['date'] = date('Y-m-d H:i:s');
-                $journalInfo['category'] = 'actual';
-                $this->processHrSalaryJournal($journalInfo);
-            }
-        }
-        // OT
-        if($sum->totalOTHourAmount > 0){
-            if(!isset($getProvision['OT'])){
-                // provision
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'OT';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('501010202')->id;
-                $journalInfo['debit'][0]['debit_amount'] = $sum->totalOTHourAmount;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('302030203')->id;
-                $journalInfo['credit'][0]['credit_amount'] = $sum->totalOTHourAmount;
-                $journalInfo['amount'] = $sum->totalOTHourAmount;
-                $journalInfo['cost_centre_id'] = $costCenterProd->id;
-                $journalInfo['company_id'] = $costCenterProd->company_id??0;
-                $journalInfo['date'] = date('Y-m-t H:i:s', strtotime("{$request['year_month']}-01 ".date('H:i:s')));
-                $journalInfo['category'] = 'provision';
-                $this->processHrSalaryJournal($journalInfo);
-                // actual
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'OT';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('302030203')->id;
-                $journalInfo['debit'][0]['debit_amount'] = $sum->totalOTHourAmount;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('bankAcc')->id; // bank ot
-                $journalInfo['credit'][0]['credit_amount'] = $sum->bankOTHourAmount;
-                $remainOtHourAmount = $sum->totalOTHourAmount - $sum->bankOTHourAmount;
-                if($remainOtHourAmount > 10){
-                    $journalInfo['credit'][1]['credit_account_id'] = coa_info('cashOnHand')->id; // cash ot
-                    $journalInfo['credit'][1]['credit_amount'] = $remainOtHourAmount;
-                }
-                $journalInfo['amount'] = $sum->totalOTHourAmount;
-                $journalInfo['cost_centre_id'] = $costCenterProd->id;
-                $journalInfo['company_id'] = $costCenterProd->company_id??0;
-                $journalInfo['date'] = date('Y-m-d H:i:s');
-                $journalInfo['category'] = 'actual';
-                $this->processHrSalaryJournal($journalInfo);
-            }else{
-                // actual
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'OT';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('302030203')->id;
-                $journalInfo['debit'][0]['debit_amount'] = $getProvision['OT']->debit;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('bankAcc')->id; // bank wages
-                $journalInfo['credit'][0]['credit_amount'] = $sum->bankOTHourAmount;
-                $remainOtAmount = $sum->totalOTHourAmount - $sum->bankOTHourAmount;
-                $provisionRemain = $getProvision['OT']->debit - $sum->totalOTHourAmount;
-                if($remainOtAmount > 10){
-                    $journalInfo['credit'][1]['credit_account_id'] = coa_info('cashOnHand')->id; // cash wages
-                    $journalInfo['credit'][1]['credit_amount'] = $remainOtAmount;
-                }
-                if($provisionRemain < 0){
-                    $journalInfo['debit'][2]['debit_account_id'] = coa_info('501010202')->id;
-                    $journalInfo['debit'][2]['debit_amount'] = abs($provisionRemain);
-                }else{
-                    $journalInfo['credit'][2]['credit_account_id'] = coa_info('501010202')->id;
-                    $journalInfo['credit'][2]['credit_amount'] = abs($provisionRemain);
-                }
-                $journalInfo['amount'] = $sum->totalOTHourAmount;
-                $journalInfo['cost_centre_id'] = $costCenterProd->id;
-                $journalInfo['company_id'] = $costCenterProd->company_id??0;
-                $journalInfo['date'] = date('Y-m-d H:i:s');
-                $journalInfo['category'] = 'actual';
-                $this->processHrSalaryJournal($journalInfo);
-            }
-        }
-        // Salary for factory
-        if($sum->factoryAmount > 0){
-            if(!isset($getProvision['Salary for Factory'])){
-                // provision
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Salary for Factory';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('501010301')->id; // factory
-                $journalInfo['debit'][0]['debit_amount'] = $sum->factoryAmount;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('302030201')->id;
-                $journalInfo['credit'][0]['credit_amount'] = $sum->factoryAmount;
-                $journalInfo['amount'] = $sum->factoryAmount;
-                $journalInfo['cost_centre_id'] = $costCenterProd->id;
-                $journalInfo['company_id'] = $costCenterProd->company_id??0;
-                $journalInfo['date'] = date('Y-m-t H:i:s', strtotime("{$request['year_month']}-01 ".date('H:i:s')));
-                $journalInfo['category'] = 'provision';
-                $this->processHrSalaryJournal($journalInfo);
-                // actual 
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Salary for Factory';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('302030201')->id; // factory
-                $journalInfo['debit'][0]['debit_amount'] = $sum->factoryAmount;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('bankAcc')->id; // bank ot
-                $journalInfo['credit'][0]['credit_amount'] = $sum->bankFactoryAmount;
-                $remainFactoryAmount = $sum->factoryAmount - $sum->bankFactoryAmount;
-                if($remainFactoryAmount > 10){
-                    $journalInfo['credit'][1]['credit_account_id'] = coa_info('cashOnHand')->id; // cash ot
-                    $journalInfo['credit'][1]['credit_amount'] = $remainFactoryAmount;
-                }
-                $journalInfo['amount'] = $sum->factoryAmount;
-                $journalInfo['cost_centre_id'] = $costCenterProd->id;
-                $journalInfo['company_id'] = $costCenterProd->company_id??0;
-                $journalInfo['date'] = date('Y-m-d H:i:s');
-                $journalInfo['category'] = 'actual';
-                $this->processHrSalaryJournal($journalInfo);
-            }else{
-                // actual
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Salary for Factory';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('302030201')->id;
-                $journalInfo['debit'][0]['debit_amount'] = $getProvision['Salary for Factory']->debit;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('bankAcc')->id; // bank wages
-                $journalInfo['credit'][0]['credit_amount'] = $sum->bankFactoryAmount;
-                $remainFactoryAmount = $sum->factoryAmount - $sum->bankFactoryAmount;
-                $provisionRemain = $getProvision['Salary for Factory']->debit - $sum->factoryAmount;
-                if($remainFactoryAmount > 10){
-                    $journalInfo['credit'][1]['credit_account_id'] = coa_info('cashOnHand')->id; // cash wages
-                    $journalInfo['credit'][1]['credit_amount'] = $remainFactoryAmount;
-                }
-                if($provisionRemain < 0){
-                    $journalInfo['debit'][2]['debit_account_id'] = coa_info('501010301')->id;
-                    $journalInfo['debit'][2]['debit_amount'] = abs($provisionRemain);
-                }else{
-                    $journalInfo['credit'][2]['credit_account_id'] = coa_info('501010301')->id;
-                    $journalInfo['credit'][2]['credit_amount'] = abs($provisionRemain);
-                }
-                $journalInfo['amount'] = $sum->factoryAmount;
-                $journalInfo['cost_centre_id'] = $costCenterProd->id;
-                $journalInfo['company_id'] = $costCenterProd->company_id??0;
-                $journalInfo['date'] = date('Y-m-d H:i:s');
-                $journalInfo['category'] = 'actual';
-                $this->processHrSalaryJournal($journalInfo);
-            }
-        }
-        // Salary for General and administrative
-        if($sum->adminAmount > 0){
-            if(!isset($getProvision['Salary for Admin'])){
-                // provision
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Salary for Admin';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('5020101')->id; // admin
-                $journalInfo['debit'][0]['debit_amount'] = $sum->adminAmount;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('302030201')->id;
-                $journalInfo['credit'][0]['credit_amount'] = $sum->adminAmount;
-                $journalInfo['amount'] = $sum->adminAmount;
-                $journalInfo['cost_centre_id'] = $costCenterHr->id;
-                $journalInfo['company_id'] = $costCenterHr->company_id??0;
-                $journalInfo['date'] = date('Y-m-t H:i:s', strtotime("{$request['year_month']}-01 ".date('H:i:s')));
-                $journalInfo['category'] = 'provision';
-                $this->processHrSalaryJournal($journalInfo);
-                // actual 
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Salary for Admin';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('302030201')->id; // factory
-                $journalInfo['debit'][0]['debit_amount'] = $sum->adminAmount;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('bankAcc')->id; // bank ot
-                $journalInfo['credit'][0]['credit_amount'] = $sum->bankAdminAmount;
-                $remainadminAmount = $sum->adminAmount - $sum->bankAdminAmount;
-                if($remainadminAmount > 10){
-                    $journalInfo['credit'][1]['credit_account_id'] = coa_info('cashOnHand')->id; // cash ot
-                    $journalInfo['credit'][1]['credit_amount'] = $remainadminAmount;
-                }
-                $journalInfo['amount'] = $sum->adminAmount;
-                $journalInfo['cost_centre_id'] = $costCenterHr->id;
-                $journalInfo['company_id'] = $costCenterHr->company_id??0;
-                $journalInfo['date'] = date('Y-m-d H:i:s');
-                $journalInfo['category'] = 'actual';
-                $this->processHrSalaryJournal($journalInfo);
-            }else{
-                // actual
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Salary for Admin';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('302030201')->id;
-                $journalInfo['debit'][0]['debit_amount'] = $getProvision['Salary for Admin']->debit;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('bankAcc')->id; // bank wages
-                $journalInfo['credit'][0]['credit_amount'] = $sum->bankadminAmount;
-                $remainadminAmount = $sum->adminAmount - $sum->bankadminAmount;
-                $provisionRemain = $getProvision['Salary for Admin']->debit - $sum->adminAmount;
-                if($remainadminAmount > 10){
-                    $journalInfo['credit'][1]['credit_account_id'] = coa_info('cashOnHand')->id; // cash wages
-                    $journalInfo['credit'][1]['credit_amount'] = $remainadminAmount;
-                }
-                if($provisionRemain < 0){
-                    $journalInfo['debit'][2]['debit_account_id'] = coa_info('5020101')->id;
-                    $journalInfo['debit'][2]['debit_amount'] = abs($provisionRemain);
-                }else{
-                    $journalInfo['credit'][2]['credit_account_id'] = coa_info('5020101')->id;
-                    $journalInfo['credit'][2]['credit_amount'] = abs($provisionRemain);
-                }
-                $journalInfo['amount'] = $sum->adminAmount;
-                $journalInfo['cost_centre_id'] = $costCenterHr->id;
-                $journalInfo['company_id'] = $costCenterHr->company_id??0;
-                $journalInfo['date'] = date('Y-m-d H:i:s');
-                $journalInfo['category'] = 'actual';
-                $this->processHrSalaryJournal($journalInfo);
-            }
-        }
-        // Salary for Selling and distribution
-        if($sum->mktAmount > 0){
-            if(!isset($getProvision['Salary for MKT'])){
-                // provision
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Salary for MKT';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('5020201')->id; // mkt
-                $journalInfo['debit'][0]['debit_amount'] = $sum->mktAmount;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('302030201')->id;
-                $journalInfo['credit'][0]['credit_amount'] = $sum->mktAmount;
-                $journalInfo['amount'] = $sum->mktAmount;
-                $journalInfo['cost_centre_id'] = $costCenterMkt->id;
-                $journalInfo['company_id'] = $costCenterMkt->company_id??0;
-                $journalInfo['date'] = date('Y-m-t H:i:s', strtotime("{$request['year_month']}-01 ".date('H:i:s')));
-                $journalInfo['category'] = 'provision';
-                $this->processHrSalaryJournal($journalInfo);
-                // actual 
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Salary for MKT';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('302030201')->id; // factory
-                $journalInfo['debit'][0]['debit_amount'] = $sum->mktAmount;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('bankAcc')->id; // bank ot
-                $journalInfo['credit'][0]['credit_amount'] = $sum->bankMktAmount;
-                $remainmktAmount = $sum->mktAmount - $sum->bankMktAmount;
-                if($remainmktAmount > 10){
-                    $journalInfo['credit'][1]['credit_account_id'] = coa_info('cashOnHand')->id; // cash ot
-                    $journalInfo['credit'][1]['credit_amount'] = $remainmktAmount;
-                }
-                $journalInfo['amount'] = $sum->mktAmount;
-                $journalInfo['cost_centre_id'] = $costCenterMkt->id;
-                $journalInfo['company_id'] = $costCenterMkt->company_id??0;
-                $journalInfo['date'] = date('Y-m-d H:i:s');
-                $journalInfo['category'] = 'actual';
-                $this->processHrSalaryJournal($journalInfo);
-            }else{
-                // actual
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Salary for MKT';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('302030201')->id;
-                $journalInfo['debit'][0]['debit_amount'] = $getProvision['Salary for MKT']->debit;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('bankAcc')->id; // bank wages
-                $journalInfo['credit'][0]['credit_amount'] = $sum->bankMktAmount;
-                $remainmktAmount = $sum->mktAmount - $sum->bankMktAmount;
-                $provisionRemain = $getProvision['Salary for MKT']->debit - $sum->mktAmount;
-                if($remainmktAmount > 10){
-                    $journalInfo['credit'][1]['credit_account_id'] = coa_info('cashOnHand')->id; // cash wages
-                    $journalInfo['credit'][1]['credit_amount'] = $remainmktAmount;
-                }
-                if($provisionRemain < 0){
-                    $journalInfo['debit'][2]['debit_account_id'] = coa_info('5020201')->id;
-                    $journalInfo['debit'][2]['debit_amount'] = abs($provisionRemain);
-                }else{
-                    $journalInfo['credit'][2]['credit_account_id'] = coa_info('5020201')->id;
-                    $journalInfo['credit'][2]['credit_amount'] = abs($provisionRemain);
-                }
-                $journalInfo['amount'] = $sum->mktAmount;
-                $journalInfo['cost_centre_id'] = $costCenterMkt->id;
-                $journalInfo['company_id'] = $costCenterMkt->company_id??0;
-                $journalInfo['date'] = date('Y-m-d H:i:s');
-                $journalInfo['category'] = 'actual';
-                $this->processHrSalaryJournal($journalInfo);
-            }
-        }
-        
-        // Attendance Bonus
-        if($sum->totalAttBonus > 0){
-            if(!isset($getProvision['Attendance Bonus'])){
-                // provision
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Attendance Bonus';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('501010209')->id;
-                $journalInfo['debit'][0]['debit_amount'] = $sum->totalAttBonus;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('302030205')->id;
-                $journalInfo['credit'][0]['credit_amount'] = $sum->totalAttBonus;
-                $journalInfo['amount'] = $sum->totalAttBonus;
-                $journalInfo['cost_centre_id'] = $costCenterProd->id;
-                $journalInfo['company_id'] = $costCenterProd->company_id??0;
-                $journalInfo['date'] = date('Y-m-t H:i:s', strtotime("{$request['year_month']}-01 ".date('H:i:s')));
-                $journalInfo['category'] = 'provision';
-                $this->processHrSalaryJournal($journalInfo);
-                // actual 
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Attendance Bonus';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('302030205')->id; // factory
-                $journalInfo['debit'][0]['debit_amount'] = $sum->totalAttBonus;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('bankAcc')->id; // bank ot
-                $journalInfo['credit'][0]['credit_amount'] = $sum->bankAttBonus;
-                $remaintotalAttBonus = $sum->totalAttBonus - $sum->bankAttBonus;
-                if($remaintotalAttBonus > 10){
-                    $journalInfo['credit'][1]['credit_account_id'] = coa_info('cashOnHand')->id; // cash ot
-                    $journalInfo['credit'][1]['credit_amount'] = $remaintotalAttBonus;
-                }
-                $journalInfo['amount'] = $sum->totalAttBonus;
-                $journalInfo['cost_centre_id'] = $costCenterProd->id;
-                $journalInfo['company_id'] = $costCenterProd->company_id??0;
-                $journalInfo['date'] = date('Y-m-d H:i:s');
-                $journalInfo['category'] = 'actual';
-                $this->processHrSalaryJournal($journalInfo);
-            }else{
-                // actual
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Attendance Bonus';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('302030205')->id;
-                $journalInfo['debit'][0]['debit_amount'] = $sum->totalAttBonus;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('bankAcc')->id; // bank wages
-                $journalInfo['credit'][0]['credit_amount'] = $sum->bankAttBonus;
-                $remaintotalAttBonus = $sum->totalAttBonus - $sum->bankAttBonus;
-                $provisionRemain = $getProvision['Attendance Bonus']->debit - $sum->totalAttBonus;
-                if($remaintotalAttBonus > 10){
-                    $journalInfo['credit'][1]['credit_account_id'] = coa_info('cashOnHand')->id; // cash wages
-                    $journalInfo['credit'][1]['credit_amount'] = $remaintotalAttBonus;
-                }
-                if($provisionRemain < 0){
-                    $journalInfo['debit'][2]['debit_account_id'] = coa_info('501010209')->id;
-                    $journalInfo['debit'][2]['debit_amount'] = abs($provisionRemain);
-                }else{
-                    $journalInfo['credit'][2]['credit_account_id'] = coa_info('501010209')->id;
-                    $journalInfo['credit'][2]['credit_amount'] = abs($provisionRemain);
-                }
-                $journalInfo['amount'] = $sum->totalAttBonus;
-                $journalInfo['cost_centre_id'] = $costCenterProd->id;
-                $journalInfo['company_id'] = $costCenterProd->company_id??0;
-                $journalInfo['date'] = date('Y-m-d H:i:s');
-                $journalInfo['category'] = 'actual';
-                $this->processHrSalaryJournal($journalInfo);
-            }
-        }
-        // Production Incentive
-        if($sum->totalIncentive > 0){
-            if(!isset($getProvision['Production Incentive'])){
-                // provision
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Production Incentive';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('501010203')->id;
-                $journalInfo['debit'][0]['debit_amount'] = $sum->totalIncentive;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('302030204')->id;
-                $journalInfo['credit'][0]['credit_amount'] = $sum->totalIncentive;
-                $journalInfo['amount'] = $sum->totalIncentive;
-                $journalInfo['cost_centre_id'] = $costCenterProd->id;
-                $journalInfo['company_id'] = $costCenterProd->company_id??0;
-                $journalInfo['date'] = date('Y-m-t H:i:s', strtotime("{$request['year_month']}-01 ".date('H:i:s')));
-                $journalInfo['category'] = 'provision';
-                $this->processHrSalaryJournal($journalInfo);
-                // actual 
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Production Incentive';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('302030204')->id; // factory
-                $journalInfo['debit'][0]['debit_amount'] = $sum->totalIncentive;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('bankAcc')->id; // bank ot
-                $journalInfo['credit'][0]['credit_amount'] = $sum->bankIncentive;
-                $remaintotalIncentive = $sum->totalIncentive - $sum->bankIncentive;
-                if($remaintotalIncentive > 10){
-                    $journalInfo['credit'][1]['credit_account_id'] = coa_info('cashOnHand')->id; // cash ot
-                    $journalInfo['credit'][1]['credit_amount'] = $remaintotalIncentive;
-                }
-                $journalInfo['amount'] = $sum->totalIncentive;
-                $journalInfo['cost_centre_id'] = $costCenterProd->id;
-                $journalInfo['company_id'] = $costCenterProd->company_id??0;
-                $journalInfo['date'] = date('Y-m-d H:i:s');
-                $journalInfo['category'] = 'actual';
-                $this->processHrSalaryJournal($journalInfo);
-            }else{
-                // actual
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Production Incentive';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('302030204')->id;
-                $journalInfo['debit'][0]['debit_amount'] = $sum->totalIncentive;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('bankAcc')->id; // bank wages
-                $journalInfo['credit'][0]['credit_amount'] = $sum->bankIncentive;
-                $remaintotalIncentive = $sum->totalIncentive - $sum->bankIncentive;
-                $provisionRemain = $getProvision['Production Incentive']->debit - $sum->totalIncentive;
-                if($remaintotalIncentive > 10){
-                    $journalInfo['credit'][1]['credit_account_id'] = coa_info('cashOnHand')->id; // cash wages
-                    $journalInfo['credit'][1]['credit_amount'] = $remaintotalIncentive;
-                }
-                if($provisionRemain < 0){
-                    $journalInfo['debit'][2]['debit_account_id'] = coa_info('501010203')->id;
-                    $journalInfo['debit'][2]['debit_amount'] = abs($provisionRemain);
-                }else{
-                    $journalInfo['credit'][2]['credit_account_id'] = coa_info('501010203')->id;
-                    $journalInfo['credit'][2]['credit_amount'] = abs($provisionRemain);
-                }
-                $journalInfo['amount'] = $sum->totalIncentive;
-                $journalInfo['cost_centre_id'] = $costCenterProd->id;
-                $journalInfo['company_id'] = $costCenterProd->company_id??0;
-                $journalInfo['date'] = date('Y-m-d H:i:s');
-                $journalInfo['category'] = 'actual';
-                $this->processHrSalaryJournal($journalInfo);
-            }
-        }
-        // Tiffin Bill
-        if($sum->totalTiffinAmount > 0){
-            if(!isset($getProvision['Tiffin Bill'])){
-                // provision
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Tiffin Bill';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('501010211')->id;
-                $journalInfo['debit'][0]['debit_amount'] = $sum->totalTiffinAmount;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('3020308')->id;
-                $journalInfo['credit'][0]['credit_amount'] = $sum->totalTiffinAmount;
-                $journalInfo['amount'] = $sum->totalTiffinAmount;
-                $journalInfo['cost_centre_id'] = $costCenterProd->id;
-                $journalInfo['company_id'] = $costCenterProd->company_id??0;
-                $journalInfo['date'] = date('Y-m-t H:i:s', strtotime("{$request['year_month']}-01 ".date('H:i:s')));
-                $journalInfo['category'] = 'provision';
-                $this->processHrSalaryJournal($journalInfo);
-                // actual 
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Tiffin Bill';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('3020308')->id; // factory
-                $journalInfo['debit'][0]['debit_amount'] = $sum->totalTiffinAmount;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('bankAcc')->id; // bank ot
-                $journalInfo['credit'][0]['credit_amount'] = $sum->bankTiffinAmount;
-                $remaintotalTiffinAmount = $sum->totalTiffinAmount - $sum->bankTiffinAmount;
-                if($remaintotalTiffinAmount > 10){
-                    $journalInfo['credit'][1]['credit_account_id'] = coa_info('cashOnHand')->id; // cash ot
-                    $journalInfo['credit'][1]['credit_amount'] = $remaintotalTiffinAmount;
-                }
-                $journalInfo['amount'] = $sum->totalTiffinAmount;
-                $journalInfo['cost_centre_id'] = $costCenterProd->id;
-                $journalInfo['company_id'] = $costCenterProd->company_id??0;
-                $journalInfo['date'] = date('Y-m-d H:i:s');
-                $journalInfo['category'] = 'actual';
-                $this->processHrSalaryJournal($journalInfo);
-            }else{
-                // actual
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Tiffin Bill';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('3020308')->id;
-                $journalInfo['debit'][0]['debit_amount'] = $sum->totalTiffinAmount;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('bankAcc')->id; // bank wages
-                $journalInfo['credit'][0]['credit_amount'] = $sum->bankTiffinAmount;
-                $remaintotalTiffinAmount = $sum->totalTiffinAmount - $sum->bankTiffinAmount;
-                $provisionRemain = $getProvision['Tiffin Bill']->debit - $sum->totalTiffinAmount;
-                if($remaintotalTiffinAmount > 10){
-                    $journalInfo['credit'][1]['credit_account_id'] = coa_info('cashOnHand')->id; // cash wages
-                    $journalInfo['credit'][1]['credit_amount'] = $remaintotalTiffinAmount;
-                }
-                if($provisionRemain < 0){
-                    $journalInfo['debit'][2]['debit_account_id'] = coa_info('501010211')->id;
-                    $journalInfo['debit'][2]['debit_amount'] = abs($provisionRemain);
-                }else{
-                    $journalInfo['credit'][2]['credit_account_id'] = coa_info('501010211')->id;
-                    $journalInfo['credit'][2]['credit_amount'] = abs($provisionRemain);
-                }
-                $journalInfo['amount'] = $sum->totalTiffinAmount;
-                $journalInfo['cost_centre_id'] = $costCenterProd->id;
-                $journalInfo['company_id'] = $costCenterProd->company_id??0;
-                $journalInfo['date'] = date('Y-m-d H:i:s');
-                $journalInfo['category'] = 'actual';
-                $this->processHrSalaryJournal($journalInfo);
-            }
-        }
-        // Dinner Bill
-        if($sum->totalDinnerAmount > 0){
-            if(!isset($getProvision['Dinner Bill'])){
-                // provision
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Dinner Bill';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('501010212')->id;
-                $journalInfo['debit'][0]['debit_amount'] = $sum->totalDinnerAmount;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('3020309')->id;
-                $journalInfo['credit'][0]['credit_amount'] = $sum->totalDinnerAmount;
-                $journalInfo['amount'] = $sum->totalDinnerAmount;
-                $journalInfo['cost_centre_id'] = $costCenterProd->id;
-                $journalInfo['company_id'] = $costCenterProd->company_id??0;
-                $journalInfo['date'] = date('Y-m-t H:i:s', strtotime("{$request['year_month']}-01 ".date('H:i:s')));
-                $journalInfo['category'] = 'provision';
-                $this->processHrSalaryJournal($journalInfo);
-                // actual 
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Dinner Bill';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('3020309')->id; // factory
-                $journalInfo['debit'][0]['debit_amount'] = $sum->totalDinnerAmount;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('bankAcc')->id; // bank ot
-                $journalInfo['credit'][0]['credit_amount'] = $sum->bankDinnerAmount;
-                $remaintotalDinnerAmount = $sum->totalDinnerAmount - $sum->bankDinnerAmount;
-                if($remaintotalDinnerAmount > 10){
-                    $journalInfo['credit'][1]['credit_account_id'] = coa_info('cashOnHand')->id; // cash ot
-                    $journalInfo['credit'][1]['credit_amount'] = $remaintotalDinnerAmount;
-                }
-                $journalInfo['amount'] = $sum->totalDinnerAmount;
-                $journalInfo['cost_centre_id'] = $costCenterProd->id;
-                $journalInfo['company_id'] = $costCenterProd->company_id??0;
-                $journalInfo['date'] = date('Y-m-d H:i:s');
-                $journalInfo['category'] = 'actual';
-                $this->processHrSalaryJournal($journalInfo);
-            }else{
-                // actual
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Dinner Bill';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('3020309')->id;
-                $journalInfo['debit'][0]['debit_amount'] = $sum->totalDinnerAmount;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('bankAcc')->id; // bank wages
-                $journalInfo['credit'][0]['credit_amount'] = $sum->bankDinnerAmount;
-                $remaintotalDinnerAmount = $sum->totalDinnerAmount - $sum->bankDinnerAmount;
-                $provisionRemain = $getProvision['Dinner Bill']->debit - $sum->totalDinnerAmount;
-                if($remaintotalDinnerAmount > 10){
-                    $journalInfo['credit'][1]['credit_account_id'] = coa_info('cashOnHand')->id; // cash wages
-                    $journalInfo['credit'][1]['credit_amount'] = $remaintotalDinnerAmount;
-                }
-                if($provisionRemain < 0){
-                    $journalInfo['debit'][2]['debit_account_id'] = coa_info('501010212')->id;
-                    $journalInfo['debit'][2]['debit_amount'] = abs($provisionRemain);
-                }else{
-                    $journalInfo['credit'][2]['credit_account_id'] = coa_info('501010212')->id;
-                    $journalInfo['credit'][2]['credit_amount'] = abs($provisionRemain);
-                }
-                $journalInfo['amount'] = $sum->totalDinnerAmount;
-                $journalInfo['cost_centre_id'] = $costCenterProd->id;
-                $journalInfo['company_id'] = $costCenterProd->company_id??0;
-                $journalInfo['date'] = date('Y-m-d H:i:s');
-                $journalInfo['category'] = 'actual';
-                $this->processHrSalaryJournal($journalInfo);
-            }
-        }
-        // Iftar Bill
-        if($sum->totalIftarAmount > 0){
-            if(!isset($getProvision['Iftar Bill'])){
-                // provision
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Iftar Bill';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('501010213')->id;
-                $journalInfo['debit'][0]['debit_amount'] = $sum->totalIftarAmount;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('3020310')->id;
-                $journalInfo['credit'][0]['credit_amount'] = $sum->totalIftarAmount;
-                $journalInfo['amount'] = $sum->totalIftarAmount;
-                $journalInfo['cost_centre_id'] = $costCenterProd->id;
-                $journalInfo['company_id'] = $costCenterProd->company_id??0;
-                $journalInfo['date'] = date('Y-m-t H:i:s', strtotime("{$request['year_month']}-01 ".date('H:i:s')));
-                $journalInfo['category'] = 'provision';
-                $this->processHrSalaryJournal($journalInfo);
-                // actual 
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Iftar Bill';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('3020310')->id; // factory
-                $journalInfo['debit'][0]['debit_amount'] = $sum->totalIftarAmount;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('bankAcc')->id; // bank ot
-                $journalInfo['credit'][0]['credit_amount'] = $sum->bankIftarAmount;
-                $remaintotalIftarAmount = $sum->totalIftarAmount - $sum->bankIftarAmount;
-                if($remaintotalIftarAmount > 10){
-                    $journalInfo['credit'][1]['credit_account_id'] = coa_info('cashOnHand')->id; // cash ot
-                    $journalInfo['credit'][1]['credit_amount'] = $remaintotalIftarAmount;
-                }
-                $journalInfo['amount'] = $sum->totalIftarAmount;
-                $journalInfo['cost_centre_id'] = $costCenterProd->id;
-                $journalInfo['company_id'] = $costCenterProd->company_id??0;
-                $journalInfo['date'] = date('Y-m-d H:i:s');
-                $journalInfo['category'] = 'actual';
-                $this->processHrSalaryJournal($journalInfo);
-            }else{
-                // actual
-                $journalInfo['debit'] = [];
-                $journalInfo['credit'] = [];
-                $journalInfo['name'] = 'Iftar Bill';
-                $journalInfo['debit'][0]['debit_account_id'] = coa_info('3020310')->id;
-                $journalInfo['debit'][0]['debit_amount'] = $sum->totalIftarAmount;
-                $journalInfo['credit'][0]['credit_account_id'] = coa_info('bankAcc')->id; // bank wages
-                $journalInfo['credit'][0]['credit_amount'] = $sum->bankIftarAmount;
-                $remaintotalIftarAmount = $sum->totalIftarAmount - $sum->bankIftarAmount;
-                $provisionRemain = $getProvision['Iftar Bill']->debit - $sum->totalIftarAmount;
-                if($remaintotalIftarAmount > 10){
-                    $journalInfo['credit'][1]['credit_account_id'] = coa_info('cashOnHand')->id; // cash wages
-                    $journalInfo['credit'][1]['credit_amount'] = $remaintotalIftarAmount;
-                }
-                if($provisionRemain < 0){
-                    $journalInfo['debit'][2]['debit_account_id'] = coa_info('501010213')->id;
-                    $journalInfo['debit'][2]['debit_amount'] = abs($provisionRemain);
-                }else{
-                    $journalInfo['credit'][2]['credit_account_id'] = coa_info('501010213')->id;
-                    $journalInfo['credit'][2]['credit_amount'] = abs($provisionRemain);
-                }
-                $journalInfo['amount'] = $sum->totalIftarAmount;
-                $journalInfo['cost_centre_id'] = $costCenterProd->id;
-                $journalInfo['company_id'] = $costCenterProd->company_id??0;
-                $journalInfo['date'] = date('Y-m-d H:i:s');
-                $journalInfo['category'] = 'actual';
-                $this->processHrSalaryJournal($journalInfo);
-            }
-        }
 
-
+        // Prepare journal info
         $journalInfo = [
             'unit_name' => $getUnit[$request['unit_id']]['hr_unit_short_name'],
             'unit_id' => $request['unit_id'],
@@ -1708,45 +989,44 @@ class SalaryRepository implements SalaryInterface
             'exchange_rate_id' => $systemExchangeRates->id,
         ];
 
-        function createJournalEntry($journalInfo, $totalAmount, $getProvision, $category, $coaDebit, $coaCredit, $coaBank, $coaCash, $catCenter) {
+        // Helper function to create journal entry
+        function createJournalEntry($journalInfo, $totalAmount, $bankAmount, $getProvision, $category, $coaDebit, $coaCredit, $coaBank, $coaCash, $costCenter, $processHrSalaryJournal) {
             if ($totalAmount > 0) {
                 $journalInfo['debit'] = [];
                 $journalInfo['credit'] = [];
                 $journalInfo['name'] = $category;
+                $journalInfo['cost_centre_id'] = $costCenter->id;
+                $journalInfo['company_id'] = $costCenter->company_id;
+                
+                $dateFormat = function($format, $dateString = 'now') {
+                    return date($format, strtotime($dateString));
+                };
+
+                $setJournalEntry = function($debitAccountId, $debitAmount, $creditAccountId, $creditAmount, $category, $date, $journalInfo, $processHrSalaryJournal) {
+                    $journalInfo['debit'][0]['debit_account_id'] = coa_info($debitAccountId)->id;
+                    $journalInfo['debit'][0]['debit_amount'] = $debitAmount;
+                    $journalInfo['credit'][0]['credit_account_id'] = coa_info($creditAccountId)->id;
+                    $journalInfo['credit'][0]['credit_amount'] = $creditAmount;
+                    $journalInfo['amount'] = $debitAmount;
+                    $journalInfo['date'] = $date;
+                    $journalInfo['category'] = $category;
+                    $processHrSalaryJournal($journalInfo);
+                };
 
                 if (!isset($getProvision[$category])) {
-                    // provision
-                    $journalInfo['debit'][0]['debit_account_id'] = coa_info($coaDebit)->id;
-                    $journalInfo['debit'][0]['debit_amount'] = $totalAmount;
-                    $journalInfo['credit'][0]['credit_account_id'] = coa_info($coaCredit)->id;
-                    $journalInfo['credit'][0]['credit_amount'] = $totalAmount;
-                    $journalInfo['amount'] = $totalAmount;
-                    $journalInfo['cost_centre_id'] = $costCenters[$catCenter]->id;
-                    $journalInfo['company_id'] = $costCenters[$catCenter]->company_id;
-                    $journalInfo['date'] = date('Y-m-t H:i:s', strtotime("{$journalInfo['year_month']}-01 " . date('H:i:s')));
-                    $journalInfo['category'] = 'provision';
-                    $this->processHrSalaryJournal($journalInfo);
+                    // Provision entry
+                    $setJournalEntry($coaDebit, $totalAmount, $coaCredit, $totalAmount, 'provision', $dateFormat('Y-m-t H:i:s', "{$journalInfo['year_month']}-01"), $journalInfo, $processHrSalaryJournal);
 
-                    // actual
-                    $journalInfo['debit'][0]['debit_account_id'] = coa_info($coaCredit)->id;
-                    $journalInfo['debit'][0]['debit_amount'] = $totalAmount;
-                    $journalInfo['credit'][0]['credit_account_id'] = coa_info($coaBank)->id;
-                    $journalInfo['credit'][0]['credit_amount'] = $totalAmount;
-                    if ($remainAmount = $totalAmount - $sum->bankOtAmount > 10) {
+                    // Actual entry
+                    $setJournalEntry($coaCredit, $totalAmount, $coaBank, $totalAmount, 'actual', $dateFormat('Y-m-d H:i:s'), $journalInfo, $processHrSalaryJournal);
+                    if ($remainAmount = $totalAmount - $bankAmount > 10) {
                         $journalInfo['credit'][1]['credit_account_id'] = coa_info($coaCash)->id;
                         $journalInfo['credit'][1]['credit_amount'] = $remainAmount;
                     }
-                    $journalInfo['amount'] = $totalAmount;
-                    $journalInfo['date'] = date('Y-m-d H:i:s');
-                    $journalInfo['category'] = 'actual';
-                    $this->processHrSalaryJournal($journalInfo);
                 } else {
-                    // actual
-                    $journalInfo['debit'][0]['debit_account_id'] = coa_info($coaCredit)->id;
-                    $journalInfo['debit'][0]['debit_amount'] = $getProvision[$category]->debit;
-                    $journalInfo['credit'][0]['credit_account_id'] = coa_info('bankAcc')->id;
-                    $journalInfo['credit'][0]['credit_amount'] = $totalAmount;
-                    if ($remainAmount = $totalAmount - $sum->bankOtAmount > 10) {
+                    // Actual entry
+                    $setJournalEntry($coaCredit, $getProvision[$category]->debit, 'bankAcc', $totalAmount, 'actual', $dateFormat('Y-m-d H:i:s'), $journalInfo, $processHrSalaryJournal);
+                    if ($remainAmount = $totalAmount - $bankAmount > 10) {
                         $journalInfo['credit'][1]['credit_account_id'] = coa_info($coaCash)->id;
                         $journalInfo['credit'][1]['credit_amount'] = $remainAmount;
                     }
@@ -1758,27 +1038,44 @@ class SalaryRepository implements SalaryInterface
                         $journalInfo['credit'][2]['credit_account_id'] = coa_info($coaDebit)->id;
                         $journalInfo['credit'][2]['credit_amount'] = abs($provisionRemain);
                     }
-                    $journalInfo['amount'] = $totalAmount;
-                    $journalInfo['date'] = date('Y-m-d H:i:s');
-                    $journalInfo['category'] = 'actual';
-                    $this->processHrSalaryJournal($journalInfo);
                 }
             }
         }
 
-        // Wages
-        createJournalEntry($journalInfo, $sum->totalOtAmount, $getProvision, 'Wages', '501010201', '302030202');
+        // Define categories and corresponding COA
+        $categories = [
+            ['sumProperty' => 'totalOtAmount', 'bankProperty' => 'bankOtAmount', 'category' => 'Wages', 'coaDebit' => '501010201', 'coaCredit' => '302030202'],
+            ['sumProperty' => 'totalOTHourAmount', 'bankProperty' => 'bankOTHourAmount', 'category' => 'OT', 'coaDebit' => '501010202', 'coaCredit' => '302030203'],
+            ['sumProperty' => 'factoryAmount', 'bankProperty' => 'bankFactoryAmount', 'category' => 'Salary for Factory', 'coaDebit' => '501010301', 'coaCredit' => '302030201'],
+            ['sumProperty' => 'adminAmount', 'bankProperty' => 'bankAdminAmount', 'category' => 'Salary for Admin', 'coaDebit' => '5020101', 'coaCredit' => '302030201'],
+            ['sumProperty' => 'mktAmount', 'bankProperty' => 'bankMktAmount', 'category' => 'Salary for MKT', 'coaDebit' => '5020201', 'coaCredit' => '302030201'],
+            ['sumProperty' => 'totalAttBonus', 'bankProperty' => 'bankAttBonus', 'category' => 'Attendance Bonus', 'coaDebit' => '501010209', 'coaCredit' => '302030205'],
+            ['sumProperty' => 'totalIncentive', 'bankProperty' => 'bankIncentive', 'category' => 'Production Incentive', 'coaDebit' => '501010203', 'coaCredit' => '302030204'],
+            ['sumProperty' => 'totalTiffinAmount', 'bankProperty' => 'bankTiffinAmount', 'category' => 'Tiffin Bill', 'coaDebit' => '501010211', 'coaCredit' => '3020308'],
+            ['sumProperty' => 'totalDinnerAmount', 'bankProperty' => 'bankDinnerAmount', 'category' => 'Dinner Bill', 'coaDebit' => '501010212', 'coaCredit' => '3020309'],
+            ['sumProperty' => 'totalIftarAmount', 'bankProperty' => 'bankIftarAmount', 'category' => 'Iftar Bill', 'coaDebit' => '501010213', 'coaCredit' => '3020310'],
+        ];
 
-        // OT
-        createJournalEntry($journalInfo, $sum->totalOTHourAmount, $getProvision, 'OT', '501010202', '302030203');
-
-        // Salary for Factory
-        createJournalEntry($journalInfo, $sum->factoryAmount, $getProvision, 'Salary for Factory', '501010301', '302030201');
-
-
+        // Create journal entries for each category
+        foreach ($categories as $category) {
+            $bankAccount = '';
+            $cashAccount = '1020801';
+            createJournalEntry(
+                $journalInfo,
+                $sum->{$category['sumProperty']},
+                $sum->{$category['bankProperty']},
+                $getProvision,
+                $category['category'],
+                $category['coaDebit'],
+                $category['coaCredit'],
+                $bankAccount,
+                $cashAccount,
+                $costCenters[$category['category'] === 'Salary for Admin' ? 'hr' : ($category['category'] === 'Salary for MKT' ? 'mkt' : 'prod')],
+                [$this, 'processHrSalaryJournal']
+            );
+        }
 
         return 'success';
-        dd($getProvision['Iftar Bill']);
     }
 
     public function processHrSalaryJournal($journalInfo)
@@ -1849,5 +1146,38 @@ class SalaryRepository implements SalaryInterface
             $data['message'] = $e->getMessage();
         }
         return $data;
+    }
+
+    public function summaryForAllJournal($getSalary='')
+    {
+        $sum  = (object)[];
+        $sum->totalOtAdjust     = $getSalary->where('ot_status', 1)->sum('others_adjust')??0;
+        $sum->totalNonOtAdjust  = $getSalary->where('ot_status', 0)->sum('others_adjust')??0;
+        $sum->totalNonotAmount  = $getSalary->where('ot_status', 0)->sum('total_payable')-$sum->totalNonOtAdjust;
+        $sum->totalSalary       = $getSalary->sum('total_payable');
+        $sum->tSalaryPayable    = $getSalary->sum('salary_payable');
+        $sum->totalCashSalary   = $getSalary->sum('cash_payable');
+        $sum->totalBankSalary   = $getSalary->sum('bank_payable');
+        $sum->totalStamp        = $getSalary->sum('stamp');
+        $sum->totalTax          = $getSalary->sum('tds');
+        $sum->totalEmployees    = $getSalary->count();
+        $sum->totalAdjust       = $getSalary->sum('others_adjust')??0;
+        $sum->totalOTHourAmount = $getSalary->sum(function ($s) {
+                                    return ($s->ot_hour * $s->ot_rate);
+                                });
+        $sum->totalAttBonus     = $getSalary->sum('attendance_bonus')??0;
+        $sum->totalOtAmount     = $getSalary->where('ot_status', 1)->sum('total_payable') - ($sum->totalOTHourAmount+$sum->totalOtAdjust + $sum->totalAttBonus);
+        $sum->totalIncentive    = $getSalary->sum('incentive_adjust')??0;
+        $sum->totalTiffinAmount = $getSalary->sum('tiffin_adjust')??0;
+        $sum->totalDinnerAmount = $getSalary->sum('dinner_adjust')??0;
+        $sum->totalIftarAmount  = $getSalary->sum('iftar_adjust')??0;
+        // department wise staff
+        $sum->factoryOtherAdj = $getSalary->where('ot_status', 0)->where('department_id', 65)->sum('others_adjust')??0; // 65 department production
+        $sum->mktOtherAdj = $getSalary->where('ot_status', 0)->where('department_id', 53)->sum('others_adjust')??0; // 53 department MARKETING & MERCHANDISING
+        $sum->adminOtherAdj = $getSalary->where('ot_status', 0)->whereNotIn('department_id', [65, 53])->sum('others_adjust')??0;
+        $sum->factoryAmount = $getSalary->where('ot_status', 0)->where('department_id', 65)->sum('total_payable')-$sum->factoryOtherAdj??0;
+        $sum->mktAmount = $getSalary->where('ot_status', 0)->where('department_id', 53)->sum('total_payable')-$sum->mktOtherAdj??0;
+        $sum->adminAmount = $getSalary->where('ot_status', 0)->whereNotIn('department_id', [65, 53])->sum('total_payable')-$sum->adminOtherAdj??0;
+        return $sum;
     }
 }

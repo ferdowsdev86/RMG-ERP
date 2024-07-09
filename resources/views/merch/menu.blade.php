@@ -23,7 +23,7 @@
              <a href="{{ url('merch/reports/builder')}}" class="iq-waves-effect"><i class="las la-search"></i><span>Search</span></a>
             </li>
         @endif
-        
+
         <!-- Merchandising Sub menu start -->
 
         @if(auth()->user()->canany(['Manage Reservation','Create Reservation','Edit Reservation','Reservation List']) || $user->hasRole('Super Admin'))
@@ -335,6 +335,11 @@
         @if(auth()->user()->canany(['Sub Contract']) || $user->hasRole('Super Admin'))
         <li class="{{ $segment2 == 'contract-pi'?'active':'' }}">
             <a href="{{url('merch/sub-contract')}}" class="iq-waves-effect"><i class="las la-share-square"></i><span>Sub Contract</span></a>
+        </li>
+        @endif
+        @if(auth()->user()->canany(['Debit Note']) || $user->hasRole('Super Admin'))
+        <li class="{{ $segment2 == 'contract-pi'?'active':'' }}">
+            <a href="{{url('merch/debit-note')}}" class="iq-waves-effect"><i class="las la-share-square"></i><span>Debit Note</span></a>
         </li>
         @endif
 

@@ -1208,3 +1208,10 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::post('/reconciliation-report', 'ReconciliationController@report');
 });
 
+/*Start :: Debit Note*/
+Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+    Route::resource('/debit-note', 'DebitNoteController');
+    Route::get('/debit-note-data', 'DebitNoteController@dataTable');
+    Route::post('/debit-note-order-list', 'DebitNoteController@orderList');
+});
+/*End :: Debit Note*/

@@ -66,7 +66,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        // return $this->bonusArea();
+        // return $this->jobcardupdate();
 
         // return $this->_convertPlanSMV2NewStyle2();
         // $d = $this->attSyn->ceilLineDeviceSyn();
@@ -2623,29 +2623,30 @@ class TestXYZController extends Controller
     public function jobcardupdate()
     {
 
-        $tb = 'hr_attendance_ceil';
-        $inDate = '2024-06-15';
+        $tb = 'hr_attendance_mbm';
+        $inDate = '2024-07-01';
         $data = DB::table($tb)
             ->select('id', 'in_time', 'out_time', 'ot_hour', 'late_start', 'hr_shift_code')
             // ->where('in_date', 'like', '2024-06-%')
             // ->whereIn('in_date', ['2024-06-07'])
             // ->whereDate('in_date', $inDate)
-            ->whereBetween('in_date', ['2024-06-25', '2024-06-30'])
+            ->whereBetween('in_date', ['2024-07-01', '2024-07-06'])
             // ->where('remarks', '!=', 'DSI')
             ->whereNotNull('in_time')
             ->whereNotNull('out_time')
             // ->where('in_time', '<', $inDate.' 08:04:00')
-            ->where('late_status', 1)
+            // ->where('late_status', 1)
             // ->where('remarks', 'BM')
             // ->whereNotIn('hr_shift_code', ['G', 'D'])
             // ->where('ot_hour', '>', 0)
+            ->where('break_minute', '=', 30)
             // ->whereNoTNull('o_time')
-            // ->take(1)
+            ->take(500)
             ->get();
         // dd($data);
         foreach ($data as $key => $v) {
             if ($v->in_time && $v->out_time) {
-                $queue = (new ProcessAttendanceOuttime($tb, $v->id, 2))
+                $queue = (new ProcessAttendanceOuttime($tb, $v->id, 1))
                     ->delay(Carbon::now()->addSeconds(2));
                 dispatch($queue);
             }
@@ -3899,9 +3900,9 @@ class TestXYZController extends Controller
     public function buyerAttProcessWithSalary($value='')
     {
         // 
-        $buyerId = 5; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
+        $buyerId = 7; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
 
-        $start_date = '2024-05-01';
+        $start_date = '2024-06-01';
         // $end_date = '2023-09-30';
         $end_date = date('Y-m-t', strtotime($start_date));
         /*$start_date = '2023-09-26';

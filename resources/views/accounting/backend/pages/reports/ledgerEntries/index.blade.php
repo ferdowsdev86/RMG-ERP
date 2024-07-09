@@ -52,7 +52,7 @@
                                     <div class="form-group">
                                         <label for="chart_of_account_id"><strong>Ledger Account</strong></label>
                                         <div class="input-group input-group-md mb-3 d-">
-                                            <select name="chart_of_account_id" id="chart_of_account_id" class="form-control">
+                                            <select name="chart_of_account_id" id="chart_of_account_id" class="form-control picker-false selectpicker" data-live-search="true">
                                                 {!! chartOfAccountsOptions([], $chart_of_account_id, 0, getAllGroupAndLedgers()) !!}
                                             </select>
                                         </div>

@@ -1,0 +1,1 @@
+@include('store_inventory.transfer-inventory.table')

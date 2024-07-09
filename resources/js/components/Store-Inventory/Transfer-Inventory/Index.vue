@@ -59,7 +59,7 @@
                                             export_info.toUpperCase()
                                         }}</a>
                                 </template>
-                                <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm"> <i class="la la-refresh"></i> Refresh </a>
+                                <!-- <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm"> <i class="la la-refresh"></i> Refresh </a> -->
                                 <button type="button" class="btn btn-success btn-sm" @click="createModal = true"> <i class="las la-plus-circle"></i> Add New </button>
                             </div>
                             <!-- <div class="col-md-12 text-right">
@@ -69,7 +69,7 @@
                             <div class="col-sm-12 col-md-2">
                                 <div class="form-group has-search">
                                     <span class="fa fa-search form-control-feedback"></span>
-                                    <input type="search" class="form-control border-primary search-input" v-model.trim="options.request.search" autofocus placeholder="Type here to search..." />
+                                    <input type="search" class="form-control border-primary search-input" v-model.trim="options.request.search" autofocus placeholder="Store Challan or Transfer Challan" />
                                     <!--<span class="fa fa-times form-control-clear"></span>-->
                                 </div>
                             </div>
@@ -200,6 +200,8 @@
                                                 </tr>
                                             </tbody>
                                         </table>
+
+                                        <pagination v-if="options.responseData.length > 0" v-model="options.request.page" :records="options.meta.total" :per-page="options.meta.per_page" @paginate="getListData(dataUrl)"/>
                                     </div>
                                 </div>
                             </div>
@@ -251,12 +253,11 @@
 <script>
     import CreateModal from "./Create";
     import ViewModal from "./View";
+    import Pagination from 'vue-pagination-2';
 
     export default {
-        name: "TransferInventory",
-        components: {
-            CreateModal,ViewModal
-        },
+        name: "TransferInventoryList",
+        components: { CreateModal, ViewModal, Pagination },
         props: [ 'attributes' ],
         data() {
             return {
@@ -283,60 +284,68 @@
                     columns: [
                         {
                             title: "SL",
-                            type: "sl",
+                            type: "text",
+                            key: "serial",
                             isVisible: true,
-                            orderable: true,
+                            orderable: false,
+                            textAlign: "right",
+                        },
+                        {
+                            title: "Transfer Challan No",
+                            type: "text",
+                            key: "transfered_challan",
+                            isVisible: true,
+                            orderable: false,
                             textAlign: "center",
                         },
                         {
-                            title: "Challan NO",
+                            title: "Store Challan No",
                             type: "text",
                             key: "challan_no",
                             isVisible: true,
-                            orderable: true,
+                            orderable: false,
                             textAlign: "center",
                         },
                         {
-                            title: "Unit",
+                            title: "Challan Date",
                             type: "text",
-                            key: "unit_name",
+                            key: "challan_date",
                             isVisible: true,
-                            orderable: true,
+                            orderable: false,
                             textAlign: "center",
                         },
                         {
-                            title: "Destination",
+                            title: "Source Unit",
                             type: "text",
-                            key: "destination",
+                            key: "source_unit",
                             isVisible: true,
-                            orderable: true,
+                            orderable: false,
                             textAlign: "center",
                         },
                         {
-                            title: "Transferred Challan No.",
+                            title: "Destination Unit",
                             type: "text",
-                            key: "gate_in_challan",
+                            key: "destination_unit",
                             isVisible: true,
-                            orderable: true,
+                            orderable: false,
+                            textAlign: "center",
+                        },
+                        {
+                            title: "Total Rolls",
+                            type: "text",
+                            key: "total_rolls",
+                            isVisible: true,
+                            orderable: false,
                             textAlign: "center",
                         },
                         {
                             title: "Total Roll Qty",
                             type: "text",
-                            key: "total_rolls",
-                            isVisible: true,
-                            orderable: true,
-                            textAlign: "center",
-                        },
-                        {
-                            title: "Total Shipped Qty",
-                            type: "text",
                             key: "total_roll_qty",
                             isVisible: true,
-                            orderable: true,
+                            orderable: false,
                             textAlign: "center",
                         },
-
                         {
                             title: "Action",
                             type: "action",
@@ -354,6 +363,7 @@
                         search: "",
                         orderBy: "",
                         orderDir: "",
+                        page: 1,
                     },
                     exports: {
                         csv: "",
@@ -443,19 +453,8 @@
             async exportData(type) {
                 this.options.exports.excel = type === 'excel';
                 this.options.exports.csv = type === 'csv';
-                await axios.get("/production/challan/challan_list", { params: Object.assign(this.options.request, this.options.filter, this.options.exports) })
-                    .then((response) => {
-                        if (response.data.download) {
-                            window.open(response.data.download, '_blank');
-                            this.options.exports.excel = "";
-                            this.options.exports.csv = "";
-                        }
-                    })
-                    .catch((error) => {
-                        $(".app-loader").hide();
-                        $.notify("Something wrong, please try again!", "error");
-                        console.log(error);
-                    });
+                let url = '/store_inventory/transfer-inventory-data?' + $.param(Object.assign(this.options.request, this.options.filter, this.options.exports))
+                window.open(url, '_blank');
             },
             printFunction(url) {
                 window.open(url, "_blank", "height=600,width=800");

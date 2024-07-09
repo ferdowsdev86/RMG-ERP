@@ -2,15 +2,17 @@
 
 namespace App\Providers;
 
-use App\Models\MyProject\Menu\ProjectMenu;
-use App\Models\PmsModels\Accounts\Menu\AccountsMenu;
-use App\Models\PmsModels\Menu\Menu;
-use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\Collection;
+use App\Models\PmsModels\Menu\Menu;
+use App\View\Composers\RoleComposer;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
-use View;
+use App\Models\MyProject\Menu\ProjectMenu;
+use App\View\Composers\PermissionComposer;
+use Illuminate\Pagination\LengthAwarePaginator;
+use App\Models\PmsModels\Accounts\Menu\AccountsMenu;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -110,5 +112,12 @@ class AppServiceProvider extends ServiceProvider
 
                 $view->with(['menus'=>$menus]);
             });
+
+        View::composer(
+            ['store_inventory.transfer-inventory.index'], RoleComposer::class
+        );
+        View::composer(
+            ['store_inventory.transfer-inventory.index'], PermissionComposer::class
+        );
     }
 }

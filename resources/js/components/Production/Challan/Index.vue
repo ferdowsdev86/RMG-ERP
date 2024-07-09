@@ -200,7 +200,7 @@
                                                                         <i class="ace-icon fa fa-eye bigger-120"></i>
                                                                         <span class="text-black">View </span>
                                                                     </button>
-                                                                    <template v-if="![2,4].includes(parseInt(row.challan_type))">
+                                                                    <template v-if="![2,4,5].includes(parseInt(row.challan_type))">
                                                                     <a v-if="attributes.edit || attributes.user_id === row.created_by" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="edit(row.id)">
                                                                         <i class="ace-icon fa fa-pencil bigger-120"></i>
                                                                         <span class="text-black">Edit </span>
@@ -300,7 +300,7 @@
                 defaultOrder: "",
                 checkPerPage: "",
                 oldRowIndex: "",
-                challan_types:[{key:'Export', value:0},{key:'General',value:1},{key:'Wash',value:2},{key:'Rewash',value:4}],
+                challan_types:[{key:'Export', value:0},{key:'General',value:1},{key:'Wash',value:2},{key:'Rewash',value:4},{key:'Wash (Outside Sewing)',value:5}],
                 showPerPage: [10, 20, 30, 50, 100, "All"],
                 dataUrl: window.location.origin + "/production/challan/challan_list",
 

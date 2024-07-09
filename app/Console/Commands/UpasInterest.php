@@ -76,11 +76,11 @@ class UpasInterest extends Command
                     $file_info = $this->financeService->file_info($loan->file_id);
                     $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
                     $bank_coa =  $this->financeService->bank_coa($loan->bank_id,$file_info->hr_unit);
-                    $bank_upas_coa_account = $bank_coa ? $bank_coa->upas_acc_id : null;//UPAS ACCOUNT
-                    $upas_interest_coa_account = $bank_coa ? $bank_coa->upas_int_acc_id : null;;//UPAS INTEREST ACCOUNT
+                    $upas_interest_account_id = $bank_coa ? $bank_coa->upas_int_acc_id : null;//UPAS ACCOUNT
+                    $upas_interest_payable_account_id = $bank_coa ? $bank_coa->upas_int_payable_acc_id : null;;//UPAS INTEREST ACCOUNT
                     //$bank_upas_coa_account = coa_info(302040101);//HSBC UPAS
                     //$upas_interest_coa_account = coa_info(503060101);//HSBC UPAS A/C-XXXXX
-                    if($bank_upas_coa_account && $upas_interest_coa_account)
+                    if($upas_interest_account_id && $upas_interest_payable_account_id)
                     {
                         $startDate = date('Y-m-d', strtotime($loan->supplier_due_date. ' + 1 day'));
                         if(date('Y-m',strtotime($startDate)) != date('Y-m'))
@@ -92,15 +92,16 @@ class UpasInterest extends Command
                         $date1 = new DateTime($startDate);
                         $date2 = new DateTime($endDate);
                         $days  = $date2->diff($date1)->format('%a');
-
-                        $per_day_interest = number_format((($loan->value * (isset($bank_interest[$loan->bank_id]) ? $bank_interest[$loan->bank_id] : 0))/360)/100,4,'.','');
+                        $interestRate = isset($bank_interest[$loan->bank_id]) ? $bank_interest[$loan->bank_id] : 0;
+                        $per_day_interest = number_format((($loan->value * $interestRate)/360)/100,4,'.','');
 
                         $interest_amount_dollar = number_format($per_day_interest * $days,2,'.','');
+
 
                         $total_amount = number_format($interest_amount_dollar * $exchange_rate->rate,2,'.','');
                         if($total_amount > 0)
                         {
-
+                            $perDayInterestAmount = number_format($per_day_interest * $exchange_rate->rate,4,'.','');
                             $json_data = (object)[
                                 'source_point' => 'INTEREST CHARGING',
                                 'show_json_data' => 1,
@@ -109,8 +110,9 @@ class UpasInterest extends Command
                                     ['key'=> 'TYPE','value'=> $loan->lc_type_name],
                                     ['key'=> 'B/L NO.','value'=> $import_master],
                                     ['key'=> 'AMOUNT','value'=> number_format($loan->value * $exchange_rate->rate,2,'.','')],
-                                    ['key'=> 'PER DAY INTEREST','value'=> number_format($per_day_interest * $exchange_rate->rate,2,'.','')],
+                                    ['key'=> 'PER DAY INTEREST','value'=> $perDayInterestAmount],
                                     ['key'=> 'INTEREST AMOUNT','value'=> round($total_amount)],
+                                    ['key'=> 'EXCHANGE RATE','value'=> $exchange_rate->rate],
                                     ['key'=> 'START DATE','value'=> date('d-M-Y',strtotime($startDate))],
                                     ['key'=> 'END DATE','value'=> date('d-M-Y',strtotime($endDate))],
                                     ['key'=> 'TOTAL DAYS','value'=> $days],
@@ -122,22 +124,23 @@ class UpasInterest extends Command
                             $item_data = [];
                             array_push($item_data, [
                                 'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                'chart_of_account_id' => $upas_interest_coa_account,
+                                'chart_of_account_id' => $upas_interest_account_id,
                                 'debit' => $total_amount,
                                 'credit' => 0,
-                                'narration' => "UPAS Interest :: [ILC NO:: $loan->lc_number and B/L NO.:: $import_master]",
+                                'narration' => "UPAS Interest :: ILC No. $loan->lc_number ($loan->lc_type_name) and B/L NO.:: $import_master  [Interest BDT $total_amount for $days days @ $interestRate%]",
                                 'type' => 'interest_charging',
                                 'source' => $loan->id
                             ]);
                             array_push($item_data, [
                                 'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                'chart_of_account_id' => $bank_upas_coa_account,
+                                'chart_of_account_id' => $upas_interest_payable_account_id,
                                 'debit' => 0,
                                 'credit' => $total_amount,
-                                'narration' => "UPAS :: [ILC NO:: $loan->lc_number and B/L NO.:: $import_master]",
+                                'narration' => "UPAS Interest Payable :: ILC No. $loan->lc_number ($loan->lc_type_name) and B/L NO.:: $import_master  [Interest BDT $total_amount for $days days @ $interestRate%]",
                                 'type' => 'interest_charging',
                                 'source' => $loan->id,
                             ]);
+
                             $entry_type_id = 5;
                             $datetime = date('Y-m-d H:i:s');
                             $tag_id = 1;

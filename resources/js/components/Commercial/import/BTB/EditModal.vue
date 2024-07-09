@@ -3,15 +3,22 @@
           <div class="modal-dialog modal-lg right-modal-width" role="document" >
               <div class="modal-content">
                   <div class="modal-header">
-                      <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
-                          <i class="las la-chevron-left"></i>
-                      </a>
-                      <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
-                          Edit
-                      </h5>
-                      <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal" aria-label="Close">
-                      <span aria-hidden="true">&times;</span>
-                      </button>
+                      <div class="row">
+                            <div class="col-md-5 d-flex pb-0">
+                                <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
+                                    data-placement="top" title="" data-original-title="Back to BTB List">
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
+                                    Edit
+                                </h5>
+                            </div>
+                            <div class='col-md-7 pb-0' v-if="warning_msg">
+                                <div class="alert alert-danger alert-dismissible fade show m-0" style="border:1px solid white !important;" role="alert">
+                                    <marquee behavior="scroll" direction="left"><strong>{{warning_msg}}</strong></marquee>
+                                </div>
+                            </div>
+                        </div>
                   </div>
                   <form id="sampleModal">
                       <div class="modal-body" style="padding: 10px 0 0 0;">
@@ -798,6 +805,7 @@
                 total_amend_pi_value:0,
                 total_pi_qty:0,
                 total_pi_value:0,
+                warning_msg:'',
                 btb_types:[
                     {key:'Regular',value:0},
                     {key:'TT',value:1},
@@ -914,6 +922,7 @@
             this.fields.from_port_id=this.item.from_port_id;
             this.fields.to_port_id=this.item.to_port_id;
             this.fields.btb_type=parseInt(this.item.btb_type);
+            this.filePercentage();
         },
         computed:{
             piList() {
@@ -935,7 +944,22 @@
             }
         },
         methods:{
+            async filePercentage()
+         {
+            if(this.fields.file_id)
+            {
+                this.warning_msg = '';
+                await axios
+                .get('/commercial/import/btb_list/file-percentage/'+this.fields.file_id)
+                .then((res) => {
+                    this.warning_msg = res.data > 0 ? `This file ${this.fields.file_no} has a total usage of  ${res.data}%` : null;
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+            }
 
+         },
             showAmendPIList(index)
             {
                 this.amend_pi_list = [];

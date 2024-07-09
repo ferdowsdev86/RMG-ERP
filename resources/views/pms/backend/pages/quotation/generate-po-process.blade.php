@@ -370,9 +370,9 @@
 
     function checkPOQty() {
         $.each($('.check-po-qty'), function(event){
-            var po_qty = parseInt($(this).val());
-            var quotation_qty = parseInt($(this).parent().parent().find('.quotation-qty').text());
-            var requision_qty = parseInt($(this).parent().parent().find('.requisition-qty').val());
+            var po_qty = parseFloat($(this).val());
+            var quotation_qty = parseFloat($(this).parent().parent().find('.quotation-qty').text());
+            var requision_qty = parseFloat($(this).parent().parent().find('.requisition-qty').val());
 
             if(requision_qty <= 0 || po_qty > quotation_qty){
                 po_qty = (requision_qty > 0 ? po_qty  : 0);

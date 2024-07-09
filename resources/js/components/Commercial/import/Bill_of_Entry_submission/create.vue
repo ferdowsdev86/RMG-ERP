@@ -54,14 +54,14 @@
 
                             <div style="width: 400px; display: flex; justify-content: space-between">
                                 <div class="form-group has-float-label" style="width: 175px;">
-                                    <v-select 
-                                        id="unit" 
-                                        class="select-data" 
+                                    <v-select
+                                        id="unit"
+                                        class="select-data"
                                         v-model="inputField.lc_status"
                                         @input="onLcStatusChange"
-                                        :options="['Foreign', 'Local']" 
-                                        label="status" 
-                                        :reduce="(status) => status" 
+                                        :options="['Foreign', 'Local']"
+                                        label="status"
+                                        :reduce="(status) => status"
                                         placeholder="Select LC Type"></v-select>
                                     <label for="unit">LC Status</label>
                                 </div>
@@ -131,7 +131,7 @@
                                     </tr>
                                     <tr v-for="(
                                             imp_bill, index
-                                        ) in filteredImportData" :key="index">
+                                        ) in filteredImportData" :key="index" :style="imp_bill.check === true ? 'background:#daffc1;' : ''">
                                         <td style="text-align: center">
                                             <input type="checkbox" v-model="imp_bill.check"
                                                 @change="check_all_check_data" style="vertical-align: middle" />
@@ -290,7 +290,7 @@ export default {
                 let importMaster = this.inputField.import_master;
                 let checkedImportMaster = this.inputField.import_master.filter(item => item.check == true);
                 this.inputField.import_master = checkedImportMaster;
-          
+
                 if (check) {
                     axios
                         .post(

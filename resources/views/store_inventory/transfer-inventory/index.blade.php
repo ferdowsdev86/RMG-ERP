@@ -17,3 +17,12 @@
         </div>
     </div><!--main-content-->
 @endsection
+
+@push('head-script')
+    @if (isset($roles))
+    <meta name="roles" content="{{ json_encode($roles) }}">
+    @endif
+    @if (isset($permissions))
+    <meta name="permissions" content="{{ json_encode($permissions) }}">
+    @endif
+@endpush

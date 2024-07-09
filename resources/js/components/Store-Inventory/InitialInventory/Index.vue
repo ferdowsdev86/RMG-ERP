@@ -3,7 +3,9 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                 <div class="col-12">
-                    <app-datatable :options="options" :dataUrl="dataUrl" />
+                    <app-datatable :options="options" :dataUrl="dataUrl" :pagination="false" />
+
+                    <pagination v-if="options.responseData.length > 0" v-model="options.request.page" :records="options.meta.total" :per-page="options.meta.per_page" @paginate="getListData(dataUrl)"/>
                 </div>
                 <v-app>
                     <!-- start pi modal -->
@@ -1404,6 +1406,7 @@ import ManualPackageEntry from "./ManualPackageEntry.vue";
 import ManualPackageEdit from "./ManualPackageEdit.vue";
 import AllSlipPrint from "./AllSlipPrint.vue";
 import { http } from "@/http";
+import Pagination from 'vue-pagination-2';
 
 export default {
     name: "Initial_inventory_List",
@@ -1413,7 +1416,8 @@ export default {
         slip_print,
         ManualPackageEntry,
         ManualPackageEdit,
-        AllSlipPrint
+        AllSlipPrint,
+        Pagination
     },
     data() {
         return {
@@ -1520,6 +1524,14 @@ export default {
                         orderable: true
                     },
                     {
+                        title: 'Roll Qty',
+                        type: 'text',
+                        key: 'roll_count',
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: false,
+                    },
+                    {
                         title: 'PKG Uom',
                         type: 'custom-html',
                         key: 'pkg_uom',
@@ -1589,7 +1601,8 @@ export default {
                     per_page: 30,
                     search: "",
                     orderBy: "",
-                    orderDir: ""
+                    orderDir: "",
+                    page: 1
                 },
                 exports: {
                     csv: window.location.origin + '/store_inventory/initial_inventory/export-csv',

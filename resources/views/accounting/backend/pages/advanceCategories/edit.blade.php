@@ -52,7 +52,7 @@
                             <div class="col-md-6">
                                 <label for="chart_of_account_id"><strong>{{ __('Choose Ledger') }}:</strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
-                                    <select name="chart_of_account_id" id="chart_of_account_id" class="form-control rounded select2" required>
+                                    <select name="chart_of_account_id" id="chart_of_account_id" class="form-control rounded picker-false selectpicker" data-live-search="true" required>
                                         {!! chartOfAccountsOptions([], $advanceCategory->chart_of_account_id, 0, getAllGroupAndLedgers()) !!}
                                     </select>
                                 </div>

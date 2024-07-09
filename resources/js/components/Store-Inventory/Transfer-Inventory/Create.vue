@@ -12,12 +12,15 @@
                         </h5>
                     </div>
                     <div class="d-flex">
+                        <div class="mb-0 mr-2 mt-1">
+                            <span style="font-size: 16px; font-weight: 700;">Checked: </span>
+                        </div>
                         <div class="form-group has-float-label mb-0 mr-2">
-                            <input type="text" id="total_roll" v-model="inputField.total_rolls" style="width: 120px;" class="form-control text-center" readonly>
+                            <input type="text" id="total_roll" :value="totalRoll" style="width: 120px;" class="form-control text-center" readonly>
                             <label for="total_roll">Total Roll</label>
                         </div>
                         <div class="form-group has-float-label mb-0 mr-2">
-                            <input type="text" id="total_roll" v-model="inputField.total_roll_qty" style="width:150px;" class="form-control text-center" readonly>
+                            <input type="text" id="total_roll" :value="totalRollQuantity" style="width:150px;" class="form-control text-center" readonly>
                             <label for="total_roll">Total Roll Qty</label>
                         </div>
                         <div class="form-group mb-0">
@@ -25,11 +28,11 @@
                                 @click="$emit('hideModal')">
                                 <i class="fa fa-times-circle"></i> Close
                             </button>
-                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white mr-2" :disabled="btnDisable"
+                            <button v-if="this.hasPermission('Transfer Inventory')" type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white mr-2" :disabled="btnDisable"
                                 @click="save(1)">
                                 <i class="fa fa-spinner fa-spin" v-if="btnLoader"></i><i class="fa fa-check-circle" v-else></i> Save
                             </button>
-                            <button v-show="this.$parent.attributes.transferPermission" type="button" id="splTrackDone" class="btn btn-success btn-sm text-white" :disabled="btnDisableTransfer"
+                            <button v-if="this.hasPermission('Transfer Inventory With Existing Data')" type="button" id="splTrackDone" class="btn btn-success btn-sm text-white" :disabled="btnDisableTransfer"
                                 @click="save(2)">
                                 <i class="fa fa-spinner fa-spin" v-if="btnLoaderTransfer"></i><i class="fa fa-check-circle" v-else></i> Tranfer With Current Data
                             </button>
@@ -65,7 +68,7 @@
                             <div class="col-md-2">
                                 <div class="form-group has-required has-float-label mb-0">
                                     <v-select id="unit" class="select-data" v-model="inputField.unit_id"
-                                        :options="Object.values($parent.attributes.units)" disabled label="hr_unit_short_name"
+                                        :options="Object.values($parent.attributes.units)" :disabled="!isDeveloper()" label="hr_unit_short_name"
                                             :reduce="(unit) => unit.hr_unit_id"
                                         placeholder="Select Unit..."></v-select>
                                     <label for="unit">Unit</label>
@@ -140,7 +143,12 @@
                                     <label for="contact">Contact</label>
                                 </div>
                             </div>
-
+                            <div class="col-md-2">
+                                <div class="form-group has-float-label  mb-0">
+                                    <input type="text" id="total_display_roll_qty" v-model="totalDisplay" class="form-control" readonly />
+                                    <label for="total_display_roll_qty">Total Display Roll Qty.</label>
+                                </div>
+                            </div>
                         </div>
                         <div class="row">
                             <div class="px-3 w-100 table-responsive"
@@ -174,20 +182,43 @@
                                                    v-model="search_params.sup_roll_no" autocomplete="off" />
                                             </td>
                                             <td class="sticky-head2">
-                                                <input type="text" class="form-control bg-white" style="width:120px;" id="order_code"
-                                                   v-model="search_params.order_code" autocomplete="off" />
+                                                <!-- <input type="text" class="form-control bg-white" style="width:120px;" id="order_code"
+                                                   v-model="search_params.order_code" autocomplete="off" /> -->
+                                                <v-select v-model="search_params.order_code" :filterable="false" :options="orders" label="label"
+                                                    :reduce="color=>color.value" id="order_code" placeholder="Select orders">
+                                                    <template slot="no-options">
+                                                    Select Orders
+                                                    </template>
+                                                </v-select>
                                             </td>
                                             <td class="sticky-head2">
-                                                <input type="text" class="form-control bg-white" style="width:120px;" id="stl_no"
-                                                   v-model="search_params.stl_no" autocomplete="off" />
+                                                <!-- <input type="text" class="form-control bg-white" style="width:120px;" id="stl_no"
+                                                   v-model="search_params.stl_no" autocomplete="off" /> -->
+                                                <v-select v-model="search_params.stl_no" :filterable="false" :options="styles" label="label"
+                                                    :reduce="color=>color.value" id="style_no" placeholder="Select style">
+                                                    <template slot="no-options">
+                                                    Select Style
+                                                    </template>
+                                                </v-select>
                                             </td>
                                             <td class="sticky-head2">
                                                 <input type="text" class="form-control bg-white" style="width:120px;" id="po_no"
                                                    v-model="search_params.po_no" autocomplete="off" />
                                             </td>
-                                            <td class="sticky-head2">
+                                            <!-- <td class="sticky-head2">
                                                 <input type="text" class="form-control bg-white" style="width:120px;" id="clr_name"
                                                    v-model="search_params.clr_name" autocomplete="off" />
+                                            </td> -->
+                                            <td class="sticky-head2">
+                                                <!-- <input type="text" class="form-control bg-white" style="width:120px;" id="clr_name"
+                                                   v-model="search_params.clr_name" autocomplete="off" /> -->
+                                                <v-select v-model="search_params.clr_name" :filterable="false" :options="colors" label="label"
+                                                    :reduce="color=>color.value" id="color_name" placeholder="Select color ...">
+                                                    <template slot="no-options">
+                                                    Select Color
+                                                    </template>
+                                                </v-select>
+                                                <!-- <label for="challan_no" >Challan</label> -->
                                             </td>
                                             <td class="sticky-head2">
                                                 <input type="text" class="form-control bg-white" style="width:120px;" id="after_clr_group_name"
@@ -205,21 +236,20 @@
                                                 <template v-for="(rollList,i) in rollListData">
                                                     <tr v-for="(roll,j) in rollList" :key="i+'_'+j" :style="`background:${selected_rolls.includes(roll.id) ? '#c6e7c6' : ''}`">
                                                         <td class="text-center">
-                                                            <input type="checkbox" :id="`bci_id_${roll.id}`" :name="`roll_id_${roll.id}`" v-model="selected_rolls"
-                                                             :value="roll.id" @change="selectRoll()" />
+                                                            <input type="checkbox" :id="`bci_id_${roll.id}`" :name="`roll_id_${roll.id}`" v-model="roll.checked" @change="selectRoll()" :checked="roll.checked" />
                                                         </td>
-                                                        <td class="text-center">{{(i * 100) + (j+1)}}</td>
-                                                        <td class="text-center">{{roll.roll_no}}</td>
-                                                        <td class="text-center">{{roll.sup_roll_no}}</td>
-                                                        <td class="text-center">{{roll.order_code}}</td>
-                                                        <td class="text-center">{{roll.stl_no}}</td>
-                                                        <td class="text-center">{{roll.po_no}}</td>
-                                                        <td class="text-center">{{roll.clr_name}}</td>
-                                                        <td class="text-center">{{roll.after_clr_group_name}}</td>
-                                                        <td class="text-center">{{roll.inv_yds}}</td>
-                                                        <td class="text-center" :class="parseInt(roll.inspection_status) === 1 ? 'bg-success' : 'bg-danger'">{{parseInt(roll.inspection_status) === 1 ? 'Yes' : 'No'}}</td>
-                                                        <td class="text-center" :class="parseInt(roll.inspection_entry_status) === 1 ? 'bg-success' : 'bg-danger'">{{parseInt(roll.inspection_entry_status) === 1 ? 'Yes' : 'No'}}</td>
-                                                        <td class="text-center" :class="roll.bin_id ? 'bg-success' : 'bg-danger'">{{roll.bin_id ? 'Yes' : 'No'}}</td>
+                                                        <td class="text-center">{{ roll.serial }}</td>
+                                                        <td class="text-center">{{ roll.roll_no }}</td>
+                                                        <td class="text-center">{{ roll.sup_roll_no }}</td>
+                                                        <td class="text-center">{{ roll.order_code }}</td>
+                                                        <td class="text-center">{{ roll.stl_no }}</td>
+                                                        <td class="text-center">{{ roll.po_no }}</td>
+                                                        <td class="text-center">{{ roll.clr_name }}</td>
+                                                        <td class="text-center">{{ roll.after_clr_group_name }}</td>
+                                                        <td class="text-center">{{ roll.inv_yds }}</td>
+                                                        <td class="text-center" :class="parseInt(roll.inspection_status) === 1 ? 'bg-success' : 'bg-danger'">{{ parseInt(roll.inspection_status) === 1 ? 'Yes' : 'No' }}</td>
+                                                        <td class="text-center" :class="parseInt(roll.inspection_entry_status) === 1 ? 'bg-success' : 'bg-danger'">{{ parseInt(roll.inspection_entry_status) === 1 ? 'Yes' : 'No' }}</td>
+                                                        <td class="text-center" :class="roll.bin_id ? 'bg-success' : 'bg-danger'">{{ roll.bin_id ? 'Yes' : 'No' }}</td>
                                                     </tr>
                                                 </template>
                                             </template>
@@ -295,6 +325,7 @@ export default {
             cat_item: [],
             filter_po_no: "",
             search_po_no: "",
+            totalDisplay: 0,
         };
     },
     created() {
@@ -314,11 +345,33 @@ export default {
         },
     },
     computed: {
+        totalRoll() {
+            let qty = 0;
+            let checkedRolls = this.roll_list.filter(x => x.checked);
+
+            qty = checkedRolls.length;
+            // console.log(qty)
+
+            return qty;
+        },
+        totalRollQuantity() {
+            let inv_yds = 0;
+            let checkedRolls = this.roll_list.filter(x => x.checked);
+
+            inv_yds = checkedRolls.reduce((a, b) => a + parseFloat(b.inv_yds), 0);
+
+            return inv_yds;
+        },
         rollListData()
         {
             if (this.roll_list.length > 0) {
-                const rolls = this.roll_list.filter((item) => {
-                    const anyConditionNonEmpty = Object.values(this.search_params).some(value => value.trim() !== '');
+                let rolls = this.roll_list.filter((item) => {
+                    const anyConditionNonEmpty = Object.values(this.search_params).some(value => { 
+                        if (value) {
+                            return value.trim() !== ''
+                        }
+                        return false;
+                    });
                     if (!anyConditionNonEmpty) {
                         // If all conditions are empty, return true for all items
                         return true;
@@ -327,16 +380,81 @@ export default {
 
                         const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
                         // Check if condition is non-empty before filtering
-                        if (conditionValue.trim() === '') {
+                        if (conditionValue && conditionValue.trim() === '') {
                             return true;
                         }
-                        return itemValue.includes(conditionValue.toLowerCase().trim());
+                        return conditionValue ? itemValue.includes(conditionValue.toLowerCase().trim()) : true;
                     });
                 });
-                this.checkedRolls = this.selected_rolls.length > 0 && rolls.length > 0 ? rolls.filter(item => this.selected_rolls.includes(item.id)) : [];
-                this.checkAll = this.checkedRolls.length == rolls.length ? true : false;
+
+                this.totalDisplay = rolls.length;
+                // this.checkedRolls = this.selected_rolls.length > 0 && rolls.length > 0 ? rolls.filter(item => this.selected_rolls.includes(item.id)) : [];
+                this.checkedRolls = rolls.filter(roll => roll.checked);
+                // this.checkAll = this.checkedRolls.length == rolls.length ? true : false;
+                this.checkAll = this.checkedRolls.length == rolls.length;
+
                 return _.chunk(rolls,100);
             }
+            return [];
+        },
+
+        colors() {
+            if (this.roll_list.length > 0) {
+                const rolls = this.roll_list;
+                
+                let clrs = Object.values(Object.assign({}, rolls)).map(roll => {
+                    return Object.assign({}, roll).clr_name
+                }).filter(function (value, index, array) {
+                    return array.indexOf(value) === index;
+                }).map(x => {
+                    return { 'label': x, 'value': x };
+                });
+
+                clrs.unshift({ 'label': 'Select a Color', 'value' : '' });
+
+                return clrs;
+            }
+
+            return [];
+        },
+
+        orders() {
+            if (this.roll_list.length > 0) {
+                const rolls = this.roll_list;
+                
+                let orders = Object.values(Object.assign({}, rolls)).map(roll => {
+                    return Object.assign({}, roll).order_code
+                }).filter(function (value, index, array) {
+                    return array.indexOf(value) === index;
+                }).map(x => {
+                    return { 'label': x, 'value': x };
+                });
+
+                orders.unshift({ 'label': 'Select an Order', 'value' : '' });
+
+                return orders;
+            }
+
+            return [];
+        },
+
+        styles() {
+            if (this.roll_list.length > 0) {
+                const rolls = this.roll_list;
+                
+                let orders = Object.values(Object.assign({}, rolls)).map(roll => {
+                    return Object.assign({}, roll).stl_no
+                }).filter(function (value, index, array) {
+                    return array.indexOf(value) === index;
+                }).map(x => {
+                    return { 'label': x, 'value': x };
+                });
+
+                orders.unshift({ 'label': 'Select a Style', 'value' : '' });
+
+                return orders;
+            }
+
             return [];
         },
     },
@@ -362,7 +480,7 @@ export default {
             this.roll_list = [];
             if (this.inputField.gi_id) {
                 this.rollLoader = true;
-                await axios.get(`/store_inventory/roll-list/${this.inputField.gi_id}`)
+                await axios.get(`/store_inventory/roll-list/${this.inputField.gi_id}`, { params: { unit_id: this.inputField.unit_id } })
                     .then((response) => {
                         this.roll_list = response.data;
                         this.rollLoader = false;
@@ -374,45 +492,79 @@ export default {
         {
             this.checkAll = !this.checkAll;
 
-            if(this.checkAll)
-            {
-                console.log('checked');
-                if(this.rollListData.flatMap(chunk => chunk).length == this.roll_list.length)
-                {
-                    this.selected_rolls = [];
-                    this.selected_rolls = this.roll_list.map(item => item.id);
-                }else{
-                    if(this.checkedRolls.length > 0)
-                    {
-                        this.selected_rolls = this.selected_rolls.filter(roll => !this.checkedRolls.includes(roll));
+            if (this.roll_list.length > 0) {
+                let rolls = this.roll_list.filter((item) => {
+                    const anyConditionNonEmpty = Object.values(this.search_params).some(value => { 
+                        if (value) {
+                            return value.trim() !== ''
+                        }
+                        return false;
+                    });
+                    if (!anyConditionNonEmpty) {
+                        // If all conditions are empty, return true for all items
+                        return true;
                     }
-                    this.checkedRolls = [];
-                    this.checkedRolls = this.rollListData.flatMap(chunk => chunk).filter(item => item.id);
-                    console.log(this.checkedRolls);
-                    this.selected_rolls.push(this.checkedRolls);
-                }
-            }else{
-                if(this.rollListData.flatMap(chunk => chunk).length == this.roll_list.length)
-                {
-                    this.selected_rolls = [];
-                    this.checkedRolls = [];
-                }else{
-                    this.checkedRolls = this.rollListData.flatMap(chunk => chunk).filter(item => this.selected_rolls.includes(item.id));
-                    console.log(this.checkedRolls.length);
-                    if(this.checkedRolls.length > 0)
-                    {
-                        console.log(this.selected_rolls.filter(roll => !this.checkedRolls.includes(roll)));
-                        this.selected_rolls = this.selected_rolls.filter(roll => !this.checkedRolls.includes(roll));
-                        console.log(this.selected_rolls.length);
-                    }
-                    this.checkedRolls = [];
-                }
+                    return Object.entries(this.search_params).every(([key, conditionValue]) => {
 
+                        const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
+                        // Check if condition is non-empty before filtering
+                        if (conditionValue && conditionValue.trim() === '') {
+                            return true;
+                        }
+                        return conditionValue ? itemValue.includes(conditionValue.toLowerCase().trim()) : true;
+                    });
+                });
+
+                rolls = rolls.map(roll => {
+                    roll.checked = this.checkAll;
+
+                    return roll;
+                })
+                this.checkedRolls = this.selected_rolls.length > 0 && rolls.length > 0 ? rolls.filter(item => this.selected_rolls.includes(item.id)) : [];
+                this.checkAll = this.checkedRolls.length == rolls.length ? true : false;
+                return _.chunk(rolls,100);
             }
-            this.totalRollQty();
+
+            // if(this.checkAll)
+            // {
+            //     console.log('checked');
+            //     if(this.rollListData.flatMap(chunk => chunk).length == this.roll_list.length)
+            //     {
+            //         this.selected_rolls = [];
+            //         this.selected_rolls = this.roll_list.map(item => item.id);
+            //     }else{
+            //         if(this.checkedRolls.length > 0)
+            //         {
+            //             this.selected_rolls = this.selected_rolls.filter(roll => !this.checkedRolls.includes(roll));
+            //         }
+            //         this.checkedRolls = [];
+            //         this.checkedRolls = this.rollListData.flatMap(chunk => chunk).filter(item => item.id);
+            //         console.log(this.checkedRolls);
+            //         this.selected_rolls.push(this.checkedRolls);
+            //     }
+            // }else{
+            //     if(this.rollListData.flatMap(chunk => chunk).length == this.roll_list.length)
+            //     {
+            //         this.selected_rolls = [];
+            //         this.checkedRolls = [];
+            //     }else{
+            //         this.checkedRolls = this.rollListData.flatMap(chunk => chunk).filter(item => this.selected_rolls.includes(item.id));
+            //         console.log(this.checkedRolls.length);
+            //         if(this.checkedRolls.length > 0)
+            //         {
+            //             console.log(this.selected_rolls.filter(roll => !this.checkedRolls.includes(roll)));
+            //             this.selected_rolls = this.selected_rolls.filter(roll => !this.checkedRolls.includes(roll));
+            //             console.log(this.selected_rolls.length);
+            //         }
+            //         this.checkedRolls = [];
+            //     }
+
+            // }
+            // this.totalRollQty();
         },
         selectRoll()
         {
+            // console.log("i am hit");
             this.checkAll = this.selected_rolls.length === this.rollListData.flatMap(chunk => chunk).length ? true : false;
             this.totalRollQty();
         },
@@ -426,6 +578,7 @@ export default {
             {
                 return;
             }
+            let checkedRolls = this.roll_list.filter(roll => roll.checked);
             if (this.inputField.to_unit_id == null) {
                 $.notify("Transfer unit is required!", "error");
             } else if (this.inputField.gi_id == null) {
@@ -434,7 +587,7 @@ export default {
                 $.notify("New challan no is required!", "error");
             } else if (this.inputField.challan_date == null) {
                 $.notify("New challan date is required!", "error");
-            } else if (this.selected_rolls.length == 0) {
+            } else if (checkedRolls.length == 0) {
                 $.notify("Please select rolls", "error");
             } else {
                 if(save_or_transfer == 1){
@@ -444,16 +597,21 @@ export default {
                     this.btnLoaderTransfer = true;
                     this.btnDisableTransfer = true;
                 }
-                this.inputField.rolls = this.selected_rolls;
+                this.inputField.rolls = checkedRolls.map(roll => roll.id);
                 this.inputField.saveOrTransfer = save_or_transfer;
+
+                this.inputField.total_rolls = this.totalRoll;
+                this.inputField.total_roll_qty = this.totalRollQuantity;
                 
+                console.log(this.inputField);
+
                 axios
                     .post("/store_inventory/transfer-inventory", this.inputField)
                     .then((response) => {
-                        if(save_or_transfer == 1){
+                        if(save_or_transfer == 1) {
                             this.btnLoader = false;
                             this.btnDisable = false;
-                        }else{
+                        } else {
                             this.btnLoaderTransfer = false;
                             this.btnDisableTransfer = false;
                         }

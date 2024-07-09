@@ -546,10 +546,10 @@
                                                         <td class="text-center">{{po.clr_name}}</td>
                                                         <td class="text-center">{{po.po_qty}}</td>
                                                         <td class="text-center">
-                                                            <input type="text" class="form-control text-center" @input="![8,17].includes(inputField.unit) ? checkQty(po,i) : null" v-model="po.transfer_qty" :id="`wash_qty_${po.po_id}`">
+                                                            <input type="text" class="form-control text-center" @input="checkQty(po,i)" v-model="po.transfer_qty" :id="`wash_qty_${po.po_id}`">
                                                         </td>
                                                         <td class="text-center" v-if="[8,17].includes(inputField.unit)">
-                                                            <input type="text" class="form-control text-center" v-model="po.reject_qty" :id="`wash_qty_${po.po_id}`">
+                                                            <input type="text" class="form-control text-center" v-model="po.reject_qty" @input="checkRejectQty(po,i)" :id="`wash_qty_${po.po_id}`">
                                                         </td>
                                                         <td class="text-center">
                                                             <input type="text" class="form-control text-center" v-model="po.remarks" :id="`remarks_${po.po_id}`">
@@ -1135,7 +1135,18 @@ export default {
             if(parseInt(po.transfer_qty) > parseInt(po.wash_qty))
             {
                 po.transfer_qty = po.wash_qty;
-                $.notify(`Transfer qty can\'t be greater than qty ${po.wash_qty}`,'error');
+                $.notify(`Transfer qty can\'t be greater than transferable qty ${po.wash_qty}`,'error');
+            }
+        },
+        checkRejectQty(po,i)
+        {
+            if(parseInt(po.reject_qty) > 0)
+            {
+                if((parseInt(po.transfer_qty||0) + parseInt(po.reject_qty||0)) > parseInt(po.wash_qty))
+                {
+                    po.reject_qty = null;
+                    $.notify(`Transfer & Reject total qty can\'t be greater than transferable qty ${po.wash_qty}`,'error');
+                }
             }
         },
         dateFormat(value)

@@ -258,7 +258,7 @@
                 </div>
             </div>
 
-            <div class="row row-pagination pt-3" v-if="options.loader === false">
+            <div class="row row-pagination pt-3" v-if="(pagination == undefined || pagination == true) && options.loader === false">
                 <div class="col-sm-6 col-md-6">
                     <div class="dataTables_info" id="example_info" role="status" aria-live="polite">
                         Showing 
@@ -344,7 +344,7 @@ $(document).on('contextmenu', '#app-table tr', function (e) {
 
 export default {
     name: "App-Datatable",
-    props: ["options", "selectedItemForSubmission", "dialog","dataUrl"],
+    props: ["options", "selectedItemForSubmission", "dialog","dataUrl", "pagination"],
     data() {
         return {
             viewMenu: false,

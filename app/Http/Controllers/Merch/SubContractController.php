@@ -105,7 +105,6 @@ class SubContractController extends Controller
         ->join('mr_order_entry as o','so.order_id','o.order_id')
         ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
         ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
-        ->join('mr_order_bom_other_costing as bom','o.order_id','bom.mr_order_entry_order_id')
         ->selectRaw("so.id,o.order_id,o.order_code,s.stl_id,s.stl_no,b.b_id,b.b_shortname,so.order_cm,so.order_qty,
         so.value,so.received_qty,so.received_value,o.order_delivery_date")
         ->where('so.sub_contract_id',$id)

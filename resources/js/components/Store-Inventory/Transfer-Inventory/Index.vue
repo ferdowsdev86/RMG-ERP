@@ -206,7 +206,7 @@
                                 </div>
                             </div>
 
-                            <div class="row row-pagination pt-3" v-if="options.loader === false">
+                            <!-- <div class="row row-pagination pt-3" v-if="options.loader === false">
                                 <div class="col-sm-12 col-md-12 d-flex justify-content-center">
                                     <nav aria-label="Page navigation example">
                                         <ul class="pagination justify-content-end">
@@ -238,7 +238,7 @@
                                         </ul>
                                     </nav>
                                 </div>
-                            </div>
+                            </div> -->
                         </template>
                     </div>
                 </div>

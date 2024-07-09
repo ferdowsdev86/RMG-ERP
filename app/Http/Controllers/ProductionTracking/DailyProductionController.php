@@ -1351,7 +1351,7 @@ class DailyProductionController extends Controller
             // elseif($request->opr_id == 3 && $request->status == 'In'){
             //     $washStatus = 'Out';
             // }
-            if($washStatus != ''){
+            /*if($washStatus != ''){
                 if($ptSewing->hr_unit_id == 1){
                     $lineId = 334;
                     $floorId = 47;
@@ -1401,7 +1401,7 @@ class DailyProductionController extends Controller
                     ]
                 );
                 $resultData['wash_production_id'] = $washProd->id;
-            }
+            }*/
             $resultData['daily_production_id'] = $dailyProd->id;
             $resultData['prod_count'] = $dailyProd->prod_qty;
             $resultData['defect_count'] = $dailyProd->defect_qty;

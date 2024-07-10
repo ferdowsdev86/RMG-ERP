@@ -265,7 +265,7 @@
                 <tr>
                     <td colspan="4" style="font-size:8px; text-align: center; border:1px solid black;"><b>Total Quantity in PCS</b></td>
                     <td style="font-size:8px; text-align: center; border:1px solid black;"><b>{{ $total_qty }}</b></td>
-                    <td colspan="5" style="font-size:8px; text-align: center; border:1px solid black;"><b>Total Amount in US$</b></td>
+                    <td colspan="6" style="font-size:8px; text-align: center; border:1px solid black;"><b>Total Amount in US$</b></td>
                     <td style="font-size:8px; text-align: center; border:1px solid black;"><b>{{ number_format($total_value,2,'.',',') }}</b></td>
                 </tr>
             </tbody>
@@ -286,7 +286,11 @@
                      <td  style="width:80%">
                      <b><u>Seller</u>:</b><br>
                      For and on behalf of :<br>
+                     @if(isset($sales->lsa_status) && $sales->lsa_status == 1)
+                     <b>APPAREL RESOURCE ASIA PTE. LTD.</b>
+                     @else
                      <b>{{ $sales->mr_unit->hr_unit_name }}</b>
+                     @endif
                      </td>
                 
                      <td  style="width:20%";>
@@ -303,7 +307,11 @@
                   <tr>
                      <td style="width:80%">
                         <div  style="width: 100px;  height: 50px; " >
+                            @if(isset($sales->lsa_status) && $sales->lsa_status == 1)
+
+                            @else
                             <img src="{{ public_path('assets/commercial/images/signature/mbm_zahead.png')}}" width="100" height="50" alt="No Image">
+                            @endif
                         </div>
               
                         <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>

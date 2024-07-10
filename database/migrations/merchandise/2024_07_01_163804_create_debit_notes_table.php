@@ -6,11 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 class CreateDebitNotesTable extends Migration
 {
-    /**
-     * Run the migrations.
-     *
-     * @return void
-     */
+
     public function up()
     {
         if(!Schema::hasTable('debit_notes'))
@@ -23,6 +19,7 @@ class CreateDebitNotesTable extends Migration
                 $table->unsignedInteger('lien_bank_id')->index()->nullable();
                 $table->unsignedInteger('lien_bank_branch_id')->index()->nullable();
                 $table->date('debit_note_date');
+                $table->date('payment_rcv_date');
                 $table->double('total_qty');
                 $table->double('total_fob');
                 $table->double('total_value');

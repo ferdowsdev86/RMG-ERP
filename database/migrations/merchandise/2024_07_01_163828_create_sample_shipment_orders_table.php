@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateDebitNoteOrdersTable extends Migration
+class CreateSampleShipmentOrdersTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,11 +13,11 @@ class CreateDebitNoteOrdersTable extends Migration
      */
     public function up()
     {
-        if(!Schema::hasTable('debit_note_orders'))
+        if(!Schema::hasTable('sample_shipment_orders'))
         {
-            Schema::create('debit_note_orders', function (Blueprint $table) {
+            Schema::create('sample_shipment_orders', function (Blueprint $table) {
                 $table->id();
-                $table->unsignedBigInteger('debit_note_id');
+                $table->unsignedBigInteger('sample_shipment_id');
                 $table->unsignedBigInteger('order_id');
                 $table->double('order_qty');
                 $table->double('order_fob');
@@ -34,6 +34,6 @@ class CreateDebitNoteOrdersTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('debit_note_orders');
+        Schema::dropIfExists('sample_shipment_orders');
     }
 }

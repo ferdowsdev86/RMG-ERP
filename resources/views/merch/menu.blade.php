@@ -333,12 +333,17 @@
         @endif
 
         @if(auth()->user()->canany(['Sub Contract']) || $user->hasRole('Super Admin'))
-        <li class="{{ $segment2 == 'contract-pi'?'active':'' }}">
+        <li class="{{ $segment2 == 'sub-contract'?'active':'' }}">
             <a href="{{url('merch/sub-contract')}}" class="iq-waves-effect"><i class="las la-share-square"></i><span>Sub Contract</span></a>
         </li>
         @endif
+        @if(auth()->user()->canany(['Sample Shipment']) || $user->hasRole('Super Admin'))
+        <li class="{{ $segment2 == 'sample-shipment'?'active':'' }}">
+            <a href="{{url('merch/sample-shipment')}}" class="iq-waves-effect"><i class="las la-share-square"></i><span>Sample Shipment</span></a>
+        </li>
+        @endif
         @if(auth()->user()->canany(['Debit Note']) || $user->hasRole('Super Admin'))
-        <li class="{{ $segment2 == 'contract-pi'?'active':'' }}">
+        <li class="{{ $segment2 == 'debit-note'?'active':'' }}">
             <a href="{{url('merch/debit-note')}}" class="iq-waves-effect"><i class="las la-share-square"></i><span>Debit Note</span></a>
         </li>
         @endif

@@ -3602,7 +3602,8 @@ class SalesContractController extends Controller
         }
         
         elseif ($sales->mr_buyer->b_id == 68) {
-            if(isset($type) &&  $type == 'lsa_sales_contract'){
+            
+            if(isset($sales->lsa_status) && $sales->lsa_status == 1){
                 $byr = DB::table('mr_buyer')->select('b_id', 'b_name', 'b_shortname', 'b_address', 'terms_conditions_one', 'terms_conditions_two', 'terms_conditions_three')->where('b_shortname', 'ARAL')->first();
                 
                 
@@ -3656,10 +3657,14 @@ class SalesContractController extends Controller
                     )
                     : "";
                 
+            }
+            if(isset($type) &&  $type == 'lsa_sales_contract'){
+                
                 $pdf = PDF::loadView("merch.salescontract.report-pdf-levis-lsa",compact("sales", "sales_order"));
                 // return view("merch.salescontract.report-pdf-levis-lsa",compact("sales", "sales_order"));
             }else{
                 $pdf = PDF::loadView("merch.salescontract.report-pdf-levis",compact("sales", "sales_order"));
+                // return view("merch.salescontract.report-pdf-levis",compact("sales", "sales_order"));
             }
             $pdf->output();
             $dom_pdf = $pdf->getDomPDF();

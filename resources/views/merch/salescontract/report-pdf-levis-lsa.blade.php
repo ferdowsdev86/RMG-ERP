@@ -14,6 +14,8 @@
         @page { margin: 120px 40px; }
         #header { position: fixed; left: 0px; top: -100px; right: 0px; height: 120px;  text-align: center; }
         #footer { position: fixed; left: 0px; bottom: -100px; right: 0px; height: 120px;  }
+        /*#header { position: fixed; left: 0px; top: -10px; right: 0px; height: 120px;  text-align: center;background-image:url('assets/images/aprl/header.jpg') }
+        #footer { position: fixed; left: 0px; bottom: -10px; right: 0px; height: 120px;  background-image:url('assets/images/aprl/footer.jpg') }*/
         #footer .page:after { content: counter(page, upper-roman); }
         td,tr{
          height: 20px !important;

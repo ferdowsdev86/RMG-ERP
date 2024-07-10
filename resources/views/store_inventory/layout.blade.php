@@ -22,7 +22,7 @@
    {{-- merchandising css --}}
    <!-- Responsive CSS -->
    <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}" media='screen,print'>
-
+   @stack('head-script')
 </head>
 
 <body

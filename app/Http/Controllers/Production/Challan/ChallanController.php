@@ -1529,7 +1529,7 @@ class ChallanController extends Controller
                     'wash_qty' => $q->prod_qty - $washQty,
                     'transfer_qty' => $q->prod_qty - $washQty,
                     'sewing_out_qty' => $q->prod_qty,
-                    'wash_in_qty' => isset($po_wash_in[$q->po_id]) ? $po_wash_in[$q->po_id]->prod_qty : 0,
+                    // 'wash_in_qty' => isset($po_wash_in[$q->po_id]) ? $po_wash_in[$q->po_id]->prod_qty : 0,
                     'reject_qty' => '',
                     'remarks' => ''
                 ];

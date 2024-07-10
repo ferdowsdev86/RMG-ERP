@@ -887,6 +887,9 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <th rowspan="2" style="border:solid;background: #92CFFF; text-align: center; width: 80px;">
                 <b>Yds</b>
             </th>
+            <th rowspan="2" style="border:solid;background: #92CFFF; text-align: center; width: 80px;">
+                <b>Lot No.</b>
+            </th>
             <th rowspan="2" style="border:solid;background: #92CFFF; text-align: center; width: 50px;">
                 <b>Shade</b>
             </th>
@@ -943,6 +946,9 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <th style="border:solid;background: #92CFFF; text-align: center; width: 80px;">
                 <b>Yds</b>
             </th>
+            <th style="border:solid;background: #92CFFF; text-align: center; width: 80px;">
+                <b>Lot No.</b>
+            </th>
             <th style="border:solid;background: #92CFFF; text-align: center; width: 50px;">
                 <b>Shade</b>
             </th>
@@ -997,6 +1003,9 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="border:solid; text-align: center; font-size: 20px;">
                 <b>{{ $row->inv_yds }}</b>
+            </td>
+            <td style="border:solid; text-align: center; font-size: 20px;">
+                <b>{{ $row->lot_no }}</b>
             </td>
             <td style="border:solid; text-align: center; font-size: 20px;">
                 <b>{{ $row->shade }}</b>

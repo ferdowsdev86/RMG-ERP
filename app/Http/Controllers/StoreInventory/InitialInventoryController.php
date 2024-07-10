@@ -893,17 +893,17 @@ class InitialInventoryController extends Controller
             })->values()->all();
 
             $consignment_pi_info = DB::table('mbmcomm.import_child_pi as icd')
-                                        ->leftJoin('mbmcomm.import_child as ic', 'icd.import_child_id', 'ic.id')
-                                        ->leftJoin('mr_cat_item as i', 'icd.mr_cat_item_id', 'i.id')
-                                        // ->leftJoin('mr_material_color as c', 'icd.clr_id', 'c.clr_id')
-                                        ->leftJoin('cm_pi_master as cm_pi', 'icd.cm_pi_master_id', 'cm_pi.id')
-                                        ->leftJoin('cm_pi_details as cpd', 'icd.cm_pi_details_id', 'cpd.id')
-                                        ->leftJoin('mr_order_entry as o', 'icd.order_id', 'o.order_id')
-                                        ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-                                        ->where('ic.import_id', $gate_in_data->import_master_id)
-                                        ->select('icd.*','o.order_code', 'o.prod_unit', DB::raw("DATE_FORMAT(o.order_delivery_date,'%d-%b-%Y') as order_delivery_date"),
-                                        'o.mr_style_stl_id as stl_id','s.stl_no', 'i.item_name', 'cm_pi.pi_no', 'cm_pi.pi_date','cpd.pi_unit_price','cpd.art_id as article_id')
-                                        ->get();
+                ->leftJoin('mbmcomm.import_child as ic', 'icd.import_child_id', 'ic.id')
+                ->leftJoin('mr_cat_item as i', 'icd.mr_cat_item_id', 'i.id')
+                // ->leftJoin('mr_material_color as c', 'icd.clr_id', 'c.clr_id')
+                ->leftJoin('cm_pi_master as cm_pi', 'icd.cm_pi_master_id', 'cm_pi.id')
+                ->leftJoin('cm_pi_details as cpd', 'icd.cm_pi_details_id', 'cpd.id')
+                ->leftJoin('mr_order_entry as o', 'icd.order_id', 'o.order_id')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                ->where('ic.import_id', $gate_in_data->import_master_id)
+                ->select('icd.*','o.order_code',DB::raw("DATE_FORMAT(o.order_delivery_date,'%d-%b-%Y') as order_delivery_date"),
+                 'o.mr_style_stl_id as stl_id','s.stl_no', 'i.item_name', 'cm_pi.pi_no', 'cm_pi.pi_date','cpd.pi_unit_price','cpd.art_id as article_id')
+                ->get();
 
             $order_list = collect($consignment_pi_info)->map(function($q){
                 return collect($q)->only(['stl_no','stl_id','order_id','order_code'])->merge(['order_style' => $q->order_code.' | '.$q->stl_no])->all();
@@ -1318,14 +1318,11 @@ class InitialInventoryController extends Controller
             //     // }
             // }
 // dd($pi_data);
-            $units = unit_by_id()->toArray();
-
             $counter = 0;
             $pattern = '/[,\';"_\-.]/';
-            $item_color_article_data = collect($pi_data)->groupBy('group_key')->map(function($q,$key) use (&$counter,$pattern, $units){
+            $item_color_article_data = collect($pi_data)->groupBy('group_key')->map(function($q,$key) use (&$counter,$pattern){
                 $counter++;
                 $piData = collect($q)->first();
-                
                 return (object)[
                     'mr_cat_item_id' => $piData->mr_cat_item_id,
                     'item_name' => $piData->item_name,
@@ -1343,7 +1340,7 @@ class InitialInventoryController extends Controller
                     'pi_uom_id' => $piData->pi_uom_id,
                     'pi_uom' => $piData->pi_uom,
                     'pi_price' => $piData->unit_price,
-                    'item_color_price' => $piData->item_name . ' | ' .$piData->order_code . ' | ' . $units[$piData->prod_unit]['hr_unit_short_name'] . ' | ' .$piData->order_delivery_date . ' | ' . $piData->clr_name .' | '.$piData->qty . ' | ' . $piData->unit_price,
+                    'item_color_price' => $piData->item_name. ' | ' .$piData->order_code. ' | ' .$piData->order_delivery_date. ' | ' . $piData->clr_name.' | '.$piData->qty . ' | ' . $piData->unit_price,
                     'itcp' => $key,
                     'qty' => collect($q)->sum('qty'),
                     'act_qty' => collect($q)->sum('act_qty'),

@@ -163,7 +163,7 @@
                 </tr>
                 <tr>
                     <td width="50%" style="border-bottom:0 !important;padding-bottom:0 !important;">
-                        <p><b>Ultimate BUYER</b></p>
+                        <p><b class="text-upercase">ULTIMATE BUYER</b></p>
                     </td>
                     <td width="20%" style="border-bottom:0 !important;text-align:right;padding-bottom:0 !important;">
                         
@@ -232,11 +232,11 @@
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">FAB. Art.</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Quantity in pcs</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Destination</th>
-                    <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Affiliate</th>
+                    <!-- <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Affiliate</th> -->
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Ex-Factory Date</th>
+                    <!-- <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">FOB Price (US$)</th>
+                    <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">FOR RFID TAG</th> -->
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">FOB Price (US$)</th>
-                    <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">FOR RFID TAG</th>
-                    <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">FOB With RFID Price (US$)</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Total Amount in (US$)</th>
                 </tr>
             </thead>
@@ -255,10 +255,10 @@
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item->fabric_art_name??''}}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item->order_qty??'' }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item->destination??''}}</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item->lsa_status??''}}</td>
+                        <!-- <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item->lsa_status??''}}</td> -->
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{ date('d-M-Y',strtotime($item->order_exfactory_date??'')) }}</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">${{ number_format($item->order_fob,2,'.',',') }}</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item->additional_cost??''}}</td>
+                        <!-- <td style="font-size:8px; text-align: center; border:1px solid black;">${{ number_format($item->order_fob,2,'.',',') }}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item->additional_cost??''}}</td> -->
                         @php
                             $percentage = 3;
                             $calLess = ($percentage / 100) * $item->contract_fob;
@@ -274,13 +274,13 @@
                     @endphp
                     @endforeach
                 @else
-                <tr><td colspan="13" style="font-size:8px; text-align: center; border:1px solid black;">No Data Found</td></tr>
+                <tr><td colspan="10" style="font-size:8px; text-align: center; border:1px solid black;">No Data Found</td></tr>
                 @endif
                 
                 <tr>
                     <td colspan="4" style="font-size:8px; text-align: center; border:1px solid black;"><b>Total Quantity in PCS</b></td>
                     <td style="font-size:8px; text-align: center; border:1px solid black;"><b>{{ $total_qty }}</b></td>
-                    <td colspan="5" style="font-size:8px; text-align: center; border:1px solid black;"><b>Total Amount in US$</b></td>
+                    <td colspan="3" style="font-size:8px; text-align: center; border:1px solid black;"><b>Total Amount in US$</b></td>
                     <td style="font-size:8px; text-align: center; border:1px solid black;"><b>{{ number_format($total_value,2,'.',',') }}</b></td>
                 </tr>
             </tbody>

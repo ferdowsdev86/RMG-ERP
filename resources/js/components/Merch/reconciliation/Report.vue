@@ -26,17 +26,12 @@
                                     <i class="las la-print"></i>
                                 </button>
 
-                                <!-- <a
-                                    :href="urldata"
-                                    target="_blank"
-                                    class="btn btn-sm btn-info hidden-print"
-                                    id="excel"
-                                    data-toggle="tooltip"
-                                    data-placement="top"
-                                    title=""
-                                    data-original-title="Excel Download"
-                                    ><i class="fa fa-file-excel-o"></i
-                                ></a> -->
+                                <button type="button" class="btn btn-sm btn-success hidden-print"
+                                    @click="excelDownload()" data-toggle="tooltip" data-placement="top"
+                                    title="Download Details" data-original-title="Excel Download"
+                                    style="font-size: 14px">
+                                    <i class="fa fa-file-excel-o"></i>
+                                </button>
                             </div>
                             <div class="col-sm-6" style="width: 50%; float: left">
                                 <h4 style="
@@ -299,7 +294,17 @@
           orderHistory(data){
             this.invoice_data = data;
             this.orderSummaryFlag = true;
-          }
+          },
+          excelDownload() {
+            var myBlob =  new Blob( [$("#report-section").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = "reconciliation.xls";
+            a.click();
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+          },
         },
         mounted(){
           

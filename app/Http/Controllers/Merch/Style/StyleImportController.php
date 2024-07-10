@@ -471,6 +471,7 @@ class StyleImportController extends Controller
                 if($row[$columnKeys['totalPriceKey']] > 0){
                     if($styleName != $row[$columnKeys['styleNameKey']]){
                         $styleName = $row[$columnKeys['styleNameKey']];
+
                         $seasonYear = explode('-', $row[$columnKeys['seasonYearKey']])[0];
                         $seasonQuarterKey = $row[$columnKeys['seasonQuarterKey']];
                         $slt1st = explode("-", $styleName);
@@ -504,7 +505,12 @@ class StyleImportController extends Controller
                         $styles[$columnKeys['styleNameKey']]['style_info'] = $style;
                         // dd($prodType, $gmtType, $style);
                     }
+                    dd($row);
                     $itemCategory = $row[$columnKeys['itemCatKey']];
+                    if(in_array(str_replace($itemCategory) == ['total', 'profit', 'overhead'])){
+                        continue;
+                    }
+                    
                     // dd($itemCategory);
                     if(in_array($itemCategory, ['WASH'])){
                         $wash_name = $row[$columnKeys['itemCatKey']+1];
@@ -521,8 +527,6 @@ class StyleImportController extends Controller
                             'type' => $type,
                             
                         ];
-                    }else{
-                        continue;
                     }
                     dd($style);
                     /*$itemName = $row[$columnKeys['itemNameKey']]??'';

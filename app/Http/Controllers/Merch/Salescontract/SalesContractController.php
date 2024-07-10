@@ -3534,7 +3534,9 @@ class SalesContractController extends Controller
                         " due to reduced qty & value.";
                 }
             }
-
+            if(isset($type) &&  $type == 'lsa_sales_contract'){
+                $sales->total_value = collect($amend)->last()->lsa_value;;
+            }
         }
         $replace_key = [
             "{LC_CONTRACT_NO}",
@@ -3547,6 +3549,7 @@ class SalesContractController extends Controller
             "{UNIT_NAME}",
             "{AMEND_CONDITION_LEVIS}"
         ];
+
         $replace_key_value = [
             $sales->lc_contract_no,
             "USD",
@@ -3558,7 +3561,7 @@ class SalesContractController extends Controller
             $sales->mr_unit->hr_unit_name,
             $amendment_condition_levis,
         ];
-
+        
         $sales->buyer_terms_conditions_one = $sales->mr_buyer
             ->terms_conditions_one
             ? str_replace(

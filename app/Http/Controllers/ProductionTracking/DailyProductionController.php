@@ -533,7 +533,10 @@ class DailyProductionController extends Controller
                 if((int)$oprId == 1) {
                     $query = DB::table('mr_purchase_order as p')
                                 //->select('p.po_id', 'p.po_no', 'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'o.order_id', 'o.order_code','o.mr_style_stl_id as stl_id', 'o.unit_id as hr_unit_id', 'p.remarks', 'p.created_at')
-                                ->select('p.po_id', 'p.mr_order_entry_order_id as order_id', DB::raw('CASE WHEN p.ref_po_no IS NOT NULL THEN p.ref_po_no ELSE p.po_no END as po_no'), 'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'p.remarks', 'p.created_at');
+                                ->select('p.po_id', 'p.mr_order_entry_order_id as order_id', 
+                                // DB::raw('CASE WHEN p.ref_po_no IS NOT NULL THEN p.ref_po_no ELSE p.po_no END as po_no'), 
+                                'p.po_no',
+                                'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'p.remarks', 'p.created_at');
                                 // ->leftJoin('mbmcomm.export_child_po_info as expo', 'expo.mr_purchase_order_id', 'p.po_id')
                                 // ->leftJoin('mbmcomm.export_master as em', 'em.id', 'expo.export_master_id')
                                 // ->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')
@@ -550,8 +553,8 @@ class DailyProductionController extends Controller
                     } else {
                         $query = $query->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id');
                         if (!is_null($request->search['po'])) {
-                            $query = $query->where('p.po_no', 'LIKE', '%'.$request->search['po'].'%')
-                            ->orWhere('p.ref_po_no', 'LIKE', '%'.$request->search['po'].'%');
+                            $query = $query->where('p.po_no', 'LIKE', '%'.$request->search['po'].'%');
+                            // ->orWhere('p.ref_po_no', 'LIKE', '%'.$request->search['po'].'%');
                         }
                         if (!is_null($request->search['order'])) {
                             $query = $query->where('o.order_code', 'LIKE', '%'.$request->search['order'].'%');
@@ -615,7 +618,8 @@ class DailyProductionController extends Controller
                     // DB::enableQueryLog();
                     $query = DB::table('mr_purchase_order as p')
                                 ->select('p.po_id', 'p.mr_order_entry_order_id as order_id', 'o.order_code', 'stl.stl_no',
-                                        DB::raw('CASE WHEN p.ref_po_no IS NOT NULL THEN p.ref_po_no ELSE p.po_no END as po_no'),
+                                        // DB::raw('CASE WHEN p.ref_po_no IS NOT NULL THEN p.ref_po_no ELSE p.po_no END as po_no'),
+                                        'p.po_no',
                                         'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'p.remarks', 'p.created_at');
                                 // ->leftJoin('mbmcomm.export_child_po_info as expo', 'expo.mr_purchase_order_id', 'p.po_id')
                                 // ->leftJoin('mbmcomm.export_master as em', 'em.id', 'expo.export_master_id')
@@ -1153,7 +1157,10 @@ class DailyProductionController extends Controller
                 if(count($poCutData) > 0){
                     $poIds = array_unique(array_column($poCutData->toArray(), 'po_id'));
                     $purchase = DB::table('mr_purchase_order as p')
-                        ->select(DB::raw('CASE WHEN p.ref_po_no IS NOT NULL THEN p.ref_po_no ELSE p.po_no END as po_no'), 'p.po_id', 'p.clr_id')
+                        ->select(
+                            // DB::raw('CASE WHEN p.ref_po_no IS NOT NULL THEN p.ref_po_no ELSE p.po_no END as po_no'),
+                            'p.po_no',
+                            'p.po_id', 'p.clr_id')
                         // ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
                         // ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                         ->whereIn('p.po_id', $poIds)
@@ -1281,7 +1288,10 @@ class DailyProductionController extends Controller
             }*/
 
             $purchase = DB::table('mr_purchase_order as p')
-                ->select('p.po_qty', 'p.clr_id', 'p.po_ex_fty', 'p.mr_order_entry_order_id as order_id', 'o.order_code', 's.stl_no', 's.stl_id', DB::raw('CASE WHEN p.ref_po_no IS NOT NULL THEN p.ref_po_no ELSE p.po_no END as po_no'))
+                ->select('p.po_qty', 'p.clr_id', 'p.po_ex_fty', 'p.mr_order_entry_order_id as order_id', 'o.order_code', 's.stl_no', 's.stl_id', 
+                // DB::raw('CASE WHEN p.ref_po_no IS NOT NULL THEN p.ref_po_no ELSE p.po_no END as po_no')
+                'p.po_no'
+                )
                 ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 ->where('p.po_id', $info['po_id'])->first();
@@ -1470,7 +1480,10 @@ class DailyProductionController extends Controller
                     if(count($cutData) > 0){
                         $poIds = array_unique(array_column($cutData->toArray(), 'po_id'));
                         $purchase = DB::table('mr_purchase_order as p')
-                            ->select(DB::raw('CASE WHEN p.ref_po_no IS NOT NULL THEN p.ref_po_no ELSE p.po_no END as po_no'), 'p.po_id', 'p.clr_id', 'o.order_code', 's.stl_no')
+                            ->select(
+                                // DB::raw('CASE WHEN p.ref_po_no IS NOT NULL THEN p.ref_po_no ELSE p.po_no END as po_no'),
+                                'p.po_no',
+                                'p.po_id', 'p.clr_id', 'o.order_code', 's.stl_no')
                             ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
                             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                             ->whereIn('p.po_id', $poIds)

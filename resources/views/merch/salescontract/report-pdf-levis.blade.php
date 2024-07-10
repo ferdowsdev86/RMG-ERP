@@ -175,18 +175,35 @@
                         
                     </td>
                     <td width="30%" style="border-bottom:0 !important;text-align:left;padding-top:30px !important;padding-bottom:0 !important;">
-                        <br><p style="margin-top:11px;"><b>SELLER'S BANK</b></p>
+                        <br><p style="margin-top:11px;"><b>SELLER BANK</b></p>
                     </td>
                 </tr>
                 <tr>
                     <td width="50%" style="border-top:0 !important;padding-top:0 !important;">
+                        @if(isset($sales->lsa_status) && $sales->lsa_status == 1)
+                        <p><b>APPAREL RESOURCE ASIA PTE.LTD.</b></p>
+                        <p>168 ROBINSON ROAD # 18-02<br>
+                            CAPITAL TOWER, SINGAPORE (068912) <br>
+                            </p>
+                        @else
                         <p><b>{{ $sales->mr_unit->hr_unit_name }}</b></p>
                         <p>{!! $sales->mr_unit->hr_unit_address !!}<br>
                             TEL: {{ $sales->mr_unit->hr_unit_telephone }} <br>
                             </p>
+                        @endif
                     </td>
-                    <td width="50%" style="border-top:0 !important;text-align:right;padding-top:0 !important;">
+                    <td width="20%" style="border-bottom:0 !important;text-align:right;padding-bottom:0 !important;">
+                        
+                    </td>
+                    <td width="30%" style="border-top:0 !important;text-align:left;padding-top:0 !important;">
+                        @if(isset($sales->lsa_status) && $sales->lsa_status == 1)
+                        <p>THE HONGKONG AND SHANGHAI BANKING</p>
+                        <P>CORPORATION LIMITED</P>
+                        <p>50 RAFFLES PLACE, SINGAPORE LAND TOWER</p>
+                        <p>#01-03 SINGAPORE 048623, SINGAPORE, SG</p>
+                        @else
                         <p></p>
+                        @endif
                     </td>
                 </tr>
             </tbody>

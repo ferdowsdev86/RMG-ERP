@@ -80,6 +80,9 @@ Route::get('users', 'Api\AuthController@index');
     Route::post('leave-application', 'Api\HRController@leaveApplicationSave');
     Route::get('leave-check/{leaveType}', 'Api\HRController@leaveCheck');
     Route::post('leave-length-check', 'Api\HRController@leaveLengthCheck');
+    Route::get('production-dashboard', 'Api\ProductionDashboardController@index');
+    Route::get('production-dashboard-weekly-data', 'Production\DashboardController@weeklyTargetData');
+    Route::get('production-dashboard-buyer-wise-data', 'Production\DashboardController@index');
 });
 
 

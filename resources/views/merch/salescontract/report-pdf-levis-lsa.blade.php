@@ -11,16 +11,19 @@
             font-family: Poppins, sans-serif;
         }
 
-        @page { margin: 120px 40px; }
-        #header { position: fixed; left: 0px; top: -100px; right: 0px; height: 120px;  text-align: center; }
-        #footer { position: fixed; left: 0px; bottom: -100px; right: 0px; height: 120px;  }
-        /*#header { position: fixed; left: 0px; top: -10px; right: 0px; height: 120px;  text-align: center;background-image:url('assets/images/aprl/header.jpg') }
-        #footer { position: fixed; left: 0px; bottom: -10px; right: 0px; height: 120px;  background-image:url('assets/images/aprl/footer.jpg') }*/
+        @page { margin: 100px 40px; }
+        #header { position: fixed; left: 0px; top: -100px; right: 0px; height: 80px;  text-align: center; }
+        #footer { position: fixed; left: 0px; bottom: -100px; right: 0px; height: 100px;  text-align: center;}
+        
         #footer .page:after { content: counter(page, upper-roman); }
         td,tr{
          height: 20px !important;
          font-size: 11px;
          }
+        table tr{
+            page-break-inside: avoid;
+            page-break-after: auto;
+            }
         .table-heading th,.table-heading td{
             font-size: 11px;
             padding: 0 !important;
@@ -98,13 +101,21 @@
             <div class="col">
               <div class="img-right">
               
-              {{-- @if($sales->mr_unit->hr_unit_logo)<img style="text-align:right !important; max-height: 75px;" src="{{ public_path($sales->mr_unit->hr_unit_logo) }}" alt="{{ $sales->mr_unit->hr_unit_name }}" >@endif --}}
+              {{-- @if($sales->mr_unit->hr_unit_logo)<img style="text-align:right !important; max-height: 75px;" src="{{ public_path($sales->mr_unit->hr_unit_logo) }}" alt="" >@endif --}}
+              <img style="text-align:right !important; max-height: 75px; width:100%" src="{{ public_path('assets/images/aprl/header.png')}}" alt="" >
+              
               </div>
             </div>
           </div>
 
     </div>
-    
+    <div id="footer">
+        <div class="img-right">
+              <img style="text-align:right !important; max-height: 80px; width:100%" src="{{ public_path('assets/images/aprl/footer.png')}}" alt="" >
+              
+              </div>
+
+    </div>
     <div id="content" style="width:100%; margin-top: -50px !important;">
 
         <h4 style="text-align: center;">SALES CONTRACT</h4>
@@ -132,7 +143,7 @@
             </tbody>
         </table>
         
-        <table class="table table-borderless table-heading" style="width:100%;margin-top:20px;">
+        <table class="table table-borderless table-heading" style="width:100%;margin-top:10px;">
             <tbody>
                 <tr>
                     <td width="50%" style="border-bottom:0 !important;padding-bottom:0 !important;">
@@ -229,7 +240,7 @@
             <thead>
                 <tr>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Product Code No.</th>
-                    <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Full Garments Description</th>
+                    <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Garments Description</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">FAB. Miller</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">FAB. Art.</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Quantity in pcs</th>
@@ -252,7 +263,12 @@
                     @foreach ($sales_order as $item)
                     <tr>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item->stl_no??'' }}</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item->stl_garment_description??'' }}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">
+                            @php 
+                                $ptName = $product_type[$item->prd_type_id]??''; 
+                            @endphp
+                            {{ $ptName }}
+                        </td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item->fabric_supplier??''}}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item->fabric_art_name??''}}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item->order_qty??'' }}</td>
@@ -338,7 +354,6 @@
                </tbody>
             </table>
     </div>
-
     
 
 </body>

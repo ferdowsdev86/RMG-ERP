@@ -79,8 +79,8 @@ class ReportBuilderExport implements FromView, WithHeadingRow,ShouldAutoSize,Wit
     public function columnFormats(): array
     {
         return [
-            'O' => NumberFormat::FORMAT_CURRENCY_USD,
-            'P' => NumberFormat::FORMAT_CURRENCY_USD,
+            // 'O' => NumberFormat::FORMAT_CURRENCY_USD,
+            // 'P' => NumberFormat::FORMAT_CURRENCY_USD,
         ];
     }
 

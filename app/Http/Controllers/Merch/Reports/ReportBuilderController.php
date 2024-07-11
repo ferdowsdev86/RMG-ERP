@@ -4182,8 +4182,10 @@ class ReportBuilderController extends Controller
                 // $q->t_old_order_wash = 0;
                 $q->old_sah = $q->sah;
                 $q->modify_user = null;
+                $q->modify_flag = 0;
                 $q->modify_at = null;
                 if($ordHistory != ''){
+                    $q->modify_flag = 1;
                     $q->order_old_qty = json_decode($ordHistory->properties)->old->order_qty??0;
                     $q->modify_user = $users[$ordHistory->causer_id]??'';
                     $q->modify_at = date('Y-m-d H:i:s', strtotime($ordHistory->created_at));

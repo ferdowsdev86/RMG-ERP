@@ -292,16 +292,16 @@
                                 <th class="center" colspan="3">CM</th>
                               </tr>
                               <tr>
-                                <th class="center">Previous</th>
+                                <th class="center">Last&nbsp;Week</th>
                                 <th class="center">Current</th>
                                 <th class="center">Divi</th>
-                                <th class="center">Previous</th>
+                                <th class="center">Last&nbsp;Week</th>
                                 <th class="center">Current</th>
                                 <th class="center">Divi</th>
-                                <th class="center">Previous</th>
+                                <th class="center">Last&nbsp;Week</th>
                                 <th class="center">Current</th>
                                 <th class="center">Divi</th>
-                                <th class="center">Previous</th>
+                                <th class="center">Last&nbsp;Week</th>
                                 <th class="center">Current</th>
                                 <th class="center">Divi</th>
                               </tr>
@@ -314,22 +314,22 @@
                                   <td class="center">{{ sum.old_summary.order_qty }}</td>
                                   <td class="center">{{ sum.summary.order_qty }}</td>
                                   <td class="center" :class="'fwb '+parseInt(sum.div.order_qty) > 0?'text-red':'text-success'">
-                                    {{ Math.abs(sum.div.order_qty) }}
+                                    <a @click="onClickHistory(groupResultData[bk], 'single')">{{ Math.abs(sum.div.order_qty) }}</a>
                                   </td>
                                   <td class="center">{{ sum.old_summary.sah }}</td>
                                   <td class="center">{{ sum.summary.sah }}</td>
                                   <td class="center" :class="'fwb '+parseInt(sum.div.sah) > 0?'text-red':'text-success'">
-                                    {{  Math.abs(sum.div.sah) }}
+                                    <a @click="onClickHistory(groupResultData[bk], 'single')">{{  Math.abs(sum.div.sah) }}</a>
                                   </td>
                                   <td class="center">{{ sum.old_summary.total_fob }}</td>
                                   <td class="center">{{ sum.summary.total_fob }}</td>
                                   <td class="center" :class="'fwb '+parseInt(sum.div.total_fob) > 0?'text-red':'text-success'">
-                                    {{  Math.abs(sum.div.total_fob) }}
+                                    <a @click="onClickHistory(groupResultData[bk], 'single')">{{  Math.abs(sum.div.total_fob) }}</a>
                                   </td>
                                   <td class="center">{{ sum.old_summary.cm }}</td>
                                   <td class="center">{{ sum.summary.cm }}</td>
                                   <td class="center" :class="'fwb '+parseInt(sum.div.cm) > 0?'text-red':'text-success'">
-                                    {{  Math.abs(sum.div.cm) }}
+                                    <a @click="onClickHistory(groupResultData[bk], 'single')">{{  Math.abs(sum.div.cm) }}</a>
                                   </td>
                                   
                                 </tr>
@@ -463,24 +463,24 @@
                                     <table class="table table-striped table-bordered">
                                       <thead class="table-dark">
                                          <tr>
-                                            <th class="sticky-head-no-bg" scope="col">#</th>
+                                            <th class="sticky-head-no-bg" scope="col">Buyer</th>
                                             <th class="sticky-head-no-bg" scope="col">Order No</th>
                                             <th class="sticky-head-no-bg" scope="col">Current Qty</th>
-                                            <th class="sticky-head-no-bg" scope="col">Previous Qty</th>
+                                            <th class="sticky-head-no-bg" scope="col">Last&nbsp;Week Qty</th>
                                             <th class="sticky-head-no-bg" scope="col">Updated&nbsp;By</th>
                                             <th class="sticky-head-no-bg" scope="col">Updated&nbsp;At</th>
                                          </tr>
                                       </thead>
                                       <tbody>
-                                        <template v-for="(lists,key) in viewInfo.info">
-                                            <tr class="sticky-top" style="top:45px;height: 35px; z-index: 0;">
+                                        <template v-for="(lists,key) in viewInfo.data" v-if="lists.modify_status == 1">
+                                            <!-- <tr class="sticky-top" style="top:45px;height: 35px; z-index: 0;">
                                                 <th scope="col" colspan="6" style="background-color: #c6e0f5; padding:5px;">
                                                   {{ key }} &nbsp; &nbsp;
                                                 </th>
                                                 
-                                            </tr>
-                                            <tr v-for="(d,j) in lists.values">
-                                                <td>{{ ++j }}</td>
+                                            </tr> -->
+                                            <tr v-for="(d,j) in lists.data" v-if="d.modify_flag == 1">
+                                                <td>{{ d.buyer }}</td>
                                                 <td>
                                                   <p>{{ d.order_no }}</p>
                                                 </td>
@@ -490,22 +490,14 @@
                                                 <td>
                                                     <p>{{ d.order_old_qty }}</p>
                                                 </td>
-                                                <td>{{ d.e_clr_name }}</td>
+                                                <td>{{ d.modify_user }}</td>
+                                                <td>{{ d.modify_at }}</td>
                                             </tr>
                                         </template>
                                       </tbody>
                                    </table>
                                 </div>
-                                <div class="panel-footer" v-if="viewType == 'edit'">
-                                    <div class="btn-section">
-                                        <div class="submit-invoice invoice-save-btn pull-left p-2">
-                                            <button type="button" class="btn btn-outline-danger" @click="onClickClose"> <i class="fa fa-times"></i> Close &nbsp; </button> 
-                                        </div>
-                                        <div class="submit-invoice invoice-save-btn pull-right p-2">
-                                            <button type="button" class="btn btn-outline-success" @click="updateProduction"> <i class="fa fa-save"></i> Update &nbsp; </button> 
-                                        </div>
-                                    </div>
-                                </div>
+                                
                             </div>
                         </div>
                     </div>
@@ -574,8 +566,6 @@ export default {
       viewInfo:{
           loader:true,
           info:[],
-          po_no:'',
-          opr:0,
       },
       availcolumn:[{ sl: 1, name: "unit" },
             { sl: 2, name: "order_no" },
@@ -823,6 +813,20 @@ export default {
     },
     searchFilter(){
       this.report_preview()
+    },
+    onClickHistory(data, opr){
+      // console.log(data, opr)
+      let self = this;
+      self.viewInfo.loader = true;
+      $("#viewModal").modal('show');
+      self.viewInfo.data = null;
+      if(opr == 'single'){
+        self.viewInfo.data = [data];
+      }else{
+        self.viewInfo.data = data;
+      }
+      self.viewInfo.loader = false;
+      
     },
   },
   created() {

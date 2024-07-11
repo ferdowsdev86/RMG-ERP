@@ -544,8 +544,7 @@
                                                     }}
                                                 </a>
                                             </td>
-                                            <td
-                                                class="cursor-pointer"
+                                            <td class="cursor-pointer" :class="resultData.byrmnthtot[u][m].o_change > 0?'table-warning-custom':''"
                                                 @click="
                                                     showOrderDetailsReportData(
                                                         u,
@@ -553,10 +552,12 @@
                                                         m
                                                     )
                                                 ">
-                                                <a class="fwb text-black">{{
-                                                    resultData.byrmnthtot[u][m]
-                                                        .o_qty
-                                                }}</a>
+                                                <a class="fwb text-black">
+                                                    {{
+                                                        resultData.byrmnthtot[u][m]
+                                                            .o_qty
+                                                    }}
+                                                </a>
 
                                             </td>
                                             <td

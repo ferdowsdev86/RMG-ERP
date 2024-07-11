@@ -237,32 +237,86 @@
                         <b>Total Order Quantity: {{ total_order_qty }}</b>
                       </div>
                       <div class="col-md-12">
-                        <table class="table table-borderless">
-                          <tr>
-                            <!-- <td style="text-align: left;">
-                              <b>Unit: </b> {{ getData.unit }}
-                            </td> -->
-                            <td style="text-align: left; font-size: 14px; font-weight: 600;">
-                              Total Qty: {{ getData.total_qty }}
-                            </td>
-                            <td style="text-align: center; font-size: 14px; font-weight: 600;">
-                              Total SAH: {{ getData.total_sah }}
-                            </td>
-                            <td style="text-align: center; font-size: 14px; font-weight: 600;">
-                              Total Fob: {{ getData.total_fob }}
-                            </td>
-                            <td style="text-align: center; font-size: 14px; font-weight: 600;">
-                              Total CM: {{ getData.total_cm }}
-                            </td>
-                            <td style="text-align: center; font-size: 14px; font-weight: 600;">
-                              Total Wash: {{ getData.total_wash }}
-                            </td>
-
-                            <!-- <td style="text-align: right;">
-                              <b>Year: </b> {{ getData.month_year }}
-                            </td> -->
-                          </tr>
-                        </table>
+                        <div style="width:30%; float:left;">
+                          <table cellpadding="0" cellspacing="0" border="0" class="m-0 table custom-font-table detailTable">
+                            <tr class="border">
+                              <td class="py-1 table-active font-weight-bold">Total Qty </td>
+                              <th class="border-right py-1 fwn"> {{ getData.total_qty }}</th> 
+                              <td class="py-1 table-active font-weight-bold">Total SAH </td> 
+                              <th class="border-right py-1 fwn"> {{ getData.total_sah }}</th>
+                            </tr>
+                            <tr class="border">
+                              <td class="py-1 table-active font-weight-bold">Total Fob </td>
+                              <th class="border-right py-1 fwn"> {{ getData.total_fob }}</th> 
+                              <td class="py-1 table-active font-weight-bold">Total CM </td> 
+                              <th class="border-right py-1 fwn"> {{ getData.total_cm }}</th>
+                            </tr>
+                            <tr class="border">
+                              <td class="py-1 table-active font-weight-bold">Total Wash</td>
+                              <th class="border-right py-1 fwn">{{ getData.total_wash }}</th>
+                            </tr>
+                          </table>
+                          
+                        </div>
+                        <div style="width:69%; float:left; margin-left:1%;">
+                          
+                          <table class="table table-bordered" style="border:none;">
+                            <thead class="table-success thead">
+                              <tr>
+                                <th class="center" rowspan="2">Buyer</th>
+                                <th class="center" rowspan="2">Total Order</th>
+                                <th class="center" colspan="3">Order Qty</th>
+                                <th class="center" colspan="3">SAH</th>
+                                <th class="center" colspan="3">Fob</th>
+                                <th class="center" colspan="3">CM</th>
+                              </tr>
+                              <tr>
+                                <th class="center">Last&nbsp;Week</th>
+                                <th class="center">Current</th>
+                                <th class="center">Divi</th>
+                                <th class="center">Last&nbsp;Week</th>
+                                <th class="center">Current</th>
+                                <th class="center">Divi</th>
+                                <th class="center">Last&nbsp;Week</th>
+                                <th class="center">Current</th>
+                                <th class="center">Divi</th>
+                                <th class="center">Last&nbsp;Week</th>
+                                <th class="center">Current</th>
+                                <th class="center">Divi</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <template v-for="(sum, bk) in groupResultData">
+                                <tr>
+                                  <td class="center">{{ bk }}</td>
+                                  <td class="center">{{ sum.count }}</td>
+                                  <td class="center">{{ sum.old_summary.order_qty }}</td>
+                                  <td class="center">{{ sum.summary.order_qty }}</td>
+                                  <td class="center fwb" :class="parseInt(sum.div.order_qty) < 0?'text-red':'text-success'">
+                                    <a @click="onClickHistory(groupResultData[bk], 'single', 'order_qty')">{{ Math.abs(sum.div.order_qty) }}</a>
+                                  </td>
+                                  <td class="center">{{ sum.old_summary.sah }}</td>
+                                  <td class="center">{{ sum.summary.sah }}</td>
+                                  <td class="center fwb" :class="parseInt(sum.div.sah) < 0?'text-red':'text-success'">
+                                    <a @click="onClickHistory(groupResultData[bk], 'single', 'sah')">{{  Math.abs(sum.div.sah) }}</a>
+                                  </td>
+                                  <td class="center">{{ sum.old_summary.total_fob }}</td>
+                                  <td class="center">{{ sum.summary.total_fob }}</td>
+                                  <td class="center fwb" :class="parseInt(sum.div.total_fob) < 0?'text-red':'text-success'">
+                                    <a @click="onClickHistory(groupResultData[bk], 'single', 'total_fob')">{{  Math.abs(sum.div.total_fob) }}</a>
+                                  </td>
+                                  <td class="center">{{ sum.old_summary.cm }}</td>
+                                  <td class="center">{{ sum.summary.cm }}</td>
+                                  <td class="center fwb" :class="parseInt(sum.div.cm) < 0?'text-red':'text-success'">
+                                    <a @click="onClickHistory(groupResultData[bk], 'single', 'cm')">{{  Math.abs(sum.div.cm) }}</a>
+                                  </td>
+                                  
+                                </tr>
+                                
+                              </template>
+                            </tbody>
+                          </table>
+                        </div>
                       </div>
 
                       <div class="col-md-12" style="width:100%;">
@@ -366,9 +420,110 @@
             </div>
     </div>
 
-    <OrderPODetailsModal v-if="orderPoListModal"
-            :order_data="order_data"
-            @hideModal="orderPoListModal = false" />
+    <!-- details view modal -->
+    <div class="modal fade apps-modal" id="viewModal" tabindex="-1" role="dialog" aria-labelledby="appsbomModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content"
+                style="height:auto; width: 70%; left: 10%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 100px;">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                <div class="content-area pt-4 pl-4 pb-0">
+                    <h4 class="font-weight-bold text-left">
+                        Details - 
+                        <strong v-if="viewInfo.category == 'total_fob'"> Total FOB</strong>
+                        <strong v-else-if="viewInfo.category == 'order_qty'"> Order Quantity</strong>
+                        <strong v-else>{{ viewInfo.category }}</strong>
+                    </h4>
+                </div>
+                <div class="modal-body-content" id="printId">
+                    <div class="row1">
+                        <div class="col pt-0">
+                            <div v-if="viewInfo.loader">
+                                <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                            </div>
+                            <div v-else class="panel panel-info">
+                                <div class="panel-body p-0 table-responsive" style="height:400px;overflow:auto">
+                                    <table class="table table-striped table-bordered">
+                                      <thead class="table-dark">
+                                         <tr>
+                                            <th class="sticky-head-no-bg" scope="col">Buyer</th>
+                                            <th class="sticky-head-no-bg" scope="col">Order No</th>
+                                            <th class="sticky-head-no-bg" scope="col">Current</th>
+                                            <th class="sticky-head-no-bg" scope="col">Last&nbsp;Week</th>
+                                            <th class="sticky-head-no-bg" scope="col">Divi&nbsp;</th>
+                                            <th class="sticky-head-no-bg" scope="col">Updated&nbsp;By</th>
+                                            <th class="sticky-head-no-bg" scope="col">Updated&nbsp;At</th>
+                                         </tr>
+                                      </thead>
+                                      <tbody>
+                                        <template v-for="(lists,key) in viewInfo.data" v-if="lists.modify_status == 1">
+                                            <!-- <tr class="sticky-top" style="top:45px;height: 35px; z-index: 0;">
+                                                <th scope="col" colspan="6" style="background-color: #c6e0f5; padding:5px;">
+                                                  {{ key }} &nbsp; &nbsp;
+                                                </th>
+                                                
+                                            </tr> -->
+                                            <tr v-for="(d,j) in lists.data" v-if="d.modify_flag == 1">
+                                                <template v-if="viewInfo.category == 'sah'">
+                                                  <td>{{ d.buyer }}</td>
+                                                  <td>{{ d.order_no }}</td>
+                                                  <td>{{ d.sah }}</td>
+                                                  <td>{{ d.old_sah }}</td>
+                                                  <td>
+                                                    <a :class="(d.sah - d.old_sah) < 0?'text-red':'text-green'">{{ Math.abs(d.sah - d.old_sah) }}</a>
+                                                  </td>
+                                                </template>
+                                                <template v-else-if="viewInfo.category == 'total_fob'">
+                                                  <td>{{ d.buyer }}</td>
+                                                  <td>{{ d.order_no }}</td>
+                                                  <td>{{ Math.round(d.t_order_fob) }}</td>
+                                                  <td>{{ Math.round(d.t_old_order_fob) }}</td>
+                                                  <td>
+                                                    <a :class="(d.t_order_fob - d.t_old_order_fob) < 0?'text-red':'text-green'">{{ Math.abs(Math.round(d.t_order_fob - d.t_old_order_fob)) }}</a>
+                                                  </td>
+                                                </template>
+                                                <template v-else-if="viewInfo.category == 'cm'">
+                                                  <td>{{ d.buyer }}</td>
+                                                  <td>{{ d.order_no }}</td>
+                                                  <td>{{ Math.round(d.t_order_cm) }}</td>
+                                                  <td>{{ Math.round(d.t_old_order_cm) }}</td>
+                                                  <td>
+                                                    <a :class="(d.t_order_cm - d.t_old_order_cm) < 0?'text-red':'text-green'">{{ Math.abs(Math.round(d.t_order_cm - d.t_old_order_cm)) }}</a>
+                                                  </td>
+                                                </template>
+                                                <template v-else>
+                                                  <td>{{ d.buyer }}</td>
+                                                  <td>{{ d.order_no }}</td>
+                                                  <td>{{ d.order_qty }}</td>
+                                                  <td>{{ d.order_old_qty }}</td>
+                                                  <td>
+                                                    <a :class="(d.order_qty - d.order_old_qty) < 0?'text-red':'text-green'">{{ Math.abs(d.order_qty - d.order_old_qty) }}</a>
+                                                  </td>
+                                                </template>
+                                                <td>{{ d.modify_user }}</td>
+                                                <td>{{ d.modify_at }}</td>
+                                            </tr>
+                                        </template>
+                                        <tr>
+                                          <td colspan="4" class="text-center"><h5>Total Divi</h5> </td>
+                                          <td colspan="3">
+                                            <h5 :class="(viewInfo.data[0].div[viewInfo.category] < 0)?'text-red':'text-success'" >{{ Math.abs(viewInfo.data[0].div[viewInfo.category]) }}</h5>
+                                          </td>
+                                        </tr>
+                                      </tbody>
+                                   </table>
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <OrderPODetailsModal v-if="orderPoListModal" :order_data="order_data" @hideModal="orderPoListModal = false" />
+
   </div>
 </template>
 
@@ -423,6 +578,11 @@ export default {
       total_wash:0,
       total_fob:0,
       total_sah:0,
+      viewInfo:{
+          loader:true,
+          info:[],
+          category:'order_qty'
+      },
       availcolumn:[{ sl: 1, name: "unit" },
             { sl: 2, name: "order_no" },
             { sl: 3, name: "file_no" },
@@ -670,6 +830,21 @@ export default {
     searchFilter(){
       this.report_preview()
     },
+    onClickHistory(data, opr, category){
+      // console.log(data, opr)
+      let self = this;
+      self.viewInfo.loader = true;
+      self.viewInfo.category = category;
+      $("#viewModal").modal('show');
+      self.viewInfo.data = null;
+      if(opr == 'single'){
+        self.viewInfo.data = [data];
+      }else{
+        self.viewInfo.data = data;
+      }
+      self.viewInfo.loader = false;
+      
+    },
   },
   created() {
     this.fields.buyer = this.serach_params.buyer;
@@ -724,6 +899,9 @@ export default {
 </script>
 
 <style scoped>
+.thead tr th{
+  padding: 5px;
+}
 .right-modal-details{
   width:93% !important;
 }

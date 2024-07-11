@@ -414,8 +414,7 @@
                                                     bm.r_qty
                                                 }}</a>
                                             </td>
-                                            <td
-                                                class="cursor-pointer td-fields-text"
+                                            <td class="cursor-pointer td-fields-text" :class="bm.qty_status > 0?'table-warning-custom':''"
                                                 @click="
                                                     showOrderDetailsReportModal(
                                                         u,
@@ -430,9 +429,7 @@
                                                     'SAH: ' + bm.o_sah
                                                 "
                                             >
-                                                <a class="min-width-td text-black">{{
-                                                    bm.o_qty
-                                                }}</a>
+                                                <a class="min-width-td" :class="bm.qty_status > 0?'text-warning-custom':'text-black'">{{ bm.o_qty }}</a>
                                             </td>
                                             <td class="cursor-pointer td-fields-text tr-right-border">
                                                 <p v-if="parseInt(bm.per_divi) > 5">
@@ -547,8 +544,7 @@
                                                     }}
                                                 </a>
                                             </td>
-                                            <td
-                                                class="cursor-pointer"
+                                            <td class="cursor-pointer" :class="resultData.byrmnthtot[u][m].o_change > 0?'table-warning-custom':''"
                                                 @click="
                                                     showOrderDetailsReportData(
                                                         u,
@@ -556,10 +552,12 @@
                                                         m
                                                     )
                                                 ">
-                                                <a class="fwb text-black">{{
-                                                    resultData.byrmnthtot[u][m]
-                                                        .o_qty
-                                                }}</a>
+                                                <a class="fwb text-black">
+                                                    {{
+                                                        resultData.byrmnthtot[u][m]
+                                                            .o_qty
+                                                    }}
+                                                </a>
 
                                             </td>
                                             <td
@@ -5803,6 +5801,13 @@ export default {
 
 </script>
 <style scoped>
+.table-warning-custom{
+    text-align: center;
+    background: #ffff99;
+}
+.text-warning-custom{
+    color:#686c43;
+}
 .empty-cell {
     border: none;
     background: white;

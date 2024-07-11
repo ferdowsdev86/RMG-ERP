@@ -85,7 +85,7 @@
                                 <tr>
                                     <th class="lcaf-th">
                                         <p class="lcaf-th" v-if="data.lc_status == 'Foreign'" style="font-size: 10px; line-height: 1; font-weight: 900; padding-right: 10mm; text-transform: uppercase; text-align: end;">
-                                            {{ fields.from_address }}
+                                            {{ data.from_address }}
                                         </p>
                                         <p class="lcaf-th" v-if="data.lc_status == 'Local'" style="font-size: 10px; line-height: 1; font-weight: 900; padding-right: 10mm; text-transform: uppercase; text-align: end;">
                                             Bangladesh
@@ -133,7 +133,7 @@
                                 <tr>
                                     <th style="padding-left: 25mm; width: 90mm;">
                                         <p class="lcaf-th" v-if="data.lc_status == 'Foreign'" style="text-transform: uppercase; font-size: 8px; line-height: 1; font-weight: 900;">
-                                            ANY PORT OF {{ fields.from_address }}
+                                            ANY PORT OF {{ data.from_address ? data.from_address : fields.from_address }}
                                         </p>
                                         <p class="lcaf-th" v-if="data.lc_status == 'Local'" style="text-transform: uppercase; font-size: 8px; line-height: 1; font-weight: 900;">
                                             BENEFICIARY'S FACTORY PREMISES
@@ -141,7 +141,7 @@
                                     </th>
                                     <th>
                                         <p class="lcaf-th" v-if="data.lc_status == 'Foreign'" style="text-transform: uppercase; font-size: 8px; line-height: 1; font-weight: 900;">
-                                            {{ fields.to_address }}
+                                            {{ data.to_address ? data.to_address : field.to_address }}
                                         </p>
                                         <p class="lcaf-th" v-if="data.lc_status == 'Local'" style="text-transform: uppercase; font-size: 8px; line-height: 1; font-weight: 900;">
                                             APPLICANT'S FACTORY PREMISES
@@ -155,7 +155,7 @@
                                         <div class="d-flex flex-row" style="justify-content: space-between; height: 10mm;">
                                             <div style="width: 108mm;">
                                                 <p style="font-size: 8px; line-height: 1; font-weight: 900; padding-left: 24mm; padding-top: 3mm;" v-if="data.lc_status == 'Foreign'">
-                                                    {{ data.btb_info !== null ? data.btb_info.marine_cover_no : '' }} {{ data.btb_info !== null ? 'DT. ' + data.btb_info.marine_cover_date : '' }}
+                                                    {{ data.btb_info !== null ? data.btb_info.marine_cover_no : '' }} {{ 'DT. ' + data.btb_info?.marine_cover_date }}
                                                 </p>
                                                 <p style="font-size: 8px; line-height: 1; font-weight: 900; padding-left: 24mm; padding-top: 3mm;" v-else>
                                                     N/A
@@ -221,7 +221,7 @@
                                 <tr style="height: 5mm;">
                                     <th style="padding-left: 45mm; width: 90mm; vertical-align: baseline; padding-bottom: 0;">
                                         <p class="lcaf-th" v-if="data.lc_status == 'Foreign'" style="text-transform: uppercase; font-size: 8px; line-height: 1; font-weight: 900;">
-                                            ANY PORT OF {{ fields.from_address }}
+                                            ANY PORT OF {{ data.from_address ? data.from_address : fields.from_address }}
                                         </p>
                                         <p class="lcaf-th" v-if="data.lc_status == 'Local'" style="text-transform: uppercase; font-size: 8px; line-height: 1; font-weight: 900;">
                                             BENEFICIARY'S FACTORY PREMISES
@@ -238,7 +238,7 @@
                                 <tr style="height: 2mm;">
                                     <th style="padding-left: 15mm; width: 60mm; vertical-align: baseline; padding-top: 0; padding-bottom: 0;">
                                         <p class="lcaf-th" v-if="data.lc_status == 'Foreign'" style="text-transform: uppercase; font-size: 8px; line-height: 1; font-weight: 900;">
-                                            {{ fields.to_address }}
+                                            {{ data.to_address ? data.to_address : field.to_address }}
                                         </p>
                                         <p class="lcaf-th" v-if="data.lc_status == 'Local'" style="text-transform: uppercase; font-size: 8px; line-height: 1; font-weight: 900;">
                                             APPLICANT'S FACTORY PREMISES
@@ -253,7 +253,8 @@
                             </table>
                             <table class="table table-borderless openersAddress">
                                 <tr style="height: 5mm;">
-                                    <th class="lcaf-th" style="padding-top: 0; padding-left: 125mm; font-size: 10px; line-height: 1; font-weight: 900; width: 90mm; vertical-align: baseline;">{{ data.btb_info.dif_exp_to_last }}</th>
+                                    <th class="lcaf-th" style="padding-top: 0; padding-left: 25mm; font-size: 10px; line-height: 1; font-weight: 900; width: 60mm; vertical-align: baseline;">{{ data.btb_info.last_ship_date }}</th>
+                                    <th class="lcaf-th" style="padding-top: 0; padding-left: 65mm; font-size: 10px; line-height: 1; font-weight: 900; vertical-align: baseline;">{{ data.btb_info.dif_exp_to_last }}</th>
                                 </tr>
                             </table>
                             <table class="table table-borderless shipmentOfAddress" style="margin-top: 10mm; margin-left: 5mm; margin-right: 5mm;">
@@ -328,7 +329,7 @@
                                     </th>
                                     <th style="padding-left: 10mm; width: 45mm; vertical-align: baseline; padding-bottom: 0;">
                                         <p class="lcaf-th" style="text-transform: uppercase; font-size: 8px; line-height: 1; font-weight: 900;">
-                                            {{ fields.from_address }}
+                                            {{ data.from_address ? data.from_address : fields.from_address }}
                                         </p>
                                     </th>
                                     <th style="vertical-align: baseline; padding-bottom: 0;">
@@ -357,7 +358,7 @@
                                 <p style="text-transform: uppercase; font-size: 12px; line-height: 1; font-weight: 900;">
                                     CONTINUATION SHEET TO OUR L/C APPLICATION DATED {{ data.lc_date }} FOR US${{ data.total_amend_amount }} FAVOURING: {{ data.supplier.sup_name }},
                                     <span v-if="data.lc_status == 'Foreign'" style="text-transform: uppercase; font-size: 12px; line-height: 1; font-weight: 900;">
-                                        {{ fields.from_address }}
+                                        {{ data.from_address ? data.from_address : fields.from_address }}
                                     </span>
                                     <span v-if="data.lc_status == 'Local'" style="text-transform: uppercase; font-size: 12px; line-height: 1; font-weight: 900;">
                                         BANGLADESH
@@ -489,7 +490,7 @@
                                         INSURANCE COVER NOTE NO.
                                         <span style="text-transform:uppercase ;font-size: 12px; line-height: 1;">
                                             ${this.data.btb_info !== null ? this.data.btb_info.marine_cover_no : ""}
-                                            ${this.data.btb_info !== null ? "DATED. " + this.data.btb_info.marine_cover_date : ""}
+                                            ${"DATED. " + this.data.btb_info?.marine_cover_date}
                                         </span>
                                         WITHIN 05 (FIVE) WORKING DAYS AFTER SHIPMENT. E-MAIL COPY AND BENEFICIARY'S
                                         COMPLIANCE CERTIFICATE TO THIS EFFECT REQUIRED.
@@ -529,7 +530,7 @@
                                     <p
                                         style="text-transform:uppercase ;font-size: 12px; line-height: 1;font-weight: 900;padding-top: 70px;">
                                         CONTINUATION SHEET TO OUR L/C APPLICATION DATED ${this.data.lc_date} FOR US$${this.data.total_amend_amount} FAVOURING: ${this.data.supplier.sup_name}, ${
-                        this.fields.from_address !== undefined ? this.fields.from_address : " "
+                                            this.data.from_address ? this.data.from_address : this.fields.from_address
                     }
                                     </p>
                                     <hr style="border: 1px solid black; margin: 0;">
@@ -590,7 +591,7 @@
                                         : ${this.data.sup_swift_code}.
                                     </p>
                 </div>`,
-                lcReportLocalDefaultHtml: `<div>   
+                lcReportLocalDefaultHtml: `<div>
                                <p style="text-transform: uppercase; font-size: 12px; line-height: 1;">
                                         1. ORIGINAL 'DELIVERY CHALLAN/TRUCK RECEIPT MARKED 'FREIGHT PREPAID' AND NOTIFY L/C APPLICANT AND ISSUING BANK, DULY SEALED AND SIGNED BY THE NOMINATED PERSON OF THE L/C APPLICANT EVIDENCING GOODS
                                         HAVE BEEN RECEIVED IN GOOD CONDITION AND ORDER.

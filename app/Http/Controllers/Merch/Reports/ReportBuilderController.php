@@ -2570,6 +2570,7 @@ class ReportBuilderController extends Controller
                     return (object) [
                         'o_qty' => collect($p)->where('monthyear', $x)->sum('order_qty') ?? 0,
                         'o_sah' => round(collect($p)->where('monthyear', $x)->sum('order_sah') ?? 0),
+                        'o_change' => collect($p)->where('monthyear', $x)->where('qty_status', 1)->count() ?? 0,
                         'month' => $x,
                     ];
                 });
@@ -2582,6 +2583,7 @@ class ReportBuilderController extends Controller
                         return (object) [
                             'o_qty' => collect($q)->pluck('o_qty')->first(),
                             'o_sah' => round(collect($q)->pluck('o_sah')->first()??0),
+                            'o_change' => round(collect($q)->pluck('o_change')->first()??0),
                         ];
                     });
             });
@@ -4242,10 +4244,10 @@ class ReportBuilderController extends Controller
                     'total_fob' => bn_money(round($q->sum('t_old_order_fob')))??0,
                 ];
                 $p->div = [
-                    'order_qty' => ($q->sum('order_old_qty') - $q->sum('order_qty')??0),
-                    'cm' => (round($q->sum('t_old_order_cm') - $q->sum('t_order_cm')))??0,
-                    'sah' => ($q->sum('old_sah') - $q->sum('sah')??0),
-                    'total_fob' => (round($q->sum('t_old_order_fob') - $q->sum('t_order_fob')))??0,
+                    'order_qty' => ($q->sum('order_qty')-$q->sum('order_old_qty')??0),
+                    'cm' => (round($q->sum('t_order_cm') - $q->sum('t_old_order_cm')))??0,
+                    'sah' => ($q->sum('sah') - $q->sum('old_sah')??0),
+                    'total_fob' => (round($q->sum('t_order_fob') - $q->sum('t_old_order_fob')))??0,
                 ];
                 return $p;
             });

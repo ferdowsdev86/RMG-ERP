@@ -310,7 +310,15 @@ class ReportBuilderController extends Controller
             }
 
             // Filter Report Data According To Search Parameters
-            if ($input['report_type'] == 'order_details' || $input['report_type'] == 'pcd_incorrect') {
+            if ($input['report_type'] == 'order_details') {
+                // dd(bn_money(round(collect($getData)->sum('total_order_fob'))));
+                $result['total_order'] = collect($getData)->flatten(1)->sum('order_qty');
+                $result['total_cm'] = round(collect($getData)->flatten(1)->sum('cm'));
+                $result['total_wash'] = round(collect($getData)->flatten(1)->sum('wash_cm'));
+                $result['total_fob'] = round(collect($getData)->flatten(1)->sum('total_fob'));
+
+            }
+            if ($input['report_type'] == 'pcd_incorrect') {
                 // dd(bn_money(round(collect($getData)->sum('total_order_fob'))));
                 $result['total_order'] = collect($getData)->sum('order_qty');
                 $result['total_cm'] = round(collect($getData)->sum('total_order_cm'));
@@ -321,11 +329,11 @@ class ReportBuilderController extends Controller
 
             if ($input['report_type'] == 'order_po_details') {
 
-                $result['total_order'] = collect($getData)->sum('order_qty');
-                $result['total_cm'] = collect($getData)->sum('cm');
-                $result['total_wash'] = collect($getData)->sum('wsh_cm');
-                $result['total_fob'] = collect($getData)->sum('total_fob');
-                $result['total_po'] = collect($getData)->sum('total_po');
+                $result['total_order'] = collect($getData)->flatten(1)->sum('order_qty');
+                $result['total_cm'] = collect($getData)->flatten(1)->sum('cm');
+                $result['total_wash'] = collect($getData)->flatten(1)->sum('wsh_cm');
+                $result['total_fob'] = collect($getData)->flatten(1)->sum('total_fob');
+                $result['total_po'] = collect($getData)->flatten(1)->sum('total_po');
 
             }
             // dd($result);
@@ -1020,7 +1028,7 @@ class ReportBuilderController extends Controller
             $q->total_order_fob = $q->order_qty * $q->total_fob;
             $q->total_order_cm = $q->order_qty * $q->cm;
             $q->month_year = $q->month.'-'.$q->year;
-            $q->wash_cm = $washCost[$q->order_id]->unit_price ?? 'N/A';
+            $q->wash_cm = $washCost[$q->order_id]->unit_price ?? 0;
             $q->wash = $washCost[$q->order_id]->unit_price ?? 0;
             $q->total_order_wash = $q->order_qty * $q->wash;
             $q->wash_type = '';
@@ -1141,8 +1149,8 @@ class ReportBuilderController extends Controller
             $report_data = collect($report_data)->where('file_no',$file_no);
 
         }
-        // dd($report_data->all());
-        return $report_data;
+        // dd($report_data->groupBy('buyer_name'));
+        return $report_data->sortBy('buyer')->groupBy('buyer_name');
     }
 
     protected function orderReconciliationReportData($input)
@@ -1219,15 +1227,15 @@ class ReportBuilderController extends Controller
                 ->whereIn('sc.id', $scIds)
                 ->get()
                 ->keyBy('sc_id');*/
-        
-        
+
+
         /*$washCost = DB::table('mr_order_operation_n_cost')
             ->select('mr_order_entry_order_id','unit_price')
             ->whereIn('mr_order_entry_order_id', array_values($orderId))
             ->where('mr_operation_opr_id', 9)
             ->where('opr_type', 2)
             ->get()->keyBy('mr_order_entry_order_id');*/
-        
+
 
         $orderData = collect($erpOrders)->map(function ($q) use ($input,$units,$brands,$buyers,$seasons, $productType, $gmtType) {
             $q->unit_id = $q->unit;
@@ -1308,7 +1316,7 @@ class ReportBuilderController extends Controller
 
             $poliClass = '';
             $poliDisble = '';
-            
+
             $button .= '<a data-type="PO List" data-orderid="'.$q->order_id.'" class="dropdown-item btn btn-md iq-header popover-text order-new '.$poliClass.'"'.$poliDisble.'><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  PO List</a>';
 
             $button .= '<a data-type="Booking Report" data-orderid="'.$q->order_id.'" class="dropdown-item btn btn-md iq-header popover-text order-new"><i class="ace-icon las la-file-invoice icon-color-edit bigger-120"></i>  Booking Report</a>';
@@ -1316,7 +1324,7 @@ class ReportBuilderController extends Controller
             $q->button = $button;
             return $q;
         })->keyBy('order_id');
-        
+
         if (isset($input['global_search'])) {
             $orderData = collect($orderData)->filter(function ($item) use ($input) {
                 return strtolower($item->unit) == strtolower($input['global_search']) ||
@@ -1342,7 +1350,7 @@ class ReportBuilderController extends Controller
             $file_no = $input['file_no'];
             $orderData = collect($orderData)->where('file_no',$file_no);
         }
-        
+
         $orderId = collect($orderData)->pluck('order_id')->unique()->filter()->toArray();
         $prodData = DB::table('daily_productions as d')
             ->leftJoin('pt_sewing_daily_line_targets as pt', 'd.pt_daily_line_target_id', 'pt.id')
@@ -1407,14 +1415,14 @@ class ReportBuilderController extends Controller
                                 $p->day_eff = round((($sah/$p->man_hours)*100), 2);
                             }
                         }
-                        
+
                     }
                     $p->produced_hour = round($sah)??0;
                     $p->profit_loss = round($p->total_post_cm-$p->production_cost, 2);
                     $p->unit_p_l = round($p->profit_loss > 0?$p->profit_loss/$p->sewing_qty:0, 2);
                     return $p;
                 }
-                
+
             })->values();
         return $prodData;
     }
@@ -1681,9 +1689,9 @@ class ReportBuilderController extends Controller
 
         })->filter();
 
-        // dd($monthlyOrder);
+        return $monthlyOrder->sortBy('buyer')->groupBy('buyer');
 
-        return $monthlyOrder;
+        // return $monthlyOrder;
     }
 
     protected function piDetailsReportData($input)
@@ -3730,7 +3738,7 @@ class ReportBuilderController extends Controller
             ->whereIn('ic.cm_pi_master_id', $piIds)
             ->get()
             ->keyBy('cm_pi_master_id');
-        
+
         // Fetching consignment item-wise data
         $consingItemWise = DB::table('mbmcomm.import_child_item_details as icid')
             ->select('icid.cm_pi_master_id', 'icid.cm_pi_details_id', DB::raw('SUM(icid.qty) AS qty'), DB::raw('SUM(icid.imp_value) AS value'))
@@ -3745,7 +3753,7 @@ class ReportBuilderController extends Controller
             ->whereIn('order_id', $ordIds)
             ->groupBy('order_id', 'item_id')
             ->get();
-        
+
         // Fetching st_return data
         /*$st_return = DB::table('mbm_store_inventory.st_return_details')
             ->select('order_id', 'item_id', DB::raw('SUM(stock_qty) as stock_qty'), DB::raw('SUM(leftover_qty) as leftover_qty'), DB::raw("CONCAT_WS('-', order_id, item_id) as item_key"))
@@ -3772,7 +3780,7 @@ class ReportBuilderController extends Controller
                 'return_leftover_qty' => $st_return[$key]->leftover_qty??0,
             ];
         }
-        
+
         // Fetching the fabric inventory data for orders
         $fabInv = DB::table('mbm_store_inventory.st_inspection_fabric as f')
             ->select('f.order_id', 'gid.mr_cat_item_id as item_id', 'gid.created_at', 'gid.mr_order_bom_costing_booking_id as obcb_id', DB::raw('SUM(CASE WHEN f.act_yds > 0 THEN f.act_yds ELSE f.inv_yds END) as act_yds'), DB::raw('SUM(inv.qty) as bin_qty'))
@@ -3807,16 +3815,16 @@ class ReportBuilderController extends Controller
         collect($order)->each(function ($q) use ($buyer, $item, $ord_bom_cost_bk, $booking_details, $pi_details, $consignment, $consingItemWise, $st_inventory, $sales_contract, $supplier, $fabInv, $trimsInv, $trimsDetails) {
             // Adding buyer information to the order
             $q->buyer = $buyer[$q->mr_buyer_b_id]->b_shortname ?? null;
-            
+
             // Adding order BOM cost breakdown
             $q->ord_bom_cost_bk = isset($ord_bom_cost_bk[$q->order_id]) ? $ord_bom_cost_bk[$q->order_id]->groupBy('main_item') : null;
-            
+
             // Processing each BOM cost breakdown item
             collect($q->ord_bom_cost_bk)->each(function ($z, $key) use ($item, $booking_details, $pi_details, $consignment, $consingItemWise, $st_inventory, $sales_contract, $supplier, $q, $fabInv, $trimsInv, $trimsDetails) {
                 collect($z)->each(function ($p) use ($item, $booking_details, $pi_details, $consignment, $consingItemWise, $st_inventory, $sales_contract, $supplier, $q, $fabInv, $trimsInv, $trimsDetails) {
                     // Adding item name to the BOM cost breakdown item
                     $p->item_name = $item[$p->mr_cat_item_id]->item_name ?? null;
-                    
+
                     $p->unit_consumption = number_format($p->unit_consumption, 4, '.', '');
                     $p->pi_id = isset($pi_details[$p->bom_cost_bk_id]) ? $pi_details[$p->bom_cost_bk_id][0]->pi_id : null;
                     $p->pi_consumption = isset($pi_details[$p->bom_cost_bk_id]) ? $pi_details[$p->bom_cost_bk_id]->avg('pi_consumption') : null;
@@ -3853,7 +3861,7 @@ class ReportBuilderController extends Controller
                     $p->bl_no = $consignment[$p->pi_id]->bl_no??0;
                     $p->eta_date = $consignment[$p->pi_id]->eta_date??null;
                     $p->etd_date = $consignment[$p->pi_id]->etd_date??null;
-                    
+
                     if($p->cat_id == 1){
                         $actYds = $fabInv[$p->bom_cost_bk_id]->act_yds??0;
                         $binYds = $fabInv[$p->bom_cost_bk_id]->bin_qty??0;
@@ -3899,7 +3907,7 @@ class ReportBuilderController extends Controller
         $data['type'] = 'success';
         // dd($input);
         try {
-            
+
             $prodPo = DB::table('mr_purchase_order as a')
                 ->select('b.order_code as order_no', 'a.po_no', 'b.unit_id', 'b.mr_buyer_b_id as b_id','b.order_id', 'a.po_id', 'a.po_ex_fty', 'b.order_delivery_date', 'a.po_qty', 'b.order_qty','a.clr_id',
                     DB::raw("(SELECT SUM(dp.prod_qty) FROM daily_productions as dp WHERE dp.po_id = a.po_id AND dp.status = 'Out' AND dp.mr_operation_type_id = '1') as po_cutting"),
@@ -3965,7 +3973,7 @@ class ReportBuilderController extends Controller
             if($order->order_ship_qty > 0 && $order->order_cutting > 0){
                 $order->cut_to_ship_percent = number_format((float)($order->order_ship_qty / $order->order_cutting)*100, 2, '.', '');
             }
-            
+
             $data['data'] = $order;
         } catch (\Exception $e) {
             $data['type'] = 'error';

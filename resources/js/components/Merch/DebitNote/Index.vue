@@ -67,6 +67,16 @@
                                                         ></v-select>
                                                     </template>
                                                     <template v-else-if="column.orderable && index == 4">
+                                                        <v-select
+                                                            :options="Object.values(attributes.banks)"
+                                                            label="bank_name"
+                                                            :placeholder="column.title"
+                                                            class="table-select text-custom"
+                                                                        :reduce="(b) => b.id"
+                                                            v-model="options.filter.bank_id"
+                                                        ></v-select>
+                                                    </template>
+                                                    <template v-else-if="column.orderable && index == 5">
                                                         <div class="btn-group column-hide-show" role="group">
                                                             <a id="per-page-dropdown" type="button" class="dropdown-toggle bg-white text-custom" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                                 {{ column.title }} <i class="fa fa-calendar"></i>
@@ -87,6 +97,35 @@
                                                                         </div>
                                                                         <div class="col-md-9 text-right">
                                                                             <input type="date" id="to" name="to" v-model="options.filter.to_date">
+                                                                        </div>
+                                                                    </div>
+                                                                    <button class="btn btn-sm btn-success float-left" type="button" @click="refreshTable()">Clear</button>
+                                                                    <button class="btn btn-sm btn-primary float-right" type="button" @click="getListData()">Submit</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </template>
+                                                    <template v-else-if="column.orderable && index == 6">
+                                                        <div class="btn-group column-hide-show" role="group">
+                                                            <a id="per-page-dropdown" type="button" class="dropdown-toggle bg-white text-custom" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                {{ column.title }} <i class="fa fa-calendar"></i>
+                                                            </a>
+                                                            <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px;width:250px;">
+                                                                <div class="dropdown-item">
+                                                                    <div class="row">
+                                                                        <div class="col-md-3">
+                                                                            <label for="from" class="text-dark" style="font-weight: bold;">From:</label>
+                                                                        </div>
+                                                                        <div class="col-md-9 text-right">
+                                                                            <input type="date" id="from" name="from" v-model="options.filter.from_rcv_date">
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="row my-2">
+                                                                        <div class="col-md-3">
+                                                                            <label for="to" class="text-dark" style="font-weight: bold;">To:</label>
+                                                                        </div>
+                                                                        <div class="col-md-9 text-right">
+                                                                            <input type="date" id="to" name="to" v-model="options.filter.to_rcv_date">
                                                                         </div>
                                                                     </div>
                                                                     <button class="btn btn-sm btn-success float-left" type="button" @click="refreshTable()">Clear</button>
@@ -118,6 +157,9 @@
                                                         <template v-else-if="column.key === 'b_name'">
                                                             {{ row.buyer_id ? Object.values(attributes.buyers).find(b => parseInt(b.b_id) === parseInt(row.buyer_id)).b_name : 'N/A' }}
                                                         </template>
+                                                        <template v-else-if="column.key === 'lien_bank'">
+                                                            {{ row.lien_bank_id ? Object.values(attributes.banks).find(b => parseInt(b.id) === parseInt(row.lien_bank_id)).bank_name : 'N/A' }}
+                                                        </template>
                                                         <template v-else-if="column.key === 'total_qty'">
                                                             {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.total_qty) }}
                                                         </template>
@@ -127,14 +169,13 @@
                                                         <template v-else-if="column.key === 'total_value'">
                                                             {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.total_value) }}
                                                         </template>
-                                                        <!-- <template v-else-if="column.key === 'type'">
-                                                            <span v-if="parseInt(row.type) === 1"  class="badge badge-primary">Official</span>
-                                                            <span v-else class="badge badge-warning">Unofficial</span>
-                                                        </template> -->
-                                                        <template v-else-if="column.key === 'status'">
-                                                            <span v-if="parseInt(row.status) === 1"  class="badge badge-danger">Closed</span>
-                                                            <span v-else class="badge badge-success">Open</span>
+                                                        <template v-else-if="column.key === 'debit_note_date'">
+                                                            {{ dateFormat(row.debit_note_date) }}
                                                         </template>
+                                                        <template v-else-if="column.key === 'payment_rcv_date'">
+                                                            {{ dateFormat(row.payment_rcv_date) }}
+                                                        </template>
+
                                                         <template v-else>
                                                             {{ row[column.key] }}
                                                         </template>
@@ -232,23 +273,23 @@
 
 
 
-        <!-- Start :: Sub Contract Entry Form Modal -->
+        <!-- Start :: Debit Note Entry Form Modal -->
         <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item"
             class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
             <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
                 <div class="modal-content">
-                    <div class="modal-header bg-primary text-white text-left">
+                    <div class="modal-header text-left">
                         <div class="col-md-5 d-flex">
-                            <a class="view prev_btn-job text-white" @click="dialog = false" title="Hide Modal">
-                                <i class="las la-chevron-right text-white" style="border: 1px solid #ffffff;"></i>
+                            <a class="view prev_btn-job" @click="dialog = false" title="Hide Modal">
+                                <i class="las la-chevron-right" style="border: 1px solid #ffffff;"></i>
                             </a>
-                            <h5 class="modal-title right-modal-title text-center capitalize text-white"
+                            <h5 class="modal-title right-modal-title text-center capitalize"
                                 id="modal-title-right">{{ modalTitle }}</h5>
                         </div>
                     </div>
                     <div class="modal-body" style="padding: 0px 15px;">
                         <div class="container-fluid pt-3" style="padding-bottom: 100px;">
-                            <div class="row"  style="display: grid;" :style="fields.id ? 'grid-template-columns: repeat(5, 1fr);' : 'grid-template-columns: repeat(4, 1fr);'">
+                            <div class="row"  style="display: grid;grid-template-columns: repeat(5, 1fr);">
                                 <div class="col mb-3">
                                     <div class="form-group has-float-label has-required">
                                         <v-select v-model="fields.unit_id"
@@ -291,18 +332,38 @@
                                     </div>
                                 </div>
 
-
-                                <div class="col mb-3" v-if="fields.id">
-                                    <div class="form-group has-float-label">
-                                        <v-select v-model="fields.status"
-                                            :options="status"
-                                            label="key" :reduce="(t) => t.value" id="type"
+                                <div class="col mb-3">
+                                    <div class="form-group has-float-label has-required">
+                                        <v-select v-model="fields.lien_bank_id"
+                                            :options="Object.values(attributes.banks)"
+                                            label="bank_name" :reduce="(b) => b.id" id="bank_id"
                                             placeholder="Select Please">
                                         </v-select>
-                                        <label for="status">Status</label>
-                                        <small v-if="errors.status" class="text-danger">{{ errors.status[0] }}</small>
+                                        <label for="bank_id">Bank</label>
+                                        <small v-if="errors.bank_id" class="text-danger">{{ errors.bank_id[0] }}</small>
                                     </div>
                                 </div>
+                                <div class="col mb-3">
+                                    <div class="form-group has-float-label has-required">
+                                        <v-select v-model="fields.lien_bank_branch_id"
+                                            :options="fields.lien_bank_id ? attributes.bank_branches.filter(b => parseInt(b.bank_id) === parseInt(fields.lien_bank_id)) : []"
+                                            label="branch_name" :reduce="(b) => b.id" id="bank_branch_id"
+                                            placeholder="Select Please">
+                                        </v-select>
+                                        <label for="bank_branch_id">Bank Branch</label>
+                                        <small v-if="errors.bank_branch_id" class="text-danger">{{ errors.bank_branch_id[0] }}</small>
+                                    </div>
+                                </div>
+                                <div class="col mb-3">
+                                    <div class="form-group has-float-label has-required">
+                                        <input type="date" v-model="fields.payment_rcv_date" class="form-control"
+                                             id="payment_rcv_date">
+                                        <label for="payment_rcv_date">Payment Receive Date</label>
+                                        <small v-if="errors.payment_rcv_date"
+                                            class="text-danger">{{ errors.payment_rcv_date[0] }}</small>
+                                    </div>
+                                </div>
+
 
                             </div>
                             <div class="row">
@@ -312,36 +373,34 @@
                                         <thead>
                                             <tr class="bg-primary sticky-head">
                                                 <th class="text-center">SL</th>
-                                                <th class="text-center">Style</th>
-                                                <th class="text-center">Order</th>
-                                                <th class="text-center">Delivery Date</th>
+                                                <th class="text-center">Sample Shipment No.</th>
+                                                <th class="text-center">Date</th>
                                                 <th class="text-center">Quantity</th>
-                                                <th class="text-center" style="width:100px;">FOB</th>
+                                                <!-- <th class="text-center" style="width:100px;">FOB</th> -->
                                                 <th class="text-center">Value ($)</th>
-                                                <th class="text-center"><button class="btn btn-danger btn-sm" @click="removeAllOrder()" title="Remove All"><i class="fa fa-trash"></i></button></th>
+                                                <th class="text-center"><button class="btn btn-danger btn-sm" @click="removeAllSS()" title="Remove All"><i class="fa fa-trash"></i></button></th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <template v-if="fields.order_list.length > 0">
-                                                <tr v-for="(data,i) in fields.order_list" :key="i">
+                                            <template v-if="fields.ss_list.length > 0">
+                                                <tr v-for="(data,i) in fields.ss_list" :key="i">
                                                     <td class="text-center">{{ i+1 }}</td>
-                                                    <td class="text-center">{{ data.stl_no }}</td>
-                                                    <td class="text-center">{{ data.order_code }}</td>
-                                                    <td class="text-center" style="white-space: nowrap;">{{ dateFormat(data.order_delivery_date) }}</td>
-                                                    <td class="text-center">{{ data.order_qty }}</td>
-                                                    <td class="text-center">{{data.order_fob}}</td>
+                                                    <td class="text-center">{{ data.ss_no }}</td>
+                                                    <td class="text-center" style="white-space: nowrap;">{{ dateFormat(data.sample_date) }}</td>
+                                                    <td class="text-center">{{ data.total_qty }}</td>
+                                                    <!-- <td class="text-center">{{data.total_fob}}</td> -->
                                                     <td class="text-right">
-                                                        {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(data.value) }}
+                                                        {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(data.total_value) }}
                                                     </td>
-                                                    <td class="text-center"><button class="btn btn-danger btn-sm" @click="removeOrder(data,i)"><i class="fa fa-trash"></i></button></td>
+                                                    <td class="text-center"><button class="btn btn-danger btn-sm" @click="removeSS(data,i)"><i class="fa fa-trash"></i></button></td>
                                                 </tr>
 
                                             </template>
                                             <tr class="sticky-footer">
                                                     <td class="text-center"><button type="button" class="btn btn-warning btn-sm" @click="showOrderModal()"><i class="fa fa-th-list"></i></button></td>
-                                                    <td colspan="3" class="text-right"><b>Total</b></td>
+                                                    <td colspan="2" class="text-right"><b>Total</b></td>
                                                     <td class="text-center"><b>{{ new Intl.NumberFormat('en-IN').format(fields.total_qty) }}</b></td>
-                                                    <td class="text-center"><b>{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 4 }).format(fields.total_fob) }}</b></td>
+                                                    <!-- <td class="text-center"></td> -->
                                                     <td class="text-right"><b>{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(fields.total_value) }}</b></td>
                                                     <td></td>
                                                 </tr>
@@ -361,10 +420,10 @@
                 </div>
             </div>
         </div>
-         <!-- End :: Sub Contract Entry Form Modal -->
+         <!-- End :: Debit Note Entry Form Modal -->
 
-         <!-- Start :: Order Selection Modal -->
-         <div id="splTrack-modal" v-if="orderModal" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
+         <!-- Start :: Sample Shipment Selection Modal -->
+         <div id="splTrack-modal" v-if="ssModal" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
             <div role="document" class="modal-dialog modal-xl">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -375,31 +434,9 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="row">
-                                        <div class="col-md-3 my-3">
+                                        <div class="col-md-3 offset-md-3 my-3">
                                             <div class="form-group has-float-label">
-                                                <input type="text" v-model="search.stl_no" class="form-control" id="stl_no">
-                                                <label for="expiry_date">Style No.</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-3 my-3">
-                                            <div class="form-group has-float-label">
-                                                <input type="text" v-model="search.order_code" class="form-control" id="order_code">
-                                                <label for="expiry_date">Order No.</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-3 py-3">
-                                            <div class="form-group has-required has-float-label">
-                                                <label>Date</label>
-                                                <div class="custom-input-div">
-                                                    <input class="form-control float-right" id="from_date" type="date" placeholder="From Delivery Date" v-model="search.from_date" style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
-                                                    <input class="form-control float-right" id="to_date" type="date" placeholder="To Delivery Date" v-model="search.to_date" style="height: 28px !important;margin-top: 5px;"  />
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-3 my-3">
-                                            <div class="form-group has-required has-float-label">
-                                                <button type="button" class="btn btn-sm btn-outline-success mr-3" @click="searchOrder"><i class="fa fa-search"></i></button>
-                                                <button type="button" class="btn btn-sm btn-outline-danger" title="Reset All" @click="resetOrder"><i class="fa fa-refresh"></i></button>
+                                                <input type="text" v-model="ss_no" class="form-control" id="ss_no" placeholder="Sample Shipment No">
                                             </div>
                                         </div>
                                     </div>
@@ -414,33 +451,33 @@
                                                         <label class="custom-control-label" for="select_all"></label>
                                                     </div>
                                                 </th>
-                                                <th class="text-center">Style</th>
-                                                <th class="text-center">Order</th>
-                                                <th class="text-center">Delivery Date</th>
+                                                <th class="text-center">Sample Shipment No</th>
+                                                <th class="text-center">Date</th>
                                                 <th class="text-center">Quantity</th>
-                                                <th class="text-center">FOB</th>
+                                                <!-- <th class="text-center">FOB</th> -->
+                                                <th class="text-center">Value ($)</th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <template v-if="orderLoader">
+                                            <template v-if="ssLoader">
                                                 <tr><td colspan="6" class="text-center"><i class="fa fa-spin fa-spinner fa-3x text-primary"></i></td></tr>
                                             </template>
 
                                             <template v-else>
-                                                <template v-if="orderData.length > 0">
-                                                    <tr v-for="(data,i) in orderData" :key="i">
+                                                <template v-if="SampleShipmentList.length > 0">
+                                                    <tr v-for="(data,i) in SampleShipmentList" :key="i"  :style="selectedSSIds.includes(data.id) ? 'background:#ffd0d0;' : ''">
                                                         <td class="text-center">
                                                             <div class="custom-control custom-checkbox">
-                                                                <input type="checkbox" class="custom-control-input" :id="`select_all_${data.order_id}`" @change="select_single_item()" v-model="selectedData" :value="data">
-                                                                <label class="custom-control-label" :for="`select_all_${data.order_id}`"></label>
+                                                                <input type="checkbox" class="custom-control-input" :id="`select_all_${data.id}`" @change="select_single_item()"
+                                                                 v-model="selectedData" :value="data" :disabled="selectedSSIds.includes(data.id) ? true  : false">
+                                                                <label class="custom-control-label" :for="`select_all_${data.id}`"></label>
                                                             </div>
                                                         </td>
-                                                        <td class="text-center">{{ data.stl_no }}</td>
-                                                        <td class="text-center">{{ data.order_code }}</td>
-                                                        <td class="text-center" style="white-space: nowrap;">{{ dateFormat(data.order_delivery_date) }}</td>
-                                                        <td class="text-center">{{ data.order_qty }}</td>
-                                                        <td class="text-center">{{ data.order_fob }}</td>
-
+                                                        <td class="text-center">{{ data.ss_no }}</td>
+                                                        <td class="text-center">{{ dateFormat(data.sample_date) }}</td>
+                                                        <td class="text-center">{{ data.total_qty }}</td>
+                                                        <!-- <td class="text-right">{{ data.total_fob }}</td> -->
+                                                        <td class="text-right">{{ data.total_value }}</td>
                                                     </tr>
                                                 </template>
                                             </template>
@@ -450,14 +487,14 @@
                             </div>
                         </div>
                         <div style="border-top: 1px solid #d7dbda;padding: 10px 30px;text-align: right;">
-                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="orderModal = false">Close</button>
-                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="addOrder()">Confirm</button>
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="ssModal = false">Close</button>
+                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="addSample()">Confirm</button>
                         </div>
                     </form>
                 </div>
             </div>
         </div>
-        <!-- End ::Order Selection Modal -->
+        <!-- End ::Sample Shipment Selection Modal -->
         <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false" />
     </div>
 </template>
@@ -477,9 +514,9 @@ export default {
             btnDisable:false,
             dialog: false,
             viewModal: false,
-            orderModal: false,
-            orderLoader:false,
-            orderData:[],
+            ssModal: false,
+            ssLoader:false,
+            ssData:[],
             order_id:'',
             modalType:'Add',
             modalTitle:'',
@@ -538,9 +575,25 @@ export default {
                         textAlign:'center'
                     },
                     {
+                        title: "Bank",
+                        type: "text",
+                        key: 'lien_bank',
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
                         title: "Date",
                         type: "text",
                         key: "debit_note_date",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Payment Rcv. Date",
+                        type: "text",
+                        key: "payment_rcv_date",
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'
@@ -553,14 +606,14 @@ export default {
                         orderable: false,
                         textAlign:'right'
                     },
-                    {
-                        title: "Total FOB",
-                        type: "text",
-                        key: "total_fob",
-                        isVisible: true,
-                        orderable: false,
-                        textAlign:'right'
-                    },
+                    // {
+                    //     title: "Total FOB",
+                    //     type: "text",
+                    //     key: "total_fob",
+                    //     isVisible: true,
+                    //     orderable: false,
+                    //     textAlign:'right'
+                    // },
                     {
                         title: "Total Value ($)",
                         type: "text",
@@ -569,14 +622,7 @@ export default {
                         orderable: false,
                         textAlign:'right'
                     },
-                    {
-                        title: "Status",
-                        type: "text",
-                        key: "status",
-                        isVisible: true,
-                        orderable: false,
-                        textAlign:'center'
-                    },
+
 
                     {
                         title: "Action",
@@ -607,15 +653,16 @@ export default {
                     debit_note_no:'',
                     buyer_id:'',
                     from_date:'',
-                    to_date:''
+                    to_date:'',
+                    bank_id:'',
+                    from_rcv_date:'',
+                    to_rcv_date:'',
                 },
             },
+            ss_no:'',
             search:{
-                stl_no:'',
-                order_code:'',
-                from_date:'',
-                to_date:'',
-                b_id:''
+                b_id:'',
+                unit_id:''
             }
         };
     },
@@ -647,9 +694,26 @@ export default {
         "options.filter.buyer_id": function () {
                 this.getListData();
             },
+        "options.filter.bank_id": function () {
+                this.getListData();
+            },
 
     },
-
+    computed:{
+        SampleShipmentList()
+        {
+            let ssList = this.ssData.length > 0 ? JSON.parse(JSON.stringify(this.ssData)) : [];
+            if(this.ss_no)
+            {
+                ssList = ssList.filter(item => item.ss_no.includes(this.ss_no));
+            }
+            return ssList;
+        },
+        selectedSSIds()
+        {
+            return this.fields.ss_list.length > 0 ? this.fields.ss_list.map(ss => ss.id) : [];
+        }
+    },
     methods: {
         //Start::DataTable
         async getListData(url) {
@@ -727,81 +791,70 @@ export default {
             this.selectedData = [];
             if(this.selectAll)
             {
-                this.selectedData = this.orderData;
+                this.selectedData = this.ssData;
             }
         },
         select_single_item()
         {
-            this.selectAll = this.selectedData.length === this.orderData.length ? true : false;
+            this.selectAll = this.selectedData.length === this.ssData.length ? true : false;
         },
-        setOrderValue(data)
+
+        addSample()
         {
-            data.value = data.order_fob > 0 ? parseFloat(data.order_fob * data.order_qty).toFixed(2) : 0;
-            this.calculateTotal();
-        },
-        addOrder()
-        {
+            const data = this.fields.ss_list.map(ss => parseInt(ss.id));
             Object.values(this.selectedData).forEach((item) => {
-                this.fields.order_list.push(item);
+                console.log(data.includes(parseInt(item.id)));
+                if(!data.includes(parseInt(item.id)))
+                {
+                    this.fields.ss_list.push(item);
+                }
             });
             this.selectedData = [];
-            this.orderData    = [];
+            this.ssData    = [];
             this.selectAll    = false;
-            this.orderModal   = false;
+            this.ssModal   = false;
             this.calculateTotal();
         },
-        removeAllOrder()
+        removeAllSS()
         {
-            if(confirm('Are sure to remove all orders?'))
+            if(confirm('Are sure to remove all sample shipments?'))
             {
-                this.fields.order_list = [];
+                this.fields.ss_list = [];
                 this.calculateTotal();
             }
         },
-        removeOrder(data,index)
+        removeSS(data,index)
         {
-            if(confirm(`Are sure to remove order ${data.order_code}?`))
+            if(confirm(`Are sure to remove sample shipment ${data.ss_no}?`))
             {
-                this.fields.order_list.splice(index,1);
+                this.fields.ss_list.splice(index,1);
                 this.calculateTotal();
             }
         },
         resetForm()
         {
-            this.orderData = [];
-            this.order_id = '';
+            this.ssData = [];
             this.fields = {
                 id:'',
                 unit_id: '',
                 debit_note_no: '',
                 debit_note_date: '',
                 buyer_id:'',
+                lien_bank_id:'',
+                lien_bank_branch_id:'',
+                payment_rcv_date:'',
                 total_qty:'',
                 total_fob:'',
                 total_value:'',
-                order_list:[]
+                ss_list:[]
             };
         },
-        selectOrder()
-        {
-            if(this.order_id && this.orderData.length > 0)
-            {
-                const order = this.orderData.find((order) => parseInt(order.order_id) === parseInt(this.order_id));
-                if(!this.fields.order_list.some(ord => parseInt(ord.order_id) === parseInt(order.order_id)))
-                {
-                    this.fields.order_list.push(order);
-                    this.order_id = '';
-                }else{
-                    $.notify('This order already added in list','error');
-                }
-                this.calculateTotal();
-            }
-        },
+
         calculateTotal()
         {
-            this.fields.total_qty = this.fields.order_list.reduce((total,order) => parseFloat(total) + parseFloat(order.order_qty||0),0);
-            this.fields.total_fob = this.fields.order_list.reduce((total,order) => parseFloat(total) + parseFloat(order.order_fob||0),0);
-            this.fields.total_value = this.fields.order_list.reduce((total,order) => parseFloat(total) + parseFloat(order.value||0),0);
+            this.fields.total_qty = this.fields.ss_list.reduce((total,{total_qty}) => parseFloat(total) + parseFloat(total_qty||0),0);
+            this.fields.total_fob = this.fields.ss_list.reduce((total,{total_fob}) => parseFloat(total) + parseFloat(total_fob||0),0);
+            this.fields.total_value = this.fields.ss_list.reduce((total,{total_value}) => parseFloat(total) + parseFloat(total_value||0),0);
         },
         addNew()
         {
@@ -841,7 +894,7 @@ export default {
                 $.notify('Date is required','error');
             }
 
-            if(this.fields.order_list.length === 0)
+            if(this.fields.ss_list.length === 0)
             {
                 flag = true;
                 $.notify('Please select order','error');
@@ -877,23 +930,22 @@ export default {
 
         async editItem(data,index)
         {
-            this.orderData = [];
+            this.ssData = [];
             this.btnLoader=false;
             this.btnDisable=false;
             this.editIndex = index;
-            this.fields = {...data,order_list:[]};
+            this.fields = {...data,ss_list:[]};
             this.fields.unit_id = parseInt(data.unit_id);
-            this.fields.status = parseInt(data.status);
             await axios.get(`/merch/debit-note/${this.fields.id}`)
             .then(res => {
-                this.fields.order_list = res.data.order_list;
+                this.fields.ss_list = res.data.sample_shipments;
             })
             .catch(err=>{
                 console.log(err);
             });
             this.dialog = true;
             this.modalType = 'Edit';
-            this.modalTitle = `Sub Contract ${data.debit_note_no} Edit`;
+            this.modalTitle = `Debit Note ${data.debit_note_no} Edit`;
         },
         async update()
         {
@@ -924,7 +976,7 @@ export default {
                 $.notify('Contract date is required','error');
             }
 
-            if(this.fields.order_list.length === 0)
+            if(this.fields.ss_list.length === 0)
             {
                 flag = true;
                 $.notify('Please select order','error');
@@ -957,12 +1009,12 @@ export default {
         },
 
         async viewItem(data){
-            this.viewData = {...data,order_list:[]};
+            this.viewData = {...data,ss_list:[]};
             this.viewData.unit_id = parseInt(data.unit_id);
             this.viewData.status = parseInt(data.status);
             await axios.get(`/merch/debit-note/${this.viewData.id}`)
             .then(res => {
-                this.viewData.order_list = res.data.order_list;
+                this.viewData.ss_list = res.data.sample_shipments;
             })
             .catch(err=>{
                 console.log(err);
@@ -973,36 +1025,13 @@ export default {
 
         dateFormat(date)
         {
-            return moment(date).format('DD-MMM-YYYY');
+            return date ? moment(date).format('DD-MMM-YYYY') : null;
         },
 
-        searchOrder() {
-            if (this.search.stl_no || this.search.order_code || this.search.from_date || this.search.to_date) {
-                this.orderData = [];
-                this.orderLoader = true;
-                axios.post(`/merch/debit-note-order-list`,this.search)
-                    .then((response) => {
-                        this.orderData = response.data;
-                        this.orderLoader = false;
-                    })
-                    .catch((error) => {
-                        console.log(error);
-                        this.errors = true;
-                    });
-
-            }
-
-        },
         resetOrder()
         {
-            this.orderData = [];
-            this.search = {
-                stl_no:'',
-                order_code:'',
-                from_date:'',
-                to_date:'',
-                b_id:''
-            };
+            this.ssData = [];
+            this.ss_no  = '';
         },
         generateDebitNoteNo()
         {
@@ -1029,13 +1058,24 @@ export default {
         },
 
         showOrderModal(){
-            if(this.fields.buyer_id)
+            if(this.fields.unit_id && this.fields.buyer_id)
             {
-                this.orderModal = true;
+                this.ssModal = true;
                 this.resetOrder();
+                this.search.unit_id = this.fields.unit_id;
                 this.search.b_id = this.fields.buyer_id;
+                this.ssLoader = true;
+                axios.post(`/merch/debit-note-ss-list`,this.search)
+                    .then((response) => {
+                        this.ssData = response.data;
+                        this.ssLoader = false;
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    });
             }else{
-                $.notify("Please select buyer","error");
+                $.notify("Please select unit and buyer","error");
             }
         }
 

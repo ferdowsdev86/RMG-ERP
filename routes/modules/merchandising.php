@@ -1208,10 +1208,18 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::post('/reconciliation-report', 'ReconciliationController@report');
 });
 
+/*Start :: Sample Shipment Note*/
+Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+    Route::resource('/sample-shipment', 'SampleShipmentController');
+    Route::get('/sample-shipment-data', 'SampleShipmentController@dataTable');
+    Route::post('/sample-shipment-order-list', 'SampleShipmentController@orderList');
+});
+/*End :: Debit Note*/
+
 /*Start :: Debit Note*/
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('/debit-note', 'DebitNoteController');
     Route::get('/debit-note-data', 'DebitNoteController@dataTable');
-    Route::post('/debit-note-order-list', 'DebitNoteController@orderList');
+    Route::post('/debit-note-ss-list', 'DebitNoteController@SampleShipmentList');
 });
 /*End :: Debit Note*/

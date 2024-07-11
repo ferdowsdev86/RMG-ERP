@@ -256,28 +256,7 @@
                               <th class="border-right py-1 fwn">{{ getData.total_wash }}</th>
                             </tr>
                           </table>
-                          <!-- <table class="table table-bordered">
-                            <tr>
-                              <td style="text-align: left; font-size: 14px; font-weight: 600;">
-                                Total Qty: {{ getData.total_qty }}
-                              </td>
-                              <td style="text-align: center; font-size: 14px; font-weight: 600;">
-                                Total SAH: {{ getData.total_sah }}
-                              </td>
-                              <td style="text-align: center; font-size: 14px; font-weight: 600;">
-                                Total Fob: {{ getData.total_fob }}
-                              </td>
-                            </tr>
-                            <tr>
-                              
-                              <td style="text-align: center; font-size: 14px; font-weight: 600;">
-                                Total CM: {{ getData.total_cm }}
-                              </td>
-                              <td style="text-align: center; font-size: 14px; font-weight: 600;">
-                                Total Wash: {{ getData.total_wash }}
-                              </td>
-                            </tr>
-                          </table> -->
+                          
                         </div>
                         <div style="width:69%; float:left; margin-left:1%;">
                           
@@ -313,23 +292,23 @@
                                   <td class="center">{{ sum.count }}</td>
                                   <td class="center">{{ sum.old_summary.order_qty }}</td>
                                   <td class="center">{{ sum.summary.order_qty }}</td>
-                                  <td class="center" :class="'fwb '+parseInt(sum.div.order_qty) > 0?'text-red':'text-success'">
-                                    <a @click="onClickHistory(groupResultData[bk], 'single')">{{ Math.abs(sum.div.order_qty) }}</a>
+                                  <td class="center fwb" :class="parseInt(sum.div.order_qty) < 0?'text-red':'text-success'">
+                                    <a @click="onClickHistory(groupResultData[bk], 'single', 'order_qty')">{{ Math.abs(sum.div.order_qty) }}</a>
                                   </td>
                                   <td class="center">{{ sum.old_summary.sah }}</td>
                                   <td class="center">{{ sum.summary.sah }}</td>
-                                  <td class="center" :class="'fwb '+parseInt(sum.div.sah) > 0?'text-red':'text-success'">
-                                    <a @click="onClickHistory(groupResultData[bk], 'single')">{{  Math.abs(sum.div.sah) }}</a>
+                                  <td class="center fwb" :class="parseInt(sum.div.sah) < 0?'text-red':'text-success'">
+                                    <a @click="onClickHistory(groupResultData[bk], 'single', 'sah')">{{  Math.abs(sum.div.sah) }}</a>
                                   </td>
                                   <td class="center">{{ sum.old_summary.total_fob }}</td>
                                   <td class="center">{{ sum.summary.total_fob }}</td>
-                                  <td class="center" :class="'fwb '+parseInt(sum.div.total_fob) > 0?'text-red':'text-success'">
-                                    <a @click="onClickHistory(groupResultData[bk], 'single')">{{  Math.abs(sum.div.total_fob) }}</a>
+                                  <td class="center fwb" :class="parseInt(sum.div.total_fob) < 0?'text-red':'text-success'">
+                                    <a @click="onClickHistory(groupResultData[bk], 'single', 'total_fob')">{{  Math.abs(sum.div.total_fob) }}</a>
                                   </td>
                                   <td class="center">{{ sum.old_summary.cm }}</td>
                                   <td class="center">{{ sum.summary.cm }}</td>
-                                  <td class="center" :class="'fwb '+parseInt(sum.div.cm) > 0?'text-red':'text-success'">
-                                    <a @click="onClickHistory(groupResultData[bk], 'single')">{{  Math.abs(sum.div.cm) }}</a>
+                                  <td class="center fwb" :class="parseInt(sum.div.cm) < 0?'text-red':'text-success'">
+                                    <a @click="onClickHistory(groupResultData[bk], 'single', 'cm')">{{  Math.abs(sum.div.cm) }}</a>
                                   </td>
                                   
                                 </tr>
@@ -449,7 +428,10 @@
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                 <div class="content-area pt-4 pl-4 pb-0">
                     <h4 class="font-weight-bold text-left">
-                        Details
+                        Details - 
+                        <strong v-if="viewInfo.category == 'total_fob'"> Total FOB</strong>
+                        <strong v-else-if="viewInfo.category == 'order_qty'"> Order Quantity</strong>
+                        <strong v-else>{{ viewInfo.category }}</strong>
                     </h4>
                 </div>
                 <div class="modal-body-content" id="printId">
@@ -465,8 +447,9 @@
                                          <tr>
                                             <th class="sticky-head-no-bg" scope="col">Buyer</th>
                                             <th class="sticky-head-no-bg" scope="col">Order No</th>
-                                            <th class="sticky-head-no-bg" scope="col">Current Qty</th>
-                                            <th class="sticky-head-no-bg" scope="col">Last&nbsp;Week Qty</th>
+                                            <th class="sticky-head-no-bg" scope="col">Current</th>
+                                            <th class="sticky-head-no-bg" scope="col">Last&nbsp;Week</th>
+                                            <th class="sticky-head-no-bg" scope="col">Divi&nbsp;</th>
                                             <th class="sticky-head-no-bg" scope="col">Updated&nbsp;By</th>
                                             <th class="sticky-head-no-bg" scope="col">Updated&nbsp;At</th>
                                          </tr>
@@ -480,20 +463,52 @@
                                                 
                                             </tr> -->
                                             <tr v-for="(d,j) in lists.data" v-if="d.modify_flag == 1">
-                                                <td>{{ d.buyer }}</td>
-                                                <td>
-                                                  <p>{{ d.order_no }}</p>
-                                                </td>
-                                                <td>
-                                                  <p>{{ d.order_qty }}</p>
-                                                </td>
-                                                <td>
-                                                    <p>{{ d.order_old_qty }}</p>
-                                                </td>
+                                                <template v-if="viewInfo.category == 'sah'">
+                                                  <td>{{ d.buyer }}</td>
+                                                  <td>{{ d.order_no }}</td>
+                                                  <td>{{ d.sah }}</td>
+                                                  <td>{{ d.old_sah }}</td>
+                                                  <td>
+                                                    <a :class="(d.sah - d.old_sah) < 0?'text-red':'text-green'">{{ Math.abs(d.sah - d.old_sah) }}</a>
+                                                  </td>
+                                                </template>
+                                                <template v-else-if="viewInfo.category == 'total_fob'">
+                                                  <td>{{ d.buyer }}</td>
+                                                  <td>{{ d.order_no }}</td>
+                                                  <td>{{ Math.round(d.t_order_fob) }}</td>
+                                                  <td>{{ Math.round(d.t_old_order_fob) }}</td>
+                                                  <td>
+                                                    <a :class="(d.t_order_fob - d.t_old_order_fob) < 0?'text-red':'text-green'">{{ Math.abs(Math.round(d.t_order_fob - d.t_old_order_fob)) }}</a>
+                                                  </td>
+                                                </template>
+                                                <template v-else-if="viewInfo.category == 'cm'">
+                                                  <td>{{ d.buyer }}</td>
+                                                  <td>{{ d.order_no }}</td>
+                                                  <td>{{ Math.round(d.t_order_cm) }}</td>
+                                                  <td>{{ Math.round(d.t_old_order_cm) }}</td>
+                                                  <td>
+                                                    <a :class="(d.t_order_cm - d.t_old_order_cm) < 0?'text-red':'text-green'">{{ Math.abs(Math.round(d.t_order_cm - d.t_old_order_cm)) }}</a>
+                                                  </td>
+                                                </template>
+                                                <template v-else>
+                                                  <td>{{ d.buyer }}</td>
+                                                  <td>{{ d.order_no }}</td>
+                                                  <td>{{ d.order_qty }}</td>
+                                                  <td>{{ d.order_old_qty }}</td>
+                                                  <td>
+                                                    <a :class="(d.order_qty - d.order_old_qty) < 0?'text-red':'text-green'">{{ Math.abs(d.order_qty - d.order_old_qty) }}</a>
+                                                  </td>
+                                                </template>
                                                 <td>{{ d.modify_user }}</td>
                                                 <td>{{ d.modify_at }}</td>
                                             </tr>
                                         </template>
+                                        <tr>
+                                          <td colspan="4" class="text-center"><h5>Total Divi</h5> </td>
+                                          <td colspan="3">
+                                            <h5 :class="(viewInfo.data[0].div[viewInfo.category] < 0)?'text-red':'text-success'" >{{ Math.abs(viewInfo.data[0].div[viewInfo.category]) }}</h5>
+                                          </td>
+                                        </tr>
                                       </tbody>
                                    </table>
                                 </div>
@@ -566,6 +581,7 @@ export default {
       viewInfo:{
           loader:true,
           info:[],
+          category:'order_qty'
       },
       availcolumn:[{ sl: 1, name: "unit" },
             { sl: 2, name: "order_no" },
@@ -814,10 +830,11 @@ export default {
     searchFilter(){
       this.report_preview()
     },
-    onClickHistory(data, opr){
+    onClickHistory(data, opr, category){
       // console.log(data, opr)
       let self = this;
       self.viewInfo.loader = true;
+      self.viewInfo.category = category;
       $("#viewModal").modal('show');
       self.viewInfo.data = null;
       if(opr == 'single'){

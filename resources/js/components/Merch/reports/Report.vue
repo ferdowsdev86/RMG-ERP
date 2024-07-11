@@ -2006,6 +2006,15 @@
                                             data-original-title="Po Wise Excel"
                                             ><i class="fa fa-file-excel-o"></i>
                                         </a>
+                                        <button v-if="fields.report_type === 'order_po_details'"
+                                            type="button"
+                                            class="btn btn-sm btn-warning hidden-print"
+                                            @click="showOrderPODetails = !showOrderPODetails"
+
+                                            style="font-size: 14px"
+                                        >
+                                            {{!showOrderPODetails ? 'Show Details' : 'Show Summary'}}
+                                        </button>
                                     </div>
                                     <div
                                         class="col-sm-6"
@@ -2078,444 +2087,464 @@
                                 class="report-section-fixed"
                                 v-on:scroll="onScroll"
                             >
-                                <table
-                                    class="table table-bordered table-hover table-head"
-                                    border="1"
-                                    cellpadding="5" id="example"
-                                >
-                                    <thead>
-                                        <th>Unit</th>
-                                        <th>Order No</th>
-                                        <th>File No</th>
-                                        <th>Sales Contract No</th>
-                                        <th>Month</th>
-                                        <th>Year</th>
-                                        <th>Buyer</th>
-                                        <th>Brand</th>
-                                        <th>Style</th>
-                                        <th>Season</th>
-                                        <th>Order Quantity</th>
-                                        <th>Ex-Factory Date</th>
-                                        <th>Pcd Date</th>
-                                        <th>CM</th>
-                                        <th>SMV</th>
-                                        <th>SAH</th>
-                                        <th>Wash CM</th>
-                                        <th>Wash Type</th>
-                                        <th>Total FOB</th>
-                                        <th>Po Number</th>
-                                        <th>Po Color</th>
-                                        <th>Po Description</th>
-                                        <th>Po Ex-Factory Date</th>
-                                        <th>Po Quantity</th>
-                                        <th>Total Po</th>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-if="resultData.length === 0">
-                                            <td colspan="20">
-                                                <p class="text-center">
-                                                    No Data Found!
-                                                </p>
-                                            </td>
-                                        </tr>
-                                        <template v-else>
-                                            <template
-                                                v-for="(
-                                                    item, itemIndex
-                                                ) in resultData">
-                                                <template v-if="item.poList.length === 0">
-                                                    <tr :key="itemIndex">
-                                                        <td>
-                                                            {{ item.unit }}
-                                                        </td>
-                                                        <td>
-                                                            {{ item.order_no }}
-                                                        </td>
-                                                        <td>
-                                                            {{ item.file_no }}
-                                                        </td>
-                                                        <td>
-                                                            {{ item.sales_contract_no }}
-                                                        </td>
-                                                        <td>
-                                                            {{ item.month }}
-                                                        </td>
-                                                        <td>{{ item.year }}</td>
-                                                        <td>
-                                                            {{ item.buyer }}
-                                                        </td>
-                                                        <td>
-                                                            {{ item.brand }}
-                                                        </td>
-                                                        <td>
-                                                            {{ item.style }}
-                                                        </td>
-                                                        <td>
-                                                            {{ item.season }}
-                                                        </td>
-                                                        <td>
-                                                            {{ item.order_qty }}
-                                                        </td>
-                                                        <td>
-                                                            {{
-                                                                item.ex_factory_date
-                                                            }}
-                                                        </td>
-                                                        <td>
-                                                            {{ item.pcd_date }}
-                                                        </td>
-                                                        <td>{{ item.cm }}</td>
-                                                        <td>{{ item.smv }}</td>
-                                                        <td>{{ item.sah }}</td>
-                                                        <td>
-                                                            {{ item.wash_cm }}
-                                                        </td>
-                                                        <td>
-                                                            <p
-                                                                v-if="
-                                                                    item.wash_type
-                                                                "
-                                                                @click="
-                                                                    washTypeData(
-                                                                        item
-                                                                    )
-                                                                "
-                                                                class="text-success"
-                                                                style="
-                                                                    cursor: pointer;
-                                                                "
-                                                            >
-                                                                {{
-                                                                    item.wash_type
-                                                                }}
-                                                            </p>
-                                                            <p v-else></p>
-                                                        </td>
-                                                        <td>
-                                                            {{ item.orderFob }}
-                                                        </td>
+                                <template v-if="!showOrderPODetails">
+                                    <table class="table table-bordered table-sm">
+                                        <thead>
+                                            <tr class="sticky-head text-center">
+                                                <th>Unit</th>
+                                                <th>Buyer</th>
+                                                <th>Month</th>
+                                                <th>Year</th>
+                                                <th>Total Order</th>
+                                                <th>Order Qty</th>
+                                                <th>CM</th>
+                                                <th>Wash CM</th>
+                                                <th>Wash Type</th>
+                                                <th>Total FOB</th>
+                                                <th>Total PO</th>
+                                                <th>Total PO Qty</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-if="Object.values(orderPODetailsSummaryData).length > 0">
+                                                <tr v-for="(buyer,b) in orderPODetailsSummaryData" :key="b">
 
-                                                        <td>{{ "-" }}</td>
-                                                        <td>{{ "-" }}</td>
-                                                        <td>{{ "-" }}</td>
-                                                        <td>{{ "-" }}</td>
-                                                        <td>{{ "-" }}</td>
-                                                        <td>
-                                                            {{ item.total_po }}
-                                                        </td>
-                                                        <td class="d-none hidden_button" v-if="
-                                                        fields.report_type ===
-                                                            'order_po_details'
-                                                                " v-html="item.button">
-
-                                                        </td>
+                                                        <td class="text-center">{{ buyer.units }}</td>
+                                                        <td class="text-center">{{ b }}</td>
+                                                        <td class="text-center">{{ buyer.months }}</td>
+                                                        <td class="text-center">{{ buyer.years }}</td>
+                                                        <td class="text-center">{{ buyer.total_order }}</td>
+                                                        <td class="text-center">{{ numberFormat(buyer.total_order_qty,0) }}</td>
+                                                        <td class="text-center">{{ numberFormat(buyer.total_cm,4) }}</td>
+                                                        <td class="text-center">{{ numberFormat(buyer.total_wash_cm,2) }}</td>
+                                                        <td class="text-center">{{ buyer.wash_type }}</td>
+                                                        <td class="text-center">{{ numberFormat(buyer.total_fob,2) }}</td>
+                                                        <td class="text-center">{{ numberFormat(buyer.total_po,2) }}</td>
+                                                        <td class="text-center">{{ numberFormat(buyer.total_po_qty,2) }}</td>
                                                     </tr>
-                                                </template>
-                                                <template>
-                                                    <tr v-for="(po, index) in item.poList"
-                                                        :key="po.id+'_'+index+'_'+itemIndex">
-                                                        <td v-if="index == 0"
-                                                            :rowspan="
-                                                                item.poList
-                                                                    .length > 0
-                                                                    ? item
-                                                                          .poList
-                                                                          .length
-                                                                    : 1
-                                                            "
-                                                        >
-                                                            {{ item.unit }}
-                                                        </td>
-                                                        <td
-                                                            v-if="index == 0"
-                                                            :rowspan="
-                                                                item.poList
-                                                                    .length > 0
-                                                                    ? item
-                                                                          .poList
-                                                                          .length
-                                                                    : 1
-                                                            "
-                                                        >
-                                                            {{ item.order_no }}
-                                                        </td>
-                                                        <td
-                                                            v-if="index == 0"
-                                                            :rowspan="
-                                                                item.poList
-                                                                    .length > 0
-                                                                    ? item
-                                                                          .poList
-                                                                          .length
-                                                                    : 1
-                                                            "
-                                                        >
-                                                            {{ item.file_no }}
-                                                        </td>
-                                                        <td
-                                                            v-if="index == 0"
-                                                            :rowspan="
-                                                                item.poList
-                                                                    .length > 0
-                                                                    ? item
-                                                                          .poList
-                                                                          .length
-                                                                    : 1
-                                                            "
-                                                        >
-                                                            {{ item.sales_contract_no }}
-                                                        </td>
-                                                        <td
-                                                            v-if="index == 0"
-                                                            :rowspan="
-                                                                item.poList
-                                                                    .length > 0
-                                                                    ? item
-                                                                          .poList
-                                                                          .length
-                                                                    : 1
-                                                            "
-                                                        >
-                                                            {{ item.month }}
-                                                        </td>
-                                                        <td
-                                                            v-if="index == 0"
-                                                            :rowspan="
-                                                                item.poList
-                                                                    .length > 0
-                                                                    ? item
-                                                                          .poList
-                                                                          .length
-                                                                    : 1
-                                                            "
-                                                        >
-                                                            {{ item.year }}
-                                                        </td>
-                                                        <td
-                                                            v-if="index == 0"
-                                                            :rowspan="
-                                                                item.poList
-                                                                    .length > 0
-                                                                    ? item
-                                                                          .poList
-                                                                          .length
-                                                                    : 1
-                                                            "
-                                                        >
-                                                            {{ item.buyer }}
-                                                        </td>
-                                                        <td
-                                                            v-if="index == 0"
-                                                            :rowspan="
-                                                                item.poList
-                                                                    .length > 0
-                                                                    ? item
-                                                                          .poList
-                                                                          .length
-                                                                    : 1
-                                                            "
-                                                        >
-                                                            {{ item.brand }}
-                                                        </td>
-                                                        <td
-                                                            v-if="index == 0"
-                                                            :rowspan="
-                                                                item.poList
-                                                                    .length > 0
-                                                                    ? item
-                                                                          .poList
-                                                                          .length
-                                                                    : 1
-                                                            "
-                                                        >
-                                                            {{ item.style }}
-                                                        </td>
-                                                        <td
-                                                            v-if="index == 0"
-                                                            :rowspan="
-                                                                item.poList
-                                                                    .length > 0
-                                                                    ? item
-                                                                          .poList
-                                                                          .length
-                                                                    : 1
-                                                            "
-                                                        >
-                                                            {{ item.season }}
-                                                        </td>
-                                                        <td
-                                                            v-if="index == 0"
-                                                            :rowspan="
-                                                                item.poList
-                                                                    .length > 0
-                                                                    ? item
-                                                                          .poList
-                                                                          .length
-                                                                    : 1
-                                                            "
-                                                        >
-                                                            {{ item.order_qty }}
-                                                        </td>
-                                                        <td
-                                                            v-if="index == 0"
-                                                            :rowspan="
-                                                                item.poList
-                                                                    .length > 0
-                                                                    ? item
-                                                                          .poList
-                                                                          .length
-                                                                    : 1
-                                                            "
-                                                        >
-                                                            {{
-                                                                item.ex_factory_date
-                                                            }}
-                                                        </td>
-                                                        <td
-                                                            v-if="index == 0"
-                                                            :rowspan="
-                                                                item.poList
-                                                                    .length > 0
-                                                                    ? item
-                                                                          .poList
-                                                                          .length
-                                                                    : 1
-                                                            "
-                                                        >
-                                                            {{ item.pcd_date }}
-                                                        </td>
-                                                        <td
-                                                            v-if="index == 0"
-                                                            :rowspan="
-                                                                item.poList
-                                                                    .length > 0
-                                                                    ? item
-                                                                          .poList
-                                                                          .length
-                                                                    : 1
-                                                            "
-                                                        >
-                                                            {{ item.cm }}
-                                                        </td>
-                                                        <td
-                                                            v-if="index == 0"
-                                                            :rowspan="
-                                                                item.poList
-                                                                    .length > 0
-                                                                    ? item
-                                                                          .poList
-                                                                          .length
-                                                                    : 1
-                                                            "
-                                                        >
-                                                            {{ item.smv }}
-                                                        </td>
-                                                        <td
-                                                            v-if="index == 0"
-                                                            :rowspan="
-                                                                item.poList
-                                                                    .length > 0
-                                                                    ? item
-                                                                          .poList
-                                                                          .length
-                                                                    : 1
-                                                            "
-                                                        >
-                                                            {{ item.sah }}
-                                                        </td>
-                                                        <td
-                                                            v-if="index == 0"
-                                                            :rowspan="
-                                                                item.poList
-                                                                    .length > 0
-                                                                    ? item
-                                                                          .poList
-                                                                          .length
-                                                                    : 1
-                                                            "
-                                                        >
-                                                            {{ item.wash_cm }}
-                                                        </td>
-                                                        <td
-                                                            v-if="index == 0"
-                                                            :rowspan="
-                                                                item.poList
-                                                                    .length > 0
-                                                                    ? item
-                                                                          .poList
-                                                                          .length
-                                                                    : 1
-                                                            "
-                                                        >
-                                                            <p
-                                                                v-if="
-                                                                    item.wash_type
-                                                                "
-                                                                @click="
-                                                                    washTypeData(
-                                                                        item
-                                                                    )
-                                                                "
-                                                                class="text-success"
-                                                                style="
-                                                                    cursor: pointer;
-                                                                "
-                                                            >
-                                                                {{
-                                                                    item.wash_type
-                                                                }}
-                                                            </p>
-                                                            <p v-else></p>
-                                                        </td>
-                                                        <td
-                                                            v-if="index == 0"
-                                                            :rowspan="
-                                                                item.poList
-                                                                    .length > 0
-                                                                    ? item
-                                                                          .poList
-                                                                          .length
-                                                                    : 1
-                                                            "
-                                                        >
-                                                            {{ item.orderFob }}
-                                                        </td>
-                                                        <td>{{ po.po_no }}</td>
-                                                        <td>
-                                                            {{ po.clr_name }}
-                                                        </td>
-                                                        <td>
-                                                            {{ po.item_description }}
-                                                        </td>
-                                                        <td>
-                                                            {{ po.po_ex_fty }}
-                                                        </td>
-                                                        <td>{{ po.po_qty }}</td>
-                                                        <td
-                                                            v-if="index == 0"
-                                                            :rowspan="
-                                                                item.poList
-                                                                    .length > 0
-                                                                    ? item
-                                                                          .poList
-                                                                          .length
-                                                                    : 1
-                                                            "
-                                                        >
-                                                            {{ item.total_po }}
-                                                        </td>
-                                                        <td class="d-none hidden_button" v-if="
-                                                        fields.report_type ===
-                                                            'order_po_details'
-                                                                " v-html="item.button">
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </template>
+                                <template v-else>
 
-                                                        </td>
+
+                                    <table
+                                        class="table table-bordered table-hover table-head table-sm"
+                                        border="1"
+                                        cellpadding="5" id="example"
+                                    >
+                                        <thead>
+                                            <tr class="sticky-head text-center">
+                                                <th style="white-space:nowrap;font-size:11px;">Unit</th>
+                                            <th style="white-space:nowrap;font-size:11px;">Order No</th>
+                                            <th style="white-space:nowrap;font-size:11px;">File No</th>
+                                            <th style="white-space:nowrap;font-size:11px;">Sales Contract No</th>
+                                            <th style="white-space:nowrap;font-size:11px;">Month</th>
+                                            <th style="white-space:nowrap;font-size:11px;">Year</th>
+                                            <th style="white-space:nowrap;font-size:11px;">Buyer</th>
+                                            <th style="white-space:nowrap;font-size:11px;">Brand</th>
+                                            <th style="white-space:nowrap;font-size:11px;">Style</th>
+                                            <th style="white-space:nowrap;font-size:11px;">Season</th>
+                                            <th style="white-space:nowrap;font-size:11px;">Order Quantity</th>
+                                            <th style="white-space:nowrap;font-size:11px;">Ex-Factory Date</th>
+                                            <th style="white-space:nowrap;font-size:11px;">Pcd Date</th>
+                                            <th style="white-space:nowrap;font-size:11px;">CM</th>
+                                            <th style="white-space:nowrap;font-size:11px;">SMV</th>
+                                            <th style="white-space:nowrap;font-size:11px;">SAH</th>
+                                            <th style="white-space:nowrap;font-size:11px;">Wash CM</th>
+                                            <th style="white-space:nowrap;font-size:11px;">Wash Type</th>
+                                            <th style="white-space:nowrap;font-size:11px;">Total FOB</th>
+                                            <th style="white-space:nowrap;font-size:11px;">Po Number</th>
+                                            <th style="white-space:nowrap;font-size:11px;">Po Color</th>
+                                            <th style="white-space:nowrap;font-size:11px;">Po Description</th>
+                                            <th style="white-space:nowrap;font-size:11px;">Po Ex-Factory Date</th>
+                                            <th style="white-space:nowrap;font-size:11px;">Po Quantity</th>
+                                            <th style="white-space:nowrap;font-size:11px;">Total Po</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-if="resultData.length === 0">
+                                                <td colspan="20">
+                                                    <p class="text-center">
+                                                        No Data Found!
+                                                    </p>
+                                                </td>
+                                            </tr>
+                                            <template v-else>
+                                                <template v-for="(buyer, bkey) in resultData">
+                                                    <tr :key="bkey+'_buyer_'" style="background:#e7ffdd;font-size:11px;" class="sticky-head2">
+                                                        <td colspan="25"><b>{{bkey}}</b></td>
+                                                    </tr>
+                                                    <template v-for="(item, itemIndex) in buyer">
+                                                        <template v-if="item.poList.length === 0">
+                                                            <tr :key="bkey+'_'+itemIndex" style="font-size:11px;">
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
+                                                                    {{ item.unit }}
+                                                                </td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
+                                                                    {{ item.order_no }}
+                                                                </td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
+                                                                    {{ item.file_no }}
+                                                                </td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
+                                                                    {{ item.sales_contract_no }}
+                                                                </td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
+                                                                    {{ item.month }}
+                                                                </td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">{{ item.year }}</td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
+                                                                    {{ item.buyer }}
+                                                                </td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
+                                                                    {{ item.brand }}
+                                                                </td>
+                                                                <td style="vertical-align:top;white-space:nowrap;font-size:11px;">
+                                                                    {{ item.style }}
+                                                                </td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
+                                                                    {{ item.season }}
+                                                                </td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
+                                                                    {{ item.order_qty }}
+                                                                </td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
+                                                                    {{
+                                                                        item.ex_factory_date
+                                                                    }}
+                                                                </td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
+                                                                    {{ item.pcd_date }}
+                                                                </td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">{{ item.cm }}</td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">{{ item.smv }}</td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">{{ item.sah }}</td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
+                                                                    {{ item.wash_cm }}
+                                                                </td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
+                                                                    <p
+                                                                        v-if="
+                                                                            item.wash_type
+                                                                        "
+                                                                        @click="
+                                                                            washTypeData(
+                                                                                item
+                                                                            )
+                                                                        "
+                                                                        class="text-success"
+                                                                        style="
+                                                                            cursor: pointer;
+                                                                        "
+                                                                    >
+                                                                        {{
+                                                                            item.wash_type
+                                                                        }}
+                                                                    </p>
+                                                                    <p v-else></p>
+                                                                </td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
+                                                                    {{ item.orderFob }}
+                                                                </td>
+
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">{{ "-" }}</td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">{{ "-" }}</td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">{{ "-" }}</td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">{{ "-" }}</td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">{{ "-" }}</td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
+                                                                    {{ item.total_po }}
+                                                                </td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" class="d-none hidden_button" v-if="
+                                                                fields.report_type ===
+                                                                    'order_po_details'
+                                                                        " v-html="item.button">
+
+                                                                </td>
+                                                            </tr>
+                                                        </template>
+                                                        <template>
+                                                            <tr v-for="(po, index) in item.poList" :key="po.id+'_'+index+'_'+itemIndex+'_'+bkey" style="font-size:11px;">
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0" :rowspan="item.poList.length > 0 ? item.poList.length : 1">
+                                                                    {{ item.unit }}
+                                                                </td>
+                                                                <td  style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0" :rowspan="item.poList.length > 0 ? item.poList.length : 1">
+                                                                    {{ item.order_no }}
+                                                                </td>
+                                                                <td  style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0" :rowspan="item.poList.length > 0 ? item.poList.length : 1">
+                                                                    {{ item.file_no }}
+                                                                </td>
+                                                                <td  style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0" :rowspan="item.poList.length > 0 ? item.poList.length : 1">
+                                                                    {{ item.sales_contract_no }}
+                                                                </td>
+                                                                <td
+                                                                    style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0"
+                                                                    :rowspan="
+                                                                        item.poList
+                                                                            .length > 0
+                                                                            ? item
+                                                                                .poList
+                                                                                .length
+                                                                            : 1
+                                                                    "
+                                                                >
+                                                                    {{ item.month }}
+                                                                </td>
+                                                                <td
+                                                                    style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0"
+                                                                    :rowspan="
+                                                                        item.poList
+                                                                            .length > 0
+                                                                            ? item
+                                                                                .poList
+                                                                                .length
+                                                                            : 1
+                                                                    "
+                                                                >
+                                                                    {{ item.year }}
+                                                                </td>
+                                                                <td
+                                                                    style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0"
+                                                                    :rowspan="
+                                                                        item.poList
+                                                                            .length > 0
+                                                                            ? item
+                                                                                .poList
+                                                                                .length
+                                                                            : 1
+                                                                    "
+                                                                >
+                                                                    {{ item.buyer }}
+                                                                </td>
+                                                                <td
+                                                                    style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0"
+                                                                    :rowspan="
+                                                                        item.poList
+                                                                            .length > 0
+                                                                            ? item
+                                                                                .poList
+                                                                                .length
+                                                                            : 1
+                                                                    "
+                                                                >
+                                                                    {{ item.brand }}
+                                                                </td>
+                                                                <td
+                                                                    style="vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0"
+                                                                    :rowspan="
+                                                                        item.poList
+                                                                            .length > 0
+                                                                            ? item
+                                                                                .poList
+                                                                                .length
+                                                                            : 1
+                                                                    "
+                                                                >
+                                                                    {{ item.style }}
+                                                                </td>
+                                                                <td
+                                                                    style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0"
+                                                                    :rowspan="
+                                                                        item.poList
+                                                                            .length > 0
+                                                                            ? item
+                                                                                .poList
+                                                                                .length
+                                                                            : 1
+                                                                    "
+                                                                >
+                                                                    {{ item.season }}
+                                                                </td>
+                                                                <td
+                                                                    style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0"
+                                                                    :rowspan="
+                                                                        item.poList
+                                                                            .length > 0
+                                                                            ? item
+                                                                                .poList
+                                                                                .length
+                                                                            : 1
+                                                                    "
+                                                                >
+                                                                    {{ item.order_qty }}
+                                                                </td>
+                                                                <td
+                                                                    style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0"
+                                                                    :rowspan="
+                                                                        item.poList
+                                                                            .length > 0
+                                                                            ? item
+                                                                                .poList
+                                                                                .length
+                                                                            : 1
+                                                                    "
+                                                                >
+                                                                    {{
+                                                                        item.ex_factory_date
+                                                                    }}
+                                                                </td>
+                                                                <td
+                                                                    style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0"
+                                                                    :rowspan="
+                                                                        item.poList
+                                                                            .length > 0
+                                                                            ? item
+                                                                                .poList
+                                                                                .length
+                                                                            : 1
+                                                                    "
+                                                                >
+                                                                    {{ item.pcd_date }}
+                                                                </td>
+                                                                <td
+                                                                    style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0"
+                                                                    :rowspan="
+                                                                        item.poList
+                                                                            .length > 0
+                                                                            ? item
+                                                                                .poList
+                                                                                .length
+                                                                            : 1
+                                                                    "
+                                                                >
+                                                                    {{ item.cm }}
+                                                                </td>
+                                                                <td
+                                                                    style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0"
+                                                                    :rowspan="
+                                                                        item.poList
+                                                                            .length > 0
+                                                                            ? item
+                                                                                .poList
+                                                                                .length
+                                                                            : 1
+                                                                    "
+                                                                >
+                                                                    {{ item.smv }}
+                                                                </td>
+                                                                <td
+                                                                    style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0"
+                                                                    :rowspan="
+                                                                        item.poList
+                                                                            .length > 0
+                                                                            ? item
+                                                                                .poList
+                                                                                .length
+                                                                            : 1
+                                                                    "
+                                                                >
+                                                                    {{ item.sah }}
+                                                                </td>
+                                                                <td
+                                                                    style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0"
+                                                                    :rowspan="
+                                                                        item.poList
+                                                                            .length > 0
+                                                                            ? item
+                                                                                .poList
+                                                                                .length
+                                                                            : 1
+                                                                    "
+                                                                >
+                                                                    {{ item.wash_cm }}
+                                                                </td>
+                                                                <td
+                                                                    style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0"
+                                                                    :rowspan="
+                                                                        item.poList
+                                                                            .length > 0
+                                                                            ? item
+                                                                                .poList
+                                                                                .length
+                                                                            : 1
+                                                                    "
+                                                                >
+                                                                    <p
+                                                                        v-if="
+                                                                            item.wash_type
+                                                                        "
+                                                                        @click="
+                                                                            washTypeData(
+                                                                                item
+                                                                            )
+                                                                        "
+                                                                        class="text-success"
+                                                                        style="text-align:center;
+                                                                            cursor: pointer;
+                                                                        "
+                                                                    >
+                                                                        {{
+                                                                            item.wash_type
+                                                                        }}
+                                                                    </p>
+                                                                    <p v-else></p>
+                                                                </td>
+                                                                <td
+                                                                style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0"
+                                                                    :rowspan="
+                                                                        item.poList
+                                                                            .length > 0
+                                                                            ? item
+                                                                                .poList
+                                                                                .length
+                                                                            : 1
+                                                                    "
+                                                                >
+                                                                    {{ item.orderFob }}
+                                                                </td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">{{ po.po_no }}</td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
+                                                                    {{ po.clr_name }}
+                                                                </td>
+                                                                <td style="vertical-align:top;white-space:nowrap;font-size:11px;">
+                                                                    {{ po.item_description }}
+                                                                </td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
+                                                                    {{ po.po_ex_fty }}
+                                                                </td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">{{ po.po_qty }}</td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;"
+                                                                    v-if="index == 0"
+                                                                    :rowspan="
+                                                                        item.poList
+                                                                            .length > 0
+                                                                            ? item
+                                                                                .poList
+                                                                                .length
+                                                                            : 1
+                                                                    "
+                                                                >
+                                                                    {{ item.total_po }}
+                                                                </td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" class="d-none hidden_button" v-if="
+                                                                fields.report_type ===
+                                                                    'order_po_details'
+                                                                        " v-html="item.button">
+
+                                                                </td>
+                                                            </tr>
+                                                        </template>
+                                                    </template>
+                                                    <tr :key="bkey+'_buyer_total'" style="font-size:11px;">
+                                                        <td colspan="10"><b>{{bkey}} Total</b></td>
+                                                        <td class="text-center"><b>{{numberFormat(buyer.reduce((total,{order_qty}) => parseFloat(total) + parseFloat(order_qty||0),0),0)}}</b></td>
+                                                        <td colspan="2"></td>
+                                                        <td class="text-center"><b>{{numberFormat(buyer.reduce((total,{cm}) => parseFloat(total) + parseFloat(cm||0),0),4)}}</b></td>
+                                                        <td colspan="2"></td>
+                                                        <td class="text-center"><b>{{numberFormat(buyer.reduce((total,{wsh_cm}) => parseFloat(total) + parseFloat(wsh_cm||0),0),2)}}</b></td>
+                                                        <td></td>
+                                                        <td class="text-center"><b>{{numberFormat(buyer.reduce((total,{total_fob}) => parseFloat(total) + parseFloat(total_fob||0),0),2)}}</b></td>
+                                                        <td colspan="4"></td>
+                                                        <td class="text-center"><b>{{numberFormat(buyer.reduce((total,{total_po}) => parseFloat(total) + parseFloat(total_po||0),0),0)}}</b></td>
+                                                        <td></td>
                                                     </tr>
                                                 </template>
                                             </template>
-                                        </template>
-                                    </tbody>
-                                </table>
+                                        </tbody>
+                                    </table>
+                                </template>
                             </div>
                         </div>
                     </div>
@@ -3571,6 +3600,15 @@
                                             data-original-title="Excel Download"
                                             ><i class="fa fa-file-excel-o"></i
                                         ></a>
+                                        <button v-if="fields.report_type === 'order_details'"
+                                            type="button"
+                                            class="btn btn-sm btn-warning hidden-print"
+                                            @click="showDetails = !showDetails"
+
+                                            style="font-size: 14px"
+                                        >
+                                            {{!showDetails ? 'Show Details' : 'Show Summary'}}
+                                        </button>
                                     </div>
                                     <div
                                         class="col-sm-6"
@@ -3616,7 +3654,7 @@
                                         >
                                             <div
                                                 class="icon-input hidden-print"
-                                            >
+                                            v-if="showDetails">
                                                 <input
                                                     class="form-control float-right hidden-print"
                                                     style="width: 250px"
@@ -3730,61 +3768,43 @@
                                     >
                                         <table class="table table-borderless">
                                             <tr>
-                                                <td
-                                                    style="text-align: left"
-                                                    v-if="
+                                                <td style="text-align: left" v-if="
                                                         fields.report_type ===
                                                         'order_details'
-                                                    "
-                                                >
-                                                    <b>Total Order Qty:</b
-                                                    >{{ getData.total_order }}
+                                                    ">
+                                                    <b>Total Order Qty:</b>{{ numberFormat(getData.total_order,0) }}
                                                 </td>
-                                                <td
-                                                    style="text-align: left"
-                                                    v-if="
+                                                <td style="text-align: left" v-if="
                                                         fields.report_type ===
                                                         'shipment_schedule'
-                                                    "
-                                                >
-                                                    <b>Total PO Qty:</b
-                                                    >{{ getData.total_po_qty }}
+                                                    ">
+                                                    <b>Total PO Qty:</b>{{ numberFormat(getData.total_po_qty,0) }}
                                                 </td>
-                                                <td
-                                                    :style="
+                                                <td :style="
                                                         fields.report_type ===
                                                         'style_details'
                                                             ? 'text-align: left;'
                                                             : 'text-align: center;'
-                                                    "
-                                                >
-                                                    <b>Total CM:</b
-                                                    >{{
+                                                    ">
+                                                    <b>Total CM:</b>{{
                                                         getData.total_cm > 0
-                                                            ? parseFloat(
-                                                                  getData.total_cm
-                                                              ).toFixed(2)
+                                                            ? numberFormat(
+                                                                  getData.total_cm,2
+                                                              )
                                                             : "0"
                                                     }}
                                                 </td>
                                                 <td style="text-align: center">
-                                                    <b>Total Wash:</b
-                                                    >{{
+                                                    <b>Total Wash:</b>{{
                                                         getData.total_wash > 0
-                                                            ? parseFloat(
-                                                                  getData.total_wash
-                                                              ).toFixed(2)
+                                                            ? numberFormat(
+                                                                  getData.total_wash,2
+                                                              )
                                                             : "0"
                                                     }}
                                                 </td>
                                                 <td style="text-align: right">
-                                                    <b>Total Fob:</b
-                                                    >{{
-                                                        getData.total_fob > 0
-                                                            ? parseFloat(
-                                                                  getData.total_fob
-                                                              ).toFixed(2)
-                                                            : "0"
+                                                    <b>Total Fob:</b>{{getData.total_fob > 0 ? numberFormat(getData.total_fob,2): "0"
                                                     }}
                                                 </td>
                                             </tr>
@@ -3797,114 +3817,172 @@
                                 class="report-section-fixed"
                                 v-on:scroll="onScroll"
                             >
-                                <table
-                                    class="table table-bordered table-hover table-head example-test"
-                                    style="
-                                        width: 100%;
-                                        border: 0 !important;
-                                        margin-bottom: 0;
-                                        font-size: 14px;
-                                        text-align: left;
-                                    "
-                                    border="1"
-                                    cellpadding="5" id="example"
-                                >
-                                    <thead>
-                                        <tr>
-                                            <th
-                                                v-for="(
-                                                    col, key
-                                                ) in columnSequence"
-                                                :key="key"
-                                                class="capitalize cursor-pointer text-center"
-                                                @click="sortBy(col.name)"
-                                            >
-                                                <span v-html="columnName(col)"></span>
-                                                <span class="dataTables_filter">
-                                                    <i
-                                                        :class="
-                                                            sort.field ===
-                                                                col.name &&
-                                                            sort.desc
-                                                                ? 'las la-sort-amount-down'
-                                                                : 'las la-sort-amount-up'
-                                                        "
-                                                    ></i>
-                                                </span>
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <template v-for="(d, key) in sortedData">
-                                            <tr :key="key">
-                                            <td
-                                                v-for="(
-                                                    col, key2
-                                                ) in columnSequence"
-                                                :key="key2"
-                                            >
-                                                <template
-                                                    v-if="
-                                                        fields.report_type ===
-                                                            'order_details' ||
-                                                        fields.report_type ===
-                                                            'shipment_schedule' ||
-                                                        fields.report_type ===
-                                                            'style_details'
-                                                    "
+                                <template v-if="!showDetails && fields.report_type === 'order_details'">
+                                    <table class="table table-bordered table-sm">
+                                        <thead>
+                                            <tr class="sticky-head text-center">
+
+                                                <th>Unit</th>
+                                                <th>Buyer</th>
+                                                <th>Total Order</th>
+                                                <th>Month</th>
+                                                <th>Year</th>
+                                                <th>Product Type</th>
+                                                <th>Order Qty</th>
+                                                <th>CM</th>
+                                                <th>Wash CM</th>
+                                                <th>Wash Type</th>
+                                                <th>Total FOB</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-if="Object.values(orderDetailsSummaryData).length > 0">
+                                                <template v-for="(buyer,b) in orderDetailsSummaryData">
+                                                    <tr v-for="(product,p) in Object.values(buyer.product_types)" :key="b+'_'+p">
+
+                                                        <td style="vertical-align:top;" class="text-center" :rowspan=" Object.values(buyer.product_types).length" v-if="p===0">{{ buyer.units }}</td>
+                                                        <td style="vertical-align:top;" class="text-center" :rowspan=" Object.values(buyer.product_types).length" v-if="p===0">{{ b }}</td>
+                                                        <td style="vertical-align:top;" class="text-center" :rowspan=" Object.values(buyer.product_types).length" v-if="p===0">{{ buyer.total_order }}</td>
+                                                        <td style="vertical-align:top;" class="text-center" :rowspan=" Object.values(buyer.product_types).length" v-if="p===0">{{ buyer.months }}</td>
+                                                        <td style="vertical-align:top;" class="text-center" :rowspan=" Object.values(buyer.product_types).length" v-if="p===0">{{ buyer.years }}</td>
+                                                        <td class="text-center">{{ product.name }}</td>
+                                                        <td class="text-center">{{ numberFormat(product.total_qty,0) }}</td>
+                                                        <td class="text-center">{{ numberFormat(product.total_cm,4) }}</td>
+                                                        <td class="text-center">{{ numberFormat(product.total_wash_cm,2) }}</td>
+                                                        <td class="text-center">{{ Array.from(product.wash_type).join(', ') }}</td>
+                                                        <td class="text-center">{{ numberFormat(product.total_fob,2) }}</td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </template>
+                                <template v-else>
+                                    <table
+                                        class="table table-bordered table-hover table-head example-test table-sm"
+                                        style="
+                                            width: 100%;
+                                            border: 0 !important;
+                                            margin-bottom: 0 !important;
+                                            font-size: 12px;
+                                            text-align: left;
+                                        " border="1" id="example">
+                                        <thead>
+                                            <tr>
+                                                <th
+                                                    v-for="(
+                                                        col, key
+                                                    ) in columnSequence"
+                                                    :key="key"
+                                                    class="capitalize cursor-pointer text-center"
+                                                    @click="sortBy(col.name)">
+                                                    <span v-html="columnName(col)"></span>
+                                                    <span class="dataTables_filter"  v-if="fields.report_type !== 'order_details'">
+                                                        <i
+                                                            :class="
+                                                                sort.field ===
+                                                                    col.name &&
+                                                                sort.desc
+                                                                    ? 'las la-sort-amount-down'
+                                                                    : 'las la-sort-amount-up'
+                                                            "
+                                                        ></i>
+                                                    </span>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template  v-if="fields.report_type === 'order_details'">
+                                                <template v-for="(buyer, bkey) in sortedData">
+                                                    <tr :key="bkey+'_buyer_'" style="background:#e7ffdd;font-size:11px;" class="sticky-head2"><td :colspan="columnSequence.length"><b>{{buyer[0]?.buyer}}</b></td></tr>
+                                                    <template v-for="(d,key) in buyer">
+                                                        <tr :key="bkey+'_'+key">
+                                                            <td v-for="(col, key2) in columnSequence" :key="bkey+'_'+key+'_'+key2" style="white-space: nowrap;" :style="numeric_columns.includes(col.name) ? 'text-align:right;' : (center_columns.includes(col.name) ? 'text-align:center;' : 'text-align:left;') ">
+                                                                <p v-if="col.name === 'wash_type'" @click="washTypeData(d)" style="cursor: pointer;font-size:11px;" class="text-success">{{ d[col.name] }}</p>
+                                                                <p v-else-if="col.name === 'order_no'" @click="orderHistory(d)" style="cursor: pointer;font-size:11px;" class="text-success">{{ d[col.name] }}</p>
+                                                                <p style="font-size:11px;" v-else>{{ d[col.name] }}</p>
+                                                            </td>
+                                                            <td class="d-none hidden_button"  v-html="d['button']"></td>
+                                                        </tr>
+                                                    </template>
+                                                    <tr :key="bkey+'_buyer_total'">
+                                                        <td v-for="(col, key2) in columnSequence" :key="bkey+'_buyer_total_footer_'+key2" :style="numeric_columns.includes(col.name) ? 'text-align:right;' : (center_columns.includes(col.name) ? 'text-align:center;' : 'text-align:left;') ">
+
+                                                            <p style="font-size:11px;" v-if="col.name === 'order_no'"><b>{{buyer[0]?.buyer}} Total</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'order_qty'"><b>{{numberFormat(buyer.reduce((total,{order_qty}) => parseFloat(total) + parseFloat(order_qty||0),0),0)}}</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'cm'"><b>{{numberFormat(buyer.reduce((total,{cm}) => parseFloat(total) + parseFloat(cm||0),0),2)}}</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'wash_cm'"><b>{{numberFormat(buyer.reduce((total,{wash_cm}) => parseFloat(total) + parseFloat((wash_cm === 'N/A' ? 0 : wash_cm)||0),0),2)}}</b></p>
+                                                            <p style="font-size:11px;" v-else-if="col.name === 'total_fob'"><b>{{numberFormat(buyer.reduce((total,{total_fob}) => parseFloat(total) + parseFloat(total_fob||0),0),2)}}</b></p>
+                                                            <p style="font-size:11px;" v-else></p>
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                            <template v-else>
+                                                <template v-for="(d, key) in sortedData">
+                                                    <tr :key="key">
+                                                        <td v-for="(
+                                                            col, key2
+                                                        ) in columnSequence" :key="key2">
+                                                            <template v-if="
+                                                                fields.report_type ===
+                                                                    'order_details' ||
+                                                                fields.report_type ===
+                                                                    'shipment_schedule' ||
+                                                                fields.report_type ===
+                                                                    'style_details'
+                                                            ">
+                                                                <p v-if="
+                                                                    col.name ===
+                                                                    'wash_type'
+                                                                " @click="washTypeData(d)" style="cursor: pointer"
+                                                                    class="text-success">
+                                                                    {{ d[col.name] }}
+                                                                </p>
+                                                                <p v-else-if="col.name === 'order_no'" @click="orderHistory(d)"
+                                                                    style="cursor: pointer" class="text-success">
+                                                                    {{ d[col.name] }}
+                                                                </p>
+                                                                <p v-else>
+                                                                    {{ d[col.name] }}
+                                                                </p>
+
+                                                            </template>
+                                                            <template v-else>
+                                                                <p>
+                                                                    {{ d[col.name] }}
+                                                                </p>
+                                                            </template>
+
+                                                        </td>
+                                                        <td class="d-none hidden_button" v-if="
+                                                                fields.report_type ===
+                                                                    'order_details' ||
+                                                                fields.report_type ===
+                                                                    'shipment_schedule' ||
+                                                                fields.report_type ===
+                                                                    'style_details'
+                                                            " v-html="d['button']">
+                                                            <!-- <template v-if="fields.report_type ==='style_details'" v-html="d['button']">
+                                                            {{d['button']}}
+                                                        </template> -->
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                            <tr v-if="resultData.length === 0">
+                                                <td
+                                                    :colspan="fields.columns.length"
                                                 >
-                                                    <p v-if="
-                                                            col.name ===
-                                                            'wash_type'
-                                                        "
-                                                        @click="washTypeData(d)"
-                                                        style="cursor: pointer"
-                                                        class="text-success"
-                                                    >
-                                                        {{ d[col.name] }}
+                                                    <p class="text-center">
+                                                        No Data Found!
                                                     </p>
-                                                    <p v-else-if="col.name === 'order_no'" @click="orderHistory(d)" style="cursor: pointer" class="text-success">
-                                                        {{ d[col.name] }}
-                                                    </p>
-                                                    <p v-else>
-                                                        {{ d[col.name] }}
-                                                    </p>
+                                                </td>
+                                            </tr>
 
-                                                </template>
-                                                <template v-else>
-                                                    <p >
-                                                        {{ d[col.name] }}
-                                                    </p>
-                                                </template>
-
-                                            </td>
-                                            <td class="d-none hidden_button"  v-if="
-                                                        fields.report_type ===
-                                                            'order_details' ||
-                                                        fields.report_type ===
-                                                            'shipment_schedule' ||
-                                                        fields.report_type ===
-                                                            'style_details'
-                                                    " v-html="d['button']">
-                                                <!-- <template v-if="fields.report_type ==='style_details'" v-html="d['button']">
-                                                    {{d['button']}}
-                                                </template> -->
-                                            </td>
-                                        </tr>
-                                        </template>
-
-                                        <tr v-if="resultData.length === 0">
-                                            <td
-                                                :colspan="fields.columns.length"
-                                            >
-                                                <p class="text-center">
-                                                    No Data Found!
-                                                </p>
-                                            </td>
-                                        </tr>
-
-                                    </tbody>
-                                </table>
+                                        </tbody>
+                                    </table>
+                                </template>
                             </div>
                         </div>
                     </div>
@@ -4268,7 +4346,13 @@ export default {
             order_details_search_params: {},
             reservation_search_params: {},
             washType: [],
-            orderSummaryFlag:false
+            orderSummaryFlag:false,
+            center_columns:['unit','order_no','file_no','sales_contract_no','month','year','buyer','brand','product_type','season','pcd_date','ex_factory_date','wash_type','lsa_status'],
+            numeric_columns:['order_qty','cm','wash_cm','total_fob','smv','sah'],
+            showDetails:false,
+            showOrderPODetails:false,
+            orderDetailsSummary:{},
+            orderPODetailsSummary:{},
         };
     },
     props: ["attributes", "fields", "availcolumn"],
@@ -4299,6 +4383,7 @@ export default {
                         return [value];
                     }
                 );
+                this.orderDetailsSummary = {};
                 if (this.searchValue != "" && this.searchValue) {
                     if (this.fields.report_type === "style_details") {
                         resultArray = resultArray.filter((item) => {
@@ -4458,95 +4543,130 @@ export default {
                         });
                     }
                     if (this.fields.report_type === "order_details") {
-                        resultArray = resultArray.filter((item) => {
-                            return (
-                                item.unit
-                                    ?.toLowerCase()
-                                    .includes(
-                                        this.searchValue.toLowerCase().trim()
-                                    ) ||
-                                item.order_no
-                                    ?.toLowerCase()
-                                    .includes(
-                                        this.searchValue.toLowerCase().trim()
-                                    ) ||
-                                item.file_no
-                                    ?.toLowerCase()
-                                    .includes(
-                                        this.searchValue.toLowerCase().trim()
-                                    ) ||
-                                item.month
-                                    ?.toLowerCase()
-                                    .includes(
-                                        this.searchValue.toLowerCase().trim()
-                                    ) ||
-                                item.year
-                                    ?.toLowerCase()
-                                    .includes(
-                                        this.searchValue.toLowerCase().trim()
-                                    ) ||
-                                item.buyer
-                                    ?.toLowerCase()
-                                    .includes(
-                                        this.searchValue.toLowerCase().trim()
-                                    ) ||
-                                item.brand
-                                    ?.toLowerCase()
-                                    .includes(
-                                        this.searchValue.toLowerCase().trim()
-                                    ) ||
-                                item.style
-                                    ?.toLowerCase()
-                                    .includes(
-                                        this.searchValue.toLowerCase().trim()
-                                    ) ||
-                                item.season
-                                    ?.toLowerCase()
-                                    .includes(
-                                        this.searchValue.toLowerCase().trim()
-                                    ) ||
-                                JSON.stringify(item.order_qty)
-                                    ?.toLowerCase()
-                                    .includes(
-                                        this.searchValue.toLowerCase().trim()
-                                    ) ||
-                                item.pcd_date
-                                    ?.toLowerCase()
-                                    .includes(
-                                        this.searchValue.toLowerCase().trim()
-                                    ) ||
-                                item.ex_factory_date
-                                    ?.toLowerCase()
-                                    .includes(
-                                        this.searchValue.toLowerCase().trim()
-                                    ) ||
-                                JSON.stringify(item.smv)
-                                    ?.toLowerCase()
-                                    .includes(
-                                        this.searchValue.toLowerCase().trim()
-                                    ) ||
-                                JSON.stringify(item.cm)
-                                    ?.toLowerCase()
-                                    .includes(
-                                        this.searchValue.toLowerCase().trim()
-                                    ) ||
-                                JSON.stringify(item.wash_cm)
-                                    ?.toLowerCase()
-                                    .includes(
-                                        this.searchValue.toLowerCase().trim()
-                                    ) ||
-                                JSON.stringify(item.total_fob)
-                                    ?.toLowerCase()
-                                    .includes(
-                                        this.searchValue.toLowerCase().trim()
-                                    ) ||
-                                JSON.stringify(item.sah)
-                                    ?.toLowerCase()
-                                    .includes(
-                                        this.searchValue.toLowerCase().trim()
-                                    )
-                            );
-                        });
+                        const filteredData = {};
+
+                        for (const buyer in resultArray) {
+                            const orders = resultArray[buyer].filter(order => {
+                                return Object.values(order).some(orderValue => String(orderValue).includes(this.searchValue));
+                            });
+                            if (orders.length > 0) {
+                                filteredData[buyer] = orders;
+                            }
+                        }
+
+                        resultArray = filteredData;
+
+                        for (const buyer in resultArray) {
+                            this.orderDetailsSummary[buyer] = resultArray[buyer].reduce((acc, item) => {
+                            const productType = item.product_type;
+
+                            if (!acc[productType]) {
+                                acc[productType] = { total_cm: 0, total_wash_cm: 0, months: new Set(), years: new Set() };
+                            }
+
+                            acc[productType].total_cm += parseFloat(item.cm);
+                            acc[productType].total_wash_cm += parseFloat(item.wash_cm);
+                            acc[productType].months.add(item.month);
+                            acc[productType].years.add(item.year);
+
+                            return acc;
+                            }, {});
+
+                            for (const productType in  this.orderDetailsSummary[buyer]) {
+                             this.orderDetailsSummary[buyer][productType].months = Array.from( this.orderDetailsSummary[buyer][productType].months).join(', ');
+                             this.orderDetailsSummary[buyer][productType].years = Array.from( this.orderDetailsSummary[buyer][productType].years).join(', ');
+                            }
+                        }
+
+                        // resultArray = resultArray.filter((item) => {
+                        //     return (
+                        //         item.unit
+                        //             ?.toLowerCase()
+                        //             .includes(
+                        //                 this.searchValue.toLowerCase().trim()
+                        //             ) ||
+                        //         item.order_no
+                        //             ?.toLowerCase()
+                        //             .includes(
+                        //                 this.searchValue.toLowerCase().trim()
+                        //             ) ||
+                        //         item.file_no
+                        //             ?.toLowerCase()
+                        //             .includes(
+                        //                 this.searchValue.toLowerCase().trim()
+                        //             ) ||
+                        //         item.month
+                        //             ?.toLowerCase()
+                        //             .includes(
+                        //                 this.searchValue.toLowerCase().trim()
+                        //             ) ||
+                        //         item.year
+                        //             ?.toLowerCase()
+                        //             .includes(
+                        //                 this.searchValue.toLowerCase().trim()
+                        //             ) ||
+                        //         item.buyer
+                        //             ?.toLowerCase()
+                        //             .includes(
+                        //                 this.searchValue.toLowerCase().trim()
+                        //             ) ||
+                        //         item.brand
+                        //             ?.toLowerCase()
+                        //             .includes(
+                        //                 this.searchValue.toLowerCase().trim()
+                        //             ) ||
+                        //         item.style
+                        //             ?.toLowerCase()
+                        //             .includes(
+                        //                 this.searchValue.toLowerCase().trim()
+                        //             ) ||
+                        //         item.season
+                        //             ?.toLowerCase()
+                        //             .includes(
+                        //                 this.searchValue.toLowerCase().trim()
+                        //             ) ||
+                        //         JSON.stringify(item.order_qty)
+                        //             ?.toLowerCase()
+                        //             .includes(
+                        //                 this.searchValue.toLowerCase().trim()
+                        //             ) ||
+                        //         item.pcd_date
+                        //             ?.toLowerCase()
+                        //             .includes(
+                        //                 this.searchValue.toLowerCase().trim()
+                        //             ) ||
+                        //         item.ex_factory_date
+                        //             ?.toLowerCase()
+                        //             .includes(
+                        //                 this.searchValue.toLowerCase().trim()
+                        //             ) ||
+                        //         JSON.stringify(item.smv)
+                        //             ?.toLowerCase()
+                        //             .includes(
+                        //                 this.searchValue.toLowerCase().trim()
+                        //             ) ||
+                        //         JSON.stringify(item.cm)
+                        //             ?.toLowerCase()
+                        //             .includes(
+                        //                 this.searchValue.toLowerCase().trim()
+                        //             ) ||
+                        //         JSON.stringify(item.wash_cm)
+                        //             ?.toLowerCase()
+                        //             .includes(
+                        //                 this.searchValue.toLowerCase().trim()
+                        //             ) ||
+                        //         JSON.stringify(item.total_fob)
+                        //             ?.toLowerCase()
+                        //             .includes(
+                        //                 this.searchValue.toLowerCase().trim()
+                        //             ) ||
+                        //         JSON.stringify(item.sah)
+                        //             ?.toLowerCase()
+                        //             .includes(
+                        //                 this.searchValue.toLowerCase().trim()
+                        //             )
+                        //     );
+                        // });
                     }
                     if (this.fields.report_type === "shipment_schedule") {
                         resultArray = resultArray.filter((item) => {
@@ -4631,7 +4751,10 @@ export default {
                     }
                 }
                 $(".app-loader").hide();
-                return resultArray.sort((a, b) => {
+                if (this.fields.report_type === "order_details") {
+                    return resultArray;
+                }else{
+                    return resultArray.sort((a, b) => {
                     let modifier = 1;
                     if (self.sort.desc) modifier = -1;
                     if (self.sort.format === "digit") {
@@ -4646,6 +4769,8 @@ export default {
                         return 0;
                     }
                 });
+                }
+
             } catch (error) {
                 console.log(error);
             }
@@ -4653,8 +4778,124 @@ export default {
         reportName() {
             return this.fields.report_type.replace(/(?:_)/g, " ");
         },
-    },
+        orderPODetailsSummaryData()
+        {
+            this.orderPODetailsSummary = {};
+            if(Object.values(this.resultData).length > 0)
+            {
 
+                const data =  Object.values(this.resultData);
+                for (const buyer in data) {
+                    if(data[buyer].length > 0)
+                    {
+                        const b_name = data[buyer][0].buyer;
+                        const units = new Set();
+                        const months = new Set();
+                        const years = new Set();
+                        const wash_type =  new Set();
+                        let [total_order_qty,total_cm,total_wash_cm,total_fob,total_order,total_po_qty,total_po] = [0,0,0,0,0,0,0];
+
+                        data[buyer].forEach(item => {
+                                units.add(item.unit);
+                                months.add(item.month);
+                                years.add(item.year);
+                                if(item.wash_type)
+                                {
+                                    wash_type.add(item.wash_type);
+                                }
+                                total_order++;
+                                total_cm += parseFloat(item.cm||0);
+                                total_wash_cm += parseFloat(item.wsh_cm||0);
+                                total_order_qty += parseFloat(item.order_qty);
+                                total_fob += parseFloat(item.total_fob||0);
+                                total_po_qty += parseFloat(item.total_po||0);
+                                total_po += item.poList.length;
+
+
+                            });
+
+                            this.orderPODetailsSummary[b_name] = {
+                                units: Array.from(units).join(', '),
+                                total_order: data[buyer].length,
+                                months: Array.from(months).join(', '),
+                                years: Array.from(years).join(', '),
+                                wash_type: Array.from(wash_type).join(', '),
+                                total_order_qty,
+                                total_cm,
+                                total_wash_cm,
+                                total_fob,
+                                total_order,
+                                total_po_qty,
+                                total_po
+                            };
+                    }
+                }
+            }
+            return this.orderPODetailsSummary;
+        },
+        orderDetailsSummaryData()
+        {
+            $(".app-loader").hide();
+            this.orderDetailsSummary = {};
+            const data = Object.values(this.resultData);
+            if(Object.values(this.resultData).length > 0)
+            {
+                for (const buyer in data) {
+                    if(data[buyer].length > 0)
+                    {
+                        const b_name = data[buyer][0].buyer;
+                        const units = new Set();
+                        const months = new Set();
+                        const years = new Set();
+                        const productTypes = {};
+
+                        data[buyer].forEach(item => {
+                                units.add(item.unit);
+                                months.add(item.month);
+                                years.add(item.year);
+
+                                const productType = item.product_type;
+
+                                if (!productTypes[productType]) {
+                                    productTypes[productType] = { name:'',total_cm: 0, total_wash_cm: 0,total_qty:0,total_fob:0, wash_type: new Set()  };
+                                }
+
+                                productTypes[productType].name = productType;
+                                productTypes[productType].total_cm += parseFloat(item.cm);
+                                productTypes[productType].total_wash_cm += parseFloat(item.wash_cm === 'N/A' ? 0 : item.wash_cm);
+                                productTypes[productType].total_qty += parseFloat(item.order_qty);
+                                productTypes[productType].total_fob += parseFloat(item.total_fob);
+                                if(item.wash_type)
+                                {
+                                    productTypes[productType].wash_type.add(item.wash_type);
+                                }
+
+                            });
+
+                            this.orderDetailsSummary[b_name] = {
+                                units: Array.from(units).join(', '),
+                                total_order: data[buyer].length,
+                                months: Array.from(months).join(', '),
+                                years: Array.from(years).join(', '),
+                                product_types: productTypes
+                            };
+                    }
+                }
+            }
+            return this.orderDetailsSummary;
+        }
+    },
+    created() {
+        if(this.fields.report_type === "order_details")
+        {
+            this.showDetails = false;
+        }else if(this.fields.report_type === "order_po_details")
+        {
+            this.showOrderPODetails = false;
+        }else{
+            this.showDetails = true;
+        }
+    },
     methods: {
         rightClickMenu(id){
             console.log('h')
@@ -4687,11 +4928,7 @@ export default {
                             self.loader = false;
                             self.dataCount = self.dataLimit;
                             self.availableColumnChagne();
-                            if (
-                                self.staticReports.includes(
-                                    self.getData.input.report_type
-                                )
-                            ) {
+                            if (self.staticReports.includes(self.getData.input.report_type)) {
                                 //Check report name exist
                                 $(".app-loader").hide();
                             }
@@ -4722,10 +4959,10 @@ export default {
         columnName(text) {
             if(text.name === 'month_year'){
                 return 'mon_yr';
-            }else if(text.name === 'pcd_date'){
-                return 'pcd_date__';
-            }else if(text.name === 'ex_factory_date'){
-                return 'ex_factory_date';
+            // }else if(text.name === 'pcd_date'){
+            //     return 'pcd_date';
+            // }else if(text.name === 'ex_factory_date'){
+            //     return 'ex_factory_date';
             }else if(text.name === 'order_qty' && this.fields.report_type === 'pcd_incorrect'){
                 return 'QTY';
             }else if(text.name === 'total_fob' && this.fields.report_type === 'pcd_incorrect'){
@@ -5493,6 +5730,10 @@ export default {
         orderHistory(data){
             this.invoice_data = data;
             this.orderSummaryFlag = true;
+        },
+        numberFormat(value,decimal)
+        {
+            return new Intl.NumberFormat('en-IN',{ minimumFractionDigits: decimal }).format(value);
         }
     },
     mounted() {
@@ -5501,7 +5742,9 @@ export default {
         this.$nextTick(function () {
 
         });
-    },
+
+    }
+
 };
 
 </script>
@@ -5649,5 +5892,11 @@ export default {
     position: sticky;
     top:0;
     background: white;
+}
+.sticky-head2{
+    position: sticky;
+    top:28px;
+    background:#e7ffdd;
+    z-index:999;
 }
 </style>

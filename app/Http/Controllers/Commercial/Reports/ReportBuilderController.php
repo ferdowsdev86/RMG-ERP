@@ -7141,7 +7141,9 @@ class ReportBuilderController extends Controller
     {
         $data = DB::table('mbmcomm.btb_master as b')
         ->select('b.id', 'b.lc_status','b.file_id', 'b.bank_branch_id', 'b.total_amend_amount', 'b.mr_supplier_id', 'b.lc_period', 'b.lc_date','b.supplier_period', 'f.hr_unit', 'f.file_no', 'icn.company_name as insurance_company','icn.branch_name as insurance_branch_name', 'icn.address as insurance_company_address', 'icn.email as insurance_email', DB::raw("CASE WHEN b.mr_cat_id = '2,3' THEN 'ACCESSORIES'
-            WHEN b.mr_cat_id = '1' THEN 'FABRIC' WHEN b.mr_cat_id = '2' THEN 'ACCESSORIES' WHEN b.mr_cat_id = '3' THEN 'ACCESSORIES' ELSE 'FABRIC & ACCESSORIES' END AS btb_item"), 'slt.lc_type_name', 'sfd.name as from_date_name', 'bnk_br.swift_code as sup_swift_code', 'bnk.bank_name as sup_bank_name','bnk_br.address as sup_bnk_br_address','sup.sup_name')
+            WHEN b.mr_cat_id = '1' THEN 'FABRIC' WHEN b.mr_cat_id = '2' THEN 'ACCESSORIES' WHEN b.mr_cat_id = '3' THEN 'ACCESSORIES' ELSE 'FABRIC & ACCESSORIES' END AS btb_item"),
+             'slt.lc_type_name', 'sfd.name as from_date_name', 'bnk_br.swift_code as sup_swift_code', 'bnk.bank_name as sup_bank_name','bnk_br.address as sup_bnk_br_address',
+             'sup.sup_name','b.from_port_id','b.to_port_id')
         ->leftJoin('cm_file as f', 'b.file_id', 'f.id')
         ->leftJoin('mbmcomm.setup_lc_type as slt', 'b.lc_type_id', 'slt.id')
         ->leftJoin('mbmcomm.setup_btb_from_date as sfd', 'b.from_date_id', 'sfd.id')
@@ -7153,16 +7155,32 @@ class ReportBuilderController extends Controller
         ->where('b.id', $input['lc_no'])
         ->first();
         $data->lc_date = date('d-m-Y',strtotime($data->lc_date))??null;
+        $port_id = [];
+        if($data->from_port_id)
+        {
+            array_push($port_id,$data->from_port_id);
+        }
+        if($data->to_port_id)
+        {
+            array_push($port_id,$data->to_port_id);
+        }
+
+        $ports = DB::table('mr_port as a')->leftJoin('mr_country as b', 'a.cnt_id', 'b.cnt_id')->select(
+            DB::raw("CONCAT(a.port_name,'/',b.cnt_name)  AS port_address"),
+            'a.id'
+        )->whereIn('id',$port_id)->get()->keyBy('id');
 
         $data->btb_info = DB::table('mbmcomm.btb_child')
-        ->select('marine_cover_no', 'marine_cover_date', 'mc_code', 'last_ship_date', 'expiry_date')
-        ->where('btb_master_id', $data->id)
-            ->orderBy('id', 'desc')
+            ->select('id','marine_cover_no', 'marine_cover_date', 'mc_code', 'last_ship_date', 'expiry_date')
+            ->where('btb_master_id', $data->id)
+            ->orderBy('id', 'asc')
             ->first();
+
         if(isset($data->btb_info)){
+            $insurance = DB::table('mbmcomm.btb_child_insurance')->where([['btb_master_id', $data->id],['btb_child_id',$data->btb_info->id]])->first();
             $marine_cover_date = explode('-', $data->btb_info->marine_cover_date) ?? [];
-            $data->btb_info->marine_cover_no = $data->btb_info->mc_code.' '.$data->btb_info->marine_cover_no.(isset($data->btb_info->marine_cover_date) ? '/' . $marine_cover_date[1]  . '/' . $marine_cover_date[0]  : '');
-            $data->btb_info->marine_cover_date = date('d/m/Y',strtotime($data->btb_info->marine_cover_date))??null;
+            $data->btb_info->marine_cover_no = $insurance ? $insurance->mc_code.'-'.$insurance->marine_cover_no : null;
+            $data->btb_info->marine_cover_date = $insurance ? date('d/m/Y',strtotime($insurance->marine_cover_date)) : null;
         }
 
         $diff = abs(strtotime($data->btb_info->expiry_date) - strtotime($data->btb_info->last_ship_date));
@@ -7216,7 +7234,9 @@ class ReportBuilderController extends Controller
         $data->supplier_address = DB::table('mr_supplier_address')->where('mr_supplier_id', $data->supplier->sup_id ?? null)->first()->address ?? null;
         $data->branch = DB::table('bank_branch')->select('bank_id', 'branch_name', 'address')->where('id', $data->bank_branch_id)->first();
         $data->amount_word = convert_number_to_words($data->total_amend_amount, 'USD');
-
+        $data->from_address = $ports[$data->from_port_id]->port_address ?? null;
+        $data->to_address = $ports[$data->to_port_id]->port_address ?? null;
+        // dd($data);
         return $data;
     }
 

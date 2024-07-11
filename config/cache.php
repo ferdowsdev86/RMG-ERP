@@ -106,7 +106,11 @@ return [
         'db_query_default' => env('CACHE_TTL_DB_QUERY_DEFAULT', 100000000),
         'jwt' => env('CACHE_TTL_JWT', 3600),
         'primary' => env('CACHE_TTL_PRIMARY', 60),
-        'default' => env('CACHE_TTL_DEFAULT', 300)
+        'default' => env('CACHE_TTL_DEFAULT', 300),
+        'day' => 86400, // 24 * 60 * 60
+        'week' => 604800, // cache.ttl.day * 7
+        'month' => 2592000, // cache.ttl.day * 30
+        'year' => 31536000 // cache.ttl.day * 365
     ]
 
 ];

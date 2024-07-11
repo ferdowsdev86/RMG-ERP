@@ -1058,7 +1058,13 @@ class SalaryRepository implements SalaryInterface
 
         // Create journal entries for each category
         foreach ($categories as $category) {
-            $bankAccount = '';
+            if(in_array($request['unit_id'], [2, 8, 17])){
+                $bankAccount = '10208020110';
+            }else if(in_array($request['unit_id'], [3])){
+                $bankAccount = '10208020116';
+            }else{
+                $bankAccount = '10208020102';
+            }
             $cashAccount = '1020801';
             createJournalEntry(
                 $journalInfo,

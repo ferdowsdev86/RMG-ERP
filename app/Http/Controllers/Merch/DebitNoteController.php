@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Inventory\MrOrderEntry;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\Merch\DebitNote;
+use App\Models\Merch\SampleShipment;
 
 class DebitNoteController extends Controller
 {
@@ -20,6 +21,8 @@ class DebitNoteController extends Controller
         }
         $data['units']  = unit_by_id()->values();
         $data['buyers'] = buyer_by_id();
+        $data['banks'] = DB::table('bank')->where('type',1)->select('id','bank_name')->get();
+        $data['bank_branches'] = DB::table('bank_branch')->select('id','bank_id','branch_name')->get();
         return view('merch.debit-note.index',compact('data'));
     }
 
@@ -34,9 +37,15 @@ class DebitNoteController extends Controller
         ->when(isset($request->buyer_id) && !empty($request->buyer_id),function($q) use ($request){
             $q->where('buyer_id',$request->buyer_id);
         })
+        ->when(isset($request->bank_id) && !empty($request->bank_id),function($q) use ($request){
+            $q->where('lien_buyer_id',$request->bank_id);
+        })
 
         ->when(isset($request->from_date) && !empty($request->from_date) && isset($request->to_date) && !empty($request->to_date),function($q) use ($request){
-            $q->whereBetween('debit_note_date_date',[$request->from_date,$request->to_date]);
+            $q->whereBetween('debit_note_date',[$request->from_date,$request->to_date]);
+        })
+        ->when(isset($request->from_rcv_date) && !empty($request->from_rcv_date) && isset($request->to_rcv_date) && !empty($request->to_rcv_date),function($q) use ($request){
+            $q->whereBetween('payment_rcv_date',[$request->from_rcv_date,$request->to_rcv_date]);
         })
         ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
             $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
@@ -61,22 +70,20 @@ class DebitNoteController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            $subContract = DebitNote::create(collect($request->all())->except(['id','order_list'])->merge(['created_by' => auth()->user()->id])->all());
-            if($subContract)
+            // dd($request->all());
+            $debitNote = DebitNote::create(collect($request->all())->except(['id','ss_list'])->merge(['created_by' => auth()->user()->id])->all());
+            if($debitNote)
             {
-                $orderList = [];
-                foreach ($request->order_list as $key => $value) {
-                    $orderList[$value['order_id']] = collect($value)->only(['order_qty','order_fob','value'])->all();
-                }
-                if(count($orderList) > 0)
+                $sampleShipmentList = collect($request->ss_list)->pluck('id')->all();
+                if(count($sampleShipmentList) > 0)
                 {
-                    $subContract->orders()->sync($orderList);
-                    MrOrderEntry::whereIn('order_id',collect($request->order_list)->pluck('order_id')->all())->update(['debit_note_status' => 1]);
+                    $debitNote->sample_shipments()->sync($sampleShipmentList);
+                    SampleShipment::whereIn('id',$sampleShipmentList)->update(['dn_status' => 1]);
                 }
                 $data['status'] = 'success';
-                $data['message'] = 'Debit Note created successfully';
+                $data['message'] = 'Data has been saved successfully';
             }else{
-                $data['message'] = 'Failed to create debit note';
+                $data['message'] = 'Failed to save data';
             }
             DB::commit();
         } catch (\Throwable $th) {
@@ -88,17 +95,8 @@ class DebitNoteController extends Controller
 
     public function show(int $id)
     {
-        $subContract = DebitNote::findOrFail($id);
-        $subContract->order_list = DB::table('debit_note_orders as so')
-        ->join('mr_order_entry as o','so.order_id','o.order_id')
-        ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
-        ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
-        ->join('mr_order_bom_other_costing as bom','o.order_id','bom.mr_order_entry_order_id')
-        ->selectRaw("so.id,o.order_id,o.order_code,s.stl_id,s.stl_no,so.order_fob,so.order_qty,
-        so.value,o.order_delivery_date")
-        ->where('so.debit_note_id',$id)
-        ->get();
-        return response()->json($subContract);
+        $debitNote = DebitNote::with('sample_shipments')->findOrFail($id);
+        return response()->json($debitNote);
     }
 
     public function update(int $id,Request $request)
@@ -106,30 +104,27 @@ class DebitNoteController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            $subContract = DebitNote::with('orders')->find($id);
-            $subContract->update(collect($request->all())->except(['id','order_list','actions','created_by','updated_by','created_at','updated_at'])->merge(['updated_by' => auth()->user()->id])->all());
-            if($subContract)
+            $debitNote = DebitNote::with('sample_shipments')->find($id);
+            $debitNote->update(collect($request->all())->except(['id','ss_list','actions','created_by','updated_by','created_at','updated_at'])->merge(['updated_by' => auth()->user()->id])->all());
+            if($debitNote)
             {
-                $oldOrders = collect($subContract->orders)->pluck('order_id')->all();
-                $newOrders = collect($request->order_list)->pluck('order_id')->all();
-                $removedOrders = array_diff($oldOrders,$newOrders);
-                $orderList = [];
-                foreach ($request->order_list as $key => $value) {
-                    $orderList[$value['order_id']] = collect($value)->only(['order_qty','order_fob','value'])->all();
-                }
-                if(count($orderList) > 0)
+                $oldSampleShipments = collect($debitNote->sample_shipments)->pluck('id')->all();
+                $newSampleShipment = collect($request->ss_list)->pluck('id')->all();
+                $removedSampleShipment = array_diff($oldSampleShipments,$newSampleShipment);
+
+                if(count($newSampleShipment) > 0)
                 {
-                    $subContract->orders()->sync($orderList);
-                    MrOrderEntry::whereIn('order_id',$newOrders)->update(['debit_note_status' => 1]);
-                    if(count($removedOrders) > 0)
+                    $debitNote->sample_shipments()->sync($newSampleShipment);
+                    SampleShipment::whereIn('id',$newSampleShipment)->update(['dn_status' => 1]);
+                    if(count($removedSampleShipment) > 0)
                     {
-                        MrOrderEntry::whereIn('order_id',$removedOrders)->update(['debit_note_status' => 0]);
+                        SampleShipment::whereIn('id',$removedSampleShipment)->update(['dn_status' => 0]);
                     }
                 }
                 $data['status'] = 'success';
-                $data['message'] = 'Debit note updated successfully';
+                $data['message'] = 'Data has been updated successfully';
             }else{
-                $data['message'] = 'Failed to update debit note';
+                $data['message'] = 'Failed to update data';
             }
             DB::commit();
         } catch (\Throwable $th) {
@@ -139,28 +134,16 @@ class DebitNoteController extends Controller
         return response()->json($data);
     }
 
-    public function orderList(Request $request)
+    public function SampleShipmentList(Request $request)
     {
-        $orders = DB::table('mr_order_entry as o')
-        ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
-        ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
-        ->join('mr_order_bom_other_costing as bom','o.order_id','bom.mr_order_entry_order_id')
-        ->selectRaw("o.order_id,o.order_code,s.stl_id,s.stl_no,b.b_id,b.b_shortname,
-        bom.agent_fob as order_fob,o.order_qty,o.order_delivery_date,REPLACE(FORMAT(bom.agent_fob*o.order_qty,2),',','') as value")
-        ->where('o.mr_buyer_b_id',$request->b_id)
-        ->when($request->stl_no,function($q) use ($request){
-            $q->where('s.stl_no','LIKE',"%".$request->stl_no."%");
+        $orders = DB::table('sample_shipments')
+        ->selectRaw("id, ss_no, unit_id, buyer_id, sample_date, total_qty, total_fob, total_value")
+        ->where([['buyer_id',$request->b_id],['unit_id',$request->unit_id],['dn_status','<>',1]])
+        ->when($request->debit_note_no,function($q) use ($request){
+            $q->where('debit_note_no','LIKE',"%".$request->debit_note_no."%");
         })
-        ->when($request->order_code,function($q) use ($request){
-            $q->where('o.order_code','LIKE',"%".$request->order_code."%");
-        })
-        ->when($request->from_date && $request->to_date,function($q) use ($request){
-            $q->where('o.order_delivery_date',[$request->from_date,$request->to_date]);
-        })
-        ->where([['o.debit_note_status','<>',1],['o.order_qty','>',0],['bom.agent_fob','>',0]])
         ->get();
         return response()->json($orders);
     }
-
 
 }

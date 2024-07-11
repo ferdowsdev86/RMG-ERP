@@ -8,7 +8,7 @@
                           <a class="view prev_btn-job text-white" @click="hideModal" title="Hide Modal">
                               <i class="las la-chevron-left text-white" style="border: 1px solid #ffffff;"></i>
                           </a>
-                          <h5 class="modal-title right-modal-title text-center capitalize text-white" id="modal-title-right">Sub Contract {{ item.contract_no }} Details</h5>
+                          <h5 class="modal-title right-modal-title text-center capitalize text-white" id="modal-title-right">Debit Note {{ item.debit_note_no }} Details</h5>
                       </div>
                   </div>
                   <div class="modal-body" style="padding: 0px 15px;">
@@ -46,13 +46,19 @@
                                         </tr>
                                         <tr>
                                             <td><b>Debit Note No.</b></td>
-                                            <td><b>:</b> {{ item.contract_no }}</td>
+                                            <td><b>:</b> {{ item.debit_note_no }}</td>
                                             <td><b>Buyer</b></td>
                                             <td><b>:</b> {{ item.buyer_id ? Object.values($parent.attributes.buyers).find(b => parseInt(b.b_id) === parseInt(item.buyer_id)).b_name : 'N/A' }}</td>
                                             <td><b>Date</b></td>
-                                            <td><b>:</b> {{ $parent.dateFormat(item.contract_date) }}</td>
-                                            <td><b>Status</b></td>
-                                            <td><b>:</b> {{ item.status === 1 ? 'Closed' : 'Open' }}</td>
+                                            <td><b>:</b> {{ $parent.dateFormat(item.debit_note_date) }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><b>Bank</b></td>
+                                            <td><b>:</b>{{ item.lien_bank_id ? Object.values($parent.attributes.banks).find(b => parseInt(b.id) === parseInt(item.lien_bank_id)).bank_name : 'N/A' }}</td>
+                                            <td><b>Bank Branch</b></td>
+                                            <td><b>:</b> {{ item.lien_bank_branch_id ? Object.values($parent.attributes.bank_branches).find(b => parseInt(b.id) === parseInt(item.lien_bank_branch_id)).branch_name : 'N/A' }}</td>
+                                            <td><b>Payment Receive Date</b></td>
+                                            <td><b>:</b> {{ $parent.dateFormat(item.payment_rcv_date) }}</td>
                                         </tr>
                                     </tbody>
                                  </table>
@@ -60,29 +66,25 @@
                                     <thead>
                                         <tr>
                                             <th class="text-center">SL</th>
-                                            <th class="text-center">Style</th>
-                                            <th class="text-center">Order</th>
-                                            <th class="text-center">Delivery Date</th>
+                                            <th class="text-center">Sample Shipment No.</th>
+                                            <th class="text-center">Date</th>
                                             <th class="text-center">Quantity</th>
-                                            <th class="text-center">FOB</th>
                                             <th class="text-center">Value ($)</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <template v-if="item.order_list.length > 0">
-                                            <tr v-for="(data,i) in item.order_list" :key="i">
+                                        <template v-if="item.ss_list.length > 0">
+                                            <tr v-for="(data,i) in item.ss_list" :key="i">
                                                 <td class="text-center">{{ i+1 }}</td>
-                                                <td class="text-center">{{ data.stl_no }}</td>
-                                                <td class="text-center">{{ data.order_code }}</td>
-                                                <td class="text-center" style="white-space: nowrap;">{{ $parent.dateFormat(data.order_delivery_date) }}</td>
-                                                <td class="text-center">{{ data.order_qty }} </td>
-                                                <td class="text-center">{{ data.order_fob }}</td>
-                                                <td class="text-right">{{ numberFormat(data.value,2) }}</td>
+                                                <td class="text-center">{{ data.ss_no }}</td>
+                                                <td class="text-center" style="white-space: nowrap;">{{ $parent.dateFormat(data.sample_date) }}</td>
+                                                <td class="text-center">{{ data.total_qty }} </td>
+                                                <td class="text-right">{{ numberFormat(data.total_value,2) }}</td>
                                             </tr>
                                             <tr>
-                                                <td colspan="4"  style="text-align: right;"><b>Total</b></td>
+                                                <td colspan="3"  style="text-align: right;"><b>Total</b></td>
                                                 <td  style="text-align: center;"><b>{{ numberFormat(item.total_qty,0) }}</b></td>
-                                                <td  style="text-align: center;"><b>{{ numberFormat(item.total_fob,4) }}</b></td>
+                                                <!-- <td  style="text-align: center;"><b>{{ numberFormat(item.total_fob,4) }}</b></td> -->
                                                 <td  style="text-align: right;"><b>{{ numberFormat(item.total_value,2) }}</b></td>
                                             </tr>
                                         </template>

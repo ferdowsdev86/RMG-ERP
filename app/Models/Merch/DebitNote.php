@@ -2,11 +2,12 @@
 
 namespace App\Models\Merch;
 
-use App\Models\Commercial\MrBuyer;
 use App\User;
 use App\Models\Hr\Unit;
-use App\Models\Inventory\MrOrderEntry;
+use App\Models\Commercial\MrBuyer;
+use App\Models\Merch\SampleShipment;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Merch\DebitNoteSampleShipment;
 
 class DebitNote extends Model
 {
@@ -33,16 +34,16 @@ class DebitNote extends Model
         return $this->belongsTo(User::class,'created_by','id');
     }
 
-    public function orders()
+    public function sample_shipments()
     {
-        return $this->belongsToMany(MrOrderEntry::class,'debit_note_orders','debit_note_id','order_id','id','order_id')
-        ->withPivot('id','order_qty','order_fob','value')
+        return $this->belongsToMany(SampleShipment::class,'debit_note_sample_shipment','debit_note_id','sample_shipment_id','id','id')
+        ->withPivot('id')
         ->withTimestamps();
     }
 
-    public function order_list()
+    public function sample_shipment_list()
     {
-        return $this->hasMany(SubContractOrder::class,'debit_note_id','id');
+        return $this->hasMany(DebitNoteSampleShipment::class,'debit_note_id','id');
     }
 
 }

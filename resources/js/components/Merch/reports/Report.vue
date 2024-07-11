@@ -3830,12 +3830,12 @@
                                                 <th>Order Qty</th>
                                                 <th>SAH</th>
                                                 <th>Avg SMV</th>
-                                                <th>Avg CPM</th>
+                                                <!-- <th>Avg EPM</th> -->
                                                 <th>CM</th>
                                                 <th>Total CM</th>
                                                 <th>Wash CM</th>
                                                 <th>Total Wash CM</th>
-                                                <th>Wash Type</th>
+                                                <!-- <th>Wash Type</th> -->
                                                 <th>Total FOB</th>
                                                 <th>Total FOB Value</th>
                                             </tr>
@@ -3854,17 +3854,17 @@
                                                         <td class="text-right">{{ numberFormat(product.total_qty,0) }}</td>
                                                         <td class="text-right">{{ numberFormat(product.sah,0) }}</td>
                                                         <td class="text-right">{{ numberFormat(product.avg_smv,2) }}</td>
-                                                        <td class="text-right">{{ numberFormat(product.avg_cpm,2) }}</td>
+                                                        <!-- <td class="text-right">{{ numberFormat(product.avg_cpm,2) }}</td> -->
                                                         <td class="text-right">{{ numberFormat(product.cm,4) }}</td>
                                                         <td class="text-right">{{ numberFormat(product.total_cm,4) }}</td>
                                                         <td class="text-right">{{ numberFormat(product.wash_cm,2) }}</td>
                                                         <td class="text-right">{{ numberFormat(product.total_wash_cm,2) }}</td>
-                                                        <td class="text-center" style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 80px;">
+                                                        <!-- <td class="text-center" style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 80px;">
                                                             <span  data-toggle="tooltip"
                                                                 data-placement="top"
                                                                 :title="product.wash_type"
                                                                 :data-original-title="product.wash_type">{{ product.wash_type }}</span>
-                                                        </td>
+                                                        </td> -->
                                                         <td class="text-right">{{ numberFormat(product.fob,2) }}</td>
                                                         <td class="text-right">{{ numberFormat(product.total_fob,2) }}</td>
                                                     </tr>
@@ -4890,7 +4890,7 @@ export default {
                                         cpm:0,
                                         order_cpm:0,
                                         count:0,
-                                        wash_type: new Set()
+                                        // wash_type: new Set()
                                     };
                                 }
 
@@ -4907,15 +4907,15 @@ export default {
                                 productTypes[productType].cpm += parseFloat(item.cpm||0);
                                 productTypes[productType].order_cpm += parseFloat(item.total_order_cpm||0);
                                 productTypes[productType].count += 1;
-                                if(item.wash_type)
-                                {
-                                    productTypes[productType].wash_type.add(item.wash_type);
-                                }
+                                // if(item.wash_type)
+                                // {
+                                //     productTypes[productType].wash_type.add(item.wash_type);
+                                // }
 
 
                             });
                             for (const type in productTypes) {
-                                productTypes[type].wash_type = Array.from(productTypes[type].wash_type).join(', ');
+                                // productTypes[type].wash_type = Array.from(productTypes[type].wash_type).join(', ');
                                 productTypes[type].avg_smv = productTypes[type].smv / productTypes[type].count;
                                 productTypes[type].avg_cpm = productTypes[type].cpm / productTypes[type].count;
                                 productTypes[type].avg_order_cpm = productTypes[type].order_cpm / productTypes[type].count;

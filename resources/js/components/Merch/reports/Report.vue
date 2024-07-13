@@ -3830,7 +3830,7 @@
                                                 <th>Order Qty</th>
                                                 <th>SAH</th>
                                                 <th>Avg SMV</th>
-                                                <!-- <th>Avg EPM</th> -->
+                                                <th>Avg EPM</th>
                                                 <th>CM</th>
                                                 <th>Total CM</th>
                                                 <th>Wash CM</th>
@@ -3854,7 +3854,7 @@
                                                         <td class="text-right">{{ numberFormat(product.total_qty,0) }}</td>
                                                         <td class="text-right">{{ numberFormat(product.sah,0) }}</td>
                                                         <td class="text-right">{{ numberFormat(product.avg_smv,2) }}</td>
-                                                        <!-- <td class="text-right">{{ numberFormat(product.avg_cpm,2) }}</td> -->
+                                                        <td class="text-right">{{ numberFormat(product.avg_epm,4) }}</td>
                                                         <td class="text-right">{{ numberFormat(product.cm,4) }}</td>
                                                         <td class="text-right">{{ numberFormat(product.total_cm,4) }}</td>
                                                         <td class="text-right">{{ numberFormat(product.wash_cm,2) }}</td>
@@ -4887,8 +4887,8 @@ export default {
                                         total_fob:0,
                                         sah:0,
                                         smv:0,
-                                        cpm:0,
-                                        order_cpm:0,
+                                        epm:0,
+                                        // total_epm:0,
                                         count:0,
                                         // wash_type: new Set()
                                     };
@@ -4904,8 +4904,9 @@ export default {
                                 productTypes[productType].total_fob       += parseFloat(item.total_order_fob);
                                 productTypes[productType].sah += parseFloat(item.sah||0);
                                 productTypes[productType].smv += parseFloat(item.smv||0);
-                                productTypes[productType].cpm += parseFloat(item.cpm||0);
-                                productTypes[productType].order_cpm += parseFloat(item.total_order_cpm||0);
+                                productTypes[productType].epm += parseFloat(item.epm||0);
+                                // productTypes[productType].total_epm += parseFloat(item.epm||0);
+                                // productTypes[productType].order_cpm += parseFloat(item.total_order_cpm||0);
                                 productTypes[productType].count += 1;
                                 // if(item.wash_type)
                                 // {
@@ -4917,8 +4918,8 @@ export default {
                             for (const type in productTypes) {
                                 // productTypes[type].wash_type = Array.from(productTypes[type].wash_type).join(', ');
                                 productTypes[type].avg_smv = productTypes[type].smv / productTypes[type].count;
-                                productTypes[type].avg_cpm = productTypes[type].cpm / productTypes[type].count;
-                                productTypes[type].avg_order_cpm = productTypes[type].order_cpm / productTypes[type].count;
+                                productTypes[type].avg_epm = productTypes[type].epm / productTypes[type].count;
+                                // productTypes[type].avg_order_cpm = productTypes[type].order_cpm / productTypes[type].count;
                                 delete productTypes[type].smv; // Remove the temporary total_smv field
                                 delete productTypes[type].count; // Remove the temporary count field
                             }

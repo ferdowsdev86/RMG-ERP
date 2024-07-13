@@ -934,6 +934,38 @@ class ReportBuilderController extends Controller
 
         $order_ids = collect($erpOrders)->pluck('order_id');
 
+        $uniqueLineTargets = DB::table('daily_productions')
+        ->select('order_id', 'pt_daily_line_target_id')
+        ->whereIn('order_id',$order_ids)
+        ->where('mr_operation_type_id',2)
+        ->where('status','Out')
+        ->distinct()
+        ->groupBy('order_id', 'pt_daily_line_target_id');
+
+    // Main query to sum hours and workers
+    $order_productions = DB::table('pt_sewing_daily_line_targets as lt')
+        ->joinSub($uniqueLineTargets, 'unique_line_targets', function ($join) {
+            $join->on('lt.id', '=', 'unique_line_targets.pt_daily_line_target_id');
+        })
+        ->select(
+            'unique_line_targets.order_id',
+            DB::raw('SUM(lt.total_man_hrs) as working_hour'),
+            // DB::raw('SUM(lt.mo+lt.helper+lt.iron_man) as manpower')
+        )
+        ->groupBy('unique_line_targets.order_id')
+        ->get()->keyBy('order_id');
+// dd( $order_productions );
+        // $order_products = DB::table("daily_productions as p")
+        // ->join('pt_sewing_daily_line_targets as lt','p.pt_daily_line_target_id','lt.id')
+        // ->select("p.order_id",DB::raw('SUM(DISTINCT lt.hour) as day_working_hour'),
+        // DB::raw('SUM(DISTINCT lt.act_worker) as manpower'))
+        // // ->selectRaw("p.order_id,p.pt_daily_line_target_id,SUM(act_worker) as manpower,SUM(hour) as day_working_hour")
+        // ->where('p.order_id',9689)
+        // // ->whereIn('p.order_id',$order_ids)
+        // ->where('p.mr_operation_type_id',2)
+        // ->groupBy('p.order_id')
+        // ->get();
+
         $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
         ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
         ->orderBy('a.amend_no', 'desc')
@@ -1012,7 +1044,8 @@ class ReportBuilderController extends Controller
 
         $orderPoQty = PurchaseOrder::orderWisePoQty();
 
-        $report_data = collect($erpOrders)->map(function ($q) use ($styleFob, $orderFob, $washCost, $wash_types, $input,$orderPoQty,$oracleOrdersFile, $sales_contact_info,$units,$brands,$buyers,$seasons, $productType, $gmtType) {
+        $report_data = collect($erpOrders)->map(function ($q) use ($styleFob, $orderFob, $washCost, $wash_types, $input,$orderPoQty,$oracleOrdersFile,
+        $sales_contact_info,$units,$brands,$buyers,$seasons, $productType, $gmtType,$order_productions) {
             // $q->cm =  $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
             // $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
             $q->unit = isset($units[$q->unit]) ? $units[$q->unit]['hr_unit_short_name'] : $q->unit;
@@ -1039,6 +1072,14 @@ class ReportBuilderController extends Controller
             $erp_file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
             $q->sales_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
             $q->file_no = !empty($erp_file_no)  ? $erp_file_no : $oracleOrdersFile[$q->order_id] ??'';
+
+            $available_minute = 60 * ($order_productions[$q->order_id]->working_hour ?? 0);
+            $epm = $available_minute > 0 ? (float)$q->total_order_cm/(float)$available_minute : 0;
+            // $q->manpower = $order_productions[$q->order_id]->manpower ?? 0;
+            $q->working_hour =$order_productions[$q->order_id]->working_hour ?? 0;
+            $q->available_minute = $available_minute;
+            $q->epm = number_format($epm,4,'.','');
+            // dd(($order_productions[$q->order_id]->manpower ?? 0),($order_productions[$q->order_id]->working_hour ?? 0), $q->total_order_cm,$available_minute);
             if(isset($q->stl_id))
             {
                 if (isset($wash_types[$q->stl_id])) {
@@ -2537,7 +2578,7 @@ class ReportBuilderController extends Controller
                     // $bId = $q[$x]->b_id??$bryShortCode[$bkey];
                     $obId = $bryShortCode[$bkey]??'';
                     $bId = $q[$x]->b_id??$obId;
-                    
+
                     if(count($orders) > 0){
                         $ordQty = (collect($orders)->where('monthyear', $x)->sum('order_qty') ?? 0);
                         $ordSah = round(collect($orders)->where('monthyear', $x)->sum('order_sah') ?? 0);
@@ -2547,7 +2588,7 @@ class ReportBuilderController extends Controller
                     }
 
                     $qtyChangeStatus = collect($orders)->where('monthyear', $x)->where('qty_status', 1)->count();
-                    
+
                     if($ordQty > 0 && $rQty > 0){
                         $perDivi = round(100 - (($ordQty/$rQty) * 100));
                     }else{
@@ -2744,7 +2785,7 @@ class ReportBuilderController extends Controller
             }
 
         }
-        
+
         // dd($data);
         $data['report_main_unit'] = collect($main_unit)->sortByDesc('');
         $data['report_other_unit'] = $other_unit;
@@ -4204,7 +4245,7 @@ class ReportBuilderController extends Controller
                 $q->wash_type = Str::limit($q->wash_type, 10);
                 return $q;
             })->sortByDesc('unit')->values();
-            
+
             if (isset($input['global_search'])) {
                 $report_data = collect($report_data)->filter(function ($item) use ($input) {
                     return strtolower($item->unit) == strtolower($input['global_search']) ||
@@ -4256,7 +4297,7 @@ class ReportBuilderController extends Controller
                 ];
                 return $p;
             });
-            
+
             $totalQty = $report_data->sum('order_qty')??0;
             $data->total_qty = bn_money($totalQty);
             $data->unit = str_replace(', CEG','',rtrim(implode(', ',$unit),','));

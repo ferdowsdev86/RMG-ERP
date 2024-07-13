@@ -1246,7 +1246,7 @@
                                                                                 <td colspan="12">
                                                                                     <p style="display: flex;align-items: center;">
                                                                                         Inland Transport Charge:
-                                                                                        <input type="text" class="form-control wd100 text-right ml-2" 
+                                                                                        <input type="text" class="form-control wd100 text-right ml-2"
                                                                                             v-model="fields.transport_charge"
                                                                                             @keyup="calculateTransportCost()" />
                                                                                         <span class="ml-1">/pc</span>
@@ -2011,7 +2011,7 @@
                 background: rgba(0, 0, 0, 0.5);
                 overflow: scroll;
             " aria-modal="true">
-            <div role="document" class="modal-dialog modal-xl" style="width: 1000px !important">
+            <div role="document" class="modal-dialog modal-xl" style="width: 1100px !important">
                 <div class="modal-content">
                     <div class="modal-header row m-0 py-0 bg-primary">
                         <div class="col-md-12 px-0">
@@ -2075,7 +2075,22 @@
 
                                     </tbody>
                                 </table>
-
+                                <table class="table table-sm table-bordered" style="width:auto;" v-if="po_size_list.length > 0">
+                                    <thead>
+                                        <tr class="text-center">
+                                            <th>Size</th>
+                                            <th v-for="(size,i) in po_size_list" :key="i">{{size.size_name}}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="text-center">
+                                            <th>Qty</th>
+                                            <td v-for="(size,i) in po_size_list" :key="i">
+                                                <input type="text" v-model="size.packing_qty" class="form-control text-center" />
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
                         <div style="
@@ -4469,7 +4484,7 @@ export default {
             .then((response) => {
                 this.po_loader = false;
                 if (response.data.type === "success") {
-                    this.po_size_list = response.data.sizes;
+                    this.po_size_list = this.fields.po_list[this.po_index].packing_size.length > 0 ? this.fields.po_list[this.po_index].packing_size : response.data.sizes;
                     if(!this.po_size_gender.packing_data[0].gender && this.po_size_gender.packing_data[0].pr_po_packing.length === 0 && response.data.packing_data.length > 0)
                     {
                         this.po_size_gender.packing_data = response.data.packing_data;
@@ -4496,12 +4511,16 @@ export default {
         {
             if(this.po_size_gender.packing_data[0].gender && this.po_size_gender.packing_data[0].pr_po_packing.length > 0)
             {
+                this.fields.po_list[this.po_index].packing_size = [];
                 this.fields.po_list[this.po_index].packing_data = this.po_size_gender.packing_data;
                 this.fields.po_list[this.po_index].pk_status = 1;
                 this.fields.po_list[this.po_index].carton_qty = this.po_size_gender.packing_data.reduce((total, {carton}) => parseFloat(total) + parseFloat(carton), 0);
                 this.fields.po_list[this.po_index].cbm = this.po_size_gender.packing_data.reduce((total, {cbm}) => parseFloat(total) + parseFloat(cbm), 0);
                 this.fields.po_list[this.po_index].gross_weight = this.po_size_gender.packing_data.reduce((total, {gross_weight}) => parseFloat(total) + parseFloat(gross_weight), 0);
                 this.fields.po_list[this.po_index].net_weight = this.po_size_gender.packing_data.reduce((total, {net_weight}) => parseFloat(total) + parseFloat(net_weight), 0);
+                this.fields.po_list[this.po_index].packing_size = this.po_size_list;
+                this.fields.po_list[this.po_index].invoice_qty = this.po_size_list.length > 0 ? this.po_size_list.reduce((total, {packing_qty}) => parseFloat(total) + parseFloat(packing_qty||0), 0) : this.fields.po_list[this.po_index].invoice_qty;
+                this.calculateValue(this.po_index,1);
                 this.po_size_gender = {};
                 this.po_index = "";
                 this.poGenderSizeModal = false;

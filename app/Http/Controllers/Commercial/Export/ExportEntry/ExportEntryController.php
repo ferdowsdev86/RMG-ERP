@@ -285,7 +285,7 @@ class ExportEntryController extends Controller
         }
     }
     public function store(ExportEntryRequest $request)
-    {   
+    {
         $data['type'] = 'error';
 
         DB::beginTransaction();
@@ -313,7 +313,7 @@ class ExportEntryController extends Controller
                         $po_collection = collect($po)->except([
                             "po_id", "po_no", "order_id", "order_no", "n_n_weight", "upx", "upx_uom", "order_uom",
                             "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item","hs_code_id", "cnt_name",
-                            "size_list","size_group","stl_no","clr_name","packing_data","packing_length","lock_status","index",
+                            "size_list","size_group","stl_no","clr_name","packing_data","packing_size","packing_length","lock_status","index",
                             "price_status","qty_changed","old_price","rand_code","actual_qty","packing_data"
                         ])->merge([
                             "export_master_id" => $export->id,
@@ -371,6 +371,19 @@ class ExportEntryController extends Controller
                                         'invoice_cbm' => $gsize['cbm'],
                                         'invoice_gross_weight' => $gsize['gross_weight'],
                                         'invoice_net_weight' => $gsize['net_weight']
+                                    ]);
+                                }
+                            }
+                        }
+                        if(isset($po['packing_size']) && count($po['packing_size']) > 0)
+                        {
+                            foreach ($po['packing_size'] as $gsize) {
+                                if($gsize['size_id'] && $gsize['packing_qty'] >= 0)
+                                {
+                                    DB::table('mbm_production.pr_po_packing')
+                                    ->where('id',$gsize['size_id'])
+                                    ->update([
+                                        'packing_qty'=>$gsize['packing_qty']
                                     ]);
                                 }
                             }
@@ -591,6 +604,7 @@ class ExportEntryController extends Controller
                     'pr_po_packing' => []
                 ];
                 $po->packing_length = 0;
+                $po->packing_size = [];
             // }
             return $po;
         });
@@ -601,11 +615,11 @@ class ExportEntryController extends Controller
     }
 
     public function update(ExportEntryRequest $request, int $id)
-    {   
+    {
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            // dd($request->all());
+
             if (DB::table('mbmcomm.export_master')->where('invoice_no', $request->invoice_no)->where('id', '<>', $request->id)->exists()) {
                 $data['message'] = 'This Invoice number is already exist!';
             } else {
@@ -641,7 +655,7 @@ class ExportEntryController extends Controller
                                         "po_id", "po_no", "order_id", "order_no", "n_n_weight", "upx", "upx_uom", "order_uom",
                                         "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item",
                                          "hs_code_id", "qty_changed", "cnt_name","size_list","size_group","stl_no","clr_name",
-                                         "packing_data","packing_length","lock_status","index","price_status","qty_changed","selling_fob","old_price",
+                                         "packing_data","packing_size","packing_length","lock_status","index","price_status","qty_changed","selling_fob","old_price",
                                          "rand_code","actual_qty"
                                     ])->merge([
                                         // 'dept_no_isd' => $po['isd'],
@@ -660,7 +674,7 @@ class ExportEntryController extends Controller
                                         "po_id", "po_no", "order_id", "order_no", "n_n_weight", "upx", "upx_uom", "order_uom",
                                         "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item",
                                         "hs_code_id", "qty_changed", "cnt_name",
-                                        "size_list","size_group","stl_no","clr_name","packing_data","packing_length","lock_status",
+                                        "size_list","size_group","stl_no","clr_name","packing_data","packing_size","packing_length","lock_status",
                                         "index","price_status","qty_changed","selling_fob","old_price","rand_code","actual_qty"
                                     ])->merge([
                                         "export_master_id" => $export->id,
@@ -704,7 +718,7 @@ class ExportEntryController extends Controller
                                     "po_id", "po_no", "order_id", "order_no", "n_n_weight", "upx", "upx_uom", "order_uom",
                                     "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item",
                                     "hs_code_id", "qty_changed", "cnt_name",
-                                    "size_list","size_group","stl_no","clr_name","packing_data","packing_length","lock_status",
+                                    "size_list","size_group","stl_no","clr_name","packing_data","packing_size","packing_length","lock_status",
                                     "index","price_status","qty_changed","selling_fob","old_price","rand_code","actual_qty"
                                 ])->merge([
                                     "export_master_id" => $export->id,
@@ -794,6 +808,19 @@ class ExportEntryController extends Controller
                                             'invoice_cbm' => $gsize['cbm'],
                                             'invoice_gross_weight' => $gsize['gross_weight'],
                                             'invoice_net_weight' => $gsize['net_weight']
+                                        ]);
+                                    }
+                                }
+                            }
+                            if(isset($po['packing_size']) && count($po['packing_size']) > 0)
+                            {
+                                foreach ($po['packing_size'] as $gsize) {
+                                    if($gsize['size_id'] && $gsize['packing_qty'] >= 0)
+                                    {
+                                        DB::table('mbm_production.pr_po_packing')
+                                        ->where('id',$gsize['size_id'])
+                                        ->update([
+                                            'packing_qty'=>$gsize['packing_qty']
                                         ]);
                                     }
                                 }
@@ -2814,6 +2841,7 @@ class ExportEntryController extends Controller
                         'pr_po_packing' => []
                     ];
                     $po->packing_length = 0;
+                    $po->packing_size = [];
                 // }
                 $po->tc_status = 0;
                 $po->pk_status = 0;
@@ -3724,7 +3752,7 @@ class ExportEntryController extends Controller
                 $data['sizes'] = DB::table('mbm_production.pr_po_packing as pp')
                 ->join('mr_product_size as s', 'pp.mr_product_size_id', 's.id')
                 ->where('pp.export_child_po_info_id',$id)
-                ->select('pp.id as size_id','s.mr_product_pallete_name as size_name','pp.gender','pp.carton','pp.invoice_cbm','pp.invoice_gross_weight','pp.invoice_net_weight')
+                ->select('pp.id as size_id','s.mr_product_pallete_name as size_name','pp.packing_qty','pp.gender','pp.carton','pp.invoice_cbm','pp.invoice_gross_weight','pp.invoice_net_weight')
                 ->get();
                 if($data['sizes']->isEmpty())
                 {
@@ -3760,7 +3788,7 @@ class ExportEntryController extends Controller
         ->join('mr_product_size as s', 'pp.mr_product_size_id', 's.id')
         ->where('pp.po_id',$po_id)
         ->whereNull('pp.export_child_po_info_id')
-        ->select('pp.id as size_id','s.mr_product_pallete_name as size_name','pp.gender','pp.carton','pp.invoice_cbm','pp.invoice_gross_weight','pp.invoice_net_weight')
+        ->select('pp.id as size_id','s.mr_product_pallete_name as size_name','pp.packing_qty','pp.gender','pp.carton','pp.invoice_cbm','pp.invoice_gross_weight','pp.invoice_net_weight')
         ->get();
     }
 }

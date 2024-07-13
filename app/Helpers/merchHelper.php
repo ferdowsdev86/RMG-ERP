@@ -633,9 +633,11 @@ if(!function_exists('gStUom')){
             'CM'=>'Centimeter',
             'MM'=>'Millimeter',
             'P'=>'Piece',
+            'pcs'=>'Piece',
             'L'=>'Line',
             'Inch'=>'Inch',
             'Mtr'=>'Meter',
+            'mtr'=>'Meter',
             'yd'=>'Yard'
         ];
         return $set[$headLower]??null;

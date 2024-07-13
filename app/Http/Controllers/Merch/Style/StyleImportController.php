@@ -155,8 +155,83 @@ class StyleImportController extends Controller
             }else{
                 $libraries['supplier'] = $bom_libraries['supplier'];
                 $libraries['article'] = $bom_libraries['article'];
+                $libraries['getColor'] = $getColor;
+                $resultData = [];
                 foreach ($importSheets as $pkey => $pages) {
-                    $info = $this->makeNewStyleStructure($pages, $libraries, $getColor, $pkey);
+                    $stl = $this->makeNewStyleStructure($pages, $libraries, $getColor, $pkey);
+                    if($stl['type'] == 'error'){
+                        DB::rollback();
+                        return $stl;
+                    }
+
+                    // dd($stl['value']);
+                    foreach ($stl['value'] as $key => $stlInfo) {
+                        // dd($stlInfo);
+                        $stl_color = $stlInfo['style_info']['color_id'][0];
+                        
+                        // merge other info
+                        $otherInfo = [];
+                        $otherPrice = 0;
+                        $totalPrice = collect($stlInfo['bom_info'])->sum('total')??0;
+                        if(isset($stlInfo['other_info'])){
+                            $otherInfo = collect($stlInfo['other_info'])->groupBy('opr_name', true)
+                                ->map(function($q){
+                                    $p = (object)[];
+                                    $p = $q->first();
+                                    $p['unit_price'] = $q->sum('unit_price');
+                                    return $p;
+                                });
+                            $otherPrice = collect($otherInfo)->sum('unit_price')??0;
+                            
+                            foreach ($otherInfo as $key => $value) {
+                                $washInfo = $libraries['operation'][$value['opr_name']];
+                                if($value['opr_name'] == 'Wash'){
+                                    $washType = $libraries['wash'][$value['type']]??'';
+                                    if($washType != ''){
+                                        $stlInfo['style_info']['wash'] = [$washType];
+                                    }
+                                }else{
+                                    array_push($stlInfo['style_info']['smv_opr_id'], (int)$washInfo->opr_id);
+                                    array_push($stlInfo['style_info']['operation_smv'], 0);
+                                }
+                                
+                                array_push($stlInfo['style_info']['opr_id'], (int)$washInfo->opr_id);
+                                array_push($stlInfo['style_info']['opr_type'], (int)$washInfo->opr_type);
+                            }
+                        }
+                        
+                        // dd($stlInfo['style_info']);
+                        
+                        $stl = $this->stlService->styleAutoStore($stlInfo['style_info']);
+                        if($stl['type'] == 'error'){
+                            DB::rollback();
+                            return [
+                                'type' => 'error',
+                                'message' => 'Tab - '.$pkey. '-'.$stl['message']
+                            ];
+                        }
+                        $valuesData = [
+                            'stl_id' => $stl['stl_id'],
+                            'stl_color' => $stl_color,
+                            'other_cost' => $otherPrice,
+                            'cm_cost' => $stlInfo['style_info']['cm'],
+                            'total_fob' => round(($totalPrice + $otherPrice + $stlInfo['style_info']['cm']), 2),
+                            'bom' => $stlInfo['bom_info'],
+                            'other_bom' => $otherInfo
+                        ];
+                        // dd($valuesData);
+                        // $resultData[] = $valuesData;
+                        $stlBom = $this->stlService->styleCostingAutoStore($valuesData);
+                        if($stlBom['type'] == 'error'){
+                            DB::rollback();
+                            return [
+                                'type' => 'error',
+                                'message' => 'Tab - '.$pkey. '-'.$stlBom['message']
+                            ];
+                        }
+                        $createFlag++;
+                    }
+                    
                 }
             }
             
@@ -428,274 +503,273 @@ class StyleImportController extends Controller
 
     public function makeNewStyleStructure($pages,$libraries, $getColor, $pkey)
     {
-        $style['stl_order_type'] = 'Development';
-        $style['stl_type'] = 'Development';
-        $style['b_id'] = '49';
-        $style['mr_brand_br_id'] = '66';
-        $style['ie_unit'] = '2';
-        $style['stl_smv'] = '0';
-        $style['style_img'] = '/assets/files/style/placeholder.png';
-        $style['opr_id'] = [1,2,3,4,5];
-        $style['opr_type'] = [1,1,1,1,1];
-        $style['operation_smv'] = [0];
-        $style['smv_opr_id'] = [2];
-        $style['product_type'] = [2];
-        $style['stl_year'] = date('Y');
-        $libraries['item'] = $this->getItemLibraries();
-        $libraries['bom_suppliser'] = collect(supplier_by_id())->pluck('sup_id', 'sup_name');
-        
-        $itemFlag = 0;
         $styles = [];
-        $expectedColumns = ['MaterialCode', 'MaterialDescription', 'ProductCategory', 'MainProductGroup', 'Season', 'Quarter', 'Gender', 'SFC', 'Style Name', 'MaterialSupplier', 'Colorway', 'Main Fabric', 'MaterialGROUP', 'UOM', 'MatQty', 'Mat Waste %', 'Mat Tot cons', 'Mat cost TTL(CIF)'];
-        $styleName = '';
-        foreach ($pages as $row) {
-            // Trim and replace newline characters in row values
-            $row = array_map(function ($val) {
-                return str_replace("\n", ' ', trim($val));
-            }, $row);
+        try {
+            // Initialize style array with default values
+            $style = [
+                'stl_order_type' => 'Development',
+                'stl_type' => 'Development',
+                'b_id' => '49',
+                'mr_brand_br_id' => '66',
+                'ie_unit' => '2',
+                'stl_smv' => '0',
+                'style_img' => '/assets/files/style/placeholder.png',
+                'opr_id' => [1, 2, 3, 4, 5],
+                'opr_type' => [1, 1, 1, 1, 1],
+                'operation_smv' => [0],
+                'smv_opr_id' => [2],
+                'stl_year' => date('Y'),
+            ];
 
-            if ($itemFlag === 0) {
-                // Check if the row contains any of the required headers
-                if (!empty(array_intersect(['Season', 'ProductCategory', 'MainProductGroup', 'SFC'], $row))) {
-                    $missingColumns = array_diff($expectedColumns, $row);
-                    if (count($missingColumns) > 0) {
-                        $sheetErMes = implode(', ', $missingColumns) . ' Headline not found!';
-                        return [
-                            'type' => 'error',
-                            'message' => $sheetErMes
-                        ];
-                    }
-                    $columnKeys = $this->setNewColumnKey($row);
-                    $itemFlag = 1;
-                    continue;
-                }
-            }
+            // Get item libraries and suppliers
+            $libraries['item'] = $this->getItemLibraries();
+            $libraries['bom_supplier'] = collect(supplier_by_id())->pluck('sup_id', 'sup_name');
 
-            if ($itemFlag === 1) {
-                if($row[$columnKeys['totalPriceKey']] > 0){
-                    if($styleName != $row[$columnKeys['styleNameKey']]){
-                        $styleName = $row[$columnKeys['styleNameKey']];
+            $itemFlag = 0;
+            $expectedColumns = ['MaterialCode', 'MaterialDescription', 'ProductCategory', 'MainProductGroup', 'Season', 'Quarter', 'Gender', 'SFC', 'Style Name', 'MaterialSupplier', 'Colorway', 'Main Fabric', 'MaterialGROUP', 'UOM', 'MatQty', 'Mat Waste %', 'Mat Tot cons', 'Mat cost TTL(CIF)'];
+            $styleName = '';
+            foreach ($pages as $row) {
+                // Trim and replace newline characters in row values
+                $row = array_map(function ($val) {
+                    return str_replace("\n", ' ', trim($val));
+                }, $row);
 
-                        $seasonYear = explode('-', $row[$columnKeys['seasonYearKey']])[0];
-                        $seasonQuarterKey = $row[$columnKeys['seasonQuarterKey']];
-                        $slt1st = explode("-", $styleName);
-                        if(count($slt1st) != 3){
+                if ($itemFlag === 0) {
+                    // Check if the row contains any of the required headers
+                    if (!empty(array_intersect(['Season', 'ProductCategory', 'MainProductGroup', 'SFC'], $row))) {
+                        $missingColumns = array_diff($expectedColumns, $row);
+                        if (count($missingColumns) > 0) {
+                            $sheetErMes = implode(', ', $missingColumns) . ' Headline not found!';
                             return [
                                 'type' => 'error',
-                                'message' => $styleName.' style name not correct!'
+                                'message' => $sheetErMes
                             ];
                         }
-                        $style['stlPreFix'] = $slt1st[0].'-'.$slt1st[1];
-                        $styleColor = $slt1st[2]??'';
-                        if($styleColor != ''){
-                            $colorId = $getColor[$styleColor] ?? '';
-                            if ($colorId == '') {
-                                $colorId = $this->po->insertColor($styleColor);
-                                $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
+                        $columnKeys = $this->setNewColumnKey($row);
+                        $itemFlag = 1;
+                        continue;
+                    }
+                }
+
+                if ($itemFlag === 1) {
+                    if($row[$columnKeys['totalPriceKey']] > 0){
+                        if($styleName != $row[$columnKeys['styleNameKey']]){
+                            $styleName = $row[$columnKeys['styleNameKey']];
+
+                            $seasonYear = explode('-', $row[$columnKeys['seasonYearKey']])[0];
+                            $seasonQuarterKey = $row[$columnKeys['seasonQuarterKey']];
+                            $slt1st = explode("-", $styleName);
+                            if(count($slt1st) != 3){
+                                return [
+                                    'type' => 'error',
+                                    'message' => $styleName.' style name not correct!'
+                                ];
                             }
-                            $style['color_id'] = [$colorId];
+                            $style['stl_product_name'] = $slt1st[0].'-'.$slt1st[1];
+                            $styleColor = $slt1st[2]??'';
+                            if($styleColor != ''){
+                                $colorId = $getColor[$styleColor] ?? '';
+                                if ($colorId == '') {
+                                    $colorId = $this->po->insertColor($styleColor);
+                                    $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
+                                }
+                                $style['color_id'] = [$colorId];
+                            }
+                            $style['stl_no'] = $styleName;
+                            $style['gender'] = $row[$columnKeys['genderKey']]??'';
+                            if($style['gender'] == 'Men'){
+                                $style['gender'] = "Men's";
+                            }elseif($style['gender'] == 'Women'){
+                                $style['gender'] = "Women's";
+                            }
+                            $style['stl_garment_description'] = $row[$columnKeys['garmentDescriptionKey']]??'';           
+                            $style['stl_description'] = $row[$columnKeys['garmentDescriptionKey']]??'';
+                            $seasonName = $seasonYear.$seasonQuarterKey; 
+                            $style['se_id'] = $libraries['season'][$seasonName]??null;
+                            $prodType = $row[$columnKeys['productTypeKey']]??null;           
+                            $gmtType = $row[$columnKeys['garmentTypeKey']]??null;
+                            $style['prd_type_id'] = $libraries['prodType'][$prodType]??null;          
+                            $style['gmt_id'] = $libraries['gmtType'][$gmtType]??null;     
+                            $style['wash'] = [];     
+                            $styles[$styleName]['style_info'] = $style;
                         }
-                        $style['stl_no'] = $styleName;
-                        $style['gender'] = $row[$columnKeys['genderKey']]??'';                
-                        $style['stl_garment_description'] = $row[$columnKeys['garmentDescriptionKey']]??'';           
-                        $style['stl_description'] = $row[$columnKeys['garmentDescriptionKey']]??'';
-                        $seasonName = $seasonYear.$seasonQuarterKey; 
-                        $style['se_id'] = $libraries['season'][$seasonName]??'';
-                        $prodType = $row[$columnKeys['productTypeKey']];           
-                        $gmtType = $row[$columnKeys['garmentTypeKey']];
-                        $style['prd_type_id'] = $libraries['prodType'][$prodType]??'';          
-                        $style['gmt_id'] = $libraries['gmtType'][$gmtType]??'';     
-                        $style['wash'] = [];     
-                        $styles[$styleName]['style_info'] = $style;
-                        // dd($prodType, $gmtType, $style);
-                    }
-                    if($styleName != 'D24307-D504-6484'){
-                        continue;
-                    }
-                    // dd($row);
-                    $itemCategory = str_replace(["\n", ' ', '-', "'", '"', '.', '_'], '', $row[$columnKeys['itemCatKey']]);
-                    if(in_array(strtolower($itemCategory), ['total', 'profit', 'overhead'])){
-                        continue;
-                    }
-                    if(strtolower($itemCategory) == 'labor'){
-                        $styles[$styleName]['style_info']['cm'] = $row[$columnKeys['totalPriceKey']]??0;
-                        continue;
-                    }
-                    
-                    // dd($itemCategory);
-                    if(in_array(strtolower($itemCategory), ['wash'])){
-                        $wash_name = $row[$columnKeys['itemCatKey']+1];
-                        $washFlag = strpos($wash_name, 'No wash') !== false?0:1;
-                        dd($washFlag);
-                        if($washFlag == 1){
+                        
+                        // dd($row);
+                        $itemCategory = str_replace(["\n", ' ', '-', "'", '"', '.', '_'], '', $row[$columnKeys['itemCatKey']]);
+                        if(in_array(strtolower($itemCategory), ['total', 'profit', 'overhead'])){
                             continue;
                         }
-                        $oprName = 'Wash';
-                        $washInfo = $libraries['operation'][$oprName];
-                        $type = strtolower(str_replace(["\n", ' ', '-', "'", '"'], '', $wash_name));
-                        $values[] = [
-                            'opr_name' => $oprName,
-                            'mr_operation_opr_id' => $washInfo->opr_id,
-                            'opr_type' => $washInfo->opr_type,
-                            'uom' => 'Piece',
-                            'unit_price' => $row[$columnKeys['totalPriceKey']]??0,
-                            'type' => $type,
-                            
-                        ];
-                    }
-                    // artwork
-                    if(strtolower($itemCategory) == 'artwork'){
-                        $artWorkCode = $row[$columnKeys['itemCatKey']+1]??'';
-                        if($artWorkCode != '' && $artWorkCode != null){
-                            $checkArtWork = $this->gStarOperation()[$artWorkCode]??'';
-                            dd($checkArtWork);
+                        if(strtolower($itemCategory) == 'labor'){
+                            $styles[$styleName]['style_info']['cm'] = $row[$columnKeys['totalPriceKey']]??0;
+                            continue;
                         }
-                    }
-                    $supName = $row[$columnKeys['supplierKey']]??'';
-                    $sup_id = null;
-                    if($supName != '' && $supName != null){
-                        $supName = strtolower(str_replace(["\n", ' ', '-', "'", '"', '.', '_'], '', $supName));
-                        $sup_id = $libraries['supplier'][$supName]??null;
-                        if($sup_id == null){
-                            $sup_id = $libraries['bom_suppliser'][$supName]??null;
+                        
+                        if(in_array(strtolower($itemCategory), ['wash'])){
+                            $wash_name = $row[$columnKeys['itemCatKey']+1];
+                            $washFlag = strpos($wash_name, 'No wash') !== false?0:1;
+                            if($washFlag == 0){
+                                continue;
+                            }
+                            $oprName = 'Wash';
+                            $otherInfo = $libraries['operation'][$oprName];
+                            $type = strtolower(str_replace(["\n", ' ', '-', "'", '"'], '', $wash_name));
+                            $styles[$styleName]['other_info'][] = [
+                                'opr_name' => $oprName,
+                                'mr_operation_opr_id' => $otherInfo->opr_id,
+                                'opr_type' => $otherInfo->opr_type,
+                                'uom' => 'Piece',
+                                'unit_price' => $row[$columnKeys['totalPriceKey']]??0,
+                                'type' => $type,
+                                
+                            ];
+                            continue;
                         }
-                    }
-                    // article
-                    $art_id = null;
-                    $artName = $row[$columnKeys['articleKey']]??'';
-                    if($artName != '' && $artName != null){
-                        $art_id = $libraries['article'][$artName]??null;
-                    }
-                    // check thread
-                    if(strpos($row[$columnKeys['itemNameKey']], 'zip') !== false){
-                        $styles[$styleName]['bom_info'][] = [
-                            'depends_on' => 3,
-                            'item_name' => 'Zipper',
-                            'mr_cat_item_id' => 26,
-                            'mr_material_category_mcat_id' => 2,
-                            'clr_id' => null,
-                            'size' => null,
-                            'mr_supplier_sup_id' => $sup_id,
-                            'mr_article_id' => $art_id,
-                            'uom' => 'Piece',
-                            'consumption' => $row[$columnKeys['consumptionKey']]??0,
-                            'extra_percent' => number_format((float)$row[$columnKeys['extraConsumptionKey']]*100, 3, '.', ''),
-                            'precost_unit_price' => $row[$columnKeys['unitPriceKey']]??0,
-                            'freight' => 0,
-                            'unit_consumption' => $row[$columnKeys['unitConsumptionKey']]??0,
-                            'total' => $row[$columnKeys['totalPriceKey']]??0,
-                        ];
-                        continue;
-                    }
-                    if(strtolower($itemCategory) == 'thread'){
-                        $styles[$styleName]['bom_info'][] = [
-                            'depends_on' => 1,
-                            'item_name' => 'Thread',
-                            'mr_cat_item_id' => 167,
-                            'mr_material_category_mcat_id' => 2,
-                            'clr_id' => null,
-                            'size' => null,
-                            'mr_supplier_sup_id' => $sup_id,
-                            'mr_article_id' => $art_id,
-                            'uom' => 'Cone',
-                            'consumption' => $row[$columnKeys['consumptionKey']]??0,
-                            'extra_percent' => number_format((float)$row[$columnKeys['extraConsumptionKey']]*100, 3, '.', ''),
-                            'precost_unit_price' => $row[$columnKeys['unitPriceKey']]??0,
-                            'freight' => 0,
-                            'unit_consumption' => $row[$columnKeys['unitConsumptionKey']]??0,
-                            'total' => $row[$columnKeys['totalPriceKey']]??0,
-                        ];
-                        continue;
-                    }
-                    // 
-                    if(strtolower($itemCategory) == 'fabric'){
-
-                    }
-
-                    // dd($styles);
-                    /*$itemName = $row[$columnKeys['itemNameKey']]??'';
-                    if(($row[$columnKeys['itemCodeKey']] != null || $row[$columnKeys['itemCodeKey']] != '') && $itemName != '' && !in_array($itemName, ['Thread', 'D-CORE', 'Zipper', 'Hidden Zipper', 'Drawcord'])){
-                        $itemName = $row[$columnKeys['itemCodeKey']].'-'.$itemName;
-                    }
-
-                    if($itemName != ''){
-                        $sl++;
-                        if(in_array($row[$itemKey], ['Thread', 'D-CORE', 'Zipper', 'Hidden Zipper', 'Drawcord'])){
-                            $itemName = $row[$itemKey];
+                        // artwork
+                        if(strtolower($itemCategory) == 'artwork'){
+                            $artWorkCode = $row[$columnKeys['itemCatKey']+1]??'';
+                            if($artWorkCode != '' && $artWorkCode != null){
+                                $checkArtWork = $this->gStarOperation()[$artWorkCode]??'';
+                                if($checkArtWork != ''){
+                                    $otherInfo = $libraries['operation'][$checkArtWork]??'';
+                                    if($otherInfo != '' && $otherInfo != null){
+                                        $type = strtolower(str_replace(["\n", ' ', '-', "'", '"'], '', $checkArtWork));
+                                        $styles[$styleName]['other_info'][] = [
+                                            'opr_name' => $checkArtWork,
+                                            'mr_operation_opr_id' => $otherInfo->opr_id,
+                                            'opr_type' => $otherInfo->opr_type,
+                                            'uom' => 'Piece',
+                                            'unit_price' => $row[$columnKeys['totalPriceKey']]??0,
+                                            'type' => $type,
+                                            
+                                        ];
+                                        continue;
+                                    }   
+                                }
+                            }
+                        }
+                        $supName = $row[$columnKeys['supplierKey']]??'';
+                        $sup_id = null;
+                        if($supName != '' && $supName != null){
+                            $supName = strtolower(str_replace(["\n", ' ', '-', "'", '"', '.', '_'], '', $supName));
+                            $sup_id = $libraries['supplier'][$supName]??null;
+                            if($sup_id == null){
+                                $sup_id = $libraries['bom_supplier'][$supName]??null;
+                            }
+                        }
+                        // article
+                        $art_id = null;
+                        $artName = $row[$columnKeys['articleKey']]??'';
+                        if($artName != '' && $artName != null){
+                            $art_id = $libraries['article'][$sup_id][$artName]??null;
+                        }
+                        // check thread
+                        if(strpos($row[$columnKeys['itemNameKey']], 'zip') !== false){
+                            $styles[$styleName]['bom_info'][] = [
+                                'depends_on' => 3,
+                                'item_name' => 'Zipper',
+                                'mr_cat_item_id' => 26,
+                                'mr_material_category_mcat_id' => 2,
+                                'clr_id' => null,
+                                'size' => null,
+                                'mr_supplier_sup_id' => $sup_id,
+                                'mr_article_id' => $art_id,
+                                'uom' => 'Piece',
+                                'consumption' => $row[$columnKeys['consumptionKey']]??0,
+                                'extra_percent' => number_format((float)$row[$columnKeys['extraConsumptionKey']]*100, 3, '.', ''),
+                                'precost_unit_price' => $row[$columnKeys['unitPriceKey']]??0,
+                                'freight' => 0,
+                                'unit_consumption' => $row[$columnKeys['unitConsumptionKey']]??0,
+                                'total' => $row[$columnKeys['totalPriceKey']]??0,
+                            ];
+                            continue;
+                        }
+                        if(strtolower($itemCategory) == 'thread'){
+                            $styles[$styleName]['bom_info'][] = [
+                                'depends_on' => 1,
+                                'item_name' => 'Thread',
+                                'mr_cat_item_id' => 167,
+                                'mr_material_category_mcat_id' => 2,
+                                'clr_id' => null,
+                                'size' => null,
+                                'mr_supplier_sup_id' => $sup_id,
+                                'mr_article_id' => $art_id,
+                                'uom' => 'Cone',
+                                'consumption' => $row[$columnKeys['consumptionKey']]??0,
+                                'extra_percent' => number_format((float)$row[$columnKeys['extraConsumptionKey']]*100, 3, '.', ''),
+                                'precost_unit_price' => $row[$columnKeys['unitPriceKey']]??0,
+                                'freight' => 0,
+                                'unit_consumption' => $row[$columnKeys['unitConsumptionKey']]??0,
+                                'total' => $row[$columnKeys['totalPriceKey']]??0,
+                            ];
+                            continue;
+                        }
+                        // 
+                        if(strtolower($itemCategory) == 'fabric'){
+                            $itemCat = 1;
+                            $dependsOn = 1;                        
                         }else{
-                            $itemName = $row[$codeKey] != ''?$row[$codeKey].'-'.$row[$itemKey]:$row[$itemKey];
+                            $itemCat = 2;
+                            $dependsOn = 0;
                         }
+                        $matCode = $artName;
+                        $matDescription = $row[$columnKeys['matDesKey']]??'';
+                        $itemName = $matCode."-".$matDescription;
                         $itemNameKey = strtolower(str_replace(["\n", ' ', '-', "'", '"'], '', $itemName));
+                        if($itemNameKey == ''){
+                            $itemNameKey = strtolower(str_replace(["\n", ' ', '-', "'", '"'], '', $itemCategory));
+                            $itemName = $itemNameKey;
+                        }
+                        
                         $item_id = $libraries['item'][$itemNameKey]??'';
+                    
                         if ($item_id == '') {
-                            $item_id = $this->insertItem($itemName, $row['mr_material_category_mcat_id']);
+                            $item_id = $this->insertItem($itemName, $itemCat);
                             $libraries['item'] = $this->getItemLibraries();
                         }
-                        if($row['mr_material_category_mcat_id'] == 1){
-                            $dependsOn = 0;
-                        }elseif(in_array($row[$itemKey], ['Thread', 'D-CORE'])){
-                            $dependsOn = 1;
-                        }elseif(in_array($row[$itemKey], ['Zipper', 'Hidden Zipper', 'Drawcord'])){
-                            $dependsOn = 3;
-                        }else{
-                            $dependsOn = 0;
+                        $uom = $row[$columnKeys['uomKey']]??'';
+                        $uom = gStUom($uom);
+                        if($uom == ''){
+                            $uom = 'Piece';
                         }
-                        
-                        // price
-                        $consumption = isset($row[$conKey]) && $row[$conKey] > 0?$row[$conKey]:0;
-                        $extra_percent = isset($row[$extraKey]) && $row[$extraKey] > 0?$row[$extraKey]:0;
-                        $extraQty = ($consumption * $extra_percent) > 0?($consumption * $extra_percent):0;
-                        // $extraQty = ($consumption * $extra_percent) > 0?($consumption * $extra_percent)/100:0;
-                        $unit_consumption = $extraQty + $consumption;
-                        // $unit_consumption = number_format((float)$extraQty + $consumption, 4, '.', '');
-                        $precost_unit_price = isset($row[$upfobKey]) && $row[$upfobKey] > 0?$row[$upfobKey]:0;
-                        $total = number_format((float)($unit_consumption * $precost_unit_price), 2, '.', '');
-                        $freightCost = isset($row[$freightKey]) && $row[$freightKey] > 0?number_format((float)($row[$freightKey] * $unit_consumption), 3, '.', ''):0;
-                        $totalFreightCost += $freightCost;
-                        $totalUnitPrice += $total;
-                        // supplier & article
-                        $sup = $row[$suppKey]??null;
-                        $art = $row[$codeKey]??null;
-                        $sup_id = null;
-                        $art_id = null;
-                        if($sup != '' && $sup != null){
-                            $supName = strtolower(str_replace(["\n", ' ', '-', "'", '"', '.', '_'], '', $sup));
-                            $sup_id = $libraries['supplier'][$supName]??null;
+                        $clrName = $row[$columnKeys['clrNameKey']]??'';
+                        if($clrName != '' && $clrName != null){
+                            $colorId = $libraries['getColor'][$clrName]??null;
+                            if ($colorId == '') {
+                                $colorId = $this->po->insertColor($styleColor);
+                                $libraries['getColor'] = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
+                            }
                         }
-                        
-                        if($art != null && $art != '' && $sup_id != null && isset($libraries['article'][$sup_id])){
-                            $art_id = $libraries['article'][$sup_id][$art]??null;
-                        }
-                        $values[] = [
+
+                        $styles[$styleName]['bom_info'][] = [
+                            'depends_on' => $dependsOn,
                             'item_name' => $itemName,
                             'mr_cat_item_id' => $item_id,
-                            'mr_material_category_mcat_id' => $row['mr_material_category_mcat_id'],
-                            'clr_id' => null,
-                            'size' => $row[$widthKey]??null,
+                            'mr_material_category_mcat_id' => $itemCat,
+                            'clr_id' => $colorId,
+                            'size' => null,
                             'mr_supplier_sup_id' => $sup_id,
                             'mr_article_id' => $art_id,
-                            'uom' => gStUom($row[$uomKey])??null,
-                            'consumption' => $consumption,
-                            'extra_percent' => number_format((float)$extra_percent*100, 3, '.', ''),
-                            'precost_unit_price' => $precost_unit_price,
-                            'freight' => $freightCost,
-                            'depends_on' => $dependsOn,
-                            'sl' => $sl,
-                            'extra_qty' => $extraQty,
-                            'unit_consumption' => $unit_consumption,
-                            'total' => $total,
-                        ];
-                    }*/
-
-                    // $styles[$columnKeys['styleNameKey']]['bom_info'] = [
-                    //     'style_info' =
-                    // ]; 
+                            'uom' => $uom,
+                            'consumption' => $row[$columnKeys['consumptionKey']]??0,
+                            'extra_percent' => number_format((float)$row[$columnKeys['extraConsumptionKey']]*100, 3, '.', ''),
+                            'precost_unit_price' => $row[$columnKeys['unitPriceKey']]??0,
+                            'freight' => 0,
+                            'unit_consumption' => $row[$columnKeys['unitConsumptionKey']]??0,
+                            'total' => $row[$columnKeys['totalPriceKey']]??0,
+                        ]; 
+                    }
                 }
-                
-                // dd($columnKeys, $row);
             }
+            return [
+                'type' => 'success',
+                'value' => $styles
+            ];
+        } catch (\Exception $e) {
+            return [
+                'type' => 'error',
+                'message' => 'Tab - '.$pkey. '-'.$e->getMessage()
+            ];
         }
-        dd($styles);
 
     }
 
@@ -711,8 +785,10 @@ class StyleImportController extends Controller
         $data['styleNameKey'] = array_search('SFC', $row);
         $data['garmentDescriptionKey'] = array_search('Style Name', $row);
         $data['supplierKey'] = array_search('MaterialSupplier', $row);
+        $data['matDesKey'] = array_search('MaterialDescription', $row);
         $data['articleKey'] = array_search('MaterialCode', $row);
         $data['clrKey'] = array_search('Colorway', $row);
+        $data['clrNameKey'] = array_search('MaterialColorName', $row);
         $data['mainFabKey'] = array_search('Main Fabric', $row);
         $data['itemCatKey'] = array_search('MaterialGROUP', $row);
         $data['uomKey'] = array_search('UOM', $row);

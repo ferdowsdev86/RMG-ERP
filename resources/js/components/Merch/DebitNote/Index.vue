@@ -304,7 +304,7 @@
                                 <div class="col mb-3"  style="position:relative;">
                                     <div class="form-group has-float-label has-required">
                                         <input type="text" v-model="fields.debit_note_no"  :disabled="fields.id ? true : false" class="form-control" id="reference_code">
-                                        <label for="reference_code">Contract No</label>
+                                        <label for="reference_code">Debit Note No</label>
                                         <small v-if="errors.debit_note_no" class="text-danger">{{ errors.debit_note_no[0] }}</small>
                                     </div>
                                     <i class="fa fa-refresh generatebtn" @click="generateDebitNoteNo" v-if="!fields.id"></i>

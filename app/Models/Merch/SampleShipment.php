@@ -2,9 +2,10 @@
 
 namespace App\Models\Merch;
 
-use App\Models\Commercial\MrBuyer;
 use App\User;
 use App\Models\Hr\Unit;
+use App\Models\Commercial\MrBuyer;
+use App\Models\Merch\MrPurchaseOrder;
 use App\Models\Inventory\MrOrderEntry;
 use Illuminate\Database\Eloquent\Model;
 
@@ -36,11 +37,23 @@ class SampleShipment extends Model
     public function orders()
     {
         return $this->belongsToMany(MrOrderEntry::class,'sample_shipment_orders','sample_shipment_id','order_id','id','order_id')
-        ->withPivot('id','order_qty','order_fob','value')
+        ->withPivot('id','qty','fob','value')
         ->withTimestamps();
     }
 
     public function order_list()
+    {
+        return $this->hasMany(SampleShipmentOrder::class,'sample_shipment_id','id');
+    }
+
+    public function pos()
+    {
+        return $this->belongsToMany(MrPurchaseOrder::class,'sample_shipment_orders','sample_shipment_id','po_id','id','po_id')
+        ->withPivot('id','qty','fob','value')
+        ->withTimestamps();
+    }
+
+    public function po_list()
     {
         return $this->hasMany(SampleShipmentOrder::class,'sample_shipment_id','id');
     }

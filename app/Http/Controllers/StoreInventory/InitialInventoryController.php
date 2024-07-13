@@ -1417,12 +1417,12 @@ class InitialInventoryController extends Controller
             $data['type'] = 'success';
 
             return response()->json($data);
-        // } catch (\Exception $e) {
+        } catch (Exception $e) {
 
-        //     $data['message'] = $e->getMessage();
+            $data['message'] = $e->getMessage();
 
-        //     return response()->json($data, 400);
-        // }
+            return response()->json($data, 400);
+        }
     }
     public function get_roll_info($gate_id)
     {

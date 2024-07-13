@@ -3825,15 +3825,19 @@
 
                                                 <th>Unit</th>
                                                 <th>Buyer</th>
-                                                <th>Total Order</th>
-                                                <th>Month</th>
-                                                <th>Year</th>
+                                                <th>Total Style</th>
                                                 <th>Product Type</th>
                                                 <th>Order Qty</th>
+                                                <th>SAH</th>
+                                                <th>Avg SMV</th>
+                                                <!-- <th>Avg EPM</th> -->
                                                 <th>CM</th>
+                                                <th>Total CM</th>
                                                 <th>Wash CM</th>
-                                                <th>Wash Type</th>
+                                                <th>Total Wash CM</th>
+                                                <!-- <th>Wash Type</th> -->
                                                 <th>Total FOB</th>
+                                                <th>Total FOB Value</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -3843,15 +3847,26 @@
 
                                                         <td style="vertical-align:top;" class="text-center" :rowspan=" Object.values(buyer.product_types).length" v-if="p===0">{{ buyer.units }}</td>
                                                         <td style="vertical-align:top;" class="text-center" :rowspan=" Object.values(buyer.product_types).length" v-if="p===0">{{ b }}</td>
-                                                        <td style="vertical-align:top;" class="text-center" :rowspan=" Object.values(buyer.product_types).length" v-if="p===0">{{ buyer.total_order }}</td>
-                                                        <td style="vertical-align:top;" class="text-center" :rowspan=" Object.values(buyer.product_types).length" v-if="p===0">{{ buyer.months }}</td>
-                                                        <td style="vertical-align:top;" class="text-center" :rowspan=" Object.values(buyer.product_types).length" v-if="p===0">{{ buyer.years }}</td>
+                                                        <td style="vertical-align:top;" class="text-center" :rowspan=" Object.values(buyer.product_types).length" v-if="p===0">{{ buyer.total_styles }}</td>
+                                                        <!-- <td style="vertical-align:top;" class="text-center" :rowspan=" Object.values(buyer.product_types).length" v-if="p===0">{{ buyer.months }}</td>
+                                                        <td style="vertical-align:top;" class="text-center" :rowspan=" Object.values(buyer.product_types).length" v-if="p===0">{{ buyer.years }}</td> -->
                                                         <td class="text-center">{{ product.name }}</td>
-                                                        <td class="text-center">{{ numberFormat(product.total_qty,0) }}</td>
-                                                        <td class="text-center">{{ numberFormat(product.total_cm,4) }}</td>
-                                                        <td class="text-center">{{ numberFormat(product.total_wash_cm,2) }}</td>
-                                                        <td class="text-center">{{ Array.from(product.wash_type).join(', ') }}</td>
-                                                        <td class="text-center">{{ numberFormat(product.total_fob,2) }}</td>
+                                                        <td class="text-right">{{ numberFormat(product.total_qty,0) }}</td>
+                                                        <td class="text-right">{{ numberFormat(product.sah,0) }}</td>
+                                                        <td class="text-right">{{ numberFormat(product.avg_smv,2) }}</td>
+                                                        <!-- <td class="text-right">{{ numberFormat(product.avg_cpm,2) }}</td> -->
+                                                        <td class="text-right">{{ numberFormat(product.cm,4) }}</td>
+                                                        <td class="text-right">{{ numberFormat(product.total_cm,4) }}</td>
+                                                        <td class="text-right">{{ numberFormat(product.wash_cm,2) }}</td>
+                                                        <td class="text-right">{{ numberFormat(product.total_wash_cm,2) }}</td>
+                                                        <!-- <td class="text-center" style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 80px;">
+                                                            <span  data-toggle="tooltip"
+                                                                data-placement="top"
+                                                                :title="product.wash_type"
+                                                                :data-original-title="product.wash_type">{{ product.wash_type }}</span>
+                                                        </td> -->
+                                                        <td class="text-right">{{ numberFormat(product.fob,2) }}</td>
+                                                        <td class="text-right">{{ numberFormat(product.total_fob,2) }}</td>
                                                     </tr>
                                                 </template>
                                             </template>
@@ -4839,6 +4854,7 @@ export default {
             $(".app-loader").hide();
             this.orderDetailsSummary = {};
             const data = Object.values(this.resultData);
+            const unitOrder = ["MBM", "CEIL", "AQL","GSL"];
             if(Object.values(this.resultData).length > 0)
             {
                 for (const buyer in data) {
@@ -4846,38 +4862,73 @@ export default {
                     {
                         const b_name = data[buyer][0].buyer;
                         const units = new Set();
-                        const months = new Set();
-                        const years = new Set();
+                        const styles = new Set();
+                        // const months = new Set();
+                        // const years = new Set();
                         const productTypes = {};
 
                         data[buyer].forEach(item => {
                                 units.add(item.unit);
-                                months.add(item.month);
-                                years.add(item.year);
+                                styles.add(item.style);
+                                // months.add(item.month);
+                                // years.add(item.year);
 
                                 const productType = item.product_type;
 
                                 if (!productTypes[productType]) {
-                                    productTypes[productType] = { name:'',total_cm: 0, total_wash_cm: 0,total_qty:0,total_fob:0, wash_type: new Set()  };
+                                    productTypes[productType] = {
+                                        name:'',
+                                        total_qty:0,
+                                        cm: 0,
+                                        wash_cm: 0,
+                                        fob:0,
+                                        total_cm: 0,
+                                        total_wash_cm: 0,
+                                        total_fob:0,
+                                        sah:0,
+                                        smv:0,
+                                        cpm:0,
+                                        order_cpm:0,
+                                        count:0,
+                                        // wash_type: new Set()
+                                    };
                                 }
 
-                                productTypes[productType].name = productType;
-                                productTypes[productType].total_cm += parseFloat(item.cm);
-                                productTypes[productType].total_wash_cm += parseFloat(item.wash_cm === 'N/A' ? 0 : item.wash_cm);
-                                productTypes[productType].total_qty += parseFloat(item.order_qty);
-                                productTypes[productType].total_fob += parseFloat(item.total_fob);
-                                if(item.wash_type)
-                                {
-                                    productTypes[productType].wash_type.add(item.wash_type);
-                                }
+                                productTypes[productType].name            = productType;
+                                productTypes[productType].total_qty       += parseFloat(item.order_qty);
+                                productTypes[productType].cm              += parseFloat(item.cm);
+                                productTypes[productType].wash_cm         += parseFloat(item.wash_cm);
+                                productTypes[productType].fob             += parseFloat(item.total_fob);
+                                productTypes[productType].total_cm        += parseFloat(item.total_order_cm);
+                                productTypes[productType].total_wash_cm   += parseFloat(item.total_order_wash);
+                                productTypes[productType].total_fob       += parseFloat(item.total_order_fob);
+                                productTypes[productType].sah += parseFloat(item.sah||0);
+                                productTypes[productType].smv += parseFloat(item.smv||0);
+                                productTypes[productType].cpm += parseFloat(item.cpm||0);
+                                productTypes[productType].order_cpm += parseFloat(item.total_order_cpm||0);
+                                productTypes[productType].count += 1;
+                                // if(item.wash_type)
+                                // {
+                                //     productTypes[productType].wash_type.add(item.wash_type);
+                                // }
+
 
                             });
-
+                            for (const type in productTypes) {
+                                // productTypes[type].wash_type = Array.from(productTypes[type].wash_type).join(', ');
+                                productTypes[type].avg_smv = productTypes[type].smv / productTypes[type].count;
+                                productTypes[type].avg_cpm = productTypes[type].cpm / productTypes[type].count;
+                                productTypes[type].avg_order_cpm = productTypes[type].order_cpm / productTypes[type].count;
+                                delete productTypes[type].smv; // Remove the temporary total_smv field
+                                delete productTypes[type].count; // Remove the temporary count field
+                            }
+                            const sortedUnits = Array.from(units).sort((a, b) => unitOrder.indexOf(a) - unitOrder.indexOf(b));
                             this.orderDetailsSummary[b_name] = {
-                                units: Array.from(units).join(', '),
+                                units: sortedUnits.join(', '),
                                 total_order: data[buyer].length,
-                                months: Array.from(months).join(', '),
-                                years: Array.from(years).join(', '),
+                                total_styles: styles.size,
+                                // months: Array.from(months).join(', '),
+                                // years: Array.from(years).join(', '),
                                 product_types: productTypes
                             };
                     }

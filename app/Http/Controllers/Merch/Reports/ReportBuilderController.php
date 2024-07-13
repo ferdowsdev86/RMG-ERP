@@ -313,9 +313,9 @@ class ReportBuilderController extends Controller
             if ($input['report_type'] == 'order_details') {
                 // dd(bn_money(round(collect($getData)->sum('total_order_fob'))));
                 $result['total_order'] = collect($getData)->flatten(1)->sum('order_qty');
-                $result['total_cm'] = round(collect($getData)->flatten(1)->sum('cm'));
-                $result['total_wash'] = round(collect($getData)->flatten(1)->sum('wash_cm'));
-                $result['total_fob'] = round(collect($getData)->flatten(1)->sum('total_fob'));
+                $result['total_cm'] = round(collect($getData)->flatten(1)->sum('total_order_cm'));
+                $result['total_wash'] = round(collect($getData)->flatten(1)->sum('total_order_wash'));
+                $result['total_fob'] = round(collect($getData)->flatten(1)->sum('total_order_fob'));
 
             }
             if ($input['report_type'] == 'pcd_incorrect') {
@@ -330,9 +330,9 @@ class ReportBuilderController extends Controller
             if ($input['report_type'] == 'order_po_details') {
 
                 $result['total_order'] = collect($getData)->flatten(1)->sum('order_qty');
-                $result['total_cm'] = collect($getData)->flatten(1)->sum('cm');
-                $result['total_wash'] = collect($getData)->flatten(1)->sum('wsh_cm');
-                $result['total_fob'] = collect($getData)->flatten(1)->sum('total_fob');
+                $result['total_cm'] = collect($getData)->flatten(1)->sum('total_order_cm');
+                $result['total_wash'] = collect($getData)->flatten(1)->sum('total_order_wash');
+                $result['total_fob'] = collect($getData)->flatten(1)->sum('total_order_fob');
                 $result['total_po'] = collect($getData)->flatten(1)->sum('total_po');
 
             }
@@ -1033,6 +1033,8 @@ class ReportBuilderController extends Controller
             $q->total_order_wash = $q->order_qty * $q->wash;
             $q->wash_type = '';
             $q->wash_type_data = '';
+            $q->cpm = $q->smv > 0 ? $q->cm/$q->smv : 0;
+            $q->total_order_cpm = $q->order_qty * $q->cpm;
             $q->ex_factory_date = ($q->ex_factory_date != null && $q->ex_factory_date != '')?date('Y-m-d', strtotime($q->ex_factory_date)):'';
             $erp_file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
             $q->sales_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
@@ -1633,6 +1635,9 @@ class ReportBuilderController extends Controller
             $q->total_fob = $orderFob[$q->order_id]->orderFob ?? 0;
             $q->wash_cm = $washCost[$q->stl_id]->unit_price ?? 0;
             $q->wsh_cm = $washCost[$q->stl_id]->wash_price ?? 0;
+            $q->total_order_fob = $q->order_qty * $q->total_fob;
+            $q->total_order_cm = $q->order_qty * $q->cm;
+            $q->total_order_wash = $q->order_qty * $q->wsh_cm;
             $q->wash_type = '';
             $q->wash_type_data = '';
             if(isset($q->stl_id))

@@ -932,8 +932,31 @@ class DashboardController extends Controller
         })->values();
     }
 
+    public function weeklyTargetDataApp(Request $request)
+    {   
+        $weeklyData = [];
+        if($request->weeklyDate){
+            $weeklyDate = Carbon::parse($request->input('weeklyDate'))->startOfWeek(Carbon::SATURDAY);
+            $startOfWeek = $weeklyDate->toDateString();
+            // $endOfWeek = $weeklyDate->endOfWeek(Carbon::THURSDAY)->toDateString();
+            $currentWeekDate = Carbon::parse($startOfWeek);
+            $curStartDate = $currentWeekDate->toDateString();
+            // $curEndDate = Carbon::parse($endOfWeek)->toDateString();
+            $curEndDate = $weeklyDate->copy()->endOfWeek(Carbon::FRIDAY)->addDays(1)->toDateString();
+            $weeklyData = $this->getWeeklyData($request->unit_id, $curStartDate, $curEndDate);
+        }else{
+            $unitPermission = auth()->user()->unit_permissions();
+            $unit = $request->unit_id ?? $unitPermission[0];
+            $tomorrow = Carbon::tomorrow();
+            $tomorrowString = $tomorrow->toDateString();
+            $sevenDaysBefore = $tomorrow->copy()->subDays(7)->toDateString();
+            $weeklyData = $this->getWeeklyData($unit, $sevenDaysBefore, $tomorrowString);
+        }
+        return response()->json(["weeklyData" => $weeklyData]);
+    }
+
     public function weeklyTargetData(Request $request)
-    {
+    {   
         $weeklyDate = Carbon::parse($request->input('weeklyDate'))->startOfWeek(Carbon::SATURDAY);
         $startOfWeek = $weeklyDate->toDateString();
         // $endOfWeek = $weeklyDate->endOfWeek(Carbon::THURSDAY)->toDateString();

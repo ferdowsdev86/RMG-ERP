@@ -509,14 +509,21 @@ class StyleImportController extends Controller
                         $styles[$styleName]['style_info'] = $style;
                         // dd($prodType, $gmtType, $style);
                     }
+                    if($styleName != 'D24307-D504-6484'){
+                        continue;
+                    }
                     // dd($row);
-                    $itemCategory = $row[$columnKeys['itemCatKey']];
+                    $itemCategory = str_replace(["\n", ' ', '-', "'", '"', '.', '_'], '', $row[$columnKeys['itemCatKey']]);
                     if(in_array(strtolower($itemCategory), ['total', 'profit', 'overhead'])){
+                        continue;
+                    }
+                    if(strtolower($itemCategory) == 'labor'){
+                        $styles[$styleName]['style_info']['cm'] = $row[$columnKeys['totalPriceKey']]??0;
                         continue;
                     }
                     
                     // dd($itemCategory);
-                    if(in_array($itemCategory, ['WASH'])){
+                    if(in_array(strtolower($itemCategory), ['wash'])){
                         $wash_name = $row[$columnKeys['itemCatKey']+1];
                         $washFlag = strpos($wash_name, 'No wash') !== false?0:1;
                         dd($washFlag);
@@ -535,6 +542,14 @@ class StyleImportController extends Controller
                             'type' => $type,
                             
                         ];
+                    }
+                    // artwork
+                    if(strtolower($itemCategory) == 'artwork'){
+                        $artWorkCode = $row[$columnKeys['itemCatKey']+1]??'';
+                        if($artWorkCode != '' && $artWorkCode != null){
+                            $checkArtWork = $this->gStarOperation()[$artWorkCode]??'';
+                            dd($checkArtWork);
+                        }
                     }
                     $supName = $row[$columnKeys['supplierKey']]??'';
                     $sup_id = null;
@@ -570,6 +585,7 @@ class StyleImportController extends Controller
                             'unit_consumption' => $row[$columnKeys['unitConsumptionKey']]??0,
                             'total' => $row[$columnKeys['totalPriceKey']]??0,
                         ];
+                        continue;
                     }
                     if(strtolower($itemCategory) == 'thread'){
                         $styles[$styleName]['bom_info'][] = [
@@ -589,10 +605,14 @@ class StyleImportController extends Controller
                             'unit_consumption' => $row[$columnKeys['unitConsumptionKey']]??0,
                             'total' => $row[$columnKeys['totalPriceKey']]??0,
                         ];
-                    }else{
                         continue;
                     }
-                    dd($styles);
+                    // 
+                    if(strtolower($itemCategory) == 'fabric'){
+
+                    }
+
+                    // dd($styles);
                     /*$itemName = $row[$columnKeys['itemNameKey']]??'';
                     if(($row[$columnKeys['itemCodeKey']] != null || $row[$columnKeys['itemCodeKey']] != '') && $itemName != '' && !in_array($itemName, ['Thread', 'D-CORE', 'Zipper', 'Hidden Zipper', 'Drawcord'])){
                         $itemName = $row[$columnKeys['itemCodeKey']].'-'.$itemName;

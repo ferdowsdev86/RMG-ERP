@@ -1228,7 +1228,7 @@ class ReportBuilderController extends Controller
                             ->leftJoin('currencies as cur', 'cur.id', 'currency_id')
                             ->leftJoin('mbmcomm.setup_shipping_mode as sm','imfc.ship_mode_id','sm.id')
                             ->leftJoin('mbmcomm.setup_vessel_name as fvn','imfc.feeder_vessel','fvn.id')
-                            ->leftJoin('mbmcomm.setup_vessel_name as mvn','imfc.feeder_vessel','mvn.id')
+                            ->leftJoin('mbmcomm.setup_vessel_name as mvn','imfc.mother_vessel','mvn.id')
                             ->leftJoin('mr_port as port','imfc.loading_port','port.id')
                             ->select('imfc.id',
                             'f.file_no',

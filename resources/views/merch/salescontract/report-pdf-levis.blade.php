@@ -308,13 +308,20 @@
                      <td style="width:80%">
                         <div  style="width: 100px;  height: 50px; " >
                             @if(isset($sales->lsa_status) && $sales->lsa_status == 1)
-
+                            <img src="{{ public_path('assets/commercial/images/signature/apparel-sign.jpg')}}" width="100" height="50" alt="No Image">
                             @else
                             <img src="{{ public_path('assets/commercial/images/signature/mbm_zahead.png')}}" width="100" height="50" alt="No Image">
                             @endif
                         </div>
               
-                        <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>
+                        <div style="position:relative;">
+                            <b style="border-top: 1px solid black; ">Authorized Signature</b> 
+                             @if(isset($sales->lsa_status) && $sales->lsa_status == 1)
+                            <div style="position:absolute; left:100px; top:-30px;">
+                                <img style src="{{ public_path('assets/commercial/images/signature/apparel-seal.jpg')}}" width="50" height="50" alt="No Image">
+                            </div>
+                            @endif
+                        </div>
                     </td>
 
                     <td style="width:20%   text-align: center; ">
@@ -322,7 +329,9 @@
                     
                         </div>
 
-                        <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>
+                        <div><b style="border-top: 1px solid black; ">Authorized Signature</b> 
+                            
+                        </div>
                     </td>
                   </tr>
                  

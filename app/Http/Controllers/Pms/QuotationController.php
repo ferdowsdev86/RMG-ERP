@@ -201,7 +201,7 @@ class QuotationController extends Controller
             'relQuotationItems.relProduct.attributes.attributeOption.attribute',
         ])->where('id',$id)->first();
 
-        if($quotation && in_array($quotation->is_approved,["pre-processing","pending"]))
+        if($quotation && in_array($quotation->is_approved,["pre-processing","pending","halt"]))
         {
             $currencies = Currency::get();
             try {

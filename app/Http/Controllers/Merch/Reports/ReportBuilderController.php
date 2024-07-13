@@ -2384,20 +2384,20 @@ class ReportBuilderController extends Controller
         $fromSMonYear = date('y-m', strtotime($fromDate));
         $toSMonYear = date('y-m', strtotime($toDate));
         // $unit = unit_by_id();
-        $unit = Unit::orderBy('hr_unit_name','DESC')->get()->keyBy('hr_unit_id')->toArray();
+        $unit = Unit::select('hr_unit_id', 'hr_unit_short_name')->orderBy('hr_unit_name','DESC')->get()->keyBy('hr_unit_id')->toArray();
         // $buyer = buyer_by_id();
-        $buyer =  DB::table('mr_buyer')->get()->keyBy('b_id')->toArray();
+        $buyer =  DB::table('mr_buyer')->select('b_id', 'b_shortname')->get()->keyBy('b_id')->toArray();
         // dd($unit,$buyer );
-
+        // dd($input['unit']);
         if (count($input['unit']) > 0) {
-            $unit_by_id =unit_by_id();
+            $input['unit'] = collect($unit)->whereIn('hr_unit_short_name', $input['unit'])->pluck('hr_unit_id')->all()??[];
+            /*$unit_by_id =unit_by_id();
             $transfer_unit_name_to_id = [];
             foreach ($input['unit'] as $name) {
                 $transfer_unit_name_to_id[] = $unit_by_id->where('hr_unit_short_name', $name)->first()['hr_unit_id'] ?? 0;
             }
-            $input['unit'] = $transfer_unit_name_to_id;
+            $input['unit'] = $transfer_unit_name_to_id;*/
         }
-
         // capacity reservation
         $queryReservation = DB::table('mr_capacity_reservation')
             ->select('hr_unit_id', 'b_id', DB::raw("CONCAT_WS('-', res_year, res_month) as month_year"), 'res_quantity', 'res_sah', 'res_sewing_smv')

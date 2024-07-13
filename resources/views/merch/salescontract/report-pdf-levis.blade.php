@@ -318,7 +318,7 @@
                             <b style="border-top: 1px solid black; ">Authorized Signature</b> 
                              @if(isset($sales->lsa_status) && $sales->lsa_status == 1)
                             <div style="position:absolute; left:80px; top:-25px;">
-                                <img style src="{{ public_path('assets/commercial/images/signature/apparel-seal.png')}}" width="auto" height="50" alt="No Image">
+                                <img style src="{{ public_path('assets/commercial/images/signature/apparel-sign-seal.png')}}" width="auto" height="50" alt="No Image">
                             </div>
                             @endif
                         </div>

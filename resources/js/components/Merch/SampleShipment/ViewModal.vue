@@ -45,6 +45,8 @@
                                             </td>
                                         </tr>
                                         <tr>
+                                            <td><b>Sample Type</b></td>
+                                            <td><b>:</b> {{ parseInt(item.type) === 1 ? 'CS Sample' : 'Non CS Sample' }}</td>
                                             <td><b>Debit Note No.</b></td>
                                             <td><b>:</b> {{ item.contract_no }}</td>
                                             <td><b>Buyer</b></td>
@@ -62,6 +64,11 @@
                                             <th class="text-center">SL</th>
                                             <th class="text-center">Style</th>
                                             <th class="text-center">Order</th>
+                                            <template v-if="parseInt(item.type) === 1">
+                                                <th class="text-center">PO No</th>
+                                                <th class="text-center">Country</th>
+                                                <th class="text-center">Color</th>
+                                            </template>
                                             <th class="text-center">Delivery Date</th>
                                             <th class="text-center">Quantity</th>
                                             <th class="text-center">FOB</th>
@@ -74,15 +81,20 @@
                                                 <td class="text-center">{{ i+1 }}</td>
                                                 <td class="text-center">{{ data.stl_no }}</td>
                                                 <td class="text-center">{{ data.order_code }}</td>
-                                                <td class="text-center" style="white-space: nowrap;">{{ $parent.dateFormat(data.order_delivery_date) }}</td>
-                                                <td class="text-center">{{ data.order_qty }} </td>
-                                                <td class="text-center">{{ data.order_fob }}</td>
+                                                <template v-if="parseInt(item.type) === 1">
+                                                    <td class="text-center">{{ data.po_no }}</td>
+                                                    <td class="text-center">{{ data.cnt_name }}</td>
+                                                    <td class="text-center">{{ data.clr_name }}</td>
+                                                </template>
+                                                <td class="text-center" style="white-space: nowrap;">{{ $parent.dateFormat(data.delivery_date) }}</td>
+                                                <td class="text-center">{{ data.qty }} </td>
+                                                <td class="text-center">{{ data.fob }}</td>
                                                 <td class="text-right">{{ numberFormat(data.value,2) }}</td>
                                             </tr>
                                             <tr>
-                                                <td colspan="4"  style="text-align: right;"><b>Total</b></td>
+                                                <td :colspan="parseInt(item.type) === 1 ? 7 : 4"  style="text-align: right;"><b>Total</b></td>
                                                 <td  style="text-align: center;"><b>{{ numberFormat(item.total_qty,0) }}</b></td>
-                                                <td  style="text-align: center;"><b>{{ numberFormat(item.total_fob,2) }}</b></td>
+                                                <td  style="text-align: center;"></td>
                                                 <td  style="text-align: right;"><b>{{ numberFormat(item.total_value,2) }}</b></td>
                                             </tr>
                                         </template>

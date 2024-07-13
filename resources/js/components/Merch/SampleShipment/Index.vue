@@ -43,6 +43,17 @@
                                                 <th class="text-center table-title" v-for="(column, index) in options.columns" :key="index">
                                                     <template v-if="column.orderable && index == 1">
                                                         <v-select
+                                                            :options="types"
+                                                            label="key"
+                                                            :placeholder="column.title"
+                                                            class="table-select text-custom"
+                                                                        :reduce="(t) => t.value"
+
+                                                            v-model="options.filter.type"
+                                                        ></v-select>
+                                                    </template>
+                                                    <template v-else-if="column.orderable && index == 2">
+                                                        <v-select
                                                             :options="attributes.units"
                                                             label="hr_unit_short_name"
                                                             :placeholder="column.title"
@@ -52,11 +63,11 @@
                                                             v-model="options.filter.unit_id"
                                                         ></v-select>
                                                     </template>
-                                                    <template v-else-if="column.orderable && index == 2">
+                                                    <template v-else-if="column.orderable && index == 3">
                                                         <input type="text" name="filter" id="filter_ss_no" v-model="options.filter.ss_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
 
                                                     </template>
-                                                    <template v-else-if="column.orderable && index == 3">
+                                                    <template v-else-if="column.orderable && index == 4">
                                                         <v-select
                                                             :options="Object.values(attributes.buyers)"
                                                             label="b_name"
@@ -66,7 +77,7 @@
                                                             v-model="options.filter.buyer_id"
                                                         ></v-select>
                                                     </template>
-                                                    <template v-else-if="column.orderable && index == 4">
+                                                    <template v-else-if="column.orderable && index == 5">
                                                         <div class="btn-group column-hide-show" role="group">
                                                             <a id="per-page-dropdown" type="button" class="dropdown-toggle bg-white text-custom" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                                 {{ column.title }} <i class="fa fa-calendar"></i>
@@ -114,6 +125,10 @@
                                                     <template v-else-if="column.type === 'text'">
                                                         <template v-if="column.key === 'unit_name'">
                                                             {{ row.unit_id ? attributes.units.find(unit => parseInt(unit.hr_unit_id) === parseInt(row.unit_id)).hr_unit_short_name : null }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'type'">
+                                                            <button type="button" class="btn btn-sm btn-outline-success" v-if="parseInt(row.type) === 1">CS Sample</button>
+                                                            <button type="button" class="btn btn-sm btn-outline-dark" v-if="parseInt(row.type) === 2">Non CS Sample</button>
                                                         </template>
                                                         <template v-else-if="column.key === 'b_name'">
                                                             {{ row.buyer_id ? Object.values(attributes.buyers).find(b => parseInt(b.b_id) === parseInt(row.buyer_id)).b_name : 'N/A' }}
@@ -248,10 +263,21 @@
                     </div>
                     <div class="modal-body" style="padding: 0px 15px;">
                         <div class="container-fluid pt-3" style="padding-bottom: 100px;">
-                            <div class="row"  style="display: grid;" :style="fields.id ? 'grid-template-columns: repeat(5, 1fr);' : 'grid-template-columns: repeat(4, 1fr);'">
+                            <div class="row"  style="display: grid;" :style="fields.id ? 'grid-template-columns: repeat(5, 1fr);' : 'grid-template-columns: repeat(5, 1fr);'">
                                 <div class="col mb-3">
                                     <div class="form-group has-float-label has-required">
-                                        <v-select v-model="fields.unit_id"
+                                        <v-select v-model="fields.type" :disabled="fields.id ? true : false"
+                                            :options="types" label="key"
+                                            :reduce="(t) => t.value" id="type"
+                                            placeholder="Select Please">
+                                        </v-select>
+                                        <label for="type">Sample Type</label>
+                                        <small v-if="errors.type" class="text-danger">{{ errors.type[0] }}</small>
+                                    </div>
+                                </div>
+                                <div class="col mb-3">
+                                    <div class="form-group has-float-label has-required">
+                                        <v-select v-model="fields.unit_id" :disabled="fields.id ? true : false"
                                             :options="Object.values(attributes.units)" label="hr_unit_short_name"
                                             :reduce="(unit) => unit.hr_unit_id" id="unit_id"
                                             placeholder="Select Please">
@@ -314,6 +340,11 @@
                                                 <th class="text-center">SL</th>
                                                 <th class="text-center">Style</th>
                                                 <th class="text-center">Order</th>
+                                                <template v-if="fields.type && fields.type === 1">
+                                                    <th class="text-center">PO No</th>
+                                                    <th class="text-center">Country</th>
+                                                    <th class="text-center">Color</th>
+                                                </template>
                                                 <th class="text-center">Delivery Date</th>
                                                 <th class="text-center">Quantity</th>
                                                 <th class="text-center" style="width:100px;">FOB</th>
@@ -327,9 +358,16 @@
                                                     <td class="text-center">{{ i+1 }}</td>
                                                     <td class="text-center">{{ data.stl_no }}</td>
                                                     <td class="text-center">{{ data.order_code }}</td>
-                                                    <td class="text-center" style="white-space: nowrap;">{{ dateFormat(data.order_delivery_date) }}</td>
-                                                    <td class="text-center">{{ data.order_qty }}</td>
-                                                    <td class="text-center">{{data.order_fob}}</td>
+                                                    <template v-if="fields.type && fields.type === 1">
+                                                        <td class="text-center">{{ data.po_no }}</td>
+                                                        <td class="text-center">{{ data.cnt_name }}</td>
+                                                        <td class="text-center">{{ data.clr_name }}</td>
+                                                    </template>
+                                                    <td class="text-center" style="white-space: nowrap;">{{ dateFormat(data.delivery_date) }}</td>
+                                                    <td class="text-center">{{ data.qty }}</td>
+                                                    <td class="text-center">
+                                                        <input type="text" @input="setValue(data,i)" v-model="data.fob" :id="`fob_${fields.type === 1 ? data.po_id : data.order_id}`" class="form-control text-right">
+                                                    </td>
                                                     <td class="text-right">
                                                         {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(data.value) }}
                                                     </td>
@@ -339,7 +377,7 @@
                                             </template>
                                             <tr class="sticky-footer">
                                                     <td class="text-center"><button type="button" class="btn btn-warning btn-sm" @click="showOrderModal()"><i class="fa fa-th-list"></i></button></td>
-                                                    <td colspan="3" class="text-right"><b>Total</b></td>
+                                                    <td :colspan="fields.type && fields.type === 1 ? 6 : 3" class="text-right"><b>Total</b></td>
                                                     <td class="text-center"><b>{{ new Intl.NumberFormat('en-IN').format(fields.total_qty) }}</b></td>
                                                     <td class="text-center"></td>
                                                     <td class="text-right"><b>{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(fields.total_value) }}</b></td>
@@ -375,16 +413,22 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="row">
-                                        <div class="col-md-3 my-3">
+                                        <div class=" my-3" :class="fields.type && fields.type === 1 ? 'col-md-2' : 'col-md-3'">
                                             <div class="form-group has-float-label">
                                                 <input type="text" v-model="search.stl_no" class="form-control" id="stl_no">
                                                 <label for="expiry_date">Style No.</label>
                                             </div>
                                         </div>
-                                        <div class="col-md-3 my-3">
+                                        <div class="my-3" :class="fields.type && fields.type === 1 ? 'col-md-2' : 'col-md-3'">
                                             <div class="form-group has-float-label">
                                                 <input type="text" v-model="search.order_code" class="form-control" id="order_code">
                                                 <label for="expiry_date">Order No.</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2 my-3" v-if="fields.type && fields.type === 1">
+                                            <div class="form-group has-float-label">
+                                                <input type="text" v-model="search.po_no" class="form-control" id="order_code">
+                                                <label for="expiry_date">PO No.</label>
                                             </div>
                                         </div>
                                         <div class="col-md-3 py-3">
@@ -416,6 +460,11 @@
                                                 </th>
                                                 <th class="text-center">Style</th>
                                                 <th class="text-center">Order</th>
+                                                <template v-if="fields.type && fields.type === 1">
+                                                    <th class="text-center">PO No</th>
+                                                    <th class="text-center">Country</th>
+                                                    <th class="text-center">Color</th>
+                                                </template>
                                                 <th class="text-center">Delivery Date</th>
                                                 <th class="text-center">Quantity</th>
                                                 <th class="text-center">FOB</th>
@@ -423,7 +472,7 @@
                                         </thead>
                                         <tbody>
                                             <template v-if="orderLoader">
-                                                <tr><td colspan="6" class="text-center"><i class="fa fa-spin fa-spinner fa-3x text-primary"></i></td></tr>
+                                                <tr><td :colspan="fields.type && fields.type === 1 ? 9 : 6" class="text-center"><i class="fa fa-spin fa-spinner fa-3x text-primary"></i></td></tr>
                                             </template>
 
                                             <template v-else>
@@ -431,15 +480,20 @@
                                                     <tr v-for="(data,i) in orderData" :key="i">
                                                         <td class="text-center">
                                                             <div class="custom-control custom-checkbox">
-                                                                <input type="checkbox" class="custom-control-input" :id="`select_all_${data.order_id}`" @change="select_single_item()" v-model="selectedData" :value="data">
-                                                                <label class="custom-control-label" :for="`select_all_${data.order_id}`"></label>
+                                                                <input type="checkbox" class="custom-control-input" :id="`select_all_${fields.type === 1 ? data.po_id : data.order_id}`" @change="select_single_item()" v-model="selectedData" :value="data">
+                                                                <label class="custom-control-label" :for="`select_all_${fields.type === 1 ? data.po_id : data.order_id}`"></label>
                                                             </div>
                                                         </td>
                                                         <td class="text-center">{{ data.stl_no }}</td>
                                                         <td class="text-center">{{ data.order_code }}</td>
-                                                        <td class="text-center" style="white-space: nowrap;">{{ dateFormat(data.order_delivery_date) }}</td>
-                                                        <td class="text-center">{{ data.order_qty }}</td>
-                                                        <td class="text-center">{{ data.order_fob }}</td>
+                                                        <template v-if="fields.type && fields.type === 1">
+                                                            <td class="text-center">{{ data.po_no }}</td>
+                                                            <td class="text-center">{{ data.cnt_name }}</td>
+                                                            <td class="text-center">{{ data.clr_name }}</td>
+                                                        </template>
+                                                        <td class="text-center" style="white-space: nowrap;">{{ dateFormat(data.delivery_date) }}</td>
+                                                        <td class="text-center">{{ data.qty }}</td>
+                                                        <td class="text-center">{{ data.fob }}</td>
 
                                                     </tr>
                                                 </template>
@@ -517,6 +571,14 @@ export default {
                         title: "Unit",
                         type: "text",
                         key: 'unit_name',
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Sample Type",
+                        type: "text",
+                        key: 'type',
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'
@@ -607,7 +669,8 @@ export default {
                     ss_no:'',
                     buyer_id:'',
                     from_date:'',
-                    to_date:''
+                    to_date:'',
+                    type:''
                 },
             },
             search:{
@@ -617,7 +680,12 @@ export default {
                 to_date:'',
                 b_id:'',
                 unit_id:'',
-            }
+                type:'',
+            },
+            types:[
+                {key:'CS Sample',value:1},
+                {key:'Non CS Sample',value:2}
+            ]
         };
     },
     props: ['attributes'],
@@ -737,7 +805,7 @@ export default {
         },
         setOrderValue(data)
         {
-            data.value = data.order_fob > 0 ? parseFloat(data.order_fob * data.order_qty).toFixed(2) : 0;
+            data.value = data.fob > 0 ? parseFloat(data.fob * data.qty).toFixed(2) : 0;
             this.calculateTotal();
         },
         addOrder()
@@ -773,6 +841,7 @@ export default {
             this.order_id = '';
             this.fields = {
                 id:'',
+                type:'',
                 unit_id: '',
                 ss_no: '',
                 sample_date: '',
@@ -798,10 +867,15 @@ export default {
                 this.calculateTotal();
             }
         },
+        setValue(data,i)
+        {
+            data.value = (parseFloat(data.qty) * parseFloat(data.fob)).toFixed(2);
+            this.calculateTotal();
+        },
         calculateTotal()
         {
-            this.fields.total_qty = this.fields.order_list.reduce((total,order) => parseFloat(total) + parseFloat(order.order_qty||0),0);
-            this.fields.total_fob = (this.fields.order_list.reduce((total,order) => parseFloat(total) + parseFloat(order.value||0),0)/this.fields.order_list.reduce((total,order) => parseFloat(total) + parseFloat(order.order_qty||0),0)).toFixed(4);
+            this.fields.total_qty = this.fields.order_list.reduce((total,order) => parseFloat(total) + parseFloat(order.qty||0),0);
+            this.fields.total_fob = (this.fields.order_list.reduce((total,order) => parseFloat(total) + parseFloat(order.value||0),0)/this.fields.order_list.reduce((total,order) => parseFloat(total) + parseFloat(order.qty||0),0)).toFixed(4);
             this.fields.total_value = this.fields.order_list.reduce((total,order) => parseFloat(total) + parseFloat(order.value||0),0);
         },
         addNew()
@@ -820,6 +894,11 @@ export default {
                 return;
             }
             let flag = false;
+            if(!this.fields.type)
+            {
+                flag = true;
+                $.notify('Sample Type is required','error');
+            }
             if(!this.fields.unit_id)
             {
                 flag = true;
@@ -883,6 +962,7 @@ export default {
             this.btnDisable=false;
             this.editIndex = index;
             this.fields = {...data,order_list:[]};
+            this.fields.type = parseInt(data.type);
             this.fields.unit_id = parseInt(data.unit_id);
             this.fields.status = parseInt(data.status);
             await axios.get(`/merch/sample-shipment/${this.fields.id}`)
@@ -903,6 +983,11 @@ export default {
                 return;
             }
             let flag = false;
+            if(!this.fields.type)
+            {
+                flag = true;
+                $.notify('Sample Type is required','error');
+            }
             if(!this.fields.unit_id)
             {
                 flag = true;
@@ -978,7 +1063,7 @@ export default {
         },
 
         searchOrder() {
-            if (this.search.stl_no || this.search.order_code || this.search.from_date || this.search.to_date) {
+            if (this.search.stl_no || this.search.order_code || this.search.po_no || this.search.from_date || this.search.to_date) {
                 this.orderData = [];
                 this.orderLoader = true;
                 axios.post(`/merch/sample-shipment-order-list`,this.search)
@@ -1002,7 +1087,8 @@ export default {
                 order_code:'',
                 from_date:'',
                 to_date:'',
-                b_id:''
+                b_id:'',
+                type:''
             };
         },
         generateDebitNoteNo()
@@ -1030,14 +1116,29 @@ export default {
         },
 
         showOrderModal(){
-            if(this.fields.unit_id && this.fields.buyer_id)
+            let flag = false;
+            if(!this.fields.type)
+            {
+                flag = true;
+                $.notify("Please select sample type","error");
+            }
+            if(!this.fields.unit_id)
+            {
+                flag = true;
+                $.notify("Please select unit","error");
+            }
+            if(!this.fields.buyer_id)
+            {
+                flag = true;
+                $.notify("Please select buyer","error");
+            }
+            if(!flag)
             {
                 this.orderModal = true;
                 this.resetOrder();
                 this.search.unit_id = this.fields.unit_id;
                 this.search.b_id = this.fields.buyer_id;
-            }else{
-                $.notify("Please select unit and buyer","error");
+                this.search.type = this.fields.type;
             }
         }
 

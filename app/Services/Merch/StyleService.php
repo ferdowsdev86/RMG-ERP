@@ -1296,7 +1296,11 @@ class StyleService
             return $data;
         } catch (\Exception $e) {
             $data['type'] = 'error';
-            $data['message'] = $e->getMessage();
+            if(isset($e->errorInfo[2]) && $e->errorInfo[2] != null){
+                $data['message'] = $e->errorInfo[2];
+            }else{
+                $data['message'] = $e->getMessage();
+            }
             return $data;
         }
     }
@@ -1330,7 +1334,11 @@ class StyleService
             return $data;
         } catch (\Exception $e) {
             $data['type'] = 'error';
-            $data['message'] = $e->getMessage();
+            if(isset($e->errorInfo[2]) && $e->errorInfo[2] != null){
+                $data['message'] = $e->errorInfo[2];
+            }else{
+                $data['message'] = $e->getMessage();
+            }
             return $data;
         }
     }

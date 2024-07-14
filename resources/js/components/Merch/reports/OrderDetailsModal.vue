@@ -236,7 +236,7 @@
                       >
                         <b>Total Order Quantity: {{ total_order_qty }}</b>
                       </div>
-                      <div class="col-md-12">
+                      <div class="col-md-12" v-if="getData.check_modify > 0">
                         <div style="width:30%; float:left;">
                           <table cellpadding="0" cellspacing="0" border="0" class="m-0 table custom-font-table detailTable">
                             <tr class="border">
@@ -259,7 +259,6 @@
                           
                         </div>
                         <div style="width:69%; float:left; margin-left:1%;">
-                          
                           <table class="table table-bordered" style="border:none;">
                             <thead class="table-success thead">
                               <tr>
@@ -287,7 +286,7 @@
                             </thead>
                             <tbody>
                               <template v-for="(sum, bk) in groupResultData">
-                                <tr>
+                                <tr v-if="sum.modify_status > 0">
                                   <td class="center">{{ bk }}</td>
                                   <td class="center">{{ sum.count }}</td>
                                   <td class="center">{{ sum.old_summary.order_qty }}</td>
@@ -317,6 +316,34 @@
                             </tbody>
                           </table>
                         </div>
+                      </div>
+                      <div class="col-md-12" v-else>
+                        <table class="table table-borderless">
+                          <tr>
+                            <!-- <td style="text-align: left;">
+                              <b>Unit: </b> {{ getData.unit }}
+                            </td> -->
+                            <td style="text-align: left; font-size: 14px; font-weight: 600;">
+                              Total Qty: {{ getData.total_qty }}
+                            </td>
+                            <td style="text-align: center; font-size: 14px; font-weight: 600;">
+                              Total SAH: {{ getData.total_sah }}
+                            </td>
+                            <td style="text-align: center; font-size: 14px; font-weight: 600;">
+                              Total Fob: {{ getData.total_fob }}
+                            </td>
+                            <td style="text-align: center; font-size: 14px; font-weight: 600;">
+                              Total CM: {{ getData.total_cm }}
+                            </td>
+                            <td style="text-align: center; font-size: 14px; font-weight: 600;">
+                              Total Wash: {{ getData.total_wash }}
+                            </td>
+
+                            <!-- <td style="text-align: right;">
+                              <b>Year: </b> {{ getData.month_year }}
+                            </td> -->
+                          </tr>
+                        </table>
                       </div>
 
                       <div class="col-md-12" style="width:100%;">

@@ -85,7 +85,7 @@
                                 <tr>
                                     <th class="lcaf-th">
                                         <p class="lcaf-th" v-if="data.lc_status == 'Foreign'" style="font-size: 10px; line-height: 1; font-weight: 900; padding-right: 10mm; text-transform: uppercase; text-align: end;">
-                                            {{ data.from_address }}
+                                            {{ fields.from_address ? fields.from_address : data.from_address }}
                                         </p>
                                         <p class="lcaf-th" v-if="data.lc_status == 'Local'" style="font-size: 10px; line-height: 1; font-weight: 900; padding-right: 10mm; text-transform: uppercase; text-align: end;">
                                             Bangladesh
@@ -133,7 +133,7 @@
                                 <tr>
                                     <th style="padding-left: 25mm; width: 90mm;">
                                         <p class="lcaf-th" v-if="data.lc_status == 'Foreign'" style="text-transform: uppercase; font-size: 8px; line-height: 1; font-weight: 900;">
-                                            ANY PORT OF {{ data.from_address ? data.from_address : fields.from_address }}
+                                            ANY PORT OF {{ fields.from_address ? fields.from_address : data.from_address }}
                                         </p>
                                         <p class="lcaf-th" v-if="data.lc_status == 'Local'" style="text-transform: uppercase; font-size: 8px; line-height: 1; font-weight: 900;">
                                             BENEFICIARY'S FACTORY PREMISES
@@ -141,7 +141,7 @@
                                     </th>
                                     <th>
                                         <p class="lcaf-th" v-if="data.lc_status == 'Foreign'" style="text-transform: uppercase; font-size: 8px; line-height: 1; font-weight: 900;">
-                                            {{ data.to_address ? data.to_address : field.to_address }}
+                                            {{ fields.to_address ? fields.to_address : data.to_address }}
                                         </p>
                                         <p class="lcaf-th" v-if="data.lc_status == 'Local'" style="text-transform: uppercase; font-size: 8px; line-height: 1; font-weight: 900;">
                                             APPLICANT'S FACTORY PREMISES
@@ -221,7 +221,7 @@
                                 <tr style="height: 5mm;">
                                     <th style="padding-left: 45mm; width: 90mm; vertical-align: baseline; padding-bottom: 0;">
                                         <p class="lcaf-th" v-if="data.lc_status == 'Foreign'" style="text-transform: uppercase; font-size: 8px; line-height: 1; font-weight: 900;">
-                                            ANY PORT OF {{ data.from_address ? data.from_address : fields.from_address }}
+                                            ANY PORT OF {{fields.from_address ? fields.from_address : data.from_address }}
                                         </p>
                                         <p class="lcaf-th" v-if="data.lc_status == 'Local'" style="text-transform: uppercase; font-size: 8px; line-height: 1; font-weight: 900;">
                                             BENEFICIARY'S FACTORY PREMISES
@@ -238,7 +238,7 @@
                                 <tr style="height: 2mm;">
                                     <th style="padding-left: 15mm; width: 60mm; vertical-align: baseline; padding-top: 0; padding-bottom: 0;">
                                         <p class="lcaf-th" v-if="data.lc_status == 'Foreign'" style="text-transform: uppercase; font-size: 8px; line-height: 1; font-weight: 900;">
-                                            {{ data.to_address ? data.to_address : field.to_address }}
+                                            {{ fields.to_address ? fields.to_address : data.to_address }}
                                         </p>
                                         <p class="lcaf-th" v-if="data.lc_status == 'Local'" style="text-transform: uppercase; font-size: 8px; line-height: 1; font-weight: 900;">
                                             APPLICANT'S FACTORY PREMISES
@@ -329,7 +329,7 @@
                                     </th>
                                     <th style="padding-left: 10mm; width: 45mm; vertical-align: baseline; padding-bottom: 0;">
                                         <p class="lcaf-th" style="text-transform: uppercase; font-size: 8px; line-height: 1; font-weight: 900;">
-                                            {{ data.from_address ? data.from_address : fields.from_address }}
+                                            {{ fields.from_address ? fields.from_address : data.from_address}}
                                         </p>
                                     </th>
                                     <th style="vertical-align: baseline; padding-bottom: 0;">
@@ -358,7 +358,7 @@
                                 <p style="text-transform: uppercase; font-size: 12px; line-height: 1; font-weight: 900;">
                                     CONTINUATION SHEET TO OUR L/C APPLICATION DATED {{ data.lc_date }} FOR US${{ data.total_amend_amount }} FAVOURING: {{ data.supplier.sup_name }},
                                     <span v-if="data.lc_status == 'Foreign'" style="text-transform: uppercase; font-size: 12px; line-height: 1; font-weight: 900;">
-                                        {{ data.from_address ? data.from_address : fields.from_address }}
+                                        {{ fields.from_address ?  fields.from_address : data.from_address }}
                                     </span>
                                     <span v-if="data.lc_status == 'Local'" style="text-transform: uppercase; font-size: 12px; line-height: 1; font-weight: 900;">
                                         BANGLADESH
@@ -530,7 +530,7 @@
                                     <p
                                         style="text-transform:uppercase ;font-size: 12px; line-height: 1;font-weight: 900;padding-top: 70px;">
                                         CONTINUATION SHEET TO OUR L/C APPLICATION DATED ${this.data.lc_date} FOR US$${this.data.total_amend_amount} FAVOURING: ${this.data.supplier.sup_name}, ${
-                                            this.data.from_address ? this.data.from_address : this.fields.from_address
+                                            this.fields.from_address ? this.fields.from_address : this.data.from_address
                     }
                                     </p>
                                     <hr style="border: 1px solid black; margin: 0;">

@@ -373,6 +373,7 @@
                 :fields="fields"
                 :availcolumn="availableColumn"
                 v-if="reportShow"
+                @fetch-again = "filter()"
             >
             </router-view>
         </div>
@@ -628,17 +629,18 @@ export default {
 
             // }
 
-            if (flag) {
-
-                this.reportShow = true;
-                this.$router.push({
-                    name: "filterStoreInventoryReport",
-                    params: { report_type: data },
-                });
-
-            }else{
-                $.notify(message, "error");
-            }
+            this.reportShow = false;
+            setTimeout(() => {
+                if (flag) {
+                    this.reportShow = true;
+                    this.$router.push({
+                        name: "filterStoreInventoryReport",
+                        params: { report_type: data },
+                    });
+                } else {
+                    $.notify(message, "error");
+                }
+            }, 200);
         },
         //On Change Report Type Show Available Columns Checked According to Report Types
         reportChange() {

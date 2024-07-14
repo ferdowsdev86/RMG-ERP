@@ -85,6 +85,7 @@ Route::get('users', 'Api\AuthController@index');
     Route::get('production-dashboard-buyer-wise-data', 'Production\DashboardController@index');
     Route::get('production-dashboard-buyer-wise-monthly-data', 'Production\DashboardController@productionMonthWiseBuyerProductionData');
     Route::get('shipment-date-wise-buyer-production-data', 'Production\DashboardController@shipmentDateWiseBuyerProductionData');
+    Route::get('production-month-wise-weekly-data', 'Production\DashboardController@productionMonthWiseWeeklyData');
 });
 
 

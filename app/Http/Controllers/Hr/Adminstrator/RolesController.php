@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Hr\Adminstrator;
 
-use App\Http\Controllers\Controller;
+use App\Events\FlushUsersPermissionCache;
+use App\User;
+use Auth, Validator, DB; 
 use Illuminate\Http\Request;
 use Spatie\Permission\Models\Role;
+use App\Http\Controllers\Controller;
 use Spatie\Permission\Models\Permission;
-use Auth, Validator, DB; 
 
 class RolesController extends Controller
 {
@@ -84,20 +86,26 @@ class RolesController extends Controller
     public function syncPermission(Request $request)
     {
         $role = Role::find($request->id);
-
-        if($request->type == 'revoke'){
+        $suffix = '';
+        if($request->type == 'revoke') {
             $role->revokePermissionTo($request->permission);
             log_file_write("Permission ".$request->permission." revoked from ".$request->id, '');
 
-            return '"'.$request->permission.'" revoked from';
+            $suffix = ' revoked from';
 
-        }else if($request->type == 'assign'){
+        } else if($request->type == 'assign') {
             $role->givePermissionTo($request->permission); 
             log_file_write("Permission ".$request->permission." assigned to ".$request->id, '');
 
-            return '"'.$request->permission.'" assigned to';            
+            $suffix = ' assigned to';            
         }
 
+        $users = User::role($role->name)->get();
+        if ($users->count() > 0) {
+            event(new FlushUsersPermissionCache($users));
+        }
+
+        return '"'.$request->permission . '"' . $suffix;
     }
 
     public function update(Request $request)

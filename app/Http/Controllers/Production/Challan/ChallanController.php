@@ -133,6 +133,10 @@ class ChallanController extends Controller
                 $q->total_shift_qty = $pr_challan_child_general[$q->id]->total_shift_qty ?? null;
                 $q->total_carton_qty = 0;
                 $q->challan_type_name = 'Rewash';
+            } elseif ($q->challan_type == "5") {
+                $q->total_shift_qty = $pr_challan_child_general[$q->id]->total_shift_qty ?? null;
+                $q->total_carton_qty = 0;
+                $q->challan_type_name = 'Wash (Outside Sewing)';
             }
             return $q;
         });
@@ -548,6 +552,125 @@ class ChallanController extends Controller
                             'total_plan_target' => 0,
                             'rewash_status' => 1,
                             'rewash_qty' => $order['transfer_qty'],
+                            'e_stl_no' => $order['stl_no'],
+                            'e_order_code' => $order['order_code'],
+                            'e_po_no' => $order['po_no'],
+                            'e_clr_name' => $order['color']
+                        ];
+                        $result = DB::table('daily_productions')->insert($daily_production);
+                        if($result)
+                        {
+                            $total_production_qty += $order['transfer_qty'] ?? 0;
+                        }
+                    }
+
+                }
+                if($total_challan_qty != $total_production_qty)
+                {
+                    DB::rollback();
+                    $data['message'] = 'Challan qty and production qty mismatch!';
+                    return $data;
+                }
+                if (count($pr_challan_child_general) != 0) {
+                    DB::table('mbm_production.pr_challan_child_general')->insert($pr_challan_child_general);
+                }
+            }elseif ($request->challan_type ==  5) {
+                $pr_challan_child_general = [];
+
+                $line_target = DB::table('pt_sewing_daily_line_targets')->where([
+                    'hr_unit_id' => $request->unit,
+                    'production_date' => $request->challan_date,
+                    'opr_id' => 9 //9=Wash
+                ])->first();
+                if(!$line_target)
+                {
+                    $line_floor = unit_wise_wash_line_floor();
+                    $line_target_id = DB::table('pt_sewing_daily_line_targets')->insertGetId([
+                        'hr_unit_id' => $request->unit,
+                        'hr_floor_id' => $line_floor[$request->unit]['hr_line_floor_id'],
+                        'hr_line_id' => $line_floor[$request->unit]['hr_line_id'],
+                        'production_date' => $request->challan_date,
+                        'hour' => 0,
+                        'target_qty' => 0,
+                        'number_worker' => 0,
+                        'plan_target' => 0,
+                        'monthly_target' => 0,
+                        'created_by' => auth()->user()->id,
+                        'updated_by' => auth()->user()->id,
+                        'created_at' => date('Y-m-d H:i:s'),
+                        'updated_at' => date('Y-m-d H:i:s'),
+                        'opr_id' => 9,
+                        'act_hour' => 0,
+                        'act_worker' => 0,
+                        'line_Style_smv' => 0,
+                        'allocated_qty' => 0,
+                         'temp_target_qty' => 0,
+                         'total_man_hrs' => 0,
+                    ]);
+                }else{
+                    $line_target_id = $line_target->id;
+                }
+
+                $total_challan_qty = 0;
+                $total_production_qty = 0;
+                foreach ($request->order as $order) {
+                    $pr_challan_child_general[] = [
+                        'pr_challan_master_id' => $pr_challan_master_id,
+                        'po_id' => $order['po_id'] ?? null,
+                        'order_id' => $order['order_id'] ?? null,
+                        'stl_id' => $order['stl_id'] ?? null,
+                        'clr_id' => $order['clr_id'] ?? null,
+                        'po_qty' => $order['po_qty'] ?? null,
+                        'shift_qty' => $order['transfer_qty'] ?? null,
+                        'reject_qty' => (isset($order['reject_qty']) && $order['reject_qty'] > 0 ? $order['reject_qty'] : 0),
+                        'po_no' => $order['po_no'] ?? null,
+                        'order_code' => $order['order_code'] ?? null,
+                        'stl_no' => $order['stl_no'] ?? null,
+                        'clr_name' => $order['clr_name'] ?? null,
+                        'remarks' => $order['remarks'] ?? null,
+                    ];
+
+                    $total_challan_qty += $order['transfer_qty'] ?? 0;
+                    $dproduction = DailyProduction::where([
+                        'pt_daily_line_target_id' => $line_target_id,
+                        'prod_unit_id' =>$request->unit,
+                        'stl_id' => $order['stl_id'],
+                        'order_id' => $order['order_id'],
+                        'mr_operation_type_id' => 9,
+                        'po_id' => $order['po_id'],
+                        'clr_id' => $order['clr_id'],
+                        'status' => in_array($request->unit,[8,17]) ? 'Out' : 'In',
+                        'prod_date' => $request->challan_date
+                    ])->first();
+
+                    if($dproduction)
+                    {
+                        $newProdQty = $dproduction->prod_qty + ($order['transfer_qty'] ?? 0);
+                        $newRejectQty = $dproduction->reject_qty + (isset($order['reject_qty']) && $order['reject_qty'] > 0 ? $order['reject_qty'] : 0);
+                        $result = $dproduction->update(['prod_qty' => $newProdQty,'reject_qty' => $newRejectQty]);
+                        if($result)
+                        {
+                            $total_production_qty += $order['transfer_qty'] ?? 0;
+                        }
+                    }else{
+                        $daily_production = [
+                            'pt_daily_line_target_id' => $line_target_id,
+                            'hr_unit_id' => $order['hr_unit_id'],
+                            'stl_id' => $order['stl_id'],
+                            'order_id' => $order['order_id'],
+                            'mr_operation_type_id' => 9,
+                            'po_id' => $order['po_id'],
+                            'clr_id' => $order['clr_id'],
+                            'clr_qty' => $order['po_qty'],
+                            'prod_qty' => $order['transfer_qty'],
+                            'defect_qty' => 0,
+                            'reject_qty' => (isset($order['reject_qty']) && $order['reject_qty'] > 0 ? $order['reject_qty'] : 0),
+                            'status' => in_array($request->unit,[8,17]) ? 'Out' : 'In',
+                            'created_by' => auth()->user()->id,
+                            'created_at' => date('Y-m-d H:i:s'),
+                            'prod_date' => $request->challan_date,
+                            'prod_unit_id' => $request->unit,
+                            'total_plan_target' => 0,
                             'e_stl_no' => $order['stl_no'],
                             'e_order_code' => $order['order_code'],
                             'e_po_no' => $order['po_no'],
@@ -1203,7 +1326,7 @@ class ChallanController extends Controller
                     $q->whereIn('a.mr_buyer_b_id',  $input->buyer_id);
                 })
                 ->when(!empty($input->unit_id), function ($q) use ($input) {
-                    if(in_array($input->challan_type,[2,4]) && $input->send_receive == 2)
+                    if(in_array($input->challan_type,[2,4,5]) && $input->send_receive == 2)
                     {
                         $q->whereIn('a.to_unit_id',  $input->unit_id)->where('receive_status',1);
                     }else{
@@ -1216,7 +1339,7 @@ class ChallanController extends Controller
                 ->get();
 
             $challan_master_ids = $challan_master->pluck('id')->all();
-            if(!in_array($input->challan_type,[1,2,4]))
+            if(!in_array($input->challan_type,[1,2,4,5]))
             {
                 $challan_child = DB::table('mbm_production.pr_challan_child as a')
                     ->leftJoin('mr_purchase_order as b', 'a.po_id', 'b.po_id')
@@ -1305,9 +1428,10 @@ class ChallanController extends Controller
             if ($challan_type == 3 || $challan_type == 4) { // 3 => Wash, 4 => Re Wash
                 $purchase_orders = $purchase_orders->where("po.closing_date", NULL)->orWhere("po.closing_date", ">=", $request->challan_date);
             }
-            
+
             $purchase_orders = $purchase_orders->select('po.po_id','po.po_no','po.po_qty','o.order_code','s.stl_no',
-                                                        'po_delivery_country as country_id','b.b_id','b.b_name','po.po_ex_fty')
+                                                        'po_delivery_country as country_id','b.b_id','b.b_name','po.po_ex_fty','o.order_id','s.stl_id',
+                                                        'po.clr_id','po.po_delivery_country as cnt_id','o.unit_id')
                                                         ->get()->keyBy('po_id');
 
             // dd(DB::getQueryLog());
@@ -1405,7 +1529,7 @@ class ChallanController extends Controller
                     'wash_qty' => $q->prod_qty - $washQty,
                     'transfer_qty' => $q->prod_qty - $washQty,
                     'sewing_out_qty' => $q->prod_qty,
-                    'wash_in_qty' => isset($po_wash_in[$q->po_id]) ? $po_wash_in[$q->po_id]->prod_qty : 0,
+                    // 'wash_in_qty' => isset($po_wash_in[$q->po_id]) ? $po_wash_in[$q->po_id]->prod_qty : 0,
                     'reject_qty' => '',
                     'remarks' => ''
                 ];
@@ -1414,7 +1538,7 @@ class ChallanController extends Controller
             // {
             //     $data = $data->where('wash_qty','>',0)->values();
             // }
-        }else{
+        }elseif ($challan_type == 4) {
             if(in_array($unit_id,[8,17]))
             {
                 $query = DB::table('daily_productions as dp')
@@ -1492,6 +1616,39 @@ class ChallanController extends Controller
                     'remarks' => ''
                 ];
             })->where('wash_qty','>',0)->values();
+        }else{
+            $countries = DB::table('mr_country')->whereIn('cnt_id',collect($purchase_orders)->pluck('country_id')->unique()->all())->pluck('cnt_name','cnt_id');
+            $colors = DB::table('mr_material_color')->whereIn('clr_id',collect($purchase_orders)->pluck('clr_id')->unique()->all())
+            ->select('clr_name','clr_id','clr_code','clr_addt_name')->get()
+            ->keyBy('clr_id');
+            $data = collect($purchase_orders)->map(function($q) use ($countries,$colors,$units){
+                $clr = isset($colors[$q->clr_id]) ? $colors[$q->clr_id]->clr_name.($colors[$q->clr_id]->clr_code ? ' | '.$colors[$q->clr_id]->clr_code : '').($colors[$q->clr_id]->clr_addt_name ? ' | '.$colors[$q->clr_id]->clr_addt_name : '') : '';
+                return [
+                    'po_id' => $q->po_id,
+                    'order_id' => $q->order_id,
+                    'stl_id' => $q->stl_id,
+                    'clr_id' => $q->clr_id,
+                    'cnt_id' => $q->cnt_id,
+                    'hr_unit_id' => $q->unit_id,
+                    'prod_unit' => $units[$q->unit_id] ?? null,
+                    'pt_daily_line_target_id' => null,
+                    'b_id' => $q->b_id,
+                    'po_no' => $q->po_no,
+                    'order_code' => $q->order_code,
+                    'stl_no' => $q->stl_no,
+                    'b_name' => $q->b_name,
+                    'po_ex_fty' => $q->po_ex_fty,
+                    'cnt_name' => isset($countries[$q->cnt_id]) ? $countries[$q->cnt_id] : '',
+                    'clr_name' => $clr,
+                    'color' => isset($colors[$q->clr_id]) ? $colors[$q->clr_id]->clr_name : '',
+                    'po_qty' => $q->po_qty,
+                    'wash_qty' => $q->po_qty,
+                    'transfer_qty' => null,
+                    'qty' => $q->po_qty,
+                    'reject_qty' => '',
+                    'remarks' => ''
+                ];
+            })->where('po_qty','>',0)->values();
         }
 
         return response()->json($data);

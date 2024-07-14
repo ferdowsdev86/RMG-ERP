@@ -273,6 +273,10 @@ Route::get('oracle-po-syn', 'OracleDataSynController@po');
 // login access
 Route::post('login-qr-code', 'UserDashboardController@scanQr');
 
+// id card demo access
+Route::get('id-card-access', 'HomeController@outside');
+Route::post('id-card-access-search', 'HomeController@idCardSearch');
+
 
 
 

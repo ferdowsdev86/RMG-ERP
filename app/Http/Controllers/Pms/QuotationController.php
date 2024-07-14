@@ -201,7 +201,7 @@ class QuotationController extends Controller
             'relQuotationItems.relProduct.attributes.attributeOption.attribute',
         ])->where('id',$id)->first();
 
-        if($quotation && in_array($quotation->is_approved,["pre-processing","pending"]))
+        if($quotation && in_array($quotation->is_approved,["pre-processing","pending","halt"]))
         {
             $currencies = Currency::get();
             try {
@@ -2630,8 +2630,21 @@ class QuotationController extends Controller
             // $units = collect(unit_by_id())->where('hr_unit_id','<>',5)->all();
             $users = User::with('employee.department')->get();
             $fund_references = FundReference::get();
+            $countProductDoesntHaveCoa = 0;
+            foreach ($quotation->relQuotationItems as $key => $item) {
+                $account_id = $item->relProduct->inventory_account_id > 0  ? $item->relProduct->inventory_account_id : ($item->relProduct->cwip_asset_account_id > 0 ? $item->relProduct->cwip_asset_account_id : null);
+                $coa_type = $item->relProduct->inventory_account_id > 0  ? 1 : ($item->relProduct->cwip_asset_account_id > 0 ? 2 : '');
+                $item['account_id'] = $account_id;
+                $item['coa_type'] = $coa_type;
+                $item['bg_color'] = '#fff';
+                if(empty($account_id))
+                {
+                    $countProductDoesntHaveCoa++;
+                    $item['bg_color'] = '#ffd5d5';
+                }
+            }
             return view('pms.backend.pages.quotation.generate-po-process',compact('title','quotation','units', 'departments', 'uncommon', 'systemCurrency',
-             'exchangeRate', 'currency', 'same','chartOfAccountsOptions','units','users','project_id','fund_references'));
+             'exchangeRate', 'currency', 'same','chartOfAccountsOptions','units','users','project_id','fund_references','countProductDoesntHaveCoa'));
 
         }catch(\Throwable $th){
             return $this->backWithError($th->getMessage());
@@ -2814,7 +2827,6 @@ class QuotationController extends Controller
     }
 
     public function generatePoStore(Request $request){
-
         $this->validate($request, [
             'quotation_id' => ['required'],
             'po_qty' => ['required'],
@@ -2861,6 +2873,7 @@ class QuotationController extends Controller
             $po_data->po_date = date('Y-m-d',strtotime($request->po_date));
             $po_data->remarks = $request->remarks;
             $po_data->cost_centre_id = $request->cost_centre_id;
+            $po_data->type = $request->type;
             $po_data->save();
             $poSubTotal = 0;
             $poVat = 0;
@@ -2898,6 +2911,7 @@ class QuotationController extends Controller
                     $po_items->coa_type = isset($request->coa_type[$values->product_id]) ? $request->coa_type[$values->product_id] : 1;
                     $po_items->inventory_account_id = $po_items->coa_type ==  1 ? $request->account_id[$values->product_id] : '';
                     $po_items->cwip_asset_account_id = $po_items->coa_type ==  2 ? $request->account_id[$values->product_id] : '';
+                    $po_items->service_account_id = $po_items->coa_type ==  3 ? $request->account_id[$values->product_id] : '';
                     $po_items->save();
 
                     //update latest product price

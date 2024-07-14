@@ -1,0 +1,1610 @@
+<template>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-info">
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-sm-12 col-md-6">
+                            <div class="btn-group" role="group">
+                                <button id="per-page-dropdown" type="button"
+                                    class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown"
+                                    aria-haspopup="true" aria-expanded="false">
+                                    {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
+                                    <a v-for="(show_per_page, show_per_page_index) in showPerPage"
+                                        :key="show_per_page_index" class="dropdown-item"
+                                        @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
+                                </div>
+                            </div>
+                            <a href="javascript:void(0)" @click.prevent="refreshTable"
+                                class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh </a>
+                        </div>
+
+                        <div class="col-sm-12 col-md-6"
+                            style="display: flex;justify-content: end;align-items: baseline;">
+                            <div class="form-group mr-3">
+
+                                <button class="btn btn-primary btn-sm" @click="addNew">
+                                    <i class="las la-plus-circle"></i> Add New
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+                    <br />
+                    <template>
+                        <div class="row">
+                            <div class="col-sm-12 col-md-12">
+                                <div class="table-container">
+                                    <table class="table table-bordered table-sm" id="app-table">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center table-title" v-for="(column, index) in options.columns" :key="index">
+                                                    <template v-if="column.orderable && index == 1">
+                                                        <v-select
+                                                            :options="types"
+                                                            label="key"
+                                                            :placeholder="column.title"
+                                                            class="table-select text-custom"
+                                                                        :reduce="(t) => t.value"
+
+                                                            v-model="options.filter.type"
+                                                        ></v-select>
+                                                    </template>
+                                                    <template v-else-if="column.orderable && index == 2">
+                                                        <v-select
+                                                            :options="attributes.units"
+                                                            label="hr_unit_short_name"
+                                                            :placeholder="column.title"
+                                                            class="table-select text-custom"
+                                                                        :reduce="(unit) => unit.hr_unit_id"
+
+                                                            v-model="options.filter.unit_id"
+                                                        ></v-select>
+                                                    </template>
+                                                    <template v-else-if="column.orderable && index == 3">
+                                                        <input type="text" name="filter" id="filter_ss_no" v-model="options.filter.ss_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+
+                                                    </template>
+                                                    <template v-else-if="column.orderable && index == 4">
+                                                        <v-select
+                                                            :options="Object.values(attributes.buyers)"
+                                                            label="b_name"
+                                                            :placeholder="column.title"
+                                                            class="table-select text-custom"
+                                                                        :reduce="(b) => b.b_id"
+                                                            v-model="options.filter.buyer_id"
+                                                        ></v-select>
+                                                    </template>
+                                                    <template v-else-if="column.orderable && index == 5">
+                                                        <div class="btn-group column-hide-show" role="group">
+                                                            <a id="per-page-dropdown" type="button" class="dropdown-toggle bg-white text-custom" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                {{ column.title }} <i class="fa fa-calendar"></i>
+                                                            </a>
+                                                            <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px;width:250px;">
+                                                                <div class="dropdown-item">
+                                                                    <div class="row">
+                                                                        <div class="col-md-3">
+                                                                            <label for="from" class="text-dark" style="font-weight: bold;">From:</label>
+                                                                        </div>
+                                                                        <div class="col-md-9 text-right">
+                                                                            <input type="date" id="from" name="from" v-model="options.filter.from_date">
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="row my-2">
+                                                                        <div class="col-md-3">
+                                                                            <label for="to" class="text-dark" style="font-weight: bold;">To:</label>
+                                                                        </div>
+                                                                        <div class="col-md-9 text-right">
+                                                                            <input type="date" id="to" name="to" v-model="options.filter.to_date">
+                                                                        </div>
+                                                                    </div>
+                                                                    <button class="btn btn-sm btn-success float-left" type="button" @click="refreshTable()">Clear</button>
+                                                                    <button class="btn btn-sm btn-primary float-right" type="button" @click="getListData()">Submit</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </template>
+                                                    <template v-else>
+                                                        {{ column.title }}
+                                                    </template>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <loader v-if="options.loader" :columns="options.columns" />
+                                            <tr v-else v-for="(row, row_index) in options.responseData"
+                                                :key="row_index">
+                                                <td :style="`text-align:${column.textAlign}`"
+                                                    v-for="(column, column_index) in options.columns"
+                                                    :key="column_index">
+                                                    <template v-if="column.type === 'sl'">
+                                                        {{ (parseInt(row_index) + parseInt(1)) }}
+                                                    </template>
+                                                    <template v-else-if="column.type === 'text'">
+                                                        <template v-if="column.key === 'unit_name'">
+                                                            {{ row.unit_id ? attributes.units.find(unit => parseInt(unit.hr_unit_id) === parseInt(row.unit_id)).hr_unit_short_name : null }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'type'">
+                                                            <button type="button" class="btn btn-sm btn-outline-success" v-if="parseInt(row.type) === 1">CS Sample</button>
+                                                            <button type="button" class="btn btn-sm btn-outline-dark" v-if="parseInt(row.type) === 2">Non CS Sample</button>
+                                                        </template>
+                                                        <template v-else-if="column.key === 'b_name'">
+                                                            {{ row.buyer_id ? Object.values(attributes.buyers).find(b => parseInt(b.b_id) === parseInt(row.buyer_id)).b_name : 'N/A' }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'total_qty'">
+                                                            {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.total_qty) }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'total_fob'">
+                                                            {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.total_fob) }}
+                                                        </template>
+                                                        <template v-else-if="column.key === 'total_value'">
+                                                            {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.total_value) }}
+                                                        </template>
+                                                        <!-- <template v-else-if="column.key === 'type'">
+                                                            <span v-if="parseInt(row.type) === 1"  class="badge badge-primary">Official</span>
+                                                            <span v-else class="badge badge-warning">Unofficial</span>
+                                                        </template> -->
+                                                        <template v-else-if="column.key === 'status'">
+                                                            <span v-if="parseInt(row.status) === 1"  class="badge badge-danger">Closed</span>
+                                                            <span v-else class="badge badge-success">Open</span>
+                                                        </template>
+                                                        <template v-else>
+                                                            {{ row[column.key] }}
+                                                        </template>
+                                                    </template>
+                                                    <template v-else-if="column.type === 'link'">
+                                                        <a :href="column.url">{{ row[column.key] }}</a>
+                                                    </template>
+                                                    <template v-else-if="column.type === 'object'">
+                                                        {{ column.modifier(row[column.key], row) }}
+                                                    </template>
+
+                                                    <template v-else-if="column.type === 'action'">
+                                                        <div class="btn-group">
+                                                            <a type="button" data-toggle="dropdown" aria-haspopup="true"
+                                                                aria-expanded="true" title="Action"
+                                                                @click.prevent="closeAction">
+                                                                <i class="las la-cog icon-action action-icon-group"></i>
+                                                            </a>
+                                                            <div class="dropdown-menu dropdown-button-menu">
+                                                                <a v-if="parseInt(row.dn_status) !== 1" type="button"
+                                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="editItem(row,options.responseData.indexOf(row))"><i
+                                                                        class="ace-icon fa fa-edit text-primary bigger-120"></i>
+                                                                    <span class="text-black">Edit</span>
+                                                                </a>
+                                                                <a  type="button"
+                                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="viewItem(row)"><i
+                                                                        class="ace-icon fa fa-eye text-warning bigger-120"></i>
+                                                                    <span class="text-black">View</span>
+                                                                </a>
+                                                            </div>
+                                                        </div>
+                                                        <!-- </center> -->
+                                                    </template>
+                                                    <template v-else-if="column.type === 'custom-html'">
+                                                        <span :class="column.className"
+                                                            v-html="column.modifier(row[column.key], row)"></span>
+                                                    </template>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row row-pagination pt-3" v-if="options.loader === false">
+                            <div class="col-sm-12 col-md-12 d-flex justify-content-center">
+                                <nav aria-label="Page navigation example">
+                                    <ul class="pagination justify-content-end">
+                                        <li class="page-item"
+                                            :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                            <a class="page-link" @click.prevent="getListData(options.links.first)"> <i
+                                                    class="las la-angle-double-left"></i> First </a>
+                                        </li>
+                                        <li class="page-item"
+                                            :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                            <a class="page-link" @click.prevent="getListData(options.links.prev)"
+                                                title="Previous">
+                                                <i class="las la-angle-left"></i>
+                                            </a>
+                                        </li>
+
+                                        <template v-for="(pagination, pagination_index) in options.links.pagination_links">
+                                            <li class="page-item"
+                                                :class="[pagination.active === true ? 'active' : (pagination.url === null ? 'disabled' : '')]">
+                                                <a class="page-link" @click.prevent="getListData(pagination.url)">
+                                                    {{ pagination.label }}
+                                                </a>
+                                            </li>
+                                        </template>
+
+                                        <li class="page-item"
+                                            :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                            <a class="page-link" title="Next"
+                                                @click.prevent="getListData(options.links.next)">
+                                                <i class="las la-angle-right"></i>
+                                            </a>
+                                        </li>
+                                        <li class="page-item"
+                                            :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                            <a class="page-link" @click.prevent="getListData(options.links.last)"> Last
+                                                <i class="las la-angle-double-right"></i> </a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        </div>
+
+                    </template>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- Start :: Sample Shipment Entry Form Modal -->
+        <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white text-left">
+                        <div class="col-md-5 d-flex">
+                            <a class="view prev_btn-job text-white" @click="dialog = false" title="Hide Modal">
+                                <i class="las la-chevron-right text-white" style="border: 1px solid #ffffff;"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize text-white"
+                                id="modal-title-right">{{ modalTitle }}</h5>
+                        </div>
+                    </div>
+                    <div class="modal-body" style="padding: 0px 15px;">
+                        <div class="container-fluid pt-3" style="padding-bottom: 100px;">
+                            <div class="row"  style="display: grid;" :style="fields.id ? 'grid-template-columns: repeat(5, 1fr);' : 'grid-template-columns: repeat(5, 1fr);'">
+                                <div class="col mb-3">
+                                    <div class="form-group has-float-label has-required">
+                                        <v-select v-model="fields.type" :disabled="fields.id ? true : false"
+                                            :options="types" label="key"
+                                            :reduce="(t) => t.value" id="type"
+                                            placeholder="Select Please">
+                                        </v-select>
+                                        <label for="type">Sample Type</label>
+                                        <small v-if="errors.type" class="text-danger">{{ errors.type[0] }}</small>
+                                    </div>
+                                </div>
+                                <div class="col mb-3">
+                                    <div class="form-group has-float-label has-required">
+                                        <v-select v-model="fields.unit_id" :disabled="fields.id ? true : false"
+                                            :options="Object.values(attributes.units)" label="hr_unit_short_name"
+                                            :reduce="(unit) => unit.hr_unit_id" id="unit_id"
+                                            placeholder="Select Please">
+                                        </v-select>
+                                        <label for="unit_id">Unit</label>
+                                        <small v-if="errors.unit_id" class="text-danger">{{ errors.unit_id[0] }}</small>
+                                    </div>
+                                </div>
+                                <div class="col mb-3"  style="position:relative;">
+                                    <div class="form-group has-float-label has-required">
+                                        <input type="text" v-model="fields.ss_no"  :disabled="fields.id ? true : false" class="form-control" id="reference_code">
+                                        <label for="reference_code">Sample Shipment No</label>
+                                        <small v-if="errors.ss_no" class="text-danger">{{ errors.ss_no[0] }}</small>
+                                    </div>
+                                    <i class="fa fa-refresh generatebtn" @click="generateDebitNoteNo" v-if="!fields.id"></i>
+                                </div>
+
+                                <div class="col mb-3">
+                                    <div class="form-group has-float-label has-required">
+                                        <v-select v-model="fields.buyer_id"
+                                            :options="Object.values(attributes.buyers)"
+                                            label="b_name" :reduce="(b) => b.b_id" id="buyer_id"
+                                            placeholder="Select Please">
+                                        </v-select>
+                                        <label for="buyer_id">Buyer</label>
+                                        <small v-if="errors.buyer_id" class="text-danger">{{ errors.buyer_id[0] }}</small>
+                                    </div>
+                                </div>
+
+                                <div class="col mb-3">
+                                    <div class="form-group has-float-label has-required">
+                                        <input type="date" v-model="fields.sample_date" class="form-control"
+                                             id="sample_date">
+                                        <label for="sample_date">Date</label>
+                                        <small v-if="errors.sample_date"
+                                            class="text-danger">{{ errors.sample_date[0] }}</small>
+                                    </div>
+                                </div>
+
+
+                                <div class="col mb-3" v-if="fields.id">
+                                    <div class="form-group has-float-label">
+                                        <v-select v-model="fields.status"
+                                            :options="status"
+                                            label="key" :reduce="(t) => t.value" id="type"
+                                            placeholder="Select Please">
+                                        </v-select>
+                                        <label for="status">Status</label>
+                                        <small v-if="errors.status" class="text-danger">{{ errors.status[0] }}</small>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="row">
+
+                                <div class="col-md-12 table-responsive" style="max-height: calc(100vh - 250px);">
+                                    <table class="table table-sm table-bordered">
+                                        <thead>
+                                            <tr class="bg-primary sticky-head">
+                                                <th class="text-center">SL</th>
+                                                <th class="text-center">Style</th>
+                                                <th class="text-center">Order</th>
+                                                <template v-if="fields.type && fields.type === 1">
+                                                    <th class="text-center">PO No</th>
+                                                    <th class="text-center">Country</th>
+                                                    <th class="text-center">Color</th>
+                                                </template>
+                                                <th class="text-center">Delivery Date</th>
+                                                <th class="text-center">Quantity</th>
+                                                <th class="text-center" style="width:100px;">FOB</th>
+                                                <th class="text-center">Value ($)</th>
+                                                <th class="text-center"><button class="btn btn-danger btn-sm" @click="removeAllOrder()" title="Remove All"><i class="fa fa-trash"></i></button></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-if="fields.order_list.length > 0">
+                                                <tr v-for="(data,i) in fields.order_list" :key="i">
+                                                    <td class="text-center">{{ i+1 }}</td>
+                                                    <td class="text-center">{{ data.stl_no }}</td>
+                                                    <td class="text-center">{{ data.order_code }}</td>
+                                                    <template v-if="fields.type && fields.type === 1">
+                                                        <td class="text-center">{{ data.po_no }}</td>
+                                                        <td class="text-center">{{ data.cnt_name }}</td>
+                                                        <td class="text-center">{{ data.clr_name }}</td>
+                                                    </template>
+                                                    <td class="text-center" style="white-space: nowrap;">{{ dateFormat(data.delivery_date) }}</td>
+                                                    <td class="text-center">{{ data.qty }}</td>
+                                                    <td class="text-center">
+                                                        <input type="text" @input="setValue(data,i)" v-model="data.fob" :id="`fob_${fields.type === 1 ? data.po_id : data.order_id}`" class="form-control text-right">
+                                                    </td>
+                                                    <td class="text-right">
+                                                        {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(data.value) }}
+                                                    </td>
+                                                    <td class="text-center"><button class="btn btn-danger btn-sm" @click="removeOrder(data,i)"><i class="fa fa-trash"></i></button></td>
+                                                </tr>
+
+                                            </template>
+                                            <tr class="sticky-footer">
+                                                    <td class="text-center"><button type="button" class="btn btn-warning btn-sm" @click="showOrderModal()"><i class="fa fa-th-list"></i></button></td>
+                                                    <td :colspan="fields.type && fields.type === 1 ? 6 : 3" class="text-right"><b>Total</b></td>
+                                                    <td class="text-center"><b>{{ new Intl.NumberFormat('en-IN').format(fields.total_qty) }}</b></td>
+                                                    <td class="text-center"></td>
+                                                    <td class="text-right"><b>{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(fields.total_value) }}</b></td>
+                                                    <td></td>
+                                                </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                            @click="dialog = false"><i class="las la-times"></i> Close</button>
+                        <button type="button" class="btn btn-sm btn-primary" @click="fields.id ? update() : save()" :disabled="btnDisable"><i
+                                v-if="btnLoader" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-save"></i>
+                            {{fields.id ? 'Update' : 'Save'}}</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+         <!-- End :: Sample Shipment Entry Form Modal -->
+
+         <!-- Start :: Order Selection Modal -->
+         <div id="splTrack-modal" v-if="orderModal" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
+            <div role="document" class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">Order List</h4>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="padding: 0px 15px;">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="row">
+                                        <div class=" my-3" :class="fields.type && fields.type === 1 ? 'col-md-2' : 'col-md-3'">
+                                            <div class="form-group has-float-label">
+                                                <input type="text" v-model="search.stl_no" class="form-control" id="stl_no">
+                                                <label for="expiry_date">Style No.</label>
+                                            </div>
+                                        </div>
+                                        <div class="my-3" :class="fields.type && fields.type === 1 ? 'col-md-2' : 'col-md-3'">
+                                            <div class="form-group has-float-label">
+                                                <input type="text" v-model="search.order_code" class="form-control" id="order_code">
+                                                <label for="expiry_date">Order No.</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2 my-3" v-if="fields.type && fields.type === 1">
+                                            <div class="form-group has-float-label">
+                                                <input type="text" v-model="search.po_no" class="form-control" id="order_code">
+                                                <label for="expiry_date">PO No.</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 py-3">
+                                            <div class="form-group has-float-label">
+                                                <label>Date</label>
+                                                <div class="custom-input-div">
+                                                    <input class="form-control float-right" id="from_date" type="date" placeholder="From Delivery Date" v-model="search.from_date" style="height: 28px !important;margin-right: 5px;margin-top: 5px;" />
+                                                    <input class="form-control float-right" id="to_date" type="date" placeholder="To Delivery Date" v-model="search.to_date" style="height: 28px !important;margin-top: 5px;"  />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 my-3">
+                                            <div class="form-group has-float-label">
+                                                <button type="button" class="btn btn-sm btn-outline-success mr-3" @click="searchOrder"><i class="fa fa-search"></i></button>
+                                                <button type="button" class="btn btn-sm btn-outline-danger" title="Reset All" @click="resetOrder"><i class="fa fa-refresh"></i></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12" style="max-height: 500px;overflow-y: scroll;">
+                                    <table class="table table-sm table-bordered">
+                                        <thead>
+                                            <tr class="bg-primary sticky-head">
+                                                <th class="text-center">
+                                                    <div class="custom-control custom-checkbox">
+                                                        <input type="checkbox" class="custom-control-input" id="select_all" v-model="selectAll" @click="select_all()">
+                                                        <label class="custom-control-label" for="select_all"></label>
+                                                    </div>
+                                                </th>
+                                                <th class="text-center">Style</th>
+                                                <th class="text-center">Order</th>
+                                                <template v-if="fields.type && fields.type === 1">
+                                                    <th class="text-center">PO No</th>
+                                                    <th class="text-center">Country</th>
+                                                    <th class="text-center">Color</th>
+                                                </template>
+                                                <th class="text-center">Delivery Date</th>
+                                                <th class="text-center">Quantity</th>
+                                                <th class="text-center">FOB</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-if="orderLoader">
+                                                <tr><td :colspan="fields.type && fields.type === 1 ? 9 : 6" class="text-center"><i class="fa fa-spin fa-spinner fa-3x text-primary"></i></td></tr>
+                                            </template>
+
+                                            <template v-else>
+                                                <template v-if="orderData.length > 0">
+                                                    <tr v-for="(data,i) in orderData" :key="i">
+                                                        <td class="text-center">
+                                                            <div class="custom-control custom-checkbox">
+                                                                <input type="checkbox" class="custom-control-input" :id="`select_all_${fields.type === 1 ? data.po_id : data.order_id}`" @change="select_single_item()" v-model="selectedData" :value="data">
+                                                                <label class="custom-control-label" :for="`select_all_${fields.type === 1 ? data.po_id : data.order_id}`"></label>
+                                                            </div>
+                                                        </td>
+                                                        <td class="text-center">{{ data.stl_no }}</td>
+                                                        <td class="text-center">{{ data.order_code }}</td>
+                                                        <template v-if="fields.type && fields.type === 1">
+                                                            <td class="text-center">{{ data.po_no }}</td>
+                                                            <td class="text-center">{{ data.cnt_name }}</td>
+                                                            <td class="text-center">{{ data.clr_name }}</td>
+                                                        </template>
+                                                        <td class="text-center" style="white-space: nowrap;">{{ dateFormat(data.delivery_date) }}</td>
+                                                        <td class="text-center">{{ data.qty }}</td>
+                                                        <td class="text-center">{{ data.fob }}</td>
+
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="border-top: 1px solid #d7dbda;padding: 10px 30px;text-align: right;">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="orderModal = false">Close</button>
+                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="addOrder()">Confirm</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- End ::Order Selection Modal -->
+        <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false" />
+    </div>
+</template>
+
+<script>
+import moment from 'moment';
+import ViewModal from './ViewModal.vue';
+export default {
+    name:'SampleShipment',
+    components:{
+        ViewModal
+    },
+    data() {
+        return {
+            loader:false,
+            btnLoader:false,
+            btnDisable:false,
+            dialog: false,
+            viewModal: false,
+            orderModal: false,
+            orderLoader:false,
+            orderData:[],
+            order_id:'',
+            modalType:'Add',
+            modalTitle:'',
+            fields:{},
+            billData:{},
+            viewData:{},
+            receiveData:{},
+            errors:{},
+            selectedData:[],
+            selectAll:false,
+            status:[{key:'Open',value:0},{key:'Close',value:1}],
+            editIndex:'',
+            total_principle_amount:'',
+            delayTimeout:null,
+            top: "0px",
+            left: "0px",
+            defaultOrder: "",
+            checkPerPage: "",
+            oldRowIndex: "",
+            showPerPage: [10, 15, 25, 50, 100, "All"],
+            dataUrl: window.location.origin + "/merch/sample-shipment-data",
+            options: {
+                loader: false,
+                title: "Custom Datatable",
+                responseData: [],
+                columns: [
+                    {
+                        title: "SL",
+                        type: "sl",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Unit",
+                        type: "text",
+                        key: 'unit_name',
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Sample Type",
+                        type: "text",
+                        key: 'type',
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Debit Note No",
+                        type: "text",
+                        key: 'ss_no',
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Buyer",
+                        type: "text",
+                        key: 'b_name',
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Date",
+                        type: "text",
+                        key: "sample_date",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Total Qty",
+                        type: "text",
+                        key: "total_qty",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'right'
+                    },
+                    {
+                        title: "Total FOB",
+                        type: "text",
+                        key: "total_fob",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'right'
+                    },
+                    {
+                        title: "Total Value ($)",
+                        type: "text",
+                        key: "total_value",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'right'
+                    },
+                    {
+                        title: "Status",
+                        type: "text",
+                        key: "status",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
+
+                    {
+                        title: "Action",
+                        type: "action",
+                        key: "actions",
+                        isVisible: true,
+                        orderable: false,
+                        componentName: "action-button",
+                        textAlign:'center'
+                    },
+                ],
+                meta: {},
+                links: {},
+                request: {
+                    per_page: 15,
+                    search: "",
+                    orderBy: "",
+                    orderDir: "",
+                },
+                exports: {
+                    csv: "",
+                    excel: "",
+                    pdf: "",
+                    print: "",
+                },
+                filter: {
+                    unit_id:'',
+                    ss_no:'',
+                    buyer_id:'',
+                    from_date:'',
+                    to_date:'',
+                    type:''
+                },
+            },
+            search:{
+                stl_no:'',
+                order_code:'',
+                from_date:'',
+                to_date:'',
+                b_id:'',
+                unit_id:'',
+                type:'',
+            },
+            types:[
+                {key:'CS Sample',value:1},
+                {key:'Non CS Sample',value:2}
+            ]
+        };
+    },
+    props: ['attributes'],
+    created() {
+
+    },
+    mounted() {
+        this.getListData();
+    },
+
+    watch: {
+        "options.request.per_page": function () {
+            this.getListData();
+        },
+        "options.request.search": function () {
+
+            clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    this.getListData();
+                }, 700);
+        },
+        "options.filter.ss_no": function () {
+                this.getListData();
+            },
+        "options.filter.unit_id": function () {
+                this.getListData();
+            },
+        "options.filter.buyer_id": function () {
+                this.getListData();
+            },
+
+    },
+
+    methods: {
+        //Start::DataTable
+        async getListData(url) {
+            this.options.loader = true;
+            this.options.responseData = [];
+            this.options.meta = {};
+            this.options.links = {};
+            await axios
+                .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
+                .then((res) => {
+                    this.options.responseData = res.data.data;
+                    this.options.links = res.data.links;
+                    this.options.meta = res.data.meta;
+                    this.options.loader = false;
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+        },
+        setOrderable(orderBy, orderDir) {
+            this.options.request.orderBy = orderBy;
+            this.options.request.orderDir = orderDir;
+            this.getListData();
+        },
+        loadPerPageData(value) {
+            this.checkPerPage = value;
+            this.options.request.per_page = value === "All" ? this.options.meta.total : value;
+        },
+
+        refreshTable() {
+            this.options.request.search = "";
+            for (let keyIndex in this.options.filter) {
+                if (this.options.filter.hasOwnProperty(keyIndex)) {
+                    if (keyIndex === "status") {
+                        this.options.filter[keyIndex] = 1;
+                    } else {
+                        this.options.filter[keyIndex] = "";
+                    }
+                }
+            }
+            this.getListData();
+        },
+        orderable(column) {
+            if (this.defaultOrder === "") {
+                this.defaultOrder = "desc";
+                this.setOrderable(column.key, this.defaultOrder);
+            } else if (this.defaultOrder === "desc") {
+                this.defaultOrder = "asc";
+                this.setOrderable(column.key, this.defaultOrder);
+            } else {
+                this.defaultOrder = "";
+                this.setOrderable(column.key, this.defaultOrder);
+            }
+        },
+        openDropDown(row_index) {
+            this.closeAction();
+            this.$nextTick(function () {
+                let e = event;
+                $("#open-dropdown-" + row_index).css({ left: e.pageX - 0, top: e.pageY - 300 });
+            });
+
+            document.getElementById("open-dropdown-" + row_index).classList.toggle("show");
+        },
+        closeAction() {
+            let dropdownCollection = document.getElementsByClassName("dropdown-menu-right");
+            for (let i = 0; i < dropdownCollection.length; ++i) {
+                let item = dropdownCollection[i];
+                item.classList.remove("show");
+            }
+        },
+        //End::DataTable
+        select_all()
+        {
+            this.selectAll = !this.selectAll;
+            this.selectedData = [];
+            if(this.selectAll)
+            {
+                this.selectedData = this.orderData;
+            }
+        },
+        select_single_item()
+        {
+            this.selectAll = this.selectedData.length === this.orderData.length ? true : false;
+        },
+        setOrderValue(data)
+        {
+            data.value = data.fob > 0 ? parseFloat(data.fob * data.qty).toFixed(2) : 0;
+            this.calculateTotal();
+        },
+        addOrder()
+        {
+            Object.values(this.selectedData).forEach((item) => {
+                this.fields.order_list.push(item);
+            });
+            this.selectedData = [];
+            this.orderData    = [];
+            this.selectAll    = false;
+            this.orderModal   = false;
+            this.calculateTotal();
+        },
+        removeAllOrder()
+        {
+            if(confirm('Are sure to remove all orders?'))
+            {
+                this.fields.order_list = [];
+                this.calculateTotal();
+            }
+        },
+        removeOrder(data,index)
+        {
+            if(confirm(`Are sure to remove order ${data.order_code}?`))
+            {
+                this.fields.order_list.splice(index,1);
+                this.calculateTotal();
+            }
+        },
+        resetForm()
+        {
+            this.orderData = [];
+            this.order_id = '';
+            this.fields = {
+                id:'',
+                type:'',
+                unit_id: '',
+                ss_no: '',
+                sample_date: '',
+                buyer_id:'',
+                total_qty:'',
+                total_fob:'',
+                total_value:'',
+                order_list:[]
+            };
+        },
+        selectOrder()
+        {
+            if(this.order_id && this.orderData.length > 0)
+            {
+                const order = this.orderData.find((order) => parseInt(order.order_id) === parseInt(this.order_id));
+                if(!this.fields.order_list.some(ord => parseInt(ord.order_id) === parseInt(order.order_id)))
+                {
+                    this.fields.order_list.push(order);
+                    this.order_id = '';
+                }else{
+                    $.notify('This order already added in list','error');
+                }
+                this.calculateTotal();
+            }
+        },
+        setValue(data,i)
+        {
+            data.value = (parseFloat(data.qty) * parseFloat(data.fob)).toFixed(2);
+            this.calculateTotal();
+        },
+        calculateTotal()
+        {
+            this.fields.total_qty = this.fields.order_list.reduce((total,order) => parseFloat(total) + parseFloat(order.qty||0),0);
+            this.fields.total_fob = (this.fields.order_list.reduce((total,order) => parseFloat(total) + parseFloat(order.value||0),0)/this.fields.order_list.reduce((total,order) => parseFloat(total) + parseFloat(order.qty||0),0)).toFixed(4);
+            this.fields.total_value = this.fields.order_list.reduce((total,order) => parseFloat(total) + parseFloat(order.value||0),0);
+        },
+        addNew()
+        {
+            this.resetForm();
+            this.btnLoader=false;
+            this.btnDisable=false;
+            this.dialog = true;
+            this.modalType = 'Add';
+            this.modalTitle = 'Add Debit Note';
+        },
+        async save()
+        {
+            if(this.btnDisable)
+            {
+                return;
+            }
+            let flag = false;
+            if(!this.fields.type)
+            {
+                flag = true;
+                $.notify('Sample Type is required','error');
+            }
+            if(!this.fields.unit_id)
+            {
+                flag = true;
+                $.notify('Unit is required','error');
+            }
+            if(!this.fields.ss_no)
+            {
+                flag = true;
+                $.notify('Debit Note no is required','error');
+            }
+            if(!this.fields.buyer_id)
+            {
+                flag = true;
+                $.notify('Buyer is required','error');
+            }
+
+            if(!this.fields.sample_date)
+            {
+                flag = true;
+                $.notify('Date is required','error');
+            }
+
+            if(this.fields.order_list.length === 0)
+            {
+                flag = true;
+                $.notify('Please select order','error');
+            }
+
+            if(!flag)
+            {
+                this.errors = {};
+                this.btnDisable = true;
+                this.btnLoader = true;
+
+                await axios.post('/merch/sample-shipment',this.fields)
+                .then(res => {
+                    this.btnLoader = false;
+                    this.btnDisable = false;
+                    $.notify(res.data.message,res.data.status);
+                    if(res.data.status === 'success')
+                    {
+                        this.getListData();
+                        this.resetForm();
+                        this.dialog = false;
+                    }else{
+                        this.errors = res.data.hasOwnProperty('errors') ? res.data.errors : {};
+                    }
+                })
+                .catch(err=>{
+                    console.log(err);
+                });
+            }
+
+
+        },
+
+        async editItem(data,index)
+        {
+            this.orderData = [];
+            this.btnLoader=false;
+            this.btnDisable=false;
+            this.editIndex = index;
+            this.fields = {...data,order_list:[]};
+            this.fields.type = parseInt(data.type);
+            this.fields.unit_id = parseInt(data.unit_id);
+            this.fields.status = parseInt(data.status);
+            await axios.get(`/merch/sample-shipment/${this.fields.id}`)
+            .then(res => {
+                this.fields.order_list = res.data.order_list;
+            })
+            .catch(err=>{
+                console.log(err);
+            });
+            this.dialog = true;
+            this.modalType = 'Edit';
+            this.modalTitle = `Sample Shipment ${data.ss_no} Edit`;
+        },
+        async update()
+        {
+            if(this.btnDisable)
+            {
+                return;
+            }
+            let flag = false;
+            if(!this.fields.type)
+            {
+                flag = true;
+                $.notify('Sample Type is required','error');
+            }
+            if(!this.fields.unit_id)
+            {
+                flag = true;
+                $.notify('Unit is required','error');
+            }
+            if(!this.fields.ss_no)
+            {
+                flag = true;
+                $.notify('Contract no is required','error');
+            }
+            if(!this.fields.buyer_id)
+            {
+                flag = true;
+                $.notify('Supplier is required','error');
+            }
+
+            if(!this.fields.sample_date)
+            {
+                flag = true;
+                $.notify('Contract date is required','error');
+            }
+
+            if(this.fields.order_list.length === 0)
+            {
+                flag = true;
+                $.notify('Please select order','error');
+            }
+
+            if(!flag)
+            {
+                this.errors = {};
+                this.btnDisable = true;
+                this.btnLoader = true;
+
+                await axios.patch(`/merch/sample-shipment/${this.fields.id}`,this.fields)
+                .then((res) => {
+                    this.btnLoader = false;
+                    this.btnDisable = false;
+                    $.notify(res.data.message,res.data.status);
+                    if(res.data.status === 'success')
+                    {
+                        this.getListData();
+                        this.resetForm();
+                        this.dialog = false;
+                    }else{
+                        this.errors = res.data.hasOwnProperty('errors') ? res.data.errors : {};
+                    }
+                })
+                .catch(err=>{
+                    console.log(err);
+                });
+            }
+        },
+
+        async viewItem(data){
+            this.viewData = {...data,order_list:[]};
+            this.viewData.unit_id = parseInt(data.unit_id);
+            this.viewData.status = parseInt(data.status);
+            await axios.get(`/merch/sample-shipment/${this.viewData.id}`)
+            .then(res => {
+                this.viewData.order_list = res.data.order_list;
+            })
+            .catch(err=>{
+                console.log(err);
+            });
+            this.viewModal = true;
+        },
+
+
+        dateFormat(date)
+        {
+            return moment(date).format('DD-MMM-YYYY');
+        },
+
+        searchOrder() {
+            if (this.search.stl_no || this.search.order_code || this.search.po_no || this.search.from_date || this.search.to_date) {
+                this.orderData = [];
+                this.orderLoader = true;
+                axios.post(`/merch/sample-shipment-order-list`,this.search)
+                    .then((response) => {
+                        this.orderData = response.data;
+                        this.orderLoader = false;
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    });
+
+            }
+
+        },
+        resetOrder()
+        {
+            this.orderData = [];
+            this.search = {
+                stl_no:'',
+                order_code:'',
+                from_date:'',
+                to_date:'',
+                b_id:'',
+                type:''
+            };
+        },
+        generateDebitNoteNo()
+        {
+            if(this.fields.unit_id)
+            {
+                const length = 10;
+                const currentDate = new Date();
+                const year = currentDate.getFullYear().toString().slice(-2);
+                const month = (currentDate.getMonth() + 1).toString().padStart(2, '0');
+                const date = currentDate.getDate().toString().padStart(2, '0');
+
+                const characters = '0123456789';
+                let result = year + month + date;
+
+                for (let i = result.length; i < length; i++) {
+                    const randomIndex = Math.floor(Math.random() * characters.length);
+                    result += characters.charAt(randomIndex);
+                }
+                this.fields.ss_no = (this.attributes.units.find(unit => parseInt(unit.hr_unit_id) === parseInt(this.fields.unit_id)).hr_unit_short_name).replace(/-/g, '')+'-SS-'+result;
+            }else{
+                $.notify("Please select unit","error");
+            }
+
+        },
+
+        showOrderModal(){
+            let flag = false;
+            if(!this.fields.type)
+            {
+                flag = true;
+                $.notify("Please select sample type","error");
+            }
+            if(!this.fields.unit_id)
+            {
+                flag = true;
+                $.notify("Please select unit","error");
+            }
+            if(!this.fields.buyer_id)
+            {
+                flag = true;
+                $.notify("Please select buyer","error");
+            }
+            if(!flag)
+            {
+                this.orderModal = true;
+                this.resetOrder();
+                this.search.unit_id = this.fields.unit_id;
+                this.search.b_id = this.fields.buyer_id;
+                this.search.type = this.fields.type;
+            }
+        }
+
+    }
+}
+</script>
+
+<style scoped>
+.report-header{display: none;}
+.wd100{width: 100px !important;}
+.form-control{
+    height: 35px !important;
+}
+.form-group label{
+    color:black !important;
+}
+
+.vs__search{
+    height: 20px !important;
+}
+.modal-header {
+  position: sticky;
+  top: 0;
+  background-color: inherit;
+  z-index: 1055;
+}
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 1rem 1rem;
+  border-bottom: 1px solid #dee2e6;
+  border-top-left-radius: calc(0.3rem - 1px);
+  border-top-right-radius: calc(0.3rem - 1px);
+}
+.modal-footer {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  width:100%;
+  background-color: inherit;
+  z-index: 1055;
+  background: #fff;
+}
+.modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0.75rem;
+  border-top: 1px solid #dee2e6;
+  border-bottom-right-radius: calc(0.3rem - 1px);
+  border-bottom-left-radius: calc(0.3rem - 1px);
+  z-index: 99999;
+}
+#amendment_section td{
+    vertical-align: middle !important;
+}
+#amendment_section th,#charge_section td{
+    vertical-align: baseline !important;
+}
+.cancel_section{border: 1px solid #eee;}
+.cursor-pointer{
+    cursor: pointer;
+}
+.font12{
+    font-size: 12px !important;
+}
+.v-data-table > .v-data-table__wrapper > table > tbody > tr > td,
+.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td,
+.v-data-table > .v-data-table__wrapper > table > thead > tr > td{
+    font-size: 12px !important;
+}
+.delete_title{
+    width: 400px;
+    margin: 0 auto;
+    font-weight: bold;
+}
+.action-btn::after
+{
+    display: none !important;
+}
+.card {
+    z-index: 0;
+    border: none;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    word-wrap: break-word;
+    background-color: #fff;
+    background-clip: border-box;
+    border-radius: 0.25rem;
+}
+.card-body {
+    flex: 1 1 auto;
+    min-height: 1px;
+    padding-top: 20px !important;
+    padding-bottom: 0px !important;
+}
+.bordered {
+    border: 1px #ccc solid;
+}
+.floating-title {
+  position: absolute;
+  top: -13px;
+  left: 15px;
+  background: white;
+  padding: 0px 5px 5px 5px;
+  font-weight: 500;
+}
+.form-group{
+    margin-bottom: 0px !important;
+}
+.bt-1 {
+  border-top: 1px solid #000;
+  width:137px !important;
+}
+
+.fixed-a4-height table.table-bordered > tbody > tr > td{
+    border:1px solid #000;
+}
+
+.bb-2 {
+  border-bottom: 2px solid #000;
+}
+
+.bb-2 p{
+  margin-left: 10px !important;
+  font-family: "Z003";
+  font-size: 20px !important;
+}
+
+.br-2 {
+  border-right: 3px solid #000;
+  margin-top: 5px;
+}
+
+.fixed-a4-height{
+  height:800px !important;
+  min-height:800px !important;
+}
+.icon-input {
+    position: relative;
+}
+.icon-input i {
+    position: absolute;
+    top: 0;
+    right: 0px;
+    width: 30px;
+    height: 35px;
+    background: #0796a5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 0 6px 6px 0;
+    color: white;
+}
+.sticky-head{
+    position:sticky;
+    top:0;
+    background: #089bab;
+    z-index: 999;
+}
+.sticky-footer{
+    position:sticky;
+    bottom:0;
+    background: #089bab;
+    color: white;
+    z-index: 999;
+}
+.table-title {
+    background-color: #089bab;
+    color: #ffffff;
+}
+
+.per_page {
+    border: 1px solid #089bab;
+}
+
+.has-search {
+    margin-bottom: -5px !important;
+}
+
+.has-search .form-control-feedback {
+    position: absolute;
+    width: 25px;
+    height: 25px;
+    pointer-events: none;
+    color: #aaa;
+    background: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 5px;
+    margin-left: 2px;
+    border-radius: 50%;
+}
+
+.has-search .form-control-clear {
+    position: relative;
+    /*z-index: 2;*/
+    display: block;
+    width: 27.375rem;
+    height: 0;
+    text-align: center;
+    pointer-events: none;
+    color: #aaa;
+}
+
+.search-input {
+    border-radius: 5px !important;
+    padding-left: 30px !important;
+}
+
+#per-page-dropdown:hover {
+    background-color: #089bab !important;
+    color: #ffffff !important;
+}
+
+.scroll {
+    height: 140px;
+    width: 100%;
+    overflow-y: auto;
+}
+
+.scroll:active::-webkit-scrollbar-thumb,
+.scroll:focus::-webkit-scrollbar-thumb,
+.scroll:hover::-webkit-scrollbar-thumb {
+    visibility: visible;
+}
+
+.scroll::-webkit-scrollbar-thumb {
+    background-color: darkgrey;
+    visibility: hidden;
+}
+
+.scroll::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+}
+
+.row-pagination {
+    margin-top: 0px;
+}
+
+.dropdown-button-menu {
+    left: -50px !important;
+}
+
+/*Scrollable and fixed column table*/
+.table-container {
+    width: 100%;
+    height: 550px;
+    overflow: scroll;
+}
+
+table#app-table th,
+table#app-table td {
+    white-space: nowrap;
+}
+
+table#app-table tr th:last-child {
+    position: sticky;
+    width: 10px !important;
+    right: 0;
+    z-index: 11;
+    /* background: #089bab; */
+}
+
+table#app-table td:last-child {
+    position: sticky;
+    width: 10px !important;
+    right: 0;
+    z-index: 10;
+    background: #fff;
+}
+
+table#app-table tr th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #089bab;
+}
+.custom-label-warning {
+    background: orange !important;
+    color: #fff !important;
+}
+.custom-label-success {
+    background: #2fa360 !important;
+    color: #fff !important;
+}
+#damage-text
+{
+    color: red;
+    font-weight: bold;
+    font-size: 45px;
+    transform: rotate(-50deg);
+    -webkit-transform: rotate(-50deg);
+    opacity: 0.4;
+    position: absolute;
+    top: 35%;
+    left: 30%;
+    border: 10px double red;
+}
+#print-text
+{
+    color: #089bab;
+    font-weight: bold;
+    font-size: 45px;
+    transform: rotate(-50deg);
+    -webkit-transform: rotate(-50deg);
+    opacity: 0.4;
+    position: absolute;
+    top: 35%;
+    left: 30%;
+    border: 10px double #089bab;
+}
+.infoLabel{
+    border: 2px solid #00b9ff;
+    padding: 2px 5px;
+    color: #00b9ff;
+    border-radius: 5px;
+}
+.successLabel{
+    border: 2px solid #38c172;
+    padding: 2px 5px;
+    color: #38c172;
+    border-radius: 5px;
+}
+.primaryLabel{
+    border: 2px solid #089bab;
+    padding: 2px 5px;
+    color: #089bab;
+    border-radius: 5px;
+}
+.warningLabel{
+    border: 2px solid orange;
+    padding: 2px 5px;
+    color: orange;
+    border-radius: 5px;
+}
+.dangerLabel{
+    border: 2px solid red;
+    padding: 2px 5px;
+    color: red;
+    border-radius: 5px;
+}
+.violetLabel{
+    border: 2px solid #2d3a9f;
+    padding: 2px 5px;
+    color: #2d3a9f;
+    border-radius: 5px;
+}
+
+#right_modal_item .modal-header {
+    position: sticky;
+    top: 0;
+    background-color: inherit;
+    z-index: 1055;
+}
+#right_modal_item .modal-header {
+    display: flex;
+    align-items: flex-start;
+    padding: 1rem 1rem;
+    border-bottom: 1px solid #dee2e6;
+    border-top-left-radius: calc(0.3rem - 1px);
+    border-top-right-radius: calc(0.3rem - 1px);
+}
+#right_modal_item .modal-footer {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    width: 100%;
+    background-color: inherit;
+    z-index: 1055;
+    background: #fff;
+    z-index: 99999;
+}
+#right_modal_item .modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0.75rem;
+    border-top: 1px solid #dee2e6;
+    border-bottom-right-radius: calc(0.3rem - 1px);
+    border-bottom-left-radius: calc(0.3rem - 1px);
+}
+#app-table th,#app-table td{white-space: nowrap !important;}
+
+th {
+    white-space: nowrap !important;
+}
+td {
+    white-space: nowrap !important;
+}
+span.pull-right.cursor-pointer {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    color: #6a6a6a;
+}
+th.text-center.table-title {
+    vertical-align: middle;
+}
+table th input {
+    width: 100%;
+}
+div#challan_type_name div#vs1__combobox {
+    padding: 0px !important;
+}
+.text-custom {
+color: #827979;
+}
+
+a#per-page-dropdown {
+    padding: 0 5px;
+    height: 30px !important;
+    border: 1px solid #c4e5e8;
+    border-radius: 5px !important;
+    line-height: 30px;
+}
+a#per-page-dropdown:hover {
+    background-color: white;
+}
+.dropdown-menu {
+    margin: 0.4rem 0 0;
+    padding-left: 0px !important;
+}
+.dropdown-button-menu div:not(:last-child) {
+    border-bottom: 1px solid #ccc;
+}
+.dropdown-menu .btn i {
+    padding-right: 10px;
+    margin: 0;
+}
+.dropdown-menu span.text-black {
+    line-height: 35px;
+    font-size: 14px;
+}
+span.pull-right.cursor-pointer.position-absolute {
+    position: absolute;
+    right: 0;
+    top: 20%;
+}
+a.dropdown-item.btn:hover {
+    background: #f1f1f1;
+}
+.custom-input-div {
+        border: 1px solid #d7dbda;
+        border-radius: 5px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 5px;
+    }
+
+.generatebtn{
+    position: absolute;
+    top: 4px;
+    right: 20px;
+    padding: 7px 5px;
+    width: 25px;
+    height: 25px;
+    font-size: 15px;
+    color: #089bab;
+}
+</style>

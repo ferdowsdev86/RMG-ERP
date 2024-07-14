@@ -49,22 +49,7 @@
                                                         :key="index">
                                                         {{ column.title }}
 
-                                                        <template v-if="column.orderable">
-                                                            <span class="pull-right cursor-pointer"
-                                                                v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
-                                                                @click.prevent="orderable(column)">
-                                                                &#8595;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer"
-                                                                v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
-                                                                @click.prevent="orderable(column)">
-                                                                &#8593;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer" v-else
-                                                                @click.prevent="orderable(column)">
-                                                                &#8593; &#8595;
-                                                            </span>
-                                                        </template>
+
                                                     </th>
                                                 </tr>
                                             </thead>
@@ -90,7 +75,94 @@
                                                             {{ (parseInt(row_index) + parseInt(1)) }}
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
-                                                            <template v-if="column.key === 'fdr_acc_id'">
+                                                            <template v-if="column.key === 'bank_charge_acc'">
+                                                                {{ row.bank_charge_acc ? '['+attributes.coa[row.bank_charge_acc].code+'] '+attributes.coa[row.bank_charge_acc].name : '' }}
+                                                            </template>
+                                                            <template v-else-if="column.key === 'import_ledger_head'">
+                                                                <div class="d-flex">
+                                                                    <ul style="margin:0;">
+                                                                        <li><b>LC Charge:</b>{{ row.lc_charge_acc_id ? '['+attributes.coa[row.lc_charge_acc_id].code+'] '+attributes.coa[row.lc_charge_acc_id].name : '' }}</li>
+                                                                        <li><b>UPAS:</b>{{ row.upas_acc_id ? '['+attributes.coa[row.upas_acc_id].code+'] '+attributes.coa[row.upas_acc_id].name : '' }}</li>
+                                                                        <li><b>UPAS Interest:</b>{{ row.upas_int_acc_id ? '['+attributes.coa[row.upas_int_acc_id].code+'] '+attributes.coa[row.upas_int_acc_id].name : '' }}</li>
+                                                                        <li><b>UPAS Interest Payable:</b>{{ row.upas_int_payable_acc_id ? '['+attributes.coa[row.upas_int_payable_acc_id].code+'] '+attributes.coa[row.upas_int_payable_acc_id].name : '' }}</li>
+                                                                    </ul>
+                                                                    <ul style="margin:0 20px;">
+                                                                        <li><b>LC Commission (%):</b>{{ row.lc_commission }}</li>
+                                                                        <li><b>Acceptance Commission (%):</b>{{ row.acceptance_commission }}</li>
+                                                                        <li><b>Minimum Charge (BDT):</b>{{ row.min_charge }}</li>
+                                                                    </ul>
+                                                                </div>
+                                                            </template>
+                                                            <template v-else-if="column.key === 'export_ledger_head'">
+                                                                <div class="d-flex">
+                                                                    <ul style="margin: 0;">
+                                                                        <li><b>Discount:</b>{{ row.discount_acc_id ? '['+attributes.coa[row.discount_acc_id].code+'] '+attributes.coa[row.discount_acc_id].name : '' }}</li>
+                                                                        <li><b>Central Fund:</b>{{ row.cf_acc_id ? '['+attributes.coa[row.cf_acc_id].code+'] '+attributes.coa[row.cf_acc_id].name : '' }}</li>
+                                                                        <li><b>FCC:</b>{{ row.fcc_acc_id ? '['+attributes.coa[row.fcc_acc_id].code+'] '+attributes.coa[row.fcc_acc_id].name : '' }}</li>
+                                                                        <li><b>EPP:</b>{{ row.epp_acc_id ? '['+attributes.coa[row.epp_acc_id].code+'] '+attributes.coa[row.epp_acc_id].name : '' }}</li>
+                                                                    </ul>
+                                                                </div>
+                                                            </template>
+                                                            <template v-else-if="column.key === 'stl_ledger_head'">
+                                                                <div class="d-flex">
+                                                                    <ul style="margin:0;">
+                                                                        <li><b>STL:</b>{{ row.stl_acc_id ? '['+attributes.coa[row.stl_acc_id].code+'] '+attributes.coa[row.stl_acc_id].name : '' }}</li>
+                                                                        <li><b>STL Interest:</b>{{ row.stl_interest_acc_id ? '['+attributes.coa[row.stl_interest_acc_id].code+'] '+attributes.coa[row.stl_interest_acc_id].name : '' }}</li>
+                                                                        <li><b>STL Interest Payable:</b>{{ row.stl_interest_payable_acc_id ? '['+attributes.coa[row.stl_interest_payable_acc_id].code+'] '+attributes.coa[row.stl_interest_payable_acc_id].name : '' }}</li>
+                                                                    </ul>
+                                                                </div>
+                                                            </template>
+                                                            <template v-else-if="column.key === 'ltl_ledger_head'">
+                                                                <div class="d-flex">
+                                                                    <ul style="margin:0;">
+                                                                        <li><b>LTL:</b>{{ row.ltl_acc_id ? '['+attributes.coa[row.ltl_acc_id].code+'] '+attributes.coa[row.ltl_acc_id].name : '' }}</li>
+                                                                        <li><b>LTL Interest:</b>{{ row.ltl_interest_acc_id ? '['+attributes.coa[row.ltl_interest_acc_id].code+'] '+attributes.coa[row.ltl_interest_acc_id].name : '' }}</li>
+                                                                        <li><b>LTL Interest Payable:</b>{{ row.ltl_interest_payable_acc_id ? '['+attributes.coa[row.ltl_interest_payable_acc_id].code+'] '+attributes.coa[row.ltl_interest_payable_acc_id].name : '' }}</li>
+                                                                    </ul>
+                                                                </div>
+                                                            </template>
+                                                            <template v-else-if="column.key === 'fdr_ledger_head'">
+                                                                <div class="d-flex">
+                                                                    <ul style="margin:0;">
+                                                                        <li><b>FDR:</b>{{ row.fdr_acc_id ? '['+attributes.coa[row.fdr_acc_id].code+'] '+attributes.coa[row.fdr_acc_id].name : '' }}</li>
+                                                                        <li><b>FDR Interest Receivable:</b>{{ row.fdr_int_rcvbl_acc_id ? '['+attributes.coa[row.fdr_int_rcvbl_acc_id].code+'] '+attributes.coa[row.fdr_int_rcvbl_acc_id].name : '' }}</li>
+                                                                        <li><b>FDR Interest Income:</b>{{ row.fdr_int_income_acc_id ? '['+attributes.coa[row.fdr_int_income_acc_id].code+'] '+attributes.coa[row.fdr_int_income_acc_id].name : '' }}</li>
+                                                                        <li><b>Advance Income Tax:</b>{{ row.fdr_ait_acc_id ? '['+attributes.coa[row.fdr_ait_acc_id].code+'] '+attributes.coa[row.fdr_ait_acc_id].name : '' }}</li>
+                                                                    </ul>
+                                                                </div>
+                                                            </template>
+                                                            <template v-else-if="column.key === 'lease_ledger_head'">
+                                                                <div class="d-flex">
+                                                                    <ul style="margin:0;">
+                                                                        <li><b>Lease:</b>{{ row.lease_acc_id ? '['+attributes.coa[row.lease_acc_id].code+'] '+attributes.coa[row.lease_acc_id].name : '' }}</li>
+                                                                        <li><b>Lease Expense:</b>{{ row.int_exp_acc_id ? '['+attributes.coa[row.int_exp_acc_id].code+'] '+attributes.coa[row.int_exp_acc_id].name : '' }}</li>
+                                                                        <li><b>Interest On Lease Liability:</b>{{ row.int_lease_finance_acc_id ? '['+attributes.coa[row.int_lease_finance_acc_id].code+'] '+attributes.coa[row.int_lease_finance_acc_id].name : '' }}</li>
+                                                                        <li><b>Interest Lease Payable:</b>{{ row.int_lease_pbl_acc_id ? '['+attributes.coa[row.int_lease_pbl_acc_id].code+'] '+attributes.coa[row.int_lease_pbl_acc_id].name : '' }}</li>
+                                                                    </ul>
+                                                                </div>
+                                                            </template>
+                                                            <template v-else-if="column.key === 'salry_ledger_head'">
+                                                                <div class="d-flex">
+                                                                    <ul style="margin:0;">
+                                                                        <li><b>Iftar Bill:</b>{{ row.iftar_bill_acc_id ? '['+attributes.coa[row.iftar_bill_acc_id].code+'] '+attributes.coa[row.iftar_bill_acc_id].name : '' }}</li>
+                                                                        <li><b>Dinner Bill:</b>{{ row.dinner_bill_acc_id ? '['+attributes.coa[row.dinner_bill_acc_id].code+'] '+attributes.coa[row.dinner_bill_acc_id].name : '' }}</li>
+                                                                        <li><b>Tiffin Bill:</b>{{ row.tiffin_bill_acc_id ? '['+attributes.coa[row.tiffin_bill_acc_id].code+'] '+attributes.coa[row.tiffin_bill_acc_id].name : '' }}</li>
+                                                                        <li><b>Production Incentive:</b>{{ row.production_incentive_acc_id ? '['+attributes.coa[row.production_incentive_acc_id].code+'] '+attributes.coa[row.production_incentive_acc_id].name : '' }}</li>
+                                                                    </ul>
+                                                                    <ul style="margin:0 20px;">
+                                                                        <li><b>Attendance Bonus:</b>{{ row.attendance_bonus_acc_id ? '['+attributes.coa[row.attendance_bonus_acc_id].code+'] '+attributes.coa[row.attendance_bonus_acc_id].name : '' }}</li>
+                                                                        <li><b>Salary for MKT:</b>{{ row.salary_mkt_acc_id ? '['+attributes.coa[row.salary_mkt_acc_id].code+'] '+attributes.coa[row.salary_mkt_acc_id].name : '' }}</li>
+                                                                        <li><b>Salary for Admin:</b>{{ row.salary_admin_acc_id ? '['+attributes.coa[row.salary_admin_acc_id].code+'] '+attributes.coa[row.salary_admin_acc_id].name : '' }}</li>
+                                                                        <li><b>Salary for Factory:</b>{{ row.salary_factory_acc_id ? '['+attributes.coa[row.salary_factory_acc_id].code+'] '+attributes.coa[row.salary_factory_acc_id].name : '' }}</li>
+                                                                    </ul>
+                                                                    <ul style="margin:0;">
+                                                                        <li><b>OT:</b>{{ row.ot_acc_id ? '['+attributes.coa[row.ot_acc_id].code+'] '+attributes.coa[row.ot_acc_id].name : '' }}</li>
+                                                                        <li><b>Wages:</b>{{ row.wages_acc_id ? '['+attributes.coa[row.wages_acc_id].code+'] '+attributes.coa[row.wages_acc_id].name : '' }}</li>
+
+                                                                    </ul>
+                                                                </div>
+                                                            </template>
+                                                            <!-- <template v-if="column.key === 'fdr_acc_id'">
                                                                 {{ row.fdr_acc_id ? '['+attributes.coa[row.fdr_acc_id].code+'] '+attributes.coa[row.fdr_acc_id].name : '' }}
                                                             </template>
                                                             <template v-else-if="column.key === 'fdr_int_rcvbl_acc_id'">
@@ -108,6 +180,9 @@
                                                             <template v-else-if="column.key === 'lease_acc_id'">
                                                                 {{ row.lease_acc_id ? '['+attributes.coa[row.lease_acc_id].code+'] '+attributes.coa[row.lease_acc_id].name : '' }}
                                                             </template>
+                                                            <template v-else-if="column.key === 'upas_int_payable_acc'">
+                                                                {{ row.upas_int_payable_acc_id ? '['+attributes.coa[row.upas_int_payable_acc_id].code+'] '+attributes.coa[row.upas_int_payable_acc_id].name : '' }}
+                                                            </template>
                                                             <template v-else-if="column.key === 'int_exp_acc_id'">
                                                                 {{ row.int_exp_acc_id ? '['+attributes.coa[row.int_exp_acc_id].code+'] '+attributes.coa[row.int_exp_acc_id].name : '' }}
                                                             </template>
@@ -119,7 +194,7 @@
                                                             </template>
                                                             <template v-else-if="column.key === 'epp_acc_id'">
                                                                 {{ row.epp_acc_id ? '['+attributes.coa[row.epp_acc_id].code+'] '+attributes.coa[row.epp_acc_id].name : '' }}
-                                                            </template>
+                                                            </template> -->
                                                             <template v-else>
                                                                 {{ row[column.key] }}
                                                             </template>
@@ -216,34 +291,33 @@
         </div>
 
         <!-- start :: modal -->
-        <div id="splTrack-modal" v-if="dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
-            class="modal fade show"
-            style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
-            <div class="modal-dialog modal-xl right-modal-width" role="document">
+        <div id="right_modal_item" v-if="dialog"  role="dialog" aria-labelledby="right_modal_item" class="modal right fade show"
+            aria-modal="true" style="display: block;background: rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
                 <div class="modal-content">
-                    <div class="modal-header bg-primary text-white">
-                        <h5 class="modal-title right-modal-title text-center capitalize text-white" id="modal-title-right">
-                            {{ modalTitle }} </h5>
-                        <button type="button" class="close  text-white" data-dismiss="modal" aria-label="Close"
-                            @click="dialog = false">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
+                    <div class="modal-header">
+                        <div class="col-md-8 p-0  d-flex">
+                            <a class="view prev_btn-job float-left" @click="dialog = false" data-toggle="tooltip" data-dismiss="modal"
+                                data-placement="top" title="" data-original-title="Back">
+                                <i class="las la-chevron-right"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize font-weight-bold" id="modal-title-right"> {{ modalTitle }} </h5>
+                        </div>
+                        <div class="col-md-4 text-right p-0">
+
+                            <button type="button" id="splTrackDone"
+                                class="btn btn-primary btn-sm text-white" @click="save()"><i
+                                    v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else
+                                    class="las la-check"></i> {{ modalType === 'Add' ? 'Save' : 'Update'
+                                    }}</button>
+                        </div>
                     </div>
                     <div class="modal-body" style="padding-top: 0;">
                         <form id="sampleModal">
                             <div class="modal-body" style="padding: 10px 0 0 0;">
                                 <div class="container-fluid pt-3">
                                     <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="form-group has-required has-float-label">
-                                                <v-select v-model="fields.bank_id" :options="attributes.banks"
-                                                    label="bank_name" :reduce="(bank) => bank.id" id="bank_id"
-                                                    placeholder="Select Please">
-                                                </v-select>
-                                                <label for="bank_id">Bank</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
+                                        <div class="col-md-4">
                                             <div class="form-group has-required has-float-label">
                                                 <v-select v-model="fields.unit_id"
                                                     :options="Object.values(attributes.units)" label="hr_unit_short_name"
@@ -253,117 +327,16 @@
                                                 <label for="unit_id">Unit</label>
                                             </div>
                                         </div>
-                                        <div class="col-md-6">
-                                            <div class="form-group has-float-label">
-                                                <v-select v-model="fields.lc_charge_acc_id"
-                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
-                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
-                                                    placeholder="Select Account...">
+                                        <div class="col-md-4">
+                                            <div class="form-group has-required has-float-label">
+                                                <v-select v-model="fields.bank_id" :options="attributes.banks"
+                                                    label="bank_name" :reduce="(bank) => bank.id" id="bank_id"
+                                                    placeholder="Select Please">
                                                 </v-select>
-                                                <label for="lc_charge_acc_id">LC Charge</label>
+                                                <label for="bank_id">Bank</label>
                                             </div>
                                         </div>
-                                        <div class="col-md-6">
-                                            <div class="form-group has-float-label">
-                                                <v-select v-model="fields.upas_acc_id"
-                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
-                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
-                                                    placeholder="Select Account...">
-                                                </v-select>
-                                                <label for="upas_acc_id">UPAS</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="form-group has-float-label">
-                                                <v-select v-model="fields.upas_int_acc_id"
-                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
-                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
-                                                    placeholder="Select Account...">
-                                                </v-select>
-                                                <label for="upas_int_acc_id">UPAS Interest</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="form-group has-float-label">
-                                                <v-select v-model="fields.upas_expense_acc_id"
-                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
-                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
-                                                    placeholder="Select Account...">
-                                                </v-select>
-                                                <label for="upas_expense_acc_id">UPAS Expense</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="form-group has-float-label">
-                                                <v-select v-model="fields.discount_acc_id"
-                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
-                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
-                                                    placeholder="Select Account...">
-                                                </v-select>
-                                                <label for="discount_acc_id">Discount</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="form-group has-float-label">
-                                                <v-select v-model="fields.cf_acc_id"
-                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
-                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
-                                                    placeholder="Select Account...">
-                                                </v-select>
-                                                <label for="cf_acc_id">Central Fund</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="form-group has-float-label">
-                                                <v-select v-model="fields.fcc_acc_id"
-                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
-                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
-                                                    placeholder="Select Account...">
-                                                </v-select>
-                                                <label for="fcc_acc_id">FCC</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="form-group has-float-label">
-                                                <v-select v-model="fields.epp_acc_id"
-                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
-                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
-                                                    placeholder="Select Account...">
-                                                </v-select>
-                                                <label for="fdr_ait_acc_id">EPP</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="form-group has-float-label">
-                                                <v-select v-model="fields.stl_acc_id"
-                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
-                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
-                                                    placeholder="Select Account...">
-                                                </v-select>
-                                                <label for="stl_acc_id">STL</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="form-group has-float-label">
-                                                <v-select v-model="fields.stl_interest_acc_id"
-                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
-                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
-                                                    placeholder="Select Account...">
-                                                </v-select>
-                                                <label for="stl_interest_acc_id">STL Interest</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="form-group has-float-label">
-                                                <v-select v-model="fields.stl_interest_payable_acc_id"
-                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
-                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
-                                                    placeholder="Select Account...">
-                                                </v-select>
-                                                <label for="stl_interest_payable_acc_id">STL Interest Payable</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
+                                        <div class="col-md-4">
                                             <div class="form-group has-float-label">
                                                 <v-select v-model="fields.bank_charge_acc"
                                                     :options="Object.values(attributes.chart_of_accounts)" label="value"
@@ -373,130 +346,429 @@
                                                 <label for="bank_charge_acc">Bank Charge</label>
                                             </div>
                                         </div>
-                                        <!-- Start :: FDR -->
-                                        <div class="col-md-6">
-                                            <div class="form-group has-float-label">
-                                                <v-select v-model="fields.fdr_acc_id"
-                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
-                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
-                                                    placeholder="Select Account...">
-                                                </v-select>
-                                                <label for="fdr_acc_id">FDR</label>
+                                        <!--Start::Import Ledger Head-->
+                                        <div class="col-md-8">
+                                            <div class="card">
+                                                <div class="card-body bordered">
+                                                    <h5 class="floating-title">Import Ledger Head</h5>
+                                                    <div class="row pb-3" style="display: grid; grid-template-columns: repeat(2, 1fr);">
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.lc_charge_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="lc_charge_acc_id">LC Charge</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.upas_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="upas_acc_id">UPAS</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.upas_int_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="upas_int_acc_id">UPAS Interest</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.upas_int_payable_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="upas_int_payable_acc_id">UPAS Interest Payable</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" v-model="fields.lc_commission" id="lc_commission" class="form-control text-right">
+                                                                <label for="lc_commission">LC Commission (%)</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" v-model="fields.acceptance_commission" id="acceptance_commission" class="form-control text-right">
+                                                                <label for="acceptance_commission">Acceptance Commission (%)</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" v-model="fields.min_charge" id="min_charge" class="form-control text-right">
+                                                                <label for="min_charge">Minimum Charge (BDT)</label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
-                                        <div class="col-md-6">
-                                            <div class="form-group has-float-label">
-                                                <v-select v-model="fields.fdr_int_rcvbl_acc_id"
-                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
-                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
-                                                    placeholder="Select Account...">
-                                                </v-select>
-                                                <label for="fdr_int_rcvbl_acc_id">FDR Interest Receivable</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="form-group has-float-label">
-                                                <v-select v-model="fields.fdr_int_income_acc_id"
-                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
-                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
-                                                    placeholder="Select Account...">
-                                                </v-select>
-                                                <label for="fdr_int_income_acc_id">FDR Interest Income</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="form-group has-float-label">
-                                                <v-select v-model="fields.fdr_ait_acc_id"
-                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
-                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
-                                                    placeholder="Select Account...">
-                                                </v-select>
-                                                <label for="fdr_ait_acc_id">Advance Income Tax</label>
-                                            </div>
-                                        </div>
-
-
-
-                                        <!-- End :: FDR -->
-
-                                        <!-- Start :: Lease -->
-                                        <div class="col-md-6">
-                                            <div class="form-group has-float-label">
-                                                <v-select v-model="fields.lease_acc_id"
-                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
-                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
-                                                    placeholder="Select Account...">
-                                                </v-select>
-                                                <label for="lease_acc_id">Lease</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="form-group has-float-label">
-                                                <v-select v-model="fields.int_exp_acc_id"
-                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
-                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
-                                                    placeholder="Select Account...">
-                                                </v-select>
-                                                <label for="int_exp_acc_id">Interest Expense</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="form-group has-float-label">
-                                                <v-select v-model="fields.int_lease_finance_acc_id"
-                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
-                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
-                                                    placeholder="Select Account...">
-                                                </v-select>
-                                                <label for="int_lease_finance_acc_id">Interest On Lease Liability</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="form-group has-float-label">
-                                                <v-select v-model="fields.int_lease_pbl_acc_id"
-                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
-                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
-                                                    placeholder="Select Account...">
-                                                </v-select>
-                                                <label for="int_lease_pbl_acc_id">Interest Lease Payable</label>
-                                            </div>
-                                        </div>
-                                        <!-- End :: Lease -->
-
+                                        <!--End::Import Ledger Head-->
+                                        <!--Start::Export Ledger Head-->
                                         <div class="col-md-4">
-                                            <div class="form-group has-float-label">
-                                                <input type="text" v-model="fields.lc_commission" id="lc_commission" class="form-control text-right">
-                                                <label for="lc_commission">LC Commission (%)</label>
+                                            <div class="card">
+                                                <div class="card-body bordered">
+                                                    <h5 class="floating-title">Export Ledger Head</h5>
+                                                    <div class="row pb-3" style="display: grid; grid-template-columns: repeat(1, 1fr);">
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.discount_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="discount_acc_id">Discount</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.cf_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="cf_acc_id">Central Fund</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.fcc_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="fcc_acc_id">FCC</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.epp_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="fdr_ait_acc_id">EPP</label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
-                                        <div class="col-md-4">
-                                            <div class="form-group has-float-label">
-                                                <input type="text" v-model="fields.acceptance_commission" id="acceptance_commission" class="form-control text-right">
-                                                <label for="acceptance_commission">Acceptance Commission (%)</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <div class="form-group has-float-label">
-                                                <input type="text" v-model="fields.min_charge" id="min_charge" class="form-control text-right">
-                                                <label for="min_charge">Minimum Charge (BDT)</label>
-                                            </div>
-                                        </div>
+                                        <!--End::Export Ledger Head-->
 
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-md-12 text-right">
-                                            <button type="button" data-dismiss="modal"
-                                                class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false"><i
-                                                    class="las la-times"></i> Close</button>
-                                            <button type="button" id="splTrackDone"
-                                                class="btn btn-primary btn-sm text-white" @click="save()"><i
-                                                    v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else
-                                                    class="las la-check"></i> {{ modalType === 'Add' ? 'Save' : 'Update'
-                                                    }}</button>
+                                        <!--Start::STL Ledger Head-->
+                                        <div class="col-md-6">
+                                            <div class="card">
+                                                <div class="card-body bordered">
+                                                    <h5 class="floating-title">STL Ledger Head</h5>
+                                                    <div class="row pb-3" style="display: grid; grid-template-columns: repeat(1, 1fr);">
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.stl_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="stl_acc_id">STL</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.stl_interest_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="stl_interest_acc_id">STL Interest</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.stl_interest_payable_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="stl_interest_payable_acc_id">STL Interest Payable</label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
+                                       <!--END::STL Ledger Head-->
+
+                                        <!--Start::LTL Ledger Head-->
+                                        <div class="col-md-6">
+                                            <div class="card">
+                                                <div class="card-body bordered">
+                                                    <h5 class="floating-title">LTL Ledger Head</h5>
+                                                    <div class="row pb-3" style="display: grid; grid-template-columns: repeat(1, 1fr);">
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.ltl_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="ltl_acc_id">LTL</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.ltl_interest_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="ltl_interest_acc_id">LTL Interest</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.ltl_interest_payable_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="ltl_interest_payable_acc_id">LTL Interest Payable</label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                       <!--END::LTL Ledger Head-->
+
+                                        <!-- Start :: FDR Ledger Head-->
+                                        <div class="col-md-6">
+                                            <div class="card">
+                                                <div class="card-body bordered">
+                                                    <h5 class="floating-title">FDR Ledger Head</h5>
+                                                    <div class="row pb-3" style="display: grid; grid-template-columns: repeat(1, 1fr);">
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.fdr_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="fdr_acc_id">FDR</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.fdr_int_rcvbl_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="fdr_int_rcvbl_acc_id">FDR Interest Receivable</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.fdr_int_income_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="fdr_int_income_acc_id">FDR Interest Income</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.fdr_ait_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="fdr_ait_acc_id">Advance Income Tax</label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- End :: FDR Ledger Head-->
+
+                                        <!-- Start :: Lease Ledger Head-->
+                                        <div class="col-md-6">
+                                            <div class="card">
+                                                <div class="card-body bordered">
+                                                    <h5 class="floating-title">Lease Ledger Head</h5>
+                                                    <div class="row pb-3" style="display: grid; grid-template-columns: repeat(1, 1fr);">
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.lease_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="lease_acc_id">Lease</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.int_exp_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="int_exp_acc_id">Interest Expense</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.int_lease_finance_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="int_lease_finance_acc_id">Interest On Lease Liability</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.int_lease_pbl_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="int_lease_pbl_acc_id">Interest Lease Payable</label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- End :: Lease Ledger Head-->
+
+                                        <!-- Start :: Salary Ledger Head-->
+                                        <div class="col-md-12">
+                                            <div class="card">
+                                                <div class="card-body bordered">
+                                                    <h5 class="floating-title">Salary Ledger Head</h5>
+                                                    <div class="row pb-3" style="display: grid; grid-template-columns: repeat(3, 1fr);">
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.iftar_bill_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="iftar_bill_acc_id">Iftar</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.dinner_bill_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="dinner_bill_acc_id">Dinner</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.tiffin_bill_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="tiffin_bill_acc_id">Tiffin</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.production_incentive_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="production_incentive_acc_id">Production Incentive</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.attendance_bonus_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="attendance_bonus_acc_id">Attendance Bonus</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.salary_mkt_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="salary_mkt_acc_id">Salary For MKT</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.salary_admin_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="salary_admin_acc_id">Salary For Admin</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.salary_factory_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="salary_factory_acc_id">Salary For Factory</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.ot_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="ot_acc_id">OT</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.wages_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="wages_acc_id">Wages</label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- End :: Lease Ledger Head-->
                                     </div>
                                 </div>
                             </div>
-
                         </form>
                     </div>
                 </div>
@@ -561,127 +833,6 @@ export default {
                         textAlign: 'center'
                     },
                     {
-                        title: "LC Charge",
-                        type: "text",
-                        key: "lc_acc",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign: 'center'
-                    },
-                    {
-                        title: "UPAS",
-                        type: "text",
-                        key: "upas_acc",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign: 'center'
-                    },
-
-                    {
-                        title: "UPAS Interest",
-                        type: "text",
-                        key: "upas_int_acc",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign: 'center'
-                    },
-                    {
-                        title: "UPAS Expense",
-                        type: "text",
-                        key: "upas_exp_acc",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign: 'center'
-                    },
-                    {
-                        title: "Discount",
-                        type: "text",
-                        key: "dis_acc",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign: 'center'
-                    },
-                    {
-                        title: "Central Fund",
-                        type: "text",
-                        key: "central_fund_acc",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign: 'center'
-                    },
-                    {
-                        title: "FCC",
-                        type: "text",
-                        key: "fcc_acc",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign: 'center'
-                    },
-                    {
-                        title: "EPP",
-                        type: "text",
-                        key: "epp_acc_id",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign: 'center'
-                    },
-                    {
-                        title: "STL",
-                        type: "text",
-                        key: "stl_acc",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign: 'center'
-                    },
-                    {
-                        title: "STL Interest",
-                        type: "text",
-                        key: "stl_int_acc",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign: 'center'
-                    },
-                    {
-                        title: "STL Interest Payable",
-                        type: "text",
-                        key: "stl_int_pay_acc",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign: 'center'
-                    },
-                    {
-                        title: "FDR",
-                        type: "text",
-                        key: "fdr_acc_id",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign: 'center'
-                    },
-                    {
-                        title: "FDR Interest Receivable",
-                        type: "text",
-                        key: "fdr_int_rcvbl_acc_id",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign: 'center'
-                    },
-                    {
-                        title: "FDR Interest Income",
-                        type: "text",
-                        key: "fdr_int_income_acc_id",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign: 'center'
-                    },
-                    {
-                        title: "Advance Income Tax",
-                        type: "text",
-                        key: "fdr_ait_acc_id",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign: 'center'
-                    },
-                    {
                         title: "Bank Charge",
                         type: "text",
                         key: "bank_charge_acc",
@@ -690,61 +841,62 @@ export default {
                         textAlign: 'center'
                     },
                     {
-                        title: "Lease Liability",
+                        title: "Import Ledger Head",
                         type: "text",
-                        key: "lease_acc_id",
+                        key: "import_ledger_head",
                         isVisible: true,
                         orderable: true,
                         textAlign: 'center'
                     },
                     {
-                        title: "Interest Expense",
+                        title: "Export Ledger Head",
                         type: "text",
-                        key: "int_exp_acc_id",
+                        key: "export_ledger_head",
                         isVisible: true,
                         orderable: true,
                         textAlign: 'center'
                     },
                     {
-                        title: "Interest On Lease Liability",
+                        title: "STL Ledger Head",
                         type: "text",
-                        key: "int_lease_finance_acc_id",
+                        key: "stl_ledger_head",
                         isVisible: true,
                         orderable: true,
                         textAlign: 'center'
                     },
                     {
-                        title: "Interest Lease Payable",
+                        title: "LTL Ledger Head",
                         type: "text",
-                        key: "int_lease_pbl_acc_id",
+                        key: "ltl_ledger_head",
                         isVisible: true,
                         orderable: true,
                         textAlign: 'center'
                     },
                     {
-                        title: "LC Commission (%)",
+                        title: "FDR Ledger Head",
                         type: "text",
-                        key: "lc_commission",
+                        key: "fdr_ledger_head",
                         isVisible: true,
                         orderable: true,
                         textAlign: 'center'
                     },
                     {
-                        title: "Acceptance Commission (%)",
+                        title: "Lease Ledger Head",
                         type: "text",
-                        key: "acceptance_commission",
+                        key: "lease_ledger_head",
                         isVisible: true,
                         orderable: true,
                         textAlign: 'center'
                     },
                     {
-                        title: "Minimum Charge (BDT)",
+                        title: "Salary Ledger Head",
                         type: "text",
-                        key: "min_charge",
+                        key: "salry_ledger_head",
                         isVisible: true,
                         orderable: true,
                         textAlign: 'center'
                     },
+
                     {
                         title: "Action",
                         type: "action",
@@ -884,12 +1036,16 @@ export default {
                 lc_charge_acc_id: null,
                 upas_acc_id: null,
                 upas_int_acc_id: null,
+                upas_int_payable_acc_id: null,
                 upas_expense_acc_id: null,
                 discount_acc_id: null,
                 cf_acc_id: null,
                 stl_acc_id: null,
                 stl_interest_acc_id: null,
                 stl_interest_payable_acc_id: null,
+                ltl_acc_id: null,
+                ltl_interest_acc_id: null,
+                ltl_interest_payable_acc_id: null,
                 fdr_acc_id: null,
                 fdr_int_rcvbl_acc_id: null,
                 fdr_int_income_acc_id: null,
@@ -902,7 +1058,17 @@ export default {
                 lc_commission: null,
                 acceptance_commission: null,
                 min_charge: null,
-                epp_acc_id:null
+                epp_acc_id:null,
+                iftar_bill_acc_id:null,
+                dinner_bill_acc_id:null,
+                tiffin_bill_acc_id:null,
+                production_incentive_acc_id:null,
+                attendance_bonus_acc_id:null,
+                salary_mkt_acc_id:null,
+                salary_admin_acc_id:null,
+                salary_factory_acc_id:null,
+                ot_acc_id:null,
+                wages_acc_id:null
             };
             this.dialog = true;
             this.modalType = 'Add';
@@ -949,6 +1115,7 @@ export default {
                 lc_charge_acc_id: data.lc_charge_acc_id ? parseInt(data.lc_charge_acc_id) : null,
                 upas_acc_id: parseInt(data.upas_acc_id),
                 upas_int_acc_id: parseInt(data.upas_int_acc_id),
+                upas_int_payable_acc_id: data.upas_int_payable_acc_id ? parseInt(data.upas_int_payable_acc_id) : null,
                 cf_acc_id: data.cf_acc_id ? parseInt(data.cf_acc_id) : null,
                 fcc_acc_id: data.fcc_acc_id ? parseInt(data.fcc_acc_id) : null,
                 epp_acc_id: data.epp_acc_id ? parseInt(data.epp_acc_id) : null,
@@ -957,6 +1124,9 @@ export default {
                 stl_acc_id: data.stl_acc_id ? parseInt(data.stl_acc_id) : null,
                 stl_interest_acc_id: data.stl_interest_acc_id ? parseInt(data.stl_interest_acc_id) : null,
                 stl_interest_payable_acc_id: data.stl_interest_payable_acc_id ? parseInt(data.stl_interest_payable_acc_id) : null,
+                ltl_acc_id: data.ltl_acc_id ? parseInt(data.ltl_acc_id) : null,
+                ltl_interest_acc_id: data.ltl_interest_acc_id ? parseInt(data.ltl_interest_acc_id) : null,
+                ltl_interest_payable_acc_id: data.ltl_interest_payable_acc_id ? parseInt(data.ltl_interest_payable_acc_id) : null,
                 fdr_acc_id: data.fdr_acc_id ? parseInt(data.fdr_acc_id) : null,
                 fdr_int_rcvbl_acc_id: data.fdr_int_rcvbl_acc_id ? parseInt(data.fdr_int_rcvbl_acc_id) : null,
                 fdr_int_income_acc_id: data.fdr_int_income_acc_id ? parseInt(data.fdr_int_income_acc_id) : null,
@@ -969,6 +1139,16 @@ export default {
                 lc_commission: data.lc_commission,
                 acceptance_commission: data.acceptance_commission,
                 min_charge: data.min_charge,
+                iftar_bill_acc_id:data.iftar_bill_acc_id ? parseInt(data.iftar_bill_acc_id) : null,
+                dinner_bill_acc_id:data.dinner_bill_acc_id ? parseInt(data.dinner_bill_acc_id) : null,
+                tiffin_bill_acc_id:data.tiffin_bill_acc_id ? parseInt(data.tiffin_bill_acc_id) : null,
+                production_incentive_acc_id:data.production_incentive_acc_id ? parseInt(data.production_incentive_acc_id) : null,
+                attendance_bonus_acc_id:data.attendance_bonus_acc_id ? parseInt(data.attendance_bonus_acc_id) : null,
+                salary_mkt_acc_id:data.salary_mkt_acc_id ? parseInt(data.salary_mkt_acc_id) : null,
+                salary_admin_acc_id:data.salary_admin_acc_id ? parseInt(data.salary_admin_acc_id) : null,
+                salary_factory_acc_id:data.salary_factory_acc_id ? parseInt(data.salary_factory_acc_id) : null,
+                ot_acc_id:data.ot_acc_id ? parseInt(data.ot_acc_id) : null,
+                wages_acc_id:data.wages_acc_id ? parseInt(data.wages_acc_id) : null,
             };
             this.dialog = true;
             this.modalType = 'Edit';
@@ -1288,5 +1468,17 @@ table#app-table tr th {
 .custom-label-success {
     background: #2fa360 !important;
     color: #fff !important;
+}
+.floating-title {
+    position: absolute;
+    top: -13px;
+    left: 15px;
+    background: #9c0000;
+    padding: 0px 5px;
+    color: white;
+}
+ul {
+    list-style:none;
+    text-align: left;
 }
 </style>

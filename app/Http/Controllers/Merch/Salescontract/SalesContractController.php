@@ -3467,13 +3467,15 @@ class SalesContractController extends Controller
         }
         elseif ($sales->mr_buyer_b_id == 68) {
             $sales_order = DB::table("cm_sales_contract_order AS co")
-                ->select(["co.*","moe.lsa_status"])
+                ->select(["co.*","moe.lsa_status", 's.prd_type_id'])
                 ->leftJoin('mr_order_entry as moe','moe.order_id','co.mr_order_entry_order_id')
+                ->leftJoin('mr_style as s','co.stl_id','s.stl_id')
                 ->orderBy("co.order_exfactory_date", "ASC")
                 ->where("co.cm_sales_contract_id", $id)
                 ->where("co.cm_sales_contract_amend_id", $last_amend_id)
                 ->where("co.order_type",'!=', 2)
                 ->get();
+            
         } else {
             $sales_order = DB::table("cm_sales_contract_order AS co")
                 ->select(["co.*"])
@@ -3534,7 +3536,9 @@ class SalesContractController extends Controller
                         " due to reduced qty & value.";
                 }
             }
-
+            if(isset($type) &&  $type == 'lsa_sales_contract'){
+                $sales->total_value = collect($amend)->last()->lsa_value;;
+            }
         }
         $replace_key = [
             "{LC_CONTRACT_NO}",
@@ -3547,6 +3551,7 @@ class SalesContractController extends Controller
             "{UNIT_NAME}",
             "{AMEND_CONDITION_LEVIS}"
         ];
+
         $replace_key_value = [
             $sales->lc_contract_no,
             "USD",
@@ -3558,7 +3563,7 @@ class SalesContractController extends Controller
             $sales->mr_unit->hr_unit_name,
             $amendment_condition_levis,
         ];
-
+        
         $sales->buyer_terms_conditions_one = $sales->mr_buyer
             ->terms_conditions_one
             ? str_replace(
@@ -3599,9 +3604,9 @@ class SalesContractController extends Controller
         }
         
         elseif ($sales->mr_buyer->b_id == 68) {
-            if(isset($type) &&  $type == 'lsa_sales_contract'){
+            
+            if(isset($sales->lsa_status) && $sales->lsa_status == 1){
                 $byr = DB::table('mr_buyer')->select('b_id', 'b_name', 'b_shortname', 'b_address', 'terms_conditions_one', 'terms_conditions_two', 'terms_conditions_three')->where('b_shortname', 'ARAL')->first();
-                
                 
                 if($byr != null){
                     $sales->mr_buyer->terms_conditions_one = $byr->terms_conditions_one;
@@ -3653,10 +3658,15 @@ class SalesContractController extends Controller
                     )
                     : "";
                 
-                $pdf = PDF::loadView("merch.salescontract.report-pdf-levis-lsa",compact("sales", "sales_order"));
+            }
+            if(isset($type) &&  $type == 'lsa_sales_contract'){
+                $product_type = DB::table('mr_product_type')->pluck('prd_type_name', 'prd_type_id');
+                
+                $pdf = PDF::loadView("merch.salescontract.report-pdf-levis-lsa",compact("sales", "sales_order", 'product_type'));
                 // return view("merch.salescontract.report-pdf-levis-lsa",compact("sales", "sales_order"));
             }else{
                 $pdf = PDF::loadView("merch.salescontract.report-pdf-levis",compact("sales", "sales_order"));
+                // return view("merch.salescontract.report-pdf-levis",compact("sales", "sales_order"));
             }
             $pdf->output();
             $dom_pdf = $pdf->getDomPDF();

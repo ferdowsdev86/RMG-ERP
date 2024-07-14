@@ -68,7 +68,7 @@ class ChallanReceiveController extends Controller
             ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
                 $q->orderByDesc('id');
             })
-            ->whereIn('pcm.challan_type',[2,4])
+            ->whereIn('pcm.challan_type',[2,4,5])
             ->whereIn('pcm.to_unit_id',collect(unit_by_id())->pluck('hr_unit_id')->all());
 
         if($request->excel == true || $request->csv == true){

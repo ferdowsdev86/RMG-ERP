@@ -152,7 +152,21 @@ class BillingMasterController extends BaseController
                         }elseif ($value->status == 1) {
                             $row[] = "<span class='btn btn-sm btn-outline-primary'  onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Sent To Audit</span>";
                         }elseif ($value->status == 2) {
-                            $row[] = "<span class='btn btn-sm btn-outline-success' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Audit Approved</span>";
+                            if ($value->status == 2 && $value->finance_status == 1) {
+                                if($value->payment_status == 1){
+                                    $row[] = "<span class='btn btn-sm btn-outline-info' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Partially Complete</span>";
+                                }elseif($value->payment_status == 2){
+                                    $row[] = "<span class='btn btn-sm btn-outline-success' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Complete</span>";
+                                }else{
+                                    $row[] = "<span class='btn btn-sm btn-outline-black' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Sent for Settlement</span>";
+                                }
+
+                            }elseif ($value->status == 2 && $value->finance_status == 2) {
+                                $row[] = "<span class='btn btn-sm btn-outline-danger' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Finance Rejected</span>";
+                            }else{
+                                $row[] = "<span class='btn btn-sm btn-outline-success' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Sent to Finance Approval</span>";
+                            }
+
                         }elseif ($value->status == 3) {
                             $row[] = "<span class='btn btn-sm btn-outline-danger' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Audit Rejected</span>";
                         }elseif ($value->status == 4) {
@@ -175,7 +189,20 @@ class BillingMasterController extends BaseController
                         }elseif ($value->status == 1) {
                             $row[] = "<span class='btn btn-sm btn-outline-primary' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Sent To Audit</span>";
                         }elseif ($value->status == 2) {
-                            $row[] = "<span class='btn btn-sm btn-outline-success' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Audit Approved</span>";
+                            if ($value->status == 2 && $value->finance_status == 1) {
+                                if($value->payment_status == 1){
+                                    $row[] = "<span class='btn btn-sm btn-outline-info' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Partially Complete</span>";
+                                }elseif($value->payment_status == 2){
+                                    $row[] = "<span class='btn btn-sm btn-outline-success' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Complete</span>";
+                                }else{
+                                    $row[] = "<span class='btn btn-sm btn-outline-black' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Sent for Settlement</span>";
+                                }
+
+                            }elseif ($value->status == 2 && $value->finance_status == 2) {
+                                $row[] = "<span class='btn btn-sm btn-outline-danger' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Finance Rejected</span>";
+                            }else{
+                                $row[] = "<span class='btn btn-sm btn-outline-success' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Sent to Finance Approval</span>";
+                            }
                         }elseif ($value->status == 3) {
                             $row[] = "<span class='btn btn-sm btn-outline-danger' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Audit Rejected</span>";
                         }elseif ($value->status == 4) {
@@ -189,7 +216,20 @@ class BillingMasterController extends BaseController
                     }elseif ($value->status == 1) {
                         $row[] = "<span class='btn btn-sm btn-outline-primary' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Sent To Audit</span>";
                     }elseif ($value->status == 2) {
-                        $row[] = "<span class='btn btn-sm btn-outline-success' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Audit Approved</span>";
+                        if ($value->status == 2 && $value->finance_status == 1) {
+                            if($value->payment_status == 1){
+                                $row[] = "<span class='btn btn-sm btn-outline-info' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Partially Complete</span>";
+                            }elseif($value->payment_status == 2){
+                                $row[] = "<span class='btn btn-sm btn-outline-success' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Complete</span>";
+                            }else{
+                                $row[] = "<span class='btn btn-sm btn-outline-black' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Sent for Settlement</span>";
+                            }
+
+                        }elseif ($value->status == 2 && $value->finance_status == 2) {
+                            $row[] = "<span class='btn btn-sm btn-outline-danger' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Finance Rejected</span>";
+                        }else{
+                            $row[] = "<span class='btn btn-sm btn-outline-success' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Sent to Finance Approval</span>";
+                        }
                     }elseif ($value->status == 3) {
                         $row[] = "<span class='btn btn-sm btn-outline-danger' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Audit Rejected</span>";
                     }elseif ($value->status == 4) {

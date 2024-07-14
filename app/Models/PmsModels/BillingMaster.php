@@ -141,7 +141,7 @@ class BillingMaster extends BaseModel
         $this->column_order = ['id',null,null, null];
 
         $query = self::with(['supplier','purchase_order.Unit','creator','auditor']);
-        if(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Top Management') && !auth()->user()->hasRole('Developer'))
+        if(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Top Management') && !auth()->user()->hasRole('Developer') && !auth()->user()->hasRole('Bill Tracking Finance') && !auth()->user()->hasRole('Bill Tracking Finance Head'))
         {
             if(auth()->user()->canany(['Bill Approval Audit','Bill Approval Audit Head'])){
                 $query->whereIn('status',['1','2','3','4']);

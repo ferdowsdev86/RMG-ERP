@@ -514,15 +514,14 @@ class SalaryProcessController extends Controller
                 $aduitHistory['year_month'] = $aduitHistory['year'].'-'.$aduitHistory['month'];
                 if($aduitHistory['stage'] == 2){
                     // provision journal
-                    $d = $this->makeHrSalaryJournal($aduitHistory);
+                    // $d = $this->salary->makeHrSalaryProvisionJournal($aduitHistory);
                     // dd($d, $aduitHistory);
                 } else if($aduitHistory['stage'] == 3){
                     // final journal
-                    // $d = $this->makeHrSalaryJournal($aduitHistory);
+                    // $d = $this->salary->makeHrSalaryActualJournal($aduitHistory);
                     // dd($aduitHistory);
                 }
             }
-            
             $data['type'] = 'success';
             $data['message'] = 'Audit Successfully Done';
             $unit = $input['unit'];
@@ -597,178 +596,5 @@ class SalaryProcessController extends Controller
             return "Something Wrong!, Please try again";
         }
         
-    }
-
-    public function makeHrSalaryJournal($request='')
-    {
-        $getSalary = $this->salary->getSalaryByMonthForUnitJournal($request);
-        
-        $sum  = (object)[];
-        // $sum->totalOt           = $getSalary->where('ot_status', 1)->count();
-        // $sum->totalNonot        = $getSalary->where('ot_status', 0)->count();
-        $sum->totalOtAdjust     = $getSalary->where('ot_status', 1)->sum('others_adjust')??0;
-        $sum->totalNonOtAdjust  = $getSalary->where('ot_status', 0)->sum('others_adjust')??0;
-        $sum->totalAttBonus     = $getSalary->sum('attendance_bonus')??0;
-        $sum->totalNonotAmount  = $getSalary->where('ot_status', 0)->sum('total_payable')-$sum->totalNonOtAdjust;
-        // $sum->totalOtHour       = $getSalary->where('ot_status', 1)->sum('ot_hour');
-        // $sum->totalGrossPay     = $getSalary->sum('gross');
-        $sum->totalSalary       = $getSalary->sum('total_payable');
-        $sum->tSalaryPayable    = $getSalary->sum('salary_payable');
-        $sum->totalCashSalary   = $getSalary->sum('cash_payable');
-        $sum->totalBankSalary   = $getSalary->sum('bank_payable');
-        $sum->totalStamp        = $getSalary->sum('stamp');
-        $sum->totalTax          = $getSalary->sum('tds');
-        
-        $sum->totalEmployees    = $getSalary->count();
-        $sum->totalAdjust       = $getSalary->sum('others_adjust')??0;
-        $sum->totalOTHourAmount = $getSalary->sum(function ($s) {
-                                    return ($s->ot_hour * $s->ot_rate);
-                                  });
-        $sum->totalOtAmount     = $getSalary->where('ot_status', 1)->sum('total_payable') - ($sum->totalOTHourAmount+$sum->totalOtAdjust + $sum->totalAttBonus);
-        // department wise staff
-        $sum->factoryOtherAdj = $getSalary->where('ot_status', 0)->where('department_id', 65)->sum('others_adjust')??0; // 65 department production
-        $sum->mktOtherAdj = $getSalary->where('ot_status', 0)->where('department_id', 53)->sum('others_adjust')??0; // 53 department MARKETING & MERCHANDISING
-        $sum->adminOtherAdj = $getSalary->where('ot_status', 0)->whereNotIn('department_id', [65, 53])->sum('others_adjust')??0;
-        $sum->factoryAmount = $getSalary->where('ot_status', 0)->where('department_id', 65)->sum('total_payable')-$sum->factoryOtherAdj??0;
-        $sum->mktAmount = $getSalary->where('ot_status', 0)->where('department_id', 53)->sum('total_payable')-$sum->mktOtherAdj??0;
-        $sum->adminAmount = $getSalary->where('ot_status', 0)->whereNotIn('department_id', [65, 53])->sum('total_payable')-$sum->adminOtherAdj??0;
-        
-        // 
-        $getUnit = unit_by_id();
-        
-        $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
-        $costCenter = $this->financeService->cost_center_by_unit_dept($request['unit_id'], 52); // 52 = HR department
-        if($costCenter == null){
-            $data['type'] = 'error';
-            $data['message'] = 'This Unit '.$getUnit[$request['unit_id']]['hr_unit_name'].' and Department HR cost center not found, Please contract Finance/IT team';
-            return $data;
-        }
-        $default_coa = accountDefaultSettings();
-        
-        //journal
-        $journalInfo = [];
-        $journalInfo['unit_name'] = $getUnit[$request['unit_id']]['hr_unit_short_name'];
-        $journalInfo['year_month'] = $request['year_month'];
-        $journalInfo['cost_centre_id'] = $costCenter->id;
-        $journalInfo['company_id'] = $costCenter->company_id??0;
-        $journalInfo['exchange_rate_id'] = $systemExchangeRates->id;
-        // wages
-        if($sum->totalOtAmount > 0){
-            $journalInfo['debit'] = [];
-            $journalInfo['credit'] = [];
-            $journalInfo['name'] = 'Wages';
-            $journalInfo['debit'][0]['debit_account_id'] = coa_info('501010201')->id;//$default_coa['cutting_acc_id'];
-            $journalInfo['debit'][0]['debit_amount'] = $sum->totalOtAmount;
-            $journalInfo['credit'][0]['credit_account_id'] = coa_info('302030202')->id;
-            $journalInfo['credit'][0]['credit_amount'] = $sum->totalOtAmount;
-            $journalInfo['amount'] = $sum->totalOtAmount;
-            $d = $this->processHrSalaryJournal($journalInfo);
-            // dd($d);
-        }
-        // Salary
-        if($sum->totalNonotAmount > 0){
-            $journalInfo['debit'] = [];
-            $journalInfo['credit'] = [];
-            $journalInfo['name'] = 'Salary';
-            $journalInfo['debit'][0]['debit_account_id'] = coa_info('501010301')->id; // factory
-            $journalInfo['debit'][0]['debit_amount'] = $sum->factoryAmount;
-            $journalInfo['debit'][1]['debit_account_id'] = coa_info('5020101')->id; // admin / not found
-            $journalInfo['debit'][1]['debit_amount'] = $sum->adminAmount;
-            $journalInfo['debit'][2]['debit_account_id'] = coa_info('5020201')->id; // mkt / not found
-            $journalInfo['debit'][2]['debit_amount'] = $sum->mktAmount;
-            $journalInfo['credit'][0]['credit_account_id'] = coa_info('302030201')->id;
-            $journalInfo['credit'][0]['credit_amount'] = $sum->totalNonotAmount;
-            $journalInfo['amount'] = $sum->totalNonotAmount;
-            $this->processHrSalaryJournal($journalInfo);
-        }
-        // OT
-        if($sum->totalOTHourAmount > 0){
-            $journalInfo['debit'] = [];
-            $journalInfo['credit'] = [];
-            $journalInfo['name'] = 'OT';
-            $journalInfo['debit'][0]['debit_account_id'] = coa_info('501010202')->id;
-            $journalInfo['debit'][0]['debit_amount'] = $sum->totalOTHourAmount;
-            $journalInfo['credit'][0]['credit_account_id'] = coa_info('302030203')->id;
-            $journalInfo['credit'][0]['credit_amount'] = $sum->totalOTHourAmount;
-            $journalInfo['amount'] = $sum->totalOTHourAmount;
-            $this->processHrSalaryJournal($journalInfo);
-        }
-        // Attendance Bonus
-        if($sum->totalAttBonus > 0){
-            $journalInfo['debit'] = [];
-            $journalInfo['credit'] = [];
-            $journalInfo['name'] = 'Attendance Bonus';
-            $journalInfo['debit'][0]['debit_account_id'] = coa_info('501010209')->id;
-            $journalInfo['debit'][0]['debit_amount'] = $sum->totalAttBonus;
-            $journalInfo['credit'][0]['credit_account_id'] = coa_info('302030205')->id;
-            $journalInfo['credit'][0]['credit_amount'] = $sum->totalAttBonus;
-            $journalInfo['amount'] = $sum->totalAttBonus;
-            $this->processHrSalaryJournal($journalInfo);
-        }
-        
-        return 'success';
-    }
-
-    public function processHrSalaryJournal($journalInfo)
-    {
-        $data['type'] = 'success';
-        // dd($journalInfo);
-        try {
-            $description = $journalInfo['unit_name'].' Month of '.$journalInfo['year_month'].' ';
-            $journalInfo['des'] = $description.$journalInfo['name'];
-            $journalInfo['item_details'] = [
-                [
-                    'key' => 'Unit',
-                    'value' => $journalInfo['unit_name']
-                ],[
-                    'key' => 'Month',
-                    'value' => $journalInfo['year_month']
-                ],[
-                    'key' => 'Amount',
-                    'value' => $journalInfo['amount']
-                ]
-            ];
-            
-            $json_details = $journalInfo['item_details'];
-            $item_data = [];
-            $json_data = (object)[
-                'source_point' => $journalInfo['des'],
-                'show_json_data' => 1,
-                'details' => $json_details,
-                'subject_id' => '',
-                'subject_type' => 'hr_monthly_salary',
-            ];
-            foreach ($journalInfo['debit'] as $key => $debit) {
-                array_push($item_data, [
-                    'cost_centre_id' => $journalInfo['cost_centre_id'],
-                    'chart_of_account_id' => $debit['debit_account_id'],
-                    'debit' => $debit['debit_amount'],
-                    'credit' => 0,
-                    'narration' => $journalInfo['name'].' :: '.$description,
-                    'type' => 'hr_monthly_salary',
-                    'source' => '',
-                ]);
-            }
-            
-            foreach ($journalInfo['credit'] as $key => $credit) {
-                array_push($item_data, [
-                    'cost_centre_id' => $journalInfo['cost_centre_id'],
-                    'chart_of_account_id' => $credit['credit_account_id'],
-                    'debit' => 0,
-                    'credit' => $credit['credit_amount'],
-                    'narration' => $journalInfo['name'].' :: '.$description,
-                    'type' => 'hr_monthly_salary',
-                    'source' => ''
-                ]);
-            }
-            // dd($item_data);
-            $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $journalInfo['exchange_rate_id'], 0, 0, 0, $journalInfo['company_id'], $json_data);
-            
-            $data['message'] = 'Successfully journal created';
-        } catch (\Exception $e) {
-            $data['type'] = 'error';
-            $data['message'] = $e->getMessage();
-        }
-        return $data;
     }
 }

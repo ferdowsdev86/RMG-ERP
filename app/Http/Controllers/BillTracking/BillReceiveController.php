@@ -128,16 +128,7 @@ class BillReceiveController extends Controller
 
     public function list(Request $request)
     {
-
-        // $users = DB::table('hr_as_basic_info as e')->join('users as u','e.associate_id','u.associate_id')
-        // ->where('e.reporting_to',auth()->user()->associate_id)
-        // ->pluck('u.id')
-        // ->toArray();
-
-        // $users = array_merge($users,[auth()->user()->id]);
-
-        // $departmentId = auth()->user()->employee->as_department_id;
-        $query = BillReceive::with(['subject','truck_no']);
+        $query = BillReceive::with(['subject','truck_no'])->where('bill_receive_type','<>',94);//94 = Sub Contract Expense (Sewing)
         $userId = auth()->user()->id;
         if (!auth()->user()->hasRole('Super Admin') && !auth()->user()->canany(['Bill Approval Settlement','Bill Approval Finance Reviewer'])) {
             if(auth()->user()->canany(['Bill Draft']))

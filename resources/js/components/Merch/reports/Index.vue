@@ -1578,7 +1578,7 @@ export default {
                     { sl: 4, name: "sales_contract_no" },
                     { sl: 5, name: "month" },
                     { sl: 6, name: "year" },
-                    { sl: 7, name: "buyer" },
+                    // { sl: 7, name: "buyer" },
                     { sl: 8, name: "brand" },
                     { sl: 9, name: "style" },
                     { sl: 10, name: "product_type" },

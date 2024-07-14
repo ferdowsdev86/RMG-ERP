@@ -30,6 +30,16 @@
         <div class="page-content">
             <div class="">
                 <div class="panel panel-info">
+                    @if($countProductDoesntHaveCoa > 0)
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <strong style="padding-top:5px;"><i class="fa fa-exclamation-triangle fa-3x" aria-hidden="true"></i></strong>
+                        <span class="ml-2">Please contact with finance department to set the ledger head for the red-marked product; otherwise, you won't be able to create PO.<br>
+                            লাল রং চিহ্নিত পণ্যের জন্য লেজার হেড সেট করতে অনুগ্রহ করে ফাইনান্স ডিপার্টমেন্ট এর সাথে যোগাযোগ করুন; অন্যথায়, আপনি পি.ও. তৈরি করতে পারবেন না।</span>
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    @endif
                     <form  method="post" action="{{ route('pms.quotation.quotations.generate.po.store') }}" enctype="multipart/form-data">
                         @csrf
                         <div class="panel-body">
@@ -104,7 +114,7 @@
                                     <div class="input-group input-group-md mb-3 d-">
                                         <select name="type" id="type" class="form-control rounded" required onchange="setPOType(this.value)">
                                             <option value="">Select Please</option>
-                                            <option value="1">Regular</option>
+                                            <option value="1" selected>Product</option>
                                             <option value="2">Service</option>
                                         </select>
                                     </div>
@@ -173,13 +183,15 @@
                                         @endphp
                                         @foreach($quotation->relQuotationItems->where('is_approved', 'approved') as $key=>$item)
 
-                                        <tr>
-                                            <td class="text-center" rowspan="{{empty($item->relProduct->inventory_account_id) ? 2 : 1}}">
+                                        <tr style="background: {{$item->bg_color}}">
+                                            <td class="text-center">
                                                 {{$key+1}}
                                                 <input type="hidden" name="product_id[]" value="{{$item->product_id}}">
                                                 <input type="hidden" name="unit_price" id="unit_price" value="{{$item->unit_price}}">
                                                 <input type="hidden" name="discount_percentage" id="discount_percentage" value="{{$item->discount}}">
                                                 <input type="hidden" name="vat_percentage" id="vat_percentage" value="{{$item->vat_percentage}}">
+                                                <input type="hidden" class="coa_type" id="coa_type-{{ $item->id }}" data-coatype="{{$item->coa_type}}" name="coa_type[{{$item->product_id}}]" value="{{$item->coa_type}}" />
+                                                <input type="hidden" id="account_id-{{ $item->id }}" name="account_id[{{$item->product_id}}]" value="{{$item->account_id}}" />
                                             </td>
                                             <td>{{isset($item->relProduct->category->name) ? $item->relProduct->category->name : ''}}</td>
                                             <td>
@@ -215,37 +227,7 @@
                                             <td class="text-right po-amount">0.00</td>
                                             <td class="text-right po-amount-system-currency">0.00</td>
                                         </tr>
-                                        @if(empty($item->relProduct->inventory_account_id))
-                                        <tr>
-                                            <td colspan="4" style="padding: 10px;">
-                                                <div class="form-group has-float-label has-required select-search-group">
-                                                    <select name="coa_type[{{ $item->product_id }}]" onchange="setCOA({{ $item->id }})" required id="coa_type-{{ $item->id }}" class="form-control select2" style="width:80%;">
-                                                        <option value="">Choose Type</option>
-                                                        <option value="1">Inventory</option>
-                                                        <option value="2" {{$project_id ? 'selected' : ''}}>Asset</option>
-                                                        <option value="3">Service</option>
-                                                    </select>
-                                                    <label for="coa_type-{{ $item->id }}">Type</label>
-                                                </div>
-                                            </td>
-                                            <td colspan="10" style="padding: 10px;">
-                                                <div class="form-group has-float-label has-required select-search-group accountHead-{{ $item->id }}">
-                                                    <select name="account_id[{{ $item->product_id }}]" required id="account_id-{{ $item->id }}" class="form-control select2" style="width:50% !important;">
-                                                        <option value="">Select Please</option>
-                                                        {!! $chartOfAccountsOptions !!}
-                                                    </select>
-                                                    <label for="account_id-{{ $item->id }}" id="accountLabel-{{ $item->id }}">{{$project_id ? 'Asset' : 'Inventory'}} Account</label>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                        @else
-                                        <tr class="d-none">
-                                            <td colspan="15">
-                                                <input type="hidden" id="coa_type-{{ $item->id }}" name="coa_type[{{$item->product_id}}]" value="1" />
-                                                <input type="hidden" id="account_id-{{ $item->id }}" name="account_id[{{$item->product_id}}]" value="{{$item->relProduct->inventory_account_id}}" />
-                                            </td>
-                                        </tr>
-                                        @endif
+
                                         @endforeach
 
                                         <tr>
@@ -292,12 +274,14 @@
                                 <div class="col-8">
                                     <p class="mb-1 font-weight-bold"><label for="remarks">{{ __('Notes') }}:</label></p>
                                     <div class="input-group input-group-md mb-3 d-">
-                                        <textarea name="remarks" id="remarks" class="form-control rounded" rows="3" cols="5" placeholder="Write here..."></textarea>
+                                        <textarea name="remarks" id="remarks" class="form-control rounded" rows="1" cols="5" placeholder="Write here..."></textarea>
                                     </div>
                                 </div>
 
                                 <div class="col-4 text-right mt-10">
+                                    @if($countProductDoesntHaveCoa == 0)
                                     <button type="submit" class="btn btn-success rounded">{{ __('Generate PO') }}</button>
+                                    @endif
                                 </div>
                             </div>
                         </div>
@@ -386,9 +370,9 @@
 
     function checkPOQty() {
         $.each($('.check-po-qty'), function(event){
-            var po_qty = parseInt($(this).val());
-            var quotation_qty = parseInt($(this).parent().parent().find('.quotation-qty').text());
-            var requision_qty = parseInt($(this).parent().parent().find('.requisition-qty').val());
+            var po_qty = parseFloat($(this).val());
+            var quotation_qty = parseFloat($(this).parent().parent().find('.quotation-qty').text());
+            var requision_qty = parseFloat($(this).parent().parent().find('.requisition-qty').val());
 
             if(requision_qty <= 0 || po_qty > quotation_qty){
                 po_qty = (requision_qty > 0 ? po_qty  : 0);
@@ -487,13 +471,12 @@
     }
     function setPOType(type)
     {
-        const quotationItems = @json($quotationItems);
-        Object.values(JSON.parse(quotationItems)).forEach((value,key) => {
+        $('.coa_type').each(function(){
             if(parseInt(type) == 2)
             {
-                $(`#coa_type-${value.id}`).val(3).trigger("change");
+                $(this).val(3).trigger("change");
             }else{
-                $(`#coa_type-${value.id}`).val('').trigger("change");
+                $(this).val($(this).data('coatype')).trigger("change");
             }
         });
     }

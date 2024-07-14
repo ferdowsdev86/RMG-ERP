@@ -85,19 +85,19 @@ Route::group(['prefix' => 'production'], function () {
     Route::resource('wash-sample-po', 'WashSamplePOController');
 
     /*
-*--------------------------------------------------------------
-* Setup
-*--------------------------------------------------------------
-*/
-Route::group(['prefix' => 'setup', 'namespace' => 'ProductionTracking\Setup'], function () {
-     //Cutting Size
-     Route::resource('cutting_size','CuttingSizeController');
-     //Shade Shrinkage
-     Route::resource('shade_shrinkage','ShadeShrinkageController');
-     Route::post('shade_shrinkage_filter', 'ShadeShrinkageController@filter');
-     //Cutting Percentage
-     Route::resource('cutting_percentage','CuttingPercentageController');
-     Route::resource('size_category','SizeCategoryController');
-});
+    *--------------------------------------------------------------
+    * Setup
+    *--------------------------------------------------------------
+    */
+    Route::group(['prefix' => 'setup', 'namespace' => 'ProductionTracking\Setup'], function () {
+         //Cutting Size
+         Route::resource('cutting_size','CuttingSizeController');
+         //Shade Shrinkage
+         Route::resource('shade_shrinkage','ShadeShrinkageController');
+         Route::post('shade_shrinkage_filter', 'ShadeShrinkageController@filter');
+         //Cutting Percentage
+         Route::resource('cutting_percentage','CuttingPercentageController');
+         Route::resource('size_category','SizeCategoryController');
+    });
 
 });

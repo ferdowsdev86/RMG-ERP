@@ -69,7 +69,7 @@
                                         border-left: 1px solid;
                                         padding-left: 35px;
                                     ">
-                                    <template v-if="[2,4].includes(parseInt(resultData.master_data.challan_type))">
+                                    <template v-if="[2,4,5].includes(parseInt(resultData.master_data.challan_type))">
                                         To Address : <br />
                                         {{
                                             resultData.master_data.destination_unit
@@ -99,7 +99,7 @@
                                 font-weight: 800;
                                 font-size: large;
                             ">
-                            {{ parseInt(resultData.master_data.challan_type) === 2 ? 'Wash Received Challan' : 'Rewash Received Challan' }}
+                            {{ parseInt(resultData.master_data.challan_type) === 2 || parseInt(resultData.master_data.challan_type) === 5 ? 'Wash Received Challan' : 'Rewash Received Challan' }}
                         </p>
                         <table class="w-100 border-none" style="display: table; line-height: 19px" :border="view_type=='excel' ? 1 : 0 ">
                             <tr>

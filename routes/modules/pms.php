@@ -67,6 +67,9 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
     //Reports
     Route::get('reports/builder', 'Report\ReportBuilderController@index');
     Route::get('reports/builder/data', 'Report\ReportBuilderController@report_data');
+    Route::get('reports-po', 'Report\ReportBuilderController@report_po');
+    Route::get('reports-product', 'Report\ReportBuilderController@report_product');
+    Route::get('reports-gate-in', 'Report\ReportBuilderController@report_gate_in');
 
     Route::prefix('/requisition')->as('requisition.')->group(function (){
 

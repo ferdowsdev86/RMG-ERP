@@ -175,18 +175,35 @@
                         
                     </td>
                     <td width="30%" style="border-bottom:0 !important;text-align:left;padding-top:30px !important;padding-bottom:0 !important;">
-                        <br><p style="margin-top:11px;"><b>SELLER'S BANK</b></p>
+                        <br><p style="margin-top:11px;"><b>SELLER BANK</b></p>
                     </td>
                 </tr>
                 <tr>
                     <td width="50%" style="border-top:0 !important;padding-top:0 !important;">
+                        @if(isset($sales->lsa_status) && $sales->lsa_status == 1)
+                        <p><b>APPAREL RESOURCE ASIA PTE.LTD.</b></p>
+                        <p>168 ROBINSON ROAD # 18-02<br>
+                            CAPITAL TOWER, SINGAPORE (068912) <br>
+                            </p>
+                        @else
                         <p><b>{{ $sales->mr_unit->hr_unit_name }}</b></p>
                         <p>{!! $sales->mr_unit->hr_unit_address !!}<br>
                             TEL: {{ $sales->mr_unit->hr_unit_telephone }} <br>
                             </p>
+                        @endif
                     </td>
-                    <td width="50%" style="border-top:0 !important;text-align:right;padding-top:0 !important;">
+                    <td width="20%" style="border-bottom:0 !important;text-align:right;padding-bottom:0 !important;">
+                        
+                    </td>
+                    <td width="30%" style="border-top:0 !important;text-align:left;padding-top:0 !important;">
+                        @if(isset($sales->lsa_status) && $sales->lsa_status == 1)
+                        <p>THE HONGKONG AND SHANGHAI BANKING</p>
+                        <P>CORPORATION LIMITED</P>
+                        <p>50 RAFFLES PLACE, SINGAPORE LAND TOWER</p>
+                        <p>#01-03 SINGAPORE 048623, SINGAPORE, SG</p>
+                        @else
                         <p></p>
+                        @endif
                     </td>
                 </tr>
             </tbody>
@@ -248,7 +265,7 @@
                 <tr>
                     <td colspan="4" style="font-size:8px; text-align: center; border:1px solid black;"><b>Total Quantity in PCS</b></td>
                     <td style="font-size:8px; text-align: center; border:1px solid black;"><b>{{ $total_qty }}</b></td>
-                    <td colspan="5" style="font-size:8px; text-align: center; border:1px solid black;"><b>Total Amount in US$</b></td>
+                    <td colspan="6" style="font-size:8px; text-align: center; border:1px solid black;"><b>Total Amount in US$</b></td>
                     <td style="font-size:8px; text-align: center; border:1px solid black;"><b>{{ number_format($total_value,2,'.',',') }}</b></td>
                 </tr>
             </tbody>
@@ -269,7 +286,11 @@
                      <td  style="width:80%">
                      <b><u>Seller</u>:</b><br>
                      For and on behalf of :<br>
+                     @if(isset($sales->lsa_status) && $sales->lsa_status == 1)
+                     <b>APPAREL RESOURCE ASIA PTE. LTD.</b>
+                     @else
                      <b>{{ $sales->mr_unit->hr_unit_name }}</b>
+                     @endif
                      </td>
                 
                      <td  style="width:20%";>
@@ -281,15 +302,26 @@
                  
                </tbody>
             </table>
-            <table class="table table-borderless table-authorize" style="margin-top:20px;width:100%;">
+            <table class="table table-borderless table-authorize" style="margin-top:5px;width:100%;">
                <tbody>
                   <tr>
                      <td style="width:80%">
                         <div  style="width: 100px;  height: 50px; " >
+                            @if(isset($sales->lsa_status) && $sales->lsa_status == 1)
+                            <img src="{{ public_path('assets/commercial/images/signature/apparel-sign.jpg')}}" width="auto" height="60" style="margin-left:30px; text-align:center;" alt="No Image">
+                            @else
                             <img src="{{ public_path('assets/commercial/images/signature/mbm_zahead.png')}}" width="100" height="50" alt="No Image">
+                            @endif
                         </div>
               
-                        <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>
+                        <div style="position:relative;">
+                            <b style="border-top: 1px solid black; ">Authorized Signature</b> 
+                             @if(isset($sales->lsa_status) && $sales->lsa_status == 1)
+                            <div style="position:absolute; left:80px; top:-25px;">
+                                <img style src="{{ public_path('assets/commercial/images/signature/apparel-sign-seal.png')}}" width="auto" height="50" alt="No Image">
+                            </div>
+                            @endif
+                        </div>
                     </td>
 
                     <td style="width:20%   text-align: center; ">
@@ -297,7 +329,9 @@
                     
                         </div>
 
-                        <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>
+                        <div><b style="border-top: 1px solid black; ">Authorized Signature</b> 
+                            
+                        </div>
                     </td>
                   </tr>
                  

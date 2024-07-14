@@ -55,6 +55,7 @@ Route::group(['prefix' => 'commercial'], function () {
     Route::post('import/btb_list/uploadFiles', 'Commercial\Import\BTB\BTBController@uploadFiles');
     Route::get('import/btb_list/downloadFile/{id}', 'Commercial\Import\BTB\BTBController@downloadFiles');
     Route::delete('import/btb_list/deleteFile/{id}', 'Commercial\Import\BTB\BTBController@deleteFile');
+    Route::get('import/btb_list/file-percentage/{file_id}', 'Commercial\Import\BTB\BTBController@filePercentage');
 
 
     Route::group(['prefix' => 'import/btb', 'namespace' => 'Commercial\Import\BTB'], function () {

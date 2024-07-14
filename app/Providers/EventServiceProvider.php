@@ -21,6 +21,12 @@ class EventServiceProvider extends ServiceProvider
         'Illuminate\Auth\Events\Login' => [
             'App\Listeners\LoginActivitiesListener',
         ],
+        'App\Events\FlushUsersPermissionCache' => [
+            'App\Listeners\FlushUsersPermissionCache',
+        ],
+        'App\Events\FlushUsersRoleCache' => [
+            'App\Listeners\FlushUsersRoleCache',
+        ],
     ];
 
     /**

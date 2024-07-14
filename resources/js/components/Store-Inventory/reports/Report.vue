@@ -266,19 +266,19 @@
                                                                         <td class="text-right fp-1" width="4.538%">{{ numberFormat(roll.fabric_width_last, 2, '.', ',') }} w</td>
                                                                     </tr>
 
-                                                                    <tr :key="`${i}_${r}_eleven`">
+                                                                    <tr :key="`${i}_${r}_seven`">
                                                                         <td class="font-weight-bold fp-label" width="9.23%" v-if="parseInt(r) === 0">Inspected By</td>
                                                                         <td class="text-right font-weight-bold fp-4" colspan="4" width="18.15%">{{ roll.inspected_by }}</td>
                                                                     </tr>
 
-                                                                    <tr :key="`${i}_${r}_six`">
+                                                                    <tr :key="`${i}_${r}_eight`">
                                                                         <td v-if="parseInt(r) === 0" rowspan="2" width="9.23%" class="text-left font-weight-bold fp-label">Defect Point</td>
                                                                         <td class="text-center font-weight-bold fp-1" width="4.538%">0-3"</td>
                                                                         <td class="text-center font-weight-bold fp-1" width="4.538%">3-6"</td>
                                                                         <td class="text-center font-weight-bold fp-1" width="4.538%">6-9"</td>
                                                                         <td class="text-center font-weight-bold fp-1" width="4.538%">9-A"</td>
                                                                     </tr>
-                                                                    <tr :key="`${i}_${r}_seven`">
+                                                                    <tr :key="`${i}_${r}_nine`">
                                                                         <td class="text-center font-weight-bold fp-1" width="4.538%">1p</td>
                                                                         <td class="text-center font-weight-bold fp-1" width="4.538%">2p</td>
                                                                         <td class="text-center font-weight-bold fp-1" width="4.538%">3p</td>
@@ -291,18 +291,18 @@
                                                                         <td class="text-center fp-1" width="4.538%">{{ parseInt(dp.third_point) !== 0 ? dp.third_point : '' }}</td>
                                                                         <td class="text-center fp-1" width="4.538%">{{ parseInt(dp.fourth_point) !== 0 ? dp.fourth_point : '' }}</td>
                                                                     </tr>
-                                                                    <tr :key="`${i}_${r}_eight`">
+                                                                    <tr :key="`${i}_${r}_ten`">
                                                                         <td class="font-weight-bold fp-label" width="9.23%" v-if="parseInt(r) === 0">Sub Total</td>
                                                                         <td class="text-center font-weight-bold fp-1" width="4.538%">{{ parseInt(roll.total_first_pt) !== 0 ? roll.total_first_pt : '' }}</td>
                                                                         <td class="text-center font-weight-bold fp-1" width="4.538%">{{ parseInt(roll.total_second_pt) !== 0 ? roll.total_second_pt : '' }}</td>
                                                                         <td class="text-center font-weight-bold fp-1" width="4.538%">{{ parseInt(roll.total_third_pt) !== 0 ? roll.total_third_pt : '' }}</td>
                                                                         <td class="text-center font-weight-bold fp-1" width="4.538%">{{ parseInt(roll.total_fourth_pt) !== 0 ? roll.total_fourth_pt : '' }}</td>
                                                                     </tr>
-                                                                    <tr :key="`${i}_${r}_nine`">
+                                                                    <tr :key="`${i}_${r}_eleven`">
                                                                         <td class="font-weight-bold fp-label" width="9.23%" v-if="parseInt(r) === 0">Total Point</td>
                                                                         <td class="text-center font-weight-bold fp-4" colspan="4" width="18.15%">{{ roll.total_point }}</td>
                                                                     </tr>
-                                                                    <tr :key="`${i}_${r}_ten`">
+                                                                    <tr :key="`${i}_${r}_twelve`">
                                                                         <td class="font-weight-bold fp-label" width="9.23%" v-if="parseInt(r) === 0">Point/100sq.yds</td>
                                                                         <td class="text-center font-weight-bold fp-4" colspan="4" width="18.15%">{{ roll.avg_point }}%</td>
                                                                     </tr>
@@ -1092,6 +1092,8 @@ export default {
                         this.results[index].binable_status = "binable";
                     }
 
+                    this.$emit('fetch-again');
+
                     $.notify(response.data.message, response.data.type);
                 })
                 .catch(error => {
@@ -1323,6 +1325,8 @@ export default {
                         // // this.results = res.data.data.results;
                         this.passChallanLoading = false;
                         this.getData.data.inspection_result = res.data.data.report.inspection_result;
+
+                        this.$emit('fetch-again');
                     })
                     .catch(err => {
                         console.error(err)
@@ -1347,6 +1351,7 @@ export default {
                         //     this.getData.data.inspection_result = res.data.data.report.inspection_result;
                         //     $.notify('This challan all Fabric inspection done.', 'success');
                         // }
+                        this.$emit('fetch-again');
                     })
                     .catch(err => {
                         console.error(err)

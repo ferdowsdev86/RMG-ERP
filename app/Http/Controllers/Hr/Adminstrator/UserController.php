@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Hr\Adminstrator;
 
+use App\Events\FlushUsersRoleCache;
 use App\Models\Hr\Department;
 use App\Models\Hr\Section;
 use App\Models\PmsModels\Accounts\CostCentre;
@@ -473,6 +474,9 @@ class UserController extends Controller
                 /*$roles = $request->input('role') ? [$request->input('role')] : [];*/
                 $roles = $request->has('role') ? $request->input('role') : [];
                 $user->syncRoles($roles);
+                
+                flush_user_roles($user);
+                flush_user_permissions($user);
             }
 
             if($request->has('team_data') && count($request->team_data) > 0)
@@ -655,19 +659,25 @@ class UserController extends Controller
     {
         $user = User::where('associate_id', $request->id)->first();
 
-        if($request->type == 'revoke'){
+        $suffix = '';
+
+        if($request->type == 'revoke') {
             $user->revokePermissionTo($request->permission);
             log_file_write("Permission ".$request->permission." revoked from ".$request->id, '');
 
-            return '"'.$request->permission.'" revoked from';
+            $suffix = ' revoked from';
 
-        }else if($request->type == 'assign'){
+        } else if($request->type == 'assign') {
             $user->givePermissionTo($request->permission);
             log_file_write("Permission ".$request->permission." assigned to ".$request->id, '');
 
-            return '"'.$request->permission.'" assigned to';
+            $suffix = ' assigned to';
         }
 
+        // call flush user permission
+        flush_user_permissions($user);
+
+        return '"'.$request->permission . '"' . $suffix;
     }
 
 

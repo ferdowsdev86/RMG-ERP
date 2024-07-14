@@ -58,16 +58,15 @@ class ReportBuilderController extends Controller
             if (!$request->has('gate_in_id')) {
                 throw new UserDisplayableException('Challan no required!');
             }
-            DB::enableQueryLog();
+            
             $clrs = DB::table("mr_material_color as clr")
-                ->select(DB::raw("CONCAT_WS('-', clr.clr_addt_name,clr.clr_name) as label"), 'clr.clr_id as value')
+                ->select(DB::raw("CONCAT_WS('-', clr.clr_addt_name,clr.clr_name) as label"), "clr.clr_id as value")
                 ->leftJoin('mbm_store_inventory.st_inspection_fabric as sif', 'sif.reference_clr_id', 'clr.clr_id')
                 ->leftJoin('mbm_store_inventory.st_inspection_master as sim', 'sim.id', 'sif.inspection_id')
                 ->where('sim.gi_id', $request->gate_in_id)
                 ->distinct()
                 ->get();
 
-            // dd(DB::getQueryLog());
             if ($clrs->count() == 0) {
                 throw new UserDisplayableException('No color found!');
             }
@@ -684,6 +683,10 @@ class ReportBuilderController extends Controller
                                 ->where([['g.id',$input['challans']],['m.type',1]]);
 
         $inspection_master = $inspection_master->first();
+
+        // if (isset($input['clr_id'])) {
+        //     $input['clr_id'] = explode('-', $input['clr_id']);
+        // }
 
         $fabric_inspection = DB::table('mbm_store_inventory.st_inspection_fabric as f')
                                 ->leftJoin('mr_material_color as c','f.reference_clr_id','c.clr_id')
@@ -1407,7 +1410,6 @@ class ReportBuilderController extends Controller
                 } else {
                     $fabric_inspection = [];
                 }
-                DB::commit();
                 $results = DB::table('mbm_store_inventory.st_inspection_results as r')
                                 ->select("r.id", "r.clr_id",
                                 "c.clr_name", "c.clr_code", "c.clr_addt_name",
@@ -1435,6 +1437,9 @@ class ReportBuilderController extends Controller
             $data['results'] = $results;
             // DB::rollBack();
             // DB::commit();
+
+            DB::commit();
+
             return response()->json(['type' => 'success', 'message' => 'Result generation successful', 'data' => $data], 200);
         } catch (\Exception $e) {
             DB::rollBack();

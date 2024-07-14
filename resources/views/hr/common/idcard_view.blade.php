@@ -226,9 +226,10 @@
                     </strong>
                     <strong style="display:block;font-size: 10px;">Blood Group: {{$associate->med_blood_group}}</strong>
                     @php
-                        $url = "https://chart.googleapis.com/chart?cht=qr&chl=".$associate->associate_id."&chs=50x50&choe=UTF-8&chld=L|2";
+                        
+                        $url = "https://api.qrserver.com/v1/create-qr-code/?size=40x40&data=".$associate->associate_id;
                     @endphp
-                    <img src="{{ $url }}" rel="nofollow" alt="qr code" style="position: absolute; top: -7px; right: 11px; height: 45px;">
+                    <img src="{{ $url }}" rel="nofollow" alt="qr code" style="position: absolute; top: 2px; right: 11px; height: 35px;">
                 </td>
             </tr>
             <tr>
@@ -363,9 +364,9 @@
                     </strong>
                     <strong style="display:block;font-size: 10px;"> &nbsp; </strong>
                     @php
-                        $url = "https://chart.googleapis.com/chart?cht=qr&chl=".$associate->associate_id."&chs=50x50&choe=UTF-8&chld=L|2";
+                        $url = "https://api.qrserver.com/v1/create-qr-code/?size=40x40&data=".$associate->associate_id;
                     @endphp
-                    <img src="{{ $url }}" rel="nofollow" alt="qr code" style="position: absolute; bottom: -30px; height: 50px; left: 35%;">
+                    <img src="{{ $url }}" rel="nofollow" alt="qr code" style="position: absolute; bottom: -30px; height: 40px; left: 35%;">
                 </td>
             </tr>
             <tr>

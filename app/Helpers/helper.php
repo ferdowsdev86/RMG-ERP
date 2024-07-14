@@ -2326,3 +2326,37 @@ if(!function_exists('get_unit_shortname_by_id')){
         return $unit_name;
     }
 }
+
+if (!function_exists('flush_user_permissions')) {
+    /**
+     * Flush given user permissions
+     * 
+     * @param App\User $user
+     * @return void
+     */
+    function flush_user_permissions(User $user) {
+        Cache::forget('my-permissions.'.$user->id);
+
+        cache()->remember('my-permissions.'.$user->id, config('cache.ttl.day'), function () use ($user) {
+            return $user->getAllPermissions()->map(function ($permission) {
+                return $permission->name;
+            });
+        });
+    }
+}
+
+if (!function_exists('flush_user_roles')) {
+    /**
+     * Flush given user roles
+     * 
+     * @param App\User $user
+     * @return void
+     */
+    function flush_user_roles(User $user) {
+        Cache::forget('my-roles.'.$user->id);
+
+        cache()->remember('my-roles.'.$user->id, config('cache.ttl.day'), function () use ($user) {
+            return $user->getRoleNames();
+        });
+    }
+}

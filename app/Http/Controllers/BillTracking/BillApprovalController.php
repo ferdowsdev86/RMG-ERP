@@ -172,6 +172,7 @@ class BillApprovalController extends Controller
                     }else{
                         $getProcess = BillReceive::getTtRtgsProcess();
                         $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
+
                         if(auth()->user()->canany(['TT RTGS Level One']) && $billReceive->status == 1)
                         {
                             $approval_status = $request->status == 5 ? 1 : 2;
@@ -193,7 +194,7 @@ class BillApprovalController extends Controller
                         if(auth()->user()->canany(['TT RTGS Level Four']) && in_array($billReceive->status,[19,21]))
                         {
                             $approval_status = $request->status == 5 ? 1 : 2;
-                            $bill_status = $request->status == 5 ? 22 : 23;
+                            $bill_status = $request->status == 5 ? 5 : 2;
                             $comment = $request->status == 5 ? ($request->comment ? $request->comment : 'Approved') : 'Rejected';
                         }
                     }

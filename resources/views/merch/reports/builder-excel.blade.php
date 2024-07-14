@@ -15,7 +15,7 @@
 
                         @endphp
                         <tr>
-                            <td colspan="{{ $totalCol }}" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4 style="text-transform: capitalize;"> {{ ucwords(str_replace('_',' ',$input['report_type'])).' Report' }} </h4> </td>
+                            <td colspan="{{ $totalCol }}" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4 style="text-transform: capitalize;"> {{ ucwords(str_replace('_',' ',($input['report_type'] == 'order_details' ? ($input['show_details'] == "true" ? $input['report_type'] : 'Order Summary') : $input['report_type']))).' Report' }} </h4> </td>
                         </tr>
                         @if($input['report_type'] == 'order_po_details')
                         <tr>
@@ -58,7 +58,25 @@
             </div>
             <div class="content_list_section">
                 <table class="table table-bordered table-hover table-head" style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
+
                     <thead style="font-weight: bold; font-size:14px; text-align: center;">
+                        @if ($input['report_type'] == 'order_details' && $input['show_details'] == "false")
+                        <tr class="sticky-head text-center">
+                            <th style="text-align:center;"><b>Buyer</b></th>
+                            <th style="text-align:center;"><b>Total Style</b></th>
+                            <th style="text-align:center;"><b>Product Type</b></th>
+                            <th style="text-align:center;"><b>Order Qty</b></th>
+                            <th style="text-align:center;"><b>SAH</b></th>
+                            <th style="text-align:center;"><b>Avg SMV</b></th>
+                            <th style="text-align:center;"><b>Avg EPM</b></th>
+                            <th style="text-align:center;"><b>CM</b></th>
+                            <th style="text-align:center;"><b>Total CM</b></th>
+                            <th style="text-align:center;"><b>Wash CM</b></th>
+                            <th style="text-align:center;"><b>Total Wash CM</b></th>
+                            <th style="text-align:center;"><b>Total FOB</b></th>
+                            <th style="text-align:center;"><b>Total FOB Value</b></th>
+                        </tr>
+                        @else
                         <tr>
                             <th style="border:1px solid #ccc !important;font-weight:bold;">SL</th>
                             @foreach($input['columns'] as $col)
@@ -74,65 +92,105 @@
                                 @endforeach
                             @endif
                         </tr>
+                        @endif
                     </thead>
                     <tbody>
                     @php $i = 0; @endphp
-                    @if(count($data) > 0)
+                    @if(count($input['report_type'] == 'order_details' ? ($input['show_details'] == "true" ? $data['buyer_wise_data'] : $data['unit_wise_data']) : $data) > 0)
 
                         @if($input['report_type'] == 'order_details')
-                        @foreach($data as $buyer)
-                            <tr><td colspan="{{count($input['columns'])}}"><b>{{$buyer[0]->buyer}}</b></td></tr>
-                            @foreach ($buyer as $d)
-                            <tr>
-                                <td style="border:1px solid #ccc !important;"> {{ ++$i }} </td>
-                                @foreach($input['columns'] as $col)
-                                    @if($col['name'] != 'wash_type')
-                                    <td style="border:1px solid #ccc !important;">
-                                        @php
-                                            $cols = $col['name'];
-                                        @endphp
-                                        {{ $d->$cols }}
-                                    </td>
-                                    @endif
-                                @endforeach
+                            @if($input['show_details'] == "true")
+                                @foreach($data['buyer_wise_data'] as $buyer)
+                                    <tr><td colspan="{{count($input['columns'])}}"><b>{{$buyer[0]->buyer}}</b></td></tr>
+                                    @foreach ($buyer as $d)
+                                    <tr>
+                                        <td style="border:1px solid #ccc !important;"> {{ ++$i }} </td>
+                                        @foreach($input['columns'] as $col)
+                                            @if($col['name'] != 'wash_type')
+                                            <td style="border:1px solid #ccc !important;">
+                                                @php
+                                                    $cols = $col['name'];
+                                                @endphp
+                                                {{ $d->$cols }}
+                                            </td>
+                                            @endif
+                                        @endforeach
 
-                                @foreach ($wash_columns as $value)
-                                    <td style="border:1px solid #ccc !important;">
-                                    @if(isset($d->wash_type_data[$value]))
-                                        {{ $d->wash_type_data[$value] }}
-                                    @endif
-                                    </td>
-                                @endforeach
-                            </tr>
-                            @endforeach
-                            <tr>
-                                <td></td>
-                                @foreach($input['columns'] as $col)
-                                @if($col['name'] == 'order_no')
-                                <td><b>{{$buyer[0]->buyer}} TOTAL</b></td>
-                                @elseif ($col['name'] == 'order_qty')
-                                <td><b>{{collect($buyer)->reduce(function($total,$order){
-                                    return $total + ($order->order_qty ?? 0);
-                                },0)}}</b></td>
-                                @elseif ($col['name'] == 'cm')
-                                <td><b>{{collect($buyer)->reduce(function($total,$order){
-                                    return $total + ($order->cm ?? 0);
-                                },0)}}</b></td>
-                                @elseif ($col['name'] == 'wash_cm')
-                                <td><b>{{collect($buyer)->reduce(function($total,$order){
-                                    return $total + ($order->wash_cm == 'N/A' ? 0 : $order->wash_cm);
-                                },0)}}</b></td>
-                                @elseif ($col['name'] == 'total_fob')
-                                <td><b>{{collect($buyer)->reduce(function($total,$order){
-                                    return $total + ($order->total_fob ?? 0);
-                                },0)}}</b></td>
-                                @else
-                                <td></td>
-                                @endif
+                                        @foreach ($wash_columns as $value)
+                                            <td style="border:1px solid #ccc !important;">
+                                            @if(isset($d->wash_type_data[$value]))
+                                                {{ $d->wash_type_data[$value] }}
+                                            @endif
+                                            </td>
+                                        @endforeach
+                                    </tr>
+                                    @endforeach
+                                    <tr>
+                                        <td></td>
+                                        @foreach($input['columns'] as $col)
+                                        @if($col['name'] == 'order_no')
+                                        <td><b>{{$buyer[0]->buyer}} TOTAL</b></td>
+                                        @elseif ($col['name'] == 'order_qty')
+                                        <td><b>{{collect($buyer)->reduce(function($total,$order){
+                                            return $total + ($order->order_qty ?? 0);
+                                        },0)}}</b></td>
+                                        @elseif ($col['name'] == 'cm')
+                                        <td><b>{{collect($buyer)->reduce(function($total,$order){
+                                            return $total + ($order->cm ?? 0);
+                                        },0)}}</b></td>
+                                        @elseif ($col['name'] == 'wash_cm')
+                                        <td><b>{{collect($buyer)->reduce(function($total,$order){
+                                            return $total + ($order->wash_cm == 'N/A' ? 0 : $order->wash_cm);
+                                        },0)}}</b></td>
+                                        @elseif ($col['name'] == 'total_fob')
+                                        <td><b>{{collect($buyer)->reduce(function($total,$order){
+                                            return $total + ($order->total_fob ?? 0);
+                                        },0)}}</b></td>
+                                        @else
+                                        <td></td>
+                                        @endif
 
+                                        @endforeach
+                                    </tr>
                                 @endforeach
-                            </tr>
-                        @endforeach
+                            @else
+                                @foreach ($data['unit_wise_data'] as $unit)
+                                    <tr>
+                                        <td style="background:#e7ffdd;text-align:center;"><b>{{$unit->name}}</b></td>
+                                        <td style="text-align:center;background:#e7ffdd;"><b>{{$unit->total_style}}</b></td>
+                                        <td style="background:#e7ffdd;"></td>
+                                        <td style="text-align:right;background:#e7ffdd;"><b>{{ number_format($unit->order_qty,0,'.','') }}</b></td>
+                                        <td style="text-align:right;background:#e7ffdd;"><b>{{ number_format($unit->sah,0,'.','') }}</b></td>
+                                        <td style="text-align:right;background:#e7ffdd;"><b>{{ number_format($unit->avg_smv,2,'.','') }}</b></td>
+                                        <td style="text-align:right;background:#e7ffdd;"><b>{{ number_format($unit->avg_epm,4,'.','') }}</b></td>
+                                        <td style="text-align:right;background:#e7ffdd;"><b>{{ number_format($unit->cm,4,'.','') }}</b></td>
+                                        <td style="text-align:right;background:#e7ffdd;"><b>{{ number_format($unit->total_cm,4,'.','') }}</b></td>
+                                        <td style="text-align:right;background:#e7ffdd;"><b>{{ number_format($unit->wash_cm,2,'.','') }}</b></td>
+                                        <td style="text-align:right;background:#e7ffdd;"><b>{{ number_format($unit->total_wash_cm,2,'.','') }}</b></td>
+                                        <td style="text-align:right;background:#e7ffdd;"><b>{{ number_format($unit->fob,2,'.','') }}</b></td>
+                                        <td style="text-align:right;background:#e7ffdd;"><b>{{ number_format($unit->total_fob,2,'.','') }}</b></td>
+                                    </tr>
+                                    @foreach ($unit->buyers as $buyer)
+                                        @foreach ($buyer->product_types as $product)
+                                        <tr>
+                                            <td style="text-align:center;">{{ $buyer->name }}</td>
+                                            <td style="text-align:center;">{{ $buyer->total_style }}</td>
+                                            <td style="text-align:center;">{{ $product->name }}</td>
+                                            <td style="text-align:right;">{{ number_format($product->order_qty,0,'.','') }}</td>
+                                            <td style="text-align:right;">{{ number_format($product->sah,0,'.','') }}</td>
+                                            <td style="text-align:right;">{{ number_format($product->avg_smv,2,'.','') }}</td>
+                                            <td style="text-align:right;">{{ number_format($product->avg_epm,4,'.','') }}</td>
+                                            <td style="text-align:right;">{{ number_format($product->cm,4,'.','') }}</td>
+                                            <td style="text-align:right;">{{ number_format($product->total_cm,4,'.','') }}</td>
+                                            <td style="text-align:right;">{{ number_format($product->wash_cm,2,'.','') }}</td>
+                                            <td style="text-align:right;">{{ number_format($product->total_wash_cm,2,'.','') }}</td>
+                                            <td style="text-align:right;">{{ number_format($product->fob,2,'.','') }}</td>
+                                            <td style="text-align:right;">{{ number_format($product->total_fob,2,'.','') }}</td>
+                                        </tr>
+                                        @endforeach
+                                    @endforeach
+                                @endforeach
+                            @endif
                         @else
                             @foreach($data as $d)
                                 <?php //dd($d); ?>

@@ -1,14 +1,11 @@
 <?php
 namespace App\Http\Controllers\Merch;
 
-use App\User;
 use Illuminate\Http\Request;
-use App\Models\Merch\SubContract;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\Inventory\MrOrderEntry;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Models\Merch\DebitNote;
 use App\Models\Merch\MrPurchaseOrder;
 use App\Models\Merch\SampleShipment;
 

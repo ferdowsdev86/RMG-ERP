@@ -262,7 +262,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                 $billReceive = BillReceive::with(['truck_no','invoice','tr_bill_type','bill','subject','submitted_by'])->findOrFail($approval->subject_id);
                 $approval->update([
                     'comment' => $request->comment ?? '',
-                    'status' => in_array($request->status,[9,14]) || auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement']) ? 1 : 2,
+                    'status' => in_array($request->status,[9,14]) || auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement','TT RTGS Settlement']) ? 1 : 2,
                     'causer_id' =>  auth()->user()->id,
                     'updated_by' => auth()->user()->id
                 ]);
@@ -277,7 +277,7 @@ class ServiceBillingAdjustmentController extends BaseController{
 
                 if($approval->status == 1){
                     $finalFlag = 0;
-                    if(!auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement']))
+                    if(!auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement','TT RTGS Settlement']))
                     {
                         if(!isset($approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+1])){
                             $finalFlag = 1;
@@ -288,9 +288,9 @@ class ServiceBillingAdjustmentController extends BaseController{
                     {
                         $approve_data_exist = false;
                         $notification_data = [];
-                        if(auth()->user()->canany(['Cost and Freight Bill Finance Reviewer','Bill Approval Finance Reviewer']))
+                        if(auth()->user()->canany(['Cost and Freight Bill Finance Reviewer','Bill Approval Finance Reviewer','TT RTGS Finance Reviewer']))
                         {
-                            if(auth()->user()->canany(['Cost and Freight Bill Finance','Bill Approval Finance']))
+                            if(auth()->user()->canany(['Cost and Freight Bill Finance','Bill Approval Finance','TT RTGS Finance']))
                             {
                                 $nextPermission = end($approvalProcessKeys);
                                 $nextProcess = $approvalProcess[$nextPermission];
@@ -306,7 +306,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                                 $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for approval. Bill Invoice No. $billReceive->invoice_no";
                                 $comment = 'Fiance Reviewed And Sent For Approval';
                             }
-                        }elseif(auth()->user()->canany(['Cost and Freight Bill Finance','Bill Approval Finance']))
+                        }elseif(auth()->user()->canany(['Cost and Freight Bill Finance','Bill Approval Finance','TT RTGS Finance']))
                         {
                             $nextPermission = end($approvalProcessKeys);
                             $nextProcess = $approvalProcess[$nextPermission];
@@ -314,7 +314,7 @@ class ServiceBillingAdjustmentController extends BaseController{
                             $notification_data['url'] = url('/accounting/service-bill-adjustment');
                             $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for settlement. Bill Invoice No. $billReceive->invoice_no";
                             $comment = 'Fiance Approved And Sent For Settlement';
-                        }elseif (auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement'])){
+                        }elseif (auth()->user()->canany(['Cost and Freight Bill Settlement','Bill Approval Settlement','TT RTGS Settlement'])){
                             $billReceive->status = 16;
                             $billReceive->bank_id = $request->bank_id;
                             $billReceive->payment_method = $request->payment_method;
@@ -390,13 +390,13 @@ class ServiceBillingAdjustmentController extends BaseController{
 
                     }
                 }else{
-                    $billReceive->status = auth()->user()->canany(['Cost and Freight Bill Finance Reviewer','Bill Approval Finance Reviewer']) ? 15 : 8;
+                    $billReceive->status = auth()->user()->canany(['Cost and Freight Bill Finance Reviewer','Bill Approval Finance Reviewer','TT RTGS Finance Reviewer']) ? 15 : 8;
                     $billReceive->update();
                     BillReceiveHistory::create([
                         'bill_recieve_id' =>  $billReceive->id,
                         'status' => 2,
-                        'receive_status' =>  auth()->user()->canany(['Cost and Freight Bill Finance Reviewer','Bill Approval Finance Reviewer']) ? 15 : 8,
-                        'comment' => isset($request->comment) ? $request->comment : ( auth()->user()->canany(['Cost and Freight Bill Finance Reviewer','Bill Approval Finance Reviewer']) ? 'Rejected By Finance Reviewer' : 'Rejected By Finance Approver'),
+                        'receive_status' =>  auth()->user()->canany(['Cost and Freight Bill Finance Reviewer','Bill Approval Finance Reviewer','TT RTGS Finance Reviewer']) ? 15 : 8,
+                        'comment' => isset($request->comment) ? $request->comment : ( auth()->user()->canany(['Cost and Freight Bill Finance Reviewer','Bill Approval Finance Reviewer','TT RTGS Finance Reviewer']) ? 'Rejected By Finance Reviewer' : 'Rejected By Finance Approver'),
                         'date' => date('Y-m-d'),
                         'created_by' => auth()->user()->id,
                         'created_at' => date('Y-m-d H:i:s'),

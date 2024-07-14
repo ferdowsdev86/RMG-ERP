@@ -62,7 +62,7 @@ class BillAuditController extends Controller
             // $query->where('status',0)
             $query->orderBy('status', 'asc')
             ->whereIn('approval_name',['cf_bill','bill_approval'])
-            ->whereIn('permission',['Cost and Freight Bill Audit','Bill Approval Audit','Cost and Freight Bill Audit Head','Bill Approval Audit Head']);
+            ->whereIn('permission',['Cost and Freight Bill Audit','Bill Approval Audit','Cost and Freight Bill Audit Head','Bill Approval Audit Head','TT RTGS Audit Head','TT RTGS Audit']);
         // }
         $query->where('notified_id','LIKE',"%".auth()->user()->id."%")
         ->when($request->filled('search'), function ($q) use ($request) {

@@ -1221,5 +1221,6 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('/debit-note', 'DebitNoteController');
     Route::get('/debit-note-data', 'DebitNoteController@dataTable');
     Route::post('/debit-note-ss-list', 'DebitNoteController@SampleShipmentList');
+    Route::get('/debit-note-send/{id}', 'DebitNoteController@changeStatus');
 });
 /*End :: Debit Note*/

@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Bank extends Model
 {
-   use SoftDeletes;
+    use SoftDeletes;
 	protected $table = 'bank';
 	protected $primaryKey = 'id';
     protected $guarded = [];
@@ -24,7 +24,7 @@ class Bank extends Model
     	return DB::table('bank')
         ->where('bank_name',$value['bank_name'])
         ->where('short_code',$value['short_code'])
-    	->exists();  
+    	->exists();
     }
 
     public function branch(){

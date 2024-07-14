@@ -3,16 +3,21 @@ namespace App\Http\Controllers\Merch;
 
 use App\User;
 use Illuminate\Http\Request;
-use App\Models\Merch\SubContract;
+use App\Models\Merch\DebitNote;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use App\Models\Inventory\MrOrderEntry;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Models\Merch\DebitNote;
 use App\Models\Merch\SampleShipment;
+use App\Models\GlobalSetting\BankCoa;
+use App\Services\Finance\FinanceService;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class DebitNoteController extends Controller
 {
+    protected $financeService;
+    public function __construct(FinanceService $financeService)
+    {
+        $this->financeService = $financeService;
+    }
     public function index()
     {
         if(!auth()->user()->canany(['Debit Note']))
@@ -146,4 +151,105 @@ class DebitNoteController extends Controller
         return response()->json($orders);
     }
 
+    public function changeStatus(int $id)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+
+            $debitNote          = DebitNote::with(['sample_shipments','buyer','unit','bank'])->find($id);
+            $debitNote->status  = 1;
+            $debitNote->updated_by  = auth()->user()->id;
+            if($debitNote->update())
+            {
+                $default_coa        = accountDefaultSettings();
+                $user               = User::with('employee')->find($debitNote->created_by);
+                $cost_center        = $this->financeService->cost_center_by_unit_dept($debitNote->unit_id,$user->employee->as_department_id);
+                $rate               = getExchangeRates(1, date('Y-m-d H:i:s'), date('Y-m-d H:i:s'));
+                $exchangeRateId     = isset($rate['rate']->id) ? $rate['rate']->id : false;
+                // $bankCoa            = BankCoa::where([['bank_id',$debitNote->lien_bank_id],['unit_id',$debitNote->unit_id]])->first();
+                $debitAccountId     = $default_coa['tre_acc_id'] ?? null;
+                $creditAccountId    = $default_coa['re_acc_id'] ?? null;
+
+                if($debitAccountId && $creditAccountId)
+                {
+                    $json_data = (object)[
+                        'source_point' => 'DEBIT NOTE',
+                        'show_json_data' => 1,
+                        'details' => [
+                            ['key'=> 'DEBIT NOTE NO.','value'=> $debitNote->debit_note_no],
+                            ['key'=> 'SAMPLE NO.','value'=> implode(', ',$debitNote->sample_shipments->pluck('ss_no')->all())],
+                            ['key'=> 'BUYER','value'=> $debitNote->buyer->b_name],
+                            ['key'=> 'AMOUNT','value'=> 'USD '.number_format($debitNote->total_value,2,'.',',')],
+                            ['key'=> 'DATE','value'=> date('d-M-y',strtotime($debitNote->debit_note_date))],
+                        ],
+                        'subject_id' => $debitNote->id,
+                        'subject_type' => 'debit-note',
+                    ];
+                    $entry_data = [];
+                    $entry_data[] = [
+                        'cost_centre_id' => $cost_center->id,
+                        'chart_of_account_id' => $debitAccountId,
+                        'debit' => $debitNote->total_value,
+                        'credit' => 0,
+                        'narration' => 'Debit Note :: Debit Note No. '.$debitNote->debit_note_no.' and Buyer '.$debitNote->buyer->b_name,
+                        'type' => 'debit-note',
+                        'source' => $debitNote->id
+                    ];
+                    $entry_data[] = [
+                        'cost_centre_id' => $cost_center->id,
+                        'chart_of_account_id' => $creditAccountId,
+                        'debit' => 0,
+                        'credit' => $debitNote->total_value,
+                        'narration' => "Debit Note :: Debit Note No. $debitNote->debit_note_no and Bank ".$debitNote->bank->bank_name,
+                        'type' => 'debit-note',
+                        'source' => $debitNote->id
+                    ];
+
+                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($debitNote->debit_note_date)), 1, '', 'Debit Note', $entry_data,  $exchangeRateId , 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                    if($journal['success'] == true)
+                    {
+                        $buyer_ledger = (object)[
+                            'supplier_id' => $debitNote->buyer_id,
+                            'date' => date('Y-m-d',strtotime($debitNote->debit_note_date)),
+                            'debit' => $debitNote->total_value,
+                            'credit' => 0,
+                            'payment_type' => 'bank-transfer',
+                            'payment_details' => "Debit Note No. $debitNote->debit_note_no",
+                            'notes' => "Debit Note No. $debitNote->debit_note_no",
+                            'bank_account_id' => 0,
+                            'supplier_payment_id' => 0,
+                            'exchange_rate_id' =>  $exchangeRateId,
+                            'supplier_type'=> 8,//8=Buyer
+                            'entry_id' => $journal['entry']->id
+                        ];
+                        $buyer_ledger_data =  $this->financeService->saveSupplierLedger($buyer_ledger,8);
+                        if(!$buyer_ledger_data)
+                        {
+                            DB::rollback();
+                            $data['message'] = 'Failed to create buyer ledger!';
+                            return response()->json($data);
+                        }
+                        DB::commit();
+                        $data['status'] = 'success';
+                        $data['message'] = 'Debit note send status changed successfully';
+                    }else{
+                        DB::rollback();
+                        $data['message'] = 'Failed to create journal!';
+                        return response()->json($data);
+                    }
+                }else{
+                    $data['message'] = 'Chart of account head not found!';
+                }
+            }else{
+                $data['message'] = 'Failed to change send status!';
+            }
+
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+
+    }
 }

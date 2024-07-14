@@ -5,6 +5,7 @@ namespace App\Models\Merch;
 use App\User;
 use App\Models\Hr\Unit;
 use App\Models\Commercial\MrBuyer;
+use App\Models\GlobalSetting\Bank;
 use App\Models\Merch\SampleShipment;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Merch\DebitNoteSampleShipment;
@@ -32,6 +33,11 @@ class DebitNote extends Model
     public function creator()
     {
         return $this->belongsTo(User::class,'created_by','id');
+    }
+
+    public function bank()
+    {
+        return $this->belongsTo(Bank::class,'lien_bank_id','id');
     }
 
     public function sample_shipments()

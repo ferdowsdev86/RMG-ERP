@@ -312,10 +312,10 @@ class ReportBuilderController extends Controller
             // Filter Report Data According To Search Parameters
             if ($input['report_type'] == 'order_details') {
                 // dd(bn_money(round(collect($getData)->sum('total_order_fob'))));
-                $result['total_order'] = collect($getData)->flatten(1)->sum('order_qty');
-                $result['total_cm'] = round(collect($getData)->flatten(1)->sum('total_order_cm'));
-                $result['total_wash'] = round(collect($getData)->flatten(1)->sum('total_order_wash'));
-                $result['total_fob'] = round(collect($getData)->flatten(1)->sum('total_order_fob'));
+                $result['total_order'] = collect($getData['buyer_wise_data'])->flatten(1)->sum('order_qty');
+                $result['total_cm'] = round(collect($getData['buyer_wise_data'])->flatten(1)->sum('total_order_cm'));
+                $result['total_wash'] = round(collect($getData['buyer_wise_data'])->flatten(1)->sum('total_order_wash'));
+                $result['total_fob'] = round(collect($getData['buyer_wise_data'])->flatten(1)->sum('total_order_fob'));
 
             }
             if ($input['report_type'] == 'pcd_incorrect') {
@@ -329,11 +329,11 @@ class ReportBuilderController extends Controller
 
             if ($input['report_type'] == 'order_po_details') {
 
-                $result['total_order'] = collect($getData)->flatten(1)->sum('order_qty');
-                $result['total_cm'] = collect($getData)->flatten(1)->sum('total_order_cm');
-                $result['total_wash'] = collect($getData)->flatten(1)->sum('total_order_wash');
-                $result['total_fob'] = collect($getData)->flatten(1)->sum('total_order_fob');
-                $result['total_po'] = collect($getData)->flatten(1)->sum('total_po');
+                $result['total_order'] = collect($getData['buyer_wise_data'])->flatten(1)->sum('order_qty');
+                $result['total_cm'] = round(collect($getData['buyer_wise_data'])->flatten(1)->sum('total_order_cm'));
+                $result['total_wash'] = round(collect($getData['buyer_wise_data'])->flatten(1)->sum('total_order_wash'));
+                $result['total_fob'] = round(collect($getData['buyer_wise_data'])->flatten(1)->sum('total_order_fob'));
+                $result['total_po'] = collect($getData['buyer_wise_data'])->flatten(1)->sum('total_po');
 
             }
             // dd($result);
@@ -379,7 +379,15 @@ class ReportBuilderController extends Controller
             $result['input'] = $input;
             $result['url_data'] = url("/merch/reports/builder?$urldata&export=excel");
             if (isset($input['export']) && $input['export'] == 'excel') {
-                $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                if($input['report_type'] == 'order_details')
+                {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', ($input['show_details'] == 'true' ? $input['report_type'] : 'Order Summary'))) . ' Report');
+                }elseif($input['report_type'] == 'order_po_details'){
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', ($input['show_details'] == 'true' ? $input['report_type'] : 'Order PO Summary'))) . ' Report');
+                }else{
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                }
+
                 $filename .= '.xlsx';
                 return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
             }
@@ -954,17 +962,7 @@ class ReportBuilderController extends Controller
         )
         ->groupBy('unique_line_targets.order_id')
         ->get()->keyBy('order_id');
-// dd( $order_productions );
-        // $order_products = DB::table("daily_productions as p")
-        // ->join('pt_sewing_daily_line_targets as lt','p.pt_daily_line_target_id','lt.id')
-        // ->select("p.order_id",DB::raw('SUM(DISTINCT lt.hour) as day_working_hour'),
-        // DB::raw('SUM(DISTINCT lt.act_worker) as manpower'))
-        // // ->selectRaw("p.order_id,p.pt_daily_line_target_id,SUM(act_worker) as manpower,SUM(hour) as day_working_hour")
-        // ->where('p.order_id',9689)
-        // // ->whereIn('p.order_id',$order_ids)
-        // ->where('p.mr_operation_type_id',2)
-        // ->groupBy('p.order_id')
-        // ->get();
+
 
         $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
         ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
@@ -1000,26 +998,7 @@ class ReportBuilderController extends Controller
             $MonthlyOracleOrders = collect([]);
         }
 
-        // $MonthlyOracleOrders = collect([]);
-
-        // $oracle_orders = collect($MonthlyOracleOrders)->whereNull('erp_id');
-
         $oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no', 'erp_id')->all();
-
-        // $erpOrders = collect($erpOrders)->map(function ($q, $k) use ($oracleOrdersFile) {
-        //     $q->file_no = $oracleOrdersFile[$q->order_id] ?? '';
-        //     return $q;
-        // });
-
-        // $erpOrders = collect($erpOrders)->map(function ($q, $k) use ($oracleOrdersFile, $sales_contact_info) {
-        //     $erp_file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
-        //     $q->sales_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
-        //     $q->file_no = !empty($erp_file_no)  ? $erp_file_no : $oracleOrdersFile[$q->order_id] ??'';
-        //     return $q;
-        // });
-        // dd($erpOrders);
-        // $monthlyOrder = collect($erpOrders)->merge($oracle_orders);
-        // $orderStlId = collect($monthlyOrder)->pluck('stl_id', 'order_id')->filter()->toArray();
 
         $orderStlId = collect($erpOrders)->pluck('stl_id', 'order_id')->filter()->toArray();
 
@@ -1036,20 +1015,16 @@ class ReportBuilderController extends Controller
             ->where('mr_operation_opr_id', 9)
             ->where('opr_type', 2)
             ->get()->keyBy('mr_order_entry_order_id');
-        // $washCost = DB::table('mr_style_operation_n_cost')
-        //     ->select('mr_style_stl_id', 'opr_type', 'mr_operation_opr_id', 'unit_price')
-        //     ->whereIn('mr_style_stl_id', array_values($orderStlId))
-        //     ->where('mr_operation_opr_id', 9)
-        //     ->get()->keyBy('mr_style_stl_id');
 
         $orderPoQty = PurchaseOrder::orderWisePoQty();
-
+        $unitsSortingOrder = ['MBM' => 1,'CEIL'=>2,'AQL'=>3,'GSL'=>4];
         $report_data = collect($erpOrders)->map(function ($q) use ($styleFob, $orderFob, $washCost, $wash_types, $input,$orderPoQty,$oracleOrdersFile,
-        $sales_contact_info,$units,$brands,$buyers,$seasons, $productType, $gmtType,$order_productions) {
+        $sales_contact_info,$units,$brands,$buyers,$seasons, $productType, $gmtType,$order_productions,$unitsSortingOrder) {
             // $q->cm =  $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
             // $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
             $q->unit = isset($units[$q->unit]) ? $units[$q->unit]['hr_unit_short_name'] : $q->unit;
             $q->unit_name = isset($units[$q->unit]) ? $units[$q->unit]['hr_unit_name'] : $q->unit;
+            $q->unit_sort = $unitsSortingOrder[$q->unit] ?? 5;
             $q->buyer = isset($buyers[$q->buyer]) ? $buyers[$q->buyer]->b_shortname : $q->buyer;
             $q->buyer_name = isset($buyers[$q->buyer]) ? $buyers[$q->buyer]->b_name : $q->buyer;
             $q->brand = isset($brands[$q->brand]) ? $brands[$q->brand]->br_name : $q->brand;
@@ -1192,8 +1167,49 @@ class ReportBuilderController extends Controller
             $report_data = collect($report_data)->where('file_no',$file_no);
 
         }
+        $data = [
+            'buyer_wise_data' => $report_data->sortBy('buyer')->groupBy('buyer_name'),
+            'unit_wise_data' => $report_data->sortBy('unit_sort')->groupBy('unit')->map(function($u,$ukey){
+                $unit = (Object)[];
+                $unit->name = $ukey;
+                $unit->buyers = collect($u)->sortBy('buyer')->groupBy('buyer_name')->map(function($b,$bkey){
+                    $buyer = (Object)[];
+                    $buyer->name = $bkey;
+                    $buyer->total_style = $b->pluck('style')->unique()->count();
+                    $buyer->product_types = collect($b)->groupBy('product_type')->map(function($p,$pkey){
+                        $product_type = (Object)[];
+                        $product_type->name = $pkey;
+                        $product_type->order_qty = $p->sum('order_qty');
+                        $product_type->sah = $p->sum('sah');
+                        $product_type->avg_smv = $p->avg('smv');
+                        $product_type->avg_epm = $p->avg('epm');
+                        $product_type->cm = $p->sum('cm');
+                        $product_type->total_cm = $p->sum('total_order_cm');
+                        $product_type->wash_cm = $p->sum('wash_cm');
+                        $product_type->total_wash_cm = $p->sum('total_order_wash');
+                        $product_type->fob = $p->sum('total_fob');
+                        $product_type->total_fob = $p->sum('total_order_fob');
+                        return $product_type;
+                    })->values();
+                    return $buyer;
+                })->values();
+                $unit->total_style = $unit->buyers->sum('total_style');
+                $unit->order_qty = $u->sum('order_qty');
+                $unit->sah = $u->sum('sah');
+                $unit->avg_smv = $u->avg('smv');
+                $unit->avg_epm = $u->avg('epm');
+                $unit->cm = $u->sum('cm');
+                $unit->total_cm = $u->sum('total_order_cm');
+                $unit->wash_cm = $u->sum('wash_cm');
+                $unit->total_wash_cm = $u->sum('total_order_wash');
+                $unit->fob = $u->sum('total_fob');
+                $unit->total_fob = $u->sum('total_order_fob');
+                return $unit;
+            })->values(),
+        ];
+        // dd($data['unit_wise_data']);
         // dd($report_data->groupBy('buyer_name'));
-        return $report_data->sortBy('buyer')->groupBy('buyer_name');
+        return $data;
     }
 
     protected function orderReconciliationReportData($input)
@@ -1662,8 +1678,8 @@ class ReportBuilderController extends Controller
                 return null;
             })->filter();
         }
-
-        $monthlyOrder = collect($monthlyOrder)->map(function ($q, $k) use ($styleFob, $orderFob, $washCost, $poList, $mbmPoList, $input, $oracleOrdersFile,$sales_contact_info, $wash_types) {
+        $unitsSortingOrder = ['MBM' => 1,'CEIL'=>2,'AQL'=>3,'GSL'=>4];
+        $monthlyOrder = collect($monthlyOrder)->map(function ($q, $k) use ($styleFob, $orderFob, $washCost, $poList, $mbmPoList, $input, $oracleOrdersFile,$sales_contact_info, $wash_types,$unitsSortingOrder) {
             $q = (object) $q;
             $erp_file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
             $q->sales_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
@@ -1681,6 +1697,7 @@ class ReportBuilderController extends Controller
             $q->total_order_wash = $q->order_qty * $q->wsh_cm;
             $q->wash_type = '';
             $q->wash_type_data = '';
+            $q->unit_sort = $unitsSortingOrder[$q->unit] ?? 5;
             if(isset($q->stl_id))
             {
                 if (isset($wash_types[$q->stl_id])) {
@@ -1718,8 +1735,10 @@ class ReportBuilderController extends Controller
             $q->button = $button;
             if (count($q->poList) > 0) {
                 $q->total_po = collect($q->poList)->sum('po_qty');
+                $q->count_po = collect($q->poList)->count();
             } else {
                 $q->total_po = 0;
+                $q->count_po = 0;
             }
 
 
@@ -1735,7 +1754,42 @@ class ReportBuilderController extends Controller
 
         })->filter();
 
-        return $monthlyOrder->sortBy('buyer')->groupBy('buyer');
+        $data = [
+            'buyer_wise_data' => $monthlyOrder->sortBy('buyer')->groupBy('buyer'),
+            'unit_wise_data' => $monthlyOrder->sortBy('unit_sort')->groupBy('unit')->map(function($u,$ukey){
+                $unit = (Object)[];
+                $unit->name = $ukey;
+                $unit->buyers = collect($u)->sortBy('buyer')->groupBy('buyer')->map(function($b,$bkey){
+                    $buyer                = (Object)[];
+                    $buyer->name          = $bkey;
+                    $buyer->total_style   = $b->pluck('style')->unique()->count();
+                    $buyer->total_order   = $b->pluck('order_no')->unique()->count();
+                    $buyer->total_po      = $b->sum('count_po');
+                    $buyer->order_qty     = $b->sum('order_qty');
+                    $buyer->po_qty        = $b->sum('total_po');
+                    $buyer->cm            = $b->sum('cm');
+                    $buyer->total_cm      = $b->sum('total_order_cm');
+                    $buyer->wash_cm       = $b->sum('wsh_cm');
+                    $buyer->total_wash_cm = $b->sum('total_order_wash');
+                    $buyer->fob           = $b->sum('total_fob');
+                    $buyer->total_fob     = $b->sum('total_order_fob');
+                    return $buyer;
+                })->values();
+                $unit->total_style    = $u->pluck('style')->unique()->count();
+                $unit->total_order    = $u->pluck('order_no')->unique()->count();
+                $unit->total_po       = $u->sum('count_po');
+                $unit->order_qty      = $u->sum('order_qty');
+                $unit->po_qty         = $u->sum('total_po');
+                $unit->cm             = $u->sum('cm');
+                $unit->total_cm       = $u->sum('total_order_cm');
+                $unit->wash_cm        = $u->sum('wsh_cm');
+                $unit->total_wash_cm  = $u->sum('total_order_wash');
+                $unit->fob            = $u->sum('total_fob');
+                $unit->total_fob      = $u->sum('total_order_fob');
+                return $unit;
+            })->values(),
+        ];
+        return $data;
 
         // return $monthlyOrder;
     }

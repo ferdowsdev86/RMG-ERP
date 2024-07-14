@@ -70,6 +70,8 @@
                           <th class="sticky-head table-bg-primary" style="text-align:center;">Season</th>
                           <th class="sticky-head table-bg-primary" style="text-align:center;">Gender</th>
                           <template v-if="params.mode == 'list'">
+                            <th class="sticky-head table-bg-primary" style="text-align:center;">PO No</th>
+                            <th class="sticky-head table-bg-primary" style="text-align:center;">Color Name</th>
                             <th class="sticky-head table-bg-primary" style="text-align:center;">Sewing SMV</th>
                             <th class="sticky-head table-bg-primary" style="text-align:center;">Sewing Qty</th>
                             <th class="sticky-head table-bg-primary" style="text-align:center;">Worked Hour</th>
@@ -122,6 +124,8 @@
                               <td style="text-align:center;">{{ order.season }}</td>
                               <td style="text-align:center;">{{ order.gender }}</td>
                               <template  v-if="params.mode == 'list'">
+                                <td style="text-align:center;">{{ order.po_no }}</td>
+                                <td style="text-align:center;">{{ order.clr_name }}</td>
                                 <td style="text-align:center;">{{ order.sewing_smv }}</td>
                                 <td style="text-align:center;">{{ order.sewing_qty }}</td>
                                 <td style="text-align:center;">{{ order.working_hour }}</td>
@@ -146,7 +150,7 @@
                         </template>
                         </template>
                         <template v-else>
-                            <tr><td style="text-align:center;" :colspan="params.mode === 'close_open' ? 14 : 32">No Data Found!</td></tr>
+                            <tr><td style="text-align:center;" :colspan="params.mode === 'close_open' ? 14 : 34">No Data Found!</td></tr>
                         </template>
                       </tbody>
                     </table>

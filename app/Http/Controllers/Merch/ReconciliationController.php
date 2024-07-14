@@ -348,6 +348,7 @@ class ReconciliationController extends Controller
                         'd.mr_operation_type_id',
                         'd.prod_date as production_date',
                         'd.stl_id',
+                        'd.e_clr_name as clr_name',
                         'd.e_po_no as po_no',
                         'd.clr_qty as po_qty',
                         'pt.hr_line_id',

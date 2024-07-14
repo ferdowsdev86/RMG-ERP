@@ -173,9 +173,9 @@ class BillAuditController extends Controller
 
                         // $approve_data_exist = false;
                         $notification_data = [];
-                        if(auth()->user()->canany(['Cost and Freight Bill Audit Head','Bill Approval Audit Head']))
+                        if(auth()->user()->canany(['Cost and Freight Bill Audit Head','Bill Approval Audit Head','TT RTGS Audit Head']))
                         {
-                            if(in_array($approval['process_details']['permission'],['Cost and Freight Bill Audit','Bill Approval Audit']))
+                            if(in_array($approval['process_details']['permission'],['Cost and Freight Bill Audit','Bill Approval Audit','TT RTGS Audit']))
                             {
                                 $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)+2];
                                 $nextProcess = $approvalProcess[$nextPermission];

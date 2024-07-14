@@ -175,6 +175,10 @@
                                                         <template v-else-if="column.key === 'payment_rcv_date'">
                                                             {{ dateFormat(row.payment_rcv_date) }}
                                                         </template>
+                                                        <template v-else-if="column.key === 'status'">
+                                                            <span class="badge badge-success" v-if="parseInt(row.status) === 1">Sent</span>
+                                                            <span class="badge badge-warning" v-else>Pending</span>
+                                                        </template>
 
                                                         <template v-else>
                                                             {{ row[column.key] }}
@@ -206,6 +210,12 @@
                                                                     @click="viewItem(row)"><i
                                                                         class="ace-icon fa fa-eye text-warning bigger-120"></i>
                                                                     <span class="text-black">View</span>
+                                                                </a>
+                                                                <a  v-if="parseInt(row.status) !== 1" type="button"
+                                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="sendItem(row)"><i
+                                                                        class="ace-icon fa fa-paper-plane text-success bigger-120"></i>
+                                                                    <span class="text-black">Send</span>
                                                                 </a>
                                                             </div>
                                                         </div>
@@ -622,6 +632,14 @@ export default {
                         orderable: false,
                         textAlign:'right'
                     },
+                    {
+                        title: "Status",
+                        type: "text",
+                        key: "status",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
 
 
                     {
@@ -1020,6 +1038,22 @@ export default {
                 console.log(err);
             });
             this.viewModal = true;
+        },
+        async sendItem(data){
+            if(confirm(`Are you sure to send this ${data.debit_note_no}?`))
+            {
+                await axios.get(`/merch/debit-note-send/${data.id}`)
+                .then(res => {
+                    $.notify(res.data.message,res.data.status);
+                    if(res.data.status === 'success')
+                    {
+                        this.getListData();
+                    }
+                })
+                .catch(err=>{
+                    console.log(err);
+                });
+            }
         },
 
 

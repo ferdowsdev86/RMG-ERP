@@ -4333,7 +4333,8 @@ class ReportBuilderController extends Controller
                 ];
                 return $p;
             });
-
+            $data->check_modify = collect($data->group_report)->where('modify_status', 1)->count()??0;
+            
             $totalQty = $report_data->sum('order_qty')??0;
             $data->total_qty = bn_money($totalQty);
             $data->unit = str_replace(', CEG','',rtrim(implode(', ',$unit),','));

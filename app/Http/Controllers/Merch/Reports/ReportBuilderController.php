@@ -381,9 +381,9 @@ class ReportBuilderController extends Controller
             if (isset($input['export']) && $input['export'] == 'excel') {
                 if($input['report_type'] == 'order_details')
                 {
-                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', ($input['show_details'] == 'true' ? $input['report_type'] : 'Order Summary'))) . ' Report');
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', (isset($input['show_details']) && $input['show_details'] == 'true' ? $input['report_type'] : 'Order Summary'))) . ' Report');
                 }elseif($input['report_type'] == 'order_po_details'){
-                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', ($input['show_details'] == 'true' ? $input['report_type'] : 'Order PO Summary'))) . ' Report');
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', (isset($input['show_details']) ? ($input['show_details'] == 'true' ? $input['report_type'] : 'Order PO Summary') : 'Order PO Wise Details'))) . ' Report');
                 }else{
                     $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
                 }
@@ -4334,7 +4334,7 @@ class ReportBuilderController extends Controller
                 return $p;
             });
             $data->check_modify = collect($data->group_report)->where('modify_status', 1)->count()??0;
-            
+
             $totalQty = $report_data->sum('order_qty')??0;
             $data->total_qty = bn_money($totalQty);
             $data->unit = str_replace(', CEG','',rtrim(implode(', ',$unit),','));

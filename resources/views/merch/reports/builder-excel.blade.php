@@ -1,3 +1,4 @@
+
 <div class="panel">
     <div class="panel-body">
         <div id="report_section" class="report_section">
@@ -100,6 +101,7 @@
 
                         @if($input['report_type'] == 'order_details')
                             @if($input['show_details'] == "true")
+
                                 @foreach($data['buyer_wise_data'] as $buyer)
                                     <tr><td colspan="{{count($input['columns'])}}"><b>{{$buyer[0]->buyer}}</b></td></tr>
                                     @foreach ($buyer as $d)

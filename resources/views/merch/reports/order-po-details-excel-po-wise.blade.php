@@ -49,7 +49,7 @@
 
     <tbody>
 
-        @foreach ($data as $item)
+        @foreach ($data['buyer_wise_data'] as $item)
 
         @if (count($item->poList) > 0)
         @foreach ($item->poList as $po)

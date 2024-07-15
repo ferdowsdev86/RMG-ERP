@@ -66,7 +66,7 @@
         </tr>
         @foreach ($buyer as $item)
         @php
-dd($item);
+
         $rowNumber = count($item->poList) == 0 ? 1 : count($item->poList);
 
         @endphp

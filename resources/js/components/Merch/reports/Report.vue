@@ -2111,11 +2111,11 @@
                                                         <td class="text-center"><b>{{ unit.total_style }}</b></td>
                                                         <td class="text-center"><b>{{ unit.total_order }}</b></td>
                                                         <td class="text-right"><b>{{ numberFormat(unit.order_qty,0) }}</b></td>
-                                                        <td class="text-right"><b>{{ numberFormat(unit.cm,4) }}</b></td>
+                                                        <td class="text-right"><b></b></td>
                                                         <td class="text-right"><b>{{ numberFormat(unit.total_cm,4) }}</b></td>
-                                                        <td class="text-right"><b>{{ numberFormat(unit.wash_cm,2) }}</b></td>
+                                                        <td class="text-right"><b></b></td>
                                                         <td class="text-right"><b>{{ numberFormat(unit.total_wash_cm,2) }}</b></td>
-                                                        <td class="text-right"><b>{{ numberFormat(unit.fob,2) }}</b></td>
+                                                        <td class="text-right"><b></b></td>
                                                         <td class="text-right"><b>{{ numberFormat(unit.total_fob,2) }}</b></td>
                                                         <td class="text-center"><b>{{ numberFormat(unit.total_po,2) }}</b></td>
                                                         <td class="text-right"><b>{{ numberFormat(unit.po_qty,2) }}</b></td>
@@ -3834,19 +3834,22 @@
                                     <table class="table table-bordered table-sm">
                                         <thead>
                                             <tr class="sticky-head text-center">
-                                                <th>Buyer</th>
-                                                <th>Total Style</th>
-                                                <th>Product Type</th>
-                                                <th>Order Qty</th>
-                                                <th>SAH</th>
-                                                <th>Avg SMV</th>
-                                                <th>Avg EPM</th>
-                                                <th>CM</th>
-                                                <th>Total CM</th>
-                                                <th>Wash CM</th>
-                                                <th>Total Wash CM</th>
-                                                <th>Total FOB</th>
-                                                <th>Total FOB Value</th>
+                                                <th class="bg-primary text-white" rowspan="2">Buyer</th>
+                                                <th class="bg-primary text-white" rowspan="2">Total Style</th>
+                                                <th class="bg-primary text-white" rowspan="2">Product Type</th>
+                                                <th class="bg-primary text-white" colspan="2">Order</th>
+                                                <th class="bg-primary text-white" rowspan="2">Avg SMV</th>
+                                                <th class="bg-primary text-white" rowspan="2">Avg EPM</th>
+                                                <th class="bg-primary text-white" rowspan="2">CM</th>
+                                                <th class="bg-primary text-white" rowspan="2">Total CM</th>
+                                                <th class="bg-primary text-white" rowspan="2">Wash CM</th>
+                                                <th class="bg-primary text-white" rowspan="2">Total Wash CM</th>
+                                                <th class="bg-primary text-white" rowspan="2">Total FOB</th>
+                                                <th class="bg-primary text-white" rowspan="2">Total FOB Value</th>
+                                            </tr>
+                                            <tr class="sticky-head2 text-center">
+                                                <th class="bg-primary text-white">Order Qty</th>
+                                                <th class="bg-primary text-white">SAH</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -3860,11 +3863,11 @@
                                                         <td class="text-right"><b>{{ numberFormat(unit.sah,0) }}</b></td>
                                                         <td class="text-right"><b>{{ numberFormat(unit.avg_smv,2) }}</b></td>
                                                         <td class="text-right"><b>{{ numberFormat(unit.avg_epm,4) }}</b></td>
-                                                        <td class="text-right"><b>{{ numberFormat(unit.cm,4) }}</b></td>
+                                                        <td class="text-right"><b></b></td>
                                                         <td class="text-right"><b>{{ numberFormat(unit.total_cm,4) }}</b></td>
-                                                        <td class="text-right"><b>{{ numberFormat(unit.wash_cm,2) }}</b></td>
+                                                        <td class="text-right"><b></b></td>
                                                         <td class="text-right"><b>{{ numberFormat(unit.total_wash_cm,2) }}</b></td>
-                                                        <td class="text-right"><b>{{ numberFormat(unit.fob,2) }}</b></td>
+                                                        <td class="text-right"><b></b></td>
                                                         <td class="text-right"><b>{{ numberFormat(unit.total_fob,2) }}</b></td>
                                                     </tr>
                                                     <template v-for="(buyer,b) in Object.values(unit.buyers)">

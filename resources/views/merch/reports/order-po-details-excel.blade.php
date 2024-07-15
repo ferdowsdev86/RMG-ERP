@@ -219,11 +219,11 @@
                 <td style="background:#e7ffdd;text-aling:center;border:1px solid black;"><b>{{ $unit->total_style }}</b></td>
                 <td style="background:#e7ffdd;text-aling:center;border:1px solid black;"><b>{{ $unit->total_order }}</b></td>
                 <td style="background:#e7ffdd;text-aling:right;border:1px solid black;"><b>{{ $unit->order_qty }}</b></td>
-                <td style="background:#e7ffdd;text-aling:right;border:1px solid black;"><b>{{ number_format($unit->cm,4,'.','') }}</b></td>
+                <td style="background:#e7ffdd;text-aling:right;border:1px solid black;"><b></b></td>
                 <td style="background:#e7ffdd;text-aling:right;border:1px solid black;"><b>{{ number_format($unit->total_cm,4,'.','') }}</b></td>
-                <td style="background:#e7ffdd;text-aling:right;border:1px solid black;"><b>{{ number_format($unit->wash_cm,2,'.','') }}</b></td>
+                <td style="background:#e7ffdd;text-aling:right;border:1px solid black;"><b></b></td>
                 <td style="background:#e7ffdd;text-aling:right;border:1px solid black;"><b>{{ number_format($unit->total_wash_cm,2,'.','') }}</b></td>
-                <td style="background:#e7ffdd;text-aling:right;border:1px solid black;"><b>{{ number_format($unit->fob,2,'.','') }}</b></td>
+                <td style="background:#e7ffdd;text-aling:right;border:1px solid black;"><b</b></td>
                 <td style="background:#e7ffdd;text-aling:right;border:1px solid black;"><b>{{ number_format($unit->total_fob,2,'.','') }}</b></td>
                 <td style="background:#e7ffdd;text-aling:center;border:1px solid black;"><b>{{ $unit->total_po }}</b></td>
                 <td style="background:#e7ffdd;text-aling:right;border:1px solid black;"><b>{{$unit->po_qty }}</b></td>

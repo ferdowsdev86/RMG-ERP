@@ -1867,7 +1867,6 @@ class ReportBuilderController extends Controller
 
     public function challanInv(Request $request)
     {
-        // dd($request->all());
         $data['type'] = 'error';
         try {
             if($request->challan_id == null || $request->challan_id == ''){
@@ -1887,7 +1886,6 @@ class ReportBuilderController extends Controller
                 ->whereNotNull('si.ware_house_id')
                 ->get();
 
-                DB::enableQueryLog();
             if($items->mr_cat_id == '1'){
                 $getInvRoll = collect($getInv)->keyBy('roll');
                 $invQuery = DB::table('mbm_store_inventory.st_inspection_fabric as sif')

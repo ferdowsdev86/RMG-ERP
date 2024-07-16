@@ -1,3 +1,4 @@
+
 <div class="panel">
     <div class="panel-body">
         <div id="report_section" class="report_section">
@@ -100,6 +101,7 @@
 
                         @if($input['report_type'] == 'order_details')
                             @if($input['show_details'] == "true")
+
                                 @foreach($data['buyer_wise_data'] as $buyer)
                                     <tr><td colspan="{{count($input['columns'])}}"><b>{{$buyer[0]->buyer}}</b></td></tr>
                                     @foreach ($buyer as $d)
@@ -163,11 +165,11 @@
                                         <td style="text-align:right;background:#e7ffdd;"><b>{{ number_format($unit->sah,0,'.','') }}</b></td>
                                         <td style="text-align:right;background:#e7ffdd;"><b>{{ number_format($unit->avg_smv,2,'.','') }}</b></td>
                                         <td style="text-align:right;background:#e7ffdd;"><b>{{ number_format($unit->avg_epm,4,'.','') }}</b></td>
-                                        <td style="text-align:right;background:#e7ffdd;"><b>{{ number_format($unit->cm,4,'.','') }}</b></td>
+                                        <td style="text-align:right;background:#e7ffdd;"><b></b></td>
                                         <td style="text-align:right;background:#e7ffdd;"><b>{{ number_format($unit->total_cm,4,'.','') }}</b></td>
-                                        <td style="text-align:right;background:#e7ffdd;"><b>{{ number_format($unit->wash_cm,2,'.','') }}</b></td>
+                                        <td style="text-align:right;background:#e7ffdd;"><b></b></td>
                                         <td style="text-align:right;background:#e7ffdd;"><b>{{ number_format($unit->total_wash_cm,2,'.','') }}</b></td>
-                                        <td style="text-align:right;background:#e7ffdd;"><b>{{ number_format($unit->fob,2,'.','') }}</b></td>
+                                        <td style="text-align:right;background:#e7ffdd;"><b></b></td>
                                         <td style="text-align:right;background:#e7ffdd;"><b>{{ number_format($unit->total_fob,2,'.','') }}</b></td>
                                     </tr>
                                     @foreach ($unit->buyers as $buyer)

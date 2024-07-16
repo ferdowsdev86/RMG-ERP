@@ -381,9 +381,9 @@ class ReportBuilderController extends Controller
             if (isset($input['export']) && $input['export'] == 'excel') {
                 if($input['report_type'] == 'order_details')
                 {
-                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', ($input['show_details'] == 'true' ? $input['report_type'] : 'Order Summary'))) . ' Report');
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', (isset($input['show_details']) && $input['show_details'] == 'true' ? $input['report_type'] : 'Order Summary'))) . ' Report');
                 }elseif($input['report_type'] == 'order_po_details'){
-                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', ($input['show_details'] == 'true' ? $input['report_type'] : 'Order PO Summary'))) . ' Report');
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', (isset($input['show_details']) ? ($input['show_details'] == 'true' ? $input['report_type'] : 'Order PO Summary') : 'Order PO Wise Details'))) . ' Report');
                 }else{
                     $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
                 }
@@ -951,7 +951,7 @@ class ReportBuilderController extends Controller
         ->groupBy('order_id', 'pt_daily_line_target_id');
 
     // Main query to sum hours and workers
-    $order_productions = DB::table('pt_sewing_daily_line_targets as lt')
+        $order_productions = DB::table('pt_sewing_daily_line_targets as lt')
         ->joinSub($uniqueLineTargets, 'unique_line_targets', function ($join) {
             $join->on('lt.id', '=', 'unique_line_targets.pt_daily_line_target_id');
         })
@@ -1183,11 +1183,11 @@ class ReportBuilderController extends Controller
                         $product_type->sah = $p->sum('sah');
                         $product_type->avg_smv = $p->avg('smv');
                         $product_type->avg_epm = $p->avg('epm');
-                        $product_type->cm = $p->sum('cm');
+                        $product_type->cm = $p->avg('cm');
                         $product_type->total_cm = $p->sum('total_order_cm');
-                        $product_type->wash_cm = $p->sum('wash_cm');
+                        $product_type->wash_cm = $p->avg('wash_cm');
                         $product_type->total_wash_cm = $p->sum('total_order_wash');
-                        $product_type->fob = $p->sum('total_fob');
+                        $product_type->fob = $p->avg('total_fob');
                         $product_type->total_fob = $p->sum('total_order_fob');
                         return $product_type;
                     })->values();
@@ -1198,11 +1198,11 @@ class ReportBuilderController extends Controller
                 $unit->sah = $u->sum('sah');
                 $unit->avg_smv = $u->avg('smv');
                 $unit->avg_epm = $u->avg('epm');
-                $unit->cm = $u->sum('cm');
+                $unit->cm = $u->avg('cm');
                 $unit->total_cm = $u->sum('total_order_cm');
-                $unit->wash_cm = $u->sum('wash_cm');
+                $unit->wash_cm = $u->avg('wash_cm');
                 $unit->total_wash_cm = $u->sum('total_order_wash');
-                $unit->fob = $u->sum('total_fob');
+                $unit->fob = $u->avg('total_fob');
                 $unit->total_fob = $u->sum('total_order_fob');
                 return $unit;
             })->values(),
@@ -1767,11 +1767,11 @@ class ReportBuilderController extends Controller
                     $buyer->total_po      = $b->sum('count_po');
                     $buyer->order_qty     = $b->sum('order_qty');
                     $buyer->po_qty        = $b->sum('total_po');
-                    $buyer->cm            = $b->sum('cm');
+                    $buyer->cm            = $b->avg('cm');
                     $buyer->total_cm      = $b->sum('total_order_cm');
-                    $buyer->wash_cm       = $b->sum('wsh_cm');
+                    $buyer->wash_cm       = $b->avg('wsh_cm');
                     $buyer->total_wash_cm = $b->sum('total_order_wash');
-                    $buyer->fob           = $b->sum('total_fob');
+                    $buyer->fob           = $b->avg('total_fob');
                     $buyer->total_fob     = $b->sum('total_order_fob');
                     return $buyer;
                 })->values();
@@ -1780,11 +1780,11 @@ class ReportBuilderController extends Controller
                 $unit->total_po       = $u->sum('count_po');
                 $unit->order_qty      = $u->sum('order_qty');
                 $unit->po_qty         = $u->sum('total_po');
-                $unit->cm             = $u->sum('cm');
+                $unit->cm             = $u->avg('cm');
                 $unit->total_cm       = $u->sum('total_order_cm');
-                $unit->wash_cm        = $u->sum('wsh_cm');
+                $unit->wash_cm        = $u->avg('wsh_cm');
                 $unit->total_wash_cm  = $u->sum('total_order_wash');
-                $unit->fob            = $u->sum('total_fob');
+                $unit->fob            = $u->avg('total_fob');
                 $unit->total_fob      = $u->sum('total_order_fob');
                 return $unit;
             })->values(),
@@ -2534,14 +2534,14 @@ class ReportBuilderController extends Controller
         $friday = date("Y-m-d", $z);
         $friday = date("Y-m-d H:i:s", strtotime($friday.' 00:00:01'));
         $today = date('Y-m-d H:i:s');
-        
+
         $orderHistory = DB::table('activity_log')
             ->where('log_name', 'order')
             ->where('description', 'updated')
             ->whereBetween('created_at', [$friday, $today])
             ->whereNotNull(DB::raw("JSON_UNQUOTE(JSON_EXTRACT(properties, '$.attributes.order_qty'))"))
             ->pluck('subject_id')
-            ->flip(); 
+            ->flip();
 
         $monthNames = [
             '1' => 'Jan', '2' => 'Feb', '3' => 'Mar', '4' => 'Apr', '5' => 'May',
@@ -4342,7 +4342,7 @@ class ReportBuilderController extends Controller
                 return $p;
             });
             $data->check_modify = collect($data->group_report)->where('modify_status', 1)->count()??0;
-            
+
             $totalQty = $report_data->sum('order_qty')??0;
             $data->total_qty = bn_money($totalQty);
             $data->unit = str_replace(', CEG','',rtrim(implode(', ',$unit),','));

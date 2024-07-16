@@ -2432,6 +2432,7 @@ class PoService
             }
         }
         // dd($sizeKey);
+        $oldCnt = [];
         $i = 0;
         foreach ($pages as $pageMul) {
             // $pageMul = $pages[1];
@@ -2452,7 +2453,9 @@ class PoService
                         $summaryAddress = $getCnt['country_address']??'UPIM';
                     }
                 }
-                $getCnt = $this->ovsSummaryCountry($page, $getCountry, $summaryAddress, $pageType);
+
+                $getCnt = $this->ovsSummaryCountry($page, $getCountry, $summaryAddress, $pageType, $oldCnt);
+                $oldCnt = $getCnt;
                 $summary['country_address'] = $getCnt['country_address'];
                 $summary['po_delivery_country'] = $getCnt['country_id'];
                 // get all color section
@@ -2890,7 +2893,7 @@ class PoService
         return $colors;
     }
 
-    public function ovsSummaryCountry($page, $getCountry, $summaryAddress, $pageType)
+    public function ovsSummaryCountry($page, $getCountry, $summaryAddress, $pageType, $oldCnt)
     {
         $countryName = '';
         $countryAddress = '';
@@ -2899,7 +2902,7 @@ class PoService
             $countryName = 'UPIM';
             if(isset($countryEx[1])){
                 $countryFirst = explode("\r\n", $countryEx[0]);
-                $countryFirst = trim(end($countryFirst));
+                $countryFirst = trim(end($countryFirst))??'';
                 $countryAddress = trim($countryFirst.' '.$countryName);
             }else{
                 $countryAddress = $summaryAddress??$countryName;
@@ -2916,8 +2919,14 @@ class PoService
                 $countryRef = preg_replace('/[0-9]+/', '', $countryRef);
                 $countryName = trim($countryRef);
             }
-            $countryAddress = trim($countryFirst.' OVS '.$countryName);
+            
+            if(!isset($countryFirst) && isset($oldCnt['country_address'])){
+                $countryAddress = $oldCnt['country_address'];
+            }else{
+                $countryAddress = trim($countryFirst.' OVS '.$countryName);
+            }
         }
+        
         $summaryAddress = $countryAddress;
         // dump($countryName);
         $countryId = $getCountry[$countryName] ?? '';

@@ -69,7 +69,7 @@ class OrderController extends Controller
     
     public function index()
     {
-        $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        $unitList = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
         $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
         $brandList = collect(brand_by_id())->pluck('br_name', 'br_id');
         $seasonList = collect(season_by_id())->pluck('se_name', 'se_id');
@@ -143,10 +143,16 @@ class OrderController extends Controller
                 ->whereNotIn('hr_unit_id', [4,5,9])
                 ->pluck("hr_unit_name", "hr_unit_id")
                 ->toArray();
+            $prodUnitList = DB::table('hr_unit')
+                ->whereIn('hr_unit_id', [1,2,3,8,17])
+                ->pluck("hr_unit_name", "hr_unit_id")
+                ->toArray();
+            
             $buyerList = buyer_by_id();
 
             $sales_contracts = DB::table('cm_sales_contract')->select('id','lc_contract_no')->where('mr_buyer_b_id',$style->mr_buyer_b_id)->get();
             $contractId = collect($sales_contracts)->last()->id??'';
+            
 
             $styleSizeGroup = DB::table('mr_stl_size_group as a')
                 ->leftJoin('mr_product_size as b', 'a.mr_product_size_group_id', 'b.mr_product_size_group_id')
@@ -158,7 +164,7 @@ class OrderController extends Controller
             }
             $upPrdType = collect($productType)->where('status', 1)->pluck('prd_type_name', 'prd_type_id');
             // $upGmType = collect($garmentsType)->where('status', 1);
-            return view("merch.order.create", compact("style","season","productType","brand","unitList","buyerList","styleSizeGroup","styleSizeGroupFound","sales_contracts",'contractId', "garmentsType", "upPrdType"));
+            return view("merch.order.create", compact("style","season","productType","brand","unitList","buyerList","styleSizeGroup","styleSizeGroupFound","sales_contracts",'contractId', "garmentsType", "upPrdType", "prodUnitList"));
         }
         return view("merch.order.create");
     }
@@ -631,6 +637,10 @@ class OrderController extends Controller
             $order = OrderEntry::orderInfoWithStyle($id);
             $unitList = unit_by_id();
             $unitList = collect($unitList)->pluck("hr_unit_name", "hr_unit_id");
+            $prodUnitList = DB::table('hr_unit')
+                ->whereIn('hr_unit_id', [1,2,3,8,17])
+                ->pluck("hr_unit_name", "hr_unit_id")
+                ->toArray();
             $buyerList = buyer_by_id();
             $seasonList = season_by_id();
             $getRes = Reservation::getReservationIdWiseReservation(
@@ -664,7 +674,8 @@ class OrderController extends Controller
                     "resQty",
                     "seasonList",
                     "unitList",
-                    "styleSizeGroup"
+                    "styleSizeGroup",
+                    "prodUnitList"
                 )
             );
         } catch (\Exception $e) {
@@ -689,7 +700,7 @@ class OrderController extends Controller
         $input["order_year"] = $yearMonth[0];
         // return $input;
         // dd($input['product_no']);
-
+        // dd($input);
         $checkPcd = date('Y-m-25', strtotime('-1 month', strtotime($input['ord_year_month'].'-01')));
         /*if($checkPcd > $input['pcd']){
             $data['error_type'] = 'pcd';
@@ -730,6 +741,7 @@ class OrderController extends Controller
                 "unit_change_status" => $input["unit_change_status"],
                 "changed_unit_id" => $input["hr_unit_id"],
                 "order_type" => $input["order_type"],
+                "prod_unit" => $input["prod_unit"],
                 "lsa_status" => $input["lsa_status"] ?? "",
                 "product_no" => $input["product_no"],
                 "updated_by" => auth()->user()->id,
@@ -973,6 +985,7 @@ class OrderController extends Controller
                     ->select(
                         'moe.order_code',
                         'moe.unit_id',
+                        'moe.prod_unit',
                         'moe.mr_buyer_b_id',
                         'moe.mr_brand_br_id',
                         'moe.mr_season_se_id',

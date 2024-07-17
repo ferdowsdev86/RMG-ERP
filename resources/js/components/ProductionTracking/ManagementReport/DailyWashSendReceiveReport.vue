@@ -1,8 +1,6 @@
 <template>
     <div>
-        <div class="panel m-0 border-bottom">
-
-
+        <div class="panel m-0 border-bottom" v-if="searchSection">
             <div class="row px-3 pb-4" style="display: grid; grid-template-columns: repeat(6, 1fr);">
 
                 <div class="col pb-0">
@@ -90,7 +88,7 @@
             </div>
         </div>
 
-        <div class="report-section bg-white" id="report-section-container">
+        <div class="report-section bg-white">
             <div class="section border-top mt-1 pt-3">
                     <div v-if="loading" class="animationLoading w-100" id="report">
                         <div id="container-loader">
@@ -115,6 +113,7 @@
                                                     <tbody>
                                                         <tr>
                                                             <td style="width:20%;text-align: left;;">
+                                                                <button type="button" class="btn btn-sm btn-primary mr-2" @click="searchSection = !searchSection"><i class="fa" :class="!searchSection ? 'fa-filter' : 'fa-times'" aria-hidden="true"></i></button>
                                                                 <button type="button"   class="btn btn-sm btn-warning hidden-print mr-2" @click="printReport()"><i class="fa fa-print"></i></button>
                                                                 <a :href="urldata" target="_blank" class="btn btn-sm btn-success hidden-print"><i class="fa fa-file-excel-o"></i></a>
                                                             </td>
@@ -223,7 +222,8 @@ export default {
             errors: [],
             reportShow: true,
             loading:false,
-            types:[{key:'In House Wash',value:1}],
+            searchSection:true,
+            types:[{key:'In House Wash',value:1},{key:'Sub Contract Wash',value:2}],
             fields: {
                 type:1,
                 unit_id: null,
@@ -286,14 +286,11 @@ export default {
                     if(response.data.status === 'success')
                     {
                         this.loading = false;
+                        this.searchSection = false;
                         this.tableData = response.data;
                         this.urldata = url + '?excel=download&'+query;
 
                     }
-                    window.scrollTo({
-                            top: 300,
-                            behavior: 'smooth'
-                        });
                 }).catch((error) => {
                     console.log(error);
                     this.errors = true;
@@ -469,7 +466,7 @@ body {
     z-index: 9999;
 }
 .report-section-fixed {
-    height: calc(100vh - 150px);
+    height: calc(100vh - 200px);
     padding-bottom: 10px;
     overflow: auto;
     top: 0;

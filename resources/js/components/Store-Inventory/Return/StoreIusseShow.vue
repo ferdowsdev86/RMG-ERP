@@ -50,15 +50,17 @@
                                             <tr>
                                                 <th rowspan="2" class="vertical-align text-center">SL&nbsp;No </th>
                                                 <th rowspan="2" class="vertical-align text-center">Description</th>
-                                                <th colspan="2" class="vertical-align text-center">Return</th>
-                                                <th colspan="2" class="vertical-align text-center">Balance</th>
+                                                <th colspan="3" class="vertical-align text-center">Return</th>
+                                                <th colspan="3" class="vertical-align text-center">Balance</th>
                                                 <th rowspan="2" class="vertical-align text-center">Remarks</th>
                                             </tr>
                                             <tr>
+                                                <th class="vertical-align text-center">Inventory</th>
                                                 <th class="vertical-align text-center">Stock</th>
                                                 <th class="vertical-align text-center">LeftOver</th>
                                                 <th class="vertical-align text-center">Stock</th>
-                                                <th class="vertical-align text-center">LeftOver</th>
+                                                <th class="vertical-align text-center">Stock</th>
+                                                <th class="vertical-align text-center">Inventory</th>
                                             </tr>
                                         </thead>
 
@@ -74,10 +76,16 @@
                                                 </td>
                                                 
                                                 <td class="text-center">
+                                                    {{ data.inventory_qty}}
+                                                </td>
+                                                <td class="text-center">
                                                     {{ data.stock_qty}}
                                                 </td>
                                                 <td class="text-center">
                                                     {{data.leftover_qty}}
+                                                </td>
+                                                <td class="text-center">
+                                                    {{data.total_inventory }}
                                                 </td>
                                                 <td class="text-center">
                                                     {{data.total_stock }}

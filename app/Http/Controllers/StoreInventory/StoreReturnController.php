@@ -55,7 +55,7 @@ class StoreReturnController extends Controller
              ->leftJoin('mr_buyer as b', 'i.buyer_id','b.b_id')
              ->leftJoin('users as u', 'i.employee_id','u.id')
              ->leftJoin('mr_material_category as mat','r.item_type','mat.mcat_id')
-             ->select('r.*','mat.mcat_name as item_category','u.name','i.issue_no','b.b_shortname as buyer_name','i.issue_date','i.style_no as stl_no', 'i.order_no','i.id as i_id', DB::raw('(stock_qty+leftover_qty) as total_return'))
+             ->select('r.*','mat.mcat_name as item_category','u.name','i.issue_no','b.b_shortname as buyer_name','i.issue_date','i.style_no as stl_no', 'i.order_no','i.id as i_id', DB::raw('(stock_qty+leftover_qty+inventory_qty) as total_return'))
              ->when($request->filled('issue_no'), function ($q) use ($request) {
                 $q->where('i.issue_no', $request->issue_no);
             })
@@ -912,6 +912,7 @@ class StoreReturnController extends Controller
                 $q->description = ltrim($q->description, ', #');
                 $q->issue_stock = 0;
                 $q->issue_leftover = 0;
+                $q->issue_inventory = 0;
                 unset($q->depends_on, $q->clr_name, $q->shade_name, $q->tex_name, $q->tape_name, $q->size_name);
                 return $q;
             })->sortBy('item_id')->groupBy('item_id', true)->map(function($q){
@@ -979,7 +980,7 @@ class StoreReturnController extends Controller
             $details = [];
             foreach ($request->items as $items) {
                 foreach ($items['values'] as $key => $value) {
-                    $issueQty = (float)$value['issue_stock'] + (float)$value['issue_leftover'];
+                    $issueQty = (float)$value['issue_stock'] + (float)$value['issue_leftover'] + (float)$value['issue_inventory'];
                     
                     if($issueQty > 0){
                         // stock update
@@ -987,6 +988,7 @@ class StoreReturnController extends Controller
                         if($currentStock != null){
                             $qty = (float)($currentStock['stock'] + $value['issue_stock']);
                             $leftover_qty = (float)($currentStock['leftover_qty'] + $value['issue_leftover']);
+                            $inventory_qty = (float)($currentStock['qty'] + $value['issue_inventory']);
                             // issue update
                             $issueDetails = [
                                 'issue_id' => $issueId,
@@ -995,14 +997,16 @@ class StoreReturnController extends Controller
                                 'uom_id' => $value['uom_id'],
                                 'stock_qty' => $value['issue_stock'],
                                 'leftover_qty' => $value['issue_leftover'],
+                                'inventory_qty' => $value['issue_inventory'],
                                 'total_stock' => $qty,
                                 'total_leftover' => $leftover_qty,
+                                'total_inventory' => $inventory_qty,
                                 'req_qty' => $issueQty,
                                 'requisition_details_id' => '',
                                 'description' => $value['description']??null
                             ];
                             $details[] = $issueDetails;
-                            $currentStock->update(['stock' => $qty, 'leftover_qty' => $leftover_qty]);
+                            $currentStock->update(['stock' => $qty, 'leftover_qty' => $leftover_qty, 'qty' => $inventory_qty]);
                         }
                         
                     }

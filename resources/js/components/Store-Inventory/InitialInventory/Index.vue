@@ -1376,6 +1376,13 @@
                                                     </v-btn>
                                                 </template>
                                             </template>
+                                            <template v-else>
+                                                <template v-if="fields.pi_or_color_wise === 'head_cut'">
+                                                    <v-btn color="blue darken-1" style="color: white;" @click="updateRollData">
+                                                        <i v-if="btnLoader === true" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-floppy-o" aria-hidden="true"></i> Update
+                                                    </v-btn>
+                                                </template>
+                                            </template>
 
                                         </template>
                                     </div>
@@ -2309,10 +2316,12 @@ export default {
         },
 
         updateRollData(){
+            $('.app-loader').show();
             this.btnLoader = true;
             axios
                 .post("/store_inventory/initial_inventory/head_cut_roll_data_update", this.colors)
                 .then((response) => {
+                    $('.app-loader').hide();
                     this.btnLoader = false;
                     $.notify(response.data.message, response.data.type);
                     if (response.data.type === "success") {
@@ -2320,6 +2329,7 @@ export default {
                     }
                 })
                 .catch((err) => {
+                    $('.app-loader').hide();
                     console.log(err);
                 });
         },

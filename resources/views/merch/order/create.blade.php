@@ -200,7 +200,12 @@
 		                                        <div class="form-group has-required has-float-label select-search-group">
 													{{ Form::select('hr_unit_id', $unitList,'hr_unit_id', ['id'=> 'unit',
 													'placeholder' => 'Select unit', 'required' => 'required']) }}
-													<label for="unit"> Unit Name </label>
+													<label for="unit"> Order Unit Name </label>
+												</div>
+												<div class="form-group has-required has-float-label select-search-group">
+													{{ Form::select('prod_unit', $prodUnitList,'prod_unit', ['id'=> 'prod_unit',
+													'placeholder' => 'Select unit', 'required' => 'required']) }}
+													<label for="unit"> Prod Unit </label>
 												</div>
 		                                        <div class="form-group  has-float-label select-search-group">
 													<input type="text" name="order_ref_no" class="form-control"
@@ -208,16 +213,6 @@
 														autocomplete="off" />
 													<label for="reference-no"> Order Reference No </label>
 												</div>
-												@if($style->mr_buyer_b_id == '68')
-												<div class="form-group has-float-label has-required select-search-group">
-													<select name="lsa_status" id="lsa-status" class="form-control" required>
-														<option value="" selected>Select</option>
-														<option value="LSA">LSA</option>
-														<option value="NON LSA">NON LSA</option>
-													</select>
-													<label for="lsa-status">LSA Status</label>
-												</div>
-												@endif
 											</div>
 											<div class="col">
 												<div class="form-group has-required has-float-label">
@@ -235,6 +230,16 @@
 														value="" autocomplete="off" />
 													<label for="pcd-date"> PCD </label>
 												</div>
+												@if($style->mr_buyer_b_id == '68')
+												<div class="form-group has-float-label has-required select-search-group">
+													<select name="lsa_status" id="lsa-status" class="form-control" required>
+														<option value="" selected>Select</option>
+														<option value="LSA">LSA</option>
+														<option value="NON LSA">NON LSA</option>
+													</select>
+													<label for="lsa-status">LSA Status</label>
+												</div>
+												@endif
 											</div>
 											<div class="col">
 												<div class="form-group  has-float-label">
@@ -577,6 +582,7 @@
 		if(unit !== ''){
 			$(".loader-fields").attr('readonly',false);
 			$('#delivery-date').change();
+			$('#prod_unit').val(unit).change();
 		}
 		/**/
 		// checkResearvation();

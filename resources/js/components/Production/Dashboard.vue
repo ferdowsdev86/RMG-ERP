@@ -9,6 +9,7 @@
                       <div style="width: 15%; float: left; margin-left: 2%;">
                         <div id="result-section-btn">
                           <button type="button" class="btn btn-sm btn-primary hidden-print" @click="printReport()" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" style="margin-top: 3px;"><i class="las la-print"></i> </button>
+
                           <button type="button" class="btn btn-sm btn-info hidden-print" @click="excelDownload" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Report" style="margin-top: 3px;"><i class="fa fa-file-excel-o"></i> </button>
                         </div>
                       </div>
@@ -64,7 +65,7 @@
                             </thead>    
                             <tbody class="attendance-section">
                                 <tr>
-                                    <td rowspan="6"><h4 class="text-center">Attendance</h4></td>
+                                    <td rowspan="7"><h4 class="text-center">Attendance</h4></td>
                                     <td>OT Holder Present</td>
                                     <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">{{ resultData[unit].worker }}</td>
                                     <td colspan="2" class="text-center"><b>{{ summary.worker }}</b></td>
@@ -83,6 +84,15 @@
                                     <td>Working Hour</td>
                                     <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">{{ numberFormat(resultData[unit].working_hour) }} (Avg OT - {{ resultData[unit].avgOt }} )</td>
                                     <td colspan="2" class="text-center"><b>{{ summary.working_hour }}</b></td>
+                                </tr>
+                                <tr>
+                                    <td>More than 4 hour OT</td>
+                                    <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">
+                                        <a class="text-success" @click="onClickModal(unit, fields.report_date, 'date')">{{ numberFormat(resultData[unit].more_than_ot) }} </a>
+                                    </td>
+                                    <td colspan="2" class="text-center"><b>
+                                        <a class="text-success" @click="onClickModal('all', fields.report_date, 'date')">{{ numberFormat(summary.more_than_ot) }} </a>
+                                    </b></td>
                                 </tr>
                                 
                                 <tr>
@@ -343,8 +353,14 @@
                                 <tr>
                                     <td>Actual</td>
                                     <template v-for="(unit, unitKey) in unitColumn">
-                                        <td class="text-center">{{ numberFormat(resultData.production[unit].hour_achieve) }}</td>
-                                        <td class="text-center">{{ numberFormat(resultData.production[unit].cumulative_hour_achieve) }}</td>
+                                        <td class="text-center">
+                                            <a class="text-success" @click="onClickModal(unit, fields.report_date, 'date')">{{ numberFormat(resultData.production[unit].hour_achieve) }} </a>
+                                            
+                                        </td>
+                                        <td class="text-center">
+                                            <a class="text-success" @click="onClickModal('all', fields.report_date, 'range')">{{ numberFormat(resultData.production[unit].cumulative_hour_achieve) }} </a>
+                                            
+                                        </td>
                                     </template>
                                     <td class="text-center"><b>{{ numberFormat(summary.hour_achieve) }}</b></td>
                                     <td class="text-center"><b>{{ numberFormat(summary.cumulative_hour_achieve) }}</b></td>
@@ -873,6 +889,160 @@
             </div>
           </form>
         </div>
+        <div class="modal right fade" id="right_modal_lg" tabindex="-1" role="dialog" aria-labelledby="right_modal_lg">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <a class="view " data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
+                            <i class="las la-chevron-left"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center" id="modal-title-right-extra"> OT Hour Report &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; </h5>
+                        <!-- <button
+                            type="button"
+                            class="btn btn-sm btn-primary hidden-print"
+                            @click="printFunction()"
+                            data-toggle="tooltip"
+                            data-placement="top"
+                            title=""
+                            data-original-title="Print Report"
+                            style="font-size: 14px"
+                        >
+                            <i class="las la-print"></i>
+                        </button> -->
+                        &nbsp; &nbsp; &nbsp; 
+                        <button type="button" class="btn btn-sm btn-success hidden-print"
+                            @click="excelDownloadModal()" data-toggle="tooltip" data-placement="top"
+                            title="Download Details" data-original-title="Excel Download"
+                            style="font-size: 14px">
+                            <i class="fa fa-file-excel-o"></i>
+                        </button>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <!-- <button class="btn btn-sm btn-primary modal-print" onclick="printDiv('content-result-extra')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="las la-print"></i> </button> -->
+                        <div class="modal-content-result-extra" id="content-result-extra">
+                            <div v-if="emp_data.loader">
+                                <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                            </div>
+                            <div v-else class="panel panel-info">
+                                <!-- summary -->
+                                <h4 class="text-center"> More Than 4 Hour OT Report </h4>
+                                <br>
+                                <div style="display: flex;">
+                                    <div style="width:40%">
+                                        <p class="flex"><b class="subhead-left-text">Unit : </b> <span class="subhead-right-text text-primary"> &nbsp; &nbsp; {{ emp_data.data.summary.units }} </span> </p>
+                                        <p class="flex"><b class="subhead-left-text">Date : </b> 
+                                            <span class="subhead-right-text text-primary"> &nbsp; &nbsp; {{ emp_data.data.summary.start_date }} </span> 
+                                            <span v-if="emp_data.category != 'date'" class="subhead-right-text text-primary"> &nbsp; &nbsp;To &nbsp; &nbsp; {{ emp_data.data.summary.end_date }} </span> 
+                                        </p>
+                                    </div>
+                                    <div style="width:60%">
+                                        <table class="table table-bordered" style="border:none;">
+                                            <thead class="bg-primary">
+                                                <tr>
+                                                    <th class="center">Unit Name</th>
+                                                    <th class="center">Total Employee</th>
+                                                    <th class="center">Total OT Hours</th>
+                                                    <th class="center">Total > 4 OT Hours</th>
+                                                </tr>
+                                                
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="(unit_data, ukey) in emp_data.data.unit_summary">
+                                                    <td class="center">{{ ukey }}</td>
+                                                    <td class="center">{{ unit_data.total_emp }}</td>
+                                                    <td class="center">{{ unit_data.total_ot }}</td>
+                                                    <td class="center">{{ unit_data.more_than_ot }}</td>
+                                                </tr>
+                                                <tr v-if="emp_data.unit == 'all'">
+                                                    <td class="text-center fwb">Total</td>
+                                                    <td class="center fwb">{{ emp_data.data.summary.total_emp }}</td>
+                                                    <td class="center fwb">{{ emp_data.data.summary.total_ot }}</td>
+                                                    <td class="center fwb">{{ emp_data.data.summary.more_than_ot }}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+
+                                    </div>
+                                </div>
+                                <div class="panel-body p-0 table-responsive" style="height:400px;overflow:auto">
+                                    <table class="table table-striped table-bordered">
+                                      <thead class="table-dark">
+                                         <tr>
+                                            <th class="sticky-head-no-bg" scope="col">#</th>
+                                            <th class="sticky-head-no-bg" scope="col">Unit</th>
+                                            <th class="sticky-head-no-bg" scope="col">Associate ID</th>
+                                            <th class="sticky-head-no-bg" scope="col">Name</th>
+                                            <th class="sticky-head-no-bg" scope="col">Department</th>
+                                            <th class="sticky-head-no-bg" scope="col">Section</th>
+                                            <th class="sticky-head-no-bg" scope="col">Sub&nbsp;Section</th>
+                                            <th class="sticky-head-no-bg" scope="col">Floor</th>
+                                            <th class="sticky-head-no-bg" scope="col">Line</th>
+                                            <th class="sticky-head-no-bg" scope="col">
+                                                <p v-if="emp_data.category != 'date'">Day</p>
+                                                <p v-else>
+                                                    Days
+                                                </p>
+                                            </th>
+                                            <th class="sticky-head-no-bg" scope="col">OT&nbsp;Hour</th>
+                                            <th class="sticky-head-no-bg" scope="col"> >&nbsp;4&nbsp;OT&nbsp;Hour</th>
+                                            
+                                         </tr>
+                                      </thead>
+                                      <tbody>
+                                        <tr v-for="(emp,key) in emp_data.data.values">
+                                            <td>{{ ++key }}</td>
+                                            <td>{{ emp.unit_name }}</td>
+                                            <td>
+                                                <a class="text-success" @click="onClickJobCard(emp.associate_id, emp_data.data.year_month)">{{ emp.associate_id }}</a>
+                                            </td>
+                                            <td>{{ emp.as_name }}</td>
+                                            <td>{{ emp.department_name }}</td>
+                                            <td>{{ emp.section_name }}</td>
+                                            <td>{{ emp.sub_section_name }}</td>
+                                            <td>{{ emp.floor_name }}</td>
+                                            <td>{{ emp.line_name }}</td>
+                                            <td>{{ emp.total_days }}</td>
+                                            <td>{{ emp.ot_hours_clock }}</td>
+                                            <td>{{ emp.more_than_ot_clock }}</td>
+                                        </tr>
+                                      </tbody>
+                                   </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+              
+                </div>
+            </div>
+        </div>
+        <!-- job card info -->
+        <div class="modal right fade" id="right_modal_jobcard" tabindex="-1" role="dialog" aria-labelledby="right_modal_jobcard">
+          <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+            <div class="modal-content">
+              <div class="modal-header">
+                <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
+              <i class="las la-chevron-left"></i>
+            </a>
+                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> Job card </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                  <span aria-hidden="true">&times;</span>
+                </button>
+              </div>
+              <div class="modal-body" style="padding-top: 0;">
+                <div v-if="empModalFlag">
+                    <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                </div>
+                <div v-else class="col-12 h-min-400">
+                  <div class="modal-content-result" id="content-result-jobcard" v-html="job_card_info"></div>
+                </div>
+              </div>
+              
+            </div>
+          </div>
+        </div>
     </div>
 </template>
 
@@ -900,7 +1070,16 @@ export default {
         prodInfo:[],
         shipInfo:[],
         resultData:[],
-        summary:[]
+        summary:[],
+        empModalFlag: false,
+        job_card_info: null,
+        emp_data:{
+            loader: true,
+            unit: '',
+            category: 'date',
+            year_month: '',
+            data:[]
+        }
     };
   },
   props: ["attributes"],
@@ -916,16 +1095,56 @@ export default {
                 return [index]; 
             }
         });
-
-        // return [{ 
-        //     data: this.column.filter(option => {
-        //         // console.log(option)
-        //         return option;
-        //     })
-        // }];
     }
   },
   methods: {
+    onClickModal(unit, date, category){
+        // console.log(category)
+        this.emp_data = {
+            unit: unit,
+            loader: true,
+            category: category,
+            data:{}
+        };
+        $('#right_modal_lg').modal('show');
+        axios.get(this.base_url+'/production/more-than-ot-data', {
+            params: {
+                unit_name: unit,
+                date: date,
+                category: category
+            }
+        })
+        .then(response => {
+            if(response.data.type == 'success'){
+                this.emp_data.loader = false;
+                this.emp_data.data = response.data.values;
+            }else{
+                $.notify(response.data.message, response.data.type)
+            }
+        })
+        .catch(error => {
+            console.log(error)
+        })
+    },
+    onClickJobCard(associate_id, year_month){
+        this.empModalFlag = true;
+        this.job_card_info = null;
+        $('#right_modal_jobcard').modal('show');
+        axios.get(this.base_url+'/hr/reports/job-card-report', {
+            params: {
+                associate: associate_id,
+                month_year: year_month
+            }
+        })
+        .then(response => {
+
+            this.empModalFlag = false;
+            this.job_card_info = response.data;
+        })
+        .catch(error => {
+            console.log(error)
+        })
+    },
   	unitChange(){
         if(this.fields.unit.length === 0){
             this.column.MBM = true;
@@ -1016,6 +1235,7 @@ export default {
         this.summary.worker = parseInt(this.column.MBM?data.MBM.worker:0) + parseInt(this.column.CEIL?data.CEIL.worker:0) + parseInt(this.column.AQL?data.AQL.worker:0);
         this.summary.total_emp = parseInt(this.column.MBM?data.MBM.total_emp:0) + parseInt(this.column.CEIL?data.CEIL.total_emp:0) + parseInt(this.column.AQL?data.AQL.total_emp:0);
         this.summary.total_vari = parseInt(this.column.MBM?data.MBM.total_vari:0) + parseInt(this.column.CEIL?data.CEIL.total_vari:0) + parseInt(this.column.AQL?data.AQL.total_vari:0);
+        this.summary.more_than_ot = parseInt(this.column.MBM?data.MBM.more_than_ot:0) + parseInt(this.column.CEIL?data.CEIL.more_than_ot:0) + parseInt(this.column.AQL?data.AQL.more_than_ot:0);
         this.summary.staff_mana = parseInt(this.column.MBM?data.MBM.staff_mana:0) + parseInt(this.column.CEIL?data.CEIL.staff_mana:0) + parseInt(this.column.AQL?data.AQL.staff_mana:0);
         this.summary.working_hour = parseInt(this.column.MBM?data.MBM.working_hour:0) + parseInt(this.column.CEIL?data.CEIL.working_hour:0) + parseInt(this.column.AQL?data.AQL.working_hour:0);
         
@@ -1058,7 +1278,7 @@ export default {
             this.summary[cat+'_divi'] = this.summary[cat+'_plan'] - this.summary[cat+'_achieve'];
             this.summary['cumulative_'+cat+'_divi'] = this.summary['cumulative_'+cat+'_plan'] - this.summary['cumulative_'+cat+'_achieve'];
         }
-        console.log(this.summary)
+        // console.log(this.summary)
     },
     differenceValue(val1, val2){
         return parseFloat(val1 - val2);
@@ -1088,7 +1308,17 @@ export default {
             this.loaderWait = false;
             this.loaderDetails = true;
         }, 500);
-    }
+    },
+    excelDownloadModal() {
+        var myBlob =  new Blob( [$("#content-result-extra").html()] , {type:'application/vnd.ms-excel'});
+        var url = window.URL.createObjectURL(myBlob);
+        var a = document.createElement("a");
+        document.body.appendChild(a);
+        a.href = url;
+        a.download = "more-than-ot-hour.xls";
+        a.click();
+        setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+    },
   },
   mounted(){
     // this.loadAttendanceInfo()
@@ -1097,6 +1327,9 @@ export default {
 </script>
 
 <style scoped>
+    .table-bordered thead th, .table-bordered thead td {
+        padding: 7px;
+    }
     .hidden-act{
         display: none;
     }
@@ -1138,5 +1371,11 @@ export default {
     .table-info b{
         font-weight: 700;
         color: #535353;
+    }
+    .sticky-head-no-bg {
+        position: sticky;
+        top: 0;
+        background: black;
+        z-index:5;
     }
 </style>

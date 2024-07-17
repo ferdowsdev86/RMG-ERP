@@ -16,13 +16,19 @@ $yearMonth = $order->order_year.'-'.$order->order_month;
 			<input type="hidden" id="buyer-id" value="{{$order->mr_buyer_b_id}}" />
 			<input type="hidden" id="style-id" value="{{$order->mr_style_stl_id}}" />
 			<div class="row">
-				<div class="col-sm-6">
+				<div class="col-sm-4">
 					<div class="form-group has-required has-float-label select-search-group">
 						{{Form::select('hr_unit_id', $unitList, $order->unit_id, [ 'id' => 'unit-name', 'placeholder' => 'Select Unit Name', 'class' => 'form-control filter unitChange', 'required'])}}
-						<label for="unit-name" > Unit Name </label>
+						<label for="unit-name" > Order Unit Name </label>
 					</div>
 				</div>
-				<div class="col-sm-6">
+				<div class="col-sm-4">
+					<div class="form-group has-required has-float-label select-search-group">
+						{{Form::select('prod_unit', $prodUnitList, $order->prod_unit, [ 'id' => 'prod-unit', 'placeholder' => 'Select Unit Name', 'class' => 'form-control', 'required'])}}
+						<label for="prod-unit"> Prod Unit </label>
+					</div>
+				</div>
+				<div class="col-sm-4">
 
 					<div class="form-group has-required has-float-label">
 						<input type="text" class="form-control" id="buyer-name" placeholder="Buyer Name" value="{!! $buyerList[$order->mr_buyer_b_id]->b_name??'' !!}" readonly />

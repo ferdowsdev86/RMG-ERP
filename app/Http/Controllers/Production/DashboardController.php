@@ -1048,7 +1048,7 @@ class DashboardController extends Controller
             $value['MBM'] = $this->getProData($mbmData, $absentUnit[1] ?? 0, $employeeOnroll[1] ?? 0);
             $value['CEIL'] = $this->getProData($ceilData, $absentUnit[2] ?? 0, $employeeOnroll[2] ?? 0);
             $value['AQL'] = $this->getProData($aqlData, $absentUnit[3] ?? 0, $employeeOnroll[3] ?? 0);
-
+            
             $productData = DB::table('daily_productions as d')
                 ->select('d.pt_daily_line_target_id','d.e_order_code', 'd.order_id', 'd.status', 'd.prod_qty', 'd.po_id', 'd.e_po_no', 'd.clr_id', 'd.mr_operation_type_id', 'd.prod_date', 'd.prod_unit_id as d_prod_unit', 'd.stl_id','d.e_stl_no as stl_no', 'd.e_order_code as order_code', 'd.e_po_no as po_no','d.po_id','d.prod_unit_id as hr_unit_id',
                     'a.hr_line_id','a.total_man_hrs', 'a.plan_target',
@@ -2295,6 +2295,7 @@ class DashboardController extends Controller
         $cumulaWorkingHour = $unitData['cumulativeWorking'] ?? 0;
         $proData = $unitData['att'] ?? [];
         $absCount = $unitData['absent'] ?? 0;
+        $moreThan = $unitData['more_than_ot'] ?? 0;
         $groupSub = collect($proData)->groupBy('as_subsection_id', true)->map(function ($q) {
             return $q->count();
         });
@@ -2334,7 +2335,8 @@ class DashboardController extends Controller
             'absentPer' => $absCount > 0 && $totalEmp > 0 ? round(($absCount / $totalEmp) * 100, 2) : 0,
             'mmr' => round(($present / ($opr < 1 ? 1 : $opr)), 2),
             'total_emp' => $totalEmp,
-            'total_vari' => round($totalEmp - $present)
+            'total_vari' => round($totalEmp - $present),
+            'more_than_ot' => $moreThan
         ];
     }
 
@@ -2365,7 +2367,7 @@ class DashboardController extends Controller
             ->select('as_id', 'ot_hour', 'in_time', 'out_time', DB::raw('ROUND(((TIMESTAMPDIFF(MINUTE, in_time, out_time) - break_minute) / 60), 2) as working_hour'))
             ->where('in_date', $date)
             ->get();
-        // dd($data);
+        $moreThan = collect($data)->where('ot_hour', '>', 4)->count()??0;
         $present = collect($data)->pluck('as_id')->unique();
         $present = collect($present)->map(function ($q, $i) use ($employee) {
             return $employee[$q]->associate_id ?? null;
@@ -2400,6 +2402,7 @@ class DashboardController extends Controller
             'cumulativeOt' => $cumulativeOt,
             'cumulativeWorking' => $cumulativeWorking,
             'att' => $att,
+            'more_than_ot' => $moreThan,
             'absent' => $absentCount
         ];
     }
@@ -3789,6 +3792,124 @@ class DashboardController extends Controller
                 "items" => $query->get(),
                 'operation' => $operation[ $request->opr_id]
             ];
+        }
+        return response()->json($data);
+    }
+
+    public function otDetails(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $tableName = [];
+            $unitName = strtolower($request->unit_name);
+            $getUnit = unit_by_id();
+            $unitData = collect($getUnit)->pluck('hr_unit_id', 'hr_unit_short_name');
+            // 
+            if($unitName != 'all'){
+                $unitId = $unitData[$request->unit_name]??1;
+                $tableName[$unitId] = 'hr_attendance_'.$unitName;
+            }else{
+                $tableName = [
+                    1 => 'hr_attendance_mbm',
+                    2 => 'hr_attendance_ceil',
+                    3 => 'hr_attendance_aql',
+                ];
+                $request->unit_name = 'MBM, CEIL, AQL';
+            }
+            $unitIds = array_keys($tableName);
+            // dd($unitIds, $tableName);
+            $endDate = $request->date;
+            if($request->category == 'date'){
+                $startDate = $request->date;
+            }else{
+                $startDate = date('Y-m-01', strtotime($request->date));
+            }
+            
+            $getEmp = DB::table('hr_as_basic_info')
+                ->select('as_id', 'as_name', 'associate_id', 'as_unit_id', 'as_department_id', 'as_section_id', 'as_subsection_id')
+                ->whereIn('as_unit_id', $unitIds)
+                ->where('as_ot', 1)
+                ->where(function ($q) use ($startDate) {
+                    $q->where(function ($qa) {
+                        $qa->where('as_status', 1);
+                    });
+                    $q->orWhere(function ($qa) use ($startDate) {
+                        $qa->whereIn('as_status', [2, 3, 4, 5, 6, 7, 8]);
+                        $qa->where('as_status_date', '>', $startDate);
+                    });
+                })
+                ->get()
+                ->keyBy('as_id');
+            // dd($getEmp);
+            $attEmp = [];
+            foreach ($tableName as $key => $table) {
+                $attData = DB::table($table)
+                    ->select('as_id', DB::raw('SUM(ot_hour) as ot_hours'), DB::raw('SUM(ot_hour-4) as more_than_ot'), DB::raw('COUNT(*) as total_days'), 'line_id')
+                    ->whereBetween('in_date', [$startDate, $endDate])
+                    ->where('ot_hour', '>', 4)
+                    ->groupBy('as_id')
+                    ->get()
+                    ->toArray();
+                if(count($attData) > 0){
+                    $attEmp = array_merge($attEmp, $attData);
+                }
+            }
+            $summary = [];
+            $unit_summary = [];
+            if(count($attEmp) > 0){
+                $departments = department_by_id();
+                $sections = section_by_id();
+                $subSections = subSection_by_id();
+                $getLine = line_by_id();
+                $getFloor = floor_by_id();
+                $attEmp = collect($attEmp)->map(function($q)use($getEmp, $getUnit, $departments, $sections, $subSections, $getLine, $getFloor){
+                    $emp = $getEmp[$q->as_id]??'';
+                    if($emp != ''){
+                        $q->unit_name = $getUnit[$emp->as_unit_id]['hr_unit_short_name']??'';
+                        $q->department_name = $departments[$emp->as_department_id]['hr_department_name']??'';
+                        $q->section_name = $sections[$emp->as_section_id]['hr_section_name']??'';
+                        $q->sub_section_name = $subSections[$emp->as_subsection_id]['hr_subsec_name']??'';
+                        $q->ot_hours_clock = numberToTimeClockFormat($q->ot_hours);
+                        $q->more_than_ot_clock = numberToTimeClockFormat($q->more_than_ot);
+                        $q->line_name = $getLine[$q->line_id]['hr_line_name']??'';
+                        $floorId = $getLine[$q->line_id]['hr_line_floor_id']??'';
+                        $q->floor_name = '';
+                        if($floorId != ''){
+                            $q->floor_name = $getFloor[$floorId]['hr_floor_name']??'';
+                        }
+                        $q->as_name = $emp->as_name;
+                        $q->associate_id = $emp->associate_id;
+                        unset($q->line_id);
+                        return $q;
+                    }
+                })->filter()->values();
+                $summary = [
+                    'units' => $request->unit_name,
+                    'start_date' => $startDate,
+                    'end_date' => $endDate,
+                    'total_emp' => $attEmp->count(),
+                    'total_ot' => numberToTimeClockFormat($attEmp->sum('ot_hours'))??0,
+                    'more_than_ot' => numberToTimeClockFormat($attEmp->sum('more_than_ot'))??0,
+                ];
+                $unit_summary = collect($attEmp)->groupBy('unit_name', true)
+                    ->map(function($q){
+                        return [
+                            'total_emp' => $q->count(),
+                            'total_ot' => numberToTimeClockFormat($q->sum('ot_hours'))??0,
+                            'more_than_ot' => numberToTimeClockFormat($q->sum('more_than_ot'))??0,
+                        ];
+                    });
+            }
+            $data['type'] = 'success';
+            $data['values'] = [
+                'year_month' =>  date('Y-m', strtotime($startDate)),
+                'summary' => $summary,
+                'unit_summary' => $unit_summary,
+                'values' => $attEmp,
+            ];
+            // dd($data['values']);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
         }
         return response()->json($data);
     }

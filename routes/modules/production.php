@@ -28,6 +28,7 @@ Route::group(['prefix' => 'production'], function () {
         Route::get('/production-month-wise-buyer-production-data', 'DashboardController@productionMonthWiseBuyerProductionData');
         Route::get('/shipment-date-wise-buyer-production-data', 'DashboardController@shipmentDateWiseBuyerProductionData');
         Route::get('/production-details-data', 'DashboardController@productionDetailsData');
+        Route::get('/more-than-ot-data', 'DashboardController@otDetails');
         Route::get('/daily-efficiency-data', 'DashboardReportController@dailyEfficiencyData');
         Route::get('/daily-manpower-data', 'DashboardReportController@dailyManpowerData');
         Route::get('/dept-ot-data', 'DashboardReportController@deptOTData');

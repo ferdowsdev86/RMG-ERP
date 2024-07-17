@@ -779,6 +779,7 @@ class FabricInspectionController extends Controller
                                                 // "f.inv_mtr",
                                                 "f.remarks",
                                                 "f.clr_id",
+                                                "f.art_id",
                                                 "f.po_id",
                                                 "f.after_clr_id",
                                                 "f.cutable_witdh",
@@ -835,6 +836,7 @@ class FabricInspectionController extends Controller
                 'gid.id',
                 'cpm.pi_no',
                 'gid.order_id',
+                'art.id as art_id',
                 DB::raw("CONCAT(gst.stl_no,' | ',o.order_code) as style_order"),
                 'art.id as art_id', 'art.art_name', 'o.order_code', 'o.order_qty', 'art.composition', 'gst.stl_no'
             )
@@ -869,6 +871,7 @@ class FabricInspectionController extends Controller
                 $q->order_code = $ordWiseInfo[$q->order_id]->order_code??'';
                 $q->order_qty = $ordWiseInfo[$q->order_id]->order_qty??0;
                 $q->article = $ordWiseInfo[$q->order_id]->art_name??0;
+                $q->art_id = $ordWiseInfo[$q->order_id]->art_id??null;
                 $q->composition = $ordWiseInfo[$q->order_id]->composition??0;
                 $q->stl_no = $ordWiseInfo[$q->order_id]->stl_no??0;
                 $q->po_id = isset($roll_po[$q->id]) ? $roll_po[$q->id] : '';
@@ -888,6 +891,7 @@ class FabricInspectionController extends Controller
 
             $color = material_color_by_id();
             $data['color'] = $color;
+            $data['articles'] = article_by_id();
 
             if(isset($data['inspection_data'][0])){
                 $data['gate_in_data'] = collect($data['inspection_data'][0])->only(['inv_no', 'challan_no', 'package', 'monthyear']);

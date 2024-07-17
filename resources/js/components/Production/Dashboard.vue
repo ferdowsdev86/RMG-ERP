@@ -1086,7 +1086,24 @@ export default {
   created() {
     this.fields.current_date = this.attributes.current_date;
     this.fields.report_date = this.attributes.report_date;
+    let unitList = Object.values(this.attributes.unitList)
+    if(unitList.includes('MBM')){
+        this.column.MBM = true;
+    }else{
+        this.column.MBM = false;
+    }
+    if(unitList.includes('CEIL')){
+        this.column.CEIL = true;
+    }else{
+        this.column.CEIL = false;
+    }
+    if(unitList.includes('AQL')){
+        this.column.AQL = true;
+    }else{
+        this.column.AQL = false;
+    }
     this.loadProduction();
+
   },
   computed: {
     unitColumn(){

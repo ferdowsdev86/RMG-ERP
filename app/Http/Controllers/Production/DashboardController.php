@@ -1517,7 +1517,8 @@ class DashboardController extends Controller
             $getWeeks = $this->getWeekByDateRange([], $startDate, $endDate);
 
             $params = [];
-            $params['unit'] = [1, 2, 3];
+            $params['unit'] = collect(unit_by_id())->whereIn('hr_unit_id', [1, 2, 3])->pluck('hr_unit_id')->toArray();
+            
             $params['excludes']['as_department_id'] = [67];
             $params['excludes']['as_location'] = [12, 13];
             $getEmp = $this->employeeRepository->getEmployeeBy($params, $date, ['as_id', 'as_ot', 'associate_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_section_id', 'as_subsection_id', 'as_department_id', 'as_designation_id', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id")]);
@@ -1528,21 +1529,36 @@ class DashboardController extends Controller
             $holidayOT = $this->getDashHolidays($date, $getEmp, $associates);
             // get leave by associate_id
             $leave = $this->attendanceRepository->getLeave($date)->toArray();
+            $mbmData = [];
+            $ceilData = [];
+            $aqlData = [];
+            if(in_array(1, $params['unit'])){
+                $mbmData = $this->getAttendanceData('hr_attendance_mbm', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[1]);
+            }
+            if(in_array(2, $params['unit'])){
+                $ceilData = $this->getAttendanceData('hr_attendance_ceil', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[2]);
+            }
 
-            $mbmData = $this->getAttendanceData('hr_attendance_mbm', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[1]);
-            // dd($mbmData);
-            $ceilData = $this->getAttendanceData('hr_attendance_ceil', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[2]);
-            $aqlData = $this->getAttendanceData('hr_attendance_aql', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[3]);
+            if(in_array(3, $params['unit'])){
+                $aqlData = $this->getAttendanceData('hr_attendance_aql', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[3]);
+            }
+            
             // absent
 
             $absentUnit = [];
             $employeeOnroll = collect($getEmp)->groupBy('as_unit_id', true)->map(function ($q) {
                 return $q->count();
             });
-
-            $value['MBM'] = $this->getProData($mbmData, $absentUnit[1] ?? 0, $employeeOnroll[1] ?? 0);
-            $value['CEIL'] = $this->getProData($ceilData, $absentUnit[2] ?? 0, $employeeOnroll[2] ?? 0);
-            $value['AQL'] = $this->getProData($aqlData, $absentUnit[3] ?? 0, $employeeOnroll[3] ?? 0);
+            
+            if(in_array(1, $params['unit'])){
+                $value['MBM'] = $this->getProData($mbmData, $absentUnit[1] ?? 0, $employeeOnroll[1] ?? 0);
+            }
+            if(in_array(2, $params['unit'])){
+                $value['CEIL'] = $this->getProData($ceilData, $absentUnit[2] ?? 0, $employeeOnroll[2] ?? 0);
+            }
+            if(in_array(3, $params['unit'])){
+                $value['AQL'] = $this->getProData($aqlData, $absentUnit[3] ?? 0, $employeeOnroll[3] ?? 0);
+            }
 
             $productData = DB::table('daily_productions as d')
                 ->select('d.pt_daily_line_target_id','d.e_order_code', 'd.order_id', 'd.status', 'd.prod_qty', 'd.po_id', 'd.e_po_no', 'd.clr_id', 'd.mr_operation_type_id', 'd.prod_date', 'd.prod_unit_id as d_prod_unit', 'd.stl_id','d.e_stl_no as stl_no', 'd.e_order_code as order_code', 'd.e_po_no as po_no','d.po_id','d.prod_unit_id as hr_unit_id',
@@ -1559,6 +1575,7 @@ class DashboardController extends Controller
                 ->where('d.mr_operation_type_id', Line::OPR_SEWING)
                 ->where('d.status', 'Out')
                 ->where('d.prod_qty', '>', '0')
+                ->whereIn('d.prod_unit_id', $params['unit'])
                 // ->where('prod_unit_id', 1)->where('prod_date', '2024-05-21')
                 ->whereBetween('d.prod_date', [$startDate, $request->date])
                 ->get();
@@ -1666,7 +1683,7 @@ class DashboardController extends Controller
                 })->all();
                 return $p;
             })->all();
-
+            
             $info = collect($unit)->map(function ($u, $k) use ($date, $value, $getWeeks, $prodGrpByUnit, $prodSummary, $prodPlanSummary, $todayLineHourUnit, $lineHourUnit) {
                 $p = (object)[];
                 $prod = [
@@ -1907,7 +1924,7 @@ class DashboardController extends Controller
             $value['production'] = $info;
             $value['weeks'] = $getWeeks;
             $data['value'] = $value;
-
+            // dd($data);
             return response()->json($data);
         } catch (\Exception $e) {
             $data['type'] = 'error';
@@ -2307,7 +2324,6 @@ class DashboardController extends Controller
         // dd($proData);
         // 398, 298, 414, 374
         $opr = ($groupDeg[398]??0)+($groupDeg[298]??0)+($groupDeg[414]??0)+($groupDeg[374]??0);*/
-
         $present = $proData->count();
         $ot = collect($proData)->sum('ot_hour');
         $workingHour = collect($proData)->sum('working_hour');
@@ -3803,17 +3819,27 @@ class DashboardController extends Controller
             $tableName = [];
             $unitName = strtolower($request->unit_name);
             $getUnit = unit_by_id();
-            $unitData = collect($getUnit)->pluck('hr_unit_id', 'hr_unit_short_name');
+            $unitData = collect($getUnit)->pluck('hr_unit_id', 'hr_unit_short_name')->toArray();
             // 
             if($unitName != 'all'){
                 $unitId = $unitData[$request->unit_name]??1;
                 $tableName[$unitId] = 'hr_attendance_'.$unitName;
             }else{
-                $tableName = [
-                    1 => 'hr_attendance_mbm',
-                    2 => 'hr_attendance_ceil',
-                    3 => 'hr_attendance_aql',
-                ];
+                if(in_array(1, $unitData)){
+                    $tableName[1] = 'hr_attendance_mbm';
+                }
+                if(in_array(2, $unitData)){
+                    $tableName[2] = 'hr_attendance_ceil';
+                }
+                if(in_array(3, $unitData)){
+                    $tableName[3] = 'hr_attendance_aql';
+                }
+                // $tableName = [
+                //     1 => 'hr_attendance_mbm',
+                //     2 => 'hr_attendance_ceil',
+                //     3 => 'hr_attendance_aql',
+                // ];
+                
                 $request->unit_name = 'MBM, CEIL, AQL';
             }
             $unitIds = array_keys($tableName);

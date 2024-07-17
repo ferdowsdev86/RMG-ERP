@@ -3819,17 +3819,27 @@ class DashboardController extends Controller
             $tableName = [];
             $unitName = strtolower($request->unit_name);
             $getUnit = unit_by_id();
-            $unitData = collect($getUnit)->pluck('hr_unit_id', 'hr_unit_short_name');
+            $unitData = collect($getUnit)->pluck('hr_unit_id', 'hr_unit_short_name')->toArray();
             // 
             if($unitName != 'all'){
                 $unitId = $unitData[$request->unit_name]??1;
                 $tableName[$unitId] = 'hr_attendance_'.$unitName;
             }else{
-                $tableName = [
-                    1 => 'hr_attendance_mbm',
-                    2 => 'hr_attendance_ceil',
-                    3 => 'hr_attendance_aql',
-                ];
+                if(in_array(1, $unitData)){
+                    $tableName[1] = 'hr_attendance_mbm';
+                }
+                if(in_array(2, $unitData)){
+                    $tableName[2] = 'hr_attendance_ceil';
+                }
+                if(in_array(3, $unitData)){
+                    $tableName[3] = 'hr_attendance_aql';
+                }
+                // $tableName = [
+                //     1 => 'hr_attendance_mbm',
+                //     2 => 'hr_attendance_ceil',
+                //     3 => 'hr_attendance_aql',
+                // ];
+                
                 $request->unit_name = 'MBM, CEIL, AQL';
             }
             $unitIds = array_keys($tableName);

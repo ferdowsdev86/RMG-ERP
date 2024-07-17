@@ -223,7 +223,7 @@ export default {
             errors: [],
             reportShow: true,
             loading:false,
-            types:[{key:'In House Wash',value:1},{key:'Sub Contract Wash',value:2}],
+            types:[{key:'In House Wash',value:1}],
             fields: {
                 type:1,
                 unit_id: null,

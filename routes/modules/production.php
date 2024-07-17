@@ -8,7 +8,7 @@ Route::group(['prefix' => 'production'], function () {
                 Route::get('data', 'Reports\ManagementReportBuilderController@report_data');
             });
         });
-        // 
+        //
         Route::get('/reports/po-wise-production-history','Reports\ManagementReportBuilderController@poBaseProduction');
         Route::post('/reports/po-wise-production-update','Reports\ManagementReportBuilderController@poProdUpdate');
         Route::get('/reports/production-date-wise-pt-data','Reports\ManagementReportBuilderController@ptData');
@@ -85,6 +85,10 @@ Route::group(['prefix' => 'production'], function () {
 
     Route::resource('wash-sample-po', 'WashSamplePOController');
 
+
+    Route::resource('wash-balance', 'ProductionTracking\WashBalanceController');
+    Route::get('wash-balance-data', 'ProductionTracking\WashBalanceController@dataTable');
+    Route::post('wash-balance-po-list', 'ProductionTracking\WashBalanceController@poList');
     /*
     *--------------------------------------------------------------
     * Setup

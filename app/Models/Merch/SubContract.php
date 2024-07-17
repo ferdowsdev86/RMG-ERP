@@ -6,6 +6,7 @@ use App\User;
 use App\Models\Hr\Unit;
 use App\Models\Inventory\MrSupplier;
 use App\Models\Inventory\MrOrderEntry;
+use App\Models\Merch\SubContractOrder;
 use Illuminate\Database\Eloquent\Model;
 
 class SubContract extends Model

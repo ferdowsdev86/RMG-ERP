@@ -1867,7 +1867,6 @@ class ReportBuilderController extends Controller
 
     public function challanInv(Request $request)
     {
-        // dd($request->all());
         $data['type'] = 'error';
         try {
             if($request->challan_id == null || $request->challan_id == ''){
@@ -1890,7 +1889,7 @@ class ReportBuilderController extends Controller
             if($items->mr_cat_id == '1'){
                 $getInvRoll = collect($getInv)->keyBy('roll');
                 $invQuery = DB::table('mbm_store_inventory.st_inspection_fabric as sif')
-                    ->select('sif.id', 'sif.sup_roll_no', 'sif.roll_no', 'sif.inspection_id', 'sif.inv_yds', 'sif.inv_yds as qty', 'sif.act_yds', 'sif.shrinkage_group', 'sif.shade', 'mr_style.stl_no', 'o.order_code', 'c.clr_name', DB::raw("'0' as checked"), DB::raw("CONCAT_WS('-', c.clr_name, c.clr_addt_name) as clr_add_name"), 'o.order_qty as garments_qty', 'gid.cm_pi_details_id', 'gid.pi_unit_price', 'gid.pi_id', 'c.clr_id', 'sif.order_id', 'gid.mr_cat_item_id as item_id', 'sif.gi_child_id as gid_id', 'gid.gate_in_id as gi_id', 'sif.stl_id', 'gi.mr_supplier_id as sup_id', 'gi.mr_buyer_b_id as b_id', 'gid.pi_uom_id as uom_id', 'gi.challan_no', 'gid.art_id', 'gid.mr_order_bom_costing_booking_id as bom_id', DB::raw('CASE WHEN gid.garment_qty > 0 THEN gid.garment_qty ELSE o.order_qty END as item_order_qty'), 'a.art_name', 'a.id as art_id')
+                    ->select('sif.id', 'sif.sup_roll_no', 'sif.roll_no', 'sif.inspection_id', 'sif.inv_yds', 'sif.inv_yds as qty', 'sif.act_yds', 'sif.shrinkage_group', 'sif.shade', 'mr_style.stl_no', 'o.order_code', 'c.clr_name', DB::raw("'0' as checked"), DB::raw("CONCAT_WS('-', c.clr_name, c.clr_addt_name) as clr_add_name"), 'o.order_qty as garments_qty', 'gid.cm_pi_details_id', 'gid.pi_unit_price', 'gid.pi_id', 'c.clr_id', 'sif.order_id', 'gid.mr_cat_item_id as item_id', 'sif.gi_child_id as gid_id', 'gid.gate_in_id as gi_id', 'sif.stl_id', 'gi.mr_supplier_id as sup_id', 'gi.mr_buyer_b_id as b_id', 'gid.pi_uom_id as uom_id', 'gi.challan_no', 'gid.art_id', 'gid.mr_order_bom_costing_booking_id as bom_id', DB::raw('CASE WHEN gid.garment_qty > 0 THEN gid.garment_qty ELSE o.order_qty END as item_order_qty'), 'a.art_name', 'a.id as art_id', 'gi.send_status', 'sif.binable')
                     ->leftJoin('mbm_store_inventory.gate_in_details as gid','gid.id','sif.gi_child_id')
                     ->leftJoin('mr_article as a', 'a.id', 'gid.art_id')
                     ->leftJoin('mbm_store_inventory.gate_in as gi','gi.id','gid.gate_in_id')
@@ -1898,13 +1897,29 @@ class ReportBuilderController extends Controller
                     ->leftJoin('mr_order_entry as o','o.order_id','sif.order_id')
                     ->leftJoin('mr_material_color as c','sif.after_clr_group_id','c.clr_id')
                     ->whereIn('gi.receiver_unit_id', auth()->user()->unit_permissions())
-                    ->where('sif.binable',1)
+                    // ->when(function ($q) {
+                    //     // if ($q->send_sataus == 1) {
+                    //     //     return $q->where('sif.binable', 1);
+                    //     // }
+                    //     return $q->send_sataus == 1;
+                    //     // 'gi.send_status' == 1
+                    // }, function($q) {
+                    //     return $q->where('sif.binable',1);
+                    // })
+                    // // ->where('sif.binable',1)
                     ->where('gi.id', $request->challan_id)
                     ->where('gid.mr_cat_item_id', $items->value);
-                // if(count($getInvRoll) > 0){
-                //     // $invQuery->whereNotIn('roll_no', $getInvRoll);
-                // }
-                $invData = $invQuery->get();
+                $invData = $invQuery->get()->filter(function ($roll) {
+                    // dd($roll);
+                    if ($roll->send_status == 1 || $roll->binable) {
+                        return true;
+                    } else if ($roll->send_status == 2) {
+                        return true;
+                    } else {
+                        return false;
+                    }
+                    
+                });
                 // dd($invData);
                 $getBin = DB::table('mbm_store_inventory.st_bin')
                     ->pluck('name', 'id');

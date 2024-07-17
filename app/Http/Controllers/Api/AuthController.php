@@ -59,6 +59,7 @@ class AuthController extends Controller
                 'as_gender' => $habi->as_gender ?? '',
                 'noti_count' => $noti_count,
                 'menu_permission' => $menuPermissionNames,
+                'superadmin' => auth()->user()->hasRole('Super Admin')
             ]);
 
         } else { 

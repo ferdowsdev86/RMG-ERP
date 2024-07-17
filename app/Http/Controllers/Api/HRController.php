@@ -697,7 +697,8 @@ class HRController extends Controller
                             ->where('type', 'App\Notifications\HR\LeaveApprovalNotification')
                             ->whereNull('app_read_at')
                             ->count();
-        return response()->json(['en' => $dataEn, 'bn' => $dataBn, 'noti_count' => $noti_count]);
+        $superadmin = auth()->user()->hasRole('Super Admin');
+        return response()->json(['en' => $dataEn, 'bn' => $dataBn, 'noti_count' => $noti_count, 'superadmin' => $superadmin]);
     }
     
     public function menus(){

@@ -22,6 +22,10 @@ Vue.component(
     "challan-receive-list",
     require("../components/Production/Challan/Receive.vue").default
 );
+// Vue.component(
+//     "wash-sample-po",
+//     require("../components/Production/WashSamplePo/Index.vue").default
+// );
 
 Vue.component(
     "challan-report",
@@ -43,3 +47,6 @@ Vue.component('cutting-plan-percentage', require('../components/ProductionTracki
 Vue.component('size-category', require('../components/ProductionTracking/Setup/SizeCategory.vue').default);
 Vue.component('production-defect-setup', require('../components/ProductionTracking/Setup/ProductionDefectSetup.vue').default);
 Vue.component('defect-parts-setup', require('../components/ProductionTracking/Setup/DefectPartsSetup.vue').default);
+
+Vue.component('daily-wash-send-receive-report', require('../components/ProductionTracking/ManagementReport/DailyWashSendReceiveReport.vue').default);
+Vue.component('wash-balance-update', require('../components/Production/WashBalanceUpdate/Index.vue').default);

@@ -107,6 +107,18 @@ export default {
                     render: row => this.unit_list[row.unit_id]
                 },
                 {
+                    title: "Prod Unit",
+                    type: "select",
+                    options: [],
+                    key: "prod_unit",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '100px',
+                    render: row => this.unit_list[row.prod_unit]
+                },
+                {
                     title: "Buyer",
                     type: "text",
                     key: "mr_buyer_b_id",
@@ -366,11 +378,16 @@ export default {
         };
     },
     created() {
+        const unitOptions = Object.keys(this.unit_list).map(key => ({ value: key, label: this.unit_list[key] }));
         const unitColumn = this.columns.find(column => column.key === 'unit_id');
+        const prodUnitColumn = this.columns.find(column => column.key === 'prod_unit');
         if (unitColumn) {
-            unitColumn.options = Object.keys(this.unit_list).map(key => ({ value: key, label: this.unit_list[key] }));
+            unitColumn.options = unitOptions;
         }
-     },
+        if (prodUnitColumn) {
+            prodUnitColumn.options = unitOptions;
+        }
+    },
     computed: { },
     methods: {
         showUnlockOrderModal(data, k)

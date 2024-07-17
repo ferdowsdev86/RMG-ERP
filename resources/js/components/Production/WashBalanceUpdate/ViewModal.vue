@@ -3,12 +3,12 @@
           class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
           <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 100% !important;">
               <div class="modal-content">
-                  <div class="modal-header bg-primary text-white text-left">
-                      <div class="col-md-5 d-flex">
-                          <a class="view prev_btn-job text-white" @click="hideModal" title="Hide Modal">
-                              <i class="las la-chevron-left text-white" style="border: 1px solid #ffffff;"></i>
+                  <div class="modal-header text-left">
+                      <div class="col-md-5 d-flex p-0">
+                          <a class="view prev_btn-job" @click="hideModal" title="Hide Modal">
+                              <i class="las la-chevron-left" style="border: 1px solid #ffffff;"></i>
                           </a>
-                          <h5 class="modal-title right-modal-title text-center capitalize text-white" id="modal-title-right">Wash Balance {{ item.code }} Details</h5>
+                          <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Wash Balance {{ item.code }} Details</h5>
                       </div>
                   </div>
                   <div class="modal-body" style="padding: 0px 15px;">
@@ -42,10 +42,14 @@
                                         <tr>
                                             <td><b>Wash Unit</b></td>
                                             <td><b>:</b> {{ item.wash_unit_id ? $parent.attributes.units.find(unit => parseInt(unit.hr_unit_id) === parseInt(item.wash_unit_id)).hr_unit_name : null }}</td>
-                                            <td><b>Factory</b></td>
-                                            <td><b>:</b> {{ item.factory_unit_id ? $parent.attributes.units.find(unit => parseInt(unit.hr_unit_id) === parseInt(item.factory_unit_id)).hr_unit_name : null }}</td>
+
                                             <td><b>Date</b></td>
                                             <td><b>:</b> {{ $parent.dateFormat(item.date) }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><b>Factory</b></td>
+                                            <td><b>:</b> {{ item.factory_unit_id ? $parent.attributes.units.find(unit => parseInt(unit.hr_unit_id) === parseInt(item.factory_unit_id)).hr_unit_name : null }}</td>
+                                            <td colspan="2"></td>
                                         </tr>
                                     </tbody>
                                  </table>
@@ -99,10 +103,7 @@
                                                     </tr>
                                                 </template>
                                                 <tr class="sticky-footer">
-                                                    <td class="text-center" style="font-size:10px;"><button type="button"
-                                                            class="btn btn-warning btn-sm" @click="poModalShow"><i
-                                                                class="fa fa-th-list"></i></button></td>
-                                                    <td colspan="8" class="text-right"><b>Total</b></td>
+                                                    <td colspan="9" class="text-right"><b>Total</b></td>
                                                     <td class="text-center" style="font-size:10px;">
                                                         <b>{{ numberFormat(item.po_list.reduce((total,{current_rcvd_qty}) => parseInt(total) + parseInt(current_rcvd_qty||0),0)) }}</b>
                                                     </td>

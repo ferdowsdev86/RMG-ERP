@@ -157,18 +157,7 @@
                                                                         class="ace-icon fa fa-eye text-warning bigger-120"></i>
                                                                     <span class="text-black">View</span>
                                                                 </a>
-                                                                <a type="button" v-if="parseInt(row.received_status) !== 2 && parseInt(row.status) !== 1"
-                                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                    @click="receiveItem(row,options.responseData.indexOf(row))"><i
-                                                                        class="ace-icon fa fa-cube text-success bigger-120"></i>
-                                                                    <span class="text-black">Receive</span>
-                                                                </a>
-                                                                <a type="button" v-if="parseInt(row.status) === 1 && parseInt(row.bill_status) === 0"
-                                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                    @click="submitBill(row,options.responseData.indexOf(row))"><i
-                                                                        class="ace-icon fa fa-file-o text-primary bigger-120"></i>
-                                                                    <span class="text-black">Submit Bill</span>
-                                                                </a>
+
                                                             </div>
                                                         </div>
                                                         <!-- </center> -->
@@ -973,12 +962,19 @@ export default {
             }
         },
 
-        viewItem(data){
+        async viewItem(data){
             this.viewData = {...data,po_list:[]};
             this.viewData.wash_unit_id = parseInt(data.wash_unit_id);
             this.viewData.factory_unit_id = parseInt(data.factory_unit_id);
-            this.getWashBalancePO();
-            this.viewModal = true;
+            await axios.get(`/production/wash-balance/${this.viewData.id}`)
+            .then(res => {
+                this.viewData.po_list = res.data.po_list;
+                this.viewModal = true;
+            })
+            .catch(err=>{
+                console.log(err);
+            });
+
         },
 
 

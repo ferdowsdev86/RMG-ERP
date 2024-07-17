@@ -935,7 +935,7 @@
                                         <p class="flex"><b class="subhead-left-text">Unit : </b> <span class="subhead-right-text text-primary"> &nbsp; &nbsp; {{ emp_data.data.summary.units }} </span> </p>
                                         <p class="flex"><b class="subhead-left-text">Date : </b> 
                                             <span class="subhead-right-text text-primary"> &nbsp; &nbsp; {{ emp_data.data.summary.start_date }} </span> 
-                                            <span v-if="emp_data.category != 'date'" class="subhead-right-text text-primary"> To {{ emp_data.data.summary.end_date }} </span> 
+                                            <span v-if="emp_data.category != 'date'" class="subhead-right-text text-primary"> &nbsp; &nbsp;To &nbsp; &nbsp; {{ emp_data.data.summary.end_date }} </span> 
                                         </p>
                                     </div>
                                     <div style="width:60%">
@@ -980,7 +980,12 @@
                                             <th class="sticky-head-no-bg" scope="col">Sub&nbsp;Section</th>
                                             <th class="sticky-head-no-bg" scope="col">Floor</th>
                                             <th class="sticky-head-no-bg" scope="col">Line</th>
-                                            <th v-if="emp_data.category != 'date'" class="sticky-head-no-bg" scope="col">Days</th>
+                                            <th class="sticky-head-no-bg" scope="col">
+                                                <p v-if="emp_data.category != 'date'">Day</p>
+                                                <p v-else>
+                                                    Days
+                                                </p>
+                                            </th>
                                             <th class="sticky-head-no-bg" scope="col">OT&nbsp;Hour</th>
                                             <th class="sticky-head-no-bg" scope="col"> >&nbsp;4&nbsp;OT&nbsp;Hour</th>
                                             
@@ -990,14 +995,16 @@
                                         <tr v-for="(emp,key) in emp_data.data.values">
                                             <td>{{ ++key }}</td>
                                             <td>{{ emp.unit_name }}</td>
-                                            <td>{{ emp.associate_id }}</td>
+                                            <td>
+                                                <a class="text-success" @click="onClickJobCard(emp.associate_id, emp_data.data.year_month)">{{ emp.associate_id }}</a>
+                                            </td>
                                             <td>{{ emp.as_name }}</td>
                                             <td>{{ emp.department_name }}</td>
                                             <td>{{ emp.section_name }}</td>
                                             <td>{{ emp.sub_section_name }}</td>
                                             <td>{{ emp.floor_name }}</td>
                                             <td>{{ emp.line_name }}</td>
-                                            <td v-if="emp_data.category != 'date'">{{ emp.total_days }}</td>
+                                            <td>{{ emp.total_days }}</td>
                                             <td>{{ emp.ot_hours_clock }}</td>
                                             <td>{{ emp.more_than_ot_clock }}</td>
                                         </tr>
@@ -1010,6 +1017,31 @@
               
                 </div>
             </div>
+        </div>
+        <!-- job card info -->
+        <div class="modal right fade" id="right_modal_jobcard" tabindex="-1" role="dialog" aria-labelledby="right_modal_jobcard">
+          <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+            <div class="modal-content">
+              <div class="modal-header">
+                <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
+              <i class="las la-chevron-left"></i>
+            </a>
+                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> Job card </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                  <span aria-hidden="true">&times;</span>
+                </button>
+              </div>
+              <div class="modal-body" style="padding-top: 0;">
+                <div v-if="empModalFlag">
+                    <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                </div>
+                <div v-else class="col-12 h-min-400">
+                  <div class="modal-content-result" id="content-result-jobcard" v-html="job_card_info"></div>
+                </div>
+              </div>
+              
+            </div>
+          </div>
         </div>
     </div>
 </template>
@@ -1039,6 +1071,8 @@ export default {
         shipInfo:[],
         resultData:[],
         summary:[],
+        empModalFlag: false,
+        job_card_info: null,
         emp_data:{
             loader: true,
             unit: '',
@@ -1065,7 +1099,7 @@ export default {
   },
   methods: {
     onClickModal(unit, date, category){
-        console.log(category)
+        // console.log(category)
         this.emp_data = {
             unit: unit,
             loader: true,
@@ -1087,6 +1121,25 @@ export default {
             }else{
                 $.notify(response.data.message, response.data.type)
             }
+        })
+        .catch(error => {
+            console.log(error)
+        })
+    },
+    onClickJobCard(associate_id, year_month){
+        this.empModalFlag = true;
+        this.job_card_info = null;
+        $('#right_modal_jobcard').modal('show');
+        axios.get(this.base_url+'/hr/reports/job-card-report', {
+            params: {
+                associate: associate_id,
+                month_year: year_month
+            }
+        })
+        .then(response => {
+
+            this.empModalFlag = false;
+            this.job_card_info = response.data;
         })
         .catch(error => {
             console.log(error)

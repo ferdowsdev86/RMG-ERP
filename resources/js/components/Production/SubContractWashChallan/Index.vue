@@ -325,11 +325,11 @@
                                             <tr class="sticky-head">
                                                 <th class="text-center">SL</th>
 
-                                                <th class="text-center">Buyer</th>
-                                                <th class="text-center">Item</th>
-                                                <th class="text-center">Style</th>
-                                                <th class="text-center">Color</th>
-                                                <th class="text-center">Wash Type</th>
+                                                <th class="text-center">Buyer <button v-if="parseInt(fields.type) === 2" class="btn btn-sm btn-outline-success copy-btn" @click="copyBuyer" title="Copy Buyer"><i class="fa fa-copy"></i></button></th>
+                                                <th class="text-center">Item <button v-if="parseInt(fields.type) === 2" class="btn btn-sm btn-outline-success copy-btn" @click="copyItem" title="Copy Buyer"><i class="fa fa-copy"></i></button></th>
+                                                <th class="text-center">Style <button v-if="parseInt(fields.type) === 2" class="btn btn-sm btn-outline-success copy-btn" @click="copyStyle" title="Copy Buyer"><i class="fa fa-copy"></i></button></th>
+                                                <th class="text-center">Color <button v-if="parseInt(fields.type) === 2" class="btn btn-sm btn-outline-success copy-btn" @click="copyColor" title="Copy Buyer"><i class="fa fa-copy"></i></button></th>
+                                                <th class="text-center">Wash Type <button v-if="parseInt(fields.type) === 2" class="btn btn-sm btn-outline-success copy-btn" @click="copyWashType" title="Copy Buyer"><i class="fa fa-copy"></i></button></th>
                                                 <template v-if="parseInt(fields.type) === 1">
                                                 <th class="text-center">Rcvd. Qty</th>
                                                 <th class="text-center">Prev. Sent Qty</th>
@@ -833,6 +833,7 @@ export default {
         },
         resetForm()
         {
+            this.new_factory = false;
             this.fields = {
                 id:'',
                 type:2,
@@ -1107,7 +1108,57 @@ export default {
             {
                 this.fields.po_list.push({buyer:null,item:null,style:null,color:null,wash_category:null,qty:null});
             }
-        }
+        },
+        copyBuyer()
+        {
+            if(this.fields.po_list[0].buyer)
+            {
+                const buyer = this.fields.po_list[0].buyer;
+                this.fields.po_list.forEach(item => {
+                    item.buyer = buyer;
+                });
+            }
+        },
+        copyItem()
+        {
+            if(this.fields.po_list[0].item)
+            {
+                const item_name = this.fields.po_list[0].item;
+                this.fields.po_list.forEach(po => {
+                    po.item = item_name;
+                });
+            }
+        },
+        copyStyle()
+        {
+            if(this.fields.po_list[0].style)
+            {
+                const style = this.fields.po_list[0].style;
+                this.fields.po_list.forEach(item => {
+                    item.style = style;
+                });
+            }
+        },
+        copyColor()
+        {
+            if(this.fields.po_list[0].color)
+            {
+                const color = this.fields.po_list[0].color;
+                this.fields.po_list.forEach(item => {
+                    item.color = color;
+                });
+            }
+        },
+        copyWashType()
+        {
+            if(this.fields.po_list[0].wash_category)
+            {
+                const wash_category = this.fields.po_list[0].wash_category;
+                this.fields.po_list.forEach(item => {
+                    item.wash_category = wash_category;
+                });
+            }
+        },
     }
 }
 </script>
@@ -1572,5 +1623,10 @@ a.dropdown-item.btn:hover {
     height: 25px;
     font-size: 15px;
     color: #089bab;
+}
+.copy-btn{
+    width: 25px;
+    height: 25px;
+    padding: 0;
 }
 </style>

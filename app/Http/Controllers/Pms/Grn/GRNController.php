@@ -171,7 +171,7 @@ class GRNController extends Controller
                     }
                 })
                 ->addColumn('received_by', function($grn) {
-                    return $grn->relUsersList->name;
+                    return $grn->relUsersList->name ?? '';
                 })
                 ->filterColumn('received_by', function ($query, $keyword) {
                     $query->whereHas('relUsersList', function ($query) use($keyword) {
@@ -200,9 +200,9 @@ class GRNController extends Controller
             'received_status' => $received_status,
             'headerColumns' => $this->headerColumns()
         ]);
-        } catch (\Throwable $th) {
-            return $this->backWithError($th->getMessage());
-        }
+    } catch (\Throwable $th) {
+        return $this->backWithError($th->getMessage());
+    }
     }
 
     public function grnProcessSearch(Request $request)
@@ -338,7 +338,7 @@ class GRNController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function create($id)
-    {
+    {   
         try{
 
             $purchaseOrder = PurchaseOrder::with([
@@ -377,7 +377,7 @@ class GRNController extends Controller
             if (count($purchaseOrder->relGoodReceiveNote)>0){
                     $grnQty = $purchaseOrder->relPurchaseOrderItems->each(function ($item,$i)use($purchaseOrder){
                         $purchaseOrder->relGoodReceiveNote->each(function ($grnItem, $k)use($item){
-                            $item['grn_qty']+=$grnItem->relGoodsReceivedItems->where('product_id',$item->product_id)->sum('qty');
+                            $item['grn_qty']+= $grnItem->relGoodsReceivedItems->where('product_id',$item->product_id)->sum('qty') > 0 ? $grnItem->relGoodsReceivedItems->where('product_id',$item->product_id)->sum('qty') : $grnItem->relGoodsReceivedItems->where('product_id',$item->product_id)->sum('challan_qty');
                         });
                     });
             }
@@ -442,7 +442,7 @@ class GRNController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
-    {
+    {   
         if(DB::table('pms.goods_received_notes')->where('purchase_order_id', $request->purchase_order_id)->where('challan', $request->challan)->exists()){
             return $this->backWithWarning('Challan no already in use for this order, try again with different challan no.');
         }

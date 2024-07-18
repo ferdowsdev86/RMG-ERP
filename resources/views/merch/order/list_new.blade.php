@@ -618,6 +618,8 @@ $(document).on('click', '#itemBtn', function(event) {
                 $('#id_' + response.updatedData.id + ' .pcd').html(response.updatedData.pcd);
                 $('#id_' + response.updatedData.id + ' .order_delivery_date').html(response.updatedData.order_delivery_date);
                 $('#id_' + response.updatedData.id + ' .order_type').html(order_type);
+                $('#id_' + response.updatedData.id + ' .unit_id').html(response.updatedData.unit_name);
+                $('#id_' + response.updatedData.id + ' .prod_unit').html(response.updatedData.prod_unit_name);
               }
           }else{
             if(typeof response.error_type !== 'undefined'){

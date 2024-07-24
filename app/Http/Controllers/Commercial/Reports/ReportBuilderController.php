@@ -55,8 +55,10 @@ class ReportBuilderController extends Controller
         $date = new DateTime($to_month_year);
         $date->modify('last day of this month');
         $data['to_month_year'] = $date->format('Y-m-d');
-        $data['oracle_files']  = $this->getOraFile();
-        $data['banks'] = $this->getOraBanks();
+        // $data['oracle_files']  = $this->getOraFile();
+        // $data['banks'] = $this->getOraBanks();
+        $data['oracle_files']  = [];
+        $data['banks'] = [];
         // $data['oracle_files']  = $oracleDB->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
         // $data['banks'] = $oracleDB->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
         $data['buyers'] = buyer_by_id();

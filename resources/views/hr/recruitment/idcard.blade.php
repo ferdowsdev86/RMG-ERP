@@ -82,7 +82,7 @@
 							
 							
 							
-							<div class="col-sm-4">
+							<div class="col-sm-3 pr-0">
 								<div class="form-group mt-10">
 									<select id="print-layout" class="form-control">
 										<option value="landscape" selected>Landscape</option>
@@ -96,17 +96,19 @@
 	                                </button> 
 	                            </div>
 							</div>
-							<div class="col-sm-3 ">
+							<div class="col-sm-4 pr-0">
 	    						{{ Form::radio('type', 'en',true, ['id'=>'en']) }}  
 								<label for="en">English</label> <br>
 	    						{{ Form::radio('type', 'bn', false, ['id'=>'bn']) }}
-								<label for="bn">Bengali</label>
+								<label for="bn">Bengali</label> <br>
+	    						{{ Form::radio('type', 'exit', false, ['id'=>'exit']) }}
+								<label for="exit">Emergency Card</label>
 							</div>
 							<div class="col-sm-2 p-0">
-								<div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline ">
+								<div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline pl-0">
 									{{ Form::radio('issue', 'custom', true, ['id'=>'custom', 'class'=>'issue-type']) }}
 									<label for="custom">Replace</label>
-									
+									<br>
 									{{ Form::radio('issue', 'doj',false, ['id'=>'doj', 'class'=>'issue-type']) }}  
 									<label for="doj">DOJ</label>
 		    						

@@ -66,7 +66,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        // return $this->jobcardupdate();
+        // return $this->buyerAttProcessWithSalary();
 
         // return $this->_convertPlanSMV2NewStyle2();
         // $d = $this->attSyn->ceilLineDeviceSyn();
@@ -3900,7 +3900,7 @@ class TestXYZController extends Controller
     public function buyerAttProcessWithSalary($value='')
     {
         // 
-        $buyerId = 7; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
+        $buyerId = 5; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
 
         $start_date = '2024-06-01';
         // $end_date = '2023-09-30';
@@ -7377,6 +7377,7 @@ class TestXYZController extends Controller
         $getStock = collect($getStock)->map(function($q){
             $clrId = $q->clr_id != null && $q->clr_id != ''?$q->clr_id:0;
             $artid = $q->art_id != null && $q->art_id != ''?$q->art_id:0;
+            // $q->item_id = !isset($q->item_id)?23:$q->item_id;
             $q->key = $q->unit_id.'-'.$q->order_id.'-'.$q->item_id.'-'.$clrId.'-'.$artid;
             return $q;
         })
@@ -7389,6 +7390,7 @@ class TestXYZController extends Controller
         $update = [];
         $orderNotMatch = [];
         foreach ($data as $key => $value) {
+            $value['item_id'] = !isset($value['item_id'])?23:$value['item_id'];
             $orderInfo = $getOrder[$value['ORDER NO']]??'';
             if($orderInfo != ''){
                 $clr = $value['clr_id'] != null && $value['clr_id']?$value['clr_id']:0;
@@ -7435,7 +7437,7 @@ class TestXYZController extends Controller
                 $orderNotMatch[] = $value;
             }
         }
-        // dd($orderNotMatch, collect($insert)->sum('stock'), $update);
+        // dd($orderNotMatch, collect($insert)->sum('stock'), $insert, $update);
         $tb = 'mbm_store_inventory.st_stocks';
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(100);

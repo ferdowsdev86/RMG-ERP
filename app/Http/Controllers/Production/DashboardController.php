@@ -977,7 +977,7 @@ class DashboardController extends Controller
             $data['report_date'] = date('Y-m-d', strtotime('-1 day'));
         }
         $data['current_date'] = date('Y-m-d');
-        $data['unitList'] = collect(unit_by_id())->whereNotIn('hr_unit_id', [4, 5, 8, 9, 10, 16])->pluck('hr_unit_short_name', 'hr_unit_id');
+        $data['unitList'] = collect(unit_by_id())->whereIn('hr_unit_id', [1,2,3])->pluck('hr_unit_short_name', 'hr_unit_id');
 
         return view('production.reports.index', compact('data'));
     }
@@ -3882,6 +3882,8 @@ class DashboardController extends Controller
             }
             $summary = [];
             $unit_summary = [];
+            $sub_section_summary = [];
+            $department_summary = [];
             if(count($attEmp) > 0){
                 $departments = department_by_id();
                 $sections = section_by_id();
@@ -3895,6 +3897,9 @@ class DashboardController extends Controller
                         $q->department_name = $departments[$emp->as_department_id]['hr_department_name']??'';
                         $q->section_name = $sections[$emp->as_section_id]['hr_section_name']??'';
                         $q->sub_section_name = $subSections[$emp->as_subsection_id]['hr_subsec_name']??'';
+                        $q->sub_section_id = $emp->as_subsection_id;
+                        $q->department_id = $emp->as_department_id;
+                        $q->section_id = $emp->as_section_id;
                         $q->ot_hours_clock = numberToTimeClockFormat($q->ot_hours);
                         $q->more_than_ot_clock = numberToTimeClockFormat($q->more_than_ot);
                         $q->line_name = $getLine[$q->line_id]['hr_line_name']??'';
@@ -3925,12 +3930,115 @@ class DashboardController extends Controller
                             'more_than_ot' => numberToTimeClockFormat($q->sum('more_than_ot'))??0,
                         ];
                     });
+                // $hoursRanges = [
+                //     'less_than_four' => [4, 5],
+                //     'five_to_six' => [5, 6],
+                //     'six_to_seven' => [6, 7],
+                //     'eight_plus' => [8, PHP_INT_MAX],
+                // ];
+                $sub_section_summary = collect($attEmp)->sortBy('department_name')->groupBy('sub_section_id', true)
+                    ->map(function($q){
+                        $subSectionData = $q->first();
+                        $p = (object)[];
+                        $p->sub_section_id = $subSectionData->sub_section_id;
+                        $p->sub_section_name = $subSectionData->section_name.' - '.$subSectionData->sub_section_name;
+                        $p->department_name = $subSectionData->department_name;
+                        // $p->section_name = $subSectionData->section_name;
+                        $p->total_emp = $q->count();
+                        $p->total_ot = numberToTimeClockFormat($q->sum('ot_hours'))??0;
+                        $p->greater_than_four = $q->where('ot_hours', '>', 4)->where('ot_hours', '<', 5)->count()??0;
+                        $p->five_to_six = $q->where('ot_hours', '>=', 5)->where('ot_hours', '<', 6)->count()??0;
+                        $p->six_to_seven = $q->where('ot_hours', '>=', 6)->where('ot_hours', '<', 7)->count()??0;
+                        $p->eight_plus = $q->where('ot_hours', '>=', 8)->count()??0;
+
+                        return $p;
+                    });
+                /*$department_summary = collect($attEmp)->sortBy('department_name')->groupBy('department_id', true)
+                    ->map(function($d, $dk)use($subSections){
+                        $departmentData = $d->first();
+                        $dp = (object)[];
+                        $dp->department_name = $departmentData->department_name;
+                        $dp->section_status = in_array($dk, [52, 65])?1:0; // department:  52 = HRD & M, 65 = Production
+                        $dp->data = [
+                            'department_id' => $departmentData->department_id, 
+                            'total_emp' => $d->count(), 
+                            'total_ot' => numberToTimeClockFormat($d->sum('ot_hours'))??0, 
+                            'greater_than_four' => $d->where('ot_hours', '>', 4)->where('ot_hours', '<', 5)->count()??0, 
+                            'five_to_six' => $d->where('ot_hours', '>=', 5)->where('ot_hours', '<', 6)->count()??0, 
+                            'six_to_seven' => $d->where('ot_hours', '>=', 6)->where('ot_hours', '<', 7)->count()??0, 
+                            'eight_plus' => $d->where('ot_hours', '>=', 8)->count()??0,
+                        ];
+                        if(in_array($dk, [52, 65])){
+                            $dp->section_info = collect($d)->groupBy('section_id', true)
+                            ->map(function($s, $sk)use($subSections){
+                                $sectionData = $s->first();
+                                $sp = (object)[];
+                                $sp->section_name = $sectionData->section_name;
+                                $sp->sub_section_status = in_array($sk, [126, 127, 99])?1:0; // section: 126 = SEWING, 127 = FINISHING, 99 = Admin
+                                $sp->data = [
+                                    'section_id' => $sectionData->section_id, 
+                                    'total_emp' => $s->count(), 
+                                    'total_ot' => numberToTimeClockFormat($s->sum('ot_hours'))??0, 
+                                    'greater_than_four' => $s->where('ot_hours', '>', 4)->where('ot_hours', '<', 5)->count()??0, 
+                                    'five_to_six' => $s->where('ot_hours', '>=', 5)->where('ot_hours', '<', 6)->count()??0, 
+                                    'six_to_seven' => $s->where('ot_hours', '>=', 6)->where('ot_hours', '<', 7)->count()??0, 
+                                    'eight_plus' => $s->where('ot_hours', '>=', 8)->count()??0,
+                                ];
+                                if(in_array($sk, [126, 127, 99])){
+                                    // sub section
+                                    if($sk == 126){
+                                        // operator 138, 306
+                                        $sp->sub_suction_info[138] = $this->getSubSectionWiseGroupedOt($s, [138,306], 'y', $subSections);
+                                        // sewing 139, 304
+                                        $sp->sub_suction_info[139] = $this->getSubSectionWiseGroupedOt($s, [139, 304], 'y', $subSections);
+                                        // line iron 137
+                                        $sp->sub_suction_info[137] = $this->getSubSectionWiseGroupedOt($s, [137], 'y', $subSections);
+                                        // not in 138, 306, 139, 304, 137
+                                        $sp->sub_suction_info[0] = $this->getSubSectionWiseGroupedOt($s, [138, 306, 139, 304, 137], 'n', $subSections);
+                                        
+                                    }else if($sk == 127){
+                                        // finishing operator 219, 214, 216, 353, 375, 376, 377, 378, 
+                                        $sp->sub_suction_info[219] = $this->getSubSectionWiseGroupedOt($s, [219, 214, 216, 353, 375, 376, 377, 378], 'y', $subSections);
+                                        // finishing assistant 142, 354, 
+                                        $sp->sub_suction_info[142] = $this->getSubSectionWiseGroupedOt($s, [142, 354], 'y', $subSections);
+                                        // iron man 190
+                                        $sp->sub_suction_info[190] = $this->getSubSectionWiseGroupedOt($s, [190], 'y', $subSections);
+                                        // packing 213
+                                        $sp->sub_suction_info[213] = $this->getSubSectionWiseGroupedOt($s, [213], 'y', $subSections);
+                                        // not in 142, 354, 190, 213
+                                        $sp->sub_suction_info[0] = $this->getSubSectionWiseGroupedOt($s, [142, 354, 190, 213, 219, 214, 216, 353, 375, 376, 377, 378], 'n', $subSections);
+                                        
+                                    }else{
+                                        $sp->sub_suction_info = collect($s)->groupBy('sub_section_id', true)->map(function($subsec, $subsecKey){
+                                            return (object)[
+                                                'sub_section_name' => $subsec->first()->sub_section_name, 
+                                                'sub_section_id' => $subsecKey, 
+                                                'total_emp' => $subsec->count(), 
+                                                'total_ot' => numberToTimeClockFormat($subsec->sum('ot_hours'))??0, 
+                                                'greater_than_four' => $subsec->where('ot_hours', '>', 4)->where('ot_hours', '<', 5)->count()??0, 
+                                                'five_to_six' => $subsec->where('ot_hours', '>=', 5)->where('ot_hours', '<', 6)->count()??0, 
+                                                'six_to_seven' => $subsec->where('ot_hours', '>=', 6)->where('ot_hours', '<', 7)->count()??0, 
+                                                'eight_plus' => $subsec->where('ot_hours', '>=', 8)->count()??0,
+                                            ];
+                                        })->all();
+                                    }
+                                    if(is_array($sp->sub_suction_info)){
+                                        $sp->sub_suction_info = array_filter($sp->sub_suction_info);
+                                    }
+                                    return $sp;
+                                }
+                            })->filter()->all();
+                        }
+                        return $dp;
+                    });
+                dd($department_summary);*/
             }
             $data['type'] = 'success';
             $data['values'] = [
                 'year_month' =>  date('Y-m', strtotime($startDate)),
                 'summary' => $summary,
                 'unit_summary' => $unit_summary,
+                'sub_section_summary' => $sub_section_summary,
                 'values' => $attEmp,
             ];
             // dd($data['values']);
@@ -3938,5 +4046,31 @@ class DashboardController extends Controller
             $data['message'] = $e->getMessage();
         }
         return response()->json($data);
+    }
+
+    public function getSubSectionWiseGroupedOt($att, $subsec, $type, $getSubSection)
+    {
+        if($type == 'y'){
+            $id = array_values($subsec)[0];
+            $name = $getSubSection[$id]['hr_subsec_name']??'';
+            $data = collect($att)->whereIn('as_subsection_id', $subsec);
+        }else{
+            $id = 0;
+            $name = 'Others';
+            $data = collect($att)->whereNotIn('as_subsection_id', $subsec);
+        }
+        if(count($data) > 0){
+            return (object)[
+                'sub_section_name' => $name, 
+                'sub_section_id' => $id, 
+                'total_emp' => $data->count(), 
+                'total_ot' => numberToTimeClockFormat($data->sum('ot_hours'))??0, 
+                'greater_than_four' => $data->where('ot_hours', '>', 4)->where('ot_hours', '<', 5)->count()??0, 
+                'five_to_six' => $data->where('ot_hours', '>=', 5)->where('ot_hours', '<', 6)->count()??0, 
+                'six_to_seven' => $data->where('ot_hours', '>=', 6)->where('ot_hours', '<', 7)->count()??0, 
+                'eight_plus' => $data->where('ot_hours', '>=', 8)->count()??0,
+            ];
+        }
+        
     }
 }

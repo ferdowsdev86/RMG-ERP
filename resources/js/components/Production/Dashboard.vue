@@ -358,12 +358,13 @@
                                             
                                         </td>
                                         <td class="text-center">
-                                            <a class="text-success" @click="onClickModal('all', fields.report_date, 'range')">{{ numberFormat(resultData.production[unit].cumulative_hour_achieve) }} </a>
+                                            <a class="text-success" @click="onClickModal(unit, fields.report_date, 'range')">{{ numberFormat(resultData.production[unit].cumulative_hour_achieve) }} </a>
                                             
                                         </td>
                                     </template>
-                                    <td class="text-center"><b>{{ numberFormat(summary.hour_achieve) }}</b></td>
-                                    <td class="text-center"><b>{{ numberFormat(summary.cumulative_hour_achieve) }}</b></td>
+                                    <td class="text-center"><b>
+                                        <a class="text-success" @click="onClickModal('all', fields.report_date, 'date')">{{ numberFormat(summary.hour_achieve) }}</a></b></td>
+                                    <td class="text-center"><b><a class="text-success" @click="onClickModal('all', fields.report_date, 'range')">{{ numberFormat(summary.cumulative_hour_achieve) }}</a></b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation</td>
@@ -935,7 +936,7 @@
                                         <p class="flex"><b class="subhead-left-text">Unit : </b> <span class="subhead-right-text text-primary"> &nbsp; &nbsp; {{ emp_data.data.summary.units }} </span> </p>
                                         <p class="flex"><b class="subhead-left-text">Date : </b> 
                                             <span class="subhead-right-text text-primary"> &nbsp; &nbsp; {{ emp_data.data.summary.start_date }} </span> 
-                                            <span v-if="emp_data.category != 'date'" class="subhead-right-text text-primary"> &nbsp; &nbsp;To &nbsp; &nbsp; {{ emp_data.data.summary.end_date }} </span> 
+                                            <span v-if="emp_data.category != 'date'" class="subhead-right-text text-primary"> &nbsp; &nbsp;To &nbsp; {{ emp_data.data.summary.end_date }} </span> 
                                         </p>
                                     </div>
                                     <div style="width:60%">
@@ -967,49 +968,109 @@
 
                                     </div>
                                 </div>
-                                <div class="panel-body p-0 table-responsive" style="height:400px;overflow:auto">
-                                    <table class="table table-striped table-bordered">
-                                      <thead class="table-dark">
-                                         <tr>
-                                            <th class="sticky-head-no-bg" scope="col">#</th>
-                                            <th class="sticky-head-no-bg" scope="col">Unit</th>
-                                            <th class="sticky-head-no-bg" scope="col">Associate ID</th>
-                                            <th class="sticky-head-no-bg" scope="col">Name</th>
-                                            <th class="sticky-head-no-bg" scope="col">Department</th>
-                                            <th class="sticky-head-no-bg" scope="col">Section</th>
-                                            <th class="sticky-head-no-bg" scope="col">Sub&nbsp;Section</th>
-                                            <th class="sticky-head-no-bg" scope="col">Floor</th>
-                                            <th class="sticky-head-no-bg" scope="col">Line</th>
-                                            <th class="sticky-head-no-bg" scope="col">
-                                                <p v-if="emp_data.category != 'date'">Day</p>
-                                                <p v-else>
-                                                    Days
-                                                </p>
-                                            </th>
-                                            <th class="sticky-head-no-bg" scope="col">OT&nbsp;Hour</th>
-                                            <th class="sticky-head-no-bg" scope="col"> >&nbsp;4&nbsp;OT&nbsp;Hour</th>
-                                            
-                                         </tr>
-                                      </thead>
-                                      <tbody>
-                                        <tr v-for="(emp,key) in emp_data.data.values">
-                                            <td>{{ ++key }}</td>
-                                            <td>{{ emp.unit_name }}</td>
-                                            <td>
-                                                <a class="text-success" @click="onClickJobCard(emp.associate_id, emp_data.data.year_month)">{{ emp.associate_id }}</a>
-                                            </td>
-                                            <td>{{ emp.as_name }}</td>
-                                            <td>{{ emp.department_name }}</td>
-                                            <td>{{ emp.section_name }}</td>
-                                            <td>{{ emp.sub_section_name }}</td>
-                                            <td>{{ emp.floor_name }}</td>
-                                            <td>{{ emp.line_name }}</td>
-                                            <td>{{ emp.total_days }}</td>
-                                            <td>{{ emp.ot_hours_clock }}</td>
-                                            <td>{{ emp.more_than_ot_clock }}</td>
-                                        </tr>
-                                      </tbody>
-                                   </table>
+
+                                <div class="iq-accordion career-style mat-style  ">
+                                    <!-- <div class="iq-card iq-accordion-block accordion-active">
+                                       <div class="active-mat clearfix">
+                                          <div class="container-fluid">
+                                             <div class="row">
+                                                <div class="col-sm-12"><a class="accordion-title"><span class="header-title">  Section Wise Summary </span> </a></div>
+                                             </div>
+                                          </div>
+                                       </div>
+                                       <div class="accordion-details">
+                                          <div class="panel-body table-responsive pb-0">
+                                            <table class="table table-striped table-bordered">
+                                              <thead class="table-success">
+                                                 <tr>
+                                                    
+                                                    <th class="sticky-head" scope="col">Department</th>
+                                                    <th class="sticky-head" scope="col">Section</th>
+                                                    <th class="sticky-head" scope="col">4 > 5</th>
+                                                    <th class="sticky-head" scope="col">5 - 6</th>
+                                                    <th class="sticky-head" scope="col">6 - 7</th>
+                                                    <th class="sticky-head" scope="col">8 ∞ </th>
+                                                    <th class="sticky-head" scope="col">Total&nbsp;Employees</th>
+                                                 </tr>
+                                              </thead>
+                                              <tbody>
+                                                <tr v-for="(emp,key) in emp_data.data.sub_section_summary">
+                                                    
+                                                    <td>{{ emp.department_name }}</td>
+                                                    
+                                                    <td>{{ emp.sub_section_name }}</td>
+                                                    <td>{{ emp.greater_than_four }}</td>
+                                                    <td>{{ emp.five_to_six }}</td>
+                                                    <td>{{ emp.six_to_seven }}</td>
+                                                    <td>{{ emp.eight_plus }}</td>
+                                                    <td>{{ emp.total_emp }}</td>
+                                                </tr>
+                                                <tr v-if="emp_data.data.sub_section_summary.length === 0">
+                                                    <td class="text-center" colspan="7">No data found!</td>
+                                                </tr>
+                                              </tbody>
+                                           </table>
+                                          </div>
+                                       </div>
+                                    </div> -->
+                                    <div class="iq-card iq-accordion-block accordion-active">
+                                       <div class="active-mat clearfix">
+                                          <div class="container-fluid">
+                                             <div class="row">
+                                                <div class="col-sm-12"><a class="accordion-title"><span class="header-title">  All Details </span> </a></div>
+                                             </div>
+                                          </div>
+                                       </div>
+                                       <div class="accordion-details">
+                                          <div class="panel-body table-responsive" style="height:500px;overflow:auto">
+                                            <table class="table table-striped table-bordered">
+                                              <thead class="table-dark">
+                                                 <tr>
+                                                    <th class="sticky-head-no-bg" scope="col">#</th>
+                                                    <th class="sticky-head-no-bg" scope="col">Unit</th>
+                                                    <th class="sticky-head-no-bg" scope="col">Associate ID</th>
+                                                    <th class="sticky-head-no-bg" scope="col">Name</th>
+                                                    <th class="sticky-head-no-bg" scope="col">Department</th>
+                                                    <th class="sticky-head-no-bg" scope="col">Section</th>
+                                                    <th class="sticky-head-no-bg" scope="col">Sub&nbsp;Section</th>
+                                                    <th class="sticky-head-no-bg" scope="col">Floor</th>
+                                                    <th class="sticky-head-no-bg" scope="col">Line</th>
+                                                    <th class="sticky-head-no-bg" scope="col">
+                                                        <p v-if="emp_data.category != 'date'">Day</p>
+                                                        <p v-else>
+                                                            Days
+                                                        </p>
+                                                    </th>
+                                                    <th class="sticky-head-no-bg" scope="col">OT&nbsp;Hour</th>
+                                                    <th class="sticky-head-no-bg" scope="col"> >&nbsp;4&nbsp;OT&nbsp;Hour</th>
+                                                    
+                                                 </tr>
+                                              </thead>
+                                              <tbody>
+                                                <tr v-for="(emp,key) in emp_data.data.values">
+                                                    <td>{{ ++key }}</td>
+                                                    <td>{{ emp.unit_name }}</td>
+                                                    <td>
+                                                        <a class="text-success" @click="onClickJobCard(emp.associate_id, emp_data.data.year_month)">{{ emp.associate_id }}</a>
+                                                    </td>
+                                                    <td>{{ emp.as_name }}</td>
+                                                    <td>{{ emp.department_name }}</td>
+                                                    <td>{{ emp.section_name }}</td>
+                                                    <td>{{ emp.sub_section_name }}</td>
+                                                    <td>{{ emp.floor_name }}</td>
+                                                    <td>{{ emp.line_name }}</td>
+                                                    <td>{{ emp.total_days }}</td>
+                                                    <td>{{ emp.ot_hours_clock }}</td>
+                                                    <td>{{ emp.more_than_ot_clock }}</td>
+                                                </tr>
+                                                <tr v-if="emp_data.data.values.length === 0">
+                                                    <td class="text-center" colspan="12">No data found!</td>
+                                                </tr>
+                                              </tbody>
+                                           </table>
+                                          </div>
+                                       </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -1391,7 +1452,7 @@ export default {
     }
     .sticky-head-no-bg {
         position: sticky;
-        top: 0;
+        top: -16px;
         background: black;
         z-index:5;
     }

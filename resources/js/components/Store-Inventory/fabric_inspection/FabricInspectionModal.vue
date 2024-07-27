@@ -148,16 +148,16 @@
                                                 <label class="custom-control-label" for="checkall">&nbsp;</label>
                                             </div>| &nbsp; After Color | <a @click="unSetCheck('color')" class="text-red">UNSET</a>
                                         </th>
-                                        <!-- <th scope="col" rowspan="2" class="text-center" style="width: 110px; position: relative; background-color: #0cb1c4;">
+                                        <th scope="col" rowspan="2" class="text-center" style="width: 110px; position: relative; background-color: #0cb1c4;">
                                             <div>
-                                                <v-select id="article-id_bulk" name="article-id_bulk" v-model="blukColor" :options="Object.values(articles)" label="art_name"
-                                                :reduce="(art) => art.id" placeholder="Article" @input="changeBulkColor" style="width:100px"></v-select>
+                                                <v-select id="article-id_bulk" name="article-id_bulk" v-model="blukArticle" :options="Object.values(articles)" label="art_name" :style="{ width: '100%' }" 
+                                                :reduce="(art) => art.id" placeholder="Article" @input="changeBulkArticle" style="width:110px"></v-select>
                                             </div>
                                             <div class="custom-control custom-checkbox d-inline">
-                                                <input type="checkbox" class="custom-control-input bg-success" id="checkall" v-model="checkAll" @click="checkAllForBulkColorAssign">
-                                                <label class="custom-control-label" for="checkall">&nbsp;</label>
+                                                <input type="checkbox" class="custom-control-input bg-success" id="checkall-article" v-model="checkAllArticle" @click="checkAllForBulkArticleAssign">
+                                                <label class="custom-control-label" for="checkall-article">&nbsp;</label>
                                             </div>| &nbsp; Article | <a @click="unSetCheck('article')" class="text-red">UNSET</a>
-                                        </th> -->
+                                        </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary order_column">
                                             Style | Order
                                         </th>
@@ -313,20 +313,25 @@
                                         <td class="text-center">
                                             {{ row.inv_mtr }}
                                         </td>
-                                        <td class="text-center" :class="row.after_clr_id ? '' : 'table-danger'" style="display: inline-flex; justify-content: space-between;">
-                                            <input type="checkbox" :id="`check_${index}`" :name="`check_${index}`" style="margin-right: 5px;" v-model="checkedRolesForBulkAssignColor" :value="row.id" />
-                                            <v-select :id="`after-clr-id_${index}`" :name="`after-clr-id_${index}`"
-                                                :style="{ width: '150px' }" v-model="row.after_clr_id"
-                                                :options="Object.values(color)" label="clr_name"
-                                                :reduce="(clr) => clr.clr_id" placeholder="After Color"></v-select>
+                                        <td class="text-center" :class="row.after_clr_id ? '' : 'table-danger'" >
+                                            <div class="" style="display: inline-flex; justify-content: space-between;">
+                                                <input type="checkbox" :id="`check_${index}`" :name="`check_${index}`" style="margin-right: 12px; width: 20px;" v-model="checkedRolesForBulkAssignColor" :value="row.id" />
+                                                <v-select :id="`after-clr-id_${index}`" :name="`after-clr-id_${index}`"
+                                                    :style="{ width: '150px' }" v-model="row.after_clr_id"
+                                                    :options="Object.values(color)" label="clr_name"
+                                                    :reduce="(clr) => clr.clr_id" placeholder="After Color"></v-select>
+                                            </div>
                                         </td>
-                                        <!-- <td class="text-center" :class="row.after_clr_id ? '' : 'table-danger'" style="display: inline-flex; justify-content: space-between;">
-                                            <input type="checkbox" :id="`check_${index}`" :name="`check_${index}`" style="margin-right: 5px;" v-model="checkedRolesForBulkAssignColor" :value="row.id" />
+                                        <td class="text-center" :class="row.art_id ? '' : 'table-danger'" >
+                                            <div style="display: inline-flex; justify-content: space-between;">
+                                                <input type="checkbox" :id="`check1_${index}`" :name="`check1_${index}`" style="margin-right: 12px; width: 20px;" v-model="checkedRolesForBulkAssignArticle" :value="row.id" />
                                             <v-select :id="`art-id_${index}`" :name="`art-id_${index}`"
                                                 :style="{ width: '150px' }" v-model="row.art_id"
                                                 :options="Object.values(articles)" label="art_name"
                                                 :reduce="(art) => art.id" placeholder="Article"></v-select>
-                                        </td> -->
+                                            </div>
+                                            
+                                        </td>
                                         <td class="text-center">
                                             <v-select :id="`order-id_${index}`" :name="`order-id_${index}`"
                                                 :style="{ width: '300px' }" v-model="row.order_id"
@@ -762,8 +767,11 @@ export default {
             slip_data: {},
             gate_in_data: {},
             checkAll: false,
+            checkAllArticle: false,
             checkedRolesForBulkAssignColor: [],
+            checkedRolesForBulkAssignArticle: [],
             blukColor: null,
+            blukArticle: null,
             currentArticleName: null,
         };
     },
@@ -854,6 +862,31 @@ export default {
                 Object.values(this.inspection_data).forEach((roll) => {
                     if(!(this.checkedRolesForBulkAssignColor).includes(roll.id)) {
                         this.checkedRolesForBulkAssignColor.push(roll.id);
+                    }
+                });
+            }
+        },
+        changeBulkArticle() {
+            let inspectionData = Object.values(this.inspection_data);
+            this.checkedRolesForBulkAssignArticle.forEach(rollId => {
+                let index = inspectionData.findIndex(data => {
+                    return data.id == rollId
+                })
+
+                if (index != -1) {
+                    inspectionData[index].art_id = this.blukArticle
+                }
+            })
+            this.inspection_data = inspectionData;
+        },
+        checkAllForBulkArticleAssign() {
+            this.isCheckAllArticle = !this.isCheckAllArticle;
+            this.checkedRolesForBulkAssignArticle = [];
+            if(this.isCheckAllArticle)
+            {
+                Object.values(this.inspection_data).forEach((roll) => {
+                    if(!(this.checkedRolesForBulkAssignArticle).includes(roll.id)) {
+                        this.checkedRolesForBulkAssignArticle.push(roll.id);
                     }
                 });
             }
@@ -1196,6 +1229,7 @@ export default {
             }
         },
         save(event) {
+            $(".app-loader").show();
             event.preventDefault();
             let self = this;
             let counter = 0;
@@ -1205,9 +1239,11 @@ export default {
                 }
             });
             if (counter === 0) {
+                
                 self.btnLoader = true;
                 axios.post("/store_inventory/inspection/fabric-inspection-bulk-store", { inspection_data: this.inspection_data, shrinkage_sheet: this.item.shrinkage_sheet, gate_id:this.item.gate_id })
                     .then(function (response) {
+                        $(".app-loader").hide();
                         $.notify(response.data.message, response.data.type);
                         self.btnLoader = false;
                         // self.$emit('hideModal');
@@ -1222,6 +1258,7 @@ export default {
 
                     });
             } else {
+                $(".app-loader").hide();
                 $.notify('Please select order', 'error');
             }
 
@@ -1267,8 +1304,15 @@ export default {
             }, 10);
         },
         unSetCheck(type){
-            this.isCheckAll = false;
-            this.checkedRolesForBulkAssignColor = [];
+            if(type == 'color'){
+                // this.checkAll = false;
+                this.blukColor = null;
+                this.checkedRolesForBulkAssignColor = [];
+            }else{
+                // this.checkAllArticle = false;
+                this.blukArticle = null;
+                this.checkedRolesForBulkAssignArticle = [];
+            }
         },
         printAllSlip() {
             this.allPrint = true;

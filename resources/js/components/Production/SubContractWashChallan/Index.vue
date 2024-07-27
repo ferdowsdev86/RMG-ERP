@@ -159,12 +159,12 @@
                                                                 <i class="las la-cog icon-action action-icon-group"></i>
                                                             </a>
                                                             <div class="dropdown-menu dropdown-button-menu">
-                                                                <!-- <a v-if="parseInt(row.status) !== 1" type="button"
+                                                                <a v-if="parseInt(row.status) !== 1" type="button"
                                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     @click="editItem(row,options.responseData.indexOf(row))"><i
                                                                         class="ace-icon fa fa-edit text-primary bigger-120"></i>
                                                                     <span class="text-black">Edit</span>
-                                                                </a> -->
+                                                                </a>
                                                                 <a  type="button"
                                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     @click="viewItem(row)"><i
@@ -1008,6 +1008,7 @@ export default {
                     $.notify(res.data.message,res.data.status);
                     if(res.data.status === 'success')
                     {
+                        this.factoryList();
                         this.getListData();
                         this.resetForm();
                         this.dialog = false;

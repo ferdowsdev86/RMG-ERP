@@ -103,9 +103,83 @@ class SubContractWashChallanController extends Controller
         return response()->json($data);
     }
 
+    public function update(int $id,Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            if($request->scf_id)
+            {
+                $scf_id = $request->scf_id;
+            }else{
+                $scf_id = SubContractFactory::create(['name' => $request->factory_name,'address'=>$request->address,'created_by' => auth()->user()->id])->id;
+            }
+            $subContract = SubContractWash::find($id)->update(collect($request->all())
+            ->except(['id','po_list','factory_name','scf_id','address','code',
+            'actions','created_by','updated_by','created_at','updated_at','creator'])
+            ->merge(['scf_id' => $scf_id,'updated_by' => auth()->user()->id])->all());
+            if($subContract)
+            {
+                $dateTime = date('Y-m-d H:i:s');
+                $keysToRemove = ['rcvd_qty','sent_qty','alert_qty','gkey','updated_at','created_at','id'];
+                $poList = collect($request->po_list)->where('qty','>',0)->map(function($q) use ($id,$dateTime,$keysToRemove){
+                    $q['sub_contract_wash_id'] = $id;
+                    $q['created_at'] = $dateTime;
+                    $q = array_diff_key($q, array_flip($keysToRemove));
+                    return $q;
+                })->all();
+                if(count($poList) > 0)
+                {
+                    SubContractWashPo::where('sub_contract_wash_id',$id)->delete();
+                    SubContractWashPo::insert($poList);
+                }
+                $data['status'] = 'success';
+                $data['message'] = 'Data has been updated successfully';
+            }else{
+                $data['message'] = 'Failed to update data';
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
     public function show(int $id)
     {
         $subContractWash = SubContractWash::with(['po_list','creator'])->findOrFail($id);
+        if($subContractWash->type == 1)
+        {
+            $poData = collect(DB::table('mbm_production.sub_contract_wash_po as scwp')
+            ->join('mbm_production.sub_contract_washes as scw','scwp.sub_contract_wash_id','scw.id')
+            ->selectRaw("scw.type,scwp.buyer,scwp.item,scwp.style,scwp.color,scwp.wash_category,scwp.qty,CONCAT_WS('_',scwp.buyer,scwp.style,scwp.color) as gkey")
+            ->where([['scw.wash_unit_id',$subContractWash->wash_unit_id],['scw.scf_id',$subContractWash->scf_id],['scw.id','<>',$id]])
+            ->get())->groupBy('gkey')->map(function($q,$gkey){
+                $data = $q->first();
+                $rcvd_qty = $q->where('type',2)->sum('qty');
+                $sent_qty = $q->where('type',1)->sum('qty');
+                $qty = ($rcvd_qty ?? 0) - ($sent_qty ?? 0);
+                return (Object)[
+                    'rcvd_qty' => $rcvd_qty,
+                    'sent_qty' => $sent_qty,
+                    'alert_qty' => $qty,
+                    'gkey' => $gkey
+                ];
+            })->keyBy('gkey');
+            // dd($poData);
+            $subContractWash->po_list = collect($subContractWash->po_list)->map(function($q) use ($poData){
+                $gkey = $q->buyer.'_'.$q->style.'_'.$q->color;
+                $q->rcvd_qty = $poData[$gkey]->rcvd_qty;
+                $q->sent_qty = $poData[$gkey]->sent_qty;
+                $q->alert_qty = $poData[$gkey]->alert_qty;
+                $q->gkey = $gkey;
+                unset($q->created_at);
+                unset($q->updated_at);
+                return $q;
+            })->values();
+        }
+
         return response()->json($subContractWash);
     }
 

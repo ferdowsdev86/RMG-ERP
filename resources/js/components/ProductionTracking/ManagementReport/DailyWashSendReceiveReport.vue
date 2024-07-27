@@ -1,8 +1,6 @@
 <template>
     <div>
-        <div class="panel m-0 border-bottom">
-
-
+        <div class="panel m-0 border-bottom" v-if="searchSection">
             <div class="row px-3 pb-4" style="display: grid; grid-template-columns: repeat(6, 1fr);">
 
                 <div class="col pb-0">
@@ -90,7 +88,7 @@
             </div>
         </div>
 
-        <div class="report-section bg-white" id="report-section-container">
+        <div class="report-section bg-white">
             <div class="section border-top mt-1 pt-3">
                     <div v-if="loading" class="animationLoading w-100" id="report">
                         <div id="container-loader">
@@ -115,6 +113,7 @@
                                                     <tbody>
                                                         <tr>
                                                             <td style="width:20%;text-align: left;;">
+                                                                <button type="button" class="btn btn-sm btn-primary mr-2" @click="searchSection = !searchSection"><i class="fa" :class="!searchSection ? 'fa-filter' : 'fa-times'" aria-hidden="true"></i></button>
                                                                 <button type="button"   class="btn btn-sm btn-warning hidden-print mr-2" @click="printReport()"><i class="fa fa-print"></i></button>
                                                                 <a :href="urldata" target="_blank" class="btn btn-sm btn-success hidden-print"><i class="fa fa-file-excel-o"></i></a>
                                                             </td>
@@ -129,78 +128,140 @@
                                                 </table>
                                             </div>
                                             <div class="col-md-12 pt-0 table-responsive report-section-fixed"  v-if="Object.values(tableData).length > 0">
-                                                <table class="table table-sm table-bordered custom-table" style="width:100%;">
-                                                    <thead>
-                                                        <tr class="sticky-header text-center bg-primary text-white">
-                                                            <th style="white-space: nowrap;font-size: 10px;">Factory</th>
-                                                            <th style="white-space: nowrap;font-size: 10px;">Buyer</th>
-                                                            <th style="white-space: nowrap;font-size: 10px;">Items</th>
-                                                            <th style="white-space: nowrap;font-size: 10px;">Style</th>
-                                                            <th style="white-space: nowrap;font-size: 10px;">PO No.</th>
-                                                            <th style="white-space: nowrap;font-size: 10px;">Country</th>
-                                                            <th style="white-space: nowrap;font-size: 10px;">Color</th>
-                                                            <th style="white-space: nowrap;font-size: 10px;">Order Qty</th>
-                                                            <th style="white-space: nowrap;font-size: 10px;">Wash Type</th>
-                                                            <th style="white-space: nowrap;font-size: 10px;">Prev. Rcv.</th>
-                                                            <th style="white-space: nowrap;font-size: 10px;">Day Rcv.</th>
-                                                            <th style="white-space: nowrap;font-size: 10px;">Total Rcv.</th>
-                                                            <th style="white-space: nowrap;font-size: 10px;">Prev. Delv.</th>
-                                                            <th style="white-space: nowrap;font-size: 10px;">Day Delv.</th>
-                                                            <th style="white-space: nowrap;font-size: 10px;">Total Delv.</th>
-                                                            <th style="white-space: nowrap;font-size: 10px;">Balance</th>
-                                                            <th style="white-space: nowrap;font-size: 10px;">Shipment Date</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        <template v-for="(buyer,b) in tableData.value">
-                                                            <tr v-for="(po,p) in buyer" :key="b+'_'+p" style="text-align: center;">
-                                                                <td v-if="p === 0" :rowspan="buyer.length" style="vertical-align: top;font-size: 10px;">{{ buyer[0].factory }}</td>
-                                                                <td v-if="p === 0" :rowspan="buyer.length" style="vertical-align: top;font-size: 10px;">{{ b }}</td>
-                                                                <td v-if="p === 0" :rowspan="buyer.length" style="vertical-align: top;font-size: 10px;">{{ buyer[0].item }}</td>
-                                                                <td style="white-space: nowrap;font-size: 10px;overflow: hidden;text-overflow: ellipsis;max-width: 120px;" :title="po.stl_no">{{ po.stl_no }}</td>
-                                                                <td style="white-space: nowrap;font-size: 10px;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" :title="po.po_no">{{ po.po_no }}</td>
-                                                                <td style="white-space: nowrap;font-size: 10px;">{{ po.cnt_name }}</td>
-                                                                <td style="white-space: nowrap;font-size: 10px;">{{ po.clr_name }}</td>
-                                                                <td style="white-space: nowrap;font-size: 10px;">{{ po.po_qty }}</td>
-                                                                <td style="white-space: nowrap;font-size: 10px;">{{ po.wash_type }}</td>
-                                                                <td style="white-space: nowrap;font-size: 10px;">{{ po.prev_rcvd_qty }}</td>
-                                                                <td style="white-space: nowrap;font-size: 10px;">{{ po.prod_date_rcvd_qty }}</td>
-                                                                <td style="white-space: nowrap;font-size: 10px;">{{ po.total_rcvd_qty }}</td>
-                                                                <td style="white-space: nowrap;font-size: 10px;">{{ po.prev_dlvrd_qty }}</td>
-                                                                <td style="white-space: nowrap;font-size: 10px;">{{ po.prod_date_dlvrd_qty }}</td>
-                                                                <td style="white-space: nowrap;font-size: 10px;">{{ po.total_dlvrd_qty }}</td>
-                                                                <td style="white-space: nowrap;font-size: 10px;">{{ po.balance_qty }}</td>
-                                                                <td style="white-space: nowrap;font-size: 10px;">{{ dateFormat(po.shipment_date) }}</td>
+                                                <template v-if="parseInt(fields.type) === 1">
+                                                    <table class="table table-sm table-bordered custom-table" style="width:100%;">
+                                                        <thead>
+                                                            <tr class="sticky-header text-center bg-primary text-white">
+                                                                <th style="white-space: nowrap;font-size: 10px;">Factory</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Buyer</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Items</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Style</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">PO No.</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Country</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Color</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Order Qty</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Wash Type</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Prev. Rcv.</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Day Rcv.</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Total Rcv.</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Prev. Delv.</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Day Delv.</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Total Delv.</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Balance</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Shipment Date</th>
                                                             </tr>
-                                                            <tr :key="b" style="background:#e7ffdd;text-align: center;">
-                                                                <td style="white-space: nowrap;text-align: left !important;" colspan="7"><b style="font-size: 10px;">{{ b }} Total</b></td>
-                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{po_qty}) => parseInt(total) + parseInt(po_qty||0),0) }}</b></td>
+                                                        </thead>
+                                                        <tbody>
+                                                            <template v-for="(buyer,b) in tableData.value">
+                                                                <tr v-for="(po,p) in buyer" :key="b+'_'+p" style="text-align: center;">
+                                                                    <td v-if="p === 0" :rowspan="buyer.length" style="vertical-align: top;font-size: 10px;">{{ buyer[0].factory }}</td>
+                                                                    <td v-if="p === 0" :rowspan="buyer.length" style="vertical-align: top;font-size: 10px;">{{ b }}</td>
+                                                                    <td v-if="p === 0" :rowspan="buyer.length" style="vertical-align: top;font-size: 10px;">{{ buyer[0].item }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;overflow: hidden;text-overflow: ellipsis;max-width: 120px;" :title="po.stl_no">{{ po.stl_no }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" :title="po.po_no">{{ po.po_no }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.cnt_name }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.clr_name }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.po_qty }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.wash_type }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.prev_rcvd_qty }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.prod_date_rcvd_qty }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.total_rcvd_qty }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.prev_dlvrd_qty }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.prod_date_dlvrd_qty }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.total_dlvrd_qty }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.balance_qty }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ dateFormat(po.shipment_date) }}</td>
+                                                                </tr>
+                                                                <tr :key="b" style="background:#e7ffdd;text-align: center;">
+                                                                    <td style="white-space: nowrap;text-align: left !important;" colspan="7"><b style="font-size: 10px;">{{ b }} Total</b></td>
+                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{po_qty}) => parseInt(total) + parseInt(po_qty||0),0) }}</b></td>
+                                                                    <td style="white-space: nowrap;"></td>
+                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{prev_rcvd_qty}) => parseInt(total) + parseInt(prev_rcvd_qty||0),0) }}</b></td>
+                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{prod_date_rcvd_qty}) => parseInt(total) + parseInt(prod_date_rcvd_qty||0),0) }}</b></td>
+                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{total_rcvd_qty}) => parseInt(total) + parseInt(total_rcvd_qty||0),0) }}</b></td>
+                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{prev_dlvrd_qty}) => parseInt(total) + parseInt(prev_dlvrd_qty||0),0) }}</b></td>
+                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{prod_date_dlvrd_qty}) => parseInt(total) + parseInt(prod_date_dlvrd_qty||0),0) }}</b></td>
+                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{total_dlvrd_qty}) => parseInt(total) + parseInt(total_dlvrd_qty||0),0) }}</b></td>
+                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{balance_qty}) => parseInt(total) + parseInt(balance_qty||0),0) }}</b></td>
+                                                                    <td></td>
+                                                                </tr>
+                                                            </template>
+                                                            <tr style="background:#e7ffdd;text-align: center;">
+                                                                <td style="white-space: nowrap;text-align: left !important;" colspan="7"><b style="font-size: 10px;">Grand Total</b></td>
+                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.po_qty }}</b></td>
                                                                 <td style="white-space: nowrap;"></td>
-                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{prev_rcvd_qty}) => parseInt(total) + parseInt(prev_rcvd_qty||0),0) }}</b></td>
-                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{prod_date_rcvd_qty}) => parseInt(total) + parseInt(prod_date_rcvd_qty||0),0) }}</b></td>
-                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{total_rcvd_qty}) => parseInt(total) + parseInt(total_rcvd_qty||0),0) }}</b></td>
-                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{prev_dlvrd_qty}) => parseInt(total) + parseInt(prev_dlvrd_qty||0),0) }}</b></td>
-                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{prod_date_dlvrd_qty}) => parseInt(total) + parseInt(prod_date_dlvrd_qty||0),0) }}</b></td>
-                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{total_dlvrd_qty}) => parseInt(total) + parseInt(total_dlvrd_qty||0),0) }}</b></td>
-                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{balance_qty}) => parseInt(total) + parseInt(balance_qty||0),0) }}</b></td>
+                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.prev_rcvd_qty }}</b></td>
+                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.prod_date_rcvd_qty }}</b></td>
+                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.total_rcvd_qty }}</b></td>
+                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.prev_dlvrd_qty }}</b></td>
+                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.prod_date_dlvrd_qty }}</b></td>
+                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.total_dlvrd_qty }}</b></td>
+                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.balance_qty }}</b></td>
                                                                 <td></td>
                                                             </tr>
-                                                        </template>
-                                                        <tr style="background:#e7ffdd;text-align: center;">
-                                                            <td style="white-space: nowrap;text-align: left !important;" colspan="7"><b style="font-size: 10px;">Grand Total</b></td>
-                                                            <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.po_qty }}</b></td>
-                                                            <td style="white-space: nowrap;"></td>
-                                                            <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.prev_rcvd_qty }}</b></td>
-                                                            <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.prod_date_rcvd_qty }}</b></td>
-                                                            <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.total_rcvd_qty }}</b></td>
-                                                            <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.prev_dlvrd_qty }}</b></td>
-                                                            <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.prod_date_dlvrd_qty }}</b></td>
-                                                            <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.total_dlvrd_qty }}</b></td>
-                                                            <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.balance_qty }}</b></td>
-                                                            <td></td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
+                                                        </tbody>
+                                                    </table>
+                                                </template>
+                                                <template v-else>
+                                                    <table class="table table-sm table-bordered custom-table" style="width:100%;">
+                                                        <thead>
+                                                            <tr class="sticky-header text-center bg-primary text-white">
+                                                                <th style="white-space: nowrap;font-size: 10px;">Factory</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Buyer</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Items</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Style</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Color</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Wash Type</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Prev. Rcv.</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Day Rcv.</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Total Rcv.</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Prev. Delv.</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Day Delv.</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Total Delv.</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Balance</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <template v-for="(buyer,b) in tableData.value">
+                                                                <tr v-for="(po,p) in buyer" :key="b+'_'+p" style="text-align: center;">
+                                                                    <td v-if="p === 0" :rowspan="buyer.length" style="vertical-align: top;font-size: 10px;">{{ buyer[0].factory }}</td>
+                                                                    <td v-if="p === 0" :rowspan="buyer.length" style="vertical-align: top;font-size: 10px;">{{ b }}</td>
+                                                                    <td style="vertical-align: top;font-size: 10px;">{{ po.item }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.style }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.color }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.wash_category }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.prev_rcvd_qty }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.prod_date_rcvd_qty }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.total_rcvd_qty }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.prev_dlvrd_qty }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.prod_date_dlvrd_qty }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.total_dlvrd_qty }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.balance_qty }}</td>
+                                                                </tr>
+                                                                <tr :key="b" style="background:#e7ffdd;text-align: center;">
+                                                                    <td style="white-space: nowrap;text-align: left !important;" colspan="6"><b style="font-size: 10px;">{{ b }} Total</b></td>
+                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{prev_rcvd_qty}) => parseInt(total) + parseInt(prev_rcvd_qty||0),0) }}</b></td>
+                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{prod_date_rcvd_qty}) => parseInt(total) + parseInt(prod_date_rcvd_qty||0),0) }}</b></td>
+                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{total_rcvd_qty}) => parseInt(total) + parseInt(total_rcvd_qty||0),0) }}</b></td>
+                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{prev_dlvrd_qty}) => parseInt(total) + parseInt(prev_dlvrd_qty||0),0) }}</b></td>
+                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{prod_date_dlvrd_qty}) => parseInt(total) + parseInt(prod_date_dlvrd_qty||0),0) }}</b></td>
+                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{total_dlvrd_qty}) => parseInt(total) + parseInt(total_dlvrd_qty||0),0) }}</b></td>
+                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{balance_qty}) => parseInt(total) + parseInt(balance_qty||0),0) }}</b></td>
+                                                                </tr>
+                                                            </template>
+                                                            <tr style="background:#e7ffdd;text-align: center;">
+                                                                <td style="white-space: nowrap;text-align: left !important;" colspan="6"><b style="font-size: 10px;">Grand Total</b></td>
+                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.prev_rcvd_qty }}</b></td>
+                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.prod_date_rcvd_qty }}</b></td>
+                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.total_rcvd_qty }}</b></td>
+                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.prev_dlvrd_qty }}</b></td>
+                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.prod_date_dlvrd_qty }}</b></td>
+                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.total_dlvrd_qty }}</b></td>
+                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.balance_qty }}</b></td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </template>
                                             </div>
                                         </div>
                                     </div>
@@ -223,7 +284,8 @@ export default {
             errors: [],
             reportShow: true,
             loading:false,
-            types:[{key:'In House Wash',value:1}],
+            searchSection:true,
+            types:[{key:'In House Wash',value:1},{key:'Sub Contract Wash',value:2}],
             fields: {
                 type:1,
                 unit_id: null,
@@ -286,14 +348,11 @@ export default {
                     if(response.data.status === 'success')
                     {
                         this.loading = false;
+                        this.searchSection = false;
                         this.tableData = response.data;
                         this.urldata = url + '?excel=download&'+query;
 
                     }
-                    window.scrollTo({
-                            top: 300,
-                            behavior: 'smooth'
-                        });
                 }).catch((error) => {
                     console.log(error);
                     this.errors = true;
@@ -469,7 +528,7 @@ body {
     z-index: 9999;
 }
 .report-section-fixed {
-    height: calc(100vh - 150px);
+    height: calc(100vh - 200px);
     padding-bottom: 10px;
     overflow: auto;
     top: 0;

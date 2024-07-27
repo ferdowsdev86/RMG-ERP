@@ -1115,16 +1115,16 @@ class ChallanController extends Controller
     }
     public function getPoOrder($unit_id, $buyer_id)
     {
-        // dd($request->all());
+
         try {
             $query = DB::table('mr_purchase_order as a')
                 ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', 'b.order_id')
                 ->leftJoin('mr_style as c', 'b.mr_style_stl_id', 'c.stl_id')
                 ->leftJoin('mr_material_color as d', 'a.clr_id', 'd.clr_id')
                 ->leftJoin('mr_country as e', 'a.po_delivery_country', 'e.cnt_id')
-                ->leftJoin('hr_unit as u', 'b.unit_id', 'u.hr_unit_id')
+                ->leftJoin('hr_unit as u', 'b.prod_unit', 'u.hr_unit_id')
                 // ->where('a.sent_commercial', 1)
-                ->where('b.unit_id', $unit_id)
+                ->where('b.prod_unit', $unit_id)
                 ->where('b.mr_buyer_b_id', $buyer_id);
 
             if (request()->has('po_no')) {
@@ -1139,7 +1139,7 @@ class ChallanController extends Controller
                     'c.stl_no',
                     'c.stl_description',
                     'd.clr_name',
-                    'b.unit_id',
+                    'b.prod_unit as unit_id',
                     'b.mr_buyer_b_id',
                     'e.cnt_name','u.hr_unit_short_name as prod_unit'
                 )->get();
@@ -1173,7 +1173,7 @@ class ChallanController extends Controller
                 ->leftJoin('mr_material_color as d', 'a.clr_id', 'd.clr_id')
                 ->leftJoin('mr_country as e', 'a.po_delivery_country', 'e.cnt_id')
                 // ->where('a.sent_commercial', 1)
-                ->where('b.unit_id', $unit_id)
+                ->where('b.prod_unit', $unit_id)
                 ->where('b.mr_buyer_b_id', $buyer_id);
 
             $data['value'] = $query->select(
@@ -1182,7 +1182,7 @@ class ChallanController extends Controller
                     'c.stl_no',
                     'c.stl_description',
                     'd.clr_name',
-                    'b.unit_id',
+                    'b.prod_unit as unit_id',
                     'b.mr_buyer_b_id',
                     'e.cnt_name'
                 )->get();

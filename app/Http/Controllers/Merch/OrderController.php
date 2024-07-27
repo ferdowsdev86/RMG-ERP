@@ -751,6 +751,8 @@ class OrderController extends Controller
 
             if($updated){
                 $data['updatedData']['id'] = $id;
+                $data['updatedData']['unit_name'] = $this->unitById($input["hr_unit_id"]);
+                $data['updatedData']['prod_unit_name'] = $this->unitById($input["prod_unit"]);
             }
             // dd($ordId);
             // dd($id);
@@ -919,6 +921,7 @@ class OrderController extends Controller
                         "unit_change_status" => 2,
                         "unit_id" => $input["hr_unit_id"],
                         "lsa_status" => $input["lsa_status"]??'',
+                        "prod_unit" => $input["prod_unit"],
                         "changed_unit_id" => null,
                     ]);
                     $data["type"] = "success";
@@ -964,6 +967,11 @@ class OrderController extends Controller
             $data["message"] = $bug;
             return response()->json($data);
         }
+    }
+
+    private function unitById($id){
+        $unitList = DB::table('hr_unit')->select('hr_unit_short_name')->where('hr_unit_id', $id)->first();
+        return $unitList->hr_unit_short_name ?? '';
     }
 
     /**

@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Exports\DailyProduction\WashReceivedDeliveredReportExcel;
+use App\Models\Production\SubContractFactory;
 use Excel;
 
 class DailyWashSendReceiveReportController extends Controller
@@ -23,136 +24,151 @@ class DailyWashSendReceiveReportController extends Controller
         $data['status'] = 'error';
         try {
             // dd($request->all());
-            // $countries = DB::table('mr_country')->pluck('cnt_name','cnt_id')->toArray();
-            // $product_types = DB::table('mr_product_type')->pluck('prd_type_name','prd_type_id')->toArray();
-            $units = Unit::select('hr_unit_short_name','hr_unit_id','hr_unit_name')->get()->keyBy('hr_unit_id');
 
+            $units = Unit::select('hr_unit_short_name','hr_unit_id','hr_unit_name')->get()->keyBy('hr_unit_id');
             $production_date = $request->production_date;
             $production_current_date =  date('Y-m-d',strtotime($request->production_date.' +1 day'));
-
             $start_date = date('Y-m-01',strtotime($production_date));
             $end_date = date('Y-m-t',strtotime($production_date));
+            if($request->type == 1)
+            {
+                $washMonthlyProductionData = DB::table('daily_productions as p')
+                    ->join('mr_order_entry as o','p.order_id', 'o.order_id')
+                    ->join('mr_buyer as b','o.mr_buyer_b_id', 'b.b_id')
+                    ->select('b.b_id','b.b_shortname as buyer','p.e_stl_no as stl_no','p.stl_id','p.e_order_code as order_code','p.order_id','p.po_id',
+                    'p.e_po_no as po_no','p.hr_unit_id',
+                    DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id) as group_key"))
+                    ->when($request->unit_id, function($q) use ($request){
+                        $q->where('p.prod_unit_id', $request->unit_id);
+                    })
+                    ->when($start_date && $end_date, function($q) use ($start_date,$end_date){
+                        $q->whereBetween('p.prod_date', [$start_date,$end_date]);
+                    })
+                    ->when($request->buyer_id, function($q) use ($request){
+                        $q->where('o.mr_buyer_b_id',$request->buyer_id);
+                    })
+                    ->when($request->stl_id, function($q) use ($request){
+                        $q->where('p.stl_id',$request->stl_id);
+                    })
+                    ->when($request->order_id, function($q) use ($request){
+                        $q->where('p.order_id',$request->order_id);
+                    })
+                    ->when($request->po_no, function($q) use ($request){
+                        $q->where('p.e_po_no','LIKE',"%{$request->po_no}%");
+                    })
+                    ->where('p.mr_operation_type_id', 9)
+                    ->orderBy('b.b_id','asc')
+                    ->groupBy('group_key')
+                    ->get();
 
-            $washMonthlyProductionData = DB::table('daily_productions as p')
-                // ->leftJoin('mr_style as s','p.stl_id', 's.stl_id')
-                ->join('mr_order_entry as o','p.order_id', 'o.order_id')
-                // ->leftJoin('mr_purchase_order as po','p.po_id', 'po.po_id')
-                // ->leftJoin('mr_material_color as mc','p.clr_id', 'mc.clr_id')
-                ->join('mr_buyer as b','o.mr_buyer_b_id', 'b.b_id')
-                ->select('b.b_id','b.b_shortname as buyer','p.e_stl_no as stl_no','p.stl_id','p.e_order_code as order_code','p.order_id','p.po_id',
-                'p.e_po_no as po_no','p.hr_unit_id',
-                // 'po.po_ex_fty','po.po_qty','po.po_delivery_country as cnt_id','s.prd_type_id',
-                DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id) as group_key"))
-                ->when($request->unit_id, function($q) use ($request){
-                    $q->where('p.prod_unit_id', $request->unit_id);
-                })
-                ->when($start_date && $end_date, function($q) use ($start_date,$end_date){
-                    $q->whereBetween('p.prod_date', [$start_date,$end_date]);
-                })
-                ->when($request->buyer_id, function($q) use ($request){
-                    $q->where('o.mr_buyer_b_id',$request->buyer_id);
-                })
-                ->when($request->stl_id, function($q) use ($request){
-                    $q->where('p.stl_id',$request->stl_id);
-                })
-                ->when($request->order_id, function($q) use ($request){
-                    $q->where('p.order_id',$request->order_id);
-                })
-                ->when($request->po_no, function($q) use ($request){
-                    $q->where('p.e_po_no','LIKE',"%{$request->po_no}%");
-                })
-                ->where('p.mr_operation_type_id', 9)
-                ->orderBy('b.b_id','asc')
-                // ->orderBy('po.po_ex_fty','asc')
-                ->groupBy('group_key')
-                ->get();
-            // dd($washMonthlyProductionData);
-            $poIds = collect($washMonthlyProductionData)->pluck('po_id')->unique()->all();
-            $styleIds = collect($washMonthlyProductionData)->pluck('stl_id')->unique()->all();
-            $styles = DB::table('mr_style as s')
-            ->join('mr_product_type as pt','s.prd_type_id','pt.prd_type_id')
-            ->whereIn('s.stl_id',$styleIds)
-            ->pluck('pt.prd_type_name','s.stl_id')
-            ->toArray();
-            $washCategories = collect(DB::table('mr_stl_wash_type as swt')
-                ->select('wt.wash_name', 'wc.category_name', 'swt.mr_style_stl_id')
-                ->join('mr_wash_type as wt', 'swt.mr_wash_type_id', '=', 'wt.id')
-                ->join('mr_wash_category as wc', 'wt.mr_wash_category_id', '=', 'wc.id')
-                ->whereIn('swt.mr_style_stl_id',$styleIds)
-                ->get())
-            ->groupBy('mr_style_stl_id')
-            ->all();
-            // dd($washCategories);
-            $purchaseOrders = DB::table('mr_purchase_order as p')
-            ->join('mr_material_color as mc','p.clr_id', 'mc.clr_id')
-            ->join('mr_country as c','p.po_delivery_country', 'c.cnt_id')
-            ->whereIn('p.po_id',$poIds)
-            ->select('p.po_id','p.po_ex_fty','p.po_qty','mc.clr_name','mc.clr_code','mc.clr_addt_name','c.cnt_name')
-            ->get()->keyBy('po_id');
-            // dd($styles,$purchaseOrders);
-            $washAllProductionData = DB::table('daily_productions as d')
-                ->select('d.stl_id', 'd.order_id', 'd.po_id', 'd.clr_id', 'd.prod_qty','d.rewash_qty','d.status','d.prod_date',
-                DB::raw("CONCAT_WS('-', d.stl_id, d.order_id, d.po_id, d.clr_id) as grp_key"))
-                ->where([['d.prod_unit_id', $request->unit_id],['d.mr_operation_type_id', 9]])
-                ->whereIn('d.po_id',$poIds)
+                $poIds = collect($washMonthlyProductionData)->pluck('po_id')->unique()->all();
+                $styleIds = collect($washMonthlyProductionData)->pluck('stl_id')->unique()->all();
+                $styles = DB::table('mr_style as s')
+                ->join('mr_product_type as pt','s.prd_type_id','pt.prd_type_id')
+                ->whereIn('s.stl_id',$styleIds)
+                ->pluck('pt.prd_type_name','s.stl_id')
+                ->toArray();
+                $washCategories = collect(DB::table('mr_stl_wash_type as swt')
+                    ->select('wt.wash_name', 'wc.category_name', 'swt.mr_style_stl_id')
+                    ->join('mr_wash_type as wt', 'swt.mr_wash_type_id', '=', 'wt.id')
+                    ->join('mr_wash_category as wc', 'wt.mr_wash_category_id', '=', 'wc.id')
+                    ->whereIn('swt.mr_style_stl_id',$styleIds)
+                    ->get())
+                ->groupBy('mr_style_stl_id')
+                ->all();
+
+                $purchaseOrders = DB::table('mr_purchase_order as p')
+                ->join('mr_material_color as mc','p.clr_id', 'mc.clr_id')
+                ->join('mr_country as c','p.po_delivery_country', 'c.cnt_id')
+                ->whereIn('p.po_id',$poIds)
+                ->select('p.po_id','p.po_ex_fty','p.po_qty','mc.clr_name','mc.clr_code','mc.clr_addt_name','c.cnt_name')
+                ->get()->keyBy('po_id');
+                $washAllProductionData = DB::table('daily_productions as d')
+                    ->select('d.stl_id', 'd.order_id', 'd.po_id', 'd.clr_id', 'd.prod_qty','d.rewash_qty','d.status','d.prod_date',
+                    DB::raw("CONCAT_WS('-', d.stl_id, d.order_id, d.po_id, d.clr_id) as grp_key"))
+                    ->where([['d.prod_unit_id', $request->unit_id],['d.mr_operation_type_id', 9]])
+                    ->whereIn('d.po_id',$poIds)
+                    ->get()->groupBy('grp_key');
+                $washBalanceData = DB::table('mbm_production.wash_balance_childs as wbc')
+                ->join('mbm_production.wash_balances as wb','wbc.wash_balance_id','wb.id')
+                ->join('mr_purchase_order as po','wbc.po_id','po.po_id')
+                ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+                ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+                ->selectRaw("wb.factory_unit_id,wbc.send_qty,wbc.rcvd_qty,wb.date,CONCAT_WS('-', s.stl_id, o.order_id, wbc.po_id, po.clr_id) as grp_key")
+                ->where('wb.wash_unit_id', $request->unit_id)
+                ->whereIn('wbc.po_id',$poIds)
                 ->get()->groupBy('grp_key');
-            $washBalanceData = DB::table('mbm_production.wash_balance_childs as wbc')
-            ->join('mbm_production.wash_balances as wb','wbc.wash_balance_id','wb.id')
-            ->join('mr_purchase_order as po','wbc.po_id','po.po_id')
-            ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
-            ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
-            ->selectRaw("wb.factory_unit_id,wbc.send_qty,wbc.rcvd_qty,wb.date,CONCAT_WS('-', s.stl_id, o.order_id, wbc.po_id, po.clr_id) as grp_key")
-            ->where('wb.wash_unit_id', $request->unit_id)
-            ->whereIn('wbc.po_id',$poIds)
-            ->get()->groupBy('grp_key');
 
-            // dd($washAllProductionData);
-            $reportData = collect($washMonthlyProductionData)->map(function($q) use ($styles,$purchaseOrders,$production_date,$washBalanceData,$washAllProductionData,$units,$washCategories){
-                // $clr = isset($purchaseOrders[$q->po_id]) ? $purchaseOrders[$q->po_id]->clr_name.($purchaseOrders[$q->po_id]->clr_code ? ' | '.$purchaseOrders[$q->po_id]->clr_code : '').($purchaseOrders[$q->po_id]->clr_addt_name ? ' | '.$purchaseOrders[$q->po_id]->clr_addt_name : '') : '';
-                $q->clr_name        = $purchaseOrders[$q->po_id]->clr_name ?? null;
-                $q->factory         = $units[$q->hr_unit_id]->hr_unit_short_name ?? null;
-                $q->cnt_name        = $purchaseOrders[$q->po_id]->cnt_name ?? null;
-                $q->po_qty          = $purchaseOrders[$q->po_id]->po_qty ?? null;
-                $q->shipment_date   = $purchaseOrders[$q->po_id]->po_ex_fty ?? null;
-                $q->item            = $styles[$q->stl_id] ?? null;
+                $reportData = collect($washMonthlyProductionData)->map(function($q) use ($styles,$purchaseOrders,$production_date,$washBalanceData,$washAllProductionData,$units,$washCategories){
+                    // $clr = isset($purchaseOrders[$q->po_id]) ? $purchaseOrders[$q->po_id]->clr_name.($purchaseOrders[$q->po_id]->clr_code ? ' | '.$purchaseOrders[$q->po_id]->clr_code : '').($purchaseOrders[$q->po_id]->clr_addt_name ? ' | '.$purchaseOrders[$q->po_id]->clr_addt_name : '') : '';
+                    $q->clr_name        = $purchaseOrders[$q->po_id]->clr_name ?? null;
+                    $q->factory         = $units[$q->hr_unit_id]->hr_unit_short_name ?? null;
+                    $q->cnt_name        = $purchaseOrders[$q->po_id]->cnt_name ?? null;
+                    $q->po_qty          = $purchaseOrders[$q->po_id]->po_qty ?? null;
+                    $q->shipment_date   = $purchaseOrders[$q->po_id]->po_ex_fty ?? null;
+                    $q->item            = $styles[$q->stl_id] ?? null;
 
-                $prev_rcvd          = collect($washAllProductionData[$q->group_key])->where('status','In')->where('prod_date','<',$production_date)->sum('prod_qty') ?? 0;
-                $prev_rewash_rcvd   = collect($washAllProductionData[$q->group_key])->where('status','In')->where('prod_date','<',$production_date)->sum('rewash_qty') ?? 0;
-                $prev_balance_rcvd   = isset($washBalanceData[$q->group_key]) ? (collect($washBalanceData[$q->group_key])->where('date','<',$production_date)->sum('rcvd_qty') ?? 0) : 0;
+                    $prev_rcvd          = collect($washAllProductionData[$q->group_key])->where('status','In')->where('prod_date','<',$production_date)->sum('prod_qty') ?? 0;
+                    $prev_rewash_rcvd   = collect($washAllProductionData[$q->group_key])->where('status','In')->where('prod_date','<',$production_date)->sum('rewash_qty') ?? 0;
+                    $prev_balance_rcvd   = isset($washBalanceData[$q->group_key]) ? (collect($washBalanceData[$q->group_key])->where('date','<',$production_date)->sum('rcvd_qty') ?? 0) : 0;
 
-                $prod_date_rcvd          = collect($washAllProductionData[$q->group_key])->where('status','In')->where('prod_date',$production_date)->sum('prod_qty') ?? 0;
-                $prod_date_rewash_rcvd   = collect($washAllProductionData[$q->group_key])->where('status','In')->where('prod_date',$production_date)->sum('rewash_qty') ?? 0;
-                $prod_date_balance_rcvd   = isset($washBalanceData[$q->group_key]) ? (collect($washBalanceData[$q->group_key])->where('date',$production_date)->sum('rcvd_qty') ?? 0) : 0;
+                    $prod_date_rcvd          = collect($washAllProductionData[$q->group_key])->where('status','In')->where('prod_date',$production_date)->sum('prod_qty') ?? 0;
+                    $prod_date_rewash_rcvd   = collect($washAllProductionData[$q->group_key])->where('status','In')->where('prod_date',$production_date)->sum('rewash_qty') ?? 0;
+                    $prod_date_balance_rcvd   = isset($washBalanceData[$q->group_key]) ? (collect($washBalanceData[$q->group_key])->where('date',$production_date)->sum('rcvd_qty') ?? 0) : 0;
 
-                $prev_dlvrd          = collect($washAllProductionData[$q->group_key])->where('status','Out')->where('prod_date','<',$production_date)->sum('prod_qty') ?? 0;
-                $prev_rewash_dlvrd   = collect($washAllProductionData[$q->group_key])->where('status','Out')->where('prod_date','<',$production_date)->sum('rewash_qty') ?? 0;
-                $prev_balance_dlvrd   = isset($washBalanceData[$q->group_key]) ? (collect($washBalanceData[$q->group_key])->where('date','<',$production_date)->sum('send_qty') ?? 0) : 0;
+                    $prev_dlvrd          = collect($washAllProductionData[$q->group_key])->where('status','Out')->where('prod_date','<',$production_date)->sum('prod_qty') ?? 0;
+                    $prev_rewash_dlvrd   = collect($washAllProductionData[$q->group_key])->where('status','Out')->where('prod_date','<',$production_date)->sum('rewash_qty') ?? 0;
+                    $prev_balance_dlvrd   = isset($washBalanceData[$q->group_key]) ? (collect($washBalanceData[$q->group_key])->where('date','<',$production_date)->sum('send_qty') ?? 0) : 0;
 
-                $prod_date_dlvrd          = collect($washAllProductionData[$q->group_key])->where('status','Out')->where('prod_date',$production_date)->sum('prod_qty') ?? 0;
-                $prod_date_rewash_dlvrd   = collect($washAllProductionData[$q->group_key])->where('status','Out')->where('prod_date',$production_date)->sum('rewash_qty') ?? 0;
-                $prod_date_balance_dlvrd   = isset($washBalanceData[$q->group_key]) ? (collect($washBalanceData[$q->group_key])->where('date',$production_date)->sum('send_qty') ?? 0) : 0;
+                    $prod_date_dlvrd          = collect($washAllProductionData[$q->group_key])->where('status','Out')->where('prod_date',$production_date)->sum('prod_qty') ?? 0;
+                    $prod_date_rewash_dlvrd   = collect($washAllProductionData[$q->group_key])->where('status','Out')->where('prod_date',$production_date)->sum('rewash_qty') ?? 0;
+                    $prod_date_balance_dlvrd   = isset($washBalanceData[$q->group_key]) ? (collect($washBalanceData[$q->group_key])->where('date',$production_date)->sum('send_qty') ?? 0) : 0;
 
 
 
-                // $production_current_date_dlvrd          = collect($washAllProductionData[$q->group_key])->where('status','Out')->where('prod_date',$production_current_date)->sum('prod_qty') ?? 0;
-                // $production_current_date_rewash_dlvrd   = collect($washAllProductionData[$q->group_key])->where('status','Out')->where('prod_date',$production_current_date)->sum('rewash_qty') ?? 0;
+                    // $production_current_date_dlvrd          = collect($washAllProductionData[$q->group_key])->where('status','Out')->where('prod_date',$production_current_date)->sum('prod_qty') ?? 0;
+                    // $production_current_date_rewash_dlvrd   = collect($washAllProductionData[$q->group_key])->where('status','Out')->where('prod_date',$production_current_date)->sum('rewash_qty') ?? 0;
 
-                $q->prev_rcvd_qty = ($prev_rcvd - $prev_rewash_rcvd) + $prev_balance_rcvd;
-                $q->prod_date_rcvd_qty = ($prod_date_rcvd - $prod_date_rewash_rcvd) + $prod_date_balance_rcvd;
-                $q->total_rcvd_qty = $q->prev_rcvd_qty + $q->prod_date_rcvd_qty;
+                    $q->prev_rcvd_qty = ($prev_rcvd - $prev_rewash_rcvd) + $prev_balance_rcvd;
+                    $q->prod_date_rcvd_qty = ($prod_date_rcvd - $prod_date_rewash_rcvd) + $prod_date_balance_rcvd;
+                    $q->total_rcvd_qty = $q->prev_rcvd_qty + $q->prod_date_rcvd_qty;
 
-                $q->prev_dlvrd_qty = ($prev_dlvrd - $prev_rewash_dlvrd) + $prev_balance_dlvrd;
-                $q->prod_date_dlvrd_qty = ($prod_date_dlvrd - $prod_date_rewash_dlvrd) + $prod_date_balance_dlvrd;
-                // $q->production_current_date_dlvrd_qty = ($production_current_date_dlvrd ?? 0) - ($production_current_date_rewash_dlvrd ?? 0);
-                $q->total_dlvrd_qty = $q->prev_dlvrd_qty + $q->prod_date_dlvrd_qty;
+                    $q->prev_dlvrd_qty = ($prev_dlvrd - $prev_rewash_dlvrd) + $prev_balance_dlvrd;
+                    $q->prod_date_dlvrd_qty = ($prod_date_dlvrd - $prod_date_rewash_dlvrd) + $prod_date_balance_dlvrd;
+                    // $q->production_current_date_dlvrd_qty = ($production_current_date_dlvrd ?? 0) - ($production_current_date_rewash_dlvrd ?? 0);
+                    $q->total_dlvrd_qty = $q->prev_dlvrd_qty + $q->prod_date_dlvrd_qty;
 
-                $q->balance_qty = $q->total_rcvd_qty - $q->total_dlvrd_qty;
-                $q->wash_type = isset($washCategories[$q->stl_id]) ? implode(', ',collect($washCategories[$q->stl_id])->pluck('category_name')->unique()->all()) : null;
-                return $q;
+                    $q->balance_qty = $q->total_rcvd_qty - $q->total_dlvrd_qty;
+                    $q->wash_type = isset($washCategories[$q->stl_id]) ? implode(', ',collect($washCategories[$q->stl_id])->pluck('category_name')->unique()->all()) : null;
+                    return $q;
 
-            })->groupBy('buyer')->map(function($style){
-                return $style->sortBy('shipment_date')->values();
-            });
+                })->groupBy('buyer')->map(function($style){
+                    return $style->sortBy('shipment_date')->values();
+                });
+
+            }else{
+                $factories = SubContractFactory::pluck('name','id')->toArray();
+                $reportData = collect(DB::table('mbm_production.sub_contract_wash_po as scwp')
+                ->join('mbm_production.sub_contract_washes as scw','scwp.sub_contract_wash_id','scw.id')
+                ->selectRaw("scw.scf_id,scw.date,scw.type,scwp.buyer,scwp.style,scwp.color,scwp.item,scwp.wash_category,scwp.qty,
+                CONCAT_WS('-', LOWER(scwp.buyer), LOWER(scwp.style), LOWER(scwp.color)) as grp_key")
+                ->where('scw.wash_unit_id', $request->unit_id)
+                ->where('scw.date','<=',$production_date)
+                ->get())
+                ->groupBy('grp_key')->map(function($q) use ($factories,$production_date){
+                    $data = $q->first();
+                    $data->factory = $factories[$data->scf_id] ?? null;
+                    $data->prev_rcvd_qty = collect($q)->where('type',2)->where('date','<',$production_date)->sum('qty') ?? 0;
+                    $data->prod_date_rcvd_qty = collect($q)->where('type',2)->where('date',$production_date)->sum('qty') ?? 0;
+                    $data->total_rcvd_qty =  $data->prev_rcvd_qty + $data->prod_date_rcvd_qty;
+                    $data->prev_dlvrd_qty = collect($q)->where('type',1)->where('date','<',$production_date)->sum('qty') ?? 0;
+                    $data->prod_date_dlvrd_qty = collect($q)->where('type',1)->where('date',$production_date)->sum('qty') ?? 0;
+                    $data->total_dlvrd_qty =  $data->prev_dlvrd_qty + $data->prod_date_dlvrd_qty;
+                    $data->balance_qty = $data->total_rcvd_qty - $data->total_dlvrd_qty;
+                    $data->po_qty = 0;
+                    return $data;
+                })->groupBy('buyer');
+            }
             $data['value'] = [];
             if(count($reportData) > 0)
             {

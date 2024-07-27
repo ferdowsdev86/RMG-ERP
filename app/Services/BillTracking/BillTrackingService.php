@@ -631,7 +631,7 @@ class BillTrackingService
                     if(count($iouData) > 0 && $total_aj_amount > 0)
                     {
                         EmployeeLedger::create([
-                            'employee_id' => $billReceive->created_by,
+                            'employee_id' => $billReceive->author_id ? $billReceive->author_id : $billReceive->created_by,
                             'date' => date('Y-m-d'),
                             'debit' => 0,
                             'credit' => $total_aj_amount,

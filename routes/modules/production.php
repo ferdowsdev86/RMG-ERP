@@ -42,6 +42,11 @@ Route::group(['prefix' => 'production'], function () {
             Route::resource('/daily-production', 'DailyProduction');
             Route::get('/production-unit-date-wise', 'DailyProduction@getProDate');
         });
+
+        Route::resource('sub-contract-wash-challan', "Challan\SubContractWashChallanController");
+        Route::get('sub-contract-wash-challan-data', "Challan\SubContractWashChallanController@dataTable");
+        Route::post('sub-contract-wash-po-list', "Challan\SubContractWashChallanController@poList");
+        Route::get('sub-contract-wash-factories', "Challan\SubContractWashChallanController@factories");
     });
 
     Route::group(['prefix' => 'packing', 'namespace' => 'Commercial\Export\Packing'], function () {

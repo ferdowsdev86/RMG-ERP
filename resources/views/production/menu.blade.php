@@ -67,6 +67,16 @@ $segment5 = request()->segment(5);
                 <a href="{{ url('/production/challan/list') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Challan List</span></a>
             </li>
         @endif
+        @if($user->can('Sub Contract Wash Challan List'))
+            <li class="@if($segment1=='production' && $segment2 == 'sub-contract-wash-challan') active @endif">
+                <a href="{{ url('/production/sub-contract-wash-challan') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Sub Contract Wash Challan</span></a>
+            </li>
+        @endif
+        @if($user->can('Wash Balance Update'))
+            <li class="@if($segment1=='production' && $segment2 == '/wash-balance') active @endif">
+                <a href="{{ url('/production/wash-balance') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Wash Balance Update</span></a>
+            </li>
+        @endif
         @if($user->can('Production Challan Receive List'))
             <li class="@if($segment1=='production' && $segment2 == 'challan' && $segment3 == 'receive-list') active @endif">
                 <a href="{{ url('/production/challan/receive-list') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Challan Receive List</span></a>
@@ -229,6 +239,13 @@ $segment5 = request()->segment(5);
                 <li class="{{ $segment2 == 'wash_send_receive_status' ? 'active' : '' }}">
                     <a href="{{ url('/production-tracking/wash_send_receive_status')}}" class="iq-waves-effect">
                         <i class="las la-calendar-day"></i><span>Wash Send & Receive Status</span>
+                    </a>
+                </li>
+                @endif
+                @if (auth()->user()->canany(['Daily Wash Send & Receive Report']))
+                <li class="{{ $segment2 == 'wash_send_receive_status' ? 'active' : '' }}">
+                    <a href="{{ url('/production-tracking/daily-wash-send-receive-report')}}" class="iq-waves-effect">
+                        <i class="las la-calendar-day"></i><span>Daily Wash Send & Receive</span>
                     </a>
                 </li>
                 @endif

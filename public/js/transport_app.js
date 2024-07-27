@@ -2228,7 +2228,7 @@ $(document).on('contextmenu', '#app-table tr', function (e) {
 });
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "App-Datatable",
-  props: ["options", "selectedItemForSubmission", "dialog", "dataUrl"],
+  props: ["options", "selectedItemForSubmission", "dialog", "dataUrl", "pagination"],
   data: function data() {
     return {
       viewMenu: false,
@@ -4294,7 +4294,7 @@ var render = function render() {
         }
       })] : _vm._e()], 2) : _vm._e();
     }), 0);
-  })], 2)])])])]), _vm._v(" "), _vm.options.loader === false ? _c("div", {
+  })], 2)])])])]), _vm._v(" "), (_vm.pagination == undefined || _vm.pagination == true) && _vm.options.loader === false ? _c("div", {
     staticClass: "row row-pagination pt-3"
   }, [_c("div", {
     staticClass: "col-sm-6 col-md-6"

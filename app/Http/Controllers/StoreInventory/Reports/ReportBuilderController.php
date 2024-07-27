@@ -450,7 +450,7 @@ class ReportBuilderController extends Controller
              ->selectRaw("u.hr_unit_short_name as unit_name,b.b_name,s.stl_no,o.order_code,mci.item_name,sid.qty,
              uom.measurement_short_name as uom,DATE_FORMAT(si.issue_date,'%d-%b-%y') as issue_date,
              CASE WHEN si.type = 1 THEN 'FABRIC' ELSE 'ACCESSORIES' END as category,
-             CONCAT(sid.order_id,'_',CONCAT(sid.item_id,'_',REPLACE(DATE_FORMAT(si.issue_date,'%d-%b-%y'),'-','_'))) as item_date")
+             CONCAT(sid.order_id,'_',CONCAT(sid.item_id,'_',REPLACE(DATE_FORMAT(si.issue_date,'%d-%b-%y'),'-','_'))) as item_date", 'si.issue_no')
              ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
                 $q->whereIn('si.unit_id', $input['unit']);
             })
@@ -1893,9 +1893,9 @@ class ReportBuilderController extends Controller
             if($items->mr_cat_id == '1'){
                 $getInvRoll = collect($getInv)->keyBy('roll');
                 $invQuery = DB::table('mbm_store_inventory.st_inspection_fabric as sif')
-                    ->select('sif.id', 'sif.sup_roll_no', 'sif.roll_no', 'sif.inspection_id', 'sif.inv_yds', 'sif.inv_yds as qty', 'sif.act_yds', 'sif.shrinkage_group', 'sif.shade', 'mr_style.stl_no', 'o.order_code', 'c.clr_name', DB::raw("'0' as checked"), DB::raw("CONCAT_WS('-', c.clr_name, c.clr_addt_name) as clr_add_name"), 'o.order_qty as garments_qty', 'gid.cm_pi_details_id', 'gid.pi_unit_price', 'gid.pi_id', 'c.clr_id', 'sif.order_id', 'gid.mr_cat_item_id as item_id', 'sif.gi_child_id as gid_id', 'gid.gate_in_id as gi_id', 'sif.stl_id', 'gi.mr_supplier_id as sup_id', 'gi.mr_buyer_b_id as b_id', 'gid.pi_uom_id as uom_id', 'gi.challan_no', 'gid.art_id', 'gid.mr_order_bom_costing_booking_id as bom_id', DB::raw('CASE WHEN gid.garment_qty > 0 THEN gid.garment_qty ELSE o.order_qty END as item_order_qty'), 'a.art_name', 'a.id as art_id', 'gi.send_status', 'sif.binable')
+                    ->select('sif.id', 'sif.sup_roll_no', 'sif.roll_no', 'sif.inspection_id', 'sif.inv_yds', 'sif.inv_yds as qty', 'sif.act_yds', 'sif.shrinkage_group', 'sif.shade', 'mr_style.stl_no', 'o.order_code', 'c.clr_name', DB::raw("'0' as checked"), DB::raw("CONCAT_WS('-', c.clr_name, c.clr_addt_name) as clr_add_name"), 'o.order_qty as garments_qty', 'gid.cm_pi_details_id', 'gid.pi_unit_price', 'gid.pi_id', 'c.clr_id', 'sif.order_id', 'gid.mr_cat_item_id as item_id', 'sif.gi_child_id as gid_id', 'gid.gate_in_id as gi_id', 'sif.stl_id', 'gi.mr_supplier_id as sup_id', 'gi.mr_buyer_b_id as b_id', 'gid.pi_uom_id as uom_id', 'gi.challan_no', 'sif.art_id', 'gid.mr_order_bom_costing_booking_id as bom_id', DB::raw('CASE WHEN gid.garment_qty > 0 THEN gid.garment_qty ELSE o.order_qty END as item_order_qty'), 'a.art_name', 'gi.send_status', 'sif.binable')
                     ->leftJoin('mbm_store_inventory.gate_in_details as gid','gid.id','sif.gi_child_id')
-                    ->leftJoin('mr_article as a', 'a.id', 'gid.art_id')
+                    ->leftJoin('mr_article as a', 'a.id', 'sif.art_id')
                     ->leftJoin('mbm_store_inventory.gate_in as gi','gi.id','gid.gate_in_id')
                     ->leftJoin('mr_style','mr_style.stl_id','sif.stl_id')
                     ->leftJoin('mr_order_entry as o','o.order_id','sif.order_id')

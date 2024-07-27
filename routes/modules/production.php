@@ -8,7 +8,7 @@ Route::group(['prefix' => 'production'], function () {
                 Route::get('data', 'Reports\ManagementReportBuilderController@report_data');
             });
         });
-        // 
+        //
         Route::get('/reports/po-wise-production-history','Reports\ManagementReportBuilderController@poBaseProduction');
         Route::post('/reports/po-wise-production-update','Reports\ManagementReportBuilderController@poProdUpdate');
         Route::get('/reports/production-date-wise-pt-data','Reports\ManagementReportBuilderController@ptData');
@@ -28,6 +28,7 @@ Route::group(['prefix' => 'production'], function () {
         Route::get('/production-month-wise-buyer-production-data', 'DashboardController@productionMonthWiseBuyerProductionData');
         Route::get('/shipment-date-wise-buyer-production-data', 'DashboardController@shipmentDateWiseBuyerProductionData');
         Route::get('/production-details-data', 'DashboardController@productionDetailsData');
+        Route::get('/more-than-ot-data', 'DashboardController@otDetails');
         Route::get('/daily-efficiency-data', 'DashboardReportController@dailyEfficiencyData');
         Route::get('/daily-manpower-data', 'DashboardReportController@dailyManpowerData');
         Route::get('/dept-ot-data', 'DashboardReportController@deptOTData');
@@ -41,6 +42,11 @@ Route::group(['prefix' => 'production'], function () {
             Route::resource('/daily-production', 'DailyProduction');
             Route::get('/production-unit-date-wise', 'DailyProduction@getProDate');
         });
+
+        Route::resource('sub-contract-wash-challan', "Challan\SubContractWashChallanController");
+        Route::get('sub-contract-wash-challan-data', "Challan\SubContractWashChallanController@dataTable");
+        Route::post('sub-contract-wash-po-list', "Challan\SubContractWashChallanController@poList");
+        Route::get('sub-contract-wash-factories', "Challan\SubContractWashChallanController@factories");
     });
 
     Route::group(['prefix' => 'packing', 'namespace' => 'Commercial\Export\Packing'], function () {
@@ -84,6 +90,10 @@ Route::group(['prefix' => 'production'], function () {
 
     Route::resource('wash-sample-po', 'WashSamplePOController');
 
+
+    Route::resource('wash-balance', 'ProductionTracking\WashBalanceController');
+    Route::get('wash-balance-data', 'ProductionTracking\WashBalanceController@dataTable');
+    Route::post('wash-balance-po-list', 'ProductionTracking\WashBalanceController@poList');
     /*
     *--------------------------------------------------------------
     * Setup

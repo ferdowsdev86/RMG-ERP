@@ -1115,16 +1115,16 @@ class ChallanController extends Controller
     }
     public function getPoOrder($unit_id, $buyer_id)
     {
-        // dd($request->all());
+
         try {
             $query = DB::table('mr_purchase_order as a')
                 ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', 'b.order_id')
                 ->leftJoin('mr_style as c', 'b.mr_style_stl_id', 'c.stl_id')
                 ->leftJoin('mr_material_color as d', 'a.clr_id', 'd.clr_id')
                 ->leftJoin('mr_country as e', 'a.po_delivery_country', 'e.cnt_id')
-                ->leftJoin('hr_unit as u', 'b.unit_id', 'u.hr_unit_id')
+                ->leftJoin('hr_unit as u', 'b.prod_unit', 'u.hr_unit_id')
                 // ->where('a.sent_commercial', 1)
-                ->where('b.unit_id', $unit_id)
+                ->where('b.prod_unit', $unit_id)
                 ->where('b.mr_buyer_b_id', $buyer_id);
 
             if (request()->has('po_no')) {
@@ -1139,7 +1139,7 @@ class ChallanController extends Controller
                     'c.stl_no',
                     'c.stl_description',
                     'd.clr_name',
-                    'b.unit_id',
+                    'b.prod_unit as unit_id',
                     'b.mr_buyer_b_id',
                     'e.cnt_name','u.hr_unit_short_name as prod_unit'
                 )->get();
@@ -1173,7 +1173,7 @@ class ChallanController extends Controller
                 ->leftJoin('mr_material_color as d', 'a.clr_id', 'd.clr_id')
                 ->leftJoin('mr_country as e', 'a.po_delivery_country', 'e.cnt_id')
                 // ->where('a.sent_commercial', 1)
-                ->where('b.unit_id', $unit_id)
+                ->where('b.prod_unit', $unit_id)
                 ->where('b.mr_buyer_b_id', $buyer_id);
 
             $data['value'] = $query->select(
@@ -1182,7 +1182,7 @@ class ChallanController extends Controller
                     'c.stl_no',
                     'c.stl_description',
                     'd.clr_name',
-                    'b.unit_id',
+                    'b.prod_unit as unit_id',
                     'b.mr_buyer_b_id',
                     'e.cnt_name'
                 )->get();
@@ -1442,10 +1442,10 @@ class ChallanController extends Controller
             if(in_array($unit_id,[8,17]))
             {
                 $query = DB::table('daily_productions as dp')
-                            // ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 9],['dp.status', 'In'],['dp.prod_qty','>',0]])
-                            ->where([['dp.mr_operation_type_id', 2],['dp.status', 'Out'],['dp.prod_qty','>',0]])
+                            ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 9],['dp.status', 'In'],['dp.prod_qty','>',0]])
+                            // ->where([['dp.mr_operation_type_id', 2],['dp.status', 'Out'],['dp.prod_qty','>',0]])
                             ->whereIn('dp.po_id',collect($purchase_orders)->pluck('po_id')->unique()->all())
-                            ->selectRaw("dp.po_id,dp.pt_daily_line_target_id,dp.hr_unit_id,dp.prod_unit_id,SUM(dp.prod_qty) as prod_qty,
+                            ->selectRaw("dp.po_id,dp.pt_daily_line_target_id,dp.hr_unit_id,dp.prod_unit_id,SUM(dp.prod_qty) as prod_qty,SUM(dp.rewash_qty) as rewash_qty,
                             dp.order_id,dp.stl_id,dp.clr_id")
                             ->groupBy('dp.po_id');
                 $po_data = $query->get();
@@ -1526,14 +1526,14 @@ class ChallanController extends Controller
                     'clr_name' => $clr,
                     'color' => isset($colors[$q->clr_id]) ? $colors[$q->clr_id]->clr_name : '',
                     'po_qty' => isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->po_qty : 0,
-                    'wash_qty' => $q->prod_qty - $washQty,
-                    'transfer_qty' => $q->prod_qty - $washQty,
+                    'wash_qty' => ($q->prod_qty - (isset($q->rewash_qty) ? $q->rewash_qty : 0)) - $washQty,
+                    'transfer_qty' => ($q->prod_qty - (isset($q->rewash_qty) ? $q->rewash_qty : 0)) - $washQty,
                     'sewing_out_qty' => $q->prod_qty,
                     // 'wash_in_qty' => isset($po_wash_in[$q->po_id]) ? $po_wash_in[$q->po_id]->prod_qty : 0,
                     'reject_qty' => '',
                     'remarks' => ''
                 ];
-            });
+            })->where('wash_qty','>',0)->values();
             // if(!in_array($unit_id,[8,17]))
             // {
             //     $data = $data->where('wash_qty','>',0)->values();

@@ -977,7 +977,7 @@ class DashboardController extends Controller
             $data['report_date'] = date('Y-m-d', strtotime('-1 day'));
         }
         $data['current_date'] = date('Y-m-d');
-        $data['unitList'] = collect(unit_by_id())->whereNotIn('hr_unit_id', [4, 5, 8, 9, 10, 16])->pluck('hr_unit_short_name', 'hr_unit_id');
+        $data['unitList'] = collect(unit_by_id())->whereIn('hr_unit_id', [1,2,3])->pluck('hr_unit_short_name', 'hr_unit_id');
 
         return view('production.reports.index', compact('data'));
     }
@@ -1048,7 +1048,7 @@ class DashboardController extends Controller
             $value['MBM'] = $this->getProData($mbmData, $absentUnit[1] ?? 0, $employeeOnroll[1] ?? 0);
             $value['CEIL'] = $this->getProData($ceilData, $absentUnit[2] ?? 0, $employeeOnroll[2] ?? 0);
             $value['AQL'] = $this->getProData($aqlData, $absentUnit[3] ?? 0, $employeeOnroll[3] ?? 0);
-
+            
             $productData = DB::table('daily_productions as d')
                 ->select('d.pt_daily_line_target_id','d.e_order_code', 'd.order_id', 'd.status', 'd.prod_qty', 'd.po_id', 'd.e_po_no', 'd.clr_id', 'd.mr_operation_type_id', 'd.prod_date', 'd.prod_unit_id as d_prod_unit', 'd.stl_id','d.e_stl_no as stl_no', 'd.e_order_code as order_code', 'd.e_po_no as po_no','d.po_id','d.prod_unit_id as hr_unit_id',
                     'a.hr_line_id','a.total_man_hrs', 'a.plan_target',
@@ -1517,7 +1517,8 @@ class DashboardController extends Controller
             $getWeeks = $this->getWeekByDateRange([], $startDate, $endDate);
 
             $params = [];
-            $params['unit'] = [1, 2, 3];
+            $params['unit'] = collect(unit_by_id())->whereIn('hr_unit_id', [1, 2, 3])->pluck('hr_unit_id')->toArray();
+            
             $params['excludes']['as_department_id'] = [67];
             $params['excludes']['as_location'] = [12, 13];
             $getEmp = $this->employeeRepository->getEmployeeBy($params, $date, ['as_id', 'as_ot', 'associate_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_section_id', 'as_subsection_id', 'as_department_id', 'as_designation_id', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id")]);
@@ -1528,21 +1529,36 @@ class DashboardController extends Controller
             $holidayOT = $this->getDashHolidays($date, $getEmp, $associates);
             // get leave by associate_id
             $leave = $this->attendanceRepository->getLeave($date)->toArray();
+            $mbmData = [];
+            $ceilData = [];
+            $aqlData = [];
+            if(in_array(1, $params['unit'])){
+                $mbmData = $this->getAttendanceData('hr_attendance_mbm', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[1]);
+            }
+            if(in_array(2, $params['unit'])){
+                $ceilData = $this->getAttendanceData('hr_attendance_ceil', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[2]);
+            }
 
-            $mbmData = $this->getAttendanceData('hr_attendance_mbm', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[1]);
-            // dd($mbmData);
-            $ceilData = $this->getAttendanceData('hr_attendance_ceil', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[2]);
-            $aqlData = $this->getAttendanceData('hr_attendance_aql', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[3]);
+            if(in_array(3, $params['unit'])){
+                $aqlData = $this->getAttendanceData('hr_attendance_aql', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[3]);
+            }
+            
             // absent
 
             $absentUnit = [];
             $employeeOnroll = collect($getEmp)->groupBy('as_unit_id', true)->map(function ($q) {
                 return $q->count();
             });
-
-            $value['MBM'] = $this->getProData($mbmData, $absentUnit[1] ?? 0, $employeeOnroll[1] ?? 0);
-            $value['CEIL'] = $this->getProData($ceilData, $absentUnit[2] ?? 0, $employeeOnroll[2] ?? 0);
-            $value['AQL'] = $this->getProData($aqlData, $absentUnit[3] ?? 0, $employeeOnroll[3] ?? 0);
+            
+            if(in_array(1, $params['unit'])){
+                $value['MBM'] = $this->getProData($mbmData, $absentUnit[1] ?? 0, $employeeOnroll[1] ?? 0);
+            }
+            if(in_array(2, $params['unit'])){
+                $value['CEIL'] = $this->getProData($ceilData, $absentUnit[2] ?? 0, $employeeOnroll[2] ?? 0);
+            }
+            if(in_array(3, $params['unit'])){
+                $value['AQL'] = $this->getProData($aqlData, $absentUnit[3] ?? 0, $employeeOnroll[3] ?? 0);
+            }
 
             $productData = DB::table('daily_productions as d')
                 ->select('d.pt_daily_line_target_id','d.e_order_code', 'd.order_id', 'd.status', 'd.prod_qty', 'd.po_id', 'd.e_po_no', 'd.clr_id', 'd.mr_operation_type_id', 'd.prod_date', 'd.prod_unit_id as d_prod_unit', 'd.stl_id','d.e_stl_no as stl_no', 'd.e_order_code as order_code', 'd.e_po_no as po_no','d.po_id','d.prod_unit_id as hr_unit_id',
@@ -1559,6 +1575,7 @@ class DashboardController extends Controller
                 ->where('d.mr_operation_type_id', Line::OPR_SEWING)
                 ->where('d.status', 'Out')
                 ->where('d.prod_qty', '>', '0')
+                ->whereIn('d.prod_unit_id', $params['unit'])
                 // ->where('prod_unit_id', 1)->where('prod_date', '2024-05-21')
                 ->whereBetween('d.prod_date', [$startDate, $request->date])
                 ->get();
@@ -1666,7 +1683,7 @@ class DashboardController extends Controller
                 })->all();
                 return $p;
             })->all();
-
+            
             $info = collect($unit)->map(function ($u, $k) use ($date, $value, $getWeeks, $prodGrpByUnit, $prodSummary, $prodPlanSummary, $todayLineHourUnit, $lineHourUnit) {
                 $p = (object)[];
                 $prod = [
@@ -1907,7 +1924,7 @@ class DashboardController extends Controller
             $value['production'] = $info;
             $value['weeks'] = $getWeeks;
             $data['value'] = $value;
-
+            // dd($data);
             return response()->json($data);
         } catch (\Exception $e) {
             $data['type'] = 'error';
@@ -2295,6 +2312,7 @@ class DashboardController extends Controller
         $cumulaWorkingHour = $unitData['cumulativeWorking'] ?? 0;
         $proData = $unitData['att'] ?? [];
         $absCount = $unitData['absent'] ?? 0;
+        $moreThan = $unitData['more_than_ot'] ?? 0;
         $groupSub = collect($proData)->groupBy('as_subsection_id', true)->map(function ($q) {
             return $q->count();
         });
@@ -2306,7 +2324,6 @@ class DashboardController extends Controller
         // dd($proData);
         // 398, 298, 414, 374
         $opr = ($groupDeg[398]??0)+($groupDeg[298]??0)+($groupDeg[414]??0)+($groupDeg[374]??0);*/
-
         $present = $proData->count();
         $ot = collect($proData)->sum('ot_hour');
         $workingHour = collect($proData)->sum('working_hour');
@@ -2334,7 +2351,8 @@ class DashboardController extends Controller
             'absentPer' => $absCount > 0 && $totalEmp > 0 ? round(($absCount / $totalEmp) * 100, 2) : 0,
             'mmr' => round(($present / ($opr < 1 ? 1 : $opr)), 2),
             'total_emp' => $totalEmp,
-            'total_vari' => round($totalEmp - $present)
+            'total_vari' => round($totalEmp - $present),
+            'more_than_ot' => $moreThan
         ];
     }
 
@@ -2365,7 +2383,7 @@ class DashboardController extends Controller
             ->select('as_id', 'ot_hour', 'in_time', 'out_time', DB::raw('ROUND(((TIMESTAMPDIFF(MINUTE, in_time, out_time) - break_minute) / 60), 2) as working_hour'))
             ->where('in_date', $date)
             ->get();
-        // dd($data);
+        $moreThan = collect($data)->where('ot_hour', '>', 4)->count()??0;
         $present = collect($data)->pluck('as_id')->unique();
         $present = collect($present)->map(function ($q, $i) use ($employee) {
             return $employee[$q]->associate_id ?? null;
@@ -2400,6 +2418,7 @@ class DashboardController extends Controller
             'cumulativeOt' => $cumulativeOt,
             'cumulativeWorking' => $cumulativeWorking,
             'att' => $att,
+            'more_than_ot' => $moreThan,
             'absent' => $absentCount
         ];
     }
@@ -3791,5 +3810,267 @@ class DashboardController extends Controller
             ];
         }
         return response()->json($data);
+    }
+
+    public function otDetails(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $tableName = [];
+            $unitName = strtolower($request->unit_name);
+            $getUnit = unit_by_id();
+            $unitData = collect($getUnit)->pluck('hr_unit_id', 'hr_unit_short_name')->toArray();
+            // 
+            if($unitName != 'all'){
+                $unitId = $unitData[$request->unit_name]??1;
+                $tableName[$unitId] = 'hr_attendance_'.$unitName;
+            }else{
+                if(in_array(1, $unitData)){
+                    $tableName[1] = 'hr_attendance_mbm';
+                }
+                if(in_array(2, $unitData)){
+                    $tableName[2] = 'hr_attendance_ceil';
+                }
+                if(in_array(3, $unitData)){
+                    $tableName[3] = 'hr_attendance_aql';
+                }
+                // $tableName = [
+                //     1 => 'hr_attendance_mbm',
+                //     2 => 'hr_attendance_ceil',
+                //     3 => 'hr_attendance_aql',
+                // ];
+                
+                $request->unit_name = 'MBM, CEIL, AQL';
+            }
+            $unitIds = array_keys($tableName);
+            // dd($unitIds, $tableName);
+            $endDate = $request->date;
+            if($request->category == 'date'){
+                $startDate = $request->date;
+            }else{
+                $startDate = date('Y-m-01', strtotime($request->date));
+            }
+            
+            $getEmp = DB::table('hr_as_basic_info')
+                ->select('as_id', 'as_name', 'associate_id', 'as_unit_id', 'as_department_id', 'as_section_id', 'as_subsection_id')
+                ->whereIn('as_unit_id', $unitIds)
+                ->where('as_ot', 1)
+                ->where(function ($q) use ($startDate) {
+                    $q->where(function ($qa) {
+                        $qa->where('as_status', 1);
+                    });
+                    $q->orWhere(function ($qa) use ($startDate) {
+                        $qa->whereIn('as_status', [2, 3, 4, 5, 6, 7, 8]);
+                        $qa->where('as_status_date', '>', $startDate);
+                    });
+                })
+                ->get()
+                ->keyBy('as_id');
+            // dd($getEmp);
+            $attEmp = [];
+            foreach ($tableName as $key => $table) {
+                $attData = DB::table($table)
+                    ->select('as_id', DB::raw('SUM(ot_hour) as ot_hours'), DB::raw('SUM(ot_hour-4) as more_than_ot'), DB::raw('COUNT(*) as total_days'), 'line_id')
+                    ->whereBetween('in_date', [$startDate, $endDate])
+                    ->where('ot_hour', '>', 4)
+                    ->groupBy('as_id')
+                    ->get()
+                    ->toArray();
+                if(count($attData) > 0){
+                    $attEmp = array_merge($attEmp, $attData);
+                }
+            }
+            $summary = [];
+            $unit_summary = [];
+            $sub_section_summary = [];
+            $department_summary = [];
+            if(count($attEmp) > 0){
+                $departments = department_by_id();
+                $sections = section_by_id();
+                $subSections = subSection_by_id();
+                $getLine = line_by_id();
+                $getFloor = floor_by_id();
+                $attEmp = collect($attEmp)->map(function($q)use($getEmp, $getUnit, $departments, $sections, $subSections, $getLine, $getFloor){
+                    $emp = $getEmp[$q->as_id]??'';
+                    if($emp != ''){
+                        $q->unit_name = $getUnit[$emp->as_unit_id]['hr_unit_short_name']??'';
+                        $q->department_name = $departments[$emp->as_department_id]['hr_department_name']??'';
+                        $q->section_name = $sections[$emp->as_section_id]['hr_section_name']??'';
+                        $q->sub_section_name = $subSections[$emp->as_subsection_id]['hr_subsec_name']??'';
+                        $q->sub_section_id = $emp->as_subsection_id;
+                        $q->department_id = $emp->as_department_id;
+                        $q->section_id = $emp->as_section_id;
+                        $q->ot_hours_clock = numberToTimeClockFormat($q->ot_hours);
+                        $q->more_than_ot_clock = numberToTimeClockFormat($q->more_than_ot);
+                        $q->line_name = $getLine[$q->line_id]['hr_line_name']??'';
+                        $floorId = $getLine[$q->line_id]['hr_line_floor_id']??'';
+                        $q->floor_name = '';
+                        if($floorId != ''){
+                            $q->floor_name = $getFloor[$floorId]['hr_floor_name']??'';
+                        }
+                        $q->as_name = $emp->as_name;
+                        $q->associate_id = $emp->associate_id;
+                        unset($q->line_id);
+                        return $q;
+                    }
+                })->filter()->values();
+                $summary = [
+                    'units' => $request->unit_name,
+                    'start_date' => $startDate,
+                    'end_date' => $endDate,
+                    'total_emp' => $attEmp->count(),
+                    'total_ot' => numberToTimeClockFormat($attEmp->sum('ot_hours'))??0,
+                    'more_than_ot' => numberToTimeClockFormat($attEmp->sum('more_than_ot'))??0,
+                ];
+                $unit_summary = collect($attEmp)->groupBy('unit_name', true)
+                    ->map(function($q){
+                        return [
+                            'total_emp' => $q->count(),
+                            'total_ot' => numberToTimeClockFormat($q->sum('ot_hours'))??0,
+                            'more_than_ot' => numberToTimeClockFormat($q->sum('more_than_ot'))??0,
+                        ];
+                    });
+                // $hoursRanges = [
+                //     'less_than_four' => [4, 5],
+                //     'five_to_six' => [5, 6],
+                //     'six_to_seven' => [6, 7],
+                //     'eight_plus' => [8, PHP_INT_MAX],
+                // ];
+                $sub_section_summary = collect($attEmp)->sortBy('department_name')->groupBy('sub_section_id', true)
+                    ->map(function($q){
+                        $subSectionData = $q->first();
+                        $p = (object)[];
+                        $p->sub_section_id = $subSectionData->sub_section_id;
+                        $p->sub_section_name = $subSectionData->section_name.' - '.$subSectionData->sub_section_name;
+                        $p->department_name = $subSectionData->department_name;
+                        // $p->section_name = $subSectionData->section_name;
+                        $p->total_emp = $q->count();
+                        $p->total_ot = numberToTimeClockFormat($q->sum('ot_hours'))??0;
+                        $p->greater_than_four = $q->where('ot_hours', '>', 4)->where('ot_hours', '<', 5)->count()??0;
+                        $p->five_to_six = $q->where('ot_hours', '>=', 5)->where('ot_hours', '<', 6)->count()??0;
+                        $p->six_to_seven = $q->where('ot_hours', '>=', 6)->where('ot_hours', '<', 7)->count()??0;
+                        $p->eight_plus = $q->where('ot_hours', '>=', 8)->count()??0;
+
+                        return $p;
+                    });
+                /*$department_summary = collect($attEmp)->sortBy('department_name')->groupBy('department_id', true)
+                    ->map(function($d, $dk)use($subSections){
+                        $departmentData = $d->first();
+                        $dp = (object)[];
+                        $dp->department_name = $departmentData->department_name;
+                        $dp->section_status = in_array($dk, [52, 65])?1:0; // department:  52 = HRD & M, 65 = Production
+                        $dp->data = [
+                            'department_id' => $departmentData->department_id, 
+                            'total_emp' => $d->count(), 
+                            'total_ot' => numberToTimeClockFormat($d->sum('ot_hours'))??0, 
+                            'greater_than_four' => $d->where('ot_hours', '>', 4)->where('ot_hours', '<', 5)->count()??0, 
+                            'five_to_six' => $d->where('ot_hours', '>=', 5)->where('ot_hours', '<', 6)->count()??0, 
+                            'six_to_seven' => $d->where('ot_hours', '>=', 6)->where('ot_hours', '<', 7)->count()??0, 
+                            'eight_plus' => $d->where('ot_hours', '>=', 8)->count()??0,
+                        ];
+                        if(in_array($dk, [52, 65])){
+                            $dp->section_info = collect($d)->groupBy('section_id', true)
+                            ->map(function($s, $sk)use($subSections){
+                                $sectionData = $s->first();
+                                $sp = (object)[];
+                                $sp->section_name = $sectionData->section_name;
+                                $sp->sub_section_status = in_array($sk, [126, 127, 99])?1:0; // section: 126 = SEWING, 127 = FINISHING, 99 = Admin
+                                $sp->data = [
+                                    'section_id' => $sectionData->section_id, 
+                                    'total_emp' => $s->count(), 
+                                    'total_ot' => numberToTimeClockFormat($s->sum('ot_hours'))??0, 
+                                    'greater_than_four' => $s->where('ot_hours', '>', 4)->where('ot_hours', '<', 5)->count()??0, 
+                                    'five_to_six' => $s->where('ot_hours', '>=', 5)->where('ot_hours', '<', 6)->count()??0, 
+                                    'six_to_seven' => $s->where('ot_hours', '>=', 6)->where('ot_hours', '<', 7)->count()??0, 
+                                    'eight_plus' => $s->where('ot_hours', '>=', 8)->count()??0,
+                                ];
+                                if(in_array($sk, [126, 127, 99])){
+                                    // sub section
+                                    if($sk == 126){
+                                        // operator 138, 306
+                                        $sp->sub_suction_info[138] = $this->getSubSectionWiseGroupedOt($s, [138,306], 'y', $subSections);
+                                        // sewing 139, 304
+                                        $sp->sub_suction_info[139] = $this->getSubSectionWiseGroupedOt($s, [139, 304], 'y', $subSections);
+                                        // line iron 137
+                                        $sp->sub_suction_info[137] = $this->getSubSectionWiseGroupedOt($s, [137], 'y', $subSections);
+                                        // not in 138, 306, 139, 304, 137
+                                        $sp->sub_suction_info[0] = $this->getSubSectionWiseGroupedOt($s, [138, 306, 139, 304, 137], 'n', $subSections);
+                                        
+                                    }else if($sk == 127){
+                                        // finishing operator 219, 214, 216, 353, 375, 376, 377, 378, 
+                                        $sp->sub_suction_info[219] = $this->getSubSectionWiseGroupedOt($s, [219, 214, 216, 353, 375, 376, 377, 378], 'y', $subSections);
+                                        // finishing assistant 142, 354, 
+                                        $sp->sub_suction_info[142] = $this->getSubSectionWiseGroupedOt($s, [142, 354], 'y', $subSections);
+                                        // iron man 190
+                                        $sp->sub_suction_info[190] = $this->getSubSectionWiseGroupedOt($s, [190], 'y', $subSections);
+                                        // packing 213
+                                        $sp->sub_suction_info[213] = $this->getSubSectionWiseGroupedOt($s, [213], 'y', $subSections);
+                                        // not in 142, 354, 190, 213
+                                        $sp->sub_suction_info[0] = $this->getSubSectionWiseGroupedOt($s, [142, 354, 190, 213, 219, 214, 216, 353, 375, 376, 377, 378], 'n', $subSections);
+                                        
+                                    }else{
+                                        $sp->sub_suction_info = collect($s)->groupBy('sub_section_id', true)->map(function($subsec, $subsecKey){
+                                            return (object)[
+                                                'sub_section_name' => $subsec->first()->sub_section_name, 
+                                                'sub_section_id' => $subsecKey, 
+                                                'total_emp' => $subsec->count(), 
+                                                'total_ot' => numberToTimeClockFormat($subsec->sum('ot_hours'))??0, 
+                                                'greater_than_four' => $subsec->where('ot_hours', '>', 4)->where('ot_hours', '<', 5)->count()??0, 
+                                                'five_to_six' => $subsec->where('ot_hours', '>=', 5)->where('ot_hours', '<', 6)->count()??0, 
+                                                'six_to_seven' => $subsec->where('ot_hours', '>=', 6)->where('ot_hours', '<', 7)->count()??0, 
+                                                'eight_plus' => $subsec->where('ot_hours', '>=', 8)->count()??0,
+                                            ];
+                                        })->all();
+                                    }
+                                    if(is_array($sp->sub_suction_info)){
+                                        $sp->sub_suction_info = array_filter($sp->sub_suction_info);
+                                    }
+                                    return $sp;
+                                }
+                            })->filter()->all();
+                        }
+                        return $dp;
+                    });
+                dd($department_summary);*/
+            }
+            $data['type'] = 'success';
+            $data['values'] = [
+                'year_month' =>  date('Y-m', strtotime($startDate)),
+                'summary' => $summary,
+                'unit_summary' => $unit_summary,
+                'sub_section_summary' => $sub_section_summary,
+                'values' => $attEmp,
+            ];
+            // dd($data['values']);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function getSubSectionWiseGroupedOt($att, $subsec, $type, $getSubSection)
+    {
+        if($type == 'y'){
+            $id = array_values($subsec)[0];
+            $name = $getSubSection[$id]['hr_subsec_name']??'';
+            $data = collect($att)->whereIn('as_subsection_id', $subsec);
+        }else{
+            $id = 0;
+            $name = 'Others';
+            $data = collect($att)->whereNotIn('as_subsection_id', $subsec);
+        }
+        if(count($data) > 0){
+            return (object)[
+                'sub_section_name' => $name, 
+                'sub_section_id' => $id, 
+                'total_emp' => $data->count(), 
+                'total_ot' => numberToTimeClockFormat($data->sum('ot_hours'))??0, 
+                'greater_than_four' => $data->where('ot_hours', '>', 4)->where('ot_hours', '<', 5)->count()??0, 
+                'five_to_six' => $data->where('ot_hours', '>=', 5)->where('ot_hours', '<', 6)->count()??0, 
+                'six_to_seven' => $data->where('ot_hours', '>=', 6)->where('ot_hours', '<', 7)->count()??0, 
+                'eight_plus' => $data->where('ot_hours', '>=', 8)->count()??0,
+            ];
+        }
+        
     }
 }

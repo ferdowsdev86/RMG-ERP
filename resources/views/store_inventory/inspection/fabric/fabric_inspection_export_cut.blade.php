@@ -106,6 +106,8 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
             <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
             <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
+            <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
+            <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
         </tr>
         <tr>
             <td rowspan="2" colspan="5" style="border: solid; text-align: center;"><b>STORE</b></td>
@@ -116,6 +118,8 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             @endforeach
             <td style="border: solid; text-align: center;"><b>CAD</b></td>
             <td style="border: solid; text-align: center;"><b>QUALITY</b></td>
+            <td style="border: solid;"></td>
+            <td style="border: solid;"></td>
             <td style="border: solid;"></td>
         </tr>
         <tr>
@@ -152,6 +156,8 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             @endforeach
             <td style="border: solid;"><b>Shrinkage Group</b></td>
             <td style="border: solid;"><b>Shade</b></td>
+            <td style="border: solid;"><b>Pattern</b></td>
+            <td style="border: solid;"><b>Consignment</b></td>
             <td style="border: solid;"><b>Remarks</b></td>
 
         </tr>
@@ -187,6 +193,8 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             @endforeach
             <td style="border: solid;"><b>{{ $row->shrinkage_group }}</b></td>
             <td style="border: solid;"><b>{{ $row->shade }}</b></td>
+            <td style="border: solid;"><b></b></td>
+            <td style="border: solid;"><b>{{ $export['gate']->package }}</b></td>
             <td style="border: solid;"><b>{{ $row->remarks }}</b></td>
         </tr>
         @endforeach

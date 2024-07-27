@@ -1032,11 +1032,12 @@ class SalesContractController extends Controller
         ->select('amend_no','contract_value')
         ->where('cm_sales_contract_id',$id)
         ->get();
+
         $sales_contract->code = $sales_contract->file_no.'/'.date('Y');
        // $sales_contract->code = '';
         $sales_contract->current_date = date('F d, Y');
         // $sales_contract->value = collect($sales_contract_amend)->groupBy('amend_no')->first()->sum('contract_value');
-        $sales_contract->value = $sales_contract_amend->last()->contract_value??0;
+        $sales_contract->value =$sales_contract_amend->last()->contract_value??0;
         $sales_contract->buyer_address = $buyer_address;
 
         // dd($sales_contract);
@@ -1072,7 +1073,7 @@ class SalesContractController extends Controller
         ->first();
 
         $sales_contract_amend = DB::table('cm_sales_contract_amend')
-        ->select('amend_no','contract_value')
+        ->select('amend_no','contract_value','lsa_value')
         ->where([['cm_sales_contract_id',$request->sc_id],['amend_no',$request->amend_list]])
         ->orderBy('amend_no','asc')
         ->first();
@@ -1080,7 +1081,7 @@ class SalesContractController extends Controller
         {
             $sales_contract->contract_value = number_format(($sales_contract_amend->contract_value - ($sales_contract_amend->contract_value * 0.06)),2,'.',',');
         }else{
-            $sales_contract->contract_value = number_format($sales_contract_amend->contract_value,2,'.',',');
+            $sales_contract->contract_value = number_format($sales_contract_amend->lsa_value > 0 ? $sales_contract_amend->lsa_value : $sales_contract_amend->contract_value,2,'.',',');
         }
         $sales_contract->amend_no      = $sales_contract_amend->amend_no;
 
@@ -1088,7 +1089,7 @@ class SalesContractController extends Controller
         {
            $previousAmendNo = $request->amend_list - 1;
            $sales_contract_prev_amend = DB::table('cm_sales_contract_amend')
-            ->select('amend_no','contract_value')
+            ->select('amend_no','contract_value','lsa_value')
             ->where([['cm_sales_contract_id',$request->sc_id],['amend_no',$previousAmendNo]])
             ->orderBy('amend_no','asc')
             ->first();
@@ -1100,8 +1101,8 @@ class SalesContractController extends Controller
                 $diff_value = ($contract_current_value - $contract_prev_value);
                 $sales_contract->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Descrease Value');
             }else{
-                $sales_contract->amend_value = number_format(abs($sales_contract_amend->contract_value - $sales_contract_prev_amend->contract_value),2,'.',',');
-                $diff_value = ($sales_contract_amend->contract_value - $sales_contract_prev_amend->contract_value);
+                $sales_contract->amend_value = number_format(abs($sales_contract_amend->contract_value - ($sales_contract_prev_amend->lsa_value > 0 ? $sales_contract_prev_amend->lsa_value : $sales_contract_prev_amend->contract_value)),2,'.',',');
+                $diff_value = ($sales_contract_amend->contract_value - ($sales_contract_prev_amend->lsa_value > 0 ? $sales_contract_prev_amend->lsa_value : $sales_contract_prev_amend->contract_value));
                 $sales_contract->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Descrease Value');
             }
 

@@ -81,12 +81,15 @@
                                         </template>
                                         <tr v-if="productList.length > 0" class="sticky-footer">
                                             <td colspan="2">
-                                                <b style="text-align: left;">Total Page {{ total_page }}</b>
-                                                <b style="text-align: right;float:right;">Showing Page {{ parseInt(current_page) + 1 }}</b>
+                                                <b style="text-align: left;">Total Products {{ product_list.length }}</b>
+                                                <b style="text-align: right;float: right;">Showing Products {{ productList.length }}</b>
+
                                             </td>
                                             <td colspan="5" class="text-right">
+                                                <b style="text-align: left;margin-right: 5px;">Total Page {{ total_page }}</b>
                                                 <button type="button" class="btn btn-sm" :class="current_page === 0 ? 'btn-outline-secondary' : 'btn-outline-warning'"  @click="current_page--" :disabled="current_page === 0"><i class="fa fa-arrow-circle-left" aria-hidden="true"></i> Prev</button>
                                                 <button type="button" class="btn btn-sm" :class="total_page !== 0 && current_page === (parseInt(total_page) - 1) ? 'btn-outline-secondary' : 'btn-outline-warning'" @click="current_page++" :disabled="total_page !== 0 && current_page === (parseInt(total_page) - 1)">Next <i class="fa fa-arrow-circle-right" aria-hidden="true"></i></button>
+                                                <b style="text-align: right;margin-left: 5px;">Showing Page {{ parseInt(current_page) + 1 }}</b>
                                             </td>
                                         </tr>
                                     </tbody>

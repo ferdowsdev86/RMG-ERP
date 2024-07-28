@@ -911,4 +911,8 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
     Route::resource('/range-setup','ApprovalRangeSetupController')
     ->middleware('permission: range-setup|range-setup-create|range-setup-edit|range-setup-delete');
     @include('accounts.php');
+
+    Route::match(['get', 'post'], '/stock-update', 'StockUpdateController@index');
+    Route::post('product-stock-list','StockUpdateController@productStockList');
+    Route::post('stock-update-data','StockUpdateController@update');
 });

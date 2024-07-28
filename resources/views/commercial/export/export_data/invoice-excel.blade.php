@@ -4,17 +4,17 @@
     <table class="table table-borderless">
         <tbody>
             <tr>
-                <td style="text-transform:uppercase;text-align:center;padding-top:0;margin-top:0;border-top:1px solid black;border-left:1px solid black;border-right:1px solid black;border-bottom:1px solid white;font-size:16px;" colspan="11">
+                <td style="text-transform:uppercase;text-align:center;padding-top:0;margin-top:0;border-top:1px solid black;border-left:1px solid black;border-right:1px solid black;border-bottom:1px solid white;font-size:16px;" colspan="13">
                     <b>{{Str::upper($export->hr_unit_name)}}</b><br/>
                 </td>
             </tr>
             <tr>
-                <td style="text-transform:uppercase;text-align:center;padding-top:0;margin-top:0;border-left:1px solid black;border-right:1px solid black;border-top:1px solid white;border-bottom:1px solid white;font-size:8px;" colspan="11">
+                <td style="text-transform:uppercase;text-align:center;padding-top:0;margin-top:0;border-left:1px solid black;border-right:1px solid black;border-top:1px solid white;border-bottom:1px solid white;font-size:8px;" colspan="13">
                     {{ Str::upper($export->hr_unit_address) }}
                 </td>
             </tr>
             <tr>
-                <td style="text-transform:uppercase;text-align:center;padding-top:0;margin-top:0;border-top:1px solid white;border-left:1px solid black;border-right:1px solid black;border-bottom:1px solid black;font-size:14px;" colspan="11">
+                <td style="text-transform:uppercase;text-align:center;padding-top:0;margin-top:0;border-top:1px solid white;border-left:1px solid black;border-right:1px solid black;border-bottom:1px solid black;font-size:14px;" colspan="13">
                     <b>COMMERCIAL INVOICE</b>
                 </td>
             </tr>
@@ -31,7 +31,7 @@
                 <td
                     style="font-size:10px;text-align:left;border-top:0px;border-left:0px;border-right:0px;padding: 0 5px;text-transform:uppercase;border:1px solid black;border-right:1px solid white;">
                     <b>INVOICE NO.</b></td>
-                <td colspan="3"
+                <td colspan="5"
                     style="font-size:10px;text-align:left;border-top:0px;border-left:0px;border-right:0px;padding: 0 5px;border:1px solid black;border-left:1px solid white;border-right:1px solid white;">
                     <b>: </b> {{ $export->invoice_no }}</td>
                 <td
@@ -46,7 +46,7 @@
                 <td
                     style="font-size:10px;text-align:left;border-left:0px;border-left:0px;border-right:0px;padding: 5px;text-transform:uppercase;border:1px solid black;border-right:1px solid white;">
                     <b>U/D NO.</b></td>
-                <td colspan="3"
+                <td colspan="5"
                     style="font-size:10px;text-align:left;border-left:0px;border-right:0px;padding: 5px;border:1px solid black;border-left:1px solid white;border-right:1px solid white;">
                     <b>: </b>{{ $export->ud_no }} </td>
                 <td
@@ -60,7 +60,7 @@
                 <td
                     style="font-size:10px;text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;text-transform:uppercase;border:1px solid black;border-right:1px solid white;">
                     <b>{{ $export->lc_type === 2 ? 'L/C' : 'S/C' }} NO.</b></td>
-                <td colspan="3"
+                <td colspan="5"
                     style="font-size:10px;text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;border:1px solid black;border-left:1px solid white;border-right:1px solid white;">
                     <b>: </b>{{ $export->elc_no }}</td>
                 <td
@@ -74,7 +74,7 @@
                 <td
                     style="font-size:10px;text-align:left;border-left:0px;border-left:0px;border-right:0px;padding: 5px;text-transform:uppercase;border:1px solid black;border-right:1px solid white;">
                     <b>EXP NO.</b></td>
-                <td colspan="3"
+                <td colspan="5"
                     style="font-size:10px;text-align:left;border-left:0px;border-right:0px;padding: 5px;border:1px solid black;border-left:1px solid white;border-right:1px solid white;">
                     <b>: </b>{{ $export->exp_no }}</td>
                 <td
@@ -92,13 +92,13 @@
                         {!! Str::upper(str_replace('&','&amp;' ,$export->address)) !!}
                     </div>
                 </td>
-                <td style="border:1px solid black;font-size:10px;" colspan="6">
+                <td style="border:1px solid black;font-size:10px;" colspan="8">
                     <p style="margin:0;margin-bottom:2px;"><b style="margin:0;">COUNTRY OF ORIGIN OF GOODS:</b></p>
                     <p style="margin:0;">BANGLADESH</p>
                 </td>
             </tr>
             <tr>
-                <td style="border:1px solid black;font-size:10px;" colspan="6">
+                <td style="border:1px solid black;font-size:10px;" colspan="8">
                     <p style="margin:0;margin-bottom:2px;"><b style="margin:0;">TERMS OF DELIVERY AND PAYMENT:</b></p>
                     <p style="margin:0;">{{ $export->incoterm }}, DHAKA <br>ADVANCE TT (SELF-BILLING)</p>
                 </td>
@@ -114,7 +114,7 @@
                     </p>
                     <p style="margin:0;">{{ Str::upper($export->port_of_loading) }}</p>
                 </td>
-                <td style="border:1px solid black;font-size:10px;" colspan="6" rowspan="3">
+                <td style="border:1px solid black;font-size:10px;" colspan="8" rowspan="3">
                     <div style="margin:0;text-transform:uppercase;">
                         <b>CORRESPONDING BANK:</b><br/>
                         {{ Str::upper($export->lc_issue_bank) }}<br>
@@ -143,13 +143,13 @@
                 </td>
             </tr>
             <tr>
-                <td style="border:1px solid black;" colspan="5">
+                <td style="border:1px solid black;" colspan="6">
                     <p><b style="text-transform: uppercase;">DESCRIPTION OF GOODS &amp;/OR SERVICES</b></p>
                     @foreach ($export->po_garment_description as $garment_description)
                     <p style="margin:0;text-transform:uppercase;">{{ Str::upper($garment_description) }}</p>
                     @endforeach
                 </td>
-                <td style="border:1px solid black;" colspan="6">
+                <td style="border:1px solid black;" colspan="7">
                     @foreach ($export->po_fabric_description as $fabric_description)
                     <p style="margin:0;text-transform:uppercase;">{{ Str::upper($fabric_description) }}</p>
                     @endforeach
@@ -161,6 +161,8 @@
                 <td style="text-align:center;border:1px solid black;text-transform:uppercase;"><b>TOTAL PACK<br>PIECES</b></td>
                 <td style="text-align:center;border:1px solid black;text-transform:uppercase;"><b>TOTAL <br>PIECES</b></td>
                 <td style="text-align:center;border:1px solid black;text-transform:uppercase;" ><b>TOTAL CTNS</b></td>
+                <td style="text-align:center;border:1px solid black;text-transform:uppercase;" ><b>MATERIAL/GROUP</b></td>
+                <td style="text-align:center;border:1px solid black;text-transform:uppercase;" ><b>FABRIC COMPOSITION</b></td>
                 <td style="text-align:center;border:1px solid black;text-transform:uppercase;"><b>TOTAL NET<br>WEIGHT</b></td>
                 <td style="text-align:center;border:1px solid black;text-transform:uppercase;"><b>TOTAL GROSS<br>WEIGHT</b></td>
                 <td style="text-align:center;border:1px solid black;text-transform:uppercase;"><b>TOTAL<br>CBM</b></td>
@@ -175,6 +177,8 @@
                 <td style="text-align:center;border:1px solid black;">{{ (int) $po->inv_qty }}</td>
                 <td style="text-align:center;border:1px solid black;">{{ (int) $po->inv_qty }}</td>
                 <td style="text-align:center;border:1px solid black;">{{ (int) $po->carton_qty }}</td>
+                <td style="text-align:center;border:1px solid black;">{{ $po->material_group }}</td>
+                <td style="text-align:center;border:1px solid black;">{{ $po->fabric_description }}</td>
                 <td style="text-align:center;border:1px solid black;">{{ number_format($po->net_weight,2,'.','') }}</td>
                 <td style="text-align:center;border:1px solid black;">{{ number_format($po->gross_weight,2,'.','') }}</td>
                 <td style="text-align:center;border:1px solid black;">{{ number_format($po->cbm,4,'.','') }}</td>
@@ -190,6 +194,8 @@
                 <td style="text-align:center;border:1px solid black;"><b>{{ (int) $export->total_invoice_qty }} PK</b></td>
                 <td style="text-align:center;border:1px solid black;"><b>{{ (int) $export->total_invoice_qty }} PCS</b></td>
                 <td style="text-align:center;border:1px solid black;"><b>{{ (int) $export->total_ctn_qty }} CTNS</b></td>
+                <td style="text-align:center;border:1px solid black;"></td>
+                <td style="text-align:center;border:1px solid black;"></td>
                 <td style="text-align:center;border:1px solid black;"><b>{{ number_format($export->total_net_weight,2,'.','') }}</b></td>
                 <td style="text-align:center;border:1px solid black;"><b>{{ number_format($export->total_gross_weight,2,'.','') }}</b></td>
                 <td style="text-align:center;border:1px solid black;"><b>{{ number_format($export->total_cbm,4,'.','') }}</b></td>
@@ -200,13 +206,13 @@
             </tr>
 
             <tr>
-                <td colspan="11" style="text-transform:uppercase;text-align:center;border:1px solid black;font-weight:bold;">
+                <td colspan="13" style="text-transform:uppercase;text-align:center;border:1px solid black;font-weight:bold;">
                     INVOICE VALUE IN WORDS: U.S. DOLLARS {{ strtoupper($export->total_invoice_value_in_words) }}
                 </td>
             </tr>
             @if($export->decleration == true)
             <tr>
-                <td colspan="11" style="border:1px solid white;border-top:1px solid black;border-left:1px solid black;border-right:1px solid black;text-align:justify;padding:5px 5px 15px 5px;text-transform:uppercase; ">
+                <td colspan="13" style="border:1px solid white;border-top:1px solid black;border-left:1px solid black;border-right:1px solid black;text-align:justify;padding:5px 5px 15px 5px;text-transform:uppercase; ">
                     @if ($export->hr_unit_id == 1)
                         The Exporter "MBM GARMENTS LTD." having the REX number "{{ $export->decleration_data->rex_no }}" of the products covered by this documents declares that, except where otherwise clearly
                         indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union
@@ -232,7 +238,7 @@
                     <p style="margin:0;text-transform: uppercase;font-size:10px !important;">STYLE NO. : </p><br>
                     <p style="margin:0;font-size:10px !important;">C/NO. : </p>
                 </td>
-                <td colspan="2" style="text-transform:uppercase;padding: 5px;vertical-align: top;border:1px solid black;">
+                <td colspan="3" style="text-transform:uppercase;padding: 5px;vertical-align: top;border:1px solid black;">
                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;text-transform: uppercase;font-size:10px !important;">DELIVERY ADDRESS:</b></p>
                     <div style="margin:0;text-transform:uppercase;font-size:10px !important;font-size:10px !important;">{!! Str::upper(str_replace('&','&amp;' ,$export->delivery_address)) !!}</div>
                 </td>
@@ -244,7 +250,7 @@
                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;text-transform: uppercase;font-size:10px !important;">ORIGINAL SHIPPING DOCUMENTS:</b></p>
                     <div style="margin:0;text-transform:uppercase;font-size:10px !important;">{!! Str::upper(str_replace('&','&amp;' ,$export->documents_address)) !!}</div>
                 </td>
-                <td colspan="3" style="text-transform:uppercase;padding: 5px;vertical-align: top;border:1px solid black;">
+                <td colspan="4" style="text-transform:uppercase;padding: 5px;vertical-align: top;border:1px solid black;">
                     @if ($export->lc_type != 4)
                     <div style="margin:0;text-transform:uppercase;font-size:10px !important;">
                         <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;text-transform:uppercase;text-transform: uppercase;font-size:10px !important;">ADVISING BANK:</b><br/>
@@ -258,42 +264,42 @@
                 </td>
             </tr>
 
-           @if(intval($export->tc_po)>0)
-             <tr>
-                <td colspan="11">
+            @if(intval($export->tc_po)>0)
+            <tr>
+                <td colspan="13">
 
                 </td>
             </tr>
-             <tr>
-                <td colspan="11" style="text-transform:uppercase;text-align:center;border:1px solid black; border-bottom:1px solid white;font-weight:bold;">
+            <tr>
+                <td colspan="13" style="text-transform:uppercase;text-align:center;border:1px solid black; border-bottom:1px solid white;font-weight:bold;">
 
                 </td>
             </tr>
 
             <tr>
-                <td colspan="2" style="text-align:center;border-top:white;border-right:white;border-left:black;border-bottom: 1px solid white;text-transform:uppercase;"><b>PO/MATERIAL</b></td>
+                <td colspan="3" style="text-align:center;border-top:white;border-right:white;border-left:black;border-bottom: 1px solid white;text-transform:uppercase;"><b>PO/MATERIAL</b></td>
                 <td colspan="2" style="text-align:center;border:1px solid white;text-transform:uppercase;"><b>TOTAL PIECES</b></td>
                 <td style="text-align:center; border:1px solid white; text-transform:uppercase;" ><b>TOTAL CTNS</b></td>
                 <td style="text-align:center; border:1px solid white; text-transform:uppercase;"><b>TOTAL NET WEIGHT</b></td>
                 <td style="text-align:center; border:1px solid white; text-transform:uppercase;"><b>TOTAL GROSS WEIGHT</b></td>
                 <td style="text-align:center; border:1px solid white; text-transform:uppercase;"><b>TOTAL CBM</b></td>
                 <td style="text-align:center; border:1px solid white; text-transform:uppercase;"><b>H.S. CODE</b></td>
-                <td colspan="2" style="text-align:center; border-right:1px solid black; border-left:white; border-top:white; border-bottom: 1px solid white; text-transform:uppercase;" ><b>FABRIC COMPOSITION</b></td>
+                <td colspan="3" style="text-align:center; border-right:1px solid black; border-left:white; border-top:white; border-bottom: 1px solid white; text-transform:uppercase;" ><b>FABRIC COMPOSITION</b></td>
             </tr>
-                @foreach ($export->po_info as $po)
-            <tr>
-                <td colspan="2" style="text-align:center;border-top:white;border-right:white;border-left:black;border-bottom: 1px solid white;text-transform:uppercase;">{{ $po->po_no }}/{{ $po->stl_no }}</td>
-                <td colspan="2" style="text-align:center;border:1px solid white;text-transform:uppercase;">{{ (int) $po->inv_qty }}</td>
-                <td style="text-align:center; border:1px solid white; text-transform:uppercase;" >{{ (int) $po->carton_qty }}</td>
-                <td style="text-align:center; border:1px solid white; text-transform:uppercase;">{{ number_format($po->net_weight,2,'.','') }}</td>
-                <td style="text-align:center; border:1px solid white; text-transform:uppercase;">{{ number_format($po->gross_weight,2,'.','') }}</td>
-                <td style="text-align:center; border:1px solid white; text-transform:uppercase;">{{ number_format($po->cbm,4,'.','') }}</td>
-                <td style="text-align:center; border:1px solid white; text-transform:uppercase;">{{ $po->hs_code }}</td>
-                <td colspan="2" style="text-align:center; border-right:1px solid black; border-left:white; border-top:white; border-bottom: 1px solid white; text-transform:uppercase;" >{{$po->fabric_description}}</td>
-            </tr>
+            @foreach ($export->po_info as $po)
+                <tr>
+                    <td colspan="3" style="text-align:center;border-top:white;border-right:white;border-left:black;border-bottom: 1px solid white;text-transform:uppercase;">{{ $po->po_no }}/{{ $po->stl_no }}</td>
+                    <td colspan="2" style="text-align:center;border:1px solid white;text-transform:uppercase;">{{ (int) $po->inv_qty }}</td>
+                    <td style="text-align:center; border:1px solid white; text-transform:uppercase;" >{{ (int) $po->carton_qty }}</td>
+                    <td style="text-align:center; border:1px solid white; text-transform:uppercase;">{{ number_format($po->net_weight,2,'.','') }}</td>
+                    <td style="text-align:center; border:1px solid white; text-transform:uppercase;">{{ number_format($po->gross_weight,2,'.','') }}</td>
+                    <td style="text-align:center; border:1px solid white; text-transform:uppercase;">{{ number_format($po->cbm,4,'.','') }}</td>
+                    <td style="text-align:center; border:1px solid white; text-transform:uppercase;">{{ $po->hs_code }}</td>
+                    <td colspan="3" style="text-align:center; border-right:1px solid black; border-left:white; border-top:white; border-bottom: 1px solid white; text-transform:uppercase;" >{{$po->fabric_description}}</td>
+                </tr>
             @endforeach
              <tr>
-                <td colspan="11" style="text-transform:uppercase;text-align:center;border:1px solid black;font-weight:bold;border-top:1px solid white;">
+                <td colspan="13" style="text-transform:uppercase;text-align:center;border:1px solid black;font-weight:bold;border-top:1px solid white;">
 
                 </td>
             </tr>

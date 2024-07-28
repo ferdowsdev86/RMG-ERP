@@ -1319,6 +1319,7 @@ export default {
         })
         .then(response => {
             if(response.data.type == 'success'){
+                this.emp_data.loader = false;
                 this.emp_data.data = response.data.values;
                 this.getSeeAllEmployeeList();
             }else{

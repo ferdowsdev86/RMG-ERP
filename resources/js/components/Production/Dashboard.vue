@@ -898,18 +898,7 @@
                             <i class="las la-chevron-left"></i>
                         </a>
                         <h5 class="modal-title right-modal-title text-center" id="modal-title-right-extra"> OT Hour Report &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; </h5>
-                        <!-- <button
-                            type="button"
-                            class="btn btn-sm btn-primary hidden-print"
-                            @click="printFunction()"
-                            data-toggle="tooltip"
-                            data-placement="top"
-                            title=""
-                            data-original-title="Print Report"
-                            style="font-size: 14px"
-                        >
-                            <i class="las la-print"></i>
-                        </button> -->
+                        
                         &nbsp; &nbsp; &nbsp; 
                         <button type="button" class="btn btn-sm btn-success hidden-print"
                             @click="excelDownloadModal()" data-toggle="tooltip" data-placement="top"
@@ -922,7 +911,7 @@
                         </button>
                     </div>
                     <div class="modal-body">
-                        <!-- <button class="btn btn-sm btn-primary modal-print" onclick="printDiv('content-result-extra')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="las la-print"></i> </button> -->
+                        
                         <div class="modal-content-result-extra" id="content-result-extra">
                             <div v-if="emp_data.loader">
                                 <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
@@ -970,54 +959,177 @@
                                 </div>
 
                                 <div class="iq-accordion career-style mat-style  ">
-                                    <!-- <div class="iq-card iq-accordion-block accordion-active">
+                                    <div class="iq-card iq-accordion-block accordion-active" id="ot-summary">
                                        <div class="active-mat clearfix">
                                           <div class="container-fluid">
                                              <div class="row">
-                                                <div class="col-sm-12"><a class="accordion-title"><span class="header-title">  Section Wise Summary </span> </a></div>
+                                                <div class="col-sm-12"><a class="accordion-title"><span class="header-title">  Department/Section Wise Summary </span> </a></div>
                                              </div>
                                           </div>
                                        </div>
                                        <div class="accordion-details">
                                           <div class="panel-body table-responsive pb-0">
-                                            <table class="table table-striped table-bordered">
+                                            <table class="table table-bordered">
                                               <thead class="table-success">
                                                  <tr>
-                                                    
                                                     <th class="sticky-head" scope="col">Department</th>
-                                                    <th class="sticky-head" scope="col">Section</th>
                                                     <th class="sticky-head" scope="col">4 > 5</th>
                                                     <th class="sticky-head" scope="col">5 - 6</th>
                                                     <th class="sticky-head" scope="col">6 - 7</th>
                                                     <th class="sticky-head" scope="col">8 ∞ </th>
-                                                    <th class="sticky-head" scope="col">Total&nbsp;Employees</th>
+                                                    <th class="sticky-head" scope="col" width="10">Total&nbsp;Employees</th>
                                                  </tr>
                                               </thead>
                                               <tbody>
-                                                <tr v-for="(emp,key) in emp_data.data.sub_section_summary">
-                                                    
-                                                    <td>{{ emp.department_name }}</td>
-                                                    
-                                                    <td>{{ emp.sub_section_name }}</td>
-                                                    <td>{{ emp.greater_than_four }}</td>
-                                                    <td>{{ emp.five_to_six }}</td>
-                                                    <td>{{ emp.six_to_seven }}</td>
-                                                    <td>{{ emp.eight_plus }}</td>
-                                                    <td>{{ emp.total_emp }}</td>
+                                                <template v-for="(dep_emp,key) in emp_data.data.department_summary">
+                                                    <tr class="dept-title cursor-pointer text-primary" :class="dep_emp.section_status == 1?'bg-custom':''">
+                                                        <td>
+                                                            <a href="#ot-details" @click="getSeeEmployeeList(dep_emp.department_name,'department_id', [dep_emp.data.department_id], 'all')">
+                                                                {{ dep_emp.department_name }}
+                                                            </a>
+                                                            
+                                                        </td>
+                                                        <td>
+                                                            <a href="#ot-details" v-if="dep_emp.data.greater_than_four > 0" @click="getSeeEmployeeList(dep_emp.department_name, 'department_id',[dep_emp.data.department_id], '4')">
+                                                                {{ dep_emp.data.greater_than_four }}
+                                                            </a>
+                                                            <p class="text-black fwn" v-else>{{ dep_emp.data.greater_than_four }}</p>
+                                                        </td>
+                                                        <td>
+                                                            <a href="#ot-details" v-if="dep_emp.data.five_to_six > 0" @click="getSeeEmployeeList(dep_emp.department_name, 'department_id',[dep_emp.data.department_id], '5')">
+                                                                {{ dep_emp.data.five_to_six }}
+                                                            </a>
+                                                            <p class="text-black fwn" v-else>{{ dep_emp.data.five_to_six }}</p>
+                                                        </td>
+                                                        <td>
+                                                            <a href="#ot-details" v-if="dep_emp.data.six_to_seven > 0" @click="getSeeEmployeeList(dep_emp.department_name, 'department_id',[dep_emp.data.department_id], '6')">
+                                                                {{ dep_emp.data.six_to_seven }}
+                                                            </a>
+                                                            <p class="text-black fwn" v-else>{{ dep_emp.data.six_to_seven }}</p>
+                                                        </td>
+                                                        <td>
+                                                            <a href="#ot-details" v-if="dep_emp.data.eight_plus > 0" @click="getSeeEmployeeList(dep_emp.department_name, 'department_id',[dep_emp.data.department_id], '8')">
+                                                                {{ dep_emp.data.eight_plus }}
+                                                            </a>
+                                                            <p class="text-black fwn" v-else>{{ dep_emp.data.eight_plus }}</p>
+                                                        </td>
+                                                        
+                                                        <td>
+                                                            <a href="#ot-details" @click="getSeeEmployeeList(dep_emp.department_name,'department_id', dep_emp.data.department_id, 'all')">
+                                                                {{ dep_emp.data.total_emp }}
+                                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                    <template v-if="dep_emp.section_status == 1" v-for="(section_emp,key) in dep_emp.section_info">
+                                                        <tr class="sec-title cursor-pointer text-primary" :class="section_emp.sub_section_status == 1?'bg-default':''">
+                                                            <td>
+                                                                <a href="#ot-details" @click="getSeeEmployeeList(section_emp.section_name,'section_id', [section_emp.data.section_id], 'all')">
+                                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {{ section_emp.section_name }} <span v-if="section_emp.sub_section_status == 1"> (Sub -Total) </span>
+                                                                </a>
+                                                                
+                                                            </td>
+                                                            <td>
+                                                                <a href="#ot-details" v-if="section_emp.data.greater_than_four > 0" @click="getSeeEmployeeList(section_emp.section_name,'section_id', [section_emp.data.section_id], '4')">
+                                                                    {{ section_emp.data.greater_than_four }}
+                                                                </a>
+                                                                <p class="text-black fwn" v-else>{{ section_emp.data.greater_than_four }}</p>
+                                                            </td>
+                                                            <td>
+                                                                <a href="#ot-details" v-if="section_emp.data.five_to_six > 0" @click="getSeeEmployeeList(section_emp.section_name,'section_id', [section_emp.data.section_id], '5')">
+                                                                    {{ section_emp.data.five_to_six }}
+                                                                </a>
+                                                                <p class="text-black fwn" v-else>{{ section_emp.data.five_to_six }}</p>
+                                                            </td>
+                                                            <td>
+                                                                <a href="#ot-details" v-if="section_emp.data.six_to_seven > 0" @click="getSeeEmployeeList(section_emp.section_name,'section_id', [section_emp.data.section_id], '6')">
+                                                                    {{ section_emp.data.six_to_seven }}
+                                                                </a>
+                                                                <p class="text-black fwn" v-else>{{ section_emp.data.six_to_seven }}</p>
+                                                            </td>
+                                                            <td>
+                                                                <a href="#ot-details" v-if="section_emp.data.eight_plus > 0" @click="getSeeEmployeeList(section_emp.section_name,'section_id', [section_emp.data.section_id], '8')">
+                                                                    {{ section_emp.data.eight_plus }}
+                                                                </a>
+                                                                <p class="text-black fwn" v-else>{{ section_emp.data.eight_plus }}</p>
+                                                            </td>
+                                                            <td>
+                                                                <a href="#ot-details" @click="getSeeEmployeeList(section_emp.section_name,'section_id', [section_emp.data.section_id], 'all')">
+                                                                    {{ section_emp.data.total_emp }}
+                                                                </a>
+                                                            </td>
+                                                        </tr>
+                                                        <template v-if="section_emp.sub_section_status == 1" v-for="(subsection_emp,key) in section_emp.sub_suction_info">
+                                                            <tr >
+                                                                <td class="cursor-pointer text-primary">
+                                                                    <a href="#ot-details" @click="getSeeEmployeeList(section_emp.section_name+' > '+subsection_emp.sub_section_name,'sub_section_id', [subsection_emp.sub_section_id], 'all', section_emp.data.section_id)">
+                                                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {{ subsection_emp.sub_section_name }}
+                                                                    </a>
+                                                                </td>
+                                                                <td>
+                                                                    <a href="#ot-details" v-if="subsection_emp.greater_than_four > 0" @click="getSeeEmployeeList(section_emp.section_name+' > '+subsection_emp.sub_section_name,'sub_section_id', [subsection_emp.sub_section_id], '4', section_emp.data.section_id)">
+                                                                        {{ subsection_emp.greater_than_four }}
+                                                                    </a>
+                                                                    <p class="text-black fwn" v-else>{{ subsection_emp.greater_than_four }}</p>
+                                                                </td>
+                                                                <td>
+                                                                    <a href="#ot-details" v-if="subsection_emp.five_to_six > 0" @click="getSeeEmployeeList(section_emp.section_name+' > '+subsection_emp.sub_section_name,'sub_section_id', [subsection_emp.sub_section_id], '5', section_emp.data.section_id)">
+                                                                        {{ subsection_emp.five_to_six }}
+                                                                    </a>
+                                                                    <p class="text-black fwn" v-else>{{ subsection_emp.five_to_six }}</p>
+                                                                </td>
+                                                                <td>
+                                                                    <a href="#ot-details" v-if="subsection_emp.six_to_seven > 0" @click="getSeeEmployeeList(section_emp.section_name+' > '+subsection_emp.sub_section_name,'sub_section_id', [subsection_emp.sub_section_id], '6', section_emp.data.section_id)">
+                                                                        {{ subsection_emp.six_to_seven }}
+                                                                    </a>
+                                                                    <p class="text-black fwn" v-else>{{ subsection_emp.six_to_seven }}</p>
+                                                                </td>
+                                                                <td>
+                                                                    <a href="#ot-details" v-if="subsection_emp.eight_plus > 0" @click="getSeeEmployeeList(section_emp.section_name+' > '+subsection_emp.sub_section_name,'sub_section_id', [subsection_emp.sub_section_id], '8', section_emp.data.section_id)">
+                                                                        {{ subsection_emp.eight_plus }}
+                                                                    </a>
+                                                                    <p class="text-black fwn" v-else>{{ subsection_emp.eight_plus }}</p>
+                                                                </td>
+                                                                <td>
+                                                                    <a href="#ot-details" @click="getSeeEmployeeList(section_emp.section_name+' > '+subsection_emp.sub_section_name,'sub_section_id', [subsection_emp.sub_section_id], 'all', section_emp.data.section_id)">
+                                                                        {{ subsection_emp.total_emp }}
+                                                                    </a>
+                                                                </td>
+                                                            </tr>
+                                                        </template>
+                                                    </template>
+
+                                                </template>
+                                                <tr v-if="emp_data.data.department_summary.length === 0">
+                                                    <td class="text-center" colspan="6">No data found!</td>
                                                 </tr>
-                                                <tr v-if="emp_data.data.sub_section_summary.length === 0">
-                                                    <td class="text-center" colspan="7">No data found!</td>
+                                                <tr v-else>
+                                                    <td class="text-center fwb" colspan="5">Total</td>
+                                                    <td class="fwb text-success">
+                                                        <a href="#ot-details" @click="getSeeAllEmployeeList()">
+                                                            {{ emp_data.data.summary.total_emp }}
+                                                        </a>
+                                                    </td>
                                                 </tr>
                                               </tbody>
                                            </table>
                                           </div>
                                        </div>
-                                    </div> -->
-                                    <div class="iq-card iq-accordion-block accordion-active">
+                                    </div>
+                                    <div class="iq-card iq-accordion-block accordion-active" id="ot-details">
                                        <div class="active-mat clearfix">
                                           <div class="container-fluid">
                                              <div class="row">
-                                                <div class="col-sm-12"><a class="accordion-title"><span class="header-title">  All Details </span> </a></div>
+                                                <div class="col-sm-12">
+                                                    
+                                                    <a class="accordion-title">
+                                                        <span class="header-title">Details - {{ ot_emp_data.name }}</span>
+                                                    </a> 
+                                                    <h4 class="text-center d-inline">Total Employees: {{ ot_emp_data.total_emp }}</h4>
+                                                    &nbsp; &nbsp; &nbsp;
+                                                    <a class="view" data-toggle="tooltip" data-placement="top" title="" data-original-title="Back to summary" href="#ot-summary">
+                                                        <i class="las la-chevron-up"></i>
+                                                    </a>
+                                                </div>
                                              </div>
                                           </div>
                                        </div>
@@ -1047,25 +1159,32 @@
                                                  </tr>
                                               </thead>
                                               <tbody>
-                                                <tr v-for="(emp,key) in emp_data.data.values">
-                                                    <td>{{ ++key }}</td>
-                                                    <td>{{ emp.unit_name }}</td>
-                                                    <td>
-                                                        <a class="text-success" @click="onClickJobCard(emp.associate_id, emp_data.data.year_month)">{{ emp.associate_id }}</a>
+                                                <tr v-if="ot_emp_data.loader">
+                                                    <td colspan="12" class="text-center">
+                                                        <img :src="base_url+'/images/loader.gif'" alt="">
                                                     </td>
-                                                    <td>{{ emp.as_name }}</td>
-                                                    <td>{{ emp.department_name }}</td>
-                                                    <td>{{ emp.section_name }}</td>
-                                                    <td>{{ emp.sub_section_name }}</td>
-                                                    <td>{{ emp.floor_name }}</td>
-                                                    <td>{{ emp.line_name }}</td>
-                                                    <td>{{ emp.total_days }}</td>
-                                                    <td>{{ emp.ot_hours_clock }}</td>
-                                                    <td>{{ emp.more_than_ot_clock }}</td>
                                                 </tr>
-                                                <tr v-if="emp_data.data.values.length === 0">
-                                                    <td class="text-center" colspan="12">No data found!</td>
-                                                </tr>
+                                                <template v-else>
+                                                    <tr v-for="(emp,key) in ot_emp_data.values">
+                                                        <td>{{ ++key }}</td>
+                                                        <td>{{ emp.unit_name }}</td>
+                                                        <td>
+                                                            <a class="text-success" @click="onClickJobCard(emp.associate_id, emp_data.data.year_month)">{{ emp.associate_id }}</a>
+                                                        </td>
+                                                        <td>{{ emp.as_name }}</td>
+                                                        <td>{{ emp.department_name }}</td>
+                                                        <td>{{ emp.section_name }}</td>
+                                                        <td>{{ emp.sub_section_name }}</td>
+                                                        <td>{{ emp.floor_name }}</td>
+                                                        <td>{{ emp.line_name }}</td>
+                                                        <td>{{ emp.total_days }}</td>
+                                                        <td>{{ emp.ot_hours_clock }}</td>
+                                                        <td>{{ emp.more_than_ot_clock }}</td>
+                                                    </tr>
+                                                    <tr v-if="ot_emp_data.values.length === 0">
+                                                        <td class="text-center" colspan="12">No data found!</td>
+                                                    </tr>
+                                                </template>
                                               </tbody>
                                            </table>
                                           </div>
@@ -1140,6 +1259,12 @@ export default {
             category: 'date',
             year_month: '',
             data:[]
+        },
+        ot_emp_data:{
+            loader: true,
+            name:'All',
+            total_emp:0,
+            values:[]
         }
     };
   },
@@ -1194,8 +1319,8 @@ export default {
         })
         .then(response => {
             if(response.data.type == 'success'){
-                this.emp_data.loader = false;
                 this.emp_data.data = response.data.values;
+                this.getSeeAllEmployeeList();
             }else{
                 $.notify(response.data.message, response.data.type)
             }
@@ -1397,6 +1522,39 @@ export default {
         a.click();
         setTimeout(function() {window.URL.revokeObjectURL(url);},0);
     },
+    async getSeeEmployeeList(name, category, category_id, hours, ref_category=null){
+        this.ot_emp_data.loader = true;
+        this.ot_emp_data.name = name;
+        let data = {};
+        data.values = JSON.parse(JSON.stringify(this.emp_data.data.values));
+        data.category = category;
+        data.category_id = category_id;
+        data.hours = hours;
+        data.ref_category = ref_category;
+        
+        await axios.post(this.base_url+'/production/filter-ot-data-employee', data)
+        .then(response => {
+            if(response.data.type === 'success'){
+                this.ot_emp_data.values = response.data.values.data;
+                this.ot_emp_data.total_emp = response.data.values.total_emp;
+                this.ot_emp_data.loader = false;
+            }else{
+                $.notify(response.data.message, response.data.type)
+            }
+        })
+        .catch(error => {
+            console.log(error)
+        })
+    },
+    getSeeAllEmployeeList(){
+        let details_data = JSON.parse(JSON.stringify(this.emp_data.data));
+        this.ot_emp_data = {
+            'loader': false,
+            'name':'All',
+            'total_emp': details_data.summary.total_emp,
+            'values': details_data.values,
+        };
+    }
   },
   mounted(){
     // this.loadAttendanceInfo()
@@ -1405,6 +1563,9 @@ export default {
 </script>
 
 <style scoped>
+    html {
+      scroll-behavior: smooth;
+    }
     .table-bordered thead th, .table-bordered thead td {
         padding: 7px;
     }
@@ -1455,5 +1616,16 @@ export default {
         top: -16px;
         background: black;
         z-index:5;
+    }
+    .bg-custom{
+        background: #d5edf0;
+    }
+    .dept-title{
+        text-align: left;
+        font-weight: bold;
+    }
+    .sec-title{
+        font-weight: 600;
+        color: #2995e2 !important
     }
 </style>

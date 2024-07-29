@@ -800,6 +800,10 @@ class ReportBuilderController extends Controller
                     $total_avg_width = number_format((collect($clrWiseInspections)->where('inv_width', '!=', '')->sum('inv_width')/$total_inspected_rolls),2,'.','');
                 }
 
+                if ((float)$tActWidth == 0 && (float)$total_avg_width == 0) {
+                    throw new UserDisplayableException('Either actual width or supplier width is missing on initial inventory headcut option. Please mention atleast one for further proceed.');
+                }
+
                 $total_point = number_format(($total_defect_points * 3600) / ($total_inspected_yds * $total_avg_width),2,'.','');
 
                 $defect_points = DB::table('mbm_store_inventory.st_defect_point')

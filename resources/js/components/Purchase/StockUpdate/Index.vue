@@ -63,7 +63,7 @@
                                         <template v-if="productList.length > 0">
                                             <template v-for="(item,i) in productList">
                                                 <tr :key="i">
-                                                    <td class="text-center" style="font-size: 10px;">{{ ++i }}</td>
+                                                    <td class="text-center" style="font-size: 10px;">{{ parseInt(current_page*100)+parseInt(i+1) }}</td>
                                                     <!-- <td class="text-center" style="font-size: 10px;">{{ (i*100)+(j+1) }}</td> -->
                                                     <td style="font-size: 10px;" class="text-center">{{ item.category_name }}</td>
                                                     <td style="font-size: 10px;" class="text-center">{{ item.sub_category_name }}</td>

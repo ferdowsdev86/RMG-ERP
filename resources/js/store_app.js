@@ -27,6 +27,9 @@ Vue.component(VueBarcode.name, VueBarcode);
 
 import mixin from "./plugins/mixin.js";
 
+window.eventBus = new Vue()
+
+
 // role and permissions
 let permissionsMetaContent = document.querySelector('meta[name="permissions"]');
 if (permissionsMetaContent != undefined) {

@@ -117,10 +117,15 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/fabric-inspection-data', 'FabricInspectionController@dataTable');
         Route::get('/fabric-inspection-new', 'FabricInspectionController@new');
         Route::get('/fabric-inspection-entry', 'FabricInspectionController@inspectionEntry');
+        Route::get('/fabric-inspection-group-entry', 'FabricInspectionController@inspectionGroupEntry');
         Route::get('/fabric-inspection-excel', 'FabricInspectionController@inspectionExcel');
+        Route::get('/fabric-inspection-excel-by-grp', 'FabricInspectionController@inspectionExcelByGrp');
         Route::post('/fabric-inspection-bulk-store', 'FabricInspectionController@inspectionBulkStore');
+        Route::post('/fabric-inspection-bulk-store-by-grp', 'FabricInspectionController@inspectionBulkStoreByGrp');
         Route::post('/fabric-inspection-additional-info-update', 'FabricInspectionController@additional_info_update');
+        Route::post('/fabric-inspection-additional-info-update-by-grp', 'FabricInspectionController@additional_info_update_by_grp');
         Route::get('/fabric-inspection-additional-info-get', 'FabricInspectionController@additional_info_get');
+        Route::get('/fabric-inspection-additional-info-get-by-grp', 'FabricInspectionController@additional_info_get_by_grp');
         Route::patch('fabric-inspection-style-update/{id}', 'FabricInspectionController@styleUpdate');
 
         Route::get('/fabric-inspection-create/{id}', 'FabricInspectionController@insCreate');

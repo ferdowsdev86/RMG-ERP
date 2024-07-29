@@ -29,4 +29,5 @@ Vue.component('store-loan-issue-create', require('./../components/Store/Issue/Lo
 Vue.component('store-loan-receive-create', require('./../components/Store/Receive/LoanCreate.vue').default);
 Vue.component('store-loan-issue-show', require('./../components/Store/Issue/LoanShow.vue').default);
 Vue.component('store-loan-stock-list', require('./../components/Store/StoreLoanStockList.vue').default);
+Vue.component('MCheckbox', require('./../components/Store-Inventory/fabric_inspection/MCheckbox').default);
 

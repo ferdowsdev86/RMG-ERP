@@ -92,6 +92,7 @@ class GateIn2InventoryController extends Controller
                 
                 $data = DB::table("mbm_store_inventory.st_inspection_fabric as f")
                             ->select(
+                                "gi.package",
                                 "f.inspection_id",
                                 "f.gi_child_id",
                                 // "sup.sup_name",
@@ -249,6 +250,7 @@ class GateIn2InventoryController extends Controller
                             'stl_no' => $a->stl_no,
                             'pi_no' => '-',
                             'gate_code' => '-',
+                            'package' => '-',
                             'stock' => 'Yes',
                             'inventory_qty' => $a->qty,
                             'stock_qty' => $a->stock??0,

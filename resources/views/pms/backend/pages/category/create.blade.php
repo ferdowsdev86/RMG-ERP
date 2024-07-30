@@ -138,7 +138,7 @@
 										<div class="col-md-4 ledgers-div inventory-div">
 											<label for="inventory_account_id"><strong><span id="inventory-title">Inventory Accounts</span>:<span class="text-danger">&nbsp;*</span></strong></label>
 											<div class="input-group input-group-md mb-3 d-">
-												<select name="inventory_account_id" id="inventory_account_id" class="form-control select-me rounded" data-selected="{{ request()->has('fixed-assets') ? $accountDefaultSettings['fixed_asset_account'] : (request()->has('cwip') ? $accountDefaultSettings['cwip_account'] : $accountDefaultSettings['inventory_account']) }}">
+												<select name="inventory_account_id" id="inventory_account_id" class="form-control select-me rounded picker-false selectpicker" data-live-search="true" data-selected="{{ request()->has('fixed-assets') ? $accountDefaultSettings['fixed_asset_account'] : (request()->has('cwip') ? $accountDefaultSettings['cwip_account'] : $accountDefaultSettings['inventory_account']) }}">
 													{!! $chartOfAccountsOptions !!}
 												</select>
 											</div>
@@ -147,7 +147,7 @@
 										<div class="col-md-4 ledgers-div consumption-div">
 											<label for="cogs_account_id"><strong>{{ __('Consumption Account') }}:</strong></label>
 											<div class="input-group input-group-md mb-3 d-">
-												<select name="cogs_account_id" id="cogs_account_id" class="form-control select-me rounded" data-selected="{{ $accountDefaultSettings['cogs_account'] }}">
+												<select name="cogs_account_id" id="cogs_account_id" class="form-control select-me rounded picker-false selectpicker" data-live-search="true" data-selected="{{ $accountDefaultSettings['cogs_account'] }}">
 													{!! $chartOfAccountsOptions !!}
 												</select>
 											</div>
@@ -156,7 +156,7 @@
 										<div class="col-md-4 ledgers-div asset-div">
 											<label for="cwip_asset_account_id"><strong>{{ __('Asset Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
 											<div class="input-group input-group-md mb-3 d-">
-												<select name="cwip_asset_account_id" id="cwip_asset_account_id" class="form-control select-me rounded" data-selected="{{ $accountDefaultSettings['cwip_asset_account'] }}">
+												<select name="cwip_asset_account_id" id="cwip_asset_account_id" class="form-control select-me rounded picker-false selectpicker" data-live-search="true" data-selected="{{ $accountDefaultSettings['cwip_asset_account'] }}">
 													{!! $chartOfAccountsOptions !!}
 												</select>
 											</div>
@@ -233,7 +233,8 @@
 <script type="text/javascript">
     $(document).ready(function() {
         $.each($('.select-me'), function(index, val) {
-            $(this).select2().val($(this).attr('data-selected')).trigger("change");
+            //$(this).select2().val($(this).attr('data-selected')).trigger("change");
+            $(this).val($(this).attr('data-selected')).trigger("change");
         });
     });
 

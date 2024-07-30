@@ -253,7 +253,7 @@ class BillingMasterController extends BaseController
 
                 // $row[] = $value->invoice_file ? '<a href="' . asset($value->invoice_file) . '" target="_blank" class="btn btn-primary btn-xs"><i class="las la-file-invoice"></i></a>' : '';
                 // $row[] = $value->vat_file ? '<a href="' . asset($value->vat_file) . '" target="_blank" class="btn btn-success btn-xs"><i class="las la-file-invoice"></i></a>' : '';
-                if(auth()->user()->canany(['Bill Edit']))
+                if(auth()->user()->canany(['Bill Edit','Bill Approval Audit Head','Bill Approval Audit']))
                 {
                     $row[] = action_button($action);//custom helper function for action button
                 }

@@ -111,7 +111,7 @@
                                 <th class="bg-primary text-white">Status</th>
                                 <th class="bg-primary text-white">Audited By</th>
                                 <th class="bg-primary text-white">Payment Status</th>
-                                @if(auth()->user()->canany(['Bill Edit']))
+                                @if(auth()->user()->canany(['Bill Edit','Bill Approval Audit Head','Bill Approval Audit']))
                                 <th class="bg-primary text-white">Action</th>
                                 @endif
                             </tr>
@@ -664,7 +664,7 @@ $(document).ready(function(){
             }
         },
         "columnDefs": [{
-                @if(auth()->user()->canany(['Bill Edit']))
+                @if(auth()->user()->canany(['Bill Edit','Bill Approval Audit Head','Bill Approval Audit']))
                 "targets": [0,1,2,3,4,5,6,7,8,9,10,11,12,13],
                 @else
                 "targets": [0,1,2,3,4,5,6,7,8,9,10,11,12,12],
@@ -672,7 +672,7 @@ $(document).ready(function(){
                 "orderable": false,
             },
             {
-                @if(auth()->user()->canany(['Bill Edit']))
+                @if(auth()->user()->canany(['Bill Edit','Bill Approval Audit Head','Bill Approval Audit']))
                 "targets": [0,1,2,3,4,5,9,10,11,12,13],
                 @else
                 "targets": [0,1,2,3,4,5,9,10,11,12],
@@ -744,7 +744,7 @@ $(document).ready(function(){
                 "orientation": "landscape", //portrait
                 "pageSize": "A4", //A3,A5,A6,legal,letter
                 "exportOptions": {
-                    @if(auth()->user()->canany(['Bill Edit']))
+                    @if(auth()->user()->canany(['Bill Edit','Bill Approval Audit Head','Bill Approval Audit']))
                     columns: ':visible:not(:eq(13))'
                     @else
                     columns: function (index, data, node) {
@@ -769,7 +769,7 @@ $(document).ready(function(){
                 "title": "{{ $title }}",
                 "filename": "{{ strtolower(str_replace(' ','-',$title)) }}",
                 "exportOptions": {
-                    @if(auth()->user()->canany(['Bill Edit']))
+                    @if(auth()->user()->canany(['Bill Edit','Bill Approval Audit Head','Bill Approval Audit']))
                     columns: ':visible:not(:eq(13))'
                     @else
                     columns: function (index, data, node) {
@@ -785,7 +785,7 @@ $(document).ready(function(){
                 "title": "{{ $title }}",
                 "filename": "{{ strtolower(str_replace(' ','-',$title)) }}",
                 "exportOptions": {
-                    @if(auth()->user()->canany(['Bill Edit']))
+                    @if(auth()->user()->canany(['Bill Edit','Bill Approval Audit Head','Bill Approval Audit']))
                     columns: ':visible:not(:eq(13))'
                     @else
                     columns: function (index, data, node) {
@@ -803,7 +803,7 @@ $(document).ready(function(){
                 "orientation": "landscape", //portrait
                 "pageSize": "A4", //A3,A5,A6,legal,letter
                 "exportOptions": {
-                    @if(auth()->user()->canany(['Bill Edit']))
+                    @if(auth()->user()->canany(['Bill Edit','Bill Approval Audit Head','Bill Approval Audit']))
                     columns: ':visible:not(:eq(13))'
                     @else
                     columns: function (index, data, node) {

@@ -514,6 +514,7 @@ export default {
                 });
         },
         async exportData(type) {
+            $(".app-loader").show();
             const dataUrl = window.location.origin + this.dataUrl;
             let params = {};
             if(type == 'print'){
@@ -527,6 +528,7 @@ export default {
                     params: params
                 })
                 .then((res) => {
+                    $(".app-loader").hide();
                     // console.log("res", res);
                     if (res.data.download) {
                         window.open(res.data.download, '_blank');
@@ -540,6 +542,7 @@ export default {
                     }
                 })
                 .catch((err) => {
+                    $(".app-loader").hide();
                     console.log(err);
                 });
         },

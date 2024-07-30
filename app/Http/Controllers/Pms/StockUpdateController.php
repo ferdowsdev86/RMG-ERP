@@ -107,7 +107,7 @@ class StockUpdateController extends Controller
         try {
             $hr_unit_id = $request->hr_unit_id;
             $warehouse_id = $request->hr_warehouse_id;
-            $products = collect($request->products)->where('qty','>',0)->where('status',true)->all();
+            $products = collect($request->products)->where('qty','>=',0)->where('status',true)->all();
             if(count($products) > 0)
             {
                 $counter = 0;

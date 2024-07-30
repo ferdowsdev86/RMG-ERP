@@ -67,7 +67,23 @@ class SalesContractController extends Controller
             }else{
                 $queryList->where('lsa_status', 0);
             }
-            $order = $queryList->count();
+            $maxLcNo = $queryList->orderBy('id','desc')->pluck('lc_contract_no')->first();
+            $unitName = strtoupper(unit_by_id()[$request->unit_id]['hr_unit_name'])??"MBM";
+            $lsa = '';
+            $unitName = substr($unitName,0,3);
+            if(isset($request->lsa_status) && $request->lsa_status == 1){
+                $lsa = 'ARAL';
+                $replaces = ['LEV',$unitName, date('Y'), $lsa, '/'];
+            }else{
+                $replaces = ['LEV',$unitName, date('Y'), '/'];
+            }
+            $repNo = str_replace($replaces, '', $maxLcNo);
+            
+            if(is_numeric($repNo)){
+                $order = (int)$repNo;
+            }else{
+                $order = $queryList->count();
+            }
         }else{
             $orderList = SalesContract::where("hr_unit_id", $request->unit_id)
             ->where("mr_buyer_b_id", $request->b_id)

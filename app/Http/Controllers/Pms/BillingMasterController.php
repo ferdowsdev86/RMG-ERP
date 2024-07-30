@@ -70,7 +70,7 @@ class BillingMasterController extends BaseController
             if (!empty($request->bill_to_date)) {
                 $this->model->setBillToDate($request->bill_to_date);
             }
-            if ($request->status >= 0) {
+            if ($request->status >= 0 && $request->status !== null) {
                 $this->model->setStatus($request->status);
             }
             if (!empty($request->payment_status)) {

@@ -183,7 +183,7 @@ class BillingMaster extends BaseModel
         if (!empty($this->_bill_from_date) && !empty($this->_bill_to_date)) {
             $query->whereBetween('bill_date', [$this->_bill_from_date,$this->_bill_to_date]);
         }
-        if (!empty($this->_status)) {
+        if ($this->_status >= 0) {
             $query->where('status', $this->_status);
         }
         if (!empty($this->_payment_status)) {

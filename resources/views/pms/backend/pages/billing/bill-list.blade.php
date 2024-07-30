@@ -210,6 +210,7 @@
                                         <th class="text-center type_service d-none">Category</th>
                                         <th class="text-center">Amount (BDT)</th>
                                         <th class="text-center">Vat (BDT)</th>
+                                        <th class="text-center">Transport Cost (BDT)</th>
                                         <th class="text-center">Subtotal (BDT)</th>
                                         <th class="text-center type_regular">
                                             <div class="custom-control custom-checkbox">
@@ -227,6 +228,7 @@
                                         <td colspan="5" class="text-right total_text"><b>Total</b></td>
                                         <td class="p-0 bg-white"><input type="text" name="sub_total_amount" id="sub_total_amount" readonly placeholder="0.00" class="form-control text-right custom-input"></td>
                                         <td class="p-0 bg-white"><input type="text" name="vat_amount" id="vat_amount" readonly placeholder="0.00" class="form-control text-right custom-input"></td>
+                                        <td class="p-0 bg-white"><input type="text" name="transport_cost" id="transport_cost" readonly placeholder="0.00" class="form-control text-right custom-input"></td>
                                         <td class="p-0 bg-white"><input type="text" name="bill_amount" id="bill_amount" readonly placeholder="0.00" class="form-control text-right custom-input"></td>
                                         <td class="type_regular"></td>
                                     </tr>
@@ -966,6 +968,7 @@ function UploadPOAttachment(element){
                         </td>
                         <td class="text-right sub_total_amount">${grn.total_price}</td>
                         <td class="text-right vat_amount">${grn.vat}</td>
+                        <td class="text-right transport_cost">${parseFloat(grn.transport_cost||'0.00')}</td>
                         <td class="text-right bill_amount">${grn.gross_price}</td>
                         <td class="text-center">
                             <div class="custom-control custom-checkbox">
@@ -1117,6 +1120,7 @@ function getPoGrnList(po_id)
     $('#billModal table #sub_total_amount').val('0');
     $('#billModal table #vat_amount').val('0');
     $('#billModal table #bill_amount').val('0');
+    $('#billModal table #transport_cost').val('0');
 
     $.ajax({
         url: "{{url('pms/billing-audit/grn_list')}}/"+po_id,
@@ -1148,6 +1152,7 @@ function getPoGrnList(po_id)
                                 </td>
                                 <td class="text-right sub_total_amount">${grn.total_price}</td>
                                 <td class="text-right vat_amount">${grn.vat}</td>
+                                <td class="text-right transport_cost">${parseFloat(grn.transport_cost||'0.00')}</td>
                                 <td class="text-right bill_amount">${grn.gross_price}</td>
                                 <td class="text-center">
                                     <div class="custom-control custom-checkbox">
@@ -1215,6 +1220,7 @@ function sum_bill_amount(){
 
     let sub_total_amount = 0;
     let vat_amount = 0;
+    let transport_cost = 0;
     let total_bill_amount = 0;
     $('.sub_total_amount').each(function() {
         if($(this).closest('tr').find('.select_data').is(":checked"))
@@ -1238,6 +1244,17 @@ function sum_bill_amount(){
         }
     });
     $('#vat_amount').val(parseFloat(vat_amount).toFixed(2));
+    $('.transport_cost').each(function() {
+        if($(this).closest('tr').find('.select_data').is(":checked"))
+        {
+            if ($(this).text() == '') {
+                transport_cost += 0;
+            } else {
+                transport_cost += parseFloat($(this).text());
+            }
+        }
+    });
+    $('#transport_cost').val(parseFloat(transport_cost).toFixed(2));
 
     $('.bill_amount').each(function() {
         if($(this).closest('tr').find('.select_data').is(":checked"))

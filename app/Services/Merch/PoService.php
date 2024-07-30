@@ -250,24 +250,26 @@ class PoService
         $summery = $this->levisSummery($pages);
         // dd($summery);
         $getSeason = $request->season_code;
-        if(strlen($getSeason) == 4){
-            $seasonCode = substr($getSeason, 0, 2);
-            $poSeCode = $seasonCode == 'H1'?1:3;
-            $seasonYear = substr($getSeason, -2);
-            $poSeaon = $seasonYear.$poSeCode;
-            if($poSeaon != $summery['value']['season_code']){
+        if(!auth()->user()->hasRole('Super Admin')){
+            if(strlen($getSeason) == 4){
+                $seasonCode = substr($getSeason, 0, 2);
+                $poSeCode = $seasonCode == 'H1'?1:3;
+                $seasonYear = substr($getSeason, -2);
+                $poSeaon = $seasonYear.$poSeCode;
+                if($poSeaon != $summery['value']['season_code']){
+                    return [
+                        'type' => 'error',
+                        'message' => $poSeaon.' - '.$summery['value']['season_code'].' Mismatch of PO season and style season!',
+                    ];
+                }
+                
+            }else{
                 return [
                     'type' => 'error',
-                    'message' => $poSeaon.' - '.$summery['value']['season_code'].' Mismatch of PO season and style season!',
+                    'message' => 'System could not get PO season!',
                 ];
             }
-        }else{
-            return [
-                'type' => 'error',
-                'message' => 'System could not get PO season!',
-            ];
         }
-        
         if ($summery['type'] == 'error') {
             return $summery;
         }

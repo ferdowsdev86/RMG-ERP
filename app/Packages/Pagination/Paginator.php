@@ -23,7 +23,8 @@ class Paginator
         }
 
         $offset = ($page * $perPage) - $perPage;
-        $count = $query->count();
+        $count = $query->getCountForPagination(); // Ref:Illuminate\Database\Query\Builder@getCountForPagination
+        // $count = $query->count();
         $serial = $offset + 1;
         $data = $query->offset($offset)->limit($perPage)->get()->map(function ($d) use (&$serial) {
             $d->serial = $serial;

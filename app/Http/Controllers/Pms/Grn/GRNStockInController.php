@@ -399,7 +399,7 @@ class GRNStockInController extends Controller
         $request->validate([
             'challan_file' => 'mimes:jpeg,jpg,png,gif,pdf|required',
         ]);
-
+        // dd($request->all());
         DB::beginTransaction();
         $grn = GoodsReceivedNote::with('relPurchaseOrder.relQuotation')->find($request->goods_received_note_id);
         $is_material = $request->is_material;
@@ -427,6 +427,8 @@ class GRNStockInController extends Controller
 
                     $model->is_grn_complete = 'yes';
                     $model->warehouse_id = $wareHouse->id;
+                    $model->transport_cost = $request->transport_cost[$key] ?? 0;
+                    $model->total_amount =  $model->total_amount + $model->transport_cost;
                     if($is_material != 1)
                     {
                         $project = false;
@@ -466,6 +468,12 @@ class GRNStockInController extends Controller
                 if (!empty($grn->challan_file)) {
                     unlink(public_path($grn->challan_file));
                 }
+                $grnItems = DB::table('pms.goods_received_items as gri')
+                ->join('pms.goods_received_items_stock_in as grn','gri.id','grn.goods_received_item_id')
+                ->where('gri.goods_received_note_id',$grn->id)
+                ->get();
+                $grn->gross_price = collect($grnItems)->sum('total_amount');
+                $grn->transport_cost = collect($grnItems)->sum('transport_cost');
                 $grn->grn_status = 1;
                 $grn->grn_by = auth()->user()->id;
                 $grn->grn_date = date('Y-m-d H:i:s');

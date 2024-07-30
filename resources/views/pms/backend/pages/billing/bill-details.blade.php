@@ -14,22 +14,22 @@
         <table class="table table-borderless table-sm" style="width: 100%;">
             <tbody>
                 <tr>
-                    <td style="padding: 0px 5px;"><b>Supplier</b</td>
-                    <td style="padding: 0px 5px;" colspan="3"><b>: </b>{{$bill->supplier->name}}</td>
+                    <td style="padding: 0px 5px;"><b style="font-size:10px !important;">Supplier</b</td>
+                    <td style="padding: 0px 5px;font-size:10px !important;" colspan="3"><b style="font-size:10px !important;">: </b>{{$bill->supplier->name}}</td>
                 </tr>
                 <tr>
-                    <td style="padding: 0px 5px;"><b>Bill No.</b></td>
-                    <td style="padding: 0px 5px;"><b>: </b>{{$bill->bill_no}}</td>
-                    <td style="padding: 0px 5px;text-align: right;"><b>Bill Date:</b</td>
-                    <td style="padding: 0px 5px;text-align: right;">{{date('d-M-Y',strtotime($bill->bill_date))}}</td>
+                    <td style="padding: 0px 5px;font-size:10px !important;"><b  style="font-size:10px !important;">Bill No.</b></td>
+                    <td style="padding: 0px 5px;font-size:10px !important;"><b style="font-size:10px !important;">: </b>{{$bill->bill_no}}</td>
+                    <td style="padding: 0px 5px;font-size:10px !important;text-align: right;"><b style="font-size:10px !important;">Bill Date:</b</td>
+                    <td style="padding: 0px 5px;font-size:10px !important;text-align: right;">{{date('d-M-Y',strtotime($bill->bill_date))}}</td>
                 </tr>
                 <tr>
-                    <td style="padding: 0px 5px;"><b>PO No.</b></td>
-                    <td style="padding: 0px 5px;"><b>: </b><a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" class="font-weight-bold text-primary"
+                    <td style="padding: 0px 5px;font-size:10px !important;"><b style="font-size:10px !important;">PO No.</b></td>
+                    <td style="padding: 0px 5px;font-size:10px !important;"><b style="font-size:10px !important;">: </b><a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" class="font-weight-bold text-primary" style="font-size:10px !important;"
                         data-src="{{route('pms.purchase.order-list.show',$bill->po_id)}}">{{$bill->purchase_order->reference_no}}</a></td>
-                    <td style="padding: 0px 5px;text-align: right;"><b>Requisition No.:</b></td>
-                    <td style="padding: 0px 5px;text-align: right;">{!! rtrim(implode(', ',collect($bill->purchase_order->purchaseOrderRequisitions)->map(function($q){
-                        return '<a href="javascript:void(0)" data-src="'.route('pms.requisition.list.view.show',$q->requisition->id).'" style="text-decoration:none;" class="font-weight-bold text-primary requisition m-1 rounded showRequistion">'. $q->requisition->reference_no .'</a>';
+                    <td style="padding: 0px 5px;font-size:10px !important;text-align: right;"><b style="font-size:10px !important;">Requisition No.:</b></td>
+                    <td style="padding: 0px 5px;font-size:10px !important;text-align: right;">{!! rtrim(implode(', ',collect($bill->purchase_order->purchaseOrderRequisitions)->map(function($q){
+                        return '<a href="javascript:void(0)" data-src="'.route('pms.requisition.list.view.show',$q->requisition->id).'" style="text-decoration:none;font-size:10px !important;" class="font-weight-bold text-primary requisition m-1 rounded showRequistion">'. $q->requisition->reference_no .'</a>';
                     })->all()),', ') !!}</td>
                 </tr>
             </tbody>
@@ -37,22 +37,23 @@
         <table class="table table-bordered table-sm" style="width: 100%;">
             <thead>
                 <tr>
-                    <th style="text-align: center;">SL</th>
+                    <th style="text-align: center;font-size:10px !important;">SL</th>
                     @if($bill->purchase_order->type == 1)
-                    <th style="text-align: center;">GATE Ref. No</th>
-                    <th style="text-align: center;">GRN Ref. No</th>
-                    <th style="text-align: center;">GRN Date</th>
-                    <th style="text-align: center;">Challan No</th>
-                    <th style="text-align: center;">Challan File</th>
-                    <th style="text-align: center;">Challan Qty</th>
-                    <th style="text-align: center;">GRN Qty</th>
+                    <th style="text-align: center;font-size:10px !important;">GATE Ref. No</th>
+                    <th style="text-align: center;font-size:10px !important;">GRN Ref. No</th>
+                    <th style="text-align: center;font-size:10px !important;">GRN Date</th>
+                    <th style="text-align: center;font-size:10px !important;">Challan No</th>
+                    <th style="text-align: center;font-size:10px !important;">Challan File</th>
+                    <th style="text-align: center;font-size:10px !important;">Challan Qty</th>
+                    <th style="text-align: center;font-size:10px !important;">GRN Qty</th>
                     @else
-                    <th style="text-align: center;">Porduct</th>
-                    <th style="text-align: center;">Category</th>
+                    <th style="text-align: center;font-size:10px !important;">Porduct</th>
+                    <th style="text-align: center;font-size:10px !important;">Category</th>
                     @endif
-                    <th style="text-align: center;">Amount (BDT)</th>
-                    <th style="text-align: center;">Vat (BDT)</th>
-                    <th style="text-align: center;">Subtotal (BDT)</th>
+                    <th style="text-align: center;font-size:10px !important;">Amount (BDT)</th>
+                    <th style="text-align: center;font-size:10px !important;">Vat (BDT)</th>
+                    <th style="text-align: center;font-size:10px !important;">Transport Cost (BDT)</th>
+                    <th style="text-align: center;font-size:10px !important;">Subtotal (BDT)</th>
                 </tr>
             </thead>
             <tbody>
@@ -60,17 +61,18 @@
                     @if(!$bill->bill_grn->isEmpty())
                         @foreach ($bill->bill_grn as $key => $grn)
                             <tr>
-                                <td style="text-align: center;">{{$key+1}}</td>
-                                <td style="text-align: center;">{{$grn->reference_no}}</td>
-                                <td style="text-align: center;">{{$grn->grn_status == 1 ? $grn->grn_reference_no : ''}}</td>
-                                <td style="text-align: center;">{{$grn->grn_status == 1 ? date('d-M-Y h:i:s A',strtotime($grn->grn_date)) : ''}}</td>
-                                <td style="text-align: center;">{{$grn->challan}}</td>
-                                <td style="text-align: center;"><a href="{{asset($grn->challan_file)}}" target="_blank" class="btn {{$grn->challan_file ? 'btn-success' : 'btn-secondary' }} btn-sm"><i class="las la-file-invoice"></i></a></td>
-                                <td style="text-align: center;">{{$grn->relGoodsReceivedItems->sum('challan_qty') ?? 0}}</td>
-                                <td style="text-align: center;">{{$grn->grn_status == 1 ? $grn->relGoodsReceivedItems->sum('received_qty') : ''}}</td>
-                                <td style="text-align: right;">{{number_format($grn->total_price,2,'.',',')}}</td>
-                                <td style="text-align: right;">{{number_format($grn->vat,2,'.',',')}}</td>
-                                <td style="text-align: right;">{{number_format($grn->gross_price,2,'.',',')}}</td>
+                                <td style="text-align: center;font-size:10px !important;">{{$key+1}}</td>
+                                <td style="text-align: center;font-size:10px !important;">{{$grn->reference_no}}</td>
+                                <td style="text-align: center;font-size:10px !important;">{{$grn->grn_status == 1 ? $grn->grn_reference_no : ''}}</td>
+                                <td style="text-align: center;font-size:10px !important;">{{$grn->grn_status == 1 ? date('d-M-Y h:i:s A',strtotime($grn->grn_date)) : ''}}</td>
+                                <td style="text-align: center;font-size:10px !important;">{{$grn->challan}}</td>
+                                <td style="text-align: centefont-size:10px !important;r;"><a href="{{asset($grn->challan_file)}}" target="_blank" class="btn {{$grn->challan_file ? 'btn-success' : 'btn-secondary' }} btn-sm"><i class="las la-file-invoice"></i></a></td>
+                                <td style="text-align: center;font-size:10px !important;">{{$grn->relGoodsReceivedItems->sum('challan_qty') ?? 0}}</td>
+                                <td style="text-align: center;font-size:10px !important;">{{$grn->grn_status == 1 ? $grn->relGoodsReceivedItems->sum('received_qty') : ''}}</td>
+                                <td style="text-align: right;font-size:10px !important;">{{number_format($grn->total_price,2,'.',',')}}</td>
+                                <td style="text-align: right;font-size:10px !important;">{{number_format($grn->vat,2,'.',',')}}</td>
+                                <td style="text-align: right;font-size:10px !important;">{{number_format($grn->transport_cost,2,'.',',')}}</td>
+                                <td style="text-align: right;font-size:10px !important;">{{number_format($grn->gross_price,2,'.',',')}}</td>
                             </tr>
                         @endforeach
                     @endif
@@ -78,12 +80,12 @@
                 @if(!$bill->purchase_order->relPurchaseOrderItems->isEmpty())
                     @foreach ($bill->purchase_order->relPurchaseOrderItems as $key => $product)
                         <tr>
-                            <td style="text-align: center;">{{$key+1}}</td>
-                            <td style="text-align: center;">{{$product->relProduct->name}}</td>
-                            <td style="text-align: center;">{{$product->relProduct->category->name}}</td>
-                            <td style="text-align: right;">{{number_format($product->sub_total_price,2,'.',',')}}</td>
-                            <td style="text-align: right;">{{number_format($product->vat,2,'.',',')}}</td>
-                            <td style="text-align: right;">{{number_format($product->total_price,2,'.',',')}}</td>
+                            <td style="text-align: center;font-size:10px !important;">{{$key+1}}</td>
+                            <td style="text-align: center;font-size:10px !important;">{{$product->relProduct->name}}</td>
+                            <td style="text-align: center;font-size:10px !important;">{{$product->relProduct->category->name}}</td>
+                            <td style="text-align: right;font-size:10px !important;">{{number_format($product->sub_total_price,2,'.',',')}}</td>
+                            <td style="text-align: right;font-size:10px !important;">{{number_format($product->vat,2,'.',',')}}</td>
+                            <td style="text-align: right;font-size:10px !important;">{{number_format($product->total_price,2,'.',',')}}</td>
                         </tr>
                     @endforeach
                 @endif
@@ -91,29 +93,32 @@
             </tbody>
             <tfoot>
                 <tr>
-                    <td style="text-align: right;" colspan="{{$bill->purchase_order->type == 1 ? 8 : 3}}"><b>Total </b></td>
-                    <td style="text-align: right;"><b>{{number_format($bill->sub_total_amount,2,'.',',')}}</b></td>
-                    <td style="text-align: right;"><b>{{number_format($bill->vat_amount,2,'.',',')}}</b></td>
-                    <td style="text-align: right;"><b>{{number_format($bill->bill_amount,2,'.',',')}}</b></td>
+                    <td style="text-align: right;font-size:10px !important;" colspan="{{$bill->purchase_order->type == 1 ? 8 : 3}}"><b style="font-size:10px !important;">Total </b></td>
+                    <td style="text-align: right;font-size:10px !important;"><b style="font-size:10px !important;">{{number_format($bill->sub_total_amount,2,'.',',')}}</b></td>
+                    <td style="text-align: right;font-size:10px !important;"><b style="font-size:10px !important;">{{number_format($bill->vat_amount,2,'.',',')}}</b></td>
+                    @if($bill->purchase_order->type == 1)
+                    <td style="text-align: right;font-size:10px !important;"><b style="font-size:10px !important;">{{number_format($bill->transport_cost,2,'.',',')}}</b></td>
+                    @endif
+                    <td style="text-align: right;font-size:10px !important;"><b style="font-size:10px !important;">{{number_format($bill->bill_amount,2,'.',',')}}</b></td>
                 </tr>
             </tfoot>
         </table>
         <table class="table table-borderless table-sm" style="width: 100%;margin-top:120px;">
             <tbody>
                 <tr>
-                    <td style="text-align: center;">
-                        <p>{{$bill->creator->name}}</p>
-                        <p style="width: 200px;border-top:1px dashed black;margin:0 auto;font-weight:bold;">Submitted By</p>
+                    <td style="text-align: center;font-size:10px !important;">
+                        <p style="font-size:10px !important;">{{$bill->creator->name}}</p>
+                        <p style="width: 200px;border-top:1px dashed black;margin:0 auto;font-weight:bold;font-size:10px !important;">Submitted By</p>
                     </td>
 
-                    <td style="text-align: center;">
-                        <p>{{optional($bill->auditor)->name}}</p>
-                        <p style="width: 200px;border-top:1px dashed black;margin:0 auto;font-weight:bold;">Audited By</p>
+                    <td style="text-align: center;font-size:10px !important;">
+                        <p style="font-size:10px !important;">{{optional($bill->auditor)->name}}</p>
+                        <p style="width: 200px;border-top:1px dashed black;margin:0 auto;font-weight:bold;font-size:10px !important;">Audited By</p>
                     </td>
                     @if($bill->audit_hod_id)
-                    <td style="text-align: center;">
-                        <p>{{$bill->auditor_head->name}}</p>
-                        <p style="width: 200px;border-top:1px dashed black;margin:0 auto;font-weight:bold;">Audit HOD</p>
+                    <td style="text-align: center;font-size:10px !important;">
+                        <p style="font-size:10px !important;">{{$bill->auditor_head->name}}</p>
+                        <p style="width: 200px;border-top:1px dashed black;margin:0 auto;font-weight:bold;font-size:10px !important;">Audit HOD</p>
                     </td>
                     @endif
                 </tr>

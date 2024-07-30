@@ -37,7 +37,7 @@ class GoodsReceivedNote extends BaseModel
         'bill_no',
         'bill_date',
         'invoice_file',
-        'vat_file','bill_status','grn_by','grn_date','grn_status'
+        'vat_file','bill_status','grn_by','grn_date','grn_status','transport_cost'
     ];
     protected $dates = [
         'created_at', 'updated_at'

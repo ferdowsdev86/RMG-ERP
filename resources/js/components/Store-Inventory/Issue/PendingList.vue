@@ -52,7 +52,7 @@
                                                 </a>
                                         </template>
                                         <template #item.actions="{ item }">
-                                            <a :href="url+'/store_inventory/store-issue-pending/'+item.id" data-toggle="tooltip" data-placement="top" title="" data-original-title="Issue for Action">
+                                            <a v-if="item.status == 1" :href="url+'/store_inventory/raw-material/issue-pending/'+item.id" data-toggle="tooltip" data-placement="top" title="" data-original-title="Issue for Action">
                                                 <i class="las la-plus-square text-yellow f-25"></i>
                                             </a>
                                         </template>
@@ -128,15 +128,15 @@ export default {
                     filterable: true,
                     divider: true,
                 },
-                {
-                    text: "PO",
-                    value: "po_no",
-                    align: "center",
-                    width: "20%",
-                    filterable: true,
-                    divider: true,
-                    sortable: false
-                },
+                // {
+                //     text: "PO",
+                //     value: "po_no",
+                //     align: "center",
+                //     width: "20%",
+                //     filterable: true,
+                //     divider: true,
+                //     sortable: false
+                // },
                 {
                     text: "Item",
                     value: "item_category",
@@ -180,7 +180,7 @@ export default {
                     sortable: false
                 },
                 {
-                    text: "Approve By",
+                    text: "Review By",
                     value: "approval_name",
                     align: "center",
                     width: "25%",

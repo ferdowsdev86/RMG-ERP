@@ -43,7 +43,7 @@
                                                     <a type="button" class="btn btn-xs btn-primary text-white article-update" :href="'/store_inventory/requisition/requisition-operation/'+item.id+'?send=requisition'">
                                                         <i class="ace-icon fa fa-eye bigger-120"></i>
                                                     </a>
-                                                    <a v-if="!approvedlist" class="btn btn-xs btn-success text-white" @click="approvalStatus(data, tableData.indexOf(data))"><i class="fa fa-check"></i></a>
+                                                    <!-- <a v-if="!approvedlist" class="btn btn-xs btn-success text-white" @click="reviewRequisition(data, tableData.indexOf(data))"><i class="fa fa-refresh"></i></a> -->
                                                 </td>
                                             </tr>
                                         </tbody>
@@ -101,7 +101,7 @@
                                             <a type="button" class="btn btn-xs btn-primary text-white article-update" :href="'/store_inventory/requisition/requisition-operation/'+item.id+'?send=requisition'">
                                                 <i class="ace-icon fa fa-eye bigger-120"></i>
                                             </a>
-                                            <a v-if="!approvedlist" class="btn btn-xs btn-success text-white" @click="approvalStatus(item, tableData.indexOf(item))"><i class="fa fa-check"></i></a>
+                                            <a v-if="!approvedlist" class="btn btn-xs btn-success text-white" @click="reviewRequisition(item, tableData.indexOf(item))"><i class="fa fa-refresh"></i></a>
                                         </template>
                                     </v-data-table>
                                 </div>
@@ -131,6 +131,119 @@
                 </v-card>
             </v-dialog>
             <!-- delete modal -->
+            <!-- review modal -->
+            <div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common">
+              <div class="modal-dialog modal-lg right-modal-width" role="document" >
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="row w-100">
+                            <div class="col-md-4 d-flex">
+                                <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report" >
+                                <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Order -  {{ requisition_data.order_code }}</h5>
+                            </div>
+                            <div class="col-4 p-0 text-center">
+                                 
+                            </div>
+                            <div class="col-md-4 d-flex justify-content-end">
+                                <!-- <div class="icon-input">
+                                    <input class="form-control float-right" style="width: 250px" type="text" v-model="searchValue" placeholder="Search..." @input="allItemChecked"/>
+                                    <i class="fa fa-search"></i>
+                                </div> -->
+                                <div>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" >
+                                    <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <div class="h-min-400">
+                          <div class="modal-content-result" id="content-result-common">
+                            <div v-if="itemLoading" class="animationLoading">
+                                <div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div>
+                            </div>
+                            <div v-else class="item_section">
+                                <div class="panel">
+                                    <div class="panel-body pl-0 pr-0">
+                                        <div class="table-responsive"  style="max-height: calc(100vh - 190px)">
+                                            <table class="table table-bordered table-hover table-fixed table-head table-fiexed-section " id="itemList">
+                                                <thead class="top_fixed_area">
+                                                    <tr class="text-center active ">
+                                                        <th class="vertical-align" width="120">Item</th>
+                                                        <th class="vertical-align" width="220">Item Description</th>
+                                                        <!-- <th class="vertical-align" width="120">UOM</th> -->
+                                                        <th class="vertical-align" width="100">Article</th>
+                                                        <th class="vertical-align" width="100">Garment Qty</th>
+                                                        <th class="vertical-align" width="80">Receive Qty</th>
+                                                        
+                                                        <th class="vertical-align" width="80">Cutting Percent</th>
+                                                        <th class="vertical-align" width="80">Total Issued</th>
+                                                        <!-- <th class="vertical-align" width="100">Inventory</th> -->
+                                                        <!-- <th class="vertical-align" width="100">Stock</th> -->
+                                                        <th class="vertical-align" width="80">Required Qty</th>
+                                                        <th class="vertical-align" width="100">Requisition Qty</th>
+                                                        <th class="vertical-align" width="80">
+                                                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Consumption">PI Consumption</a>
+                                                        </th>
+                                                        <th class="vertical-align" width="80">
+                                                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Consumption">Approval Consumption</a>
+                                                        </th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody class="xyz-body">
+                                                    
+                                                    <template v-for="value in requisition_data.details">
+                                                        <tr>
+                                                            <td>{{ value.item_name }}</td>
+                                                            <td>{{ value.description }}</td>
+                                                            <td>{{ value.art_name }}</td>
+                                                            <td> 
+                                                                {{ value.garment_qty }}
+                                                            </td>
+                                                            <td> {{ value.receive_qty }}</td>
+                                                            <td>{{ value.cutting_percentage }}</td>
+                                                            <td>{{ value.total_issue_qty }}</td>
+                                                            <td>{{ value.total_require_qty }}</td>
+                                                            
+                                                            <td> {{ value.qty }}</td>
+                                                            <td>{{ value.unit_consumption }}</td>
+                                                            <td class="table-warning">
+                                                                <input type="text" step="any" v-model="value.approved_consumption" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
+                                                            </td>
+                                                        </tr>
+                                                    </template>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                            </div>
+                          </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <div style="display: flex; justify-content: center;">
+                            
+                        </div>
+                        <div style="display: flex; justify-content: center;">
+                            
+                        </div>
+                      <div class="inner_buttons">
+
+                        <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" @click="requisitionUpdate()">
+                         <i class="las la-save"></i> Update
+                        </button>
+                        <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"><i class="las la-times"></i> Cancel </a>
+
+                      </div>
+                    </div>
+                </div>
+              </div>
+            </div>
         </div>
     </div>
     <!-- /.page-content -->
@@ -156,12 +269,14 @@
                 filterDepartmentInput: "",
                 filterInvoiceInput: "",
                 dialogApproval: false,
+                itemLoading: false,
                 // dialog: false,
                 item: {
                     id: "",
                     requisition_no:"",
                     index:""
                 },
+                requisition_data:{},
                 search: "",
                 headers: [
                     {
@@ -173,10 +288,14 @@
                         divider: true,
                         class: "custom-header",
                     },
+                    { text: "Unit", value: "unit_name", align: "center", width: "10%", filterable: true, divider: true },
+                    { text: "Style No", value: "stl_no", align: "center", width: "20%", filterable: true, divider: true },
+                    { text: "Order No", value: "order_code", align: "center", width: "20%", filterable: true, divider: true },
+                    { text: "Qty", value: "requisition_qty", align: "center", width: "20%", filterable: true, divider: true },
                     { text: "Requisition No", value: "requisition_no", align: "center", width: "10%", filterable: true, divider: true },
                     { text: "Requisition Date", value: "requisition_date", align: "center", width: "30%", divider: true, sortable: false },
                     { text: "Status", value: "status", align: "center", width: "10%", divider: true, sortable: false },
-                    { text: "Actions", value: "actions", width: "10%", align: "center", sortable: false, divider: true },
+                    { text: "Actions", value: "actions", width: "15%", align: "center", sortable: false, divider: true },
                 ],
                 tableData: [],
             };
@@ -320,7 +439,63 @@
                 this.item.index = k;
                 console.log(this.item.id);
             },
+            requisitionUpdate(){
+                let count = 0;
+                let msg = '';
+                Object.values(this.requisition_data.details).forEach((item) => {
+                    console.log(parseFloat(item.approved_consumption))
+                    if(parseFloat(item.approved_consumption) == 0)
+                    {
+                        msg = 'Approval Consumption can not be null/empty';
+                        count++;
+                    }
+                });
+                
+                if(count === 0)
+                {
+                    $('.app-loader').show();
+                    axios.post(this.url + "/store_inventory/raw-material/requisition-review-update", this.requisition_data)
+                    .then((response) => {
+                        $('.app-loader').hide();
+                        // console.log(response);
+                        if (response.data.type === "success") {
+                            location.reload();
+                        }
+                        $.notify(response.data.message, response.data.type);
+                    })
+                    .catch((error) => {
+                        $.notify("Something wrong, please try again!", "error");
+                    });
+                }else{
+                    $.notify(msg, "error");
+                }
+            },
+            reviewRequisition(data, k){
+                this.itemLoading = true;
+                $("#right_modal_common").modal('show');
+                this.requisition_data = {};
+                axios.get(this.url+'/store_inventory/raw-material/requisition-review', {
+                    params: {
+                        requisition_no:data.requisition_no
+                    },
+                })
+                .then(response => {
+                    console.log(response.data)
+                    if(response.data.type === 'success'){
+                        this.requisition_data = response.data.value;
+                        setTimeout(() => this.itemLoading = false, 500);
+                    }else{
+                        $.notify(response.data.message, response.data.type);
+                    }
 
+                    
+
+                })
+                .catch(error => {
+                    console.log(error)
+                    this.errors = true;
+                })
+            },
             approvalConfirm() {
                 try {
                     axios

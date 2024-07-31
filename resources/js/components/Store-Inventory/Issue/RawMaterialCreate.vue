@@ -3,7 +3,7 @@
         <div class="panel panel-info border-panel">
             <div class="panel-body">
                 <div class="row">
-                    <div class="col">
+                    <div class="col pb-0">
                         <div class="row mb-1" style="background-color: #eeeeee; border-radius: 5px;">
                             <div class="col-9">
                                 <p><b>BUYER NAME :</b>&nbsp;{{attributes.requisition.buyer_name}}</p>
@@ -292,7 +292,7 @@
 <script>
     import { VueAutosuggest } from "vue-autosuggest";
     export default {
-        name: "storeInventoryIssueCreate",
+        name: "storeRawIssueCreate",
         components: { VueAutosuggest },
         data() {
             return {

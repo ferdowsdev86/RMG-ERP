@@ -1477,7 +1477,7 @@ class StoreIssueController extends Controller
                         'balance_stock' => $stock,
                         'approved_consumption' => $value['approved_consumption'],
                         'order_qty' => $value['garment_qty'],
-                        'qty_seg' => null,
+                        'qty_seg' => [],
                         'requisition_details_id' => $value['id'],
                         'description' => $value['description']??null
                     ];

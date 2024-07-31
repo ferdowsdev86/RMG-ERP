@@ -3787,13 +3787,13 @@
                                                         fields.report_type ===
                                                         'order_details' || fields.report_type === 'order_consumption_monitoring'
                                                     ">
-                                                    <b>Total Order Qty:</b>{{ numberFormat(getData.total_order,0) }}
+                                                    <b>Total Order Qty: </b> {{ numberFormat(getData.total_order,0) }}
                                                 </td>
                                                 <td style="text-align: left" v-if="
                                                         fields.report_type ===
                                                         'shipment_schedule'
                                                     ">
-                                                    <b>Total PO Qty:</b>{{ numberFormat(getData.total_po_qty,0) }}
+                                                    <b>Total PO Qty: </b> {{ numberFormat(getData.total_po_qty,0) }}
                                                 </td>
                                                 <td :style="
                                                         fields.report_type ===
@@ -3801,25 +3801,25 @@
                                                             ? 'text-align: left;'
                                                             : 'text-align: center;'
                                                     ">
-                                                    <b>Total CM:</b>{{
+                                                    <b>Total CM: </b> {{
                                                         getData.total_cm > 0
                                                             ? numberFormat(
-                                                                  getData.total_cm,2
+                                                                  getData.total_cm
                                                               )
                                                             : "0"
                                                     }}
                                                 </td>
                                                 <td style="text-align: center">
-                                                    <b>Total Wash:</b>{{
+                                                    <b>Total Wash: </b> {{
                                                         getData.total_wash > 0
                                                             ? numberFormat(
-                                                                  getData.total_wash,2
+                                                                  getData.total_wash
                                                               )
                                                             : "0"
                                                     }}
                                                 </td>
                                                 <td style="text-align: right">
-                                                    <b>Total Fob:</b>{{getData.total_fob > 0 ? numberFormat(getData.total_fob,2): "0"
+                                                    <b>Total Fob: </b>{{getData.total_fob > 0 ? numberFormat(getData.total_fob): "0"
                                                     }}
                                                 </td>
                                             </tr>
@@ -5065,6 +5065,12 @@ export default {
             //     return 'pcd_date';
             // }else if(text.name === 'ex_factory_date'){
             //     return 'ex_factory_date';
+            }else if(text.name === 'cm'){
+                return 'CM';
+            }else if(text.name === 'smv'){
+                return 'SMV';
+            }else if(text.name === 'cm_smv'){
+                return 'CM/SMV';
             }else if(text.name === 'order_qty' && this.fields.report_type === 'pcd_incorrect'){
                 return 'QTY';
             }else if(text.name === 'total_fob' && this.fields.report_type === 'pcd_incorrect'){

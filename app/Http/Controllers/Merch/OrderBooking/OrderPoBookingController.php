@@ -588,6 +588,7 @@ class OrderPoBookingController extends Controller
             $item_name = '';
             $buyer = '';
             $supplier = '';
+            $garment_qty = 0;
             $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
             $suppliers = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
             if (isset($bookingDetails[$row->mr_booking_id])) {

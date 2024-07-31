@@ -3774,6 +3774,8 @@
                                             fields.report_type ===
                                                 'order_details' ||
                                             fields.report_type ===
+                                                'order_consumption_monitoring' ||
+                                            fields.report_type ===
                                                 'shipment_schedule' ||
                                             fields.report_type ===
                                                 'style_details'
@@ -3783,7 +3785,7 @@
                                             <tr>
                                                 <td style="text-align: left" v-if="
                                                         fields.report_type ===
-                                                        'order_details'
+                                                        'order_details' || fields.report_type === 'order_consumption_monitoring'
                                                     ">
                                                     <b>Total Order Qty:</b>{{ numberFormat(getData.total_order,0) }}
                                                 </td>
@@ -3910,9 +3912,9 @@
                                                     ) in columnSequence"
                                                     :key="key"
                                                     class="capitalize cursor-pointer text-center"
-                                                    @click="sortBy(col.name)">
+                                                    @click="sortBy(col.name)" style="white-space:nowrap;">
                                                     <span v-html="columnName(col)"></span>
-                                                    <span class="dataTables_filter"  v-if="fields.report_type !== 'order_details'">
+                                                    <span class="dataTables_filter"  v-if="fields.report_type !== 'order_details' && fields.report_type !== 'order_consumption_monitoring'">
                                                         <i
                                                             :class="
                                                                 sort.field ===
@@ -3927,7 +3929,8 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <template  v-if="fields.report_type === 'order_details'">
+                                            <template  v-if="fields.report_type === 'order_details' || fields.report_type ===
+                                                'order_consumption_monitoring'">
                                                 <template v-for="(buyer, bkey) in sortedData">
                                                     <tr :key="bkey+'_buyer_'" style="background:#e7ffdd;font-size:11px;" class="sticky-head2"><td :colspan="columnSequence.length"><b>{{buyer[0]?.buyer}}</b></td></tr>
                                                     <template v-for="(d,key) in buyer">
@@ -4383,7 +4386,7 @@ export default {
             washType: [],
             orderSummaryFlag:false,
             center_columns:['unit','order_no','file_no','sales_contract_no','month','year','buyer','brand','product_type','season','pcd_date','ex_factory_date','wash_type','lsa_status'],
-            numeric_columns:['order_qty','cm','wash_cm','total_fob','smv','sah'],
+            numeric_columns:['order_qty','cm','wash_cm','total_fob','smv','sah','costing_consumption','booking_consumption','pi_consumption','issue_consumption'],
             showDetails:false,
             showOrderPODetails:false,
             orderDetailsSummary:{},
@@ -4703,6 +4706,20 @@ export default {
                         //     );
                         // });
                     }
+                    if (this.fields.report_type === "order_consumption_monitoring") {
+                        const filteredData = {};
+
+                        for (const buyer in resultArray) {
+                            const orders = resultArray[buyer].filter(order => {
+                                return Object.values(order).some(orderValue => String(orderValue).includes(this.searchValue));
+                            });
+                            if (orders.length > 0) {
+                                filteredData[buyer] = orders;
+                            }
+                        }
+
+                        resultArray = filteredData;
+                    }
                     if (this.fields.report_type === "shipment_schedule") {
                         resultArray = resultArray.filter((item) => {
                             return (
@@ -4786,7 +4803,7 @@ export default {
                     }
                 }
                 $(".app-loader").hide();
-                if (this.fields.report_type === "order_details") {
+                if (this.fields.report_type === "order_details" || this.fields.report_type === "order_consumption_monitoring") {
                     return resultArray;
                 }else{
                     return resultArray.sort((a, b) => {

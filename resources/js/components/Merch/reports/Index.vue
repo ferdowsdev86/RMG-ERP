@@ -57,6 +57,8 @@
                                                         fields.report_type ==
                                                             'order_details' ||
                                                         fields.report_type ==
+                                                            'order_consumption_monitoring' ||
+                                                        fields.report_type ==
                                                             'pcd_incorrect' ||
                                                         fields.report_type ==
                                                             'order_po_details' ||
@@ -567,7 +569,7 @@
                                         v-if="
                                             fields.report_type !=
                                             'shipment_schedule' && fields.report_type !=
-                                            'shipment_plan' &&  fields.report_type !== 'cutting_to_ship'
+                                            'shipment_plan' &&  fields.report_type !== 'cutting_to_ship' && fields.report_type !== 'order_consumption_monitoring'
                                         "
                                     >
                                         <input
@@ -589,7 +591,7 @@
                                         class="custom-control custom-radio custom-control-inline"
                                         v-if="
                                             fields.report_type !=
-                                            'shipment_schedule' &&  fields.report_type != 'cutting_to_ship'
+                                            'shipment_schedule' &&  fields.report_type != 'cutting_to_ship' && fields.report_type !== 'order_consumption_monitoring'
                                         "
                                     >
                                         <input
@@ -610,8 +612,9 @@
                                         class="custom-control custom-radio custom-control-inline"
                                         v-if="
                                             fields.report_type !=
-                                                'order_reconciliation' && fields.report_type !=
-                                                'order_details' &&
+                                                'order_reconciliation' &&
+                                                fields.report_type != 'order_details' &&
+                                                fields.report_type != 'order_consumption_monitoring' &&
                                             fields.report_type !=
                                                 'pcd_incorrect' &&
                                             fields.report_type !=
@@ -674,13 +677,13 @@
                                     <label for="month">Month</label>
                                 </div>
                                 <div v-else-if="fields.date_type === 'range'">
-                                    <div v-if="fields.report_type === 'shipment_schedule' || fields.report_type === 'cutting_to_ship'">
+                                    <div v-if="fields.report_type === 'shipment_schedule' || fields.report_type === 'cutting_to_ship' || fields.report_type === 'order_consumption_monitoring'">
                                         <div class="form-inline mb-3">
 
 
                                             <div class="custom-control custom-radio custom-control-inline" >
                                                 <input type="radio" id="range_po_type" class=" custom-control-input" v-model="fields.range_type" value="po"/>
-                                                <label class="custom-control-label cursor-pointer" for="range_po_type"> PO </label>
+                                                <label class="custom-control-label cursor-pointer" for="range_po_type"> PO</label>
                                             </div>
                                             <div class="custom-control custom-radio custom-control-inline" v-if="fields.report_type !== 'cutting_to_ship'">
                                                 <input type="radio" id="range_order_type" class=" custom-control-input" v-model="fields.range_type" value="order" />
@@ -1065,6 +1068,7 @@ export default {
                 { key: "Capacity Utilization", value: "capacity_utilization" },
                 // { key: "Order Reconciliation", value: "order_reconciliation" },
                 { key: "Order Details", value: "order_details" },
+                { key: "Order Consumption Monitoring", value: "order_consumption_monitoring" },
                 { key: "Order PO Details", value: "order_po_details" },
                 { key: "Shipment Schedule", value: "shipment_schedule" },
                 { key: "Shipment Plan", value: "shipment_plan" },
@@ -1597,6 +1601,45 @@ export default {
                     { sl: 22, name: "sah" },
                     { sl: 23, name: "style_description" },
                     { sl: 24, name: "lsa_status" },
+                ];
+            } else if (this.fields.report_type === "order_consumption_monitoring") {
+                this.brandSection = true;
+                this.styleSection = true;
+                this.orderSection = true;
+                this.monthSection = true;
+                this.exFactoryDateSection = false;
+                this.fields.date_type = "range";
+                this.fields.range_type = "order";
+                this.styles = styles;
+                this.orders = orders;
+                this.fields.columns = [
+                    { sl: 1, name: "unit" },
+                    { sl: 2, name: "order_no" },
+                    { sl: 3, name: "file_no" },
+                    { sl: 4, name: "sales_contract_no" },
+                    { sl: 5, name: "month" },
+                    { sl: 6, name: "year" },
+                    { sl: 7, name: "brand" },
+                    { sl: 8, name: "style" },
+                    { sl: 9, name: "product_type" },
+                    { sl: 10, name: "gender" },
+                    { sl: 11, name: "garment_type" },
+                    { sl: 12, name: "season" },
+                    { sl: 13, name: "order_qty" },
+                    { sl: 14, name: "pcd_date" },
+                    { sl: 15, name: "ex_factory_date" },
+                    { sl: 16, name: "smv" },
+                    { sl: 17, name: "cm" },
+                    { sl: 18, name: "wash_cm" },
+                    { sl: 19, name: "wash_type" },
+                    { sl: 20, name: "total_fob" },
+                    { sl: 21, name: "sah" },
+                    { sl: 22, name: "costing_consumption" },
+                    { sl: 23, name: "booking_consumption" },
+                    { sl: 24, name: "pi_consumption" },
+                    { sl: 25, name: "issue_consumption" },
+                    { sl: 26, name: "style_description" },
+                    { sl: 27, name: "lsa_status" },
                 ];
             } else if (this.fields.report_type === "order_reconciliation") {
                 this.brandSection = true;

@@ -835,7 +835,10 @@ class DashboardController extends Controller
         $ordIds = $order->pluck('order_id')->unique()->toArray();
         // Fetching ord_bom_cost_bk data
         $ord_bom_cost_bk = DB::table('mr_order_bom_costing_booking')
-            ->select('mr_cat_item_id', 'order_id', 'uom', 'id as bom_cost_bk_id', 'consumption', 'extra_percent', 'garments_qty', 'precost_req_qty', 'precost_unit_price', 'precost_value', DB::raw('CASE WHEN mr_material_category_mcat_id = "1" THEN "Fab" ELSE "Trims" END as main_item'), DB::raw('FORMAT(((consumption / 100) * extra_percent) + consumption, 4) as unit_consumption'), 'mr_material_category_mcat_id as cat_id')
+            ->select('mr_cat_item_id', 'order_id', 'uom', 'id as bom_cost_bk_id', 'consumption', 'extra_percent', 'garments_qty',
+            'precost_req_qty', 'precost_unit_price', 'precost_value', DB::raw('CASE WHEN mr_material_category_mcat_id = "1" THEN
+            "Fab" ELSE "Trims" END as main_item'), DB::raw('FORMAT(((consumption / 100) * IFNULL(extra_percent,0)) + consumption, 4)
+            as unit_consumption'), 'mr_material_category_mcat_id as cat_id')
             ->whereIn('order_id', $ordIds)
             ->orderBy('mr_material_category_mcat_id', 'asc')
             ->get()

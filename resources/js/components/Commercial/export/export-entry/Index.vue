@@ -1313,6 +1313,17 @@
                                                                             </td>
                                                                             <td></td>
                                                                         </tr>
+                                                                        <tr v-if="parseInt(fields.buyer_id) === 171">
+                                                                            <td colspan="12">
+                                                                                <div class="form-group">
+                                                                                    <input type="text" v-model="fields.prc_remarks" class="form-control" placeholder="Discount Remarks" />
+                                                                                </div>
+                                                                            </td>
+                                                                            <td>
+                                                                                <input type="text" class="form-control wd100 text-right" v-model="fields.total_prc_amount" readonly />
+                                                                            </td>
+                                                                            <td></td>
+                                                                        </tr>
                                                                     </template>
 
 
@@ -3145,6 +3156,8 @@ export default {
                 invoice_value: 0,
                 discount_remarks: '',
                 total_discount_amount: 0,
+                prc_remarks: '',
+                total_prc_amount: 0,
                 pli_discount_amount: 0,
                 spl_discount_amount: 0,
                 transport_charge: 0,
@@ -3231,6 +3244,8 @@ export default {
             this.fields.buyer_address_id = "";
             this.fields.master_lc = "";
             this.fields.master_lc_dt = "";
+            this.fields.prc_remarks = "";
+            this.fields.total_prc_amount = 0;
         },
         invoice_info(contract_id)
         {
@@ -4030,7 +4045,16 @@ export default {
                 this.fields.total_discount_amount = (parseFloat(this.fields.pli_discount_amount) + parseFloat(this.fields.spl_discount_amount)).toFixed(2);
             }
 
-            this.fields.total_invoice_value = (parseFloat(this.fields.invoice_value) - parseFloat(this.fields.total_discount_amount || 0) + parseFloat(this.fields.transport_value||0)).toFixed(2);
+            if(parseInt(this.fields.buyer_id) === 171)
+            {
+                this.fields.discount_remarks = "Less 5.0% Bonus";
+                this.fields.total_discount_amount = (parseFloat(this.fields.invoice_value) * 0.05).toFixed(2);
+                this.fields.prc_remarks = "1.1% PRC";
+                this.fields.total_prc_amount = parseFloat(parseFloat(this.fields.invoice_value) * 0.011).toFixed(2);
+            }
+
+            this.fields.total_invoice_value = (parseFloat(this.fields.invoice_value) - (parseFloat(this.fields.total_discount_amount || 0) + parseFloat(this.fields.total_prc_amount||0) + parseFloat(this.fields.transport_value||0))).toFixed(2);
+            console.log(this.fields.total_invoice_value);
             this.calculateTransportCost();
             if(parseInt(this.fields.buyer_id) === 51)
             {

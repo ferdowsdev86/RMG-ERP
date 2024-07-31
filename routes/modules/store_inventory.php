@@ -207,6 +207,18 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/get_article_n_gate_in_data', 'FinalInventoryController@getArticleNGateInData');
     });
 
+    // store raw-material requisition/review/issue
+    Route::group(['prefix' => 'raw-material'], function(){
+        Route::get('/requisition-create', 'RequisitionController@requisitionCreate');
+        Route::get('/requisition-review', 'RequisitionController@requisitionReview');
+        Route::post('/requisition-store', 'RequisitionController@requisitionStore');
+        Route::post('/requisition-review-update', 'RequisitionController@requisitionUpdate');
+
+        // issue
+        Route::get('/issue-pending/{id}', 'RequisitionController@issuePending');
+        Route::post('/issue-store', 'StoreIssueController@issueRawMaterial');
+    });
+
 
     Route::group(['prefix' => 'requisition'], function () {
         Route::resource('/requisition-operation', RequisitionController::class);

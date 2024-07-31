@@ -106,10 +106,17 @@ class DailyProductionController extends Controller
                 $color = material_color_by_id();
 
                 $ignoreLines = [];
+                // as on current date it is not permitted to update record on daily production entry screen
+                if ($request->production_date == Carbon::now()->format('Y-m-d')) {
+                    $ignoreLines[] = 480;
+                    $ignoreLines[] = 471;
+                }
                 if (!auth()->user()->hasPermissionTo('Special Production Entry', 'web')) {
                     $ignoreLines[] = 480;
                     $ignoreLines[] = 471;
                 }
+
+                $ignoreLines = array_unique($ignoreLines);
 
                 $todaysProduction = DB::table('daily_productions as p')
                                         ->select('p.id', 'p.hr_unit_id', 't.hr_line_id', 'p.stl_id', 'p.order_id', 'p.mr_operation_type_id', 'p.po_id', 'p.clr_id', 'p.prod_qty', 'p.prod_qty as prev_qty', 'p.status', DB::raw("CONCAT_WS('-',t.hr_line_id, p.prod_unit_id, p.po_id, p.clr_id, p.mr_operation_type_id) as group_key"))

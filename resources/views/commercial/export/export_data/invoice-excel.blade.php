@@ -2346,6 +2346,147 @@
                         ${{number_format((float)$export->total_invoice_value, 2, '.', '')}}
                     </td>
                 </tr>
+                @elseif ($export->mr_buyer_b_id == 171)
+                <tr class="text-center">
+                    <td colspan="5" style="
+                            text-align: right;
+                            font-weight: bold;
+                            border: 1px solid black;
+                            vertical-align: top;
+                            font-size: 9px;
+                            margin-top: 0px !important;
+                            margin-bottom: 0px !important;
+                            padding-top: 0px !important;
+                            padding-bottom: 0px !important;
+                        ">
+                        TOTAL
+                    </td>
+                    <td style="
+                            text-align: center;
+                            font-weight: bold;
+                            border: 1px solid black;
+                            vertical-align: top;
+                            font-size: 9px;
+                            margin-top: 0px !important;
+                            margin-bottom: 0px !important;
+                            padding-top: 0px !important;
+                            padding-bottom: 0px !important;
+                        ">
+                        {{$export->total_ctn_qty}}
+                    </td>
+                    <td style="
+                            text-align: center;
+                            font-weight: bold;
+                            border: 1px solid black;
+                            vertical-align: top;
+                            font-size: 9px;
+                            margin-top: 0px !important;
+                            margin-bottom: 0px !important;
+                            padding-top: 0px !important;
+                            padding-bottom: 0px !important;
+                        ">
+                        {{$export->total_invoice_qty}}
+                    </td>
+                    <td style="
+                            text-align: center;
+                            font-weight: bold;
+                            border: 1px solid black;
+                            vertical-align: top;
+                            font-size: 9px;
+                            margin-top: 0px !important;
+                            margin-bottom: 0px !important;
+                            padding-top: 0px !important;
+                            padding-bottom: 0px !important;
+                        "></td>
+
+                    <td style="
+                            text-align: right;
+                            font-weight: bold;
+                            border: 1px solid black;
+                            vertical-align: top;
+                            font-size: 9px;
+                            margin-top: 0px !important;
+                            margin-bottom: 0px !important;
+                            padding-top: 0px !important;
+                            padding-bottom: 0px !important;
+                        ">
+                        ${{number_format((float)$export->invoice_value, 2, '.', '')}}
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="8" style=" text-align: right;
+                            font-weight: bold;
+                            border: 1px solid black;
+                            vertical-align: top;
+                            font-size: 9px;
+                            margin-top: 0px !important;
+                            margin-bottom: 0px !important;
+                            padding-top: 0px !important;
+                            padding-bottom: 0px !important;">
+                    {{$export->discount_remarks}} (-)
+
+                    </td>
+                    <td style=" text-align: right;
+                            font-weight: bold;
+                            border: 1px solid black;
+                            vertical-align: top;
+                            font-size: 9px;
+                            margin-top: 0px !important;
+                            margin-bottom: 0px !important;
+                            padding-top: 0px !important;
+                            padding-bottom: 0px !important;">
+                        ${{ number_format($export->total_discount_amount, 2, '.', '') }}
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="8" style="text-align: right;
+                            font-weight: bold;
+                            border: 1px solid black;
+                            vertical-align: top;
+                            font-size: 9px;
+                            margin-top: 0px !important;
+                            margin-bottom: 0px !important;
+                            padding-top: 0px !important;
+                            padding-bottom: 0px !important;">
+                    {{$export->prc_remarks}} (-)
+
+                    </td>
+                    <td style=" text-align: right;
+                            font-weight: bold;
+                            border: 1px solid black;
+                            vertical-align: top;
+                            font-size: 9px;
+                            margin-top: 0px !important;
+                            margin-bottom: 0px !important;
+                            padding-top: 0px !important;
+                            padding-bottom: 0px !important;">
+                        ${{ number_format($export->total_prc_amount, 2, '.', '') }}
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="8" style="text-align: right;
+                            font-weight: bold;
+                            border: 1px solid black;
+                            vertical-align: top;
+                            font-size: 9px;
+                            margin-top: 0px !important;
+                            margin-bottom: 0px !important;
+                            padding-top: 0px !important;
+                            padding-bottom: 0px !important;">
+                    GRAND TOTAL
+                    </td>
+                    <td style=" text-align: right;
+                            font-weight: bold;
+                            border: 1px solid black;
+                            vertical-align: top;
+                            font-size: 9px;
+                            margin-top: 0px !important;
+                            margin-bottom: 0px !important;
+                            padding-top: 0px !important;
+                            padding-bottom: 0px !important;">
+                        ${{ number_format($export->total_invoice_value, 2, '.', '') }}
+                    </td>
+                </tr>
                 @else
                 <tr class="text-center">
                     <td colspan="5" style="

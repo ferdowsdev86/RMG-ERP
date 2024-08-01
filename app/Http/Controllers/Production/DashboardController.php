@@ -3391,15 +3391,7 @@ class DashboardController extends Controller
         {
             $from_date = date('Y-m-01',strtotime($request->production_month));
             $to_date = date('Y-m-t',strtotime($from_date));
-            // $orders = DB::table('mr_order_entry')
-            // ->where([['order_month', (int) date('m',strtotime($request->production_month))],
-            // ['order_year', (int) date('Y',strtotime($request->production_month))]])
-            // ->where('unit_id', $unit_id)
-            // ->when($buyer_id != 0,function($q) use ($buyer_id){
-            //     $q->where('mr_buyer_b_id',$buyer_id);
-            // })
-            // ->select('order_id','order_code','order_qty','order_delivery_date')
-            // ->get();
+
             $purchase_orders = DB::table('mr_order_entry as o')
             ->leftJoin('mr_purchase_order as po','o.order_id','po.mr_order_entry_order_id')
             ->where([['o.order_month', (int) date('m',strtotime($request->production_month))],
@@ -3414,17 +3406,6 @@ class DashboardController extends Controller
             ->get();
 
 
-
-            // DB::table('mr_purchase_order as po')
-            // ->leftJoin('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
-            // ->where([['o.order_month', (int) date('m',strtotime($request->production_month))],
-            // ['o.order_year', (int) date('Y',strtotime($request->production_month))]])
-            // ->where('o.unit_id', $unit_id)
-            // ->when($buyer_id != 0,function($q) use ($buyer_id){
-            //     $q->where('o.mr_buyer_b_id',$buyer_id);
-            // })
-            // ->select('po.po_id','po.po_no','o.mr_buyer_b_id','po.po_qty','o.order_id')
-            // ->get();
         }else{
             $from_date = $request->from_date;
             $to_date = $request->to_date;
@@ -3436,7 +3417,8 @@ class DashboardController extends Controller
                 $q->where('o.mr_buyer_b_id',$buyer_id);
             })
             ->select('po.po_id','po.po_no','o.mr_buyer_b_id','po.po_qty','o.order_id',
-            'o.order_code','o.order_qty','o.mr_style_stl_id as stl_id','po.clr_id','po.po_delivery_country as cnt_id','po.po_ex_fty','o.order_delivery_date')
+            'o.order_code','o.order_qty','o.mr_style_stl_id as stl_id','po.clr_id',
+            'po.po_delivery_country as cnt_id','po.po_ex_fty','o.order_delivery_date')
             ->get();
         }
         return ['from_date'=>$from_date,'to_date'=>$to_date,'purchase_orders'=>$purchase_orders];
@@ -3530,41 +3512,71 @@ class DashboardController extends Controller
 
         $buyer = buyer_by_id();
 
-        $buyerPo = $purchase_orders->where('prod_unit',$unit_id)->groupBy('mr_buyer_b_id')->map(function($q){
-            return $q->whereNotNull('po_id')->sum('po_qty') + $q->whereNull('po_id')->sum('order_qty');
-        });
-        $buyerPoContractQty = $purchase_orders->where('unit_id',$unit_id)->groupBy('mr_buyer_b_id')->map(function($q){
-            return $q->whereNotNull('po_id')->sum('po_qty') + $q->whereNull('po_id')->sum('order_qty');
-        });
+        if($type == 1)
+        {
+            $buyerPo = $purchase_orders->where('prod_unit',$unit_id)->groupBy('mr_buyer_b_id')->map(function($q){
+                return $q->whereNotNull('po_id')->sum('po_qty') + $q->whereNull('po_id')->sum('order_qty');
+            });
+            $buyerPoContractQty = $purchase_orders->where('unit_id',$unit_id)->groupBy('mr_buyer_b_id')->map(function($q){
+                return $q->whereNotNull('po_id')->sum('po_qty') + $q->whereNull('po_id')->sum('order_qty');
+            });
+            return $buyer->map(function ($b) use ($type,$getProduction, $getPacking,$buyerPo, $planData,$orderPullPoData,$buyerPoContractQty) {
+                $buyer = (object)[];
+                $buyer->b_id = $b->b_id;
+                $buyer->b_name = $b->b_shortname;
+                $buyer->contract_qty = $buyerPoContractQty[$b->b_id] ?? 0;
+                $buyer->po_qty = $buyerPo[$b->b_id] ?? 0;
+                $buyer->cutting = $getProduction[$b->b_id.'_1']->total_prod_qty ?? 0; //1=Cutting
+                $buyer->sewing = $getProduction[$b->b_id.'_2']->total_prod_qty ?? 0; //2=Sewing
+                $buyer->washing = $getProduction[$b->b_id.'_9']->total_prod_qty ?? 0; //3=Washing
+                $buyer->finishing = $getProduction[$b->b_id.'_3']->total_prod_qty ?? 0; //3=Finishing
+                $buyer->shipment = $getPacking[$b->b_id] ?? 0;
+                $buyer->plan_qty =  $planData[$b->b_id] ?? 0;
+                $buyer->order_pull_qty =  $orderPullPoData[$b->b_id] ?? 0;
+                $buyer->check_production = $buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing;
+                // $buyer->order_pull_qty = isset($notDesiredMonthProduction[$b->b_id]) ? collect($notDesiredMonthProduction[$b->b_id])->sum('total_order_pull_qty') : 0;
+                if($type == 1)
+                {
+                    return ($buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing + $buyer->shipment + $buyer->order_pull_qty + $buyer->plan_qty + $buyer->po_qty) > 0 ? $buyer : null;
+                }else{
+                    return ($buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing + $buyer->shipment + $buyer->po_qty) > 0 ? $buyer : null;
+                }
 
-        return $buyer->map(function ($b) use ($type,$getProduction, $getPacking,$buyerPo, $planData,$orderPullPoData,$buyerPoContractQty) {
-            $buyer = (object)[];
-            $buyer->b_id = $b->b_id;
-            $buyer->b_name = $b->b_shortname;
-            $buyer->contract_qty = $buyerPoContractQty[$b->b_id] ?? 0;
-            $buyer->po_qty = $buyerPo[$b->b_id] ?? 0;
-            $buyer->cutting = $getProduction[$b->b_id.'_1']->total_prod_qty ?? 0; //1=Cutting
-            $buyer->sewing = $getProduction[$b->b_id.'_2']->total_prod_qty ?? 0; //2=Sewing
-            $buyer->washing = $getProduction[$b->b_id.'_9']->total_prod_qty ?? 0; //3=Washing
-            $buyer->finishing = $getProduction[$b->b_id.'_3']->total_prod_qty ?? 0; //3=Finishing
-            $buyer->shipment = $getPacking[$b->b_id] ?? 0;
-            $buyer->plan_qty =  $planData[$b->b_id] ?? 0;
-            $buyer->order_pull_qty =  $orderPullPoData[$b->b_id] ?? 0;
-            $buyer->check_production = $buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing;
-            // $buyer->order_pull_qty = isset($notDesiredMonthProduction[$b->b_id]) ? collect($notDesiredMonthProduction[$b->b_id])->sum('total_order_pull_qty') : 0;
-            if($type == 1)
-            {
-                return ($buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing + $buyer->shipment + $buyer->order_pull_qty + $buyer->plan_qty + $buyer->po_qty) > 0 ? $buyer : null;
-            }else{
-                return ($buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing + $buyer->shipment + $buyer->po_qty) > 0 ? $buyer : null;
-            }
+            })->filter()->values();
+        }else{
+            $buyerPo = $purchase_orders->groupBy('mr_buyer_b_id')->map(function($q){
+                return $q->whereNotNull('po_id')->sum('po_qty') + $q->whereNull('po_id')->sum('order_qty');
+            });
+            return $buyer->map(function ($b) use ($type,$getProduction, $getPacking,$buyerPo, $planData,$orderPullPoData) {
+                $buyer = (object)[];
+                $buyer->b_id = $b->b_id;
+                $buyer->b_name = $b->b_shortname;
+                $buyer->po_qty = $buyerPo[$b->b_id] ?? 0;
+                $buyer->cutting = $getProduction[$b->b_id.'_1']->total_prod_qty ?? 0; //1=Cutting
+                $buyer->sewing = $getProduction[$b->b_id.'_2']->total_prod_qty ?? 0; //2=Sewing
+                $buyer->washing = $getProduction[$b->b_id.'_9']->total_prod_qty ?? 0; //3=Washing
+                $buyer->finishing = $getProduction[$b->b_id.'_3']->total_prod_qty ?? 0; //3=Finishing
+                $buyer->shipment = $getPacking[$b->b_id] ?? 0;
+                $buyer->plan_qty =  $planData[$b->b_id] ?? 0;
+                $buyer->order_pull_qty =  $orderPullPoData[$b->b_id] ?? 0;
+                $buyer->check_production = $buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing;
+                // $buyer->order_pull_qty = isset($notDesiredMonthProduction[$b->b_id]) ? collect($notDesiredMonthProduction[$b->b_id])->sum('total_order_pull_qty') : 0;
+                if($type == 1)
+                {
+                    return ($buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing + $buyer->shipment + $buyer->order_pull_qty + $buyer->plan_qty + $buyer->po_qty) > 0 ? $buyer : null;
+                }else{
+                    return ($buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing + $buyer->shipment + $buyer->po_qty) > 0 ? $buyer : null;
+                }
 
-        })->filter()->values();
+            })->filter()->values();
+        }
+
+
+
     }
 
     public function productionDetailsData(Request $request)
     {
-
         $unit_id = $request->unit_id;
         $type = $request->type;
         $buyer_id = $request->b_id;

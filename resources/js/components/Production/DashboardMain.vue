@@ -108,7 +108,7 @@
                                 <table class="table table-borderless w-100 mb-0">
                                     <tbody>
                                         <tr>
-                                            <td style="height:38px;text-align: left;"><b style="font-size: 11px;">Based On Production</b><span style="font-size: 10px;font-weight: bold;">{{ basedOnProductionMonthData.length > 0 ? '(Target Qty : '+numberFormat(basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.po_qty||0),0))+')' : '' }}</span></td>
+                                            <td style="height:38px;text-align: left;"><b style="font-size: 11px;">Based On Production</b><span style="font-size: 10px;font-weight: bold;">{{ basedOnProductionMonthData.length > 0 ? '(Target Qty : '+numberFormat(basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.plan_qty||0),0))+')' : '' }}</span></td>
 
                                             <td style="height:42px;text-align: right;display: flex;justify-content: end;">
                                                 <input type="month" v-model="production_month" @change.prevent="getBasedOnProductionMonthData" class="form-control mr-3" style="    width: 125px;float: right;height: 30px;" />
@@ -124,8 +124,8 @@
                                             <th class="text-center bg-custom text-white">SL</th>
                                             <th class="text-center bg-custom text-white">Buyer</th>
                                             <th class="text-center bg-custom text-white">Contract Qty</th>
-                                            <th class="text-center bg-custom text-white">Production Qty</th>
-                                            <th class="text-center bg-custom text-white">Plan</th>
+                                            <th class="text-center bg-custom text-white">ERP Plan</th>
+                                            <th class="text-center bg-custom text-white">FR Plan</th>
                                             <th class="text-center bg-custom text-white">Cutting</th>
                                             <th class="text-center bg-custom text-white">Sewing</th>
                                             <th class="text-center bg-custom text-white">Washing</th>
@@ -209,7 +209,7 @@
                                         <tr>
                                             <th class="text-center bg-custom text-white">SL</th>
                                             <th class="text-center bg-custom text-white">Buyer</th>
-                                            <th class="text-center bg-custom text-white">Order Qty</th>
+                                            <th class="text-center bg-custom text-white">Contract Qty</th>
                                             <th class="text-center bg-custom text-white">Cutting</th>
                                             <th class="text-center bg-custom text-white">Sewing</th>
                                             <th class="text-center bg-custom text-white">Washing</th>

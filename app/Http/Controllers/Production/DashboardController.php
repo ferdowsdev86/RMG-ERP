@@ -933,7 +933,7 @@ class DashboardController extends Controller
     }
 
     public function weeklyTargetDataApp(Request $request)
-    {   
+    {
         $weeklyData = [];
         if($request->weeklyDate){
             $weeklyDate = Carbon::parse($request->input('weeklyDate'))->startOfWeek(Carbon::SATURDAY);
@@ -956,7 +956,7 @@ class DashboardController extends Controller
     }
 
     public function weeklyTargetData(Request $request)
-    {   
+    {
         $weeklyDate = Carbon::parse($request->input('weeklyDate'))->startOfWeek(Carbon::SATURDAY);
         $startOfWeek = $weeklyDate->toDateString();
         // $endOfWeek = $weeklyDate->endOfWeek(Carbon::THURSDAY)->toDateString();
@@ -1048,7 +1048,7 @@ class DashboardController extends Controller
             $value['MBM'] = $this->getProData($mbmData, $absentUnit[1] ?? 0, $employeeOnroll[1] ?? 0);
             $value['CEIL'] = $this->getProData($ceilData, $absentUnit[2] ?? 0, $employeeOnroll[2] ?? 0);
             $value['AQL'] = $this->getProData($aqlData, $absentUnit[3] ?? 0, $employeeOnroll[3] ?? 0);
-            
+
             $productData = DB::table('daily_productions as d')
                 ->select('d.pt_daily_line_target_id','d.e_order_code', 'd.order_id', 'd.status', 'd.prod_qty', 'd.po_id', 'd.e_po_no', 'd.clr_id', 'd.mr_operation_type_id', 'd.prod_date', 'd.prod_unit_id as d_prod_unit', 'd.stl_id','d.e_stl_no as stl_no', 'd.e_order_code as order_code', 'd.e_po_no as po_no','d.po_id','d.prod_unit_id as hr_unit_id',
                     'a.hr_line_id','a.total_man_hrs', 'a.plan_target',
@@ -1518,7 +1518,7 @@ class DashboardController extends Controller
 
             $params = [];
             $params['unit'] = collect(unit_by_id())->whereIn('hr_unit_id', [1, 2, 3])->pluck('hr_unit_id')->toArray();
-            
+
             $params['excludes']['as_department_id'] = [67];
             $params['excludes']['as_location'] = [12, 13];
             $getEmp = $this->employeeRepository->getEmployeeBy($params, $date, ['as_id', 'as_ot', 'associate_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_section_id', 'as_subsection_id', 'as_department_id', 'as_designation_id', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id")]);
@@ -1542,14 +1542,14 @@ class DashboardController extends Controller
             if(in_array(3, $params['unit'])){
                 $aqlData = $this->getAttendanceData('hr_attendance_aql', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[3]);
             }
-            
+
             // absent
 
             $absentUnit = [];
             $employeeOnroll = collect($getEmp)->groupBy('as_unit_id', true)->map(function ($q) {
                 return $q->count();
             });
-            
+
             if(in_array(1, $params['unit'])){
                 $value['MBM'] = $this->getProData($mbmData, $absentUnit[1] ?? 0, $employeeOnroll[1] ?? 0);
             }
@@ -1683,7 +1683,7 @@ class DashboardController extends Controller
                 })->all();
                 return $p;
             })->all();
-            
+
             $info = collect($unit)->map(function ($u, $k) use ($date, $value, $getWeeks, $prodGrpByUnit, $prodSummary, $prodPlanSummary, $todayLineHourUnit, $lineHourUnit) {
                 $p = (object)[];
                 $prod = [
@@ -3404,12 +3404,15 @@ class DashboardController extends Controller
             ->leftJoin('mr_purchase_order as po','o.order_id','po.mr_order_entry_order_id')
             ->where([['o.order_month', (int) date('m',strtotime($request->production_month))],
             ['o.order_year', (int) date('Y',strtotime($request->production_month))]])
-            ->where('o.unit_id', $unit_id)
+            // ->where('o.prod_unit', $unit_id)
             ->when($buyer_id != 0,function($q) use ($buyer_id){
                 $q->where('o.mr_buyer_b_id',$buyer_id);
             })
-            ->select('po.po_id','po.po_no','o.mr_buyer_b_id','po.po_qty','o.order_id','o.order_qty')
+            ->where('o.order_qty','>',0)
+            ->select('po.po_id','po.po_no','o.mr_buyer_b_id','po.po_qty','o.order_id','o.order_code','o.order_qty','o.unit_id',
+            'o.prod_unit','o.mr_style_stl_id as stl_id','po.clr_id','po.po_delivery_country as cnt_id','po.po_ex_fty','o.order_delivery_date')
             ->get();
+
 
 
             // DB::table('mr_purchase_order as po')
@@ -3432,7 +3435,8 @@ class DashboardController extends Controller
             ->when($buyer_id != 0,function($q) use ($buyer_id){
                 $q->where('o.mr_buyer_b_id',$buyer_id);
             })
-            ->select('po.po_id','po.po_no','o.mr_buyer_b_id','po.po_qty','o.order_id','o.order_qty')
+            ->select('po.po_id','po.po_no','o.mr_buyer_b_id','po.po_qty','o.order_id',
+            'o.order_code','o.order_qty','o.mr_style_stl_id as stl_id','po.clr_id','po.po_delivery_country as cnt_id','po.po_ex_fty','o.order_delivery_date')
             ->get();
         }
         return ['from_date'=>$from_date,'to_date'=>$to_date,'purchase_orders'=>$purchase_orders];
@@ -3496,7 +3500,8 @@ class DashboardController extends Controller
             ->where('dp.status', 'Out')
             ->where('dp.prod_unit_id', $unit_id)
             ->distinct()
-            ->pluck('po_id')->toArray();
+            ->pluck('po_id')
+            ->toArray();
 
             $planPoIdsNotExistInOrderMonthPoIds = array_diff($planOrderPoIds,$getMonthProduction);
             $orderPullPoData = collect($planOrderPoData)
@@ -3525,14 +3530,18 @@ class DashboardController extends Controller
 
         $buyer = buyer_by_id();
 
-        $buyerPo = $purchase_orders->groupBy('mr_buyer_b_id')->map(function($q){
+        $buyerPo = $purchase_orders->where('prod_unit',$unit_id)->groupBy('mr_buyer_b_id')->map(function($q){
+            return $q->whereNotNull('po_id')->sum('po_qty') + $q->whereNull('po_id')->sum('order_qty');
+        });
+        $buyerPoContractQty = $purchase_orders->where('unit_id',$unit_id)->groupBy('mr_buyer_b_id')->map(function($q){
             return $q->whereNotNull('po_id')->sum('po_qty') + $q->whereNull('po_id')->sum('order_qty');
         });
 
-        return $buyer->map(function ($b) use ($type,$getProduction, $getPacking,$buyerPo, $planData,$orderPullPoData) {
+        return $buyer->map(function ($b) use ($type,$getProduction, $getPacking,$buyerPo, $planData,$orderPullPoData,$buyerPoContractQty) {
             $buyer = (object)[];
             $buyer->b_id = $b->b_id;
             $buyer->b_name = $b->b_shortname;
+            $buyer->contract_qty = $buyerPoContractQty[$b->b_id] ?? 0;
             $buyer->po_qty = $buyerPo[$b->b_id] ?? 0;
             $buyer->cutting = $getProduction[$b->b_id.'_1']->total_prod_qty ?? 0; //1=Cutting
             $buyer->sewing = $getProduction[$b->b_id.'_2']->total_prod_qty ?? 0; //2=Sewing
@@ -3560,8 +3569,10 @@ class DashboardController extends Controller
         $type = $request->type;
         $buyer_id = $request->b_id;
         $purchaseData = $this->purchaseOrders($type,$unit_id,$request);
+
         $from_date = $purchaseData['from_date'];
         $to_date = $purchaseData['to_date'];
+
         $purchase_orders = $purchaseData['purchase_orders'];
         $poIds = $purchase_orders->pluck('po_id')->all();
 
@@ -3591,17 +3602,29 @@ class DashboardController extends Controller
                 "items" =>  $query->get(),
                 'operation' => 'Shipment'
             ];
-        }elseif ($request->opr_id == 0) {
-            $query = DB::table('mr_purchase_order as po')
-                ->select('o.order_code', 'po.po_no', 'po.po_qty', 'po.po_qty as qty', 'po.po_ex_fty', 's.stl_no', 'mmc.clr_name','b.b_shortname')
-                ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', 'o.order_id')
-                ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-                ->join('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')
-                ->leftJoin('mr_material_color as mmc', 'po.clr_id', '=', 'mmc.clr_id')
-                ->whereIn('po.po_id',$poIds);
+        }elseif ($request->opr_id == 0 || $request->opr_id == 22) {
+            $productionPoData = $request->opr_id == 22 ? collect($purchase_orders)->where('unit_id',$unit_id) : collect($purchase_orders)->where('prod_unit',$unit_id);
+            $styles = DB::table('mr_style')->whereIn('stl_id',collect($productionPoData)->pluck('stl_id')->unique()->all())->pluck('stl_no','stl_id')->toArray();
+            $colors = DB::table('mr_material_color')->whereIn('clr_id',collect($productionPoData)->pluck('clr_id')->filter()->unique()->all())->pluck('clr_name','clr_id')->toArray();
+            $buyers = DB::table('mr_buyer')->whereIn('b_id',collect($productionPoData)->pluck('mr_buyer_b_id')->filter()->unique()->all())->pluck('b_shortname','b_id')->toArray();
+            $query = $productionPoData->map(function($q) use ($styles,$colors,$buyers){
+                $q->stl_no = $styles[$q->stl_id] ?? null;
+                $q->clr_name = $colors[$q->clr_id] ?? null;
+                // $q->po_ex_fty = $q->po_ex_fty ?? $q->order_delivery_date;
+                $q->b_shortname = $buyers[$q->mr_buyer_b_id] ?? null;
+                $q->po_qty = $q->po_qty ?? $q->order_qty;
+                return $q;
+            })->values();
+            // $query = DB::table('mr_purchase_order as po')
+            //     ->select('o.order_code', 'po.po_no', 'po.po_qty', 'po.po_qty as qty', 'po.po_ex_fty', 's.stl_no', 'mmc.clr_name','b.b_shortname')
+            //     ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', 'o.order_id')
+            //     ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+            //     ->join('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')
+            //     ->leftJoin('mr_material_color as mmc', 'po.clr_id', '=', 'mmc.clr_id')
+            //     ->whereIn('po.po_id',$purchase_orders->where('prod_unit',$unit_id)->pluck('po_id')->all());
             $data = [
                 "total_qty" => $query->sum('po_qty'),
-                "items" => $query->get(),
+                "items" => $query,
                 'operation' => 'PO'
             ];
         }elseif ($request->opr_id == 20) {
@@ -3688,7 +3711,8 @@ class DashboardController extends Controller
             $planData = DB::table('line_loading_plan as llp')
             ->join('mr_order_entry as o','llp.order_no','o.order_code')
             ->join('line_loading_target as llt','llp.id','llt.line_loading_id')
-            ->selectRaw("llp.style_no,llp.order_no,o.order_id,o.mr_buyer_b_id as b_id,SUM(plan_target) as target_qty,o.order_delivery_date")
+            ->selectRaw("llp.style_no,llp.order_no,o.order_id,o.mr_buyer_b_id as b_id,SUM(plan_target) as target_qty,
+            o.order_delivery_date,o.order_month,o.order_year,o.order_qty")
             ->whereBetween('llt.plan_date', [$from_date, $to_date])
             ->where('llp.unit_id', $unit_id)
             ->when($buyer_id != 0,function($q) use ($buyer_id){
@@ -3720,7 +3744,7 @@ class DashboardController extends Controller
             $productionData = DB::table('daily_productions as dp')
             ->select('dp.po_id', 'dp.mr_operation_type_id as opr_id')
             ->selectRaw("SUM(dp.prod_qty) as total_prod_qty,CONCAT_WS('_',dp.po_id,dp.mr_operation_type_id) as po_opr")
-            // ->whereBetween('dp.prod_date', [$from_date, $to_date])
+            ->whereBetween('dp.prod_date', [$from_date, $to_date])
             ->where('dp.status', 'Out')
             ->whereIn('dp.po_id', $poIds)
             ->where('dp.prod_unit_id', $request->unit_id)
@@ -3728,7 +3752,7 @@ class DashboardController extends Controller
             ->get()->keyBy('po_opr');
             $shippedData = DB::table('mbm_production.pr_challan_child as pc')
             ->join('mbm_production.pr_challan_master as pm','pc.pr_challan_master_id','pm.id')
-            // ->whereBetween('pm.challan_date', [$from_date, $to_date])
+            ->whereBetween('pm.challan_date', [$from_date, $to_date])
             ->where([['pm.unit_id', $request->unit_id],['pm.challan_type',0]])
             ->whereIn('pc.po_id', $poIds)
             ->selectRaw("pc.po_id,SUM(pc.shift_qty) as shift_qty")
@@ -3742,6 +3766,9 @@ class DashboardController extends Controller
                     'order_no' => $order->order_no,
                     'order_delivery_date' => $order->order_delivery_date,
                     'style_no' => $order->style_no,
+                    'order_month' => $order->order_month,
+                    'order_year' => $order->order_year,
+                    'order_qty' => $order->order_qty,
                     'b_name' => $buyers[$order->b_id],
                     'target_qty' => $order->target_qty,
                 ];
@@ -3783,6 +3810,7 @@ class DashboardController extends Controller
                 ->leftJoin('mr_buyer as byr', 'o.mr_buyer_b_id', '=', 'byr.b_id')
                 ->leftJoin('mr_material_color as mmc', 'dp.clr_id', '=', 'mmc.clr_id')
                 ->where('dp.status', 'Out')
+                ->where('dp.prod_qty','>', 0)
                 ->where('dp.prod_unit_id', $unit_id)
                 ->where('dp.mr_operation_type_id', $request->opr_id)
 
@@ -3820,7 +3848,7 @@ class DashboardController extends Controller
             $unitName = strtolower($request->unit_name);
             $getUnit = unit_by_id();
             $unitData = collect($getUnit)->pluck('hr_unit_id', 'hr_unit_short_name')->toArray();
-            // 
+            //
             if($unitName != 'all'){
                 $unitId = $unitData[$request->unit_name]??1;
                 $tableName[$unitId] = 'hr_attendance_'.$unitName;
@@ -3839,7 +3867,7 @@ class DashboardController extends Controller
                 //     2 => 'hr_attendance_ceil',
                 //     3 => 'hr_attendance_aql',
                 // ];
-                
+
                 $request->unit_name = 'MBM, CEIL, AQL';
             }
             $unitIds = array_keys($tableName);
@@ -3850,7 +3878,7 @@ class DashboardController extends Controller
             }else{
                 $startDate = date('Y-m-01', strtotime($request->date));
             }
-            
+
             $getEmp = DB::table('hr_as_basic_info')
                 ->select('as_id', 'as_name', 'associate_id', 'as_unit_id', 'as_department_id', 'as_section_id', 'as_subsection_id')
                 ->whereIn('as_unit_id', $unitIds)
@@ -3969,7 +3997,7 @@ class DashboardController extends Controller
                         return $dp;
                     });
             }
-            
+
             $data['type'] = 'success';
             $data['values'] = [
                 'year_month' =>  date('Y-m', strtotime($startDate)),
@@ -4000,7 +4028,7 @@ class DashboardController extends Controller
 
                 if (in_array($sk, [126, 127, 99])) {
                     $sp->sub_suction_info = $this->getSubSectionInfo($s, $sk, $subSections);
-                    
+
                     if(is_array($sp->sub_suction_info)){
                         $sp->sub_suction_info = array_filter($sp->sub_suction_info);
                     }
@@ -4091,7 +4119,7 @@ class DashboardController extends Controller
                     }elseif($request->ref_category == 127){
                         $values = collect($values)->whereNotIn('sub_section_id', [142, 354, 190, 213, 219, 214, 216, 353, 375, 376, 377, 378]);
                     }
-                    
+
                 }elseif($catId == 138){
                     $values = collect($request->values)
                         ->whereIn('sub_section_id', [138, 306]);

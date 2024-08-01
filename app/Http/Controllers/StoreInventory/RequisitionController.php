@@ -458,7 +458,26 @@ class RequisitionController extends Controller
     public function approvalList()
     {
         $getRequisition = StoreInventoryRequisition::with(['details'])->where('status', 0)->orderBy('id', 'desc')->get();
-
+        $orderIds = collect($getRequisition)->pluck('order_id')->unique();
+        $stlIds = collect($getRequisition)->pluck('style_id')->unique();
+        $getStyle = [];
+        $getOrder = [];
+        if(count($orderIds) > 0){
+            $getOrder = DB::table('mr_order_entry')->whereIn('order_id', $orderIds)->pluck('order_code','order_id');
+        }
+        if(count($stlIds) > 0){
+            $getStyle = DB::table('mr_style')->whereIn('stl_id', $stlIds)->pluck('stl_no', 'stl_id');
+        }
+        
+        $getUnit = unit_by_id();
+        $getRequisition = collect($getRequisition)->map(function($q)use($getUnit, $getOrder, $getStyle){
+            $q->item = $q->item_type== 1?'Fabric':'Accessories';
+            $q->order_code = $getOrder[$q->order_id]??null;
+            $q->stl_no = $getStyle[$q->style_id]??null;
+            $q->unit_name = $getUnit[$q->unit_id]['hr_unit_short_name']??null;
+            return $q;
+        });
+        
         return view("store_inventory.approval-list", compact("getRequisition"));
     }
 
@@ -568,5 +587,320 @@ class RequisitionController extends Controller
             return $q;
         });
         return json_encode($requisition);
+    }
+
+    public function requisitionCreate()
+    {
+        $data["buyerList"] = DB::table("mr_buyer")
+            ->select("b_id", "b_shortname")
+            ->get();
+        $data["uomList"] = DB::table("uom")
+            ->select("id", "measurement_name", "measurement_short_name")
+            ->get();
+        $data["unitList"] = DB::table("hr_unit")
+            ->select("hr_unit_id", "hr_unit_short_name")
+            ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+            ->whereIn('hr_unit_id', [1,2,3,8])
+            ->get();
+        $unitIds = array_column($data["unitList"]->toArray(), 'hr_unit_id');
+        $data['unit_id'] = '';
+        $data['buyer_id'] = '';
+        if(in_array(1, $unitIds)){
+            $data['unit_id'] = '1';
+            $data['buyer_id'] = '68';
+        }elseif(in_array(2, $unitIds)){
+            $data['unit_id'] = '2';
+        }elseif(in_array(3, $unitIds)){
+            $data['unit_id'] = '3';
+        }elseif(in_array(8, $unitIds)){
+            $data['unit_id'] = '8';
+        }
+        $data['current_date'] = date('Y-m-d');
+        return view('store_inventory.requisition.create', compact("data"));
+    }
+
+    public function requisitionStore(Request $request)
+    {
+        $data['type'] = 'error';
+        $validator = Validator::make($request->all(), [
+            'requisition_date' => 'required',
+        ]);
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
+                $result['message'] = $message;
+                return $result;
+            }
+        }
+        $getItem = item_by_id();
+        
+        DB::beginTransaction();
+        try {
+            
+            $requisition_no = StoreInventoryRequisition::generateRequisitionNo(10);
+            
+            // $requisition_no = StoreInventoryRequisition::generateRequisitionNo(10);
+            $requisition = StoreInventoryRequisition::create(collect($request->all())->only(['style_id','order_id','unit_id', 'buyer_id','remarks'])->merge([
+                'requisition_no' => $requisition_no,
+                'requisition_date' => $request->requisition_date,
+                'item_type' => $request->type,
+                'requisition_type' => 2,
+                'created_by' => auth()->user()->id,
+                'status' => 0,
+                'delivery_status' => 0
+            ])->all());
+            
+            // get issue details
+            $inv_details = [];
+            $details = [];
+            $totalReqQty = 0;
+            foreach ($request->items as $items) {
+                foreach ($items['values'] as $key => $value) {
+                    if($value['issue_qty'] > 0){
+                        $avaQty = (float)$value['qty'] + (float)$value['stock'];
+                        $totalReqQty += $value['issue_qty'];
+                        $reqItem = collect($value)->only([
+                            "item_id", "uom_id","clr_id", 'art_id', 'size_id','shade_id', 'size_length', 'tex_id','tape_id', 'cutting_percentage' 
+                        ])->merge([
+                            'requisition_id' => $requisition->id,
+                            'qty' => $value['issue_qty'],
+                            'unit_consumption' => $value['pi_consumption'],
+                            'garment_qty' => $request->order['order_qty'],
+                            'total_require_qty' => $value['issue_qty'],
+                            'final_require_qty' => $value['issue_qty'],
+                            'available_qty' => $avaQty,
+                            'stock_id' => $value['id'],
+                            'created_by' => auth()->user()->id
+                        ])->all();
+                        $details[] = $reqItem;
+                    }
+                }
+            }
+
+            if($totalReqQty > 0){
+                StoreInventoryRequisition::where('id', $requisition->id)->update(['requisition_qty'=>$totalReqQty]);
+            }
+            // requisition details insert
+            if(count($details) > 0){
+                $chunk = collect($details)->chunk(10);
+                foreach ($chunk as $key => $n) {
+                    DB::table('mbm_store_inventory.st_requisition_details')->insertOrIgnore(collect($n)->toArray());
+                }
+            }
+            
+            DB::commit();
+            $data['type'] = 'success';
+            $data['url'] = url("/store_inventory/requisition/requisition-operation/$requisition->id?send=requisition");
+            $data['message'] = 'Successfully requisition created';
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+    }
+
+    public function requisitionReview(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $items = item_by_id();
+            $colors = material_color_by_id();
+            $articles = article_by_id();
+            $uoms = uom_by_id();
+            $shades = thread_shade_by_id();
+            $texs = thread_tex_by_id();
+            $tapes = tape_color_by_id();
+            $sizes = size_by_id();
+
+            $requisition = StoreInventoryRequisition::with('details')->where('requisition_no', $request->requisition_no)->first();
+            $requisition->order_code = DB::table('mr_order_entry')->where('order_id', $requisition->order_id)->pluck('order_code')->first()??'';
+            $requisition->details = collect($requisition->details)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $request){
+                $q->item_name = $items[$q->item_id]->item_name;
+                $clr_name = '';
+                if($q->clr_id != null && $q->clr_id != ''){
+                    $clr = $colors[$q->clr_id]->clr_name??'';
+                    $clrAdd = $colors[$q->clr_id]->clr_addt_name??'';
+                    $clr_name = '#Color-'.$clr.' | '.$clrAdd;
+                }
+                $q->clr_name = $clr_name;
+                $q->uom_name = $q->uom_id !=null && $q->uom_id != '0'?$uoms[$q->uom_id]->measurement_name:'';
+                // $art_name = $q->art_id !=null?$articles[$q->art_id]->art_name:'';
+                $q->art_name = $q->art_id !=null?$articles[$q->art_id]->art_name:'';
+                $q->shade_name = $q->shade_id !=null?', #shade-'.$shades[$q->shade_id]->shade_name:'';
+                $q->tex_name = $q->tex_id !=null?', #tex-'.$texs[$q->tex_id]->tex_name:'';
+                $q->tape_name = $q->tape_id !=null?', #tape-'.$tapes[$q->tape_id]->tape_color:'';
+                $q->size_name = $q->size_id !=null?', #size-'.$sizes[$q->size_id]->mr_product_pallete_name:'';
+                $q->size_length_size = $q->size_length;
+                $q->size_length = $q->size_length !=null?', #Length-'.$q->size_length:'';
+                $q->description = $q->clr_name.$q->size_name.$q->tape_name.$q->size_length.$q->shade_name.$q->tex_name;
+                $q->description = ltrim($q->description, ', #');
+                // $q->order_qty = $q->order_qty > 0?$q->order_qty:$request->order_qty;
+                
+                unset($q->clr_name, $q->shade_name, $q->tex_name, $q->tape_name, $q->size_name);
+                return $q;
+            })->sortBy('item_id')->groupBy('item_id', true)->map(function($q){
+                $item = (object)[];
+                $item->item_name = $q->first()->item_name;
+                $item->uom_name = $q->first()->uom_name;
+                $item->art_name = $q->first()->art_name;
+                $item->pi_consumption = $q->first()->pi_consumption;
+                $item->approved_consumption = '';
+                $item->values = $q->sortBy('description');
+                $item->t_count = $q->count()??1;
+                $item->total_qty = $q->sum('qty')??0;
+                $item->total_stock = $q->sum('stock')??0;
+                return $item;
+            });
+            // dd($requisition);
+            $data['value'] = $requisition;
+            $data['type'] = 'success';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function requisitionUpdate(Request $request)
+    {
+        $data['type'] = 'error';
+        $validator = Validator::make($request->all(), [
+            'requisition_date' => 'required',
+        ]);
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
+                $result['message'] = $message;
+                return $result;
+            }
+        }
+        $getItem = item_by_id();
+        $requisition = $request->all();
+        DB::beginTransaction();
+        try {
+            StoreInventoryRequisition::where('id', $requisition['id'])->update(['status'=>1, 'approve_by'=>auth()->user()->id, 'updated_by'=>auth()->user()->id]);
+            
+            
+            // get issue details
+            $inv_details = [];
+            $details = [];
+            $totalReqQty = 0;
+            foreach ($requisition['details'] as $value) {
+                if($value['approved_consumption'] > 0){
+                    StoreInventoryRequisitionDetails::where('id', $value['id'])->update(['approved_consumption'=>$value['approved_consumption']]);
+                }
+            }
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully requisition review';
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+    }
+
+    public function issuePending($id)
+    {
+        $data['type'] = 'error';
+        try {
+            $items = item_by_id();
+            $colors = material_color_by_id();
+            $articles = article_by_id();
+            $uoms = uom_by_id();
+            $shades = thread_shade_by_id();
+            $texs = thread_tex_by_id();
+            $tapes = tape_color_by_id();
+            $sizes = size_by_id();
+
+            $requisition = StoreInventoryRequisition::with('details')->findOrFail($id);
+
+            $requisition->order_code = DB::table('mr_order_entry')->where('order_id', $requisition->order_id)->pluck('order_code')->first()??'';
+            $requisition->style_no = DB::table('mr_style')->where('stl_id', $requisition->style_id)->pluck('stl_no')->first()??'';
+            $requisition->buyer_name = buyer_by_id()[$requisition->buyer_id]->b_name??'';
+            $userIds = [$requisition->created_by, $requisition->approve_by];
+            $users = DB::table('users')->whereIn('id', $userIds)->pluck('name', 'id');
+            $stockIds = collect($requisition->details)->pluck('stock_id')->unique();
+            $getStock= [];
+            if(count($stockIds) > 0){
+                $getStock = DB::table('mbm_store_inventory.st_stocks')->select('id', 'leftover_qty', 'receive_stock', 'receive_qty', 'stock', 'issued_stock', 'qty', 'issued_qty')->whereIn('id', $stockIds)->get()->keyBy('id');
+            }
+            
+            $requisition->created_name = $users[$requisition->created_by]??null;
+            $requisition->approve_name = $users[$requisition->approve_by]??null;
+            $requisition->details = collect($requisition->details)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $getStock){
+                $q->item_name = $items[$q->item_id]->item_name;
+                $clr_name = '';
+                if($q->clr_id != null && $q->clr_id != ''){
+                    $clr = $colors[$q->clr_id]->clr_name??'';
+                    $clrAdd = $colors[$q->clr_id]->clr_addt_name??'';
+                    $clr_name = '#Color-'.$clr.' | '.$clrAdd;
+                }
+                $q->clr_name = $clr_name;
+                $q->uom_name = $q->uom_id !=null && $q->uom_id != '0'?$uoms[$q->uom_id]->measurement_name:'';
+                // $art_name = $q->art_id !=null?$articles[$q->art_id]->art_name:'';
+                $q->art_name = $q->art_id !=null?$articles[$q->art_id]->art_name:'';
+                $q->shade_name = $q->shade_id !=null?', #shade-'.$shades[$q->shade_id]->shade_name:'';
+                $q->tex_name = $q->tex_id !=null?', #tex-'.$texs[$q->tex_id]->tex_name:'';
+                $q->tape_name = $q->tape_id !=null?', #tape-'.$tapes[$q->tape_id]->tape_color:'';
+                $q->size_name = $q->size_id !=null?', #size-'.$sizes[$q->size_id]->mr_product_pallete_name:'';
+                $q->size_length_size = $q->size_length;
+                $q->size_length = $q->size_length !=null?', #Length-'.$q->size_length:'';
+                $q->description = $q->clr_name.$q->size_name.$q->tape_name.$q->size_length.$q->shade_name.$q->tex_name;
+                $q->description = ltrim($q->description, ', #');
+                // $q->order_qty = $q->order_qty > 0?$q->order_qty:$request->order_qty;
+                $q->qty = $getStock[$q->stock_id]->qty??0;
+                $q->stock = $getStock[$q->stock_id]->stock??0;
+                $q->issued_qty = $getStock[$q->stock_id]->issued_qty??0;
+                $q->issued_stock = $getStock[$q->stock_id]->issued_stock??0;
+                $q->receive_qty = $getStock[$q->stock_id]->receive_qty??0;
+                $q->receive_stock = $getStock[$q->stock_id]->receive_stock??0;
+                $q->receive_qty = $q->receive_qty+$q->receive_stock;
+                $q->issue_stock = 0;
+                $q->issue_qty = 0;
+                unset($q->clr_name, $q->shade_name, $q->tex_name, $q->tape_name, $q->size_name);
+                return $q;
+            })->sortBy('item_id')->groupBy('item_id', true)->map(function($q){
+                $item = (object)[];
+                $item->item_name = $q->first()->item_name;
+                $item->uom_name = $q->first()->uom_name;
+                $item->art_name = $q->first()->art_name;
+                $item->values = $q->sortBy('description');
+                $item->t_count = $q->count()??1;
+                $item->total_qty = $q->sum('qty')??0;
+                $item->total_stock = $q->sum('stock')??0;
+                return $item;
+            });
+
+            /*$data["unitList"] = DB::table("hr_unit")
+            ->select("hr_unit_id", "hr_unit_short_name")
+            ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+            ->whereIn('hr_unit_id', [1,2,3,8])
+            ->get();
+            $unitIds = array_column($data["unitList"]->toArray(), 'hr_unit_id');
+            $data["departments"] = DB::table("hr_department")
+                ->select("hr_department_id", "hr_department_name")
+                ->get();
+            
+            $data['unit_id'] = '';
+            $data['buyer_id'] = '';
+            if(in_array(1, $unitIds)){
+                $data['unit_id'] = '1';
+                $data['buyer_id'] = '68';
+            }elseif(in_array(2, $unitIds)){
+                $data['unit_id'] = '2';
+            }elseif(in_array(3, $unitIds)){
+                $data['unit_id'] = '3';
+            }elseif(in_array(8, $unitIds)){
+                $data['unit_id'] = '8';
+            }*/
+            $data['current_date'] = date('Y-m-d');
+            $data['requisition'] = $requisition;
+            return view('store_inventory.issue.raw-material-create', compact("data"));
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return back()->with($e->getMessage());
+        }
+        
     }
 }

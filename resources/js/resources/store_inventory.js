@@ -39,7 +39,11 @@ Vue.component("store-inventory-requisition-view",require("../components/Store-In
 
 Vue.component("store-inventory-requisition-approval",require("../components/Store-Inventory/Requisition/ApprovalList.vue").default);
 
+// store inv requisition create
+Vue.component('store-inv-requisition-create', require('./../components/Store-Inventory/Requisition/RawMaterialCreate.vue').default);
+
 // store inv issue create
+Vue.component('store-raw-material-issue-create', require('./../components/Store-Inventory/Issue/RawMaterialCreate.vue').default);
 Vue.component('store-inv-issue-create', require('./../components/Store-Inventory/Issue/Create.vue').default);
 Vue.component('store-inv-return-create', require('./../components/Store-Inventory/Return/Create.vue').default);
 

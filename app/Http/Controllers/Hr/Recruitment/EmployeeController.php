@@ -1820,10 +1820,10 @@ class EmployeeController extends Controller
 
         $employeeTypes  = collect(emp_type_by_id())->pluck('hr_emp_type_name', 'emp_type_id');
         $unitList  = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
-
+        $areaList = collect(area_by_id())->pluck('hr_area_name', 'hr_area_id');
         return view('hr/recruitment/idcard', compact(
             'employeeTypes',
-            'unitList'
+            'unitList','areaList'
         ));
     }
 
@@ -1863,12 +1863,16 @@ class EmployeeController extends Controller
         $type   = $request->emp_type;
         $unit   = $request->unit;
         $floor  = $request->floor;
-        $line   = $request->line;
+        $line  = $request->line;
+        $area   = $request->area;
+        $department   = $request->department;
+        $section   = $request->section;
+        $sub_section   = $request->sub_section;
         $doj_from = $request->doj_from;
         $doj_to = $request->doj_to;
         $associate_id = $request->associate_id;
         #-----------------------------------------------------------
-        $employees = Employee::where(function($q) use($type, $unit, $floor, $line, $doj_from, $doj_to,$associate_id) {
+        $employees = Employee::where(function($q) use($type, $unit, $floor, $area, $department, $section, $sub_section, $line, $doj_from, $doj_to,$associate_id) {
                 if (!empty($type)){
                     $q->where('as_emp_type_id', $type);
                 }
@@ -1877,6 +1881,18 @@ class EmployeeController extends Controller
                 }
                 if (!empty($floor)){
                     $q->where('as_floor_id', $floor);
+                }
+                if (!empty($area)){
+                    $q->where('as_area_id', $area);
+                }
+                if (!empty($department)){
+                    $q->where('as_department_id', $department);
+                }
+                if (!empty($section)){
+                    $q->where('as_section_id', $section);
+                }
+                if (!empty($sub_section)){
+                    $q->where('as_subsection_id', $sub_section);
                 }
                 if (!empty($line)){
                     $q->where('as_line_id', $line);

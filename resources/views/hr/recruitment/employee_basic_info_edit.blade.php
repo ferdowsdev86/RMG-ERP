@@ -195,6 +195,16 @@
                                            </div>
                                         </div>
                                         <div class="form-group has-float-label">
+                                            <input name="email" type="text" id="email" placeholder="Employee Email" class="form-control" value="{{ $employee->email }}" />
+                                            <label  for="email"> Email </label>
+                                        </div>
+                                        @if(isset($employee->reporting_to))
+                                            <div class="form-group has-float-label select-search-group has-required">
+                                                {{ Form::select('reporting_to', [$employee->reporting_to=>$employee->reporting_to], $employee->reporting_to, ['placeholder'=>'Select Associate\'s ID', 'id'=>'reporting', 'class'=> 'associates form-control', 'required'=>'required']) }}
+                                                <label  for="reporting"> Reporting Supervisor </label>
+                                            </div>
+                                        @endif
+                                        <div class="form-group has-float-label">
                                             <textarea name="as_remarks" id="as_remarks" class="form-control" style="height: 68px;">{{ $employee->as_remarks }}</textarea>
                                             <label  for="as_remarks"> Remarks </label>           
                                         </div>

@@ -70,7 +70,7 @@ class BillingMasterController extends BaseController
             if (!empty($request->bill_to_date)) {
                 $this->model->setBillToDate($request->bill_to_date);
             }
-            if (!empty($request->status)) {
+            if ($request->status >= 0 && $request->status !== null) {
                 $this->model->setStatus($request->status);
             }
             if (!empty($request->payment_status)) {
@@ -113,6 +113,7 @@ class BillingMasterController extends BaseController
                             $action .= '<a class="dropdown-item btn btn-sm send_audit" href="javascript:void(0)" onclick="sendToAudit($(this))"  data-id="' . $value->id . '" data-bill="'.$value->bill_no.'"><i class="fa fa-paper-plane text-success"></i> Send To Audit</a>';
                         }
                     }
+                    $action .= '<a class="dropdown-item btn btn-sm" href="javascript:void(0)" onclick="bill_history($(this))" data-id="' . $value->id . '" data-bill="'.$value->bill_no.'"><i class="fa fa-history text-warning"></i>Bill History</a>';
                 }elseif(auth()->user()->canany(['Bill Edit']) && !auth()->user()->canany(['Bill Approval Audit Head','Bill Approval Audit'])){
                     if(!in_array($value->status,[1,2])){
                         $action .= '<a class="dropdown-item btn btn-sm edit_item" href="javascript:void(0)" onclick="UploadPOAttachment($(this))"  data-id="' . $value->id . '"><i class="fa fa-edit text-primary"></i> Edit</a>';
@@ -121,6 +122,8 @@ class BillingMasterController extends BaseController
                             $action .= '<a class="dropdown-item btn btn-sm send_audit" href="javascript:void(0)" onclick="sendToAudit($(this))"  data-id="' . $value->id . '" data-bill="'.$value->bill_no.'"><i class="fa fa-paper-plane text-success"></i> Send To Audit</a>';
                         }
                     }
+                }elseif (auth()->user()->canany(['Bill Approval Audit Head','Bill Approval Audit'])) {
+                    $action .= '<a class="dropdown-item btn btn-sm" href="javascript:void(0)" onclick="bill_history($(this))" data-id="' . $value->id . '" data-bill="'.$value->bill_no.'"><i class="fa fa-history text-warning"></i>Bill History</a>';
                 }
                 $no++;
                 $row = [];
@@ -250,7 +253,7 @@ class BillingMasterController extends BaseController
 
                 // $row[] = $value->invoice_file ? '<a href="' . asset($value->invoice_file) . '" target="_blank" class="btn btn-primary btn-xs"><i class="las la-file-invoice"></i></a>' : '';
                 // $row[] = $value->vat_file ? '<a href="' . asset($value->vat_file) . '" target="_blank" class="btn btn-success btn-xs"><i class="las la-file-invoice"></i></a>' : '';
-                if(auth()->user()->canany(['Bill Edit']))
+                if(auth()->user()->canany(['Bill Edit','Bill Approval Audit Head','Bill Approval Audit']))
                 {
                     $row[] = action_button($action);//custom helper function for action button
                 }
@@ -313,7 +316,7 @@ class BillingMasterController extends BaseController
             if ($request->hasFile('vat_challan_file')) {
                 $vat_challan_file = $this->fileUpload($request->file('vat_challan_file'), 'upload/purchase-order/vat-chalan');
             }
-            $collection = collect($request->all())->only(["po_id", "bill_no","bill_date","sub_total_amount","vat_amount","bill_amount","supplier_id", "remarks"])->merge([
+            $collection = collect($request->all())->only(["po_id", "bill_no","bill_date","sub_total_amount","vat_amount","bill_amount","supplier_id", "remarks","transport_cost"])->merge([
                 'created_by' => auth()->user()->id,
                 'invoice_file' => $invoice_file,
                 'vat_file' => $vat_challan_file

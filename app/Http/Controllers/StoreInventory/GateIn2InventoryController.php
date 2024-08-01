@@ -87,7 +87,7 @@ class GateIn2InventoryController extends Controller
 
             $supplier = supplier_by_id();
 
-            if ($request->has('category') == 1) {
+            if ($request->category == 1) {
                 $now = Carbon::now()->format('Y-m-d');
                 
                 $data = DB::table("mbm_store_inventory.st_inspection_fabric as f")
@@ -352,6 +352,23 @@ class GateIn2InventoryController extends Controller
 
                 return response()->json($data);        
             }
+
+            // if ($request->category == 2) {
+            //     // print_r(order_by_id());
+            //     $styles = style_by_id();
+            //     $articles = article_by_id();
+            //     $pis = pi_by_id();
+            //     DB::enableQueryLog();
+            //     DB::table("mbm_store_inventory.st_accessories_inspection as insp")
+            //         ->select('gi.gate_in_code', 'gi.challan_no', 'insp.acc_code', 'insp_s.stl_id', 'insp_s.mr_cat_item_id', 'insp_s.tape_id', 'insp_s.shade_id', 'insp_s.clr_id as insp_clr_id', 'insp_s.received_qty', 'insp_s.order_id', 'insp_s.po_id', 'd.clr_id as acc_details_clr_id', 'd.pi_uom_id', 'd.qty', 'd.size', 'd.receive_qty', 'd.mr_cat_item_id', 'd.art_id', 'd.order_id', 'd.tape_id', 'd.shade_id', 'd.tex_id', 'd.size_length', 'd.stl_id', 'd.size_id', 'd.po_id')
+            //         ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "insp.gi_child_id")
+            //         ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', 'gid.gate_in_id')
+            //         ->leftJoin('mbm_store_inventory.st_accessories_inspection_summary as insp_s', 'insp_s.inspection_id', 'insp.inspection_id')
+            //         ->leftJoin('mbm_store_inventory.st_accessories_details as d', 'd.gate_in_details_id', 'gid.id', 'd.gate_in_details_id')
+            //         ->where('mr_cat_id', $request->category)
+            //         ->get();
+            //         dd(DB::getQueryLog());
+            // }
         } catch (Exception $e) {
             return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
         }

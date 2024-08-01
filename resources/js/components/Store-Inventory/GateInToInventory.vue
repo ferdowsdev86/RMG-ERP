@@ -148,6 +148,7 @@
                                                         
                                                         <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'PI')).isVisible">PI</th>
                                                         <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Gate In')).isVisible">Gate In</th>
+                                                        <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Package')).isVisible">Package</th>
                                                         <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Item')).isVisible">Item</th>
                                                         <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'UOM')).isVisible">UOM</th>
                                                         <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Aging')).isVisible">Aging</th>
@@ -196,6 +197,7 @@
                                                                             Number((availableColumn.find(({ name }) => name === 'Composition')).isVisible) + 
                                                                             Number((availableColumn.find(({ name }) => name === 'PI')).isVisible) + 
                                                                             Number((availableColumn.find(({ name }) => name === 'Gate In')).isVisible) + 
+                                                                            Number((availableColumn.find(({ name }) => name === 'Package')).isVisible) + 
                                                                             Number((availableColumn.find(({ name }) => name === 'Item')).isVisible) + 
                                                                             Number((availableColumn.find(({ name }) => name === 'UOM')).isVisible) + 
                                                                             Number((availableColumn.find(({ name }) => name === 'Aging')).isVisible)">&nbsp;</td>
@@ -243,6 +245,7 @@
                                                                     <a :href="`pi/view/${data.pi_id}/?view_type=store_view`" target="_blank">{{ data.pi_no }}</a>
                                                                 </td>
                                                                 <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Gate In')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.gate_in_code">{{ data.gate_in_code }}</td>
+                                                                <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Package')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;">{{ data.package }}</td>
                                                                 <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Item')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.item_name">{{ data.item_name }}</td>
                                                                 <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'UOM')).isVisible">Yard</td>
                                                                 <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Aging')).isVisible" :data-max-date="data.max_date">{{ data.aging }}</td>
@@ -459,6 +462,7 @@
                     { sl: 12, name: "Composition", isVisible: true, isDisabled: false },
                     { sl: 13, name: "PI", isVisible: true, isDisabled: false },
                     { sl: 14, name: "Gate In", isVisible: false, isDisabled: false },
+                    { sl: 14, name: "Package", isVisible: true, isDisabled: false },
                     { sl: 15, name: "Item", isVisible: true, isDisabled: false },
                     { sl: 16, name: "UOM", isVisible: true, isDisabled: false },
                     { sl: 17, name: "Aging", isVisible: true, isDisabled: false },

@@ -1051,7 +1051,8 @@ class ReportBuilderController extends Controller
             $q->total_order_wash = $q->order_qty * $q->wash;
             $q->wash_type = '';
             $q->wash_type_data = '';
-            $q->cpm = $q->smv > 0 ? $q->cm/$q->smv : 0;
+            $q->cpm = ($q->cm > 0 && $q->smv > 0) ? $q->cm/$q->smv : 0;
+            $q->cm_smv = number_format((float)$q->cpm, 2, '.', '');
             $q->total_order_cpm = $q->order_qty * $q->cpm;
             $q->ex_factory_date = ($q->ex_factory_date != null && $q->ex_factory_date != '')?date('Y-m-d', strtotime($q->ex_factory_date)):'';
             $erp_file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';

@@ -1595,12 +1595,13 @@ export default {
                     { sl: 16, name: "ex_factory_date" },
                     { sl: 17, name: "smv" },
                     { sl: 18, name: "cm" },
-                    { sl: 19, name: "wash_cm" },
-                    { sl: 20, name: "wash_type" },
-                    { sl: 21, name: "total_fob" },
-                    { sl: 22, name: "sah" },
-                    { sl: 23, name: "style_description" },
-                    { sl: 24, name: "lsa_status" },
+                    { sl: 19, name: "cm_smv" },
+                    { sl: 20, name: "wash_cm" },
+                    { sl: 21, name: "wash_type" },
+                    { sl: 22, name: "total_fob" },
+                    { sl: 23, name: "sah" },
+                    { sl: 24, name: "style_description" },
+                    { sl: 25, name: "lsa_status" },
                 ];
             } else if (this.fields.report_type === "order_consumption_monitoring") {
                 this.brandSection = true;

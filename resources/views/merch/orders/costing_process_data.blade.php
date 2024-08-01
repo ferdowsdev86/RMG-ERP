@@ -2,7 +2,7 @@
     @csrf
 
     <div id="print-section">
-        <div id="incr-print" style="height: calc(60vh - 30px); overflow-y: auto;">
+        <div id="incr-print" style="height: calc(60vh - 10px); overflow-y: auto;">
             <div class="row w-100" style="">
                 <!-- ### -->
                 <div class="col-md-12 text-center">
@@ -70,9 +70,13 @@
                                     <input type="hidden" id="assess_process_id_{{$order->mca_id}}" value="{{ $order->process_id }}">
                                     <input type="hidden" id="approval_id_{{$order->mca_id}}" value="{{ $order->approval_id }}">
                                     <input type="hidden" id="process_name_{{$order->mca_id}}" value="{{ $order->process_name }}">
+                                    @if($order->cpm > 0)
                                     <button type="button" class="btn btn-primary btn-sm audit-pass mr-1" onClick="changeApproveStatus(1,'{{$order->mca_id}}',1)" data-status="1" data-type="approval" data-toggle="tooltip" data-placement="top" title="" data-original-title='' style="font-size: 5px;"><i class="las la-check"></i></button>
                                     <button type="button" class="btn btn-danger btn-sm audit-fail-btn mr-1" onClick="changeApproveStatus(2,'{{$order->mca_id}}',1)" data-toggle="tooltip" data-placement="top" title="" data-original-title='' style="font-size: 5px;"><i class="las la-times"></i></button>
                                     <button type="button" class="btn btn-primary btn-xs costing_card" data-id="{{ $order->mca_id }}" style="font-size: 5px;" data-toggle="tooltip" data-placement="top" title="" data-original-title='view'><i class="las la-eye"></i></button>
+                                    @else
+                                    <a class="text-red" data-toggle="tooltip" data-placement="top" title="" data-original-title='SMV/CM 0'>CPM 0</a>
+                                    @endif
                                     <div class="popover bs-popover-left cancleAuditPopover popover-right" role="tooltip" id="popover-{{$order->mca_id}}" x-placement="left" style="display:none;position:absolute;z-index:5;">
                                         
                                         <div class="arrow" style="top: 37px;"></div>
@@ -88,7 +92,9 @@
                                 </div>
                             </td>
                             <td class="text-center">
+                                @if($order->cpm > 0)
                                 <input type='checkbox' class="checkbox-inc style_chk" style="margin: 0 auto;" onclick="getSum()" value="{{ $order->mca_id }}" id="check_{{$order->mca_id}}" />
+                                @endif
                             </td>
                         </tr>
                         @endforeach

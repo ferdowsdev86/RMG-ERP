@@ -64,6 +64,7 @@
                                         <th class="sticky-head bg-primary" style="text-align:center;">Finishing WIP</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Packing</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Ship</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">Countries</th>
                                 </thead>
                                 <tbody>
                                     <template v-if="result_data.master_data.length > 0">
@@ -142,6 +143,7 @@
                                                     </td>
                                                     <td style="text-align:center;" :style="po.bg_color" :class="parseInt(po.po_packing) > parseInt(po.po_finishing)?'text-red fwb':''">{{ Math.abs(po.po_packing) > 0 ? po.po_packing : 0 }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color" :class="parseInt(po.po_ship_qty) > parseInt(po.po_packing)?'text-red fwb':''">{{ Math.abs(po.po_ship_qty) > 0 ? po.po_ship_qty : 0 }}</td>
+                                                    <td style="text-align:center;" :style="po.bg_color">{{ po.country }}</td>
                                                 </tr>
                                             </template>
                                         </template>

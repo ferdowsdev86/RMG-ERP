@@ -823,7 +823,7 @@ class RequisitionController extends Controller
             $stockIds = collect($requisition->details)->pluck('stock_id')->unique();
             $getStock= [];
             if(count($stockIds) > 0){
-                $getStock = DB::table('mbm_store_inventory.st_stocks')->select('id', 'leftover_qty', 'receive_stock', 'stock', 'issued_stock', 'qty', 'issued_qty')->whereIn('id', $stockIds)->get()->keyBy('id');
+                $getStock = DB::table('mbm_store_inventory.st_stocks')->select('id', 'leftover_qty', 'receive_stock', 'receive_qty', 'stock', 'issued_stock', 'qty', 'issued_qty')->whereIn('id', $stockIds)->get()->keyBy('id');
             }
             
             $requisition->created_name = $users[$requisition->created_by]??null;
@@ -853,6 +853,9 @@ class RequisitionController extends Controller
                 $q->stock = $getStock[$q->stock_id]->stock??0;
                 $q->issued_qty = $getStock[$q->stock_id]->issued_qty??0;
                 $q->issued_stock = $getStock[$q->stock_id]->issued_stock??0;
+                $q->receive_qty = $getStock[$q->stock_id]->receive_qty??0;
+                $q->receive_stock = $getStock[$q->stock_id]->receive_stock??0;
+                $q->receive_qty = $q->receive_qty+$q->receive_stock;
                 $q->issue_stock = 0;
                 $q->issue_qty = 0;
                 unset($q->clr_name, $q->shade_name, $q->tex_name, $q->tape_name, $q->size_name);

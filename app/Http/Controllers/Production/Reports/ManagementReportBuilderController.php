@@ -135,6 +135,7 @@ class ManagementReportBuilderController extends Controller
                 DB::raw("'0' as po_wash"),
                 DB::raw("(SELECT SUM(dp.packing_qty) FROM mbm_production.pr_po_packing as dp WHERE dp.po_id = a.po_id AND dp.lock_status = '1') as po_packing"),
                 DB::raw("(SELECT SUM(dp.shift_qty) FROM mbm_production.pr_challan_child as dp WHERE dp.po_id = a.po_id) as po_ship_qty"),
+                'a.po_delivery_country'
             )
             ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', 'b.order_id')
             ->join('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
@@ -157,6 +158,9 @@ class ManagementReportBuilderController extends Controller
                 $q->where('a.po_no', 'like', '%'.$input['po_no'].'%');
             })
             ->get();
+
+        $countries = country_by_id();
+
         $todayProdPo = [];
         $prodPoIds = [];
         if($shipFlag == 0){
@@ -200,7 +204,8 @@ class ManagementReportBuilderController extends Controller
                 DB::raw("SUM(CASE WHEN dp.status = 'In' AND dp.mr_operation_type_id = '9' THEN dp.prod_qty ELSE 0 END) as wash_in"),
                 DB::raw("SUM(CASE WHEN dp.status = 'Out' AND dp.mr_operation_type_id = '9' THEN dp.prod_qty ELSE 0 END) as po_wash"),
                 DB::raw("(SELECT SUM(packing_qty) FROM mbm_production.pr_po_packing WHERE po_id = a.po_id AND lock_status = '1') as po_packing"),
-                DB::raw("(SELECT SUM(shift_qty) FROM mbm_production.pr_challan_child WHERE po_id = a.po_id) as po_ship_qty")
+                DB::raw("(SELECT SUM(shift_qty) FROM mbm_production.pr_challan_child WHERE po_id = a.po_id) as po_ship_qty"),
+                'a.po_delivery_country'
             )
             ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
             ->join('daily_productions as dp', 'a.po_id', '=', 'dp.po_id')
@@ -267,7 +272,7 @@ class ManagementReportBuilderController extends Controller
         $buyers = buyer_by_id();
         $colors = material_color_by_id();
         $sevenDayBefore = date('Y-m-d',strtotime($from_date. ' -7 days'));
-        $prodPo = collect($prodPo)->sortBy('po_ex_fty')->groupBy('order_id')->map(function($q)use($units, $buyers, $colors, $st_issue, $pi_data, $sevenDayBefore, $todayProdPo){
+        $prodPo = collect($prodPo)->sortBy('po_ex_fty')->groupBy('order_id')->map(function($q)use($units, $buyers, $colors, $st_issue, $pi_data, $sevenDayBefore, $todayProdPo, $countries){
             $order_data = collect($q)->first();
             $order = (object)[];
             $order->stl_flag = $order_data->stl_flag;
@@ -311,7 +316,7 @@ class ManagementReportBuilderController extends Controller
                 $order->issue_qty = collect($issueInfo)->sum('issue_qty')??0;
                 $order->issue_consumption = collect($issueInfo)->max('issue_consumption')??0;
             }
-            $order->po_list =  collect($q)->map(function($p)use($colors, $sevenDayBefore, $todayProdPo){
+            $order->po_list =  collect($q)->map(function($p)use($colors, $sevenDayBefore, $todayProdPo, $countries){
                 $p->before_one_day = date('Y-m-d',strtotime($p->po_ex_fty.' -1 day'));
                 // $p->before_three_day = date('Y-m-d',strtotime($p->po_ex_fty.' -3 day'));
                 $p->bg_color = '';
@@ -325,8 +330,11 @@ class ManagementReportBuilderController extends Controller
                 $p->sewing_wip = $p->sewing_in - $p->po_sewing;
                 $p->wash_wip = $p->wash_in - $p->po_wash;
                 $p->finishing_wip = $p->finishing_in - $p->po_finishing;
+                $p->country = $countries[$p->po_delivery_country]->cnt_name;
+
                 return $p;
             })->values();
+            
             $order->order_cutting =  collect($q)->sum('po_cutting');
             $order->sewing_in =  collect($q)->sum('sewing_in');
             $order->cutting_wip = $order->order_cutting - $order->sewing_in;
@@ -342,6 +350,11 @@ class ManagementReportBuilderController extends Controller
             $order->order_ship_qty =  collect($q)->sum('po_ship_qty');
             $order->rows =  collect($q)->count();
             $order->bg_color = $order->order_ship_qty < collect($q)->sum('po_qty')  ? 'background:#d9f1f7;' : '';
+            // $cnts = array_unique($q->pluck('po_delivery_country')->map(function ($cntId) use ($countries) {
+            //     return $countries[$cntId]->cnt_name;
+            // })->toArray());
+            // $order->countries = implode(', ', $cnts);
+
             return $order;
         })->values();
         

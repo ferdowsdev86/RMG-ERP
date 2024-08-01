@@ -630,14 +630,14 @@ export default {
             if (type === 'print') {
                 this.printFunction(_url)
             } else {
-                http.get(_url)
-                    .then(r => {
-                        console.log(r)
-                        if (r.data && r.data.download) {
-                            let link = r.data.download;
-                            window.open(link, '_blank');
-                        }
-                    })
+                http.get(_url) // download the file
+                    // .then(r => {
+                    //     console.log(r)
+                    //     if (r.data && r.data.download) {
+                    //         let link = r.data.download;
+                    //         window.open(link, '_blank');
+                    //     }
+                    // })
                 // window.open(_url, '_blank')
             }
         },

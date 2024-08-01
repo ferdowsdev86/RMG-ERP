@@ -3615,30 +3615,42 @@ class DashboardController extends Controller
                 'operation' => 'Shipment'
             ];
         }elseif ($request->opr_id == 0 || $request->opr_id == 22) {
-            $productionPoData = $request->opr_id == 22 ? collect($purchase_orders)->where('unit_id',$unit_id) : collect($purchase_orders)->where('prod_unit',$unit_id);
-            $styles = DB::table('mr_style')->whereIn('stl_id',collect($productionPoData)->pluck('stl_id')->unique()->all())->pluck('stl_no','stl_id')->toArray();
-            $colors = DB::table('mr_material_color')->whereIn('clr_id',collect($productionPoData)->pluck('clr_id')->filter()->unique()->all())->pluck('clr_name','clr_id')->toArray();
-            $buyers = DB::table('mr_buyer')->whereIn('b_id',collect($productionPoData)->pluck('mr_buyer_b_id')->filter()->unique()->all())->pluck('b_shortname','b_id')->toArray();
-            $query = $productionPoData->map(function($q) use ($styles,$colors,$buyers){
-                $q->stl_no = $styles[$q->stl_id] ?? null;
-                $q->clr_name = $colors[$q->clr_id] ?? null;
-                // $q->po_ex_fty = $q->po_ex_fty ?? $q->order_delivery_date;
-                $q->b_shortname = $buyers[$q->mr_buyer_b_id] ?? null;
-                $q->po_qty = $q->po_qty ?? $q->order_qty;
-                return $q;
-            })->values();
-            // $query = DB::table('mr_purchase_order as po')
-            //     ->select('o.order_code', 'po.po_no', 'po.po_qty', 'po.po_qty as qty', 'po.po_ex_fty', 's.stl_no', 'mmc.clr_name','b.b_shortname')
-            //     ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', 'o.order_id')
-            //     ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-            //     ->join('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')
-            //     ->leftJoin('mr_material_color as mmc', 'po.clr_id', '=', 'mmc.clr_id')
-            //     ->whereIn('po.po_id',$purchase_orders->where('prod_unit',$unit_id)->pluck('po_id')->all());
-            $data = [
-                "total_qty" => $query->sum('po_qty'),
-                "items" => $query,
-                'operation' => 'PO'
-            ];
+            if($type == 1)
+            {
+                $productionPoData = $request->opr_id == 22 ? collect($purchase_orders)->where('unit_id',$unit_id) : collect($purchase_orders)->where('prod_unit',$unit_id);
+                $styles = DB::table('mr_style')->whereIn('stl_id',collect($productionPoData)->pluck('stl_id')->unique()->all())->pluck('stl_no','stl_id')->toArray();
+                $colors = DB::table('mr_material_color')->whereIn('clr_id',collect($productionPoData)->pluck('clr_id')->filter()->unique()->all())->pluck('clr_name','clr_id')->toArray();
+                $buyers = DB::table('mr_buyer')->whereIn('b_id',collect($productionPoData)->pluck('mr_buyer_b_id')->filter()->unique()->all())->pluck('b_shortname','b_id')->toArray();
+                $query = $productionPoData->map(function($q) use ($styles,$colors,$buyers){
+                    $q->stl_no = $styles[$q->stl_id] ?? null;
+                    $q->clr_name = $colors[$q->clr_id] ?? null;
+                    // $q->po_ex_fty = $q->po_ex_fty ?? $q->order_delivery_date;
+                    $q->b_shortname = $buyers[$q->mr_buyer_b_id] ?? null;
+                    $q->po_qty = $q->po_qty ?? $q->order_qty;
+                    return $q;
+                })->values();
+                $data = [
+                    "total_qty" => $query->sum('po_qty'),
+                    "items" => $query,
+                    'operation' => 'PO'
+                ];
+            }else{
+                $query = DB::table('mr_purchase_order as po')
+                    ->select('o.order_code', 'po.po_no', 'po.po_qty', 'po.po_qty as qty', 'po.po_ex_fty', 's.stl_no', 'mmc.clr_name','b.b_shortname')
+                    ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', 'o.order_id')
+                    ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                    ->join('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')
+                    ->leftJoin('mr_material_color as mmc', 'po.clr_id', '=', 'mmc.clr_id')
+                    ->whereIn('po.po_id',$poIds);
+                $data = [
+                        "total_qty" => $query->sum('po_qty'),
+                        "items" => $query->get(),
+                        'operation' => 'PO'
+                    ];
+            }
+
+
+
         }elseif ($request->opr_id == 20) {
             $planData = DB::table('line_loading_plan as llp')
             ->join('mr_order_entry as o','llp.order_no','o.order_code')

@@ -92,7 +92,7 @@
                                 </div>
                                 <div class="col pb-0">
                                     <div class="form-group has-required has-float-label">
-                                        <label>Ex-Fty Date</label>
+                                        <label>PO Ex-Fty Date</label>
                                         <div class="custom-input-div">
                                             <input class="form-control float-right" id="po_from_ex_fty" type="date" placeholder="From..." v-model="search.po_from_ex_fty" style="width:115px;height: 28px !important;margin-right: 5px;margin-top: 5px;" />
                                             <input class="form-control float-right" id="po_to_ex_fty" type="date" placeholder="To..." v-model="search.po_to_ex_fty" style="width:115px;height: 28px !important;margin-top: 5px;"  />
@@ -169,14 +169,17 @@
                                                         <th class="text-center bg-primary text-white sticky-head">Buyer</th>
                                                         <th class="text-center bg-primary text-white sticky-head">Style</th>
                                                         <th class="text-center bg-primary text-white sticky-head">Order No.</th>
+                                                        <th class="text-center bg-primary text-white sticky-head">Order Month</th>
                                                         <th class="text-center bg-primary text-white sticky-head">Delivery Date</th>
-                                                        <th class="text-center bg-primary text-white sticky-head">Target Qty</th>
+
+                                                        <th class="text-center bg-primary text-white sticky-head">Order Qty</th>
+
 
                                                         <th class="text-center bg-primary text-white sticky-head"></th>
                                                         <th class="text-center bg-primary text-white sticky-head">PO No.</th>
                                                         <th class="text-center bg-primary text-white sticky-head">Color</th>
                                                         <th class="text-center bg-primary text-white sticky-head">PO Ex-Fty</th>
-                                                        <th class="text-center bg-primary text-white sticky-head">PO Qty</th>
+                                                        <th class="text-center bg-primary text-white sticky-head">Plan Qty</th>
                                                         <th class="text-center bg-primary text-white sticky-head">Cutting</th>
                                                         <th class="text-center bg-primary text-white sticky-head">Cutting Sum</th>
                                                         <th class="text-center bg-primary text-white sticky-head">Sewing</th>
@@ -188,9 +191,11 @@
                                                 <tbody>
                                                     <template v-if="productionPlanData.length > 0">
                                                         <tr>
-                                                            <td class="sticky-header2" colspan="5" style="font-weight: bold;text-align: right;">Total</td>
+                                                            <td class="sticky-header2" colspan="6" style="font-weight: bold;text-align: right;">Total</td>
+                                                            <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalOrderQty }}</td>
+                                                            <td class="sticky-header2" colspan="4"></td>
+
                                                             <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalTargetQty }}</td>
-                                                            <td class="sticky-header2" colspan="5"></td>
                                                             <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalCutting }}</td>
                                                             <td class="sticky-header2"></td>
                                                             <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalSewing }}</td>
@@ -202,15 +207,17 @@
                                                             <tr v-for="(po,j) in order.po_list" :key="i+'_'+j">
                                                                 <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ i+1 }}</td>
                                                                 <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ order.b_name }}</td>
-                                                                <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;overflow: hidden;text-overflow: ellipsis;max-width: 150px;white-space: nowrap;vertical-align: top;">{{ order.style_no }}</td>
+                                                                <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;overflow: hidden;text-overflow: ellipsis;max-width: 150px;white-space: nowrap;vertical-align: top;" :title="order.style_no">{{ order.style_no }}</td>
                                                                 <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ order.order_no }}</td>
                                                                 <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;white-space: nowrap;">{{ dateFormat(order.order_delivery_date) }}</td>
-                                                                <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ numberFormat(order.target_qty) }}</td>
+                                                                <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;white-space: nowrap;">{{ months[parseInt(order.order_month) - 1]+'-'+order.order_year }}</td>
+                                                                <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ numberFormat(order.order_qty) }}</td>
                                                                 <td style="text-align: center;vertical-align: top;">{{ j+1 }}</td>
                                                                 <td style="text-align: center;vertical-align: top;white-space: nowrap;">{{ po.po_no }}</td>
                                                                 <td style="text-align: center;vertical-align: top;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;">{{ po.clr_name }}</td>
                                                                 <td style="text-align: center;vertical-align: top;white-space: nowrap;">{{ dateFormat(po.po_ex_fty) }}</td>
-                                                                <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.po_qty) }}</td>
+                                                                <!-- <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.po_qty) }}</td> -->
+                                                                <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ numberFormat(order.target_qty) }}</td>
                                                                 <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.cutting) }}</td>
                                                                 <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ numberFormat(order.cutting) }}</td>
                                                                 <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.sewing) }}</td>
@@ -221,7 +228,7 @@
                                                         </template>
                                                     </template>
                                                     <template v-else>
-                                                        <tr><td colspan="16" style="text-align: center;">No Data Available</td></tr>
+                                                        <tr><td colspan="18" style="text-align: center;">No Data Available</td></tr>
                                                     </template>
                                                 </tbody>
                                             </table>
@@ -237,9 +244,10 @@
                                                         <th class="text-center bg-primary text-white  sticky-head">Order</th>
                                                         <th class="text-center bg-primary text-white  sticky-head">PO No.</th>
                                                         <th class="text-center bg-primary text-white  sticky-head">Color</th>
-                                                        <th class="text-center bg-primary text-white  sticky-head">PO Qty</th>
+                                                        <th class="text-center bg-primary text-white  sticky-head">{{production_data.operation === 'PO' ? 'Qty' : 'PO Qty'}}</th>
                                                         <th class="text-center bg-primary text-white  sticky-head" v-if="production_data.operation !== 'PO'">{{ production_data.operation }} Qty</th>
-                                                        <th class="text-center bg-primary text-white  sticky-head">Ex-fty</th>
+                                                        <th class="text-center bg-primary text-white  sticky-head" v-if="production_data.operation === 'PO'">Order Delivery Date</th>
+                                                        <th class="text-center bg-primary text-white  sticky-head">PO Ex-fty</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -250,6 +258,7 @@
                                                             <td class="text-right sticky-header2" v-else colspan="7"><b>Total:</b></td>
                                                             <td class="text-center sticky-header2" v-if="production_data.operation !== 'PO'"><b>{{ numberFormat(productionPlanData.reduce((total,po) => parseInt(total) + parseInt(po.po_qty||0),0)) }}</b></td>
                                                             <td class="text-center sticky-header2"><b>{{ numberFormat(production_data.total_qty) }}</b></td>
+                                                            <td class="text-center sticky-header2" v-if="production_data.operation === 'PO'"></td>
                                                             <td class="text-center sticky-header2"></td>
                                                         </tr>
                                                         <tr v-for="(item, i) in productionPlanData" :key="i">
@@ -262,6 +271,7 @@
                                                             <td class="text-center">{{ item.clr_name }}</td>
                                                             <td class="text-center">{{ numberFormat(item.po_qty) }}</td>
                                                             <td class="text-center" v-if="production_data.operation !== 'PO'">{{ numberFormat(item.qty) }}</td>
+                                                            <td class="text-center" v-if="production_data.operation === 'PO'">{{ item.order_delivery_date }}</td>
                                                             <td class="text-center">{{ item.po_ex_fty }}</td>
                                                         </tr>
 
@@ -269,7 +279,7 @@
                                                     <template v-else>
                                                         <tr>
                                                             <td v-if="production_data.operation == 'Shipment'" colspan="9" style="text-align: center;">No Data Available</td>
-                                                            <td v-else-if="production_data.operation == 'PO'" colspan="8" style="text-align: center;">No Data Available</td>
+                                                            <td v-else-if="production_data.operation == 'PO'" colspan="9" style="text-align: center;">No Data Available</td>
                                                             <td v-else colspan="10" style="text-align: center;">No Data Available</td>
                                                         </tr>
                                                     </template>
@@ -355,6 +365,8 @@ export default {
                             (!this.search.order_no || order.order_code.includes(this.search.order_no)) &&
                             (!this.search.po_no || order.po_no.includes(this.search.po_no)) &&
                             (!this.search.clr_name || order.clr_name.includes(this.search.clr_name)) &&
+                            (!this.search.order_from_delivery_date || new Date(order.order_delivery_date) >= new Date(this.search.order_from_delivery_date)) &&
+                            (!this.search.order_to_delivery_date || new Date(order.order_delivery_date) <= new Date(this.search.order_to_delivery_date)) &&
                             (!this.search.po_from_ex_fty || new Date(order.po_ex_fty) >= new Date(this.search.po_from_ex_fty)) &&
                             (!this.search.po_to_ex_fty || new Date(order.po_ex_fty) <= new Date(this.search.po_to_ex_fty))
                             );
@@ -374,6 +386,16 @@ export default {
             if(this.production_data.operation == 'Plan')
             {
                 return this.productionPlanData.length > 0 ? this.numberFormat(this.productionPlanData.reduce((total,b) => parseInt(total) + parseInt(b.target_qty||0),0)) : 0;
+            }else{
+                return 0;
+            }
+
+        },
+        totalOrderQty()
+        {
+            if(this.production_data.operation == 'Plan')
+            {
+                return this.productionPlanData.length > 0 ? this.numberFormat(this.productionPlanData.reduce((total,b) => parseInt(total) + parseInt(b.order_qty||0),0)) : 0;
             }else{
                 return 0;
             }

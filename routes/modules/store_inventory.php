@@ -309,6 +309,7 @@ Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], fu
     Route::get('store-issue-pending/{id}', 'StoreIssueController@pendingView');
     Route::get('store-issue-get-roll', 'StoreIssueController@getRoll');
     Route::get('store-issue-pending-list', 'StoreIssueController@issuePendingList');
+    Route::get('store-issue-pending-list-data', 'StoreIssueController@issuePendingListdata');
     Route::resource('store-issue', 'StoreIssueController');
     Route::get('stock-order-wise-items', 'StoreIssueController@ordItems');
     Route::get('stock-shrinkage-wise-items', 'StoreIssueController@ordShrinkageItems');

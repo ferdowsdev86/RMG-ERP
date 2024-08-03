@@ -2,6 +2,14 @@
     <div class="row">
         <div class="col-sm-12">
             <div class="panel panel-info">
+                <div class="panel-body approval-list">
+                    <DataTable
+                        :dataUrl="dataUrl"
+                        :columns="columns"
+                        ref="inside"
+                        :exports="exports"
+                    />
+                </div>
                 <v-app>
                     <v-main>
                         <!-- <v-container> -->
@@ -9,7 +17,7 @@
                             <v-col>
                                 <!-- <v-card> -->
 
-                                <div class="panel-heading">
+                                <!-- <div class="panel-heading">
                                     <v-card-title class="custom-header">
                                         Issue Pending List
                                         <v-spacer></v-spacer>
@@ -57,7 +65,7 @@
                                             </a>
                                         </template>
                                     </v-data-table>
-                                </div>
+                                </div> -->
 
                                 <!-- </v-card> -->
                             </v-col>
@@ -67,9 +75,9 @@
                         <!-- </v-container> -->
                     </v-main>
                     <!-- export button -->
-                    <div
+                    <!-- <div
                         class="table-footer-prepend d-flex pl-2 align-center"
-                    ></div>
+                    ></div> -->
                     <!-- export button -->
                 </v-app>
             </div>
@@ -82,9 +90,12 @@
 </template>
 
 <script>
-import SimplePrint from "simple-print";
+import DataTable from '../../DataTable.vue';
 export default {
     name: "StoreIssueList",
+    components: {
+        DataTable
+    },
     data() {
         return {
             url: window.location.origin,
@@ -110,6 +121,96 @@ export default {
                 id: "",
             },
             search: "",
+            dataUrl: "/store_inventory/store-issue-pending-list-data",
+            columns: [
+                {
+                    title: "SL",
+                    type: "sl",
+                    key: "sl",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: 'center'
+                },
+                {
+                    title: "Requisition No",
+                    type: "text",
+                    key: "requisition_no",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                },
+                {
+                    title: "Item",
+                    type: "text",
+                    key: "item_category",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                },
+                {
+                    title: "Style",
+                    type: "text",
+                    key: "stl_no",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                },
+                {
+                    title: "Order",
+                    type: "text",
+                    key: "order_code",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                },
+                {
+                    title: "Buyer",
+                    type: "text",
+                    key: "buyer_name",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                },
+                {
+                    title: "Requisition Date",
+                    type: "text",
+                    key: "requisition_date",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                },
+                {
+                    title: "Review By",
+                    type: "text",
+                    key: "approval_name",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                },
+                {
+                    title: "Action",
+                    type: "custom-html",
+                    key: "req_status",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: false,
+                    textAlign: 'center',
+                    render: this.renderStatus
+                },
+            ],
+            exports: {
+                csv: "",
+                excel: false,
+                pdf: "",
+                print: false,
+            },
             headers: [
                 {
                     text: "SL",
@@ -199,9 +300,6 @@ export default {
             tableData: [],
         };
     },
-    components: {
-        
-    },
     props: ["dbdata"],
     mounted() {
         // this.$nextTick(() => {
@@ -248,6 +346,15 @@ export default {
         searchModify() {},
     },
     methods: {
+        renderStatus(row) {
+            return `
+                <a href="store_inventory/raw-material/issue-pending/${row.id}" 
+                    data-toggle="tooltip" 
+                    data-placement="top" 
+                    title="Issue for Action">
+                    <i class="las la-plus-square text-yellow f-25"></i>
+                </a>`;
+        },
         getDataLoad(){
             this.loading = true;
             let self = this;
@@ -411,9 +518,12 @@ export default {
 };
 </script>
 
-<style scoped>
+<style>
+.approval-list .row.mt-2 {
+    margin-top: 0px !important;
+}
 .isseueslip {
-    size: 78mm; /* normal width */
+    size: 78mm;
     width: 295px;
 }
 @media print {

@@ -20,7 +20,7 @@
             </ul><!-- /.breadcrumb -->
         </div>
         @include('inc/message')
-        <store-inventory-requisition-approval :dbdata="{{ json_encode($data['items']) }}" :status="1" :approvedlist="{{json_encode($data['approvedList'])}}" />
+        <store-inventory-requisition-approved :dbdata="{{ json_encode($data['items']) }}" :status="1" :approvedlist="{{json_encode($data['approvedList'])}}" />
 
     </div>
 </div>

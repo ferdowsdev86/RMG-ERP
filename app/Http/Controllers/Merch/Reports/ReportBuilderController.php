@@ -1386,12 +1386,12 @@ class ReportBuilderController extends Controller
                 ];
             });
         $issue_details = collect(DB::table('mbm_store_inventory.st_stocks')
-        ->select('approved_consumption as issue_consumption','order_id','item_id')
+        ->select(DB::raw("COALESCE(approved_consumption,pi_consumption)  as issue_consumption"),'order_id','item_id')
         ->whereIn('order_id', $order_ids)
         ->whereIn('item_id', collect($ord_bom_cost_bk)->pluck('mr_cat_item_id')->unique()->all())
         ->get()
         ->groupBy('order_id'))->map(function($q){
-            return $q->sortByDesc('unit_consumption')->first();
+            return $q->avg('issue_consumption');
         });
 
         $uniqueLineTargets = DB::table('daily_productions')

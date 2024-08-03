@@ -311,6 +311,7 @@ Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], fu
     Route::get('store-issue-pending-list', 'StoreIssueController@issuePendingList');
     Route::resource('store-issue', 'StoreIssueController');
     Route::get('stock-order-wise-items', 'StoreIssueController@ordItems');
+    Route::get('stock-shrinkage-wise-items', 'StoreIssueController@ordShrinkageItems');
     Route::post('manual-issue', 'StoreIssueController@manualStore');
     Route::post('search-requisition-no', 'StoreIssueController@searchRequisition');
     Route::get('store-issue', 'StoreIssueController@issue');

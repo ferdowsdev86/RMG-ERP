@@ -43,6 +43,8 @@
                                                 <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Consumption">Cons.</a>
                                             </th>
                                             <th class="vertical-align" width="80">App Consumption</th>
+                                            <th class="vertical-align" width="80">Shrinkage</th>
+                                            <th class="vertical-align" width="80">Width</th>
                                             <th class="vertical-align" width="80">Total Required</th>
                                             <th class="vertical-align" width="80">Total Issued</th>
                                             <th class="vertical-align" width="100">Inventory</th>
@@ -67,6 +69,8 @@
                                                 <td :class="value.approved_consumption > 0?'table-success':'table-warning'">
                                                     {{ value.approved_consumption }}
                                                 </td>
+                                                <td>{{ value.shrinkage }}</td>
+                                                <td>{{ value.width }}</td>
                                                 <td>{{ value.total_require_qty }} {{ value.uom_name }}</td>
                                                 <td>{{ parseFloat(parseFloat(value.issued_qty)+parseFloat(value.issued_stock)).toFixed(2) }} {{ value.uom_name }}</td>
                                                 <td>{{ value.qty }} {{ value.uom_name }}</td>

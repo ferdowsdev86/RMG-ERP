@@ -41,7 +41,7 @@
 @endpush
    @php $user = auth()->user(); @endphp
    <div class="row">
-      <div class="col-lg-4 row m-0 p-0">
+      <div class="col-lg-4  m-0 p-0">
          <div class="col-sm-12">
             <div class="iq-card iq-card-block iq-card-stretch iq-card-height iq-user-profile-block" style="height: 70%;">
                <div class="iq-card-body">

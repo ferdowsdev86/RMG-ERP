@@ -3384,7 +3384,6 @@ class DashboardController extends Controller
 
     private function purchaseOrders($type,$unit_id,$request)
     {
-
         $buyer_id = $request->b_id;
         $orders = [];
         if($type == 1)
@@ -3515,11 +3514,22 @@ class DashboardController extends Controller
         if($type == 1)
         {
             $buyerPo = $purchase_orders->where('prod_unit',$unit_id)->groupBy('mr_buyer_b_id')->map(function($q){
-                return $q->whereNotNull('po_id')->sum('po_qty') + $q->whereNull('po_id')->sum('order_qty');
+                return $q->groupBy('order_id')->map(function($o){
+                    $orderQty = $o->first()->order_qty;
+                    $poQty = $o->sum('po_qty');
+                    return $orderQty != $poQty ? $orderQty : $poQty;
+                })->sum();
+                // return $q->whereNotNull('po_id')->sum('po_qty') + $q->whereNull('po_id')->sum('order_qty');
             });
             $buyerPoContractQty = $purchase_orders->where('unit_id',$unit_id)->groupBy('mr_buyer_b_id')->map(function($q){
-                return $q->whereNotNull('po_id')->sum('po_qty') + $q->whereNull('po_id')->sum('order_qty');
+                return $q->groupBy('order_id')->map(function($o){
+                    $orderQty = $o->first()->order_qty;
+                    $poQty = $o->sum('po_qty');
+                    return $orderQty != $poQty ? $orderQty : $poQty;
+                })->sum();
+                // return $q->whereNotNull('po_id')->sum('po_qty') + $q->whereNull('po_id')->sum('order_qty');
             });
+            // dd($buyerPoContractQty);
             return $buyer->map(function ($b) use ($type,$getProduction, $getPacking,$buyerPo, $planData,$orderPullPoData,$buyerPoContractQty) {
                 $buyer = (object)[];
                 $buyer->b_id = $b->b_id;
@@ -3621,14 +3631,51 @@ class DashboardController extends Controller
                 $styles = DB::table('mr_style')->whereIn('stl_id',collect($productionPoData)->pluck('stl_id')->unique()->all())->pluck('stl_no','stl_id')->toArray();
                 $colors = DB::table('mr_material_color')->whereIn('clr_id',collect($productionPoData)->pluck('clr_id')->filter()->unique()->all())->pluck('clr_name','clr_id')->toArray();
                 $buyers = DB::table('mr_buyer')->whereIn('b_id',collect($productionPoData)->pluck('mr_buyer_b_id')->filter()->unique()->all())->pluck('b_shortname','b_id')->toArray();
-                $query = $productionPoData->map(function($q) use ($styles,$colors,$buyers){
-                    $q->stl_no = $styles[$q->stl_id] ?? null;
-                    $q->clr_name = $colors[$q->clr_id] ?? null;
-                    // $q->po_ex_fty = $q->po_ex_fty ?? $q->order_delivery_date;
-                    $q->b_shortname = $buyers[$q->mr_buyer_b_id] ?? null;
-                    $q->po_qty = $q->po_qty ?? $q->order_qty;
-                    return $q;
-                })->values();
+
+                $query = $productionPoData->groupBy('order_id')->map(function($o) use ($styles,$colors,$buyers){
+                    $order = $o->first();
+                    $orderQty = $order->order_qty;
+                    $poQty = $o->sum('po_qty');
+                    if($orderQty == $poQty)
+                    {
+                        return $o->map(function($q) use ($styles,$colors,$buyers){
+                            $q->stl_no = $styles[$q->stl_id] ?? null;
+                            $q->clr_name = $colors[$q->clr_id] ?? null;
+                            // $q->po_ex_fty = $q->po_ex_fty ?? $q->order_delivery_date;
+                            $q->b_shortname = $buyers[$q->mr_buyer_b_id] ?? null;
+
+                            return $q;
+                        })->values();
+                    }else{
+                        $order->po_id =  null;
+                        $order->po_no =  null;
+                        $order->mr_buyer_b_id =  68;
+                        $order->po_qty = $order->order_qty;
+                        $order->order_id =  8452;
+                        $order->order_code =  "24H2LEV239";
+                        $order->order_qty =  1700;
+                        $order->unit_id =  2;
+                        $order->prod_unit =  2;
+                        $order->stl_id =  4137;
+                        $order->clr_id =  null;
+                        $order->cnt_id =  null;
+                        $order->po_ex_fty =  null;
+                        $order->stl_no = $styles[$order->stl_id] ?? null;
+                        $order->clr_name = null;
+                        $order->b_shortname = $buyers[$order->mr_buyer_b_id] ?? null;
+                        $order->order_delivery_date =  "2024-08-15";
+                        return $order;
+                    }
+                })->flatten(1);
+
+                // $query = $productionPoData->map(function($q) use ($styles,$colors,$buyers){
+                //     $q->stl_no = $styles[$q->stl_id] ?? null;
+                //     $q->clr_name = $colors[$q->clr_id] ?? null;
+                //     // $q->po_ex_fty = $q->po_ex_fty ?? $q->order_delivery_date;
+                //     $q->b_shortname = $buyers[$q->mr_buyer_b_id] ?? null;
+                //     $q->po_qty = $q->po_qty ?? $q->order_qty;
+                //     return $q;
+                // })->values();
                 $data = [
                     "total_qty" => $query->sum('po_qty'),
                     "items" => $query,

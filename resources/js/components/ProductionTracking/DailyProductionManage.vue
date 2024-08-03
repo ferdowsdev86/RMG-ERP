@@ -41,7 +41,7 @@
                                                 <strong v-if="fields.opr_id === '1'">Cutting </strong>
                                                 <strong v-else-if="fields.opr_id === '2'">Sewing </strong>
                                                 <strong v-else-if="fields.opr_id === '3'">Finishing </strong>
-                                                <strong v-else-if="fields.opr_id === '9'">Wash </strong>
+                                                <!-- <strong v-else-if="fields.opr_id === '9'">Wash </strong> -->
                                                 <template v-if="fields.opr_id == '9'">
                                                     <strong>Send</strong>
                                                 </template>
@@ -57,7 +57,7 @@
                                                 <strong v-if="fields.opr_id === '1'">Cutting </strong>
                                                 <strong v-else-if="fields.opr_id === '2'">Sewing </strong>
                                                 <strong v-else-if="fields.opr_id === '3'">Finishing </strong>
-                                                <strong v-else-if="fields.opr_id === '9'">Wash </strong>
+                                                <!-- <strong v-else-if="fields.opr_id === '9'">Wash </strong> -->
                                                 <template v-if="fields.opr_id == '9'">
                                                     <strong>Receive</strong>
                                                 </template>
@@ -88,7 +88,7 @@
                                     ></v-select>
                                 </div>
                             </div>
-                            
+
                             <div class="col-2 pb-0 pr-0">
                                 <div class="form-group has-float-label has-required">
                                     <input type="date" @input="onSearchDate" v-model="fields.production_date"

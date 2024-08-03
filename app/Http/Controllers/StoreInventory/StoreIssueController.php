@@ -704,6 +704,58 @@ class StoreIssueController extends Controller
         return (new Collection($getRequisition))->paginate($perPage);
     }
 
+    public function issuePendingListData(Request $request)
+    {
+        $searchStyleId = collect();
+        $searchOrderId = collect();
+
+        if ($request->search) {
+            $searchStyleId = DB::table('mr_style')
+                ->where('stl_no', 'like', '%' . $request->search . '%')
+                ->pluck('stl_id');
+
+            $searchOrderId = DB::table('mr_order_entry')
+                ->where('order_code', 'like', '%' . $request->search . '%')
+                ->pluck('order_id');
+        }
+
+        // Initial query to fetch the requisitions
+        $query = DB::table('mbm_store_inventory.st_requisition as r')
+            ->select('r.*', 's.stl_no', 'o.order_code')
+            ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
+            ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
+            ->where('r.delivery_status', '!=', 1)
+            ->orderBy('r.id', 'desc')
+            ->when($request->filled('search'), function ($q) use ($searchStyleId, $searchOrderId, $request) {
+                if ($searchStyleId->isNotEmpty()) {
+                    $q->whereIn('r.style_id', $searchStyleId);
+                } else if ($searchOrderId->isNotEmpty()) {
+                    $q->whereIn('r.order_id', $searchOrderId);
+                } else {
+                    $q->where('r.requisition_no', 'like', '%' . $request->search . '%');
+                }
+            });
+
+        // Pagination handling
+        $perPage = $request->input('per_page', 20);
+        $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
+
+        // Fetch additional data
+        $buyer = buyer_by_id();
+        $itemCat = item_category_by_id();
+        $user = DB::table('users')->pluck('name', 'id');
+
+        // Transform the results to include additional details
+        $results->getCollection()->transform(function ($q) use ($buyer, $itemCat, $user) {
+            $q->buyer_name = $buyer[$q->buyer_id]->b_shortname ?? '';
+            $q->item_category = $itemCat[$q->item_type]->mcat_name ?? '';
+            $q->approval_name = $user[$q->approve_by] ?? '';
+            return $q;
+        });
+
+        return new QueryBuilderBaseDataTableCollection($results);
+    }
+
     public function pendingView($id)
     {
         try {

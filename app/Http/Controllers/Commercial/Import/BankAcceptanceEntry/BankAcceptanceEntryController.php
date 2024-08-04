@@ -357,9 +357,11 @@ class BankAcceptanceEntryController extends Controller
                 $total_amount = number_format($request->dad_amount * ($request->exchange_rate > 0 ? $request->exchange_rate : $exchange_rate->rate),2,'.','');
                 $interest_amount = number_format($request->interest_amount * ($request->exchange_rate > 0 ? $request->exchange_rate : $exchange_rate->rate),2,'.','');
                 $acceptance_value = number_format($total_amount - ($interest_amount ?? 0),2,'.','');
+                // dd($total_amount,$interest_amount,$acceptance_value);
                 $journal_entries = Entry::where('subject_id',$cm_bank_acpt->id)->whereIn('subject_type',['supplier_payment_loan_creation',
                 'interest_charging'])->get();
                 $supplier_payment_loan_amount = collect($journal_entries)->where('subject_type','supplier_payment_loan_creation')->sum('debit');
+
                 $json_data = (object)[
                     'source_point' => 'LOAN SETTLEMENT',
                     'show_json_data' => 1,
@@ -393,6 +395,7 @@ class BankAcceptanceEntryController extends Controller
                     $totalSum += $provision_interest_amount;
 
                 }
+                // dd($supplier_payment_loan_amount,$acceptance_value);
                 if($upas_coa_account && $supplier_payment_loan_amount > 0)
                 {
                     array_push($item_data, [
@@ -469,9 +472,11 @@ class BankAcceptanceEntryController extends Controller
                         'source' =>$cm_bank_acpt->id,
                     ]);
                 }
+
                 $json_data->details[] = ['key'=> ($request->dad_erq == 2 ? 'ERQ' : 'DAD').' AMOUNT','value'=> $total_amount];
                 $json_data->details[] = ['key'=> 'DATE','value'=> date('d-M-y',strtotime($request->date))];
-                if(collect($item_data)->sum('debit') == collect($item_data)->sum('credit'))
+
+                if(number_format(collect($item_data)->sum('debit'),2,'.','') == number_format(collect($item_data)->sum('credit'),2,'.',''))
                 {
                     $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($request->date)), 1, '', 'Loan Settlement', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
                     if($journal['success'] == true)

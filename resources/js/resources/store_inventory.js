@@ -38,6 +38,7 @@ Vue.component("store-inventory-requisition-list",require("../components/Store-In
 Vue.component("store-inventory-requisition-view",require("../components/Store-Inventory/Requisition/StoreRequisitonShow.vue").default);
 
 Vue.component("store-inventory-requisition-approval",require("../components/Store-Inventory/Requisition/ApprovalList.vue").default);
+Vue.component("store-inventory-requisition-approved",require("../components/Store-Inventory/Requisition/ApprovedList.vue").default);
 
 // store inv requisition create
 Vue.component('store-inv-requisition-create', require('./../components/Store-Inventory/Requisition/RawMaterialCreate.vue').default);

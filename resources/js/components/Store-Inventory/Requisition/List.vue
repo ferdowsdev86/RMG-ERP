@@ -2,6 +2,14 @@
     <div class="row">
         <div class="col-sm-12">
             <div class="panel panel-info">
+                <div class="panel-body approval-list">
+                    <DataTable
+                        :dataUrl="dataUrl"
+                        :columns="columns"
+                        ref="inside"
+                        :exports="exports"
+                    />
+                </div>
                 <v-app>
                     <v-main>
                         <!-- <v-container> -->
@@ -9,7 +17,7 @@
                             <v-col>
                                 <!-- <v-card> -->
 
-                                <div class="panel-heading">
+                                <!-- <div class="panel-heading">
                                     <v-card-title class="custom-header">
                                         Store Requisition List
                                         <v-spacer></v-spacer>
@@ -97,18 +105,18 @@
                                             </a>
                                         </template>
                                         <template v-slot:item.actions="{ item }">
-                                            <!-- <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="View(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-eye bigger-120"></i></a> -->
+                                            <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="View(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-eye bigger-120"></i></a>
                                             <a type="button" class="btn btn-xs btn-primary text-white article-update" :href="'/store_inventory/requisition/requisition-operation/'+item.id+'?send=requisition'">
                                                 <i class="ace-icon fa fa-eye bigger-120"></i>
                                             </a>
                                             <a class="btn btn-xs btn-danger text-white" @click="deleteIssue(item, tableData.indexOf(item))"><i class="fa fa-trash"></i></a>
                                         </template>
                                     </v-data-table>
-                                    <!-- <v-pagination
+                                    <v-pagination
                                           v-model="currentPage"
                                           :length="totalPages"
-                                        ></v-pagination> -->
-                                </div>
+                                        ></v-pagination>
+                                </div> -->
 
                                 <!-- </v-card> -->
                             </v-col>
@@ -141,8 +149,12 @@
 </template>
 
 <script>
+    import DataTable from '../../DataTable.vue';
     export default {
         name: "StoreRequisitionList",
+        components: {
+            DataTable
+        },
         data() {
             return {
                 url: window.location.origin,
@@ -165,6 +177,84 @@
                     id: "",
                 },
                 search: "",
+                dataUrl: "/store_inventory/requisition-store-data",
+                columns: [
+                    {
+                        title: "SL",
+                        type: "sl",
+                        key: "sl",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "Requisition No",
+                        type: "text",
+                        key: "requisition_no",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: true,
+                        textAlign: 'center',
+                    },
+                    {
+                        title: "Requisition Date",
+                        type: "text",
+                        key: "requisition_date",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: true,
+                        textAlign: 'center',
+                    },
+                    {
+                        title: "Status",
+                        type: "custom-html",
+                        key: "req_status",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: false,
+                        textAlign: 'center',
+                        render: this.renderStatus
+                    },
+                    {
+                        title: "Delivery Status",
+                        type: "custom-html",
+                        key: "req_status",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: false,
+                        textAlign: 'center',
+                        render: this.renderDeliveryStatus
+                    },
+                    {
+                        title: "Action",
+                        type: "action",
+                        key: "actions",
+                        isVisible: true,
+                        orderable: false,
+                        componentName: "action-button",
+                        textAlign: 'center',
+                        actions: [
+                            {
+                                label: "Show",
+                                icon: "fa-eye",
+                                url: row => `store_inventory/requisition/requisition-operation/${row.id}?send=requisition`,
+                                disabled: row => false
+                            },
+                            {
+                                label: "Delete",
+                                icon: "fa-trash",
+                                action: this.deleteIssue,
+                                disabled: row => false
+                            },
+                        ]
+                    },
+                ],
+                exports: {
+                    csv: "",
+                    excel: false,
+                    pdf: "",
+                    print: false,
+                },
                 headers: [
                     {
                         text: "SL",
@@ -236,6 +326,28 @@
             },
         },
         methods: {
+            renderStatus(row) {
+                if (row.status == 0) {
+                    return `<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Pending" >
+                                <i class="las la-exclamation-triangle text-yellow f-25"></i>
+                            </a>`;
+                } else {
+                    return `<a data-toggle="tooltip"  data-placement="top" title="" data-original-title="Approved" >
+                                <i class="las la-check-circle text-green f-25"></i>
+                            </a>`;
+                }
+            },
+            renderDeliveryStatus(row) {
+                if (row.delivery_status == 0) {
+                    return `<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Pending" >
+                                <i class="las la-exclamation-triangle text-yellow f-25"></i>
+                            </a>`;
+                } else {
+                    return `<a data-toggle="tooltip"  data-placement="top" title="" data-original-title="Approved" >
+                                <i class="las la-check-circle text-green f-25"></i>
+                            </a>`;
+                }
+            },
             filterUnit(item) {
                 return item.unit.hr_unit_name.toLowerCase().includes(this.filterUnitInput.toLowerCase());
             },

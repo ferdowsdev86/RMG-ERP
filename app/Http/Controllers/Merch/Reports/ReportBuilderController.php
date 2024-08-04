@@ -1385,13 +1385,14 @@ class ReportBuilderController extends Controller
                     'pi_consumption' => $q->avg('pi_consumption'),
                 ];
             });
+
         $issue_details = collect(DB::table('mbm_store_inventory.st_stocks')
-        ->select(DB::raw("COALESCE(approved_consumption,pi_consumption)  as issue_consumption"),'order_id','item_id')
+        ->select(DB::raw("COALESCE(approved_consumption,pi_consumption) as issue_consumption"),'order_id','item_id')
         ->whereIn('order_id', $order_ids)
         ->whereIn('item_id', collect($ord_bom_cost_bk)->pluck('mr_cat_item_id')->unique()->all())
         ->get()
         ->groupBy('order_id'))->map(function($q){
-            return $q->avg('issue_consumption');
+            return number_format($q->avg('issue_consumption'),4,'.','');
         });
 
         $uniqueLineTargets = DB::table('daily_productions')
@@ -1454,23 +1455,23 @@ class ReportBuilderController extends Controller
 
         $orderStlId = collect($erpOrders)->pluck('stl_id', 'order_id')->filter()->toArray();
 
-        $orderId = collect($erpOrders)->pluck('order_id')->filter()->toArray();
-        $styleFob = DB::table('mr_stl_bom_other_costing')->select('mr_style_stl_id', 'cm as styleCM', 'agent_fob as styleFob')
-            ->whereIn('mr_style_stl_id', array_values($orderStlId))->get()->keyBy('mr_style_stl_id');
+        // $orderId = collect($erpOrders)->pluck('order_id')->filter()->toArray();
+        // $styleFob = DB::table('mr_stl_bom_other_costing')->select('mr_style_stl_id', 'cm as styleCM', 'agent_fob as styleFob')
+        //     ->whereIn('mr_style_stl_id', array_values($orderStlId))->get()->keyBy('mr_style_stl_id');
 
         $orderFob = DB::table('mr_order_bom_other_costing')->select('mr_order_entry_order_id', 'cm as orderCM', 'agent_fob as orderFob')
             ->whereIn('mr_order_entry_order_id', array_keys($orderStlId))->get()->keyBy('mr_order_entry_order_id');
 
-        $washCost = DB::table('mr_order_operation_n_cost')
-            ->select('mr_order_entry_order_id','unit_price')
-            ->whereIn('mr_order_entry_order_id', array_values($orderId))
-            ->where('mr_operation_opr_id', 9)
-            ->where('opr_type', 2)
-            ->get()->keyBy('mr_order_entry_order_id');
+        // $washCost = DB::table('mr_order_operation_n_cost')
+        //     ->select('mr_order_entry_order_id','unit_price')
+        //     ->whereIn('mr_order_entry_order_id', array_values($orderId))
+        //     ->where('mr_operation_opr_id', 9)
+        //     ->where('opr_type', 2)
+        //     ->get()->keyBy('mr_order_entry_order_id');
 
         $orderPoQty = PurchaseOrder::orderWisePoQty();
         $unitsSortingOrder = ['MBM' => 1,'CEIL'=>2,'AQL'=>3,'GSL'=>4];
-        $report_data = collect($erpOrders)->map(function ($q) use ($styleFob, $orderFob, $washCost, $wash_types, $input,$orderPoQty,$oracleOrdersFile,
+        $report_data = collect($erpOrders)->map(function ($q) use ( $orderFob, $wash_types, $input,$orderPoQty,$oracleOrdersFile,
             $sales_contact_info,$units,$brands,$buyers,$seasons, $productType, $gmtType,$order_productions,$unitsSortingOrder,$ord_bom_cost_bk,$booking_details,$pi_details,$issue_details) {
             // $q->cm =  $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
             // $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
@@ -1488,11 +1489,11 @@ class ReportBuilderController extends Controller
             $q->total_order_fob = $q->order_qty * $q->total_fob;
             $q->total_order_cm = $q->order_qty * $q->cm;
             $q->month_year = $q->month.'-'.$q->year;
-            $q->wash_cm = $washCost[$q->order_id]->unit_price ?? 0;
-            $q->wash = $washCost[$q->order_id]->unit_price ?? 0;
-            $q->total_order_wash = $q->order_qty * $q->wash;
-            $q->wash_type = '';
-            $q->wash_type_data = '';
+            // $q->wash_cm = $washCost[$q->order_id]->unit_price ?? 0;
+            // $q->wash = $washCost[$q->order_id]->unit_price ?? 0;
+            // $q->total_order_wash = $q->order_qty * $q->wash;
+            // $q->wash_type = '';
+            // $q->wash_type_data = '';
             $q->cpm = $q->smv > 0 ? $q->cm/$q->smv : 0;
             $q->total_order_cpm = $q->order_qty * $q->cpm;
             $q->ex_factory_date = ($q->ex_factory_date != null && $q->ex_factory_date != '')?date('Y-m-d', strtotime($q->ex_factory_date)):'';
@@ -1510,28 +1511,28 @@ class ReportBuilderController extends Controller
             $q->costing_consumption = $ord_bom_cost_bk[$q->order_id]->unit_consumption ?? 0;
             $q->booking_consumption = $booking_details[$q->order_id]->booking_consumption ?? 0;
             $q->pi_consumption = $pi_details[$q->order_id]->pi_consumption ?? 0;
-            $q->issue_consumption = $issue_details[$q->order_id]->issue_consumption ?? 0;
+            $q->issue_consumption = $issue_details[$q->order_id] ?? 0;
 
             // dd(($order_productions[$q->order_id]->manpower ?? 0),($order_productions[$q->order_id]->working_hour ?? 0), $q->total_order_cm,$available_minute);
-            if(isset($q->stl_id))
-            {
-                if (isset($wash_types[$q->stl_id])) {
-                    if (isset($input['export']) && $input['export'] == 'excel') {
-                        $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function ($c, $key) {
-                            return rtrim(implode(', ', collect($c)->pluck('wash_name')->values()->all()), ',');
-                        })->all();
-                        $q->wash_type = rtrim(implode(', ', collect($q->wash_type_data)->keys()->all()), ',');
-                    } else {
-                        $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function ($c, $key) {
-                            $wash = new stdClass;
-                            $wash->name = trim(str_replace('Wash','',$key));
-                            $wash->types = collect($c)->pluck('wash_name')->values()->all();
-                            return $wash;
-                        })->values()->all();
-                        $q->wash_type = rtrim(implode(', ', collect($q->wash_type_data)->pluck('name')->all()), ',');
-                    }
-                }
-            }
+            // if(isset($q->stl_id))
+            // {
+            //     if (isset($wash_types[$q->stl_id])) {
+            //         if (isset($input['export']) && $input['export'] == 'excel') {
+            //             $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function ($c, $key) {
+            //                 return rtrim(implode(', ', collect($c)->pluck('wash_name')->values()->all()), ',');
+            //             })->all();
+            //             $q->wash_type = rtrim(implode(', ', collect($q->wash_type_data)->keys()->all()), ',');
+            //         } else {
+            //             $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function ($c, $key) {
+            //                 $wash = new stdClass;
+            //                 $wash->name = trim(str_replace('Wash','',$key));
+            //                 $wash->types = collect($c)->pluck('wash_name')->values()->all();
+            //                 return $wash;
+            //             })->values()->all();
+            //             $q->wash_type = rtrim(implode(', ', collect($q->wash_type_data)->pluck('name')->all()), ',');
+            //         }
+            //     }
+            // }
             if(file_exists( public_path().$q->stl_img_link)){
                 $q->stl_img_link = $q->stl_img_link;
             }

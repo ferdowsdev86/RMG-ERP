@@ -1631,16 +1631,16 @@ export default {
                     { sl: 15, name: "ex_factory_date" },
                     { sl: 16, name: "smv" },
                     { sl: 17, name: "cm" },
-                    { sl: 18, name: "wash_cm" },
-                    { sl: 19, name: "wash_type" },
+                    // { sl: 18, name: "wash_cm" },
+                    // { sl: 19, name: "wash_type" },
                     { sl: 20, name: "total_fob" },
                     { sl: 21, name: "sah" },
                     { sl: 22, name: "costing_consumption" },
                     { sl: 23, name: "booking_consumption" },
                     { sl: 24, name: "pi_consumption" },
                     { sl: 25, name: "issue_consumption" },
-                    { sl: 26, name: "style_description" },
-                    { sl: 27, name: "lsa_status" },
+                    // { sl: 26, name: "style_description" },
+                    // { sl: 27, name: "lsa_status" },
                 ];
             } else if (this.fields.report_type === "order_reconciliation") {
                 this.brandSection = true;

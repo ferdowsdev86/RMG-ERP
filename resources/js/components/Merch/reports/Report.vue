@@ -3810,13 +3810,16 @@
                                                     }}
                                                 </td>
                                                 <td style="text-align: center">
-                                                    <b>Total Wash: </b> {{
+                                                    <template v-if="fields.report_type  !== 'order_consumption_monitoring'">
+                                                        <b>Total Wash: </b> {{
                                                         getData.total_wash > 0
                                                             ? numberFormat(
                                                                   getData.total_wash
                                                               )
                                                             : "0"
                                                     }}
+                                                    </template>
+
                                                 </td>
                                                 <td style="text-align: right">
                                                     <b>Total Fob: </b>{{getData.total_fob > 0 ? numberFormat(getData.total_fob): "0"

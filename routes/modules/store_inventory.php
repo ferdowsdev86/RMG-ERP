@@ -240,6 +240,10 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('requisition-approval/{id}', 'RequisitionController@approval');
     Route::get('requisition-approved-list', 'RequisitionController@approvedList');
 
+    Route::get('requisition-approval-data', 'RequisitionController@approvalListData');
+    Route::get('requisition-approved-data', 'RequisitionController@approvedListData');
+    Route::get('requisition-store-data', 'RequisitionController@storeRequisitionList');
+
     Route::group(['prefix' => 'warehouse_inventory'], function () {
         Route::resource('/', WarehouseInventoryController::class);
         Route::get('/list', 'WarehouseInventoryController@list');

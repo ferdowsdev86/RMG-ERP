@@ -2,6 +2,14 @@
     <div class="row">
         <div class="col-sm-12">
             <div class="panel panel-info">
+                <div class="panel-body approval-list">
+                    <DataTable
+                        :dataUrl="dataUrl"
+                        :columns="columns"
+                        ref="inside"
+                        :exports="exports"
+                    />
+                </div>
                 <v-app>
                     <v-main>
                         <!-- <v-container> -->
@@ -9,18 +17,18 @@
                             <v-col>
                                 <!-- <v-card> -->
 
-                                <div class="panel-heading">
+                                <!-- <div class="panel-heading">
                                     <v-card-title class="custom-header">
                                         <div v-if="approvedlist">
                                             Requisition Approved List
                                         </div>
                                         <div v-else>
-                                            Requisition Approval List
+                                            Requisition Approval List 1
                                         </div>
                                         <v-spacer></v-spacer>
                                         <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details></v-text-field>
                                     </v-card-title>
-                                </div>
+                                </div> -->
 
                                 <div class="panel-body approval-panel-body mobile-view" style="display: none;">
                                     <table class="table table-bordered text-center">
@@ -63,7 +71,7 @@
                                     </div>
                                 </div>
 
-                                <div class="panel-body approval-panel-body web-view">
+                                <!-- <div class="panel-body approval-panel-body web-view">
                                     <v-data-table :headers="headers" :items="filteredData" :items-per-page="15" :search="search" class="elevation-2">
 
 
@@ -104,7 +112,7 @@
                                             <a v-if="!approvedlist" class="btn btn-xs btn-success text-white" @click="reviewRequisition(item, tableData.indexOf(item))"><i class="fa fa-refresh"></i></a>
                                         </template>
                                     </v-data-table>
-                                </div>
+                                </div> -->
 
                                 <!-- </v-card> -->
                             </v-col>
@@ -260,8 +268,12 @@
 </template>
 
 <script>
+    import DataTable from '../../DataTable.vue';
     export default {
         name: "RequisitionApprovalList",
+        components: {
+            DataTable
+        },
         data() {
             return {
                 url: window.location.origin,
@@ -288,6 +300,97 @@
                 },
                 requisition_data:{},
                 search: "",
+                dataUrl: "/store_inventory/requisition-approval-data",
+                columns: [
+                    {
+                        title: "SL",
+                        type: "sl",
+                        key: "sl",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "Unit",
+                        type: "text",
+                        key: "unit_name",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: true,
+                        textAlign: 'center',
+                    },
+                    {
+                        title: "Style",
+                        type: "text",
+                        key: "stl_no",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: true,
+                        textAlign: 'center',
+                    },
+                    {
+                        title: "Order",
+                        type: "text",
+                        key: "order_code",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: true,
+                        textAlign: 'center',
+                    },
+                    {
+                        title: "Qty",
+                        type: "text",
+                        key: "requisition_qty",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: true,
+                        textAlign: 'center',
+                    },
+                    {
+                        title: "Requisition No",
+                        type: "text",
+                        key: "requisition_no",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: true,
+                        textAlign: 'center',
+                    },
+                    {
+                        title: "Requisition Date",
+                        type: "text",
+                        key: "requisition_date",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: true,
+                        textAlign: 'center',
+                    },
+                    {
+                        title: "Status",
+                        type: "custom-html",
+                        key: "req_status",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: false,
+                        textAlign: 'center',
+                        render: this.renderStatus
+                    },
+                    {
+                        title: "Action",
+                        type: "custom-html",
+                        key: "status",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: false,
+                        textAlign: 'center',
+                        render: this.renderShowAndReview
+                    },
+                ],
+                exports: {
+                    csv: "",
+                    excel: false,
+                    pdf: "",
+                    print: false,
+                },
                 headers: [
                     {
                         text: "SL",
@@ -316,6 +419,7 @@
             // console.log(this.approvedlist);
         },
         created() {
+            console.log('this.status', this.status);
             this.tableData = this.dbdata;
             //this.getDataLoad()
         },
@@ -361,7 +465,43 @@
                 return filteredPo;
             },
         },
+        mounted() {
+            $('body').on('click', '.review-requisition', (event) => {
+                event.preventDefault();
+                const element = $(event.currentTarget);
+                const id = element.attr('id');
+                const requisition_no = element.attr('requisition_no');
+                this.reviewRequisition(id, requisition_no);
+            });
+        },
         methods: {
+            renderShowAndReview(row) {
+                return `<a href="/requisition/requisition-operation/${row.id}?send=requisition" 
+                        data-toggle="tooltip"
+                        data-placement="top"
+                        title="Requisition Details">
+                        <i class="las la-eye text-yellow f-25"></i>
+                    </a>
+                    <a class="review-requisition" 
+                        id="${row.id}"
+                        requisition_no="${row.requisition_no}"
+                        data-toggle="tooltip"
+                        data-placement="top"
+                        title="Review">
+                        <i class="las la-sync text-primary f-25"></i>
+                    </a>`;
+            },
+            renderStatus(row) {
+                if (row.status == 0) {
+                    return `<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Pending" >
+                                <i class="las la-exclamation-triangle text-yellow f-25"></i>
+                            </a>`;
+                } else {
+                    return `<a data-toggle="tooltip"  data-placement="top" title="" data-original-title="Approved" >
+                                <i class="las la-check-circle text-green f-25"></i>
+                            </a>`;
+                }
+            },
             getDataLoad() {
                 this.loading = true;
                 let self = this;
@@ -480,13 +620,13 @@
                     $.notify(msg, "error");
                 }
             },
-            reviewRequisition(data, k){
+            reviewRequisition(id, requisition_no){
                 this.itemLoading = true;
                 $("#right_modal_common").modal('show');
                 this.requisition_data = {};
-                axios.get(this.url+'/store_inventory/raw-material/requisition-review', {
+                axios.get(this.url+'/store_inventory/raw-material/requisition-review?order_id='+id, {
                     params: {
-                        requisition_no:data.requisition_no
+                        requisition_no: requisition_no
                     },
                 })
                 .then(response => {
@@ -536,3 +676,9 @@
         },
     };
 </script>
+
+<style>
+    .approval-list .mt-2 {
+        margin-top: 0px !important;
+    }
+</style>

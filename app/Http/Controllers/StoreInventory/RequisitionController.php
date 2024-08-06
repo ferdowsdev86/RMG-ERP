@@ -6,6 +6,7 @@ use App\User;
 use DB, Validator;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\StoreInventory\StoreInventoryRequisition;
 use App\Models\StoreInventory\StoreInventoryRequisitionDetails;
 use App\Notifications\StoreInventory\InvRequisitionApprovalNotification;
@@ -22,6 +23,68 @@ class RequisitionController extends Controller
         )->get();
 
         return view("store_inventory.requisition_list", compact("data"));
+    }
+
+    public function storeRequisitionList(Request $request)
+    {  
+        $searchStyleId = collect();
+        $searchOrderId = collect();
+
+        if ($request->search) {
+            $searchStyleId = DB::table('mr_style')
+                ->where('stl_no', 'like', '%' . $request->search . '%')
+                ->pluck('stl_id');
+            
+            $searchOrderId = DB::table('mr_order_entry')
+                ->where('order_code', 'like', '%' . $request->search . '%')
+                ->pluck('order_id');
+        }
+
+        // Initial query to fetch the requisitions
+        $query = DB::table('mbm_store_inventory.st_requisition as sr')
+            ->select('sr.*')
+            ->orderBy('sr.id', 'desc')
+            ->when($request->filled('search'), function ($q) use ($request, $searchStyleId, $searchOrderId) {
+                if ($searchStyleId->isNotEmpty()) {
+                    $q->whereIn('sr.style_id', $searchStyleId);
+                } else if ($searchOrderId->isNotEmpty()) {
+                    $q->whereIn('sr.order_id', $searchOrderId);
+                } else {
+                    $q->where('sr.requisition_no', 'like', '%' . $request->search . '%');
+                }
+            });
+
+        // Pagination handling
+        $perPage = $request->input('per_page', 20);
+        $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
+
+        // Extract order_ids and style_ids from the results
+        $orderIds = collect($results->items())->pluck('order_id')->unique();
+        $stlIds = collect($results->items())->pluck('style_id')->unique();
+
+        // Fetch order codes and style numbers
+        $getOrder = [];
+        $getStyle = [];
+        if (count($orderIds) > 0) {
+            $getOrder = DB::table('mr_order_entry')->whereIn('order_id', $orderIds)->pluck('order_code', 'order_id');
+        }
+        if (count($stlIds) > 0) {
+            $getStyle = DB::table('mr_style')->whereIn('stl_id', $stlIds)->pluck('stl_no', 'stl_id');
+        }
+
+        // Fetch unit details
+        $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+
+        // Transform the results to include additional details
+        $results->getCollection()->transform(function ($q) use ($unitList, $getOrder, $getStyle) {
+            $q->item = $q->item_type == 1 ? 'Fabric' : 'Accessories';
+            $q->order_code = $getOrder[$q->order_id] ?? null;
+            $q->stl_no = $getStyle[$q->style_id] ?? null;
+            $q->unit_name = $unitList[$q->unit_id] ?? '';
+            return $q;
+        });
+
+        return new QueryBuilderBaseDataTableCollection($results);
     }
 
     /**
@@ -501,6 +564,133 @@ class RequisitionController extends Controller
         });
         
         return view("store_inventory.approval-list", compact("getRequisition"));
+    }
+
+    public function approvedListdata(Request $request)
+    {  
+        $searchStyleId = collect();
+        $searchOrderId = collect();
+
+        if ($request->search) {
+            $searchStyleId = DB::table('mr_style')
+                ->where('stl_no', 'like', '%' . $request->search . '%')
+                ->pluck('stl_id');
+            
+            $searchOrderId = DB::table('mr_order_entry')
+                ->where('order_code', 'like', '%' . $request->search . '%')
+                ->pluck('order_id');
+        }
+
+        // Initial query to fetch the requisitions
+        $query = DB::table('mbm_store_inventory.st_requisition as sr')
+            ->select('sr.*')
+            ->orderBy('sr.id', 'desc')
+            ->where('sr.status', 1)
+            ->when($request->filled('search'), function ($q) use ($request, $searchStyleId, $searchOrderId) {
+                if ($searchStyleId->isNotEmpty()) {
+                    $q->whereIn('sr.style_id', $searchStyleId);
+                } else if ($searchOrderId->isNotEmpty()) {
+                    $q->whereIn('sr.order_id', $searchOrderId);
+                } else {
+                    $q->where('sr.requisition_no', 'like', '%' . $request->search . '%');
+                }
+            });
+
+        // Pagination handling
+        $perPage = $request->input('per_page', 20);
+        $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
+
+        // Extract order_ids and style_ids from the results
+        $orderIds = collect($results->items())->pluck('order_id')->unique();
+        $stlIds = collect($results->items())->pluck('style_id')->unique();
+
+        // Fetch order codes and style numbers
+        $getOrder = [];
+        $getStyle = [];
+        if (count($orderIds) > 0) {
+            $getOrder = DB::table('mr_order_entry')->whereIn('order_id', $orderIds)->pluck('order_code', 'order_id');
+        }
+        if (count($stlIds) > 0) {
+            $getStyle = DB::table('mr_style')->whereIn('stl_id', $stlIds)->pluck('stl_no', 'stl_id');
+        }
+
+        // Fetch unit details
+        $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+
+        // Transform the results to include additional details
+        $results->getCollection()->transform(function ($q) use ($unitList, $getOrder, $getStyle) {
+            $q->item = $q->item_type == 1 ? 'Fabric' : 'Accessories';
+            $q->order_code = $getOrder[$q->order_id] ?? null;
+            $q->stl_no = $getStyle[$q->style_id] ?? null;
+            $q->unit_name = $unitList[$q->unit_id] ?? '';
+            return $q;
+        });
+
+        return new QueryBuilderBaseDataTableCollection($results);
+    }
+    
+    public function approvalListdata(Request $request)
+    {  
+        $searchStyleId = collect();
+        $searchOrderId = collect();
+        $status = $request->status ?? 1;
+
+        if ($request->search) {
+            $searchStyleId = DB::table('mr_style')
+                ->where('stl_no', 'like', '%' . $request->search . '%')
+                ->pluck('stl_id');
+            
+            $searchOrderId = DB::table('mr_order_entry')
+                ->where('order_code', 'like', '%' . $request->search . '%')
+                ->pluck('order_id');
+        }
+
+        // Initial query to fetch the requisitions
+        $query = DB::table('mbm_store_inventory.st_requisition as sr')
+            ->select('sr.*')
+            ->orderBy('sr.id', 'desc')
+            ->where('sr.status', 0)
+            ->when($request->filled('search'), function ($q) use ($request, $searchStyleId, $searchOrderId) {
+                if ($searchStyleId->isNotEmpty()) {
+                    $q->whereIn('sr.style_id', $searchStyleId);
+                } else if ($searchOrderId->isNotEmpty()) {
+                    $q->whereIn('sr.order_id', $searchOrderId);
+                } else {
+                    $q->where('sr.requisition_no', 'like', '%' . $request->search . '%');
+                }
+            });
+
+        // Pagination handling
+        $perPage = $request->input('per_page', 20);
+        $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
+
+        // Extract order_ids and style_ids from the results
+        $orderIds = collect($results->items())->pluck('order_id')->unique();
+        $stlIds = collect($results->items())->pluck('style_id')->unique();
+
+        // Fetch order codes and style numbers
+        $getOrder = [];
+        $getStyle = [];
+        if (count($orderIds) > 0) {
+            $getOrder = DB::table('mr_order_entry')->whereIn('order_id', $orderIds)->pluck('order_code', 'order_id');
+        }
+        if (count($stlIds) > 0) {
+            $getStyle = DB::table('mr_style')->whereIn('stl_id', $stlIds)->pluck('stl_no', 'stl_id');
+        }
+
+        // Fetch unit details
+        $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+
+        // Transform the results to include additional details
+        $results->getCollection()->transform(function ($q) use ($unitList, $getOrder, $getStyle) {
+            $q->item = $q->item_type == 1 ? 'Fabric' : 'Accessories';
+            $q->order_code = $getOrder[$q->order_id] ?? null;
+            $q->stl_no = $getStyle[$q->style_id] ?? null;
+            $q->unit_name = $unitList[$q->unit_id] ?? '';
+            return $q;
+        });
+
+        return new QueryBuilderBaseDataTableCollection($results);
     }
 
     public function approvedList()

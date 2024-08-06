@@ -218,7 +218,12 @@
                                         <th
                                             class="capitalize cursor-pointer text-center"
                                         >
-                                            unit
+                                            Order unit
+                                        </th>
+                                        <th
+                                            class="capitalize cursor-pointer text-center"
+                                        >
+                                            Prod unit
                                         </th>
                                         <th
                                             class="capitalize cursor-pointer text-center"
@@ -408,6 +413,9 @@
                                             </td>
                                             <td class="text-center">
                                                 {{ item.unit }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ item.prod_unit }}
                                             </td>
                                             <td class="text-center">
                                                 {{ item.file_no }}

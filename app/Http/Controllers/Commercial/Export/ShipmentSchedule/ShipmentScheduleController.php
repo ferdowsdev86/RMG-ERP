@@ -110,6 +110,7 @@ class ShipmentScheduleController extends Controller
                 'b.order_code as order_no',
                 // 'd.b_name as buyer',
                 'b.unit_id',
+                'b.prod_unit',
                 'b.mr_buyer_b_id as b_id',
                 'b.mr_brand_br_id as brand_id',
                 'c.stl_no as style',
@@ -253,6 +254,7 @@ class ShipmentScheduleController extends Controller
                     ->first();
                     $q->order_month = $months[$q->order_month];
                     $q->unit = isset($units[$q->unit_id]) ? $units[$q->unit_id]['hr_unit_short_name'] : null;
+                    $q->prod_unit = isset($units[$q->prod_unit]) ? $units[$q->prod_unit]['hr_unit_short_name'] : null;
                     $q->buyer = isset($buyers[$q->b_id]) ? $buyers[$q->b_id]->b_name : null;
                     $q->brand = isset($brands[$q->brand_id]) ? $brands[$q->brand_id]->br_name : null;
                     $q->article = $order_bom_costing_booking ? $order_bom_costing_booking->art_name : null;

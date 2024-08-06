@@ -46,7 +46,7 @@ class DailyProductionController extends Controller
             'save_flag' => $saveFlag
         ];
         if($saveFlag == 1){
-            $data['operation_types'] = Operation::query()->select('opr_id', 'opr_name')->whereIn('opr_id', [1,2,3,9])->orderBy('opr_id', 'asc')->get();
+            $data['operation_types'] = Operation::query()->select('opr_id', 'opr_name')->whereIn('opr_id', [1,2,3])->orderBy('opr_id', 'asc')->get();
             $data['status'] = ['in'=>'In', 'out'=>'Out'];
         }else{
             $data['operation_types'] = Operation::query()->select('opr_id', 'opr_name')->whereIn('opr_id', [2])->orderBy('opr_id', 'asc')->get();
@@ -128,7 +128,7 @@ class DailyProductionController extends Controller
                 if (count($ignoreLines) > 0) {
                     $todaysProduction = $todaysProduction->whereNotIn('t.hr_line_id', $ignoreLines);
                 }
-                                        
+
                 if (isset($request->floors) && count($request->floors) > 0) {
                     if (!in_array('all', $request->floors)) {
                         $todaysProduction = $todaysProduction->whereIn('t.hr_floor_id', $request->floors);
@@ -157,7 +157,7 @@ class DailyProductionController extends Controller
                         $getDailyProductionAllData = $getDailyProductionAllData->whereIn('t.hr_floor_id', $request->floors);
                     }
                 }
-                
+
                 $getDailyProductionAllData= $getDailyProductionAllData->get();
 
                 // $getDailyProductionAllData = DB::table('daily_productions as p')
@@ -192,7 +192,7 @@ class DailyProductionController extends Controller
                                 ->where(['hr_unit_id'=>$request->unit_id, 'production_date'=>$request->production_date])
                                 ->where('opr_id', $request->opr_id)
                                 ->whereNotIn('hr_line_id', $protectedLines);
-            
+
                 if (isset($request->floors) && count($request->floors) > 0) {
                     if (!in_array('all', $request->floors)) {
                         $target = $target->whereIn('hr_floor_id', $request->floors);
@@ -479,7 +479,7 @@ class DailyProductionController extends Controller
             }
 
             DB::commit();
-            
+
             return response()->json(['stauts' => 'success', 'message' => "Delete Operation Successful!"], 200);
         } catch (Exception $ex) {
             DB::rollBack();
@@ -540,8 +540,8 @@ class DailyProductionController extends Controller
                 if((int)$oprId == 1) {
                     $query = DB::table('mr_purchase_order as p')
                                 //->select('p.po_id', 'p.po_no', 'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'o.order_id', 'o.order_code','o.mr_style_stl_id as stl_id', 'o.unit_id as hr_unit_id', 'p.remarks', 'p.created_at')
-                                ->select('p.po_id', 'p.mr_order_entry_order_id as order_id', 
-                                // DB::raw('CASE WHEN p.ref_po_no IS NOT NULL THEN p.ref_po_no ELSE p.po_no END as po_no'), 
+                                ->select('p.po_id', 'p.mr_order_entry_order_id as order_id',
+                                // DB::raw('CASE WHEN p.ref_po_no IS NOT NULL THEN p.ref_po_no ELSE p.po_no END as po_no'),
                                 'p.po_no',
                                 'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'p.remarks', 'p.created_at');
                                 // ->leftJoin('mbmcomm.export_child_po_info as expo', 'expo.mr_purchase_order_id', 'p.po_id')
@@ -1160,7 +1160,7 @@ class DailyProductionController extends Controller
                 });
                 $nonPoCutData = collect($cutData)->where('bundle_category', 2);
                 $poCutData = collect($cutData)->where('bundle_category', 1);
-                
+
                 if(count($poCutData) > 0){
                     $poIds = array_unique(array_column($poCutData->toArray(), 'po_id'));
                     $purchase = DB::table('mr_purchase_order as p')
@@ -1295,7 +1295,7 @@ class DailyProductionController extends Controller
             }*/
 
             $purchase = DB::table('mr_purchase_order as p')
-                ->select('p.po_qty', 'p.clr_id', 'p.po_ex_fty', 'p.mr_order_entry_order_id as order_id', 'o.order_code', 's.stl_no', 's.stl_id', 
+                ->select('p.po_qty', 'p.clr_id', 'p.po_ex_fty', 'p.mr_order_entry_order_id as order_id', 'o.order_code', 's.stl_no', 's.stl_id',
                 // DB::raw('CASE WHEN p.ref_po_no IS NOT NULL THEN p.ref_po_no ELSE p.po_no END as po_no')
                 'p.po_no'
                 )
@@ -1593,13 +1593,13 @@ class DailyProductionController extends Controller
             }else{
                 $poJson = json_decode($cutData->po_info);
                 $poIds = array_column($poJson, 'po_id');
-                
+
                 $poWiseQty = collect($poJson)->groupBy('po_id', true)->map(function($q){
                     return $q->sum('qty')??0;
                 })->all();
                 // $poWiseQty = collect($poJson)->pluck('qty', 'po_id')->all();
             }
-            
+
             $getPurchase = DB::table('mr_purchase_order as p')
                 ->select('p.po_qty', 'p.clr_id', 'p.mr_order_entry_order_id as order_id','s.stl_no', 's.stl_id', 'p.po_no', 'p.po_id', 'o.order_code')
                 ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')

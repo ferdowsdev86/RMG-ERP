@@ -144,8 +144,15 @@ class FileController extends Controller
 		    	$emp->where('as_gender','Female');
 		    }
 
+		    $top_management_salary = config('base.top_management_salary');
+		    if(in_array($input['files'], ['increment', 'wages_adjustment'])){
+		    	if(!auth()->user()->can('Management Salary Access')){
+	                $emp->whereNotIn('associate_id', $top_management_salary);
+	            }
+		    }
+            
 		    $data['employees'] = $emp->get();
-		    // dd($data);
+		    
 			// dd($increment_details);
 	        $data['unit'] = unit_by_id();
             $data['line'] = line_by_id();

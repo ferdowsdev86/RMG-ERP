@@ -149,7 +149,7 @@
                                 <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report" >
                                 <i class="las la-chevron-left"></i>
                                 </a>
-                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Order -  {{ requisition_data.order_code }}</h5>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Order -  {{ requisition_data.order_code }} <strong v-if="requisition_data.ref_order_code != ''"> ref Order - {{ requisition_data.ref_order_code }}</strong></h5>
                             </div>
                             <div class="col-4 p-0 text-center">
                                  
@@ -185,20 +185,24 @@
                                                         <!-- <th class="vertical-align" width="120">UOM</th> -->
                                                         <th class="vertical-align" width="100">Article</th>
                                                         <th class="vertical-align" width="100">Garment Qty</th>
-                                                        <th class="vertical-align" width="80">Receive Qty</th>
+                                                        <!-- <th class="vertical-align" width="80">Receive Qty</th> -->
                                                         
                                                         <th class="vertical-align" width="80">Cutting Percent</th>
                                                         <th class="vertical-align" width="80">Total Issued</th>
                                                         <!-- <th class="vertical-align" width="100">Inventory</th> -->
                                                         <!-- <th class="vertical-align" width="100">Stock</th> -->
-                                                        <th class="vertical-align" width="80">Required Qty</th>
-                                                        <th class="vertical-align" width="100">Requisition Qty</th>
+                                                        <th class="vertical-align" width="80">Shrinkage</th>
+                                                        <th class="vertical-align" width="80">Width</th>
+                                                        <th class="vertical-align" width="80">Require Garment</th>
                                                         <th class="vertical-align" width="80">
                                                             <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Consumption">PI Consumption</a>
                                                         </th>
                                                         <th class="vertical-align" width="80">
                                                             <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Consumption">Approval Consumption</a>
                                                         </th>
+                                                        <th class="vertical-align" width="80">Required Qty</th>
+                                                        <th class="vertical-align" width="100">Requisition Qty</th>
+                                                        
                                                     </tr>
                                                 </thead>
                                                 <tbody class="xyz-body">
@@ -211,16 +215,22 @@
                                                             <td> 
                                                                 {{ value.garment_qty }}
                                                             </td>
-                                                            <td> {{ value.receive_qty }}</td>
+                                                            <!-- <td> {{ value.receive_qty }}</td> -->
                                                             <td>{{ value.cutting_percentage }}</td>
                                                             <td>{{ value.total_issue_qty }}</td>
-                                                            <td>{{ value.total_require_qty }}</td>
-                                                            
-                                                            <td> {{ value.qty }}</td>
+                                                            <td>{{ value.shrinkage }}</td>
+                                                            <td>{{ value.width }}</td>
+                                                            <td>{{ value.require_garment }}</td>
                                                             <td>{{ value.unit_consumption }}</td>
                                                             <td class="table-warning">
-                                                                <input type="text" step="any" v-model="value.approved_consumption" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
+                                                                <input type="text" @input="onChangeReq(value)" step="any" v-model="value.approved_consumption" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
                                                             </td>
+                                                            <td> {{ value.total_require_qty }} </td>
+                                                            
+                                                            <td class="table-warning">
+                                                                <input type="text" step="any" v-model="value.qty" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
+                                                            </td>
+                                                            
                                                         </tr>
                                                     </template>
                                                 </tbody>
@@ -394,7 +404,7 @@
                     { text: "Unit", value: "unit_name", align: "center", width: "10%", filterable: true, divider: true },
                     { text: "Style No", value: "stl_no", align: "center", width: "20%", filterable: true, divider: true },
                     { text: "Order No", value: "order_code", align: "center", width: "20%", filterable: true, divider: true },
-                    { text: "Qty", value: "requisition_qty", align: "center", width: "20%", filterable: true, divider: true },
+                    { text: "Garment Qty", value: "require_garment", align: "center", width: "20%", filterable: true, divider: true },
                     { text: "Requisition No", value: "requisition_no", align: "center", width: "10%", filterable: true, divider: true },
                     { text: "Requisition Date", value: "requisition_date", align: "center", width: "30%", divider: true, sortable: false },
                     { text: "Status", value: "status", align: "center", width: "10%", divider: true, sortable: false },
@@ -635,6 +645,18 @@
                     console.log(error)
                     this.errors = true;
                 })
+            },
+            onChangeReq(value){
+                if(parseFloat(value.require_garment) > 0 && parseFloat(value.approved_consumption) > 0){
+                    
+                    value.total_require_qty = parseFloat(value.require_garment*value.approved_consumption).toFixed(2);
+                    value.qty = value.total_require_qty;
+                    if(value.total_require_qty < 0){
+                        value.total_require_qty = 0;
+                    }
+                }else{
+                    value.total_require_qty = 0;
+                }
             },
             approvalConfirm() {
                 try {

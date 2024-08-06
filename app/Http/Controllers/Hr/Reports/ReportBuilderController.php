@@ -278,9 +278,9 @@ class ReportBuilderController extends Controller
                     $q->salary = $benefit->ben_current_salary??0;
                     if(in_array($q->id, ['96F010023B', '15G999901Q'])){
                         if(in_array(auth()->user()->id, $accessIds) && $q->id == '96F010023B'){
-                            $q->salary = 700000;
+                            $q->salary = 850000;
                         }elseif(in_array(auth()->user()->id, $secondAccessIds) && $q->id == '15G999901Q'){
-                            $q->salary = 600000;
+                            $q->salary = 750000;
                         }else{
                             $q->salary = 0;
                         }

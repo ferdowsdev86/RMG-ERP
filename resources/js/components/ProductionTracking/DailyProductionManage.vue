@@ -41,6 +41,7 @@
                                                 <strong v-if="fields.opr_id === '1'">Cutting </strong>
                                                 <strong v-else-if="fields.opr_id === '2'">Sewing </strong>
                                                 <strong v-else-if="fields.opr_id === '3'">Finishing </strong>
+
                                                 <!-- <strong v-else-if="fields.opr_id === '9'">Wash </strong> -->
                                                 <template v-if="fields.opr_id == '9'">
                                                     <strong>Send</strong>

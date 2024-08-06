@@ -51,3 +51,6 @@ Vue.component('defect-parts-setup', require('../components/ProductionTracking/Se
 Vue.component('daily-wash-send-receive-report', require('../components/ProductionTracking/ManagementReport/DailyWashSendReceiveReport.vue').default);
 Vue.component('wash-balance-update', require('../components/Production/WashBalanceUpdate/Index.vue').default);
 Vue.component('sub-contract-wash-challan', require('../components/Production/SubContractWashChallan/Index.vue').default);
+
+// cutting requisition
+Vue.component('cutting-requisition-create', require('../components/Production/Requisition/Create.vue').default);

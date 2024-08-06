@@ -78,40 +78,41 @@ class IncrementController extends Controller
         $section = section_by_id();
         $unit = unit_by_id();
 
-        $data= DB::table('hr_increment AS inc')
-                ->select([
-                    'inc.*',
-                    'b.as_name',
-                    'b.as_oracle_code',
-                    'b.as_emp_type_id',
-                    'b.as_gender',
-                    'b.as_ot',
-                    'b.as_doj',
-                    'b.as_section_id',
-                    'b.as_department_id',
-                    'b.as_designation_id',
-                    'b.as_unit_id',
-                    'b.as_location',
-                    'bn.hr_bn_associate_name',
-                    'ben.ben_current_salary',
-                    'ben.ben_basic',
-                    'ben.ben_house_rent',
-                    'ben.ben_medical',
-                    'ben.ben_transport',
-                    'ben.ben_food'
-                ])
-                ->leftJoin('hr_as_basic_info AS b', 'b.associate_id', 'inc.associate_id')
-                ->where('applied_date', '>=', $year.'-01-01')
-                ->leftJoin('hr_employee_bengali AS bn', 'bn.hr_bn_associate_id', 'b.associate_id')
-                ->leftJoin('hr_benefits AS ben', 'ben.ben_as_id', 'b.associate_id')
-                ->where('applied_date', '<=', $year.'-12-31')
-                ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
-                ->whereIn('b.as_location', auth()->user()->location_permissions())
-                ->orderBy('inc.effective_date','desc')
-                ->orderBy('inc.created_at','desc')
-                ->get();
-
-                // dd($data);
+        $query= DB::table('hr_increment AS inc')
+            ->select([
+                'inc.*',
+                'b.as_name',
+                'b.as_oracle_code',
+                'b.as_emp_type_id',
+                'b.as_gender',
+                'b.as_ot',
+                'b.as_doj',
+                'b.as_section_id',
+                'b.as_department_id',
+                'b.as_designation_id',
+                'b.as_unit_id',
+                'b.as_location',
+                'bn.hr_bn_associate_name',
+                'ben.ben_current_salary',
+                'ben.ben_basic',
+                'ben.ben_house_rent',
+                'ben.ben_medical',
+                'ben.ben_transport',
+                'ben.ben_food'
+            ])
+            ->leftJoin('hr_as_basic_info AS b', 'b.associate_id', 'inc.associate_id')
+            ->where('applied_date', '>=', $year.'-01-01')
+            ->leftJoin('hr_employee_bengali AS bn', 'bn.hr_bn_associate_id', 'b.associate_id')
+            ->leftJoin('hr_benefits AS ben', 'ben.ben_as_id', 'b.associate_id')
+            ->where('applied_date', '<=', $year.'-12-31')
+            ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
+            ->whereIn('b.as_location', auth()->user()->location_permissions());
+        $top_management_salary = config('base.top_management_salary');
+        if(!auth()->user()->can('Management Salary Access')){
+            $query->whereNotIn('b.associate_id', $top_management_salary);
+        }
+        $data = $query->orderBy('inc.effective_date','desc')->orderBy('inc.created_at','desc')->get();
+        
         $incrementHistory = DB::table('hr_increment_approval')
         ->where('effective_date', '>=', $year.'-01-01')
         ->where('effective_date', '<=', $year.'-12-31')

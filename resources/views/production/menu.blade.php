@@ -303,6 +303,28 @@ $segment5 = request()->segment(5);
             </a>
         </li>
         @endif
+        @if(auth()->user()->canany(['Store Inventory Requisition', 'Store Inventory Create Requisition', 'Store Inventory Requisition List', 'Sub Store Requisition']))
+        <li class="menu-level @if($segment2 == 'requisition' || $segment2 == 'raw-material') active @endif">
+            <a href="#store_requisition" class="iq-waves-effect collapsed" data-toggle="collapse"
+                aria-expanded="false"><i class="las la-share-square"></i><span>Requisition</span><i class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="store_requisition" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if($user->can('Store Inventory Create Requisition'))
+                <li class="@if($segment2 == 'raw-material' && $segment3 == 'requisition-create') active @endif"><a
+                        href="{{ url('production/raw-material/requisitions/create') }}"><i class="las la-folder-plus"></i>Create</a></li>
+                @endif
+                @if($user->can('Store Inventory Requisition List'))
+                <li class="@if($segment2 == 'requisition' && $segment3 == 'requisition-operation') active @endif"><a
+                        href="{{ url('store_inventory/requisition/requisition-operation') }}"><i class="las la-folder-plus"></i> List</a></li>
+                @endif
+            </ul>
+        </li>
+        @endif
+        @if($user->can('Store Inventory Requisition Approval') || $user->hasRole('Super Admin'))
+        <li class="{{ $segment2 == 'requisition-approval-list'?'active':'' }}">
+            <a href="{{ url('/store_inventory/requisition-approval-list') }}" class="iq-waves-effect"><i
+                    class="las la-radiation-alt"></i><span>Requisition Approval</span></a>
+        </li>
+        @endif
         @if (auth()->user()->canany(['Cut Plan']))
         <li class="{{ $segment2 == 'cut-plan' ? 'active' : '' }}">
             <a href="{{ url('production/cut-plan') }}" class="iq-waves-effect">

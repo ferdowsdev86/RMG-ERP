@@ -212,7 +212,7 @@ class SalaryRepository implements SalaryInterface
         if(in_array(7, auth()->user()->location_permissions()) && !in_array($params['year_month'], $allowedMonths)){
             $tableName = 'hr_salary_temp';
         }*/
-        $data = DB::table($tableName)
+        $salaryQuery = DB::table($tableName)
         ->select($tableName.'.*', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'))
         ->whereIn('emp_status', $params['emp_status'])
         ->where('year', $yearMonthExp[0])
@@ -228,9 +228,12 @@ class SalaryRepository implements SalaryInterface
             }else{
                 return $query->whereNull('disburse_date');
             }
-        })
-        ->orderBy('gross', 'desc')
-        ->get();
+        });
+        $top_management_salary = config('base.top_management_salary');
+        if(!auth()->user()->can('Management Salary Access')){
+            $salaryQuery->whereNotIn('as_id', $top_management_salary);
+        }
+        $data = $salaryQuery->orderBy('gross', 'desc')->get();
         $benefit = $this->getBenefitData(['bank_no']);
         return collect($data)->map(function($q) use ($benefit){
             $q->bank_no = $benefit[$q->as_id]->bank_no??'';

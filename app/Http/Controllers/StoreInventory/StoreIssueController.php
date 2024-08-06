@@ -721,7 +721,7 @@ class StoreIssueController extends Controller
 
         // Initial query to fetch the requisitions
         $query = DB::table('mbm_store_inventory.st_requisition as r')
-            ->select('r.*', 's.stl_no', 'o.order_code')
+            ->select('r.*', 's.stl_no', 'o.order_code', DB::raw('CASE WHEN r.delivery_status = 0 THEN "Pending" WHEN r.delivery_status = 2 THEN "Partial" ELSE "Done" END as status_stage'))
             ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
             ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
             ->where('r.delivery_status', '!=', 1)
@@ -735,7 +735,7 @@ class StoreIssueController extends Controller
                     $q->where('r.requisition_no', 'like', '%' . $request->search . '%');
                 }
             });
-
+        
         // Pagination handling
         $perPage = $request->input('per_page', 20);
         $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);

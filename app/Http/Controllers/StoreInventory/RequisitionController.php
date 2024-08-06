@@ -805,8 +805,6 @@ class RequisitionController extends Controller
         // dd($request->all());
         DB::beginTransaction();
         try {
-            StoreInventoryRequisition::where('id', $requisition['id'])->update(['status'=>1, 'approve_by'=>auth()->user()->id, 'updated_by'=>auth()->user()->id]);
-            
             
             // get issue details
             $inv_details = [];
@@ -814,6 +812,7 @@ class RequisitionController extends Controller
             $totalReqQty = 0;
             foreach ($requisition['details'] as $value) {
                 if($value['approved_consumption'] > 0){
+                    $totalReqQty += $value['qty'];
                     StoreInventoryRequisitionDetails::where('id', $value['id'])->update(
                         [
                             'approved_consumption'=>$value['approved_consumption'],
@@ -824,6 +823,8 @@ class RequisitionController extends Controller
                     );
                 }
             }
+            
+            StoreInventoryRequisition::where('id', $requisition['id'])->update(['status'=>1, 'approve_by'=>auth()->user()->id, 'updated_by'=>auth()->user()->id, 'requisition_qty' => $totalReqQty]);
 
             DB::commit();
             $data['type'] = 'success';
@@ -861,10 +862,18 @@ class RequisitionController extends Controller
             if(count($stockIds) > 0){
                 $getStock = DB::table('mbm_store_inventory.st_stocks')->select('id', 'leftover_qty', 'receive_stock', 'receive_qty', 'stock', 'issued_stock', 'qty', 'issued_qty')->whereIn('id', $stockIds)->get()->keyBy('id');
             }
+            $requisitionIds = collect($requisition->details)->pluck('id')->unique();
             
+            $getIssue = DB::table('mbm_store_inventory.st_issue_details')
+                ->select('requisition_details_id as details_id', DB::raw('SUM(qty+stock) as issued_qty'))
+                ->whereIn('requisition_details_id', $requisitionIds)
+                ->groupBy('requisition_details_id')
+                ->get()
+                ->pluck('issued_qty', 'details_id');
+            // dd($requisitionIds, $getIssue);
             $requisition->created_name = $users[$requisition->created_by]??null;
             $requisition->approve_name = $users[$requisition->approve_by]??null;
-            $requisition->details = collect($requisition->details)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $getStock){
+            $requisition->details = collect($requisition->details)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $getStock, $getIssue){
                 $q->item_name = $items[$q->item_id]->item_name;
                 $clr_name = '';
                 if($q->clr_id != null && $q->clr_id != ''){
@@ -894,6 +903,7 @@ class RequisitionController extends Controller
                 $q->receive_qty = $q->receive_qty+$q->receive_stock;
                 $q->issue_stock = 0;
                 $q->issue_qty = 0;
+                $q->already_issue = $getIssue[$q->id]??0;
                 unset($q->clr_name, $q->shade_name, $q->tex_name, $q->tape_name, $q->size_name);
                 return $q;
             })->sortBy('item_id')->groupBy('item_id', true)->map(function($q){
@@ -907,7 +917,7 @@ class RequisitionController extends Controller
                 $item->total_stock = $q->sum('stock')??0;
                 return $item;
             });
-
+            
             /*$data["unitList"] = DB::table("hr_unit")
             ->select("hr_unit_id", "hr_unit_short_name")
             ->whereIn('hr_unit_id', auth()->user()->unit_permissions())

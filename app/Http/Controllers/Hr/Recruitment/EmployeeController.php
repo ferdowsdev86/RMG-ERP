@@ -574,8 +574,12 @@ class EmployeeController extends Controller
             ->whereNotIn('as_id', auth()->user()->management_permissions())
             ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
             ->get();
+        $top_management_salary = config('base.top_management_salary');
+        $managementSalaryAccess = auth()->user()->can('Management Salary Access');
+        
         $data = collect($data)->map(function($q) use ($benefitData, $medicalData, $advData){
             $q->ben_current_salary = $benefitData[$q->associate_id]??0;
+            
             $q->blood_group = $medicalData[$q->associate_id]??'';
             $q->emp_adv_info_per_vill = $advData[$q->associate_id]->emp_adv_info_per_vill??'';
             $q->emp_adv_info_per_po = $advData[$q->associate_id]->emp_adv_info_per_po??'';
@@ -593,7 +597,7 @@ class EmployeeController extends Controller
             return $q;
         })->sortByDesc('ben_current_salary');
         // $data = collect($data);
-
+        
         // $avail = $data->pluck('associate_id');
         $today = date('Y-m-d');
         // modify data with current line & floor
@@ -702,11 +706,16 @@ class EmployeeController extends Controller
                 return $educationDeg;
                 
             })
-            ->addColumn('salary', function($user) use ($sal){
+            ->addColumn('salary', function($user) use ($sal, $top_management_salary, $managementSalaryAccess){
                 if($sal){
                     $salary = $user->ben_current_salary;
                 }else{
                     $salary = '';
+                }
+                if(in_array($user->associate_id, $top_management_salary)){
+                    if(!$managementSalaryAccess){
+                        $salary = '';
+                    }
                 }
                 return $salary;
                 
@@ -1043,7 +1052,14 @@ class EmployeeController extends Controller
             $request = new Request();
             $request->associate_id = auth()->user()->associate_id;
         }
-
+        $top_management_salary = config('base.top_management_salary');
+        if(in_array($request->associate_id, $top_management_salary)){
+            if(!auth()->user()->can('Management Salary Access')){
+                toastr()->error($request->associate_id.' information view restricted!');
+                return back();
+            }
+        }
+        
         if (!empty($request->associate_id))
         {
             $info = get_employee_by_id($request->associate_id);
@@ -1209,7 +1225,8 @@ class EmployeeController extends Controller
                     $salaryFlag = $totalTimeDiff->days>30?true:false;
                 }
                 
-            } 
+            }
+            $salaryFlag = false;
             $incrementStatus = collect($increments)->where('incrementShow', false)->isEmpty();
 
             $educations = DB::table('hr_education AS e')

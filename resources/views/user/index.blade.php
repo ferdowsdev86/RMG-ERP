@@ -41,7 +41,7 @@
 @endpush
    @php $user = auth()->user(); @endphp
    <div class="row">
-      <div class="col-lg-4  m-0 p-0">
+      <div class="col-lg-4 m-0 p-0">
          <div class="col-sm-12">
             <div class="iq-card iq-card-block iq-card-stretch iq-card-height iq-user-profile-block" style="height: 70%;">
                <div class="iq-card-body">
@@ -105,12 +105,12 @@
          </div>
          @if($user->can(['Job Card', 'Attendance Report', 'Attendance Consecutive Report', 'Attendance Summary Report', 'Salary Report', 'Employee List']))
          <div class="col-sm-12 mbm-erp">
-            <div class="panel iq-card-block iq-card-stretch iq-card-height" style="height: calc(100% - 10px);">
+            <div class="panel iq-card-block iq-card-stretch iq-card-height">
                <div class="panel-heading d-flex justify-content-between">
                      <h6 >My Leave - {{ date('Y') }}</h6>
                </div>
                <div class="panel-body">
-                 <ul class="speciality-list m-0 p-0">
+                 <ul class="speciality-list1 m-0 p-0">
                     @if(count($leaves) >0 )
                        @foreach($leaves as $key => $lv)
                       <li class="d-flex mb-4 align-items-center">

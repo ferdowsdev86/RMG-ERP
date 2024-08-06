@@ -471,6 +471,14 @@ class BenefitController extends Controller
         else{
             $result['flag']= false;
         }
+        $top_management_salary = config('base.top_management_salary');
+        if(in_array($request->id, $top_management_salary)){
+            if(!auth()->user()->can('Management Salary Access')){
+                toastr()->error($request->id.' information view restricted!');
+                $result['flag']= false;
+                $result['benefit'] = [];
+            }
+        }
 
         return response()->json($result);
     }

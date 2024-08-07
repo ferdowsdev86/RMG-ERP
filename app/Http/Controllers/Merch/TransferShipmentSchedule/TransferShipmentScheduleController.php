@@ -86,6 +86,7 @@ class TransferShipmentScheduleController extends Controller
             $poQuery = DB::table('mr_purchase_order as a')
                 ->select('a.po_id',
                     'e.hr_unit_short_name as unit',
+                    'pu.hr_unit_short_name as prod_unit',
                     'e.hr_unit_id',
                     'b.order_code as order_no',
                     'd.b_shortname as buyer','b.mr_buyer_b_id as b_id',
@@ -158,6 +159,7 @@ class TransferShipmentScheduleController extends Controller
                 ->leftJoin('mr_buyer as d', 'b.mr_buyer_b_id', '=', 'd.b_id')
                 ->leftJoin('mr_brand as f', 'b.mr_brand_br_id', '=', 'f.br_id')
                 ->leftJoin('hr_unit as e', 'b.unit_id', '=', 'e.hr_unit_id')
+                ->leftJoin('hr_unit as pu', 'b.prod_unit', '=', 'pu.hr_unit_id')
                 ->leftJoin('mr_order_operation_n_cost as wsh', function ($join) {
                     $join->on('b.order_id', '=', 'wsh.mr_order_entry_order_id')
                         ->where('wsh.mr_operation_opr_id', 9)
@@ -425,6 +427,7 @@ class TransferShipmentScheduleController extends Controller
            $po_data = DB::table('mr_purchase_order as a')
            ->select('a.po_id',
                'e.hr_unit_short_name as unit',
+               'pu.hr_unit_short_name as prod_unit',
                'e.hr_unit_id',
                'b.order_code as order_no',
                'd.b_name as buyer','b.mr_buyer_b_id as b_id',
@@ -501,6 +504,7 @@ class TransferShipmentScheduleController extends Controller
            ->leftJoin('mr_buyer as d', 'b.mr_buyer_b_id', '=', 'd.b_id')
            ->leftJoin('mr_brand as f', 'b.mr_brand_br_id', '=', 'f.br_id')
            ->leftJoin('hr_unit as e', 'b.unit_id', '=', 'e.hr_unit_id')
+           ->leftJoin('hr_unit as pu', 'b.prod_unit', '=', 'pu.hr_unit_id')
            ->leftJoin('users as u', 'a.sent_by', 'u.id')
            ->leftJoin('mr_order_operation_n_cost as wsh', function ($join) {
                $join->on('b.order_id', '=', 'wsh.mr_order_entry_order_id')

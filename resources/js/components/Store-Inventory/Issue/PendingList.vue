@@ -193,6 +193,13 @@ export default {
                     isFilter: false,
                     orderable: true,
                     textAlign: 'center',
+                    render: row => {
+                        if(row.status != '1'){
+                            return '<span class="badge badge-warning">Pending</span>';
+                        }else{
+                            return row.approval_name;
+                        }
+                    }
                 },
                 {
                     title: "Requisition Qty",
@@ -298,13 +305,16 @@ export default {
     },
     methods: {
         renderStatus(row) {
-            return `
+            if(row.status == '1'){
+                return `
                 <a href="${this.url}/store_inventory/raw-material/issue-pending/${row.id}" 
                     data-toggle="tooltip" 
                     data-placement="top" 
                     title="Issue for Action">
                     <i class="las la-plus-square text-yellow f-25"></i>
                 </a>`;
+            }
+            
         },
         getDataLoad(){
             this.loading = true;

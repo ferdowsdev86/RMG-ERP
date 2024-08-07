@@ -66,7 +66,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        // return $this->slaryjob();
+        // return $this->aqlBillCheck();
 
         // return $this->_convertPlanSMV2NewStyle2();
         // $d = $this->attSyn->ceilLineDeviceSyn();
@@ -1430,12 +1430,12 @@ class TestXYZController extends Controller
     }
     public function aqlBillCheck()
     {
-        $date = '2024-06-';
+        $date = '2024-07-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2024-06-01', '2024-06-30'])
+            ->whereBetween('bill_date', ['2024-07-01', '2024-07-31'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
@@ -1454,9 +1454,9 @@ class TestXYZController extends Controller
             // })
             ->where('m.in_date', $day)
             // ->where('m.out_time', '<=', $addEndDate.' 01:00:00')
-            ->where('m.out_time', '>', $day.' 23:59:59')
-            // ->where('m.out_time', '<=', $day.' 23:59:59')
-            ->where('m.shift_start', '=', $day.' 09:00:00')
+            ->where('m.out_time', '>', $day.' 22:59:59')
+            ->where('m.out_time', '<=', $day.' 23:59:59')
+            ->where('m.shift_start', '=', $day.' 08:00:00')
             // ->where('s.hr_shift_night_flag', 0)
             ->whereIn('b.as_location', [9])
             //->whereNotIn('b.as_location', [12,13])
@@ -1483,7 +1483,7 @@ class TestXYZController extends Controller
             }
 
         }
-        dd($data);
+        // dd($data);
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(200);
             foreach ($chunk as $key => $n) {        
@@ -4440,64 +4440,10 @@ class TestXYZController extends Controller
         $month = '07';
         $year = '2024';
         
-        $ruleId = 45;
+        $ruleId = 48;
         $flag = 0;
         $associateId = [
-            '08E010046B',
-            '13E090013M',
-            '12E055038J',
-            '16E090022M',
-            '21F010082B',
-            '21E501568O',
-            '19E010020B',
-            '19E010041B',
-            '13E500529O',
-            '13E102603N',
-            '22F075230L',
-            '21E501567O',
-            '21E112348N',
-            '17D103063N',
-            '19F103087N',
-            '21F010077B',
-            '21F075165L',
-            '11A102613N',
-            '19F103093N',
-            '21F075175L',
-            '10F065128K',
-            '12E102601N',
-            '13E500566O',
-            '21E112345N',
-            '92F105827N',
-            '12F999904Q',
-            '13E102599N',
-            '19F500382O',
-            '21F501604O',
-            '21E112346N',
-            '21F501650O',
-            '12F500532O',
-            '21F501746O',
-            '15E065106K',
-            '18E065135K',
-            '19E000508A',
-            '21E112351N',
-            '22E119224N',
-            '21F112476N',
-            '19M065171K',
-            '22F000724A',
-            '19F500657O',
-            '22E075225L',
-            '21E112352N',
-            '19F500384O',
-            '21F113442N',
-            '10F020020C',
-            '23E045077I',
-            '23E123257N',
-            '23E123290N',
-            '23E123312N',
-            '23E123313N',
-            '23E075274L',
-            '23E000821A',
-            '23F000822A',
+            '19E000134A'
         ];
         // dd($associateId);
         $data = DB::table('hr_bonus_sheet')
@@ -5352,10 +5298,10 @@ class TestXYZController extends Controller
     }
     public function slaryjob()
     {
-        $asId = 4350; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
+        $asId = 11577; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
         $year = 2024;
         $month = '07';
-        $totalDay = 31;
+        $totalDay = 24;
         // dd($asId, $month, $year, $totalDay);
         $d = $this->salary->employeeMonthlySalaryProcess($asId, $month, $year, $totalDay);
         dd($d);

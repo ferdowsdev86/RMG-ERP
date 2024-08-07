@@ -15,7 +15,7 @@
                                 
                                 <p><b>REQ#NO :</b> &nbsp;{{attributes.requisition.requisition_no}}</p>
                                 <p><b>REQ#BY :</b> &nbsp;{{attributes.requisition.created_name}}</p>
-                                <p><b>REQ#APPROVE :</b> &nbsp;{{attributes.requisition.approve_name}}</p>
+                                <p><b>REVIEW#BY :</b> &nbsp;{{attributes.requisition.approve_name}}</p>
                             </div>
                         </div>
                     </div>
@@ -36,13 +36,15 @@
                                             <th class="vertical-align" width="120">Item</th>
                                             <th class="vertical-align" width="220">Item Description</th>
                                             <!-- <th class="vertical-align" width="120">UOM</th> -->
-                                            <th class="vertical-align" width="100">Article</th>
+                                            <!-- <th class="vertical-align" width="100">Article</th> -->
                                             <th class="vertical-align" width="100">Garment Qty</th>
                                             <th class="vertical-align" width="80">Receive Qty</th>
                                             <th class="vertical-align" width="80">
                                                 <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Consumption">Cons.</a>
                                             </th>
-                                            <th class="vertical-align" width="80">App Consumption</th>
+                                            <th class="vertical-align" width="80">
+                                                <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="App Consumption">App Cons.</a>
+                                            </th>
                                             <th class="vertical-align" width="80">Shrinkage, Width</th>
                                             <th class="vertical-align" width="80">Total Required</th>
                                             <th class="vertical-align" width="80">Total Issued</th>
@@ -59,10 +61,11 @@
                                         <template v-for="(value, i) in attributes.requisition.details">
                                             <tr>
                                                 <td>{{ value.item_name }}</td>
-                                                <td>{{ value.description }}</td>
-                                                <td>{{ value.art_name }}</td>
-                                                <td> 
-                                                    <input type="number" step="any" v-model="value.garment_qty" class="form-control cursor-pointer" @input="onChangeReq(value)">
+                                                <td v-html="value.description"></td>
+                                                <!-- <td>{{ value.art_name }}</td> -->
+                                                <td>
+                                                    {{ value.garment_qty }} 
+                                                    <!-- <input type="number" step="any" v-model="value.garment_qty" class="form-control cursor-pointer" @input="onChangeReq(value)"> -->
                                                 </td>
                                                 <td> {{ value.receive_qty }}</td>
                                                 <td>{{ value.unit_consumption }}</td>
@@ -75,13 +78,13 @@
                                                 <td>{{ parseFloat(parseFloat(value.issued_qty)+parseFloat(value.issued_stock)).toFixed(2) }} {{ value.uom_name }}</td>
                                                 <td>{{ value.qty }} {{ value.uom_name }}</td>
                                                 <td>{{ value.stock }} {{ value.uom_name }}</td>
-                                                <td> {{ value.total_require_qty }}</td>
+                                                <td> {{ value.require_qty }}</td>
                                                 <td> {{ value.already_issue }}</td>
                                                 <td class="table-warning">
-                                                    <input type="text" step="any" v-model="value.issue_qty" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
+                                                    <input type="text" step="any" v-model="value.issue_qty" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()" :readonly="value.require_qty == 0 || value.qty == 0">
                                                 </td>
                                                 <td class="table-warning">
-                                                    <input type="text" step="any" v-model="value.issue_stock" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
+                                                    <input type="text" step="any" v-model="value.issue_stock" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()" :readonly="value.require_qty == 0 || value.stock == 0">
                                                 </td>
                                             </tr>
                                         </template>
@@ -564,7 +567,7 @@
                     msg = 'Issue qty can not be null!';
                     count++; 
                 }
-                console.log(qty)
+                
                 if(count === 0)
                 {
                     $('.app-loader').show();

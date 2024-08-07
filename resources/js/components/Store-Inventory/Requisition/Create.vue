@@ -77,7 +77,7 @@
                                                 <th class="vertical-align">Consumption</th>
                                                 <th class="vertical-align" v-if="fields.type === 1">Approved <br> Consumption</th>
                                                 <th class="vertical-align">Required Qty</th>
-                                                <th class="vertical-align" v-if="fields.type === 1">Cutting <br> Percentage</th>
+                                                <th class="vertical-align" v-if="fields.type === 1">Cutting <br> %</th>
                                                 <th class="vertical-align" v-if="fields.type === 1">Total Req. Qty</th>
                                                 <th class="vertical-align">Total Issued Qty</th>
                                                 <th class="vertical-align">Available Qty</th>

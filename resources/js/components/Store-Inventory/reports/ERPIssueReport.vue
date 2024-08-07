@@ -39,7 +39,7 @@
                                 <thead class="bg-primary">
                                     <tr class="text-center">
                                         <th>SL</th>
-                                        <th>Issue No</th>
+                                        <th>&nbsp;&nbsp;Issue&nbsp;No&nbsp;&nbsp;</th>
                                         <th>Unit</th>
                                         <th>Buyer</th>
                                         <th>Style</th>
@@ -49,8 +49,8 @@
                                         <th>Color</th>
                                         <th>UOM</th>
                                         <th>Qty</th>
-                                        <th>App. Consumption</th>
-                                        <th>Issue Date</th>
+                                        <th>App. Cons.</th>
+                                        <th>Issue&nbsp;Date</th>
                                         <th>Issue By</th>
                                     </tr>
                                 </thead>

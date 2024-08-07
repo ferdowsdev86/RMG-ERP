@@ -42,7 +42,7 @@
    @php $user = auth()->user(); @endphp
    <div class="row">
       <div class="col-lg-4 m-0 p-0">
-         <div class="col-sm-12">
+         <div class="col-sm-12 left-top-div">
             <div class="iq-card iq-card-block iq-card-stretch iq-card-height iq-user-profile-block" style="height: 70%;">
                <div class="iq-card-body">
                   <div class="user-details-block">
@@ -53,7 +53,7 @@
                         <img class="avatar-130 img-fluid" src="{{ asset($image) }} ">
 
                      </div>
-                     <div class="text-center mt-3">
+                     <div class="text-center text-center mt-3 mb-3">
                         <h4><b>{{ $user->name }}</b></h4>
                         @if($user->employee)
                         <p class="mb-0">
@@ -76,7 +76,7 @@
                </div>
             </div>
          </div>
-         <div class="col-sm-12 mbm-erp">
+         <div class="col-sm-12 mbm-erp left-middle-div">
             <div class="panel iq-card-block iq-card-stretch iq-card-height" style="height: calc(100% - 10px);">
                <div class="panel-heading d-flex justify-content-between">
                      <h6 >My Logs </h6>
@@ -103,8 +103,8 @@
                </div>
             </div>
          </div>
-         @if($user->can(['Job Card', 'Attendance Report', 'Attendance Consecutive Report', 'Attendance Summary Report', 'Salary Report', 'Employee List']))
-         <div class="col-sm-12 mbm-erp">
+         
+         <div class="col-sm-12 mbm-erp left-end-div" style="">
             <div class="panel iq-card-block iq-card-stretch iq-card-height">
                <div class="panel-heading d-flex justify-content-between">
                      <h6 >My Leave - {{ date('Y') }}</h6>
@@ -157,11 +157,11 @@
               </div>
             </div>
          </div>
-         @endif
+         
       </div>
       <div class="col-lg-8 pl-0">
 
-         <div class="iq-card iq-card-block iq-card-stretch iq-card-height mbm-erp">
+         <div class="iq-card iq-card-block iq-card-stretch iq-card-height mbm-erp right-align-div">
             <div class="iq-card-body pb-0">
                <div class="row">
                     <div class="col-sm-12">
@@ -1374,5 +1374,23 @@
 
       </div>
    </div>
-
+@push('js')
+    <script>
+        $(document).ready(function(){
+            var rightHeight = $('.right-align-div').height();
+            var leftFirst = $('.left-top-div').height();
+            var leftMiddle = $('.left-middle-div').height();
+            var leftEnd = $('.left-end-div').height();
+            var leftHeight = parseInt(leftFirst)+parseInt(leftMiddle)+parseInt(leftEnd);
+            if(rightHeight > leftHeight){
+                var remaining = rightHeight - leftHeight;
+                var addEnd = (leftEnd+remaining)-10;
+                $('.left-end-div').css({
+                    height: addEnd+"px",
+                    overflow: "auto"
+                })
+            }
+        });
+    </script>
+@endpush
 @endsection

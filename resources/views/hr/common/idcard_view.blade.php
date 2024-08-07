@@ -438,7 +438,7 @@
             <tr>
                 <td colspan="2" style="text-align: center;">
                     
-                    <span style="display:block;font-size:10pt; margin-bottom: 54px; font-family:Li-Ador; color: #59595B;line-height: 15px;">{{($associate->hr_bn_associate_name?$associate->hr_bn_associate_name:null)}}</span>
+                    <span style="display:block;font-size:10pt; margin-bottom: 4px; font-family:Li-Ador; color: #59595B;line-height: 15px;">{{($associate->hr_bn_associate_name?$associate->hr_bn_associate_name:null)}}</span>
                     
                 </td>
             </tr>

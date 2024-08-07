@@ -81,10 +81,10 @@
                                                 <td> {{ value.require_qty }}</td>
                                                 <td> {{ value.already_issue }}</td>
                                                 <td class="table-warning">
-                                                    <input type="text" step="any" v-model="value.issue_qty" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
+                                                    <input type="text" step="any" v-model="value.issue_qty" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()" :readonly="value.require_qty == 0 || value.qty == 0">
                                                 </td>
                                                 <td class="table-warning">
-                                                    <input type="text" step="any" v-model="value.issue_stock" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
+                                                    <input type="text" step="any" v-model="value.issue_stock" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()" :readonly="value.require_qty == 0 || value.stock == 0">
                                                 </td>
                                             </tr>
                                         </template>
@@ -567,7 +567,7 @@
                     msg = 'Issue qty can not be null!';
                     count++; 
                 }
-                console.log(qty)
+                
                 if(count === 0)
                 {
                     $('.app-loader').show();

@@ -10,7 +10,9 @@
                             <td colspan="34" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4 style="text-transform: capitalize;font-weight:bold;">Shipment Schedule</h4> </td>
                         </tr>
                         <tr>
-                            <td style="text-align: left;" colspan="7"><b>Unit: {{ $data['unit'] }}</b></td>
+                            <td style="text-align: left;" colspan="7">
+                                {{-- <b>Unit: {{ $data['unit'] }}</b> --}}
+                            </td>
                             <td style="text-align: center;" colspan="7"><b>Total PO Qty: {{ $data['total_po_qty'] }}</b></td>
                             <td style="text-align: center;" colspan="6"><b>Total CM: {{ $data['total_cm'] > 0 ? number_format($data['total_cm'],4,'.','') : '0' }}</b></td>
                             <td style="text-align: center;" colspan="7"><b>Total Wash: {{ $data['total_wash'] > 0 ? number_format($data['total_wash'],4,'.','') : '0' }}</b></td>
@@ -25,7 +27,8 @@
                     <thead style="font-weight: bold; font-size:14px; text-align: center;">
                         <tr>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">SL</th>
-                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Unit</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Order Unit</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Prod Unit</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Order NO.</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Buyer</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Brand</th>
@@ -73,6 +76,7 @@
                         <tr>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $key+1 }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->unit }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->prod_unit }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->order_no }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->buyer }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->brand }}</td>

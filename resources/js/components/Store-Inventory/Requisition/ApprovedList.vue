@@ -467,14 +467,12 @@
         },
         methods: {
             renderDeliveryStatus(row) {
-                if (row.delivery_status == 0) {
-                    return `<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Pending" >
-                                <i class="las la-exclamation-triangle text-yellow f-25"></i>
-                            </a>`;
+                if (row.delivery_status == '1'){
+                    return `<span class="badge badge-primary">Completed</span>`;
+                } else if (row.delivery_status == '2'){
+                    return `<span class="badge badge-success">Partial</span>`;
                 } else {
-                    return `<a data-toggle="tooltip"  data-placement="top" title="" data-original-title="Approved" >
-                                <i class="las la-check-circle text-green f-25"></i>
-                            </a>`;
+                    return `<span class="badge badge-warning">Pending</span>`;
                 }
             },
             renderShow(row) {

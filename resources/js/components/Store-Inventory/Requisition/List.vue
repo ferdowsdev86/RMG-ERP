@@ -197,6 +197,60 @@
                         textAlign: 'center',
                     },
                     {
+                        title: "Item",
+                        type: "text",
+                        key: "item",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: true,
+                        textAlign: 'center',
+                    },
+                    {
+                        title: "Unit",
+                        type: "text",
+                        key: "unit_name",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: true,
+                        textAlign: 'center',
+                    },
+                    {
+                        title: "Style",
+                        type: "text",
+                        key: "stl_no",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: true,
+                        textAlign: 'center',
+                    },
+                    {
+                        title: "Order",
+                        type: "text",
+                        key: "order_code",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: true,
+                        textAlign: 'center',
+                    },
+                    {
+                        title: "Buyer",
+                        type: "text",
+                        key: "buyer_name",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: true,
+                        textAlign: 'center',
+                    },
+                    {
+                        title: "Qty",
+                        type: "text",
+                        key: "requisition_qty",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: true,
+                        textAlign: 'center',
+                    },
+                    {
                         title: "Requisition Date",
                         type: "text",
                         key: "requisition_date",
@@ -338,14 +392,12 @@
                 }
             },
             renderDeliveryStatus(row) {
-                if (row.delivery_status == 0) {
-                    return `<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Pending" >
-                                <i class="las la-exclamation-triangle text-yellow f-25"></i>
-                            </a>`;
+                if (row.delivery_status == '1'){
+                    return `<span class="badge badge-primary">Completed</span>`;
+                } else if (row.delivery_status == '2'){
+                    return `<span class="badge badge-success">Partial</span>`;
                 } else {
-                    return `<a data-toggle="tooltip"  data-placement="top" title="" data-original-title="Approved" >
-                                <i class="las la-check-circle text-green f-25"></i>
-                            </a>`;
+                    return `<span class="badge badge-warning">Pending</span>`;
                 }
             },
             filterUnit(item) {

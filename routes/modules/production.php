@@ -111,4 +111,9 @@ Route::group(['prefix' => 'production'], function () {
          Route::resource('size_category','SizeCategoryController');
     });
 
+    // cutting requisition
+    Route::group(['prefix' => 'raw-material', 'namespace' => 'Production'], function(){
+        Route::resource('requisitions', 'RequisitionsController');
+    });
+
 });

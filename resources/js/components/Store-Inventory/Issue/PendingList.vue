@@ -195,6 +195,40 @@ export default {
                     textAlign: 'center',
                 },
                 {
+                    title: "Requisition Qty",
+                    type: "text",
+                    key: "requisition_qty",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                },
+                {
+                    title: "Issue Qty",
+                    type: "text",
+                    key: "issue_qty",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                },
+                {
+                    title: "Status",
+                    type: "text",
+                    key: "status_stage",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                    render: row => {
+                        if(row.delivery_status == 0){
+                            return '<span class="badge badge-warning">Pending</span>';
+                        }else{
+                            return '<span class="badge badge-primary">Partial</span>';
+                        }
+                    }
+                },
+                {
                     title: "Action",
                     type: "custom-html",
                     key: "req_status",
@@ -212,90 +246,7 @@ export default {
                 print: false,
             },
             headers: [
-                {
-                    text: "SL",
-                    align: "center",
-                    sortable: false,
-                    value: "index",
-                    width: "12%",
-                    divider: true,
-                    class: "custom-header-sl",
-                },
-                {
-                    text: "Requisition No",
-                    value: "requisition_no",
-                    align: "center",
-                    width: "10%",
-                    filterable: true,
-                    divider: true,
-                },
-                // {
-                //     text: "PO",
-                //     value: "po_no",
-                //     align: "center",
-                //     width: "20%",
-                //     filterable: true,
-                //     divider: true,
-                //     sortable: false
-                // },
-                {
-                    text: "Item",
-                    value: "item_category",
-                    align: "center",
-                    width: "10%",
-                    divider: true,
-                    sortable: false
-                },
-                {
-                    text: "Style",
-                    value: "stl_no",
-                    align: "center",
-                    width: "15%",
-                    filterable: true,
-                    divider: true,
-                    sortable: false
-                },
-
-                {
-                    text: "Order",
-                    value: "order_code",
-                    align: "center",
-                    width: "10%",
-                    divider: true,
-                    sortable: false
-                },
-                {
-                    text: "Buyer",
-                    value: "buyer_name",
-                    align: "center",
-                    width: "10%",
-                    divider: true,
-                    sortable: false
-                },
-                {
-                    text: "Requisition Date",
-                    value: "requisition_date",
-                    align: "center",
-                    width: "10%",
-                    divider: true,
-                    sortable: false
-                },
-                {
-                    text: "Review By",
-                    value: "approval_name",
-                    align: "center",
-                    width: "25%",
-                    divider: true,
-                    sortable: false
-                },
-                {
-                    text: "Actions",
-                    value: "actions",
-                    width: "15%",
-                    align: "right",
-                    sortable: false,
-                    divider: true,
-                },
+                
             ],
             tableData: [],
         };
@@ -348,7 +299,7 @@ export default {
     methods: {
         renderStatus(row) {
             return `
-                <a href="store_inventory/raw-material/issue-pending/${row.id}" 
+                <a href="${this.url}/store_inventory/raw-material/issue-pending/${row.id}" 
                     data-toggle="tooltip" 
                     data-placement="top" 
                     title="Issue for Action">
@@ -485,7 +436,7 @@ export default {
         //     }
         // }
         printFunction(item) {
-            console.log(item.delivery_status);
+            // console.log(item.delivery_status);
             if(parseInt(item.delivery_status) === 0)
             {
                 axios.get(this.url + '/store/update-delivery-status', {

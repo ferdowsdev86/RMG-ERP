@@ -354,9 +354,14 @@ class RequisitionController extends Controller
         try {
             $uom = uom_by_id();
             $unit = unit_authorization_by_id();
-            $item = store_item_by_id();
+            $item = item_by_id();
             $color = material_color_by_id();
             $department = department_by_id();
+            $articles = article_by_id();
+            $shades = thread_shade_by_id();
+            $texs = thread_tex_by_id();
+            $tapes = tape_color_by_id();
+            $sizes = size_by_id();
 
             $requisition = StoreInventoryRequisition::with('details')->findOrFail($id);
 
@@ -425,28 +430,45 @@ class RequisitionController extends Controller
                 $requisition->po_no = $po_get->po_no??'';
                 $requisition->style_no = $style_get->stl_no??'';
                 $requisition->buyer_name = $buyer_get->b_shortname??'';
+                $requisition->order_code = DB::table('mr_order_entry')->where('order_id', $requisition->order_id)->pluck('order_code')->first()??'';
+                if($requisition->ref_order_id != null && $requisition->ref_order_id != $requisition->order_id){
+                    $requisition->ref_order_code = DB::table('mr_order_entry')->where('order_id', $requisition->ref_order_id)->pluck('order_code')->first()??'';
+                }else{
+                    $requisition->ref_order_code = '';
+                }
 
                 // $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
 
-            $details = collect($requisition->details)->map(function ($q) use (
-                $uom,
-                $item,
-                $color
-
-            ) {
+            $requisition->details = collect($requisition->details)->map(function ($q) use ($uom,$item,$color,$articles, $shades, $texs, $tapes, $sizes) {
                 $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
+                
                 $q->item_name = $item[$q->item_id]->item_name??'';
                 $q->color_name = $color[$q->clr_id]->clr_name??'';
+                $clr_name = '';
+                if($q->clr_id != null && $q->clr_id != ''){
+                    $clr = $color[$q->clr_id]->clr_name??'';
+                    $clrAdd = $color[$q->clr_id]->clr_addt_name??'';
+                    $clr_name = '#Color-'.$clr.' | '.$clrAdd;
+                }
+                $q->clr_name = $clr_name;
+                $q->uom_name = $q->uom_id !=null && $q->uom_id != '0'?$uom[$q->uom_id]->measurement_name:'';
+                // $art_name = $q->art_id !=null?$articles[$q->art_id]->art_name:'';
+                $q->art_name = $q->art_id !=null?$articles[$q->art_id]->art_name:'';
+                $q->shade_name = $q->shade_id !=null?', #shade-'.$shades[$q->shade_id]->shade_name:'';
+                $q->tex_name = $q->tex_id !=null?', #tex-'.$texs[$q->tex_id]->tex_name:'';
+                $q->tape_name = $q->tape_id !=null?', #tape-'.$tapes[$q->tape_id]->tape_color:'';
+                $q->size_name = $q->size_id !=null?', #size-'.$sizes[$q->size_id]->mr_product_pallete_name:'';
+                $q->size_length_size = $q->size_length;
+                $q->size_length = $q->size_length !=null?', #Length-'.$q->size_length:'';
+                $q->description = $q->clr_name.$q->size_name.$q->tape_name.$q->size_length.$q->shade_name.$q->tex_name;
+                $q->description = ltrim($q->description, ', #');
                 return $q;
 
             });
 
-         // dd($requisition);
+            // dd($requisition->details);
 
-            return view(
-                "store_inventory.requisition_view",
-                compact("requisition")
-            );
+            return view("store_inventory.requisition_view", compact("requisition"));
         } catch (\Exception $e) {
             $data["message"] = $e->getMessage();
             return response($data);
@@ -904,6 +926,12 @@ class RequisitionController extends Controller
 
             $requisition = StoreInventoryRequisition::with('details')->where('requisition_no', $request->requisition_no)->first();
             $requisition->order_code = DB::table('mr_order_entry')->where('order_id', $requisition->order_id)->pluck('order_code')->first()??'';
+            if($requisition->ref_order_id != null && $requisition->ref_order_id != $requisition->order_id){
+                $requisition->ref_order_code = DB::table('mr_order_entry')->where('order_id', $requisition->ref_order_id)->pluck('order_code')->first()??'';
+            }else{
+                $requisition->ref_order_code = '';
+            }
+            
             $requisition->details = collect($requisition->details)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $request){
                 $q->item_name = $items[$q->item_id]->item_name;
                 $clr_name = '';
@@ -964,10 +992,9 @@ class RequisitionController extends Controller
         }
         $getItem = item_by_id();
         $requisition = $request->all();
+        // dd($request->all());
         DB::beginTransaction();
         try {
-            StoreInventoryRequisition::where('id', $requisition['id'])->update(['status'=>1, 'approve_by'=>auth()->user()->id, 'updated_by'=>auth()->user()->id]);
-            
             
             // get issue details
             $inv_details = [];
@@ -975,9 +1002,19 @@ class RequisitionController extends Controller
             $totalReqQty = 0;
             foreach ($requisition['details'] as $value) {
                 if($value['approved_consumption'] > 0){
-                    StoreInventoryRequisitionDetails::where('id', $value['id'])->update(['approved_consumption'=>$value['approved_consumption']]);
+                    $totalReqQty += $value['qty'];
+                    StoreInventoryRequisitionDetails::where('id', $value['id'])->update(
+                        [
+                            'approved_consumption'=>$value['approved_consumption'],
+                            'approved_consumption'=>$value['approved_consumption'],
+                            'qty'=>$value['qty'],
+                            'total_require_qty'=>$value['total_require_qty'],
+                        ]
+                    );
                 }
             }
+            
+            StoreInventoryRequisition::where('id', $requisition['id'])->update(['status'=>1, 'approve_by'=>auth()->user()->id, 'updated_by'=>auth()->user()->id, 'requisition_qty' => $totalReqQty]);
 
             DB::commit();
             $data['type'] = 'success';
@@ -1015,10 +1052,18 @@ class RequisitionController extends Controller
             if(count($stockIds) > 0){
                 $getStock = DB::table('mbm_store_inventory.st_stocks')->select('id', 'leftover_qty', 'receive_stock', 'receive_qty', 'stock', 'issued_stock', 'qty', 'issued_qty')->whereIn('id', $stockIds)->get()->keyBy('id');
             }
+            $requisitionIds = collect($requisition->details)->pluck('id')->unique();
             
+            $getIssue = DB::table('mbm_store_inventory.st_issue_details')
+                ->select('requisition_details_id as details_id', DB::raw('SUM(qty+stock) as issued_qty'))
+                ->whereIn('requisition_details_id', $requisitionIds)
+                ->groupBy('requisition_details_id')
+                ->get()
+                ->pluck('issued_qty', 'details_id');
+            // dd($requisitionIds, $getIssue);
             $requisition->created_name = $users[$requisition->created_by]??null;
             $requisition->approve_name = $users[$requisition->approve_by]??null;
-            $requisition->details = collect($requisition->details)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $getStock){
+            $requisition->details = collect($requisition->details)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $getStock, $getIssue){
                 $q->item_name = $items[$q->item_id]->item_name;
                 $clr_name = '';
                 if($q->clr_id != null && $q->clr_id != ''){
@@ -1048,6 +1093,7 @@ class RequisitionController extends Controller
                 $q->receive_qty = $q->receive_qty+$q->receive_stock;
                 $q->issue_stock = 0;
                 $q->issue_qty = 0;
+                $q->already_issue = $getIssue[$q->id]??0;
                 unset($q->clr_name, $q->shade_name, $q->tex_name, $q->tape_name, $q->size_name);
                 return $q;
             })->sortBy('item_id')->groupBy('item_id', true)->map(function($q){
@@ -1061,7 +1107,7 @@ class RequisitionController extends Controller
                 $item->total_stock = $q->sum('stock')??0;
                 return $item;
             });
-
+            
             /*$data["unitList"] = DB::table("hr_unit")
             ->select("hr_unit_id", "hr_unit_short_name")
             ->whereIn('hr_unit_id', auth()->user()->unit_permissions())

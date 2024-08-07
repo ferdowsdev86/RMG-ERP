@@ -43,8 +43,8 @@
                     class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="store_requisition" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 @if($user->can('Store Inventory Create Requisition') || $user->hasRole('Super Admin'))
-                <li class="@if($segment2 == 'raw-material' && $segment3 == 'requisition-create') active @endif"><a
-                        href="{{ url('store_inventory/raw-material/requisition-create') }}"><i class="las la-folder-plus"></i>Create</a></li>
+                <!-- <li class="@if($segment2 == 'raw-material' && $segment3 == 'requisition-create') active @endif"><a
+                        href="{{ url('store_inventory/raw-material/requisition-create') }}"><i class="las la-folder-plus"></i>Create</a></li> -->
                 @endif
                 @if($user->can('Store Inventory Requisition List') || $user->hasRole('Super Admin'))
                 <li class="@if($segment2 == 'requisition' && $segment3 == 'requisition-operation') active @endif"><a

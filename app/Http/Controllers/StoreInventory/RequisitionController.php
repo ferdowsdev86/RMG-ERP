@@ -74,13 +74,17 @@ class RequisitionController extends Controller
 
         // Fetch unit details
         $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        $buyer = buyer_by_id();
+        $itemCat = item_category_by_id();
 
         // Transform the results to include additional details
-        $results->getCollection()->transform(function ($q) use ($unitList, $getOrder, $getStyle) {
+        $results->getCollection()->transform(function ($q) use ($unitList, $getOrder, $getStyle, $buyer, $itemCat) {
             $q->item = $q->item_type == 1 ? 'Fabric' : 'Accessories';
             $q->order_code = $getOrder[$q->order_id] ?? null;
             $q->stl_no = $getStyle[$q->style_id] ?? null;
             $q->unit_name = $unitList[$q->unit_id] ?? '';
+            $q->buyer_name = $buyer[$q->buyer_id]->b_shortname ?? '';
+            $q->item_category = $itemCat[$q->item_type]->mcat_name ?? '';
             return $q;
         });
 

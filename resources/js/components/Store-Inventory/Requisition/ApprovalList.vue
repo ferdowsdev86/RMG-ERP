@@ -479,16 +479,17 @@
                 return `<a href="/requisition/requisition-operation/${row.id}?send=requisition" 
                         data-toggle="tooltip"
                         data-placement="top"
-                        title="Requisition Details">
-                        <i class="las la-eye text-yellow f-25"></i>
+                        title="Requisition Details"
+                        class="btn btn-xs btn-primary">
+                        <i class="las la-eye text-white f-25"></i>
                     </a>
-                    <a class="review-requisition" 
+                    <a class="review-requisition btn btn-xs btn-success" 
                         id="${row.id}"
                         requisition_no="${row.requisition_no}"
                         data-toggle="tooltip"
                         data-placement="top"
                         title="Review">
-                        <i class="las la-sync text-primary f-25"></i>
+                        <i class="las la-sync text-white f-25"></i>
                     </a>`;
             },
             renderStatus(row) {

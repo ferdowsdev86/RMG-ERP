@@ -364,8 +364,14 @@ class RequisitionController extends Controller
             $sizes = size_by_id();
 
             $requisition = StoreInventoryRequisition::with('details')->findOrFail($id);
-
-
+            $requisitionDetailIds = collect($requisition['details'])->pluck('id')->unique();
+            $getIssue = DB::table('mbm_store_inventory.st_issue_details')
+                ->select('requisition_details_id as details_id', DB::raw('SUM(stock+qty) as issue_qty'))
+                ->whereIn('requisition_details_id', $requisitionDetailIds)
+                ->groupBy('requisition_details_id')
+                ->get()
+                ->pluck('issue_qty', 'details_id');
+            
             /*$unit_id_get= DB::table("mr_order_entry as me")->select(
                 "me.*")
                 ->where('order_id',$requisition->order_id)
@@ -439,7 +445,7 @@ class RequisitionController extends Controller
 
                 // $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
 
-            $requisition->details = collect($requisition->details)->map(function ($q) use ($uom,$item,$color,$articles, $shades, $texs, $tapes, $sizes) {
+            $requisition->details = collect($requisition->details)->map(function ($q) use ($uom,$item,$color,$articles, $shades, $texs, $tapes, $sizes, $getIssue) {
                 $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
                 
                 $q->item_name = $item[$q->item_id]->item_name??'';
@@ -462,11 +468,10 @@ class RequisitionController extends Controller
                 $q->size_length = $q->size_length !=null?', #Length-'.$q->size_length:'';
                 $q->description = $q->clr_name.$q->size_name.$q->tape_name.$q->size_length.$q->shade_name.$q->tex_name;
                 $q->description = ltrim($q->description, ', #');
+                $q->issue_qty = $getIssue[$q->id]??0;
                 return $q;
 
             });
-
-            // dd($requisition->details);
 
             return view("store_inventory.requisition_view", compact("requisition"));
         } catch (\Exception $e) {
@@ -1066,23 +1071,25 @@ class RequisitionController extends Controller
             $requisition->details = collect($requisition->details)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $getStock, $getIssue){
                 $q->item_name = $items[$q->item_id]->item_name;
                 $clr_name = '';
+                $q->require_qty = $q->qty;
                 if($q->clr_id != null && $q->clr_id != ''){
                     $clr = $colors[$q->clr_id]->clr_name??'';
                     $clrAdd = $colors[$q->clr_id]->clr_addt_name??'';
-                    $clr_name = '#Color-'.$clr.' | '.$clrAdd;
+                    $clrAdd = $clrAdd != ''?' | '.$clrAdd:'';
+                    $clr_name = 'Color#'.$clr.$clrAdd;
                 }
                 $q->clr_name = $clr_name;
                 $q->uom_name = $q->uom_id !=null && $q->uom_id != '0'?$uoms[$q->uom_id]->measurement_name:'';
                 // $art_name = $q->art_id !=null?$articles[$q->art_id]->art_name:'';
-                $q->art_name = $q->art_id !=null?$articles[$q->art_id]->art_name:'';
-                $q->shade_name = $q->shade_id !=null?', #shade-'.$shades[$q->shade_id]->shade_name:'';
-                $q->tex_name = $q->tex_id !=null?', #tex-'.$texs[$q->tex_id]->tex_name:'';
-                $q->tape_name = $q->tape_id !=null?', #tape-'.$tapes[$q->tape_id]->tape_color:'';
-                $q->size_name = $q->size_id !=null?', #size-'.$sizes[$q->size_id]->mr_product_pallete_name:'';
+                $q->art_name = $q->art_id !=null?', Article# '.$articles[$q->art_id]->art_name:'';
+                $q->shade_name = $q->shade_id !=null?', shade#'.$shades[$q->shade_id]->shade_name:'';
+                $q->tex_name = $q->tex_id !=null?', tex#'.$texs[$q->tex_id]->tex_name:'';
+                $q->tape_name = $q->tape_id !=null?', tape#'.$tapes[$q->tape_id]->tape_color:'';
+                $q->size_name = $q->size_id !=null?', size#'.$sizes[$q->size_id]->mr_product_pallete_name:'';
                 $q->size_length_size = $q->size_length;
-                $q->size_length = $q->size_length !=null?', #Length-'.$q->size_length:'';
-                $q->description = $q->clr_name.$q->size_name.$q->tape_name.$q->size_length.$q->shade_name.$q->tex_name;
-                $q->description = ltrim($q->description, ', #');
+                $q->size_length = $q->size_length !=null?', Length#'.$q->size_length:'';
+                $q->description = $q->clr_name.$q->size_name.$q->tape_name.$q->size_length.$q->shade_name.$q->tex_name.$q->art_name;
+                $q->description = ltrim($q->description, ', ');
                 // $q->order_qty = $q->order_qty > 0?$q->order_qty:$request->order_qty;
                 $q->qty = $getStock[$q->stock_id]->qty??0;
                 $q->stock = $getStock[$q->stock_id]->stock??0;

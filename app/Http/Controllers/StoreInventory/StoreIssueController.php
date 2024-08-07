@@ -1558,6 +1558,7 @@ class StoreIssueController extends Controller
         $getItem = item_by_id();
         $getTex = thread_tex_by_id();
         $requisition = $request->requisition;
+        $requisitionId = collect($requisition['details'])->pluck('requisition_id')->unique();
         // dd($requisition);
         DB::beginTransaction();
         try {
@@ -1596,8 +1597,9 @@ class StoreIssueController extends Controller
             $inv_details = [];
             $details = [];
             $totalIssueQty = 0;
+            $requiredQty = 0;
             foreach ($requisition['details'] as $key => $value) {
-
+                $requiredQty += (float)$value['require_qty']??0;
                 if($value['issue_qty'] > 0 || $value['issue_stock'] > 0){
                     
                     $issueQty = (float)$value['issue_qty'] + (float)$value['issue_stock'];
@@ -1641,7 +1643,7 @@ class StoreIssueController extends Controller
                         'shrinkage' => $value['shrinkage']??null,
                         'width' => $value['width']??null,
                         'stock' => $value['issue_stock'],
-                        'req_qty' => $value['total_require_qty'],
+                        'req_qty' => $value['require_qty'],
                         'balance_qty' => $qty,
                         'balance_stock' => $stock,
                         'approved_consumption' => $value['approved_consumption'],
@@ -1656,8 +1658,7 @@ class StoreIssueController extends Controller
             // dd($details);
             // update total issue qty
             StoreInventoryIssue::where('id', $issueId)->update(['issue_qty' => $totalIssueQty]);
-            // requisition update
-            DB::table('mbm_store_inventory.st_requisition')->where('id', $requisition['id'])->update(['delivery_status'=>1]);
+
             // issue details insert
             if(count($details) > 0){
                 $chunk = collect($details)->chunk(10);
@@ -1665,6 +1666,27 @@ class StoreIssueController extends Controller
                     DB::table('mbm_store_inventory.st_issue_details')->insertOrIgnore(collect($n)->toArray());
                 }
             }
+
+            $totalIssue = DB::table('mbm_store_inventory.st_issue as s')
+                ->select(DB::raw('SUM(sd.stock+sd.qty) as issue_qty'))
+                ->leftJoin('mbm_store_inventory.st_issue_details as sd', 's.id', 'sd.issue_id')
+                ->whereIn('s.requisition_id', $requisitionId)
+                ->groupBy('requisition_id')
+                ->pluck('issue_qty')
+                ->first()??0;
+            
+            if($requisition['requisition_qty'] > $totalIssue){
+                $deliveryStatus = 2;
+            }elseif($totalIssue >= $requisition['requisition_qty']){
+                $deliveryStatus = 1;
+            }else{
+                $deliveryStatus = 0;
+            }
+            // requisition update
+            DB::table('mbm_store_inventory.st_requisition')->where('id', $requisition['id'])->update([
+                'delivery_status'=>$deliveryStatus,
+                'issue_qty' => $totalIssue
+            ]);
             
             DB::commit();
             $data['type'] = 'success';

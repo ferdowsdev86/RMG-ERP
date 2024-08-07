@@ -476,7 +476,7 @@
                 }
             },
             renderShow(row) {
-                return `<a href="/requisition/requisition-operation/${row.id}?send=requisition" 
+                return `<a href="/store_inventory/requisition/requisition-operation/${row.id}?send=requisition" 
                     data-toggle="tooltip" 
                     data-placement="top" 
                     title="Requisition Details">

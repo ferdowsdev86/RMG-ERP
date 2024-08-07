@@ -112,19 +112,19 @@
                                                     Require Garment
                                                 </th>
                                                 <th class="text-center" style="width: 7% !important;">
-                                                    Req.Qty
+                                                    Require Qty
                                                 </th>
-                                                <th class="text-center" style="width: 7% !important;">
+                                                <!-- <th class="text-center" style="width: 7% !important;">
                                                     Issue Qty
-                                                </th>
+                                                </th> -->
                                                 <th class="text-center" style="width: 7% !important;">
                                                     Balance Qty
                                                 </th>
                                                 <th class="text-center" style="width: 7% !important;">
-                                                    Today Req
+                                                    Requisition Qty
                                                 </th>
                                                 <th class="text-center" style="width: 7% !important;">
-                                                    Today Issue
+                                                    Issue Qty
                                                 </th>
                                                 <!-- <th v-if="tableData.item_type== 1" class="text-center" style="width: 7% !important;">
                                                     Roll Qty
@@ -177,9 +177,9 @@
                                                 <td class="text-center">
                                                     {{data.total_require_qty}}
                                                 </td>
-                                                <td class="text-center">
+                                                <!-- <td class="text-center">
                                                     {{data.total_issue_qty}}
-                                                </td>
+                                                </td> -->
                                                 <td class="text-center">
                                                     {{data.available_qty}}
                                                 </td>
@@ -188,7 +188,7 @@
                                                     {{ data.qty }}
                                                 </td>
                                                 
-                                                <td class="text-center"></td>
+                                                <td class="text-center">{{ data.issue_qty }}</td>
                                                 <!-- <td class="text-center"></td> -->
                                                 <td class="text-center" v-if="tableData.item_type== 1">{{ data.shrinkage }}</td>
                                                 <td class="text-center" v-if="tableData.item_type== 1">{{ data.width }}</td>

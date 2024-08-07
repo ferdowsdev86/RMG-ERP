@@ -60,10 +60,10 @@
                                               </div>
                                               <div class="feature-icon">
                                                   @php
-                                                    $dName = str_replace('_', ' ', $k);
+                                                    $dName = str_replace('_', ' ', $data->name);
                                                     $name = $dName;
-                                                    if (strlen($name) > 18){
-                                                      $name = substr($name, 0, 18) . '...';
+                                                    if (strlen($name) > 25){
+                                                      $name = substr($name, 0, 25) . '...';
                                                     }
                                                   @endphp
                                                   <h5 data-toggle="tooltip" data-placement="top" title="" data-original-title="{{ $dName }}">{{ ucwords($name) }}</h5>

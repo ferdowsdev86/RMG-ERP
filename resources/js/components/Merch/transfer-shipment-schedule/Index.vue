@@ -387,7 +387,8 @@
                                         <th class="capitalize cursor-pointer text-center">
                                             <input type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAll($event)'>
                                         </th>
-                                        <th class="capitalize cursor-pointer text-center">unit</th>
+                                        <th class="capitalize cursor-pointer text-center">Order unit</th>
+                                        <th class="capitalize cursor-pointer text-center">Prod unit</th>
                                         <th class="capitalize cursor-pointer text-center">order no</th>
                                         <th class="capitalize cursor-pointer text-center">buyer</th>
                                         <th class="capitalize cursor-pointer text-center">brand</th>
@@ -446,6 +447,7 @@
                                                 <input type="checkbox" v-model="po_id" :id="'checkbox_'+i" :value="item.po_id" @change='updateCheckall($event, item.po_id)' v-if="item.request_status === '0' || item.sent_commercial === '2'">
                                             </td>
                                             <td class="text-center">{{ item.unit }}</td>
+                                            <td class="text-center">{{ item.prod_unit }}</td>
                                             <td class="text-center">{{ item.order_no }}</td>
                                             
                                             <td class="text-center">{{ item.buyer }}</td>

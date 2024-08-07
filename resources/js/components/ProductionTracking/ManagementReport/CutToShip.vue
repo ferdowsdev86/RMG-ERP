@@ -141,7 +141,7 @@
                                                         </a>
                                                         <a v-else>0</a>
                                                     </td>
-                                                    <td style="text-align:center;" :style="po.bg_color" :class="parseInt(po.po_packing) > parseInt(po.po_finishing)?'text-red fwb':''">{{ Math.abs(po.po_packing) > 0 ? po.po_packing : 0 }}</td>
+                                                    <td style="text-align:center;" :style="po.bg_color" :class="parseInt(po.po_packing) > parseInt(po.po_finishing)?'text-success fwb':''">{{ Math.abs(po.po_packing) > 0 ? po.po_packing : 0 }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color" :class="parseInt(po.po_ship_qty) > parseInt(po.po_packing)?'text-red fwb':''">{{ Math.abs(po.po_ship_qty) > 0 ? po.po_ship_qty : 0 }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.country }}</td>
                                                 </tr>
@@ -169,12 +169,12 @@
                             <img v-if="viewInfo.opr == '1'" :src="base_url+'/assets/images/operation/cutting-opr-clr.png'" class="opr-image" alt="">
                             <img v-if="viewInfo.opr == '2'" :src="base_url+'/assets/images/operation/sewing-opr-clr.png'" class="opr-image" alt="">
                             <img v-if="viewInfo.opr == '3'" :src="base_url+'/assets/images/operation/finishing-opr-clr.png'" class="opr-image" alt="">
-                            <img v-if="viewInfo.opr == '9'" :src="base_url+'/assets/images/operation/washing-opr-clr.png'" class="opr-image" alt=""> &nbsp; 
+                            <img v-if="viewInfo.opr == '9'" :src="base_url+'/assets/images/operation/washing-opr-clr.png'" class="opr-image" alt=""> &nbsp;
                             <!-- <b v-if="viewInfo.opr == '2'">Sewing</b>
                             <b v-if="viewInfo.opr == '3'">Finishing</b>
                             <b v-if="viewInfo.opr == '9'">Wash</b>
                             <b v-if="viewInfo.opr == '1'">Cutting</b> -->
-                            {{ viewInfo.po_no }} - 
+                            {{ viewInfo.po_no }} -
                             Details
                         </h4>
                     </div>
@@ -272,10 +272,10 @@
                                     <div class="panel-footer" v-if="viewType == 'edit'">
                                         <div class="btn-section">
                                             <div class="submit-invoice invoice-save-btn pull-left p-2">
-                                                <button type="button" class="btn btn-outline-danger" @click="onClickClose"> <i class="fa fa-times"></i> Close &nbsp; </button> 
+                                                <button type="button" class="btn btn-outline-danger" @click="onClickClose"> <i class="fa fa-times"></i> Close &nbsp; </button>
                                             </div>
                                             <div class="submit-invoice invoice-save-btn pull-right p-2">
-                                                <button type="button" class="btn btn-outline-success" @click="updateProduction"> <i class="fa fa-save"></i> Update &nbsp; </button> 
+                                                <button type="button" class="btn btn-outline-success" @click="updateProduction"> <i class="fa fa-save"></i> Update &nbsp; </button>
                                             </div>
                                         </div>
                                     </div>
@@ -318,7 +318,7 @@ export default {
                 loader_date_flag: false,
                 loader_date_msg: '',
             },
-            
+
             viewInfo:{
                 loader:true,
                 info:[],

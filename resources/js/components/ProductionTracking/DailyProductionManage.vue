@@ -2089,7 +2089,11 @@ export default {
                     if (val.pt_daily_line_target_id === null) {
                         val.pt_daily_line_target_id = self.result_data[fk][lk].id;
                     }
-                    val.wpInQty = val.wp = parseFloat(val.clr_qty) - (parseFloat(val.in_qty) + parseFloat(val.out_qty));
+                    if(parseInt(self.fields.opr_id) !== 3)
+                    {
+                        val.wpInQty = val.wp = parseFloat(val.clr_qty) - (parseFloat(val.in_qty) + parseFloat(val.out_qty));
+                    }
+
 
                     self.result_data[fk][lk].value.push(val)
                 });

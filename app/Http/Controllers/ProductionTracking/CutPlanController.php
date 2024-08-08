@@ -1954,11 +1954,11 @@ class CutPlanController extends Controller
                                 if(isset($ssList['initial_status'])){
                                     foreach ($ssList['initial_sizes'] as $key => $ssl) {
                                         $initialSizeShade[$ssl] = [
-                                           'shade_no' => $ssList['shade_no'], 
-                                           'shade_qty' => $ssList['shade_qty'], 
+                                           'shade_no' => $ssList['shade_no'],
+                                           'shade_qty' => $ssList['shade_qty'],
                                         ];
                                     }
-                                    
+
                                 }
                             }
                         }
@@ -1990,7 +1990,7 @@ class CutPlanController extends Controller
                                     }
                                 }else{
                                     // dd($key, $q->shades);
-                                    
+
                                     foreach ($q->shades as $sk => $value) {
                                         $value['ratio'] = 1;
                                         if(count($initialSizeShade) > 0 && in_array($key, array_keys($initialSizeShade)) && !isset($value['initial_status'])){
@@ -2008,7 +2008,7 @@ class CutPlanController extends Controller
                                 $cutMarkSet[$key] = ['qty'=>$cvalue, 'ratio'=>$cut];
                             }
                         }
-                        
+
                         foreach ($poData as $pd) {
                             // $pd['sizes'] = collect($pd['sizes'])->keyBy('size_index')->all();
                             // dd($pd->sizes);
@@ -2048,7 +2048,7 @@ class CutPlanController extends Controller
                                                 if($sh['shade_qty'] == 0 || $checkStQty == 0){
                                                     continue;
                                                 }
-                                                
+
                                                 if(isset($sh['initial_status']) && $sh['initial_status'] == true && !in_array($key, $sh['initial_sizes'])){
                                                     continue;
                                                 }
@@ -2076,7 +2076,7 @@ class CutPlanController extends Controller
                                                     $cutMarkSet[$key]['shades'][$skey]['shade_qty'] = 0;
                                                 }
                                                 $divSize = $shaData['shade_qty'] > 0 && $maxSize > 0 && ($shaData['shade_qty'] > $maxSize)?(int)ceil($shaData['shade_qty']/$maxSize):1;
-                                                
+
                                                 if($divSize > 1){
                                                     $bundleTQty = $shaData['shade_qty'];
                                                     for ($i=0; $i < $divSize; $i++) {
@@ -2179,7 +2179,7 @@ class CutPlanController extends Controller
                     $startNo = $bc_size_shade ? $bc_size_shade->end_ply + 1 : 1;
                 }
 
-                $stl_remarks = 'S/'.substr($style['stl_no'], 0, 5).'(Q#'.$style['order_qty'].')'.$style['se_name'];
+                $stl_remarks = $style['stl_no'].' (Q#'.$style['order_qty'].') '.$style['se_name'];
                 $counter = 0;
                 // dd($bundleNo, $startNo, $markerRecode);
 
@@ -2240,7 +2240,7 @@ class CutPlanController extends Controller
                                     $bundles = array_column($sizeData->toArray(), 'bundles');
                                     if(count($bundles) > 0){
                                         $bundles = array_reduce($bundles, 'array_merge', array());
-                                        
+
                                         $groupBundle = collect($bundles)->groupBy('initial_status', true);
                                         $dataMergeGroup = [];
                                         foreach ($groupBundle as $key => $value) {
@@ -2274,7 +2274,7 @@ class CutPlanController extends Controller
                                             }
                                             $shadeWiseMerge[$s][] = $value;
                                         }
-                                        
+
                                         foreach ($shadeWiseMerge as $skey => $shade_data) {
                                             $shadSizeData = $this->shadeWiseDataFormat($shade_data, $maxSize, $shades_data);
                                             $shadSizeFirst = array_values($shadSizeData)[0];
@@ -2305,7 +2305,7 @@ class CutPlanController extends Controller
                                                     'po_id' => $poId,
                                                     'delivery_dt' => null,
                                                 ]);
-                                                
+
                                                 $size_shade_data[] = [
                                                     'bcm_id' => $master_data->id,
                                                     'bc_size_id' => $size_data->id,
@@ -2371,7 +2371,7 @@ class CutPlanController extends Controller
                                 }
                             }
                         }
-                        
+
                         if(count($size_shade_data) > 0){
                             BundleCutSizeShade::insert($size_shade_data);
                         }
@@ -2418,7 +2418,7 @@ class CutPlanController extends Controller
                     }
                     $cutMarkerSizeIds[] = $marker->cp_marker_id;
                 }
-                
+
                 if($counter > 0)
                 {
                     // CutPlanMarker::whereIn('id',$cutMarkerSizeIds)->update(['bg_lock_status' => 1]);

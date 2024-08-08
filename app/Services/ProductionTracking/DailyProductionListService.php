@@ -203,6 +203,7 @@ class DailyProductionListService extends BaseService
         $turnOfSize = false;
 
         try {
+
             $oprId = $request['input']['opr_id'];
             $status = $request['input']['status'];
 
@@ -234,8 +235,10 @@ class DailyProductionListService extends BaseService
                     $pts[] = $targetId;
 
                     foreach ($lineWise['value'] as $key => $value) {
+
                         $dpIds[] = $value['id'];
                         if (!isset($value['hr_line_id']) || !in_array($value['hr_line_id'], $ignoreLines)) {
+
                             $valueData[] = [
                                 'pt_daily_line_target_id' => $targetId,
                                 'hr_unit_id' => $value['hr_unit_id'],
@@ -262,9 +265,9 @@ class DailyProductionListService extends BaseService
                                 'line_loading_plan_target' => isset($value['line_loading_plan_target']) ? $value['line_loading_plan_target']:null,
                                 'total_plan_target' => isset($value['total_plan_target'])  ? $value['total_plan_target']:0,
                             ];
-    
+
                             $poId[] = $value['po_id'];
-                            
+
                             if(isset($value['line_loading_plan_target']) && is_array($value['line_loading_plan_target']) && count($value['line_loading_plan_target']) > 0){
                                 $line_loading_plan_target[]=$value['line_loading_plan_target'];
                             }
@@ -282,8 +285,67 @@ class DailyProductionListService extends BaseService
                                     ->select("h.daily_production_id", "prod_qty")
                                     ->whereIn('daily_production_id', $dpIds)
                                     ->get()->groupBy('daily_production_id');
+            $washableOrders = [];
+            $sewing_wash_production_data = [];
+            if ((int)$oprId == 3 && $status == 'Out') {
+                $washableOrders = collect(DB::table('mr_order_operation_n_cost')
+                ->where('mr_operation_opr_id',9)
+                ->whereIn('mr_order_entry_order_id',collect($valueData)->pluck('order_id')->unique()->all())
+                ->pluck('mr_order_entry_order_id')
+                ->toArray())->unique()->all();
 
+                $sewing_wash_production_data = DB::table('daily_productions as p')
+                                                ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id', 't.id')
+                                                ->select('p.id', 'p.hr_unit_id', 't.hr_line_id', 'p.stl_id', 'p.order_id','p.prod_date',
+                                                 'p.mr_operation_type_id', 'p.po_id', 'p.clr_id', 'p.prod_qty', 'p.status','p.rewash_qty',
+                                                  DB::raw("CONCAT_WS('-',p.prod_unit_id, p.po_id, p.clr_id, p.mr_operation_type_id) as group_key"))
+                                                ->where([['p.prod_date', '<=', $request['input']['production_date']],['p.prod_unit_id', $request['input']['unit_id']],['p.status','Out']])
+                                                ->whereIn('p.po_id', collect($valueData)->pluck('po_id')->unique()->all())
+                                                ->whereIn('p.mr_operation_type_id', [2,9,3])
+                                                ->get()
+                                                ->groupBy('group_key');
+            }
+
+            $finish_available_qty = [];
             foreach ($valueData as $key => $val) {
+                if ((int)$oprId == 3 && $status == 'Out') {
+                    $fkey = $val['prod_unit_id'].'-'.$val['po_id'].'-'.$val['clr_id'].'-3';
+                    if(isset($finish_available_qty[$fkey]))
+                    {
+
+                        if($finish_available_qty[$fkey] >= $val['prod_qty'])
+                        {
+                            $finish_available_qty[$fkey] = $finish_available_qty[$fkey] - $val['prod_qty'];
+                        }else{
+                            DB::rollback();
+                            $data['type'] = 'error';
+                            $data['message'] = $val['e_po_no']." available qty ".$finish_available_qty[$fkey].' which is less then your given finishing qty '.$val['prod_qty'];
+                            return response()->json($data);
+                        }
+                    }else{
+                        if(in_array($val['order_id'],$washableOrders))
+                        {
+                            $gkey = $val['prod_unit_id'].'-'.$val['po_id'].'-'.$val['clr_id'].'-9';
+                            $in_qty = isset($sewing_wash_production_data[$gkey]) ? (collect($sewing_wash_production_data[$gkey])->sum('prod_qty') - collect($sewing_wash_production_data[$gkey])->sum('rewash_qty')) : 0;
+                        }else{
+                            $gkey = $val['prod_unit_id'].'-'.$val['po_id'].'-'.$val['clr_id'].'-2';
+                            $in_qty = isset($sewing_wash_production_data[$gkey]) ? collect($sewing_wash_production_data[$gkey])->sum('prod_qty') : 0;
+                        }
+
+                        $totalFinishQty =  isset($sewing_wash_production_data[$fkey]) ? collect($sewing_wash_production_data[$fkey])->where('prod_date','<',$request['input']['production_date'])->sum('prod_qty') : 0;
+                        // dd($in_qty,$totalFinishQty,collect($sewing_wash_production_data[$fkey])->where('prod_date','<',$request['input']['production_date']));
+                        $available_qty = $in_qty - $totalFinishQty > 0 ? ($in_qty - $totalFinishQty) : 0;
+                        if($available_qty >= $val['prod_qty'])
+                        {
+                            $finish_available_qty[$fkey] = $available_qty - $val['prod_qty'];
+                        }else{
+                            DB::rollback();
+                            $data['type'] = 'error';
+                            $data['message'] = $val['e_po_no']." available qty ".$available_qty.' which is less then your given finishing qty '.$val['prod_qty'];
+                            return response()->json($data);
+                        }
+                    }
+                }
                 $valD = $val['id'];
                 unset($val['id']);
                 if($valD == null ||$valD == '') {  // first time
@@ -318,16 +380,16 @@ class DailyProductionListService extends BaseService
             collect($update)->map(function($u) use (&$ptIds) {
                 $ptIds[] = $u['data']['pt_daily_line_target_id'];
             });
-            
+
             $ptIds = array_unique($ptIds);
 
             $lineByPt = DB::table("pt_sewing_daily_line_targets")
                             ->select("id", "hr_line_id")->whereIn("id", $ptIds)->get()->keyBy('id');
 
             $lineIds = $lineByPt->pluck('hr_line_id');
-                            
+
             $lineByPt = $lineByPt->toArray();
-                            
+
             $line_wise_po_production_qty_create = collect($create)->map(function($q) use (&$lineByPt) {
                 return [
                     'line_id' => $lineByPt[$q['pt_daily_line_target_id']],
@@ -338,8 +400,8 @@ class DailyProductionListService extends BaseService
                     'prev_qty' => $q['prev_qty'] ?? 0,
                     'dp_id' => $q['keyval']??null,
                     'grp_key' => $lineByPt[$q['pt_daily_line_target_id']]->hr_line_id
-                                    . '-' . 
-                                    $q['po_id'] 
+                                    . '-' .
+                                    $q['po_id']
                                     . '-' . $q['clr_id']
                 ];
             })->keyBy('grp_key');
@@ -354,8 +416,8 @@ class DailyProductionListService extends BaseService
                     'prev_qty' => $q['data']['prev_qty'] ?? 0,
                     'dp_id' => $q['keyval'],
                     'grp_key' => $lineByPt[$q['data']['pt_daily_line_target_id']]->hr_line_id
-                                    . '-' . 
-                                    $q['data']['po_id'] 
+                                    . '-' .
+                                    $q['data']['po_id']
                                     . '-' . $q['data']['clr_id']
                 ];
             })->keyBy('grp_key');
@@ -404,8 +466,8 @@ class DailyProductionListService extends BaseService
 
                 $errorKeys = [];
                 foreach($mergeGrnArr as $key) {
-                    $out = ((int) isset($totalOutQtyTillDate[$key]) ? $totalOutQtyTillDate[$key]->total_prod_qty : 0) - 
-                            (isset($line_wise_po_production_qty[$key]) ? $line_wise_po_production_qty[$key]['prev_qty'] : 0) + 
+                    $out = ((int) isset($totalOutQtyTillDate[$key]) ? $totalOutQtyTillDate[$key]->total_prod_qty : 0) -
+                            (isset($line_wise_po_production_qty[$key]) ? $line_wise_po_production_qty[$key]['prev_qty'] : 0) +
                             (isset($line_wise_po_production_qty[$key]) ? $line_wise_po_production_qty[$key]['prod_qty'] : 0);
 
                     $in = ((int) isset($totalInQtyTillDate[$key]) ? (int) $totalInQtyTillDate[$key]->total_prod_qty : 0);
@@ -415,7 +477,7 @@ class DailyProductionListService extends BaseService
                 }
 
                 $pos = DB::table('mr_purchase_order')->select('po_id', 'po_no')->whereIn('po_id', $poIds)->get()->keyBy('po_id');
-                
+
                 $lines = line_by_id();
 
                 $errorMsgs = [];
@@ -425,11 +487,11 @@ class DailyProductionListService extends BaseService
 
                         $errorMsgs[] = "Production Out quantity is greater than In quantity on 'Line-" . $lines[$explodedErrorKeys[0]]['hr_line_name'] . "' for 'PO-" . $pos[$explodedErrorKeys[1]]->po_no . "'";
                     });
-                    
+
                     return response()->json(['status' => 'error', 'messge' => 'Production out quantity is greater than in quantity.', 'messages' => $errorMsgs], 422);
                 }
             }
-            
+
             if(count($create) > 0) {
                 foreach($create as $key1 => $value) {
 
@@ -497,7 +559,7 @@ class DailyProductionListService extends BaseService
                 ->whereKey('id')
                 ->bulkup($update);
             }
-            
+
             DB::commit();
 
             $data['message'] = 'Successfully save';

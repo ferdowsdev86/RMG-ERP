@@ -57,7 +57,7 @@
                                                         <table class="table table-bordered" style="margin:0 !important;padding: 0 !important;width: 100%;">
                                                             <tr>
                                                                 <td colspan="2" rowspan="2" class="td7" style="vertical-align: middle;">
-                                                                    <b style="font-size: 6.5pt;float:left;padding-left: 5px;">{{ part.shade }} {{ part.shade_remarks }}, <span style="font-size:6.5pt">Group-</span>{{ part.group_name }}</b>
+                                                                    <b style="font-size: 6.5pt;float:left;padding-left: 10px;">{{ part.shade }} {{ part.shade_remarks }}, <span style="font-size:6.5pt">Group-</span>{{ part.group_name }}</b>
                                                                     <b style="font-size: 6.5pt;float:right;padding-right: 2px;">CUT#{{ part.cut_no.replace("CUT#", "") }}</b>
                                                                 </td>
                                                                 <td colspan="2" class="td7" style="text-align: center;padding-right: 3px;"><b style="font-size: 6pt;">{{ part.delivery_dt }}</b></td>

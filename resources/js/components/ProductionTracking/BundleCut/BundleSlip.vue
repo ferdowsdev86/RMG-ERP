@@ -213,7 +213,7 @@
                var base_url = window.location.origin;
               var print = new SimplePrint({
                   styles: [
-                      base_url + "/assets/css/print/production/bundle_slip.css?v=2.0",
+                      base_url + "/assets/css/print/production/bundle_slip.css?v=2.1",
                   ],
               });
               print.render(document.getElementById("printArea"));

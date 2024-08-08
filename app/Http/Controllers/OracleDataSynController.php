@@ -101,7 +101,7 @@ class OracleDataSynController extends Controller
         try {
 
             $getOrder = DB::table('mr_order_entry')
-                ->select('order_id as ERP_ID', 'mr_style_stl_id as stl_id', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'pcd as PCD', 'res_id as RES_ID')
+                ->select('order_id as ERP_ID', 'mr_style_stl_id as stl_id', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'prod_unit as COMPANY_PROD', 'pcd as PCD', 'res_id as RES_ID')
                 ->where('order_year', '>', 2022)
                 ->get();
 
@@ -132,6 +132,7 @@ class OracleDataSynController extends Controller
                     $order->MON = date('M', strtotime('2022-' . $order->MON . '-01'));
                     $order->YR = date('y', strtotime($order->YR . '-01-01'));
                     $order->COMPANY = $unit[$order->COMPANY]['hr_unit_short_name'];
+                    $order->COMPANY_PROD = $unit[$order->COMPANY_PROD]['hr_unit_short_name']??$order->COMPANY;
                     $order->BYR = $getOrcSty->byr;
                     $order->BR1 = $getOrcSty->byr_style;
                     $order->GDES = $getOrcSty->stl_dsc;
@@ -156,7 +157,7 @@ class OracleDataSynController extends Controller
                     }elseif(isset($getOrcOrder[$order->ERP_ID])){
                         $oraOrd = $getOrcOrder[$order->ERP_ID];
                         
-                        if($order->BYR != $oraOrd->byr || $order->BR1 != $oraOrd->br1 || $order->QTY != $oraOrd->qty || $order->MBM_ORDER != $oraOrd->mbm_order || $order->MON != $oraOrd->mon || $order->YR != $oraOrd->yr || $order->COMPANY != $oraOrd->company || $order->AUTO_CODE != $oraOrd->auto_code || date('Y-m-d', strtotime($order->PCD)) != date('Y-m-d', strtotime($oraOrd->pcd)) || date('Y-m-d', strtotime($order->GDD)) != date('Y-m-d', strtotime($oraOrd->gdd))){
+                        if($order->BYR != $oraOrd->byr || $order->BR1 != $oraOrd->br1 || $order->QTY != $oraOrd->qty || $order->MBM_ORDER != $oraOrd->mbm_order || $order->MON != $oraOrd->mon || $order->YR != $oraOrd->yr || $order->COMPANY != $oraOrd->company || $order->COMPANY_PROD != $oraOrd->company_prod || $order->AUTO_CODE != $oraOrd->auto_code || date('Y-m-d', strtotime($order->PCD)) != date('Y-m-d', strtotime($oraOrd->pcd)) || date('Y-m-d', strtotime($order->GDD)) != date('Y-m-d', strtotime($oraOrd->gdd))){
                             $update[] = $order;
                         }
                     }

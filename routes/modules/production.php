@@ -115,5 +115,6 @@ Route::group(['prefix' => 'production'], function () {
     Route::group(['prefix' => 'raw-material', 'namespace' => 'Production'], function(){
         Route::resource('requisitions', 'RequisitionsController');
     });
-
+    // pi review
+    Route::get('review-pi-list', 'Merch\ProformaInvoice\ProformaInvoiceController@piReview');
 });

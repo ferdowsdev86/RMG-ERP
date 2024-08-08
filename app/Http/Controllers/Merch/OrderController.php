@@ -2525,7 +2525,7 @@ class OrderController extends Controller
             if ($getOrcSty != null) {
 
                 $order = DB::table('mr_order_entry')
-                    ->select('order_id as ERP_ID', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'pcd as PCD', 'res_id as RES_ID')
+                    ->select('order_id as ERP_ID', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'prod_unit as COMPANY_PROD', 'pcd as PCD', 'res_id as RES_ID')
                     ->where('order_id', $orderId)
                     ->first();
                 if ($order != null) {
@@ -2534,8 +2534,8 @@ class OrderController extends Controller
                         strtotime("2022-" . $order->MON . "-01")
                     );
                     $order->YR = date("y", strtotime($order->YR . "-01-01"));
-                    $order->COMPANY =
-                        $unit[$order->COMPANY]["hr_unit_short_name"];
+                    $order->COMPANY = $unit[$order->COMPANY]["hr_unit_short_name"];
+                    $order->COMPANY_PROD = $unit[$order->COMPANY_PROD]['hr_unit_short_name']??$order->COMPANY;
                     $order->BYR = $getOrcSty->byr;
                     $order->BR1 = $getOrcSty->byr_style;
                     $order->GDES = $getOrcSty->stl_dsc;

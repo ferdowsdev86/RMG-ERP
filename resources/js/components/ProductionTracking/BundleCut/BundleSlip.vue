@@ -47,14 +47,14 @@
                       </div>
                       <div class="modal-body">
                             <div class="com-md-12" id="printArea" style="width: 100%;display: flex;flex-wrap: wrap;margin:0;padding:0;'">
-                                <div v-for="(group,i) in dataList" :key="i" style="width:100%;margin:0;padding:0;" :style="i !== 0 ? 'page-break-before: always;' : ''">
-                                    <div v-for="(size,j) in group" :key="j" style="width:100%;margin:0;padding:0;" :style="j !== 0 ? 'page-break-before: always;' : ''">
-                                        <table class="table table-bordered table-sm" style="width: 100%;" :key="i+'_'+j">
+                                <div v-for="(group,i) in dataList" :key="i" style="width:100%;" :style="i !== 0 ? 'page-break-before: always;padding-top:10px !important;' : ''">
+                                    <div v-for="(size,j) in group" :key="j" style="width:100%;" :style="j !== 0 ? 'page-break-before: always;padding-top:10px !important;' : ''">
+                                        <table class="table table-borderless table-sm" style="width: 100%;" :key="i+'_'+j">
                                             <tbody>
 
                                                 <tr v-for="(shade,k) in size" :key="i+'_'+j+'_'+k">
-                                                    <td v-for="(part,l) in shade" :key="i+'_'+j+'_'+k+'_'+l" style="width: 25%;padding: 0 !important;margin: 0 !important;" class="h35mm" :class="part.cnt_id">
-                                                        <table class="table table-bordered" style="margin:0 !important;padding: 0 !important;width: 100%;">
+                                                    <td v-for="(part,l) in shade" :key="i+'_'+j+'_'+k+'_'+l" :style="k !== 0 && size.map((_, index) => index).filter(index => index % 8 === 0).includes(k) ? 'padding: 10px 0 0 0 !important;' : 'padding: 0 !important;'" style="width: 25%;margin: 0 !important;" class="h35mm" :class="part.cnt_id">
+                                                        <table class="table table-bordered sub-table" style="margin:0 !important;padding: 0 !important;width: 100%;">
                                                             <tr>
                                                                 <td colspan="2" rowspan="2" class="td7" style="vertical-align: middle;">
                                                                     <b style="font-size: 6.5pt;float:left;padding-left: 10px;">{{ part.shade }} {{ part.shade_remarks }}, <span style="font-size:6.5pt">Group-</span>{{ part.group_name }}</b>
@@ -116,7 +116,13 @@
                                                         </table>
                                                     </td>
                                                     <template v-if="Object.values(shade).length < 4">
-                                                        <td v-for="(row,f) in (4-Object.values(shade).length)" :style="`width:${4-Object.values(shade).length * 25}%`" :key="i+'_'+j+'_'+k+'_'+f+'_extra'"></td>
+                                                        <template v-if="k !== 0 && size.map((_, index) => index).filter(index => index % 8 === 0).includes(k)">
+                                                            <td v-for="(row,f) in (4-Object.values(shade).length)" :style="`padding: 10px 0 0 0 !important;width:${4-Object.values(shade).length * 25}%`" :key="i+'_'+j+'_'+k+'_'+f+'_extra'"></td>
+                                                        </template>
+                                                        <template v-else>
+                                                            <td v-for="(row,f) in (4-Object.values(shade).length)" :style="`padding: 0 !important;width:${4-Object.values(shade).length * 25}%`" :key="i+'_'+j+'_'+k+'_'+f+'_extra'"></td>
+                                                        </template>
+
                                                     </template>
                                                 </tr>
 
@@ -222,7 +228,7 @@
                var base_url = window.location.origin;
               var print = new SimplePrint({
                   styles: [
-                      base_url + "/assets/css/print/production/bundle_slip.css",
+                      base_url + "/assets/css/print/production/bundle_slip2.css",
                   ],
               });
               print.render(document.getElementById("printArea"));

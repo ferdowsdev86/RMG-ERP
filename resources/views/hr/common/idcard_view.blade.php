@@ -429,7 +429,7 @@
                     
                     <img style="margin: 0px auto; width: 105px; height: 105px; display: block; object-fit: contain; border-radius: 20%; margin-top: 40px;" src="{{url(emp_profile_picture($associate))}}" >
                     
-                    <img style="position: absolute; width: 198.5px; top: -2.4px; right: -2.4px;" 
+                    <img style="position: absolute; width: 198.5px; top: -2.4px; right: -2.4px; height: 150px;" 
                         src="{{ url('assets/idcard/head/emergency-card-front.png') }}" alt="Logo">
                     
                 </td>
@@ -438,7 +438,7 @@
             <tr>
                 <td colspan="2" style="text-align: center;">
                     
-                    <span style="display:block;font-size:11.43pt; margin-bottom: 5px; font-family:Li-Ador; color: #59595B;line-height: 15px;">{{($associate->hr_bn_associate_name?$associate->hr_bn_associate_name:null)}}</span>
+                    <span style="display:block;font-size:10pt; margin-bottom: 4px; font-family:Li-Ador; color: #59595B;line-height: 15px;">{{($associate->hr_bn_associate_name?$associate->hr_bn_associate_name:null)}}</span>
                     
                 </td>
             </tr>

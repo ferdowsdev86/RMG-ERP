@@ -429,7 +429,7 @@
                     
                     <img style="margin: 0px auto; width: 105px; height: 105px; display: block; object-fit: contain; border-radius: 20%; margin-top: 40px;" src="{{url(emp_profile_picture($associate))}}" >
                     
-                    <img style="position: absolute; width: 198.5px; top: -2.4px; right: -2.4px; height: 150px;" 
+                    <img style="position: absolute; width: 198.5px; top: -2.4px; right: -2.4px; height: 152px;" 
                         src="{{ url('assets/idcard/head/emergency-card-front.png') }}" alt="Logo">
                     
                 </td>

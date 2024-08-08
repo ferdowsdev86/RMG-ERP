@@ -753,6 +753,7 @@ Route::post('merch/time_action/tna_generate_store', 'Merch\TimeAction\TnaOrderCo
 Route::get('merch/proforma_invoice_new/', 'Merch\ProformaInvoice\ProformaInvoiceController@showList');
 Route::get('merch/proforma_invoice/', 'Merch\ProformaInvoice\ProformaInvoiceController@showListNew');
 Route::get('merch/proforma_invoice/getPIListDataNew', 'Merch\ProformaInvoice\ProformaInvoiceController@getPIListDataNew');
+Route::get('merch/proforma_invoice/pi-review-data', 'Merch\ProformaInvoice\ProformaInvoiceController@getPIListReveiwData');
 Route::get('merch/proforma_invoice/lc_amend_file/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@downloadAmendLcFiles');
 Route::get('merch/proforma_invoice/transfer-to-commercial-or-store/{id}/{send}', 'Merch\ProformaInvoice\ProformaInvoiceController@transfer_to_commercial_or_store');
 Route::get('merch/proforma_invoice/show-order-list/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@show_order_list');
@@ -792,6 +793,8 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::get('booking-place-info', 'PIController@bookingInfo');
     Route::post('selected-booking-info', 'PIController@selectedBook');
     Route::get('pi-wise-files/{id}', 'PIController@piFile');
+    Route::get('pi-wise-order-consumption/{id}', 'PIController@piOrdCons');
+    Route::post('pi-wise-order-consumption-update', 'PIController@piOrdConsUpdate');
     Route::post('pi-wise-files-store', 'PIController@piFileStore');
     // Route::get('manual-pi', 'PIController@manual_pi');
 

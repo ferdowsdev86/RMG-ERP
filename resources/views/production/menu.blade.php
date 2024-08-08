@@ -325,9 +325,9 @@ $segment5 = request()->segment(5);
                     class="las la-radiation-alt"></i><span>Requisition Approval</span></a>
         </li>
         @endif
-        @if($user->can('PI List'))
-        <li class="@if($segment2 == 'proforma_invoice') active @endif">
-            <a href="{{url('merch/proforma_invoice')}}" class="iq-waves-effect"><i class="las la-list-ol"></i> PI List</a>
+        @if($user->can('Review PI List'))
+        <li class="@if($segment2 == 'review-pi-list') active @endif">
+            <a href="{{url('production/review-pi-list')}}" class="iq-waves-effect"><i class="las la-list-ol"></i> PI List</a>
         </li>
         @endif
         @if (auth()->user()->canany(['Cut Plan']))

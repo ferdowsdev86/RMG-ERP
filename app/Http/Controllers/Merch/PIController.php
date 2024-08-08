@@ -499,6 +499,54 @@ class PIController extends Controller
         }
     }
 
+    public function piOrdCons($id)
+    {
+        $data['type'] = 'error';
+        try {
+            $pi = DB::table('cm_pi_master as p')
+                ->select('p.id', 'pd.id as details_id', 'pd.order_id', 'pd.mr_cat_item_id as item_id', 'pd.consumption', 'pd.comment', 'o.order_code', 'i.item_name')
+                ->leftJoin('cm_pi_details as pd', 'p.id', 'pd.pi_id')
+                ->leftJoin('mr_order_entry as o', 'pd.order_id', 'o.order_id')
+                ->leftJoin('mr_cat_item as i', 'pd.mr_cat_item_id', 'i.id')
+                ->where('p.id', $id)
+                ->get();
+            $data['type'] = 'success';
+            $data['value'] = $pi;
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function piOrdConsUpdate(Request $request)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        $piId = collect($request->all())->pluck('id')->first();
+        $flag = 0;
+        try {
+            $comments = '';
+            foreach ($request->all() as $key => $value) {
+                if($value['comment'] != ''){
+                    $flag = 1;
+                    $comments .= $value['comment'].', ';
+                }
+                DB::table('cm_pi_details')->where('id', $value['details_id'])->update(['comment'=>$value['comment']]);
+            }
+
+            DB::table('cm_pi_master')->where('id', $piId)->update(['review_status'=>$flag]);
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully updated';
+            $data['comments'] = $comments;
+            $data['pi_id'] = $piId;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
     public function piFileStore(Request $request)
     {
         $data['type'] = 'error';

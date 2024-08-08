@@ -1472,7 +1472,7 @@ class ChallanController extends Controller
             } else {
 
                 $query = DB::table('daily_productions as dp')
-                            ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 2],['dp.status', 'Out'],['dp.prod_qty','>',0]])
+                            ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', ($unit_id == 1 ? 1 : 2)],['dp.status', 'Out'],['dp.prod_qty','>',0]])
                             // ->where([['dp.prod_unit_id',$unit_id],['dp.mr_operation_type_id', 1],['dp.status', 'Out'],['dp.prod_qty','>',0]])
                             ->whereIn('dp.po_id',collect($purchase_orders)->pluck('po_id')->unique()->all())
                             ->selectRaw("dp.po_id,dp.pt_daily_line_target_id,dp.hr_unit_id,dp.prod_unit_id,SUM(dp.prod_qty) as prod_qty,

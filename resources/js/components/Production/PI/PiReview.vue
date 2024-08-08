@@ -34,18 +34,22 @@
                                             <thead class="table-dark">
                                                 <tr>
                                                     <th class="sticky-head-no-bg" scope="col">#</th>
+                                                    <th class="sticky-head-no-bg" scope="col">Style No</th>
                                                     <th class="sticky-head-no-bg" scope="col">Order Code</th>
                                                     <th class="sticky-head-no-bg" scope="col">Item Name</th>
                                                     <th class="sticky-head-no-bg" scope="col">PI Consumption</th>
+                                                    <th class="sticky-head-no-bg" scope="col">Width</th>
                                                     <th class="sticky-head-no-bg" scope="col">Comment</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <tr v-for="(item, i) in pi_comment.data">
                                                     <td>{{ ++i }}</td>
+                                                    <td>{{ item.stl_no }}</td>
                                                     <td>{{ item.order_code }}</td>
                                                     <td>{{ item.item_name }}</td>
                                                     <td>{{ item.consumption }}</td>
+                                                    <td>{{ item.size }}</td>
                                                     <td>
                                                         <input type="text" v-model="item.comment" class="form-control">
                                                     </td>

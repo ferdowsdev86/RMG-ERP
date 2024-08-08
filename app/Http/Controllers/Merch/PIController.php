@@ -504,9 +504,10 @@ class PIController extends Controller
         $data['type'] = 'error';
         try {
             $pi = DB::table('cm_pi_master as p')
-                ->select('p.id', 'pd.id as details_id', 'pd.order_id', 'pd.mr_cat_item_id as item_id', 'pd.consumption', 'pd.comment', 'o.order_code', 'i.item_name')
+                ->select('p.id', 'pd.id as details_id', 'pd.order_id', 'pd.mr_cat_item_id as item_id', 'pd.consumption', 'pd.comment', 'o.order_code', 'i.item_name', 's.stl_no', 'pd.size')
                 ->leftJoin('cm_pi_details as pd', 'p.id', 'pd.pi_id')
                 ->leftJoin('mr_order_entry as o', 'pd.order_id', 'o.order_id')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 ->leftJoin('mr_cat_item as i', 'pd.mr_cat_item_id', 'i.id')
                 ->where('p.id', $id)
                 ->get();

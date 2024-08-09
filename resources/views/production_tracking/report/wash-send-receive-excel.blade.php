@@ -28,11 +28,11 @@
     <tbody>
         @foreach ($data['value'] as $b => $buyer)
             @foreach ($buyer as $key => $po)
-                @if($key == 0)
+                {{-- @if($key == 0) --}}
                 <tr>
-                    <td rowspan="{{count($buyer)}}" style="vertical-align: top;text-align:center;border:1px solid black;">{{ $buyer[0]->factory }}</td>
-                    <td rowspan="{{count($buyer)}}" style="vertical-align: top;text-align:center;border:1px solid black;">{{ $b }}</td>
-                    <td rowspan="{{count($buyer)}}" style="vertical-align: top;text-align:center;border:1px solid black;">{{ $buyer[0]->item }}</td>
+                    <td style="text-align:center;border:1px solid black;">{{ $buyer[0]->factory }}</td>
+                    <td style="text-align:center;border:1px solid black;">{{ $b }}</td>
+                    <td style="text-align:center;border:1px solid black;">{{ $buyer[0]->item }}</td>
                     <td style="text-align:center;border:1px solid black;">{{ $po->stl_no }}</td>
                     <td style="text-align:center;border:1px solid black;">{{ $po->po_no }}</td>
                     <td style="text-align:center;border:1px solid black;">{{ $po->cnt_name }}</td>
@@ -48,7 +48,7 @@
                     <td style="text-align:center;border:1px solid black;">{{ $po->balance_qty }}</td>
                     <td style="text-align:center;border:1px solid black;">{{ $po->shipment_date }}</td>
                 </tr>
-                @else
+                {{-- @else
                 <tr>
                     <td style="text-align:center;border:1px solid black;">{{ $po->stl_no }}</td>
                     <td style="text-align:center;border:1px solid black;">{{ $po->po_no }}</td>
@@ -65,7 +65,7 @@
                     <td style="text-align:center;border:1px solid black;">{{ $po->balance_qty }}</td>
                     <td style="text-align:center;border:1px solid black;">{{ $po->shipment_date }}</td>
                 </tr>
-                @endif
+                @endif --}}
             @endforeach
             <tr>
                 <td style="text-align:left;border:1px solid black;background:#e7ffdd;" colspan="7"><b>{{ $b }} TOTAL</b></td>

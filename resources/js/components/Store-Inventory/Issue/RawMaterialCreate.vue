@@ -97,6 +97,13 @@
                 </div>
                 <div class="panel panel-info border-panel">
                     <div class="panel-body">
+                        <div class="row">
+                            <div class="col">
+                                <div v-if="attributes.requisition.remarks != ''" class="comment">
+                                    <h5 class="fwb">Remarks: {{ attributes.requisition.remarks }}</h5>
+                                </div>
+                            </div>
+                        </div>
                         <div class='row'>
                             <div class='col-sm-4'>
                                 <div class="form-group has-float-label mb-0">

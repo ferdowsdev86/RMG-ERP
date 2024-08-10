@@ -1192,8 +1192,8 @@ class StoreIssueController extends Controller
                 $clr_name = '';
                 if($q->clr_id != null && $q->clr_id != ''){
                     $clr = $colors[$q->clr_id]->clr_name??'';
-                    $clrAdd = $colors[$q->clr_id]->clr_addt_name??'';
-                    $clr_name = '#Color-'.$clr.' | '.$clrAdd;
+                    $clrAdd = ' | '.$colors[$q->clr_id]->clr_addt_name??'';
+                    $clr_name = '#Color-'.$clr.$clrAdd;
                 }
                 $q->clr_name = $clr_name;
                 $q->uom_name = $q->uom_id !=null && $q->uom_id != '0'?$uoms[$q->uom_id]->measurement_name:'';
@@ -1228,7 +1228,8 @@ class StoreIssueController extends Controller
                             'shrinkage' => $s->first()->shrinkage_group??null,
                             'width' => $s->first()->fab_width??null,
                             'qty' => $s->sum('fab_yds')??0,
-                            'require_garment' => null
+                            'require_garment' => null,
+                            'check' => false
                         ];
                     });
                 }else{

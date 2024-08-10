@@ -1006,6 +1006,8 @@ class RequisitionController extends Controller
         try {
             
             // get issue details
+            $totalReqGarment = collect($requisition['details'])->where('approved_consumption', '>', 0)->sum('require_garment')??0;
+            
             $inv_details = [];
             $details = [];
             $totalReqQty = 0;
@@ -1015,15 +1017,15 @@ class RequisitionController extends Controller
                     StoreInventoryRequisitionDetails::where('id', $value['id'])->update(
                         [
                             'approved_consumption'=>$value['approved_consumption'],
-                            'approved_consumption'=>$value['approved_consumption'],
                             'qty'=>$value['qty'],
                             'total_require_qty'=>$value['total_require_qty'],
+                            'require_garment'=>$value['require_garment'],
                         ]
                     );
                 }
             }
             
-            StoreInventoryRequisition::where('id', $requisition['id'])->update(['status'=>1, 'approve_by'=>auth()->user()->id, 'updated_by'=>auth()->user()->id, 'requisition_qty' => $totalReqQty]);
+            StoreInventoryRequisition::where('id', $requisition['id'])->update(['status'=>1, 'approve_by'=>auth()->user()->id, 'updated_by'=>auth()->user()->id, 'requisition_qty' => $totalReqQty, 'require_garment' => $totalReqGarment]);
 
             DB::commit();
             $data['type'] = 'success';

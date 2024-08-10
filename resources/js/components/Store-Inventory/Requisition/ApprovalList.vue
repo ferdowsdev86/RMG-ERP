@@ -241,6 +241,9 @@
                                                 </tbody>
                                             </table>
                                         </div>
+                                        <div v-if="requisition_data.remarks != ''" class="comment">
+                                            <h5 class="fwb">Remarks: {{ requisition_data.remarks }}</h5>
+                                        </div>
                                     </div>
                                 </div>
                                 
@@ -481,7 +484,7 @@
         },
         methods: {
             renderShowAndReview(row) {
-                return `<a href="/requisition/requisition-operation/${row.id}?send=requisition" 
+                return `<a href="/store_inventory/requisition/requisition-operation/${row.id}?send=requisition" 
                         data-toggle="tooltip"
                         data-placement="top"
                         title="Requisition Details"

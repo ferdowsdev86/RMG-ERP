@@ -175,16 +175,20 @@
                                                                 <th style="white-space: nowrap;font-size: 10px;">Order Qty</th>
                                                                 <th style="white-space: nowrap;font-size: 10px;">Wash Type</th>
                                                                 <th style="white-space: nowrap;font-size: 10px;">Prev. Rcv.</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;" v-if="editReport">Act. Rcv.</th>
                                                                 <th style="white-space: nowrap;font-size: 10px;" v-if="editReport">Adj. Rcv.</th>
                                                                 <th style="white-space: nowrap;font-size: 10px;">Day Rcv.</th>
                                                                 <th style="white-space: nowrap;font-size: 10px;">Total Rcv.</th>
                                                                 <th style="white-space: nowrap;font-size: 10px;">Prev. Delv.</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;" v-if="editReport">Act. Delv.</th>
                                                                 <th style="white-space: nowrap;font-size: 10px;" v-if="editReport">Adj. Delv.</th>
                                                                 <th style="white-space: nowrap;font-size: 10px;">Day Delv.</th>
                                                                 <th style="white-space: nowrap;font-size: 10px;">Total Delv.</th>
                                                                 <th style="white-space: nowrap;font-size: 10px;">Balance</th>
                                                                 <th style="white-space: nowrap;font-size: 10px;">Shipment Date</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;" v-if="editReport">Check</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;" v-if="editReport">
+                                                                    <input type="checkbox" v-model="checkAll" @change="selectAll">
+                                                                </th>
                                                             </tr>
                                                         </thead>
                                                         <tbody>
@@ -204,11 +208,17 @@
                                                                     <td style="white-space: nowrap;font-size: 10px;">{{ po.wash_type }}</td>
                                                                     <td style="white-space: nowrap;font-size: 10px;">{{ po.prev_rcvd_qty }}</td>
                                                                     <td style="white-space: nowrap;font-size: 10px;padding: 0 !important;" v-if="editReport">
+                                                                        <input type="text" class="form-control bg-primary text-white text-center" style="height: 24px;border-radius: 0;margin: 0;border: 1px solid white;" placeholder="0" :id="`adjusted_rcvd_qty_${b}_${p}`" v-model="po.act_rcvd_qty" @input="setRcvQty(po)">
+                                                                    </td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;padding: 0 !important;" v-if="editReport">
                                                                         <input type="text" class="form-control bg-primary text-white text-center" style="height: 24px;border-radius: 0;margin: 0;border: 1px solid white;" placeholder="0" :id="`adjusted_rcvd_qty_${b}_${p}`" v-model="po.rcvd_qty" @input="po.update_status = true">
                                                                     </td>
                                                                     <td style="white-space: nowrap;font-size: 10px;">{{ po.prod_date_rcvd_qty }}</td>
                                                                     <td style="white-space: nowrap;font-size: 10px;">{{ po.total_rcvd_qty }}</td>
                                                                     <td style="white-space: nowrap;font-size: 10px;">{{ po.prev_dlvrd_qty }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;padding: 0 !important;" v-if="editReport">
+                                                                        <input type="text" class="form-control bg-primary text-white text-center" style="height: 24px;border-radius: 0;margin: 0;border: 1px solid white;" placeholder="0" :id="`adjusted_dlvrd_qty_${b}_${p}`" v-model="po.act_send_qty" @input="setDlvrQty(po)">
+                                                                    </td>
                                                                     <td style="white-space: nowrap;font-size: 10px;padding: 0 !important;" v-if="editReport">
                                                                         <input type="text" class="form-control bg-primary text-white text-center" style="height: 24px;border-radius: 0;margin: 0;border: 1px solid white;" placeholder="0" :id="`adjusted_dlvrd_qty_${b}_${p}`" v-model="po.send_qty" @input="po.update_status = true">
                                                                     </td>
@@ -225,11 +235,11 @@
                                                                     <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{po_qty}) => parseInt(total) + parseInt(po_qty||0),0) }}</b></td>
                                                                     <td style="white-space: nowrap;"></td>
                                                                     <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{prev_rcvd_qty}) => parseInt(total) + parseInt(prev_rcvd_qty||0),0) }}</b></td>
-                                                                    <td style="white-space: nowrap;" v-if="editReport"></td>
+                                                                    <td style="white-space: nowrap;" colspan="2" v-if="editReport"></td>
                                                                     <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{prod_date_rcvd_qty}) => parseInt(total) + parseInt(prod_date_rcvd_qty||0),0) }}</b></td>
                                                                     <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{total_rcvd_qty}) => parseInt(total) + parseInt(total_rcvd_qty||0),0) }}</b></td>
                                                                     <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{prev_dlvrd_qty}) => parseInt(total) + parseInt(prev_dlvrd_qty||0),0) }}</b></td>
-                                                                    <td style="white-space: nowrap;" v-if="editReport"></td>
+                                                                    <td style="white-space: nowrap;" colspan="2" v-if="editReport"></td>
                                                                     <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{prod_date_dlvrd_qty}) => parseInt(total) + parseInt(prod_date_dlvrd_qty||0),0) }}</b></td>
                                                                     <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{total_dlvrd_qty}) => parseInt(total) + parseInt(total_dlvrd_qty||0),0) }}</b></td>
                                                                     <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{balance_qty}) => parseInt(total) + parseInt(balance_qty||0),0) }}</b></td>
@@ -242,11 +252,11 @@
                                                                 <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.po_qty }}</b></td>
                                                                 <td style="white-space: nowrap;"></td>
                                                                 <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.prev_rcvd_qty }}</b></td>
-                                                                <td style="white-space: nowrap;" v-if="editReport"></td>
+                                                                <td style="white-space: nowrap;" colspan="2" v-if="editReport"></td>
                                                                 <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.prod_date_rcvd_qty }}</b></td>
                                                                 <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.total_rcvd_qty }}</b></td>
                                                                 <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.prev_dlvrd_qty }}</b></td>
-                                                                <td style="white-space: nowrap;" v-if="editReport"></td>
+                                                                <td style="white-space: nowrap;" colspan="2" v-if="editReport"></td>
                                                                 <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.prod_date_dlvrd_qty }}</b></td>
                                                                 <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.total_dlvrd_qty }}</b></td>
                                                                 <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.balance_qty }}</b></td>
@@ -370,11 +380,49 @@ export default {
             productionDateSection:true,
             ship_flag:false,
             filterSection:false,
-            urldata:null
+            urldata:null,
+            checkALl:false,
+            search_params:{
+                buyer:null,
+                stl_no:null,
+                po_no:null,
+                clr_name:null,
+                cnt_name:null,
+                po_qty:null
+            }
         };
     },
     props: ["attributes"],
     computed: {
+        // poDataList()
+        // {
+        //     if (this.tableData.value.length > 0) {
+
+        //         let products = this.tableData.value.filter((item) => {
+        //             const anyConditionNonEmpty = Object.values(this.search_params).some(value => {
+        //                 if (value) {
+        //                     return value.trim() !== ''
+        //                 }
+        //                 return false;
+        //             });
+        //             if (!anyConditionNonEmpty) {
+        //                 // If all conditions are empty, return true for all items
+        //                 return true;
+        //             }
+        //             return Object.entries(this.search_params).every(([key, conditionValue]) => {
+        //                 const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
+        //                 // Check if condition is non-empty before filtering
+        //                 if (conditionValue && conditionValue.trim() === '') {
+        //                     return true;
+        //                 }
+        //                 return conditionValue ? itemValue.includes(conditionValue.toLowerCase().trim()) : true;
+        //             });
+        //         });
+
+        //         return products;
+        //     }
+        //     return [];
+        // }
 
     },
     created() {
@@ -438,6 +486,7 @@ export default {
                             this.btnDisable=false;
                             this.btnLoader=false;
                             this.btnCheckLoader=false;
+                            this.checkALl = false;
                             this.tableData = response.data;
                             this.urldata = url + '?excel=download&'+query;
 
@@ -552,6 +601,20 @@ export default {
 
         },
 
+        selectAll()
+        {
+            this.checkALl = !this.checkALl;
+            this.closed_po = this.checkALl ? Object.values(this.tableData.value).flatMap(item => item).map(item => item.po_id) : [];
+        },
+
+        setRcvQty(po){
+            po.rcvd_qty = parseInt(po.prev_rcvd_qty) > 0 ? (parseInt(po.act_rcvd_qty||0) - parseInt(po.prev_rcvd_qty||0)) : parseInt(po.act_rcvd_qty||0);
+            po.update_status = true;
+        },
+        setDlvrQty(po){
+            po.send_qty = parseInt(po.prev_dlvrd_qty) > 0 ? (parseInt(po.act_send_qty||0) - parseInt(po.prev_dlvrd_qty||0)) : parseInt(po.act_send_qty||0);
+            po.update_status = true;
+        },
         closeSelectedPO()
         {
             if(this.closed_po.length > 0)

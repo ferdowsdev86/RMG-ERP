@@ -608,10 +608,10 @@ export default {
         },
 
         setRcvQty(po){
-            po.rcvd_qty = parseInt(po.prev_rcvd_qty) > 0 ? (parseInt(po.prev_rcvd_qty) - parseInt(po.act_rcvd_qty)) : parseInt(po.act_rcvd_qty);
+            po.rcvd_qty = parseInt(po.prev_rcvd_qty) > 0 ? (parseInt(po.act_rcvd_qty||0) - parseInt(po.prev_rcvd_qty||0)) : parseInt(po.act_rcvd_qty||0);
         },
         setDlvrQty(po){
-            po.send_qty = parseInt(po.prev_dlvrd_qty) > 0 ? (parseInt(po.prev_dlvrd_qty) - parseInt(po.act_send_qty)) : parseInt(po.act_send_qty);
+            po.send_qty = parseInt(po.prev_dlvrd_qty) > 0 ? (parseInt(po.act_send_qty||0) - parseInt(po.prev_dlvrd_qty||0)) : parseInt(po.act_send_qty||0);
         },
         closeSelectedPO()
         {

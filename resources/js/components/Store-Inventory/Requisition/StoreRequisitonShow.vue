@@ -88,7 +88,7 @@
                             </div>
 
                             <div class="row web-view ">
-                                <div class="col" style="padding:0px; margin:0px;">
+                                <div class="col-12" style="padding:0px; margin:0px;">
                                     <!-- <div class="table-responsive" > -->
                                     <table class="table table-bordered table-responsive" style="width:100%;">
                                         <thead class="table-head">
@@ -201,6 +201,9 @@
                                             </tr>
                                         </tbody>
                                     </table>
+                                </div>
+                                <div v-if="tableData.remarks != ''" class="col-12">
+                                    <h5 class="fwb">Remarks: {{ tableData.remarks }}</h5>
                                 </div>
                             </div>
 

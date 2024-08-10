@@ -99,10 +99,11 @@ class RequisitionsController extends Controller
             foreach ($request->items as $items) {
                 foreach ($items['values'] as $key => $value) {
                     // dd($value);
-                    $reqGarment = collect($value['shrinkage_width'])->sum('require_garment')??0;
+                    // $reqGarment = collect($value['shrinkage_width'])->sum('require_garment')??0;
+                    $reqGarment = collect($value['shrinkage_width'])->where('check', true)->count()??0;
                     if($reqGarment > 0){
                         $avaQty = (float)$value['qty'] + (float)$value['stock'];
-                        $totalReqQty += $reqGarment;
+                        // $totalReqQty += $reqGarment;
                         $reqItem = collect($value)->only([
                             "item_id", "uom_id","clr_id", 'art_id', 'size_id','shade_id', 'size_length', 'tex_id','tape_id', 'cutting_percentage' 
                         ])->merge([
@@ -114,7 +115,7 @@ class RequisitionsController extends Controller
                             'created_by' => auth()->user()->id
                         ])->all();
                         foreach ($value['shrinkage_width'] as $key => $shrinkWid) {
-                            if((int)$shrinkWid['require_garment'] > 0){
+                            if($shrinkWid['check'] == true){
                                 $reqItem['shrinkage'] = $shrinkWid['shrinkage'];
                                 $reqItem['width'] = $shrinkWid['width'];
                                 $reqItem['require_garment'] = $shrinkWid['require_garment'];

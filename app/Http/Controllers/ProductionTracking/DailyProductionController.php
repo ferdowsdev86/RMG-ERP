@@ -158,12 +158,18 @@ class DailyProductionController extends Controller
                                                 ->select('p.id', 'p.hr_unit_id', 't.hr_line_id', 'p.stl_id', 'p.order_id',
                                                  'p.mr_operation_type_id', 'p.po_id', 'p.clr_id', 'p.prod_qty', 'p.status',
                                                  DB::raw("CONCAT_WS('-',t.hr_line_id, p.prod_unit_id, p.po_id, p.clr_id,
-                                                 p.mr_operation_type_id) as group_key"),'p.prod_date','p.prod_unit_id')
+                                                 p.mr_operation_type_id) as group_key"),DB::raw("CONCAT_WS('-',p.prod_unit_id, p.po_id, p.clr_id, p.mr_operation_type_id) as gkey"),
+                                                 'p.prod_date','p.prod_unit_id')
                                                 ->where('p.prod_date', '<=', $request->production_date)
                                                 ->whereIn('p.po_id', $poIds)
                                                 ->where('p.prod_unit_id', $request->unit_id)
-                                                ->whereIn('t.hr_line_id', $lineIds);
+                                                ->when((int)$oprId != Line::OPR_FINISHING && $status != 'Out',function($q) use ($lineIds){
+                                                    dd('ok');
+                                                    $q->whereIn('t.hr_line_id', $lineIds);
+                                                });
 
+                $finishingData = $getDailyProductionAllData->where('mr_operation_type_id',3)->where('status','Out')->get();
+                // dd($finishingData);
                 $sewing_wash_production_data = [];
                 if((int)$oprId == Line::OPR_FINISHING && $status == 'Out')
                 {
@@ -347,7 +353,7 @@ class DailyProductionController extends Controller
                     return $item->pt_daily_line_target_id.'-'.$item->po_id.'-'.$item->clr_id;
                 })->map(function($q) use ($floor, $line, $color, $productionData, $getTarget, $status, $poWiseProd, $productionDate, $operationId,
                 $getDailyProductionAllData, $groupProdSum,
-                $lineLoading, $maxProductionDates, $lockPo,$washableOrders,$sewing_wash_production_data,$request) {
+                $lineLoading, $maxProductionDates, $lockPo,$washableOrders,$sewing_wash_production_data,$request,$finishingData) {
                     $p = clone $q->first();
 
                     if (!is_null($maxProductionDates)) {
@@ -418,11 +424,12 @@ class DailyProductionController extends Controller
                         }else{
                             $p->wpInQty = isset($sewing_wash_production_data[$p->hr_unit_id.'-'.$p->po_id.'-'.$p->clr_id.'-'.Line::OPR_SEWING]) ? collect($sewing_wash_production_data[$p->hr_unit_id.'-'.$p->po_id.'-'.$p->clr_id.'-'.Line::OPR_SEWING])->sum('prod_qty') : 0;
                         }
-                        $totalFinishQty = $getDailyProductionAllData->where('mr_operation_type_id',3)->where('prod_date','<=',$request->production_date)->where('status','Out')->where('po_id',$p->po_id)->sum('prod_qty');
+                        $totalFinishQty = $finishingData->where('mr_operation_type_id',3)->where('prod_date','<=',$request->production_date)->where('status','Out')->where('po_id',$p->po_id)->sum('prod_qty');
+                        // dd($p->wpInQty,$totalFinishQty,$p->out_qty,$finishingData->where('mr_operation_type_id',3));
                         $p->in_qty = $p->wpInQty -  ($totalFinishQty - $p->out_qty);
-                        $p->wp = $p->wpInQty - $getDailyProductionAllData->where('mr_operation_type_id',3)->where('prod_date','<',$request->production_date)->where('status','Out')->where('po_id',$p->po_id)->sum('prod_qty');
-                        $p->totalQty = $groupProdSum['Out'][$sum_key]??0;
-                        // dd($totalFinishQty,$getDailyProductionAllData->where('mr_operation_type_id',3)->where('prod_date','<',$request->production_date)->where('status','Out')->where('po_id',$p->po_id)->sum('prod_qty'),$p);
+                        $p->wp = $p->wpInQty - $finishingData->where('mr_operation_type_id',3)->where('prod_date','<',$request->production_date)->where('status','Out')->where('po_id',$p->po_id)->sum('prod_qty');
+                        $p->totalQty = $totalFinishQty - $p->out_qty;
+                        // dd($p->wpInQty,$totalFinishQty,$p->in_qty,$p->wp,$p->totalQty);
                     }
 
                     $prodQty = $poWiseProd[$p->po_id] ?? 0;

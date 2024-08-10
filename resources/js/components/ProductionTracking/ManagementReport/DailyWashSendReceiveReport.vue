@@ -609,9 +609,11 @@ export default {
 
         setRcvQty(po){
             po.rcvd_qty = parseInt(po.prev_rcvd_qty) > 0 ? (parseInt(po.act_rcvd_qty||0) - parseInt(po.prev_rcvd_qty||0)) : parseInt(po.act_rcvd_qty||0);
+            po.update_status = true;
         },
         setDlvrQty(po){
             po.send_qty = parseInt(po.prev_dlvrd_qty) > 0 ? (parseInt(po.act_send_qty||0) - parseInt(po.prev_dlvrd_qty||0)) : parseInt(po.act_send_qty||0);
+            po.update_status = true;
         },
         closeSelectedPO()
         {

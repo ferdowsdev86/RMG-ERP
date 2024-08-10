@@ -164,7 +164,6 @@ class DailyProductionController extends Controller
                                                 ->whereIn('p.po_id', $poIds)
                                                 ->where('p.prod_unit_id', $request->unit_id)
                                                 ->when((int)$oprId != Line::OPR_FINISHING && $status != 'Out',function($q) use ($lineIds){
-                                                    dd('ok');
                                                     $q->whereIn('t.hr_line_id', $lineIds);
                                                 });
 

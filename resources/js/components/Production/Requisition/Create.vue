@@ -53,11 +53,11 @@
             </div>
         </div>
         <div class="panel panel-info border-panel" v-if="selectedItems.length > 0">
-            <div class="panel-heading">Issue Details</div>
-            <div class="panel-body">
+            <!-- <div class="panel-heading">Issue Details</div> -->
+            <div class="panel-body panel-body-content">
                 <div v-for="(details, i) in selectedItems" :key="i">
                     <div class="panel border-1">
-                        <div class="panel-body pb-0" :class="details.t_count > 5?'fixed_making':''">
+                        <div class="panel-body pb-0 fixed_making">
                             <div class="row ">
                                 <table class="table table-bordered table-hover table-fixed table-head table-fiexed-section " id="itemList">
                                     <thead class="top_fixed_area">
@@ -94,7 +94,11 @@
                                             <td>{{ parseFloat(details.total_qty).toFixed(2) }}</td>
                                             <td colspan="4">{{ parseFloat(details.total_stock).toFixed(2) }}</td>
                                         </tr>
-                                        <template v-for="value in details.values">
+                                        <template v-for="(value,i) in details.values">
+                                            <tr class="top_fixed_color">
+                                                <td colspan="12">{{ value.description }}</td>
+                                                <!-- <td>{{ value.art_name }}</td> -->
+                                            </tr>
                                             <tr>
                                                 <td :rowspan="value.shrinkage_row">{{ value.description }}</td>
                                                 <td :rowspan="value.shrinkage_row">{{ value.art_name }}</td>
@@ -125,15 +129,16 @@
                                                 </template> -->
                                             </tr>
                                             <template v-if="value.shrinkage_row > 0">
-                                                <tr v-for="shrink_wid in value.shrinkage_width">
-                                                    <td :class="shrink_wid.shrinkage != null?'table-success':'table-warning'">
+                                                <tr v-for="(shrink_wid,s) in value.shrinkage_width">
+                                                    <td :class="shrink_wid.shrinkage != null && shrink_wid.check?'table-success':'table-warning'">
                                                         <input type="text" step="any" v-model="shrink_wid.shrinkage" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
                                                     </td>
-                                                    <td :class="shrink_wid.width != null?'table-success':'table-warning'">
+                                                    <td :class="shrink_wid.width != null && shrink_wid.check?'table-success':'table-warning'">
                                                         <input type="text" step="any" v-model="shrink_wid.width" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
                                                     </td>
-                                                    <td :class="shrink_wid.require_garment != null?'table-success':'table-warning'">
-                                                        <input type="text" step="any" v-model="shrink_wid.require_garment" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
+                                                    <td class="text-center" :class="shrink_wid.check?'table-success':'table-warning'">
+                                                        <!-- <input type="text" step="any" v-model="shrink_wid.require_garment" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()"> -->
+                                                        <input type="checkbox" v-model="shrink_wid.check" :id="'checkbox_'+i+s" style="width:20px; height: 20px;">
                                                     </td>
                                                 </tr>
                                             </template>
@@ -489,7 +494,7 @@
                     let count = 0;
                     let qty = 0;
                     let msg = '';
-                    Object.values(this.selectedItems).forEach((seItem) => {
+                    /*Object.values(this.selectedItems).forEach((seItem) => {
                         Object.values(seItem.values).forEach((item) => {
                             Object.values(item.shrinkage_width).forEach((s) => {
                                 qty += parseFloat(s.require_garment)??0;
@@ -500,7 +505,7 @@
                     if(parseFloat(qty) < 0.1){
                         msg = 'Requisition qty can not be null!';
                         count++; 
-                    }
+                    }*/
                     
                     if(count === 0)
                     {
@@ -534,13 +539,18 @@
 
 <style scoped>
 .fixed_making{
-    height: calc(48vh);
+    height: calc(50vh);
     overflow: auto;
 }
 .form-group {
     margin-bottom: 0px;
 }
-
+.panel{
+    margin-bottom: 5px;
+}
+.panel-body-content{
+    padding: 10px !important;
+}
 .type-active {
     box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
     color: #000;
@@ -637,5 +647,14 @@
 .autosuggest__results ul {
     height: 200px;
     overflow: auto;
+}
+.top_fixed_color td{
+    position: sticky;
+    top: 51px;
+    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
+    color: #000;
+    z-index: 1;
+    border-bottom: 1px solid #ccc;
+    background: #ccc;
 }
 </style>

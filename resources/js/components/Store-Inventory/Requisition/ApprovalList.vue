@@ -200,8 +200,8 @@
                                                         <th class="vertical-align" width="80">
                                                             <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Consumption">Approval Consumption</a>
                                                         </th>
-                                                        <th class="vertical-align" width="80">Required Qty</th>
-                                                        <th class="vertical-align" width="100">Requisition Qty</th>
+                                                        <th class="vertical-align" width="80">Required Yds</th>
+                                                        <th class="vertical-align" width="100">Requisition Yds</th>
                                                         
                                                     </tr>
                                                 </thead>
@@ -214,18 +214,23 @@
                                                             <td>{{ value.art_name }}</td>
                                                             <td> 
                                                                 {{ value.garment_qty }}
+
                                                             </td>
                                                             <!-- <td> {{ value.receive_qty }}</td> -->
                                                             <td>{{ value.cutting_percentage }}</td>
                                                             <td>{{ value.total_issue_qty }}</td>
                                                             <td>{{ value.shrinkage }}</td>
                                                             <td>{{ value.width }}</td>
-                                                            <td>{{ value.require_garment }}</td>
+                                                            <td>
+                                                                <input type="text" step="any" v-model="value.require_garment" @input="onChangeReq(value)"  class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
+                                                            </td>
                                                             <td>{{ value.unit_consumption }}</td>
                                                             <td class="table-warning">
                                                                 <input type="text" @input="onChangeReq(value)" step="any" v-model="value.approved_consumption" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
                                                             </td>
-                                                            <td> {{ value.total_require_qty }} </td>
+                                                            <td>
+                                                                <input type="text" step="any" v-model="value.total_require_qty" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()" @input="onChangeTotalReq(value)"> 
+                                                            </td>
                                                             
                                                             <td class="table-warning">
                                                                 <input type="text" step="any" v-model="value.qty" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
@@ -594,7 +599,7 @@
                 let count = 0;
                 let msg = '';
                 Object.values(this.requisition_data.details).forEach((item) => {
-                    console.log(parseFloat(item.approved_consumption))
+                    // console.log(parseFloat(item.approved_consumption))
                     if(parseFloat(item.approved_consumption) == 0)
                     {
                         msg = 'Approval Consumption can not be null/empty';
@@ -646,6 +651,16 @@
                     console.log(error)
                     this.errors = true;
                 })
+            },
+            onChangeTotalReq(value){
+                if(parseFloat(value.total_require_qty) > 0 && parseFloat(value.approved_consumption) > 0){
+                    
+                    value.require_garment = Math.round(value.total_require_qty/value.approved_consumption);
+                    value.qty = parseFloat(value.total_require_qty);
+                    
+                }else{
+                    value.require_garment = 0;
+                }
             },
             onChangeReq(value){
                 if(parseFloat(value.require_garment) > 0 && parseFloat(value.approved_consumption) > 0){

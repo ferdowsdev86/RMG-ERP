@@ -143,6 +143,7 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
 
     $router->get('daily-wash-send-receive-report', 'DailyWashSendReceiveReportController@index');
     $router->get('daily-wash-send-receive-report-data', 'DailyWashSendReceiveReportController@reportData');
+    $router->post('wash-po-closed', 'DailyWashSendReceiveReportController@washPOClosed');
 
 });
 

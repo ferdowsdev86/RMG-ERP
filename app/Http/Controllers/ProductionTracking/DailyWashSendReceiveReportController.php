@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Exports\DailyProduction\WashReceivedDeliveredReportExcel;
+use App\Models\Merch\PurchaseOrder;
 use App\Models\Production\SubContractFactory;
 use Excel;
 
@@ -13,7 +14,7 @@ class DailyWashSendReceiveReportController extends Controller
 {
     public function index()
     {
-        $data['units'] = Unit::select('hr_unit_id','hr_unit_name','hr_unit_short_name')->whereIn('hr_unit_id',[8,17])->get();
+        $data['units'] = Unit::select('hr_unit_id','hr_unit_name','hr_unit_short_name')->whereIn('hr_unit_id',[1,2,3,8,17])->get();
         $data['buyers'] = DB::table('mr_buyer')->select('b_id','b_shortname')->get();
         $data['current_date'] = date('Y-m-d',strtotime('-1 day'));
         return view('production_tracking.report.daily-wash-send-received',compact('data'));
@@ -28,8 +29,9 @@ class DailyWashSendReceiveReportController extends Controller
             $units = Unit::select('hr_unit_short_name','hr_unit_id','hr_unit_name')->get()->keyBy('hr_unit_id');
             $production_date = $request->production_date;
             $production_current_date =  date('Y-m-d',strtotime($request->production_date.' +1 day'));
-            $start_date = date('Y-m-01',strtotime($production_date));
+            $start_date = date('Y-m-01',strtotime($production_date.' -1 month'));
             $end_date = date('Y-m-t',strtotime($production_date));
+
             if($request->type == 1)
             {
                 $washMonthlyProductionData = DB::table('daily_productions as p')
@@ -40,6 +42,9 @@ class DailyWashSendReceiveReportController extends Controller
                     DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id) as group_key"))
                     ->when($request->unit_id, function($q) use ($request){
                         $q->where('p.prod_unit_id', $request->unit_id);
+                    })
+                    ->when($request->factory_id, function($q) use ($request){
+                        $q->where('p.hr_unit_id', $request->factory_id);
                     })
                     ->when($start_date && $end_date, function($q) use ($start_date,$end_date){
                         $q->whereBetween('p.prod_date', [$start_date,$end_date]);
@@ -81,7 +86,7 @@ class DailyWashSendReceiveReportController extends Controller
                 ->join('mr_material_color as mc','p.clr_id', 'mc.clr_id')
                 ->join('mr_country as c','p.po_delivery_country', 'c.cnt_id')
                 ->whereIn('p.po_id',$poIds)
-                ->select('p.po_id','p.po_ex_fty','p.po_qty','mc.clr_name','mc.clr_code','mc.clr_addt_name','c.cnt_name')
+                ->select('p.po_id','p.po_ex_fty','p.po_qty','mc.clr_name','mc.clr_code','mc.clr_addt_name','c.cnt_name','p.wash_report_status')
                 ->get()->keyBy('po_id');
                 $washAllProductionData = DB::table('daily_productions as d')
                     ->select('d.stl_id', 'd.order_id', 'd.po_id', 'd.clr_id', 'd.prod_qty','d.rewash_qty','d.status','d.prod_date',
@@ -106,7 +111,12 @@ class DailyWashSendReceiveReportController extends Controller
                     $q->cnt_name        = $purchaseOrders[$q->po_id]->cnt_name ?? null;
                     $q->po_qty          = $purchaseOrders[$q->po_id]->po_qty ?? null;
                     $q->shipment_date   = $purchaseOrders[$q->po_id]->po_ex_fty ?? null;
+                    $q->status          = $purchaseOrders[$q->po_id]->wash_report_status ?? null;
                     $q->item            = $styles[$q->stl_id] ?? null;
+
+                    $q->rcvd_qty = null;
+                    $q->send_qty = null;
+                    $q->update_status = false;
 
                     $prev_rcvd          = collect($washAllProductionData[$q->group_key])->where('status','In')->where('prod_date','<',$production_date)->sum('prod_qty') ?? 0;
                     $prev_rewash_rcvd   = collect($washAllProductionData[$q->group_key])->where('status','In')->where('prod_date','<',$production_date)->sum('rewash_qty') ?? 0;
@@ -140,9 +150,22 @@ class DailyWashSendReceiveReportController extends Controller
 
                     $q->balance_qty = $q->total_rcvd_qty - $q->total_dlvrd_qty;
                     $q->wash_type = isset($washCategories[$q->stl_id]) ? implode(', ',collect($washCategories[$q->stl_id])->pluck('category_name')->unique()->all()) : null;
-                    return $q;
 
-                })->groupBy('buyer')->map(function($style){
+                    if($q->status == 1)
+                    {
+                        if($prod_date_rcvd > 0 || $prod_date_dlvrd > 0)
+                        {
+                            return $q;
+                        }elseif ($q->balance_qty > 0) {
+                            return $q;
+                        }elseif ($q->shipment_date >= $production_date) {
+                            return $q;
+                        }
+                    }
+
+                    return null;
+
+                })->filter()->values()->groupBy('buyer')->map(function($style){
                     return $style->sortBy('shipment_date')->values();
                 });
 
@@ -199,4 +222,23 @@ class DailyWashSendReceiveReportController extends Controller
         }
         return response()->json($data);
     }
+
+    public function washPOClosed(Request $request)
+    {
+        $data['status'] = 'error';
+        try {
+            $updated = PurchaseOrder::whereIn('po_id',$request->po_ids)->update(['wash_report_status'=>2]);
+            if($updated)
+            {
+                $data['status'] = 'success';
+                $data['message'] = 'Successfully closed';
+            }else{
+                $data['message']='Failed to update';
+            }
+        } catch (\Throwable $th) {
+            $data['message']=$th->getMessage();
+        }
+        return response()->json($data);
+    }
+
 }

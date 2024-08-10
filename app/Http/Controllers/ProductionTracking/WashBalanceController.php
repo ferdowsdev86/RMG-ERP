@@ -53,13 +53,14 @@ class WashBalanceController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
+            // dd($request->all());
             $code = 'WB-'.date('ymdHis').rand(11,99);
             $washBalance = WashBalance::create(collect($request->all())->except(['id','po_list'])->merge(['code'=>$code,'created_by' => auth()->user()->id])->all());
             if($washBalance)
             {
                 $poList = [];
                 foreach ($request->po_list as $key => $value) {
-                    if($value['send_qty'] > 0 || $value['rcvd_qty'] > 0 )
+                    if(!empty($value['send_qty']) || !empty($value['rcvd_qty']))
                     {
                         $poList[$value['po_id']] = collect($value)->only(['send_qty','rcvd_qty'])->all();
                     }

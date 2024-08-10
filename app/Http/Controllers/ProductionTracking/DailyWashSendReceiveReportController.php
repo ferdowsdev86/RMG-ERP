@@ -59,7 +59,7 @@ class DailyWashSendReceiveReportController extends Controller
                         $q->where('p.order_id',$request->order_id);
                     })
                     ->when($request->po_no, function($q) use ($request){
-                        $q->where('p.e_po_no','LIKE',"%{$request->po_no}%");
+                        $q->whereIn('p.e_po_no',preg_split("/,|:| |;/", $request->po_no));
                     })
                     ->where('p.mr_operation_type_id', 9)
                     ->orderBy('b.b_id','asc')

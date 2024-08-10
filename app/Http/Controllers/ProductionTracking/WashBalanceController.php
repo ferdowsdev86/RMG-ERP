@@ -60,10 +60,8 @@ class WashBalanceController extends Controller
             {
                 $poList = [];
                 foreach ($request->po_list as $key => $value) {
-                    if(!empty($value['send_qty']) || !empty($value['rcvd_qty']))
-                    {
-                        $poList[$value['po_id']] = collect($value)->only(['send_qty','rcvd_qty'])->all();
-                    }
+                    $poList[$value['po_id']] = collect($value)->only(['send_qty','rcvd_qty'])->all();
+
                 }
                 if(count($poList) > 0)
                 {

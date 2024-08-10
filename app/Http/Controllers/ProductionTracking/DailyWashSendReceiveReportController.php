@@ -114,7 +114,9 @@ class DailyWashSendReceiveReportController extends Controller
                     $q->status          = $purchaseOrders[$q->po_id]->wash_report_status ?? null;
                     $q->item            = $styles[$q->stl_id] ?? null;
 
+                    $q->act_rcvd_qty = null;
                     $q->rcvd_qty = null;
+                    $q->act_send_qty = null;
                     $q->send_qty = null;
                     $q->update_status = false;
 

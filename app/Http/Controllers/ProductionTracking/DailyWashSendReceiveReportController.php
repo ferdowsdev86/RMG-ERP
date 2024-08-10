@@ -158,9 +158,7 @@ class DailyWashSendReceiveReportController extends Controller
                         if($prod_date_rcvd > 0 || $prod_date_dlvrd > 0)
                         {
                             return $q;
-                        }elseif ($q->balance_qty > 0) {
-                            return $q;
-                        }elseif ($q->shipment_date >= $production_date) {
+                        }elseif ($q->balance_qty > 0 && ($q->shipment_date >= $production_date)) {
                             return $q;
                         }
                     }

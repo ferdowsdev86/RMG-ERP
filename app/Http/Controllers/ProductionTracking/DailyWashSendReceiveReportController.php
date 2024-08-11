@@ -153,14 +153,9 @@ class DailyWashSendReceiveReportController extends Controller
                     $q->balance_qty = $q->total_rcvd_qty - $q->total_dlvrd_qty;
                     $q->wash_type = isset($washCategories[$q->stl_id]) ? implode(', ',collect($washCategories[$q->stl_id])->pluck('category_name')->unique()->all()) : null;
 
-                    if($q->status == 1)
+                    if($q->status == 1 && $q->balance_qty > 0)
                     {
-                        if($prod_date_rcvd > 0 || $prod_date_dlvrd > 0)
-                        {
-                            return $q;
-                        }elseif ($q->balance_qty > 0) {
-                            return $q;
-                        }
+                        return $q;
                     }
 
                     return null;

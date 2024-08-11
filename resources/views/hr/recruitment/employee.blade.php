@@ -1347,7 +1347,7 @@ table th {
 																$earnLeave = $earnedLeaves[$leave->year]??'';
 																if($earnLeave != ''){
 																	$earned = $earnLeave->carried + $earnLeave->earned;
-																	$enjoyed = $leave->earned !=null?($leave->earned + $earnLeave->paid):$earnLeave->paid;
+																	$enjoyed = $leave->earned !=null?($leave->earned + $earnLeave->paid):($earnLeave->paid+$earnLeave->enjoyed);
 																	$remain = $earned - $enjoyed;
 																}else{
 																	$earned = 0;

@@ -204,6 +204,8 @@ class ReportBuilderController extends Controller
                 $data = $this->orderPODetailsReportData($input);
             } elseif ($input['report_type'] == 'pi_details') { //PI Details Report
                 $data = $this->piDetailsReportData($input);
+            }  elseif ($input['report_type'] == 'pi_cad_review') { //PI Details Report
+                $data = $this->piCadReveiwReportData($input);
             } elseif ($input['report_type'] == 'shipment_schedule') {
                 $data = $this->shipmentScheduleReport($input);
             } elseif ($input['report_type'] == 'shipment_plan') {
@@ -305,7 +307,7 @@ class ReportBuilderController extends Controller
                 }
             }
 
-            if (in_array($input['report_type'],['shipment_schedule','order_details','order_consumption_monitoring','order_reconciliation','pcd_incorrect','style_details','order_po_details','pi_details','shipment_plan'])) {
+            if (in_array($input['report_type'],['shipment_schedule','order_details','order_consumption_monitoring','order_reconciliation','pcd_incorrect','style_details','order_po_details','pi_details', 'pi_cad_review','shipment_plan'])) {
                 $getData = $data;
             } else {
                 $getData = $this->getFilterAll($input, $data);
@@ -2305,6 +2307,111 @@ class ReportBuilderController extends Controller
             $q->pi_no = Str::limit($q->pi_no, 20);
             $q->buyer = $buyer[$q->mr_buyer_b_id]->b_name??'n/a';
             $q->supplier = $supplier[$q->mr_supplier_sup_id]->sup_name??'n/a';
+            $q->sales_contract = isset($sales_contract[$q->order_id]->lc_contract_no) ? $sales_contract[$q->order_id]->lc_contract_no : '';
+            $q->file_no = isset($sales_contract[$q->order_id]->file_no) ? $sales_contract[$q->order_id]->file_no : '';
+            $q->item_category = $item[$q->mr_cat_item_id]->mcat_id == 1?'Fabric':'Trims';
+            $q->item_name = $item[$q->mr_cat_item_id]->item_name;
+            return $q;
+        });
+
+        return $getPI;
+    }
+
+    protected function piCadReveiwReportData($input)
+    {
+        $color = material_color_by_id();
+        $supplier = supplier_by_id();
+        $item = item_by_id();
+        $buyer = buyer_by_id();
+        $unit = $input['unit'];
+        $brand = $input['brand'];
+        $from_date = '';
+        $to_date = '';
+        $year = '';
+        $month = '';
+        $order_year = '';
+        $order_month = '';
+        if ($input['date_type'] == 'month') {
+            if ($input['year_month'] != '') {
+                $year_month = $input['year_month'];
+                $year = substr(date('Y', strtotime($year_month)), 2, 2);
+                $month = date("M", strtotime($year_month));
+                $order_year = (int) date('Y', strtotime($year_month));
+                $order_month = (int) date("m", strtotime($year_month));
+            }
+        } elseif ($input['date_type'] == 'year') {
+            if ($input['year'] != '') {
+                $year = substr($input['year'], 2, 2);
+                $order_year = $input['year'];
+            }
+        }
+        // dd($input);
+        $getPI = DB::table('cm_pi_details as d')
+            ->select('d.pi_id', 'm.pi_no', 'm.pi_date', 'm.mr_supplier_sup_id', 'd.order_id', 'd.mr_cat_item_id', 'd.clr_id', 'd.size', 'd.pi_qty', 'd.pi_value', 'bom.uom', 'o.order_code', 'd.garments_qty', 'stl.stl_no', 'o.mr_buyer_b_id', 'd.comment as cad_review', 'd.consumption as pi_consumption')
+            ->leftJoin('cm_pi_master as m', 'd.pi_id', 'm.id')
+            ->leftJoin('mr_order_bom_costing_booking as bom', 'd.mr_order_bom_costing_booking_id', 'bom.id')
+            ->leftJoin('mr_order_entry as o', 'd.order_id', 'o.order_id')
+            ->leftJoin('mr_style as stl', 'o.mr_style_stl_id', 'stl.stl_id')
+            ->leftJoin('mr_buyer as byr', 'o.mr_buyer_b_id', '=', 'byr.b_id')
+            ->leftJoin('hr_unit as e', 'o.unit_id', '=', 'e.hr_unit_id')
+            ->where('m.pi_no', '!=', '')
+            ->where('m.review_status', 1)
+            ->when(count($unit) > 0, function ($q) use ($unit) {
+                $q->whereIn('e.hr_unit_short_name', $unit);
+            })
+            ->when(isset($input['buyer']) && count($input['buyer']) > 0, function ($q) use ($input) {
+                $q->whereIn('o.mr_buyer_b_id', $input['buyer']);
+            })
+            ->when(isset($input['style']) && count($input['style']) > 0, function ($q) use ($input) {
+                $q->whereIn('stl.stl_no', $input['style']);
+            })
+            ->when(isset($input['order']) && $input['order'] != '', function ($q) use ($input) {
+                $q->where('o.order_code', $input['order']);
+            })
+            ->when(isset($input['ex_factory_from']) && $input['ex_factory_from'] != '', function ($q) use ($input) {
+                // $q->where('o.order_delivery_date', $input['ex_factory_date']);
+                $q->whereBetween('o.order_delivery_date', [$input['ex_factory_from'], $input['ex_factory_to']]);
+            })
+            ->when($order_year, function ($q) use ($order_year) {
+                $q->where('o.order_year', $order_year);
+            })
+            ->when($order_month, function ($q) use ($order_month) {
+                $q->where('o.order_month', $order_month);
+            })
+            ->where('d.pi_qty', '>', 0)
+            ->whereNotNull('d.mr_cat_item_id')
+            ->orderBy('m.pi_no', 'asc')
+            ->get();
+        
+        $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
+            ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
+            ->orderBy('a.amend_no', 'desc')
+            ->get();
+        $sales_contact_amend = collect($sales_contact_amend)
+            ->groupBy('cm_sales_contract_id', true)
+            ->map(function ($q) {
+                return $q->pluck('id')->first();
+            });
+
+        $file_info = DB::table('cm_file')->get()->pluck('file_no', 'id');
+
+        $sales_contact_info = DB::table('cm_sales_contract_order as a')
+            ->leftJoin('cm_sales_contract as c', 'a.cm_sales_contract_id', 'c.id')
+            ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id')
+            ->whereIn('a.cm_sales_contract_amend_id', $sales_contact_amend)
+            ->get();
+        $sales_contract = collect($sales_contact_info)
+            ->groupBy('mr_order_entry_order_id', true)
+            ->map(function ($q) use ($file_info) {
+                $p = $q->first();
+                $p->file_no = isset($file_info[$p->file_no_id]) ? $file_info[$p->file_no_id] : '';
+                return $p;
+            });
+        $getPI = collect($getPI)->map(function($q)use($buyer, $supplier, $sales_contract, $item){
+            $q->pi_no = Str::limit($q->pi_no, 20);
+            $q->buyer = $buyer[$q->mr_buyer_b_id]->b_shortname??'n/a';
+            $q->supplier_full = $supplier[$q->mr_supplier_sup_id]->sup_name??'n/a';
+            $q->supplier = Str::limit($q->supplier_full, 15);
             $q->sales_contract = isset($sales_contract[$q->order_id]->lc_contract_no) ? $sales_contract[$q->order_id]->lc_contract_no : '';
             $q->file_no = isset($sales_contract[$q->order_id]->file_no) ? $sales_contract[$q->order_id]->file_no : '';
             $q->item_category = $item[$q->mr_cat_item_id]->mcat_id == 1?'Fabric':'Trims';

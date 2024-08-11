@@ -1089,6 +1089,7 @@ export default {
                 let unit_id = this.fields.unit_id;
                 let production_date = this.fields.production_date;
                 this.floors = [];
+
                 // this.loading = true;
                 if (unit_id !== null && production_date !== null) {
                     axios
@@ -1103,7 +1104,7 @@ export default {
                             {
                                 $.notify("Floor Data Empty", "error");
                             }else{
-                                if(typeof this.attributes.unit_id !== 'undefined' && this.attributes.unit_id !== ''){
+                                if(typeof this.fields.unit_id !== 'undefined' && this.fields.unit_id !== ''){
                                     this.fields.floor_id = "all";
                                     this.filter();
                                 }

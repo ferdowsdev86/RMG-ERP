@@ -135,11 +135,11 @@ class DailyLineTargetSetupController extends Controller
             ->select('hr_floor_id', 'hr_floor_name')
             ->orderBy('serial', 'asc')
             ->get();
-
-          if(count($floorData)>0)
-          {
-            $floorData = collect($floorData)->prepend(['hr_floor_id'=>'','hr_floor_name'=>'ALL FLOORS'])->all();
-          }
+            // dd($floorData);
+          // if(count($floorData)>0)
+          // {
+          //   $floorData = collect($floorData)->prepend(['hr_floor_id'=>'','hr_floor_name'=>'ALL FLOORS'])->all();
+          // }
             
             return  $floorData;
 

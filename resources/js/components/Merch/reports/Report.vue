@@ -3908,16 +3908,17 @@
                                             text-align: left;
                                         " border="1" id="example">
                                         <thead>
-                                            <tr>
+                                            <tr class="">
                                                 <th
                                                     v-for="(
                                                         col, key
                                                     ) in columnSequence"
                                                     :key="key"
-                                                    class="capitalize cursor-pointer text-center"
-                                                    @click="sortBy(col.name)" style="white-space:nowrap;">
-                                                    <span v-html="columnName(col)"></span>
-                                                    <span class="dataTables_filter"  v-if="fields.report_type !== 'order_details' && fields.report_type !== 'order_consumption_monitoring'">
+                                                    class="capitalize cursor-pointer text-center bg-primary text-white"
+                                                    @click="sortBy(col.name)">
+                                                    <div style="white-space:nowrap; text-wrap: nowrap; display:flex; padding: 5px 10px;">
+                                                        {{ columnNameNoSpace(col) }} &nbsp;
+                                                        <span class="dataTables_filter"  v-if="fields.report_type !== 'order_details' && fields.report_type !== 'order_consumption_monitoring'">
                                                         <i
                                                             :class="
                                                                 sort.field ===
@@ -3927,7 +3928,9 @@
                                                                     : 'las la-sort-amount-up'
                                                             "
                                                         ></i>
-                                                    </span>
+                                                        </span>
+                                                    </div>
+                                                    
                                                 </th>
                                             </tr>
                                         </thead>
@@ -3990,7 +3993,19 @@
 
                                                             </template>
                                                             <template v-else>
-                                                                <p>
+                                                                <a v-if="col.name === 'pi_no'" target="_blank" style="white-space:nowrap; text-wrap: nowrap; display:flex;cursor: pointer;" class="text-success" :href="base_url+'/merch/proforma_invoice/pi_report/'+d.pi_id">
+                                                                    {{ d[col.name] }}
+                                                                </a>
+                                                                <a v-else-if="col.name === 'order_code'" target="_blank" style="cursor: pointer" class="text-success" :href="base_url+'/merch/orders/costingView/'+d.order_id+'/view'">
+                                                                    {{ d[col.name] }}
+                                                                </a>
+                                                                <p v-else-if="col.name === 'pi_date' || col.name === 'stl_no'" style="white-space:nowrap; text-wrap: nowrap; display:flex;">
+                                                                    {{ d[col.name] }}
+                                                                </p>
+                                                                <a v-else-if="col.name === 'supplier'" class="text-black"data-toggle="tooltip" data-placement="top" title="" :data-original-title="d.supplier_full" style="white-space:nowrap; text-wrap: nowrap; display:flex;">
+                                                                    {{ d[col.name] }}
+                                                                </a>
+                                                                <p v-else>
                                                                     {{ d[col.name] }}
                                                                 </p>
                                                             </template>
@@ -5061,6 +5076,31 @@ export default {
                 encodeURIComponent(this.searchValue) +
                 "&export=excel";
         },
+        columnNameNoSpace(text){
+            if(text.name === 'month_year'){
+                return 'mon_yr';
+            }else if(text.name === 'cm'){
+                return 'CM';
+            }else if(text.name === 'smv'){
+                return 'SMV';
+            }else if(text.name === 'cad_review'){
+                return 'CAD Review';
+            }else if(text.name === 'cm_smv'){
+                return 'CM/SMV';
+            }else if(text.name === 'order_qty' && this.fields.report_type === 'pcd_incorrect'){
+                return 'QTY';
+            }else if(text.name === 'total_fob' && this.fields.report_type === 'pcd_incorrect'){
+                return 'FOB';
+            }else if(text.name === 'wash_cm' && this.fields.report_type === 'pcd_incorrect'){
+                return 'W_CM';
+            }else if(text.name === 'wash_type' && this.fields.report_type === 'pcd_incorrect'){
+                return 'W_Type';
+            }else if(text.name === 'style'){
+                return 'Style Number';
+            }else{
+                return text.name.replace(/(?:_)/g, " ");
+            }
+        },
         columnName(text) {
             if(text.name === 'month_year'){
                 return 'mon_yr';
@@ -5072,6 +5112,8 @@ export default {
                 return 'CM';
             }else if(text.name === 'smv'){
                 return 'SMV';
+            }else if(text.name === 'cad_review'){
+                return 'CAD Review';
             }else if(text.name === 'cm_smv'){
                 return 'CM/SMV';
             }else if(text.name === 'order_qty' && this.fields.report_type === 'pcd_incorrect'){

@@ -65,6 +65,8 @@
                                                         fields.report_type ==
                                                             'pi_details' ||
                                                         fields.report_type ==
+                                                            'pi_cad_review' ||
+                                                        fields.report_type ==
                                                             'shipment_schedule'
                                                             ? unit
                                                             : key ||
@@ -623,6 +625,8 @@
                                                 'order_po_details' &&
                                             fields.report_type !=
                                                 'pi_details' &&
+                                            fields.report_type !=
+                                                'pi_cad_review' &&
                                             fields.report_type != 'cutting_to_ship'
                                         "
                                     >
@@ -871,6 +875,7 @@
                                     fields.report_type !== 'tna' &&
                                     fields.report_type !== 'order_po_details'  &&
                                     fields.report_type !== 'pi_details' &&
+                                    fields.report_type !== 'pi_cad_review' &&
                                     fields.report_type !== 'sample' &&
                                     fields.report_type !== 'bom_monitoring' &&
                                     fields.report_type !== 'bom_monitoring_detail_report' &&
@@ -1076,6 +1081,7 @@ export default {
                 { key: "Production Status", value: "production_status" },
                 { key: "PO Cutting Sheet", value: "po_cutting_sheet" },
                 { key: "PI Details", value: "pi_details" },
+                { key: "PI CAD Review", value: "pi_cad_review" },
                 // { key: "Load Vs Capacity", value: "load_vs_capacity" },
                 { key: "Sample Status", value: "sample" },
                 { key: "TNA", value: "tna" },
@@ -1771,6 +1777,31 @@ export default {
                     { sl: 12, name: "pi_value" },
                     { sl: 13, name: "garments_qty" },
                     { sl: 14, name: "uom" },
+                ];
+            } else if (this.fields.report_type === "pi_cad_review") {
+                this.styleSection = true;
+                this.orderSection = true;
+                this.monthSection = true;
+                this.exFactoryDateSection = true;
+                this.styles = styles;
+                this.orders = orders;
+                this.fields.columns = [
+                    { sl: 1, name: "pi_no" },
+                    { sl: 2, name: "buyer" },
+                    { sl: 3, name: "supplier" },
+                    { sl: 4, name: "pi_date" },
+                    { sl: 5, name: "sales_contract" },
+                    { sl: 6, name: "file_no" },
+                    { sl: 7, name: "stl_no" },
+                    { sl: 8, name: "order_code" },
+                    { sl: 9, name: "item_category" },
+                    { sl: 10, name: "item_name" },
+                    { sl: 11, name: "pi_consumption" },
+                    { sl: 12, name: "cad_review" },
+                    { sl: 13, name: "pi_qty" },
+                    { sl: 14, name: "pi_value" },
+                    { sl: 15, name: "garments_qty" },
+                    { sl: 16, name: "uom" },
                 ];
             } else if (this.fields.report_type === "shipment_schedule") {
                 this.brandSection = true;

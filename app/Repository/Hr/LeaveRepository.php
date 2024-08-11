@@ -372,8 +372,11 @@ class LeaveRepository
 
         if(count($earned)>0){
             $bl->earned->total   = $earned->first()->total; 
-            // $bl->earned->enjoyed = $earned->first()->enjoyed; 
-            $bl->earned->enjoyed = $enjoyed->earned; 
+            if($enjoyed->earned == 0){
+                $bl->earned->enjoyed = $earned->first()->enjoyed;
+            }else{
+                $bl->earned->enjoyed = $enjoyed->earned; 
+            }
         }
 
         return $bl;

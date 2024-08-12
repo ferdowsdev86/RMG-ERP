@@ -854,10 +854,16 @@ class ReportBuilderController extends Controller
                 $order_year = $input['year'];
             }
         }
-
+        if(isset($input['unit_category']) && $input['unit_category'] == 'production'){
+            $unitName = 'a.prod_unit';
+        }else{
+            $unitName = 'a.unit_id';
+        }
+        
         $erpOrders = collect(DB::table('mr_order_entry as a')
                 ->select(
-                    'a.unit_id as unit',
+                    $unitName.' as unit',
+                    // 'a.unit_id as unit',
                     'a.unit_change_status','a.order_id',
                     'a.bom_status','a.costing_status',
                     'a.order_code as order_no',
@@ -906,7 +912,7 @@ class ReportBuilderController extends Controller
                 ->leftJoin('mr_order_bom_other_costing as bc', 'a.order_id', '=', 'bc.mr_order_entry_order_id')
                 // ->leftJoin('cm_sales_contract_order as sco', 'a.order_id', '=', 'sco.mr_order_entry_order_id')
                 // ->whereNotIn('a.order_code', $monthlyOracleOrders)
-                ->where('a.unit_id', '<>', 8)
+                ->where($unitName, '<>', 8)
                 ->where('a.order_qty', '>', 0)
                 // ->whereIn('a.order_type', [1,3])
                 // ->when(count($unit) > 0, function ($q) use ($unit) {
@@ -1944,6 +1950,11 @@ class ReportBuilderController extends Controller
             }
         }
         // dd($input);
+        if(isset($input['unit_category']) && $input['unit_category'] == 'production'){
+            $unitName = 'a.prod_unit';
+        }else{
+            $unitName = 'a.unit_id';
+        }
         $monthlyOrder = collect(DB::table('mr_order_entry as a')
                 ->select(
                     'a.order_id as erp_id',
@@ -1982,7 +1993,7 @@ class ReportBuilderController extends Controller
                 ->leftJoin('mr_season as b', 'a.mr_season_se_id', '=', 'b.se_id')
                 ->leftJoin('mr_style as c', 'a.mr_style_stl_id', '=', 'c.stl_id')
                 ->leftJoin('mr_buyer as d', 'a.mr_buyer_b_id', '=', 'd.b_id')
-                ->leftJoin('hr_unit as e', 'a.unit_id', '=', 'e.hr_unit_id')
+                ->leftJoin('hr_unit as e', $unitName, '=', 'e.hr_unit_id')
                 ->leftJoin('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
                 ->leftJoin('mr_order_bom_other_costing as bc', 'a.order_id', '=', 'bc.mr_order_entry_order_id')
                 ->when(count($unit) > 0, function ($q) use ($unit) {

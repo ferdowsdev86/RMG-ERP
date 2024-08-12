@@ -111,10 +111,14 @@ class DailyProductionController extends Controller
                 if ($request->production_date == Carbon::now()->format('Y-m-d')) {
                     $ignoreLines[] = 480;
                     $ignoreLines[] = 471;
+                    $ignoreLines[] = 431;
+                    $ignoreLines[] = 430;
                 }
                 if (!auth()->user()->hasPermissionTo('Special Production Entry', 'web')) {
                     $ignoreLines[] = 480;
                     $ignoreLines[] = 471;
+                    $ignoreLines[] = 431;
+                    $ignoreLines[] = 430;
                 }
 
                 $ignoreLines = array_unique($ignoreLines);
@@ -166,16 +170,16 @@ class DailyProductionController extends Controller
                                                 ->whereIn('t.hr_line_id', $lineIds);
 
                 $finishingData = DB::table('daily_productions as p')
-                ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id', 't.id')
-                ->select('p.id', 'p.hr_unit_id', 't.hr_line_id', 'p.stl_id', 'p.order_id',
-                 'p.mr_operation_type_id', 'p.po_id', 'p.clr_id', 'p.prod_qty', 'p.status',
-                 DB::raw("CONCAT_WS('-',t.hr_line_id, p.prod_unit_id, p.po_id, p.clr_id,
-                 p.mr_operation_type_id) as group_key"),DB::raw("CONCAT_WS('-',p.prod_unit_id, p.po_id, p.clr_id, p.mr_operation_type_id) as gkey"),
-                 'p.prod_date','p.prod_unit_id')
-                ->where('p.prod_date', '<=', $request->production_date)
-                ->whereIn('p.po_id', $poIds)
-                ->where('p.prod_unit_id', $request->unit_id)
-                ->where('mr_operation_type_id',3)->where('status','Out')->get();
+                                    ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id', 't.id')
+                                    ->select('p.id', 'p.hr_unit_id', 't.hr_line_id', 'p.stl_id', 'p.order_id',
+                                    'p.mr_operation_type_id', 'p.po_id', 'p.clr_id', 'p.prod_qty', 'p.status',
+                                    DB::raw("CONCAT_WS('-',t.hr_line_id, p.prod_unit_id, p.po_id, p.clr_id,
+                                    p.mr_operation_type_id) as group_key"),DB::raw("CONCAT_WS('-',p.prod_unit_id, p.po_id, p.clr_id, p.mr_operation_type_id) as gkey"),
+                                    'p.prod_date','p.prod_unit_id')
+                                    ->where('p.prod_date', '<=', $request->production_date)
+                                    ->whereIn('p.po_id', $poIds)
+                                    ->where('p.prod_unit_id', $request->unit_id)
+                                    ->where('mr_operation_type_id', Line::OPR_FINISHING)->where('status','Out')->get();
                 // dd($finishingData);
                 $sewing_wash_production_data = [];
                 if((int)$oprId == Line::OPR_FINISHING && $status == 'Out')

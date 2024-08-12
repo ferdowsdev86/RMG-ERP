@@ -1876,6 +1876,7 @@ class ReportBuilderController extends Controller
                     ->leftJoin('mr_cat_item as i', 'gid.mr_cat_item_id', 'i.id')
                     ->where('gi.id', $request->challan_id)
                     ->select('gid.mr_cat_item_id as value', 'i.item_name as label', 'gi.mr_cat_id')
+                    ->where('gid.mr_cat_item_id', '!=', NULL)
                     ->get()
                     ->unique('value')
                     ->values()

@@ -226,6 +226,8 @@ class DailyProductionListService extends BaseService
             if (!auth()->user()->hasPermissionTo('Special Production Entry', 'web')) {
                 $ignoreLines[] = 480;
                 $ignoreLines[] = 471;
+                $ignoreLines[] = 431;
+                $ignoreLines[] = 430;
             }
 
             foreach ($request['data'] as $key => $floorWise) {
@@ -287,9 +289,9 @@ class DailyProductionListService extends BaseService
                                     ->get()->groupBy('daily_production_id');
             $washableOrders = [];
             $sewing_wash_production_data = [];
-            if ((int)$oprId == 3 && $status == 'Out') {
+            if ((int)$oprId == LINE::OPR_FINISHING && $status == 'Out') {
                 $washableOrders = collect(DB::table('mr_order_operation_n_cost')
-                ->where('mr_operation_opr_id',9)
+                ->where('mr_operation_opr_id', LINE::OPR_WASH)
                 ->whereIn('mr_order_entry_order_id',collect($valueData)->pluck('order_id')->unique()->all())
                 ->pluck('mr_order_entry_order_id')
                 ->toArray())->unique()->all();
@@ -301,14 +303,14 @@ class DailyProductionListService extends BaseService
                                                   DB::raw("CONCAT_WS('-',p.prod_unit_id, p.po_id, p.clr_id, p.mr_operation_type_id) as group_key"))
                                                 ->where([['p.prod_date', '<=', $request['input']['production_date']],['p.prod_unit_id', $request['input']['unit_id']],['p.status','Out']])
                                                 ->whereIn('p.po_id', collect($valueData)->pluck('po_id')->unique()->all())
-                                                ->whereIn('p.mr_operation_type_id', [2,9,3])
+                                                ->whereIn('p.mr_operation_type_id', [LINE::OPR_SEWING, LINE::OPR_WASH, LINE::OPR_FINISHING])
                                                 ->get()
                                                 ->groupBy('group_key');
             }
 
             $finish_available_qty = [];
             foreach ($valueData as $key => $val) {
-                if ((int)$oprId == 3 && $status == 'Out') {
+                if ((int)$oprId == LINE::OPR_FINISHING && $status == 'Out') {
                     $fkey = $val['prod_unit_id'].'-'.$val['po_id'].'-'.$val['clr_id'].'-3';
                     if(isset($finish_available_qty[$fkey]))
                     {

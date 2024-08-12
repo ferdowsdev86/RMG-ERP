@@ -863,7 +863,8 @@ class ReportBuilderController extends Controller
         $erpOrders = collect(DB::table('mr_order_entry as a')
                 ->select(
                     $unitName.' as unit',
-                    // 'a.unit_id as unit',
+                    'a.unit_id as contract_unit',
+                    'a.prod_unit as production_unit',
                     'a.unit_change_status','a.order_id',
                     'a.bom_status','a.costing_status',
                     'a.order_code as order_no',
@@ -1043,6 +1044,8 @@ class ReportBuilderController extends Controller
             $q->unit = isset($units[$q->unit]) ? $units[$q->unit]['hr_unit_short_name'] : $q->unit;
             $q->unit_name = isset($units[$q->unit]) ? $units[$q->unit]['hr_unit_name'] : $q->unit;
             $q->unit_sort = $unitsSortingOrder[$q->unit] ?? 5;
+            $q->contract_unit = isset($units[$q->contract_unit]) ? $units[$q->contract_unit]['hr_unit_short_name'] : $q->contract_unit;
+            $q->production_unit = isset($units[$q->production_unit]) ? $units[$q->production_unit]['hr_unit_short_name'] : $q->production_unit;
             $q->buyer = isset($buyers[$q->buyer]) ? $buyers[$q->buyer]->b_shortname : $q->buyer;
             $q->buyer_name = isset($buyers[$q->buyer]) ? $buyers[$q->buyer]->b_name : $q->buyer;
             $q->brand = isset($brands[$q->brand]) ? $brands[$q->brand]->br_name : $q->brand;
@@ -1958,6 +1961,8 @@ class ReportBuilderController extends Controller
         $monthlyOrder = collect(DB::table('mr_order_entry as a')
                 ->select(
                     'a.order_id as erp_id',
+                    'a.unit_id as contract_unit',
+                    'a.prod_unit as production_unit',
                     'e.hr_unit_short_name as unit',
                     'a.order_code as order_no',
                     'a.order_qty',
@@ -2110,10 +2115,13 @@ class ReportBuilderController extends Controller
                 return null;
             })->filter();
         }
+        $units = unit_by_id();
         $unitsSortingOrder = ['MBM' => 1,'CEIL'=>2,'AQL'=>3,'GSL'=>4];
-        $monthlyOrder = collect($monthlyOrder)->map(function ($q, $k) use ($styleFob, $orderFob, $washCost, $poList, $mbmPoList, $input, $oracleOrdersFile,$sales_contact_info, $wash_types,$unitsSortingOrder) {
+        $monthlyOrder = collect($monthlyOrder)->map(function ($q, $k) use ($styleFob, $orderFob, $washCost, $poList, $mbmPoList, $input, $oracleOrdersFile,$sales_contact_info, $wash_types,$unitsSortingOrder, $units) {
             $q = (object) $q;
             $erp_file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
+            $q->contract_unit = isset($units[$q->contract_unit]) ? $units[$q->contract_unit]['hr_unit_short_name'] : $q->contract_unit;
+            $q->production_unit = isset($units[$q->production_unit]) ? $units[$q->production_unit]['hr_unit_short_name'] : $q->production_unit;
             $q->sales_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
             $q->file_no = !empty($erp_file_no)  ? $erp_file_no : $oracleOrdersFile[$q->order_id] ??'';
             // $q->file_no = $oracleOrdersFile[$q->order_id] ??'';

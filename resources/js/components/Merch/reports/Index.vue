@@ -1070,8 +1070,8 @@ export default {
             reportWiseColumn: [],
             getType: [
                 { key: "Style Details", value: "style_details" },
-                { key: "Capacity Utilization", value: "capacity_utilization" },
-                { key: "Capacity Utilization Production Unit Base", value: "capacity_utilization_prod_unit_base" },
+                { key: "Capacity Utilization Base On Contract", value: "capacity_utilization" },
+                { key: "Capacity Utilization", value: "capacity_utilization_prod_unit_base" },
                 // { key: "Order Reconciliation", value: "order_reconciliation" },
                 { key: "Order Details", value: "order_details" },
                 { key: "Order Consumption Monitoring", value: "order_consumption_monitoring" },

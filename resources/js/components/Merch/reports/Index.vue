@@ -736,7 +736,7 @@
                                 </div>
 
                             </div>
-
+                            
                             <!-- Start :: Year Input Box -->
                             <div
                                 class="form-group has-float-label select-search-group"
@@ -763,7 +763,7 @@
                             <!-- Start :: Ex Factory Date Input Box -->
                             <div class="row" v-if="exFactoryDateSection">
                                 <div class="col">
-                                    <div class="form-group has-float-label select-search-group" v-if="exFactoryDateSection">
+                                    <div class="form-group has-float-label select-search-group mb-1" v-if="exFactoryDateSection">
                                         <input type="date"
                                             v-model="fields.ex_factory_from"
                                             class="report_date datepicker form-control"
@@ -775,7 +775,7 @@
                                     </div>
                                 </div>
                                 <div class="col">
-                                    <div class="form-group has-float-label select-search-group" v-if="exFactoryDateSection">
+                                    <div class="form-group has-float-label select-search-group mb-1" v-if="exFactoryDateSection">
                                         <input type="date"
                                             v-model="fields.ex_factory_to"
                                             class="report_date datepicker form-control"
@@ -797,6 +797,21 @@
                                 />
                                 <label for="ex_factory_date">Ex Factory Date</label>
                             </div> -->
+
+                            <div v-if="unitCatFlag">
+                                <hr class="mt-2" style="margin-bottom:5px;" />
+                                Unit Base On
+                                <div class="form-inline mb-3">
+                                    <div class="custom-control custom-radio custom-control-inline">
+                                        <input type="radio" id="unit_base_on_production" class=" custom-control-input" v-model="fields.unit_category" value="production" />
+                                        <label class="custom-control-label cursor-pointer" for="unit_base_on_production"> Production</label>
+                                    </div>
+                                    <div class="custom-control custom-radio custom-control-inline" >
+                                        <input type="radio" id="unit_base_on_contract" class=" custom-control-input" v-model="fields.unit_category" value="contract"/>
+                                        <label class="custom-control-label cursor-pointer" for="unit_base_on_contract"> Contract</label>
+                                    </div>
+                                </div>
+                            </div>
                             <!-- End :: Ex Factory Date Input Box -->
                             <div class="form-group has-float-label select-search-group"
                                 v-if="(fields.report_type === 'order_details' && attributes.role === true)"
@@ -814,6 +829,7 @@
                                 </v-select>
                                 <label for="file_no">File No.</label>
                             </div>
+
                             <!-- Start :: Commercial Export Dates -->
                             <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'sales_turnover'">
                                 <v-select v-model="export_dates_checked" multiple @input="setExportSearchDates"
@@ -986,6 +1002,7 @@ export default {
             exFactoryDateSection: false,
             columnSection: true,
             poSection: false,
+            unitCatFlag: false,
             showAttributes: {
                 unit: { show: false },
                 buyer: { show: false },
@@ -1035,6 +1052,7 @@ export default {
                 tna_template: "",
                 range_type: 'po',
                 monitoring_type: null,
+                unit_category: 'production',
                 export_search_dates:[],
                 columns: [
                     { sl: 1, name: "buyer" },
@@ -1495,6 +1513,7 @@ export default {
             this.garmentTypeSection = false;
             this.exFactoryDateSection = false;
             this.poSection = false;
+            this.unitCatFlag = false;
             this.multipleOrderSection = false;
 
             this.fields.unit = [];
@@ -1581,6 +1600,7 @@ export default {
                 ];
                 this.getDependentData("buyer");
             } else if (this.fields.report_type === "order_details") {
+                this.unitCatFlag = true;
                 this.brandSection = true;
                 this.styleSection = true;
                 this.orderSection = true;
@@ -1727,6 +1747,7 @@ export default {
                     { sl: 18, name: "sah" },
                 ];
             } else if (this.fields.report_type === "order_po_details") {
+                this.unitCatFlag = true;
                 this.brandSection = true;
                 this.styleSection = true;
                 this.orderSection = true;

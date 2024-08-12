@@ -179,6 +179,7 @@ class FocTrackingController extends Controller
                 $order_id = DB::table('mr_order_entry')->insertGetId([
                     'order_code' => $order_code ?? null,
                     'unit_id' => $request->unit ?? null,
+                    'prod_unit' => $request->unit ?? null,
                     'mr_buyer_b_id' => $request->buyer ?? null,
                     'mr_style_stl_id' => $style->stl_id ?? null,
                     'created_by' => auth()->user()->id,

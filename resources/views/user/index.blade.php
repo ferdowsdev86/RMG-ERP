@@ -370,7 +370,7 @@
                                                       </a>
                                                     </div>
                                                     <div class="col-sm-25  ml-4 mr-0">
-                                                      <a href="{{ url('merch/reports/builder?report_type=capacity_utilization') }}">
+                                                      <a href="{{ url('merch/reports/builder?report_type=capacity_utilization_prod_unit_base') }}">
                                                         <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                                           <div class="feature-i-small iq-bg-success d-block mauto">
                                                             <i class="las la-balance-scale"></i>
@@ -910,7 +910,7 @@
                                         </div>
                                         @if($user->can('Capacity Utilization'))
                                         <div class="col-sm-25 ml-4 mr-0">
-                                          <a href="{{ url('merch/reports/builder?report_type=capacity_utilization') }}">
+                                          <a href="{{ url('merch/reports/builder?report_type=capacity_utilization_prod_unit_base') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                               <div class="feature-i-small iq-bg-info d-block mauto">
                                                 <i class="las la-balance-scale"></i>

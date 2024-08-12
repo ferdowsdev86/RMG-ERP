@@ -209,7 +209,7 @@
         <!-- End :: Po Cutting Sheet Report -->
 
         <!-- Start :: Capacity Utilization Report ()-->
-        <div v-else-if="fields.report_type === 'capacity_utilization'">
+        <div v-else-if="fields.report_type === 'capacity_utilization' || fields.report_type === 'capacity_utilization_prod_unit_base'">
             <div class="row" v-if="loader">
                 <div class="col">
                     <div class="panel">
@@ -5272,7 +5272,8 @@ export default {
                 buyer: buyer_ids,
                 month_year: month_year,
                 from_month: this.fields.from_month,
-                to_month: this.fields.to_month
+                to_month: this.fields.to_month,
+                unit_category: this.fields.unit_category
             };
             this.orderDetailsModal = true;
         },

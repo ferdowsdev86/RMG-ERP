@@ -245,7 +245,7 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
-            } elseif ($input['report_type'] == 'capacity_utilization') {
+            } elseif ($input['report_type'] == 'capacity_utilization' || $input['report_type'] == 'capacity_utilization_prod_unit_base') {
                 $data = $this->capacityUtilizationReport($input);
                 $result['input'] = $input;
                 $result['data'] = $data;
@@ -384,7 +384,7 @@ class ReportBuilderController extends Controller
             // dd(count($result['total_order']));
 
             $urldata = http_build_query($input) . "\n";
-            if (!in_array($input['report_type'], ['capacity_utilization', 'tna', 'shipment_plan'])) {
+            if (!in_array($input['report_type'], ['capacity_utilization', 'capacity_utilization_prod_unit_base', 'tna', 'shipment_plan'])) {
                 $input['columns'] = collect($input['columns'])->sortBy('sl');
             }
             $result['data'] = $getData;
@@ -3074,20 +3074,25 @@ class ReportBuilderController extends Controller
             '6' => 'Jun', '7' => 'Jul', '8' => 'Aug', '9' => 'Sep', '10' => 'Oct',
             '11' => 'Nov', '12' => 'Dec'
         ];
-
+        if(isset($input['unit_category']) && $input['unit_category'] == 'production'){
+            $unitName = 'a.prod_unit';
+        }else{
+            $unitName = 'a.unit_id';
+        }
+        
         // Fetch and process orders
         $mornthYear = DB::table('mr_order_entry as a')
             ->select(
-                'a.order_id', 'a.order_month', 'a.order_year', 'a.unit_id', 'a.order_qty', 's.stl_smv',
+                'a.order_id', 'a.order_month', 'a.order_year', $unitName.' as unit_id', 'a.order_qty', 's.stl_smv',
                 'a.mr_buyer_b_id as b_id', 'a.order_code as order_no',
                 DB::raw('(s.stl_smv * a.order_qty) / 60 as order_sah')
             )
             ->join('mr_style as s', 'a.mr_style_stl_id', '=', 's.stl_id')
             ->whereBetween(DB::raw("CONCAT(a.order_year, '-', LPAD(a.order_month, 2, '0'))"), [$fromMonYear, $toMonYear])
-            ->where('a.unit_id', '<>', 8)
+            ->where($unitName, '<>', 8)
             ->where('a.order_qty', '>', 0)
             ->whereIn('a.order_type', [1, 3, 5])
-            ->orderBy('a.unit_id')
+            ->orderBy($unitName)
             ->orderBy('a.mr_buyer_b_id')
             ->orderByDesc('a.order_year')
             ->orderByDesc('a.order_month')
@@ -3099,7 +3104,7 @@ class ReportBuilderController extends Controller
                 $order->qty_status = $orderHistory->has($order->order_id) ? 1 : 0;
                 return $order;
             });
-
+        
         $months = [];
         if(date('Y-m', strtotime($fromDate)) == date('Y-m', strtotime($toDate))){
             $months[] = date('M-Y', strtotime($fromDate));
@@ -4603,6 +4608,11 @@ class ReportBuilderController extends Controller
             $buyer = buyer_by_id();
             $garmentType = garment_type_by_id();
             $productType = product_type_by_id();
+            if(isset($input['unit_category']) && $input['unit_category'] == 'production'){
+                $unitName = 'a.prod_unit';
+            }else{
+                $unitName = 'a.unit_id';
+            }
             $queryOrders = DB::table('mr_order_entry as a')
                 ->select(
                     // 'e.hr_unit_short_name as unit',
@@ -4620,7 +4630,8 @@ class ReportBuilderController extends Controller
                     'a.pcd as pcd_date',
                     'a.order_month',
                     'a.order_year',
-                    'a.unit_id',
+                    //'a.unit_id',
+                    $unitName.' as unit_id',
                     DB::raw('substring(a.order_year,3,2) as year'),
                     'a.order_id',
                     'c.stl_id', 'a.mr_buyer_b_id as b_id','c.prd_type_id', 'c.gmt_id',
@@ -4632,12 +4643,12 @@ class ReportBuilderController extends Controller
                 // ->leftJoin('hr_unit as e', 'a.unit_id', '=', 'e.hr_unit_id')
                 // ->leftJoin('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
                 // ->leftJoin('mr_order_bom_other_costing as bc', 'a.order_id', '=', 'bc.mr_order_entry_order_id')
-                ->where('a.unit_id', '<>', 8)
+                ->where($unitName, '<>', 8)
                 ->whereIn('a.order_type', [1,3,5])
                 ->where('a.order_qty', '>', 0)
-                ->when(count($unit) > 0, function ($q) use ($unitIds) {
+                ->when(count($unit) > 0, function ($q) use ($unitIds, $unitName) {
                     // $q->whereIn('e.hr_unit_short_name', $unit);
-                    $q->whereIn('a.unit_id', $unitIds);
+                    $q->whereIn($unitName, $unitIds);
                 })
                 ->when(count($buyer_id) > 0, function ($q) use ($buyer_id) {
                     $q->whereIn('a.mr_buyer_b_id', $buyer_id);
@@ -4660,7 +4671,7 @@ class ReportBuilderController extends Controller
                 }
 
             }
-            $queryOrders->orderBy('a.unit_id', 'asc')
+            $queryOrders->orderBy($unitName, 'asc')
                 ->orderBy('a.mr_buyer_b_id', 'asc')
                 ->orderBy('a.order_year', 'desc')
                 ->orderBy('a.order_month', 'desc');

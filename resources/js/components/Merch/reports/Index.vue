@@ -239,7 +239,7 @@
                         <!-- Start :: Available Columns Checkbox -->
                         <div class="report_format_section">
                             <hr />
-                            <div v-if="fields.report_type === 'capacity_utilization'">
+                            <div v-if="fields.report_type === 'capacity_utilization' || fields.report_type === 'capacity_utilization_prod_unit_base'">
 
                                 <div class="row" id="range-form">
                                     <div class="col">
@@ -868,9 +868,9 @@
                                 v-if="
                                     columnSection &&
                                     fields.report_type !== 'po_cutting_sheet' &&
-                                    fields.report_type !==
-                                        'capacity_utilization' && fields.report_type !==
-                                        'shipment_plan' &&
+                                    fields.report_type !== 'capacity_utilization' && 
+                                    fields.report_type !== 'capacity_utilization_prod_unit_base' && 
+                                    fields.report_type !== 'shipment_plan' &&
                                     fields.report_type !== 'load_vs_capacity' &&
                                     fields.report_type !== 'tna' &&
                                     fields.report_type !== 'order_po_details'  &&
@@ -1071,6 +1071,7 @@ export default {
             getType: [
                 { key: "Style Details", value: "style_details" },
                 { key: "Capacity Utilization", value: "capacity_utilization" },
+                { key: "Capacity Utilization Production Unit Base", value: "capacity_utilization_prod_unit_base" },
                 // { key: "Order Reconciliation", value: "order_reconciliation" },
                 { key: "Order Details", value: "order_details" },
                 { key: "Order Consumption Monitoring", value: "order_consumption_monitoring" },
@@ -1522,7 +1523,12 @@ export default {
 
             if (this.fields.report_type === "load_vs_capacity") {
                 this.yearSection = true;
-            } else if (this.fields.report_type === "capacity_utilization") {
+            } else if (this.fields.report_type === "capacity_utilization" || this.fields.report_type === 'capacity_utilization_prod_unit_base') {
+                if(this.fields.report_type === 'capacity_utilization_prod_unit_base'){
+                    this.fields.unit_category = 'production';
+                }else{
+                    this.fields.unit_category = 'contract';
+                }
                 this.fields.columns = [];
                 this.fields.from_month = this.attributes.fromMonYear;
                 this.fields.to_month = this.attributes.toMonYear;
@@ -2044,7 +2050,7 @@ export default {
         ) {
             this.fields.report_type = this.attributes.input.report_type;
             this.reportChange();
-            if(this.fields.report_type === 'capacity_utilization'){
+            if(this.fields.report_type === 'capacity_utilization' || this.fields.report_type === 'capacity_utilization_prod_unit_base'){
                 this.filter();
             }
             // console.log(this.fields);

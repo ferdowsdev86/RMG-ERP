@@ -160,57 +160,60 @@
                                        <!--                            @contextmenu.prevent="openAction(row_index)"-->
                                        <!--                            @click="closeAction"-->
                                         <template v-else>
+                                            <template v-if="options.responseData.length > 0">
+                                                <tr v-for="(row, row_index) in options.responseData" :key="row_index">
+                                                    <td class="text-center"
+                                                        v-for="(column, column_index) in options.columns"
+                                                        v-if="column.isVisible"
+                                                        :key="column_index">
+                                                        <template v-if="column.type === 'sl'">
+                                                            {{ (parseInt(row_index) + parseInt(1)) }}
+                                                        </template>
+                                                        <template v-else-if="column.type === 'text'">
+                                                            {{ row[column.key] }}
+                                                        </template>
+                                                        <template v-else-if="column.type === 'link'">
+                                                            <a :href="column.url">{{ row[column.key] }}</a>
+                                                        </template>
+                                                        <template v-else-if="column.type === 'object'">
+                                                            {{ column.modifier(row[column.key], row) }}
+                                                        </template>
+                                                        <template v-else-if="column.type === 'component'">
+                                                            <component
+                                                                :is="column.componentName"
+                                                                :value="row[column.key]"
+                                                                :item="row"
+                                                            />
+                                                        </template>
+                                                        <template v-else-if="column.type === 'action'">
+                                                            <component
+                                                                :is="column.componentName"
+                                                                :item="row"
+                                                                :value="row[column.key]"
+                                                                :row_index="row_index"
+                                                            />
+                                                        </template>
+                                                        <template v-else-if="column.type === 'custom-html'">
+                                                        <span :class="column.className"
+                                                            v-html="column.modifier(row[column.key], row)"></span>
+                                                        </template>
+
+                                                        <template v-else-if="column.type === 'button'">
+                                                            <a
+                                                                style="color: #3490dc"
+                                                                @click="receive_qty(row)"
+                                                            >{{ row[column.key] }}</a
+                                                            >
+                                                        </template>
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                            
                                             <template v-if="records.length > 0">
                                                 <tr v-for="record in records">
                                                     <td class="text-center" style="background: #fefed2; padding: 10px 8px;" :colspan="options.columns.length" v-html="record"></td>
                                                 </tr>
                                             </template>
-                                            <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index">
-                                                <td class="text-center"
-                                                    v-for="(column, column_index) in options.columns"
-                                                    v-if="column.isVisible"
-                                                    :key="column_index">
-                                                    <template v-if="column.type === 'sl'">
-                                                        {{ (parseInt(row_index) + parseInt(1)) }}
-                                                    </template>
-                                                    <template v-else-if="column.type === 'text'">
-                                                        {{ row[column.key] }}
-                                                    </template>
-                                                    <template v-else-if="column.type === 'link'">
-                                                        <a :href="column.url">{{ row[column.key] }}</a>
-                                                    </template>
-                                                    <template v-else-if="column.type === 'object'">
-                                                        {{ column.modifier(row[column.key], row) }}
-                                                    </template>
-                                                    <template v-else-if="column.type === 'component'">
-                                                        <component
-                                                            :is="column.componentName"
-                                                            :value="row[column.key]"
-                                                            :item="row"
-                                                        />
-                                                    </template>
-                                                    <template v-else-if="column.type === 'action'">
-                                                        <component
-                                                            :is="column.componentName"
-                                                            :item="row"
-                                                            :value="row[column.key]"
-                                                            :row_index="row_index"
-                                                        />
-                                                    </template>
-                                                    <template v-else-if="column.type === 'custom-html'">
-                                                    <span :class="column.className"
-                                                        v-html="column.modifier(row[column.key], row)"></span>
-                                                    </template>
-
-                                                    <template v-else-if="column.type === 'button'">
-                                                        <a
-                                                            style="color: #3490dc"
-                                                            @click="receive_qty(row)"
-                                                        >{{ row[column.key] }}</a
-                                                        >
-                                                    </template>
-                                                </td>
-                                            </tr>
                                         </template>
                                        
                                        </tbody>

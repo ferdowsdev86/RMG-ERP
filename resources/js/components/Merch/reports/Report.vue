@@ -295,16 +295,10 @@
                                         class="col-sm-6"
                                         style="width: 50%; float: left"
                                     >
-                                        <h4
-                                            style="
-                                                margin: 4px 10px;
-                                                font-weight: bold;
-                                                text-align: center;
-                                                text-transform: capitalize;
-                                            "
-                                        >
-                                            {{ reportName }} Report
-                                        </h4>
+                                        <h4 v-if="fields.report_type == 'capacity_utilization_prod_unit_base'" style="margin: 4px 10px; font-weight: bold; text-align: center; text-transform: capitalize;"
+                                        >Capacity Utilization Report </h4>
+                                        <h4 v-else style="margin: 4px 10px; font-weight: bold; text-align: center; text-transform: capitalize;"
+                                        >Capacity Utilization Base On Contract Report </h4>
                                     </div>
                                 </div>
                                 <h6

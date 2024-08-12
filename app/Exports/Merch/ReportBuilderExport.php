@@ -30,7 +30,7 @@ class ReportBuilderExport implements FromView, WithHeadingRow,ShouldAutoSize,Wit
 
         if ($this->page_type == 'report_builder' && $fields['input']['report_type'] == "po_cutting_sheet") {
             return view('merch.reports.po-cutting-sheet-excel', $fields);
-        } else if ($this->page_type == 'report_builder' && $fields['input']['report_type'] == "capacity_utilization") {
+        } else if ($this->page_type == 'report_builder' && ($fields['input']['report_type'] == "capacity_utilization" || $fields['input']['report_type'] == "capacity_utilization_prod_unit_base")) {
             return view('merch.reports.capacity-utilization-excel', $fields);
         } else if ($this->page_type == 'report_builder' && $fields['input']['report_type'] == "cutting_to_ship") {
             return view('merch.reports.cutting_to_ship_excel', $fields);

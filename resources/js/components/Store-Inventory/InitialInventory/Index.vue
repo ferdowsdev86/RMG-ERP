@@ -548,7 +548,7 @@
                                                                                             <div class="row sticky-top2 pt-0">
                                                                                                 <div class="col-md-4 col-sm-4 px-1 py-0 pb-3">
                                                                                                     <div class="form-group has-required has-float-label">
-                                                                                                        <v-select v-model="color.clr_id" @input="setColorName" :id="`clr_id_${k}`" :options="data.colors" label="clr_name" :reduce="color=>color.clr_id" placeholder="Select Color">
+                                                                                                        <v-select v-model="color.clr_id" @input="setColorName" :id="`clr_id_${k}`" :options="data.colors" label="label" :reduce="color=>color.clr_id" placeholder="Select Color">
 
                                                                                                         </v-select>
                                                                                                         <label :for="`clr_id_${k}`">Color</label>

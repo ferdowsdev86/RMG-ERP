@@ -1928,11 +1928,13 @@ export default {
 
         },
         setColorName(){
-            this.colors[this.color_index].clr_name = this.data.colors.filter((clr) => {
-                    return (
-                        parseInt(clr.clr_id) == parseInt( this.colors[this.color_index].clr_id)
-                    );
-                })[0].clr_name;
+            let color = this.data.colors.filter((clr) => {
+                return (
+                    parseInt(clr.clr_id) == parseInt( this.colors[this.color_index].clr_id)
+                );
+            })[0];
+
+            this.colors[this.color_index].clr_name = color.clr_name + '(' + color.clr_addt_name + ')';
         },
         setWidth()
         {

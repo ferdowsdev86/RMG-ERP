@@ -50,8 +50,8 @@ class InitialInventoryController extends Controller
         $data['supplier'] = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
         $data['uom'] = collect(uom_by_id())->pluck('measurement_short_name', 'id');
         $data['colors'] = DB::table('mr_material_color')->where('status', 1)->get()->map(function ($color) {
-            $color->label = $color->clr_name . ' | ' . $color->clr_code . ' | ' . $color->clr_addt_name;
-            $color->label = str_replace(' |  | ', ' | ', $color->label);
+            $color->label = $color->clr_name . ' | ' . $color->clr_addt_name;
+            // $color->label = str_replace(' |  | ', ' | ', $color->label);
             $color->label = trim($color->label, ' | ');
 
             return $color;

@@ -52,6 +52,7 @@
                                             || fields.report_type === 'consignment_import_monitoring'
                                             || fields.report_type === 'export_elc_monitoring'
                                             || fields.report_type === 'import_payment_monitoring'
+
                                         "
                                         v-model="fields.file_no"
                                         multiple
@@ -82,7 +83,7 @@
                                         >
                                     </v-select>
                                     <v-select
-                                        v-else-if="fields.report_type === 'proceeds_realization_certificate' || fields.report_type === 'file_wise_export_monitoring' || fields.report_type === 'file_wise_import_monitoring' || fields.report_type === 'file_wise_sales_contract_monitoring' || fields.report_type === 'cash_incentive_monitoring'"
+                                        v-else-if="fields.report_type === 'proceeds_realization_certificate' || fields.report_type === 'file_wise_export_monitoring' || fields.report_type === 'file_wise_import_monitoring' || fields.report_type === 'file_wise_sales_contract_monitoring' || fields.report_type === 'cash_incentive_monitoring' || fields.report_type === 'import_export_performance'"
                                         v-model="fields.file_id"
                                         :options="attributes.erp_files"
                                         label="file_no"
@@ -198,6 +199,7 @@
                                  && fields.report_type !== 'file_wise_import_monitoring'
                                  && fields.report_type !== 'cash_incentive_monitoring'
                                  && fields.report_type !== 'sales_contract_monitoring'
+                                 && fields.report_type !== 'import_export_performance'
                             "
                         >
                             <div class="col-sm-3">
@@ -666,6 +668,7 @@
                                  && fields.report_type !== 'sales_contract_monitoring'
                                  && fields.report_type !== 'export_elc_monitoring'
                                  && fields.report_type !== 'import_payment_monitoring'
+                                 && fields.report_type !== 'import_export_performance'
                                 "
                             >
                                 <div class="col">
@@ -1365,6 +1368,7 @@ export default {
                 { key: "PO Wise Ex-Fty", value: "po_wise_ex_fty" },
                 { key: "PO Wise Ex-BD", value: "po_wise_ex_bd" },
                 { key: "Cash Incentive Monitoring", value: "cash_incentive_monitoring" },
+                { key: "Import & Export Performance ", value: "import_export_performance" },
                 // { key: "Export Bill Receive Summary", value: "export_bill_receive_summary" },
                 { key: "Bank Advise Monitoring", value: "bank_advise_monitoring" },
                 { key: "Fund Position Summary", value: "fund_position_summary" },
@@ -1790,6 +1794,8 @@ export default {
             } else if (this.fields.report_type === "import_bill_due_summary") {
                 this.columnSection = false;
                 this.supplierSection = true;
+            } else if (this.fields.report_type === "import_export_performance") {
+                this.columnSection = false;
             } else if (
                 this.fields.report_type === "export_bill_receive_summary"
             ) {

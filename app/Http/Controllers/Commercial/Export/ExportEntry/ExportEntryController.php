@@ -305,6 +305,7 @@ class ExportEntryController extends Controller
                 'notify_party_contact_id' => rtrim(implode(',', $request->notify_party_contact_id), ','),
                 'created_by' => auth()->user()->id,
                 'created_at' => date('Y-m-d H:i:s'),
+                'lsa_status' => count($request->po_list) > 0 ? (collect($request->po_list)->where('lsa_status','LSA')->count() > 0 ? 1 : 0) : 0
             ])->all();
             $export = ExportMaster::create($collection);
             if ($export) {
@@ -315,7 +316,7 @@ class ExportEntryController extends Controller
                             "po_id", "po_no", "order_id", "order_no", "n_n_weight", "upx", "upx_uom", "order_uom",
                             "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item","hs_code_id", "cnt_name",
                             "size_list","size_group","stl_no","clr_name","packing_data","packing_size","packing_length","lock_status","index",
-                            "price_status","qty_changed","old_price","rand_code","actual_qty","packing_data"
+                            "price_status","qty_changed","old_price","rand_code","actual_qty","packing_data","lsa_status"
                         ])->merge([
                             "export_master_id" => $export->id,
                             'mr_purchase_order_id' => $po['po_id'],
@@ -495,7 +496,7 @@ class ExportEntryController extends Controller
             epo.carton_qty, epo.value, epo.gs_unit_price as gs_upx, epo.gs_value, epo.type, epo.clr_code, epo.size, epo.hs_code_id, epo.fabric_code,epo.lot_no,
             epo.mon, epo.cat_no, epo.ware_id, epo.production_unit_id as unit_id,epo.old_inv_qty,epo.lock_status,
             epo.discount_amount,c.cnt_name,st.stl_no,m.clr_name,po.selling_fob,epo.fabric_description,epo.garment_description,epo.delivery_id,
-            epo.material_group,epo.inr,epo.sl_no,epo.tc_status,epo.custom_price,epo.pk_status")
+            epo.material_group,epo.inr,epo.sl_no,epo.tc_status,epo.custom_price,epo.pk_status,o.lsa_status")
             ->join('mr_purchase_order as po', 'epo.mr_purchase_order_id', '=', 'po.po_id')
             ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
             ->join('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
@@ -638,6 +639,7 @@ class ExportEntryController extends Controller
                     'notify_party_contact_id' => rtrim(implode(',', $request->notify_party_contact_id), ','),
                     'updated_by' => auth()->user()->id,
                     'updated_at' => date('Y-m-d H:i:s'),
+                    'lsa_status' => count($request->po_list) > 0 ? (collect($request->po_list)->where('lsa_status','LSA')->count() > 0 ? 1 : 0) : 0
                 ])->all();
 
                 // $export_old_po = collect($export->export_po)->pluck('mr_purchase_order_id')->all();
@@ -658,7 +660,7 @@ class ExportEntryController extends Controller
                                         "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item",
                                          "hs_code_id", "qty_changed", "cnt_name","size_list","size_group","stl_no","clr_name",
                                          "packing_data","packing_size","packing_length","lock_status","index","price_status","qty_changed","selling_fob","old_price",
-                                         "rand_code","actual_qty"
+                                         "rand_code","actual_qty","lsa_status"
                                     ])->merge([
                                         // 'dept_no_isd' => $po['isd'],
                                         'net_net_weight' => $po['n_n_weight'],
@@ -2453,7 +2455,7 @@ class ExportEntryController extends Controller
                 $q->where('po.po_no', "LIKE", "%{$search_text}%")->orWhere('st.stl_no', "LIKE", "%{$search_text}%");
             })
             ->where([['po.export_status', '<>',1],['po.sent_commercial',1]])
-            ->select('po.po_id', DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(CONCAT(po.po_no,' | ',o.order_code),' | ',st.stl_no),' | ',c.cnt_name),' | ',m.clr_name),' | ',po.po_qty) as po_no"),'e.id as contract_id')
+            ->select('po.po_id', DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(CONCAT(po.po_no,' | ',o.order_code),' | ',st.stl_no),' | ',c.cnt_name),' | ',m.clr_name),' | ',po.po_qty) as po_no"),'e.id as contract_id','o.lsa_status')
             ->orderBy('po.po_id', 'asc')
             ->get();
 
@@ -2471,7 +2473,7 @@ class ExportEntryController extends Controller
             ->when($type == 3,function($q){
                 $q->where('ord.order_type',5);//5=SMS
             })
-            ->select('po.po_id','ord.order_id', DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(CONCAT(po.po_no,' | ',ord.order_code),' | ',st.stl_no),' | ',c.cnt_name),' | ',m.clr_name),' | ',po.po_qty) as po_no")
+            ->select('po.po_id','ord.order_id', DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(CONCAT(po.po_no,' | ',ord.order_code),' | ',st.stl_no),' | ',c.cnt_name),' | ',m.clr_name),' | ',po.po_qty) as po_no"),'ord.lsa_status'
             )
             ->orderBy('po.po_id', 'asc')
             ->get();
@@ -2625,7 +2627,7 @@ class ExportEntryController extends Controller
                     'po.net_weight', 'po.net_net_weight', 'c.cnt_name','st.stl_id','st.stl_no','m.clr_name',
                     'e.buyer_id as mr_buyer_b_id','po.material_group','po.po_type',
                     DB::raw("(CASE WHEN po.po_type= 'regular' THEN m.clr_code ELSE po.remarks END) as clr_code"),
-                    'po.re_cycle_flag','po.lot_no'
+                    'po.re_cycle_flag','po.lot_no','o.lsa_status'
                 )
                 ->orderBy('po.po_id')
                 ->get();
@@ -2645,7 +2647,7 @@ class ExportEntryController extends Controller
                 'sc.mr_buyer_b_id', 'ord.order_id', 'ord.order_code','po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
                 'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','o.stl_id','st.stl_no','m.clr_name',
                 'o.cm_sales_contract_amend_id','po.material_group','po.po_type', DB::raw("(CASE WHEN po.po_type= 'regular' THEN m.clr_code ELSE po.remarks END) as clr_code"),
-                'po.re_cycle_flag','po.lot_no'
+                'po.re_cycle_flag','po.lot_no','o.lsa_status'
             )
             ->when($type == 3,function($q){
                 $q->where('ord.order_type',5);//5=SMS
@@ -2777,6 +2779,7 @@ class ExportEntryController extends Controller
                 $po = new stdClass;
                 $po->rand_code = date('YmdHis').$key.rand(111,999);
                 $po->po_id = $p->po_id;
+                $po->lsa_status = $p->lsa_status;
                 $po->po_no = $p->po_no;
                 $po->order_id = $p->order_id;
                 $po->order_no = $p->order_code;

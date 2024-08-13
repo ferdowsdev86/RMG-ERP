@@ -49,7 +49,14 @@ class InitialInventoryController extends Controller
     {
         $data['supplier'] = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
         $data['uom'] = collect(uom_by_id())->pluck('measurement_short_name', 'id');
-        $data['colors'] = DB::table('mr_material_color')->where('status', 1)->get();
+        $data['colors'] = DB::table('mr_material_color')->where('status', 1)->get()->map(function ($color) {
+            $color->label = $color->clr_name . ' | ' . $color->clr_code . ' | ' . $color->clr_addt_name;
+            $color->label = str_replace(' |  | ', ' | ', $color->label);
+            $color->label = trim($color->label, ' | ');
+
+            return $color;
+        });
+
         $data['received_by_gate_in_id'] = DB::table('mbm_store_inventory.st_inspection_fabric as sif')
                                             ->selectRaw('sim.gi_id, ROUND(SUM(sif.inv_yds), 2) as total_inv_yds')
                                             ->leftJoin('mbm_store_inventory.st_inspection_master as sim', 'sim.id', '=', 'sif.inspection_id')

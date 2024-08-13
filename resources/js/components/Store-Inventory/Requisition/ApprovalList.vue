@@ -195,10 +195,10 @@
                                                         <th class="vertical-align" width="80">Width</th>
                                                         <th class="vertical-align" width="80">Require Garment</th>
                                                         <th class="vertical-align" width="80">
-                                                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Consumption">PI Consumption</a>
+                                                            PI Consumption
                                                         </th>
                                                         <th class="vertical-align" width="80">
-                                                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Consumption">Approval Consumption</a>
+                                                            Approval Consumption
                                                         </th>
                                                         <th class="vertical-align" width="80">Required Yds</th>
                                                         <th class="vertical-align" width="100">Requisition Yds</th>
@@ -601,6 +601,7 @@
             requisitionUpdate(){
                 let count = 0;
                 let msg = '';
+                let qty = 0;
                 Object.values(this.requisition_data.details).forEach((item) => {
                     // console.log(parseFloat(item.approved_consumption))
                     if(parseFloat(item.approved_consumption) == 0)
@@ -608,8 +609,12 @@
                         msg = 'Approval Consumption can not be null/empty';
                         count++;
                     }
+                    qty += item.qty;
                 });
-                
+                if(parseInt(qty) == 0){
+                    count = 1;
+                    msg = 'Requisition Quantity can not be null';
+                }
                 if(count === 0)
                 {
                     $('.app-loader').show();

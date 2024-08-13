@@ -161,6 +161,11 @@
                 <ImportPaymentMonitoring  :item="getData.data" :fields="fields" />
             </div>
             <!-- End :: Import Due Summary Report -->
+            <!-- Start :: Import Export Performance Report -->
+            <div v-if="fields.report_type === 'import_export_performance'">
+                <ImportExportPerformance  :item="getData.data" :fields="fields" />
+            </div>
+            <!-- End :: Import Export Performance Report -->
 
             <!-- Start :: Contract Monitoring Report -->
             <div v-else-if="fields.report_type === 'sales_contract_monitoring'">
@@ -4247,6 +4252,7 @@ import ConsignmentMonitoringReportAir from "./ConsignmentMonitoringReportAir.vue
 import ExportElcDetailsReport from "./ExportElcDetailsReport.vue";
 import ExportPRCDetailsReport from "./ExportPRCDetailsReport.vue";
 import ImportPaymentMonitoring from "./ImportPaymentMonitoring.vue";
+import ImportExportPerformance from "./ImportExportPerformance.vue";
 // import { xhrReq } from "../../../http";
 
 export default {
@@ -4270,7 +4276,7 @@ export default {
         BFDetailsReport,
         ExportMonitoringDetailsReport,
         ExportElcDetailsReport,
-        ExportPRCDetailsReport,ImportPaymentMonitoring
+        ExportPRCDetailsReport,ImportPaymentMonitoring,ImportExportPerformance
     },
     data() {
         return {
@@ -4340,7 +4346,8 @@ export default {
                 'export_prc',
                 'export_elc_monitoring',
                 'erp_oracle_export_monitoring',
-                'import_payment_monitoring'
+                'import_payment_monitoring',
+                'import_export_performance'
             ],
             previous_balance: 0,
             current_balance: 0,

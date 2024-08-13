@@ -201,7 +201,7 @@
                                                                     <td style="font-size: 10px;white-space: nowrap;">{{ b }}</td>
                                                                     <td style="font-size: 10px;white-space: nowrap;">{{ buyer[0].item }}</td>
                                                                     <td style="white-space: nowrap;font-size: 10px;overflow: hidden;text-overflow: ellipsis;max-width: 120px;" :title="po.stl_no">{{ po.stl_no }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" :title="po.po_no">{{ po.po_no }}</td>
+                                                                    <td style="white-space: nowrap;font-size: 10px;" :title="po.po_no">{{ po.po_no }}</td>
                                                                     <td style="white-space: nowrap;font-size: 10px;">{{ po.cnt_name }}</td>
                                                                     <td style="white-space: nowrap;font-size: 10px;">{{ po.clr_name }}</td>
                                                                     <td style="white-space: nowrap;font-size: 10px;">{{ po.po_qty }}</td>

@@ -144,7 +144,7 @@ class ReportBuilderController extends Controller
             }
             
             $query = DB::table('hr_as_basic_info')
-                ->select('as_id', 'associate_id as id', 'as_name as name', 'as_status AS emp_status', 'as_status_date', 'as_ot AS ot_status', 'as_gender as gender', 'as_pic', 'as_emp_type_id', 'as_designation_id', 'as_department_id', 'as_section_id', 'as_subsection_id', 'as_oracle_code', 'as_doj', 'as_line_id', 'as_floor_id', 'temp_id', 'as_oracle_sl', 'as_area_id', 'as_unit_id', 'as_location', 'as_rfid_code as rfid', 'as_shift_id as shift', 'as_contact as phone', 'shift_roaster_status as roster_status')
+                ->select('as_id', 'associate_id as id', 'as_name as name', 'as_status AS emp_status', 'as_status_date', 'as_ot AS ot_status', 'as_gender as gender', 'as_pic', 'as_emp_type_id', 'as_designation_id', 'as_department_id', 'as_section_id', 'as_subsection_id', 'as_oracle_code', 'as_doj', 'as_line_id', 'as_floor_id', 'temp_id', 'as_oracle_sl', 'as_area_id', 'as_unit_id', 'as_location', 'as_rfid_code as rfid', 'as_shift_id as shift', 'as_contact as phone', 'shift_roaster_status as roster_status', 'as_dob as dob')
                 ->whereIn('as_unit_id', $input['unit'])
                 ->whereIn('as_location', $input['location'])
                 ->whereIn('as_status', $input['emp_status']);
@@ -260,6 +260,7 @@ class ReportBuilderController extends Controller
                     
                     $q->serial = $q->as_oracle_sl.$q->temp_id;
                     $doj = date('Y-m-d', strtotime($q->as_doj));
+                    $dob = date('Y-m-d', strtotime($q->dob));
                     if(!in_array($q->emp_status, [1,6])){
                         $q->service_length = Carbon::createFromFormat('Y-m-d', $doj)->diff($q->as_status_date)->format('%y years, %m months, %d days');
                         $q->service_count = Carbon::createFromFormat('Y-m-d', $doj)->diff($q->as_status_date)->format('%y.%M%D');

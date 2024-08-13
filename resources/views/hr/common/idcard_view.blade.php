@@ -41,7 +41,7 @@
             }
         @endphp
         @if($associate->as_emp_type_id != 3 && $associate->as_unit_id != 10)
-        <table border="0" style="float:left;margin: 20px 10px;width: 204.09px;height: 321px;background:white;border:1px solid #999;margin-right: 0; border-collapse: unset; border-radius: 12.4px;">
+        <table border="0" style="float:left;margin: 20px 10px;width: 204.1px;height: 323.2px;background:white;border:1px solid #999;margin-right: 0; border-collapse: unset; border-radius: 12.4px;">
             <tr>
                 <td colspan="2" style="text-align: right; position:relative;">
                     <!-- <img style="margin: 0px auto; width: 130px; height: 130px; display: block; object-fit: contain; border-radius: 20%; margin-top: 27px;"  src="{{ url('assets/idcard/head/check.png') }}" > -->
@@ -98,7 +98,7 @@
                 </td>
             </tr>
         </table>
-        <table border="0" style="float:left;margin: 20px 10px;width: 204.09px;height: 321px;background:white;border:1px solid #999;margin-right: 0; border-collapse: unset; border-radius: 12px;">
+        <table border="0" style="float:left;margin: 20px 10px;width: 204.2px;height: 323.2px;background:white;border:1px solid #999;margin-right: 0; border-collapse: unset; border-radius: 12px;">
             <tr style="position:relative; height: 35px; width:100%;">
                 <td colspan="2" style="text-align: center;background: #59595B;width: 103%;color: #fff;position: absolute;left: -3px;border-radius: 11px 11px 0px 0px;top: -3px;">
                     <p style="display:block; font-family:Helvetica-Condensed; font-size: 5.4pt; line-height: 12px;padding: 10px;">

@@ -2473,8 +2473,7 @@ class ExportEntryController extends Controller
             ->when($type == 3,function($q){
                 $q->where('ord.order_type',5);//5=SMS
             })
-            ->select('po.po_id','ord.order_id', DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(CONCAT(po.po_no,' | ',ord.order_code),' | ',st.stl_no),' | ',c.cnt_name),' | ',m.clr_name),' | ',po.po_qty) as po_no"),'ord.lsa_status'
-            )
+            ->select('po.po_id','ord.order_id', DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(CONCAT(po.po_no,' | ',ord.order_code),' | ',st.stl_no),' | ',c.cnt_name),' | ',m.clr_name),' | ',po.po_qty) as po_no"),'ord.lsa_status')
             ->orderBy('po.po_id', 'asc')
             ->get();
 
@@ -2647,7 +2646,7 @@ class ExportEntryController extends Controller
                 'sc.mr_buyer_b_id', 'ord.order_id', 'ord.order_code','po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
                 'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','o.stl_id','st.stl_no','m.clr_name',
                 'o.cm_sales_contract_amend_id','po.material_group','po.po_type', DB::raw("(CASE WHEN po.po_type= 'regular' THEN m.clr_code ELSE po.remarks END) as clr_code"),
-                'po.re_cycle_flag','po.lot_no','o.lsa_status'
+                'po.re_cycle_flag','po.lot_no','ord.lsa_status'
             )
             ->when($type == 3,function($q){
                 $q->where('ord.order_type',5);//5=SMS

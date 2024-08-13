@@ -1073,7 +1073,7 @@ class SalesContractController extends Controller
         ->first();
 
         $sales_contract_amend = DB::table('cm_sales_contract_amend')
-        ->select('amend_no','contract_value','lsa_value')
+        ->selectRaw("amend_no,CASE WHEN lsa_value IS NOT NULL AND lsa_value != 0 THEN lsa_value ELSE contract_value END as contract_value")
         ->where([['cm_sales_contract_id',$request->sc_id],['amend_no',$request->amend_list]])
         ->orderBy('amend_no','asc')
         ->first();
@@ -1081,7 +1081,7 @@ class SalesContractController extends Controller
         {
             $sales_contract->contract_value = number_format(($sales_contract_amend->contract_value - ($sales_contract_amend->contract_value * 0.06)),2,'.',',');
         }else{
-            $sales_contract->contract_value = number_format($sales_contract_amend->lsa_value > 0 ? $sales_contract_amend->lsa_value : $sales_contract_amend->contract_value,2,'.',',');
+            $sales_contract->contract_value = number_format($sales_contract_amend->contract_value,2,'.',',');
         }
         $sales_contract->amend_no      = $sales_contract_amend->amend_no;
 
@@ -1089,7 +1089,7 @@ class SalesContractController extends Controller
         {
            $previousAmendNo = $request->amend_list - 1;
            $sales_contract_prev_amend = DB::table('cm_sales_contract_amend')
-            ->select('amend_no','contract_value','lsa_value')
+            ->selectRaw("amend_no,CASE WHEN lsa_value IS NOT NULL AND lsa_value != 0 THEN lsa_value ELSE contract_value END as contract_value")
             ->where([['cm_sales_contract_id',$request->sc_id],['amend_no',$previousAmendNo]])
             ->orderBy('amend_no','asc')
             ->first();
@@ -1101,8 +1101,8 @@ class SalesContractController extends Controller
                 $diff_value = ($contract_current_value - $contract_prev_value);
                 $sales_contract->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Descrease Value');
             }else{
-                $sales_contract->amend_value = number_format(abs($sales_contract_amend->contract_value - ($sales_contract_prev_amend->lsa_value > 0 ? $sales_contract_prev_amend->lsa_value : $sales_contract_prev_amend->contract_value)),2,'.',',');
-                $diff_value = ($sales_contract_amend->contract_value - ($sales_contract_prev_amend->lsa_value > 0 ? $sales_contract_prev_amend->lsa_value : $sales_contract_prev_amend->contract_value));
+                $sales_contract->amend_value = number_format(abs($sales_contract_amend->contract_value - $sales_contract_prev_amend->contract_value),2,'.',',');
+                $diff_value = ($sales_contract_amend->contract_value - $sales_contract_prev_amend->contract_value);
                 $sales_contract->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Descrease Value');
             }
 

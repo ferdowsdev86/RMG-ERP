@@ -248,10 +248,13 @@
                                                                 <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Gate In')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.gate_in_code">{{ data.gate_in_code }}</td>
                                                                 <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Package')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;">{{ data.package }}</td>
                                                                 <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Item')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.item_name">{{ data.item_name }}</td>
-                                                                <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'UOM')).isVisible">Yard</td>
+                                                                <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'UOM')).isVisible">{{ data.uom ?? 'Yard' }}</td>
                                                                 <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Aging')).isVisible" :data-max-date="data.max_date">{{ data.aging }}</td>
                                                                 <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'In Process')).isVisible">
-                                                                    <span class="hover-text-primary" style="cursor: pointer;" @click="openTimeLine(data)">{{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}</span>
+                                                                    <template v-if="fields.categories == 2">
+                                                                        {{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}
+                                                                    </template>
+                                                                    <span v-else class="hover-text-primary" style="cursor: pointer;" @click="openTimeLine(data)">{{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}</span>
                                                                 </td>
                                                                 <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Inventory')).isVisible">{{ numberFormat(data.inventory_qty, 2, '.', ',') }}</td>
                                                                 <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Stock')).isVisible">{{ numberFormat(data.stock_qty, 2, '.', ',') }}</td>

@@ -223,14 +223,14 @@
                 <td style="background:#e7ffdd;text-aling:right;border:1px solid black;"><b>{{ number_format($unit->total_cm,4,'.','') }}</b></td>
                 <td style="background:#e7ffdd;text-aling:right;border:1px solid black;"><b></b></td>
                 <td style="background:#e7ffdd;text-aling:right;border:1px solid black;"><b>{{ number_format($unit->total_wash_cm,2,'.','') }}</b></td>
-                <td style="background:#e7ffdd;text-aling:right;border:1px solid black;"><b</b></td>
+                <td style="background:#e7ffdd;text-aling:right;border:1px solid black;"></td>
                 <td style="background:#e7ffdd;text-aling:right;border:1px solid black;"><b>{{ number_format($unit->total_fob,2,'.','') }}</b></td>
                 <td style="background:#e7ffdd;text-aling:center;border:1px solid black;"><b>{{ $unit->total_po }}</b></td>
                 <td style="background:#e7ffdd;text-aling:right;border:1px solid black;"><b>{{$unit->po_qty }}</b></td>
             </tr>
             @foreach ($unit->buyers as $buyer)
                 <tr>
-                    <td style="text-aling:center;border:1px solid black;">{{ $buyer->name }}</td>
+                    <td style="text-aling:center;border:1px solid black;">{!! str_replace('&','&amp;' ,Str::upper($buyer->name)) !!}</td>
                     <td style="text-aling:center;border:1px solid black;">{{ $buyer->total_style }}</td>
                     <td style="text-aling:center;border:1px solid black;">{{ $buyer->total_order }}</td>
                     <td style="text-aling:right;border:1px solid black;">{{ $buyer->order_qty }}</td>
@@ -245,6 +245,8 @@
                 </tr>
             @endforeach
         @endforeach
+
     </tbody>
 </table>
+
 @endif

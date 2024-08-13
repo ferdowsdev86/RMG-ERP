@@ -399,9 +399,12 @@
                 .then((response) => {
                     if(response.data.type === 'error'){
                         $.notify(response.data.message, response.data.type);
-                    }else{
-
-                        this.items = response.data.value;
+                    } else {
+                        if (response.data.value.length == 0) {
+                            $.notify("No Item found against your selected challan. May be, `initial inventory` works is pending or not sent to inventory or there is no `four point` record.", 'error')
+                        } else {
+                            this.items = response.data.value;
+                        }
                         this.itemLoading = false;
                     }
                 })

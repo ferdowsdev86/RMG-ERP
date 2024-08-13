@@ -24,6 +24,7 @@ use App\Notifications\Merch\OrderUnitApprovalNotification;
 use App\Notifications\Merch\PlannerNotification;
 use App\Services\Merch\OrderService;
 use App\Services\Merch\StyleService;
+use App\Models\Hr\Unit;
 use App\User;
 use DB;
 use Illuminate\Http\Request;
@@ -53,7 +54,7 @@ class OrderController extends Controller
     public function indexNew()
     {
         // $d = $this->orderOrcStore('1746','3044');
-        // $d = $this->orderOrcMultiStore();
+        // $d = $this->orderOrcaSynUpdate();
         // dd($d);
         $unitList = unit_by_id();
         $unitList = collect($unitList)->pluck(
@@ -2686,6 +2687,88 @@ class OrderController extends Controller
         } catch (\Exception $e) {
             dd($e->getMessage());
             DB::table('error_ora_syn')->insert(['msg'=> 'Oracle order Create/Update issue '.$orderId.' '.$e->getMessage()]);
+            return 'error';
+        }
+    }
+
+    public function orderOrcaSynUpdate()
+    {
+        $unit = Unit::orderBy('hr_unit_name','DESC')->get()->keyBy('hr_unit_id')->toArray();
+        try {
+            $oracleDB = oracle_db();
+            $getOrder = DB::table('mr_order_entry')
+                ->select('order_id as ERP_ID', 'mr_style_stl_id as stl_id', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'prod_unit as COMPANY_PROD', 'pcd as PCD', 'res_id as RES_ID')
+                ->where('order_year', '>', 2022)
+                ->get();
+
+            $getOrcOrder = $oracleDB
+                    ->table('mbm_order')
+                    // ->select('erp_id')
+                    ->whereNotNull('erp_id')
+                    ->get()
+                    ->keyBy('erp_id');
+
+            $getSty = $oracleDB
+                    ->table('style_information')
+                    ->whereNotNull('erp_id')
+                    ->get()
+                    ->keyBy('erp_id');
+            // dd($getSty);
+            if(count($getOrder) > 0){
+                $getStl = DB::table('mr_style')->select('stl_smv', 'stl_id')->whereIn('stl_id', array_unique(array_column($getOrder->toArray(), 'stl_id')))->where('stl_smv', '>', 0)->pluck('stl_smv', 'stl_id');
+                // $getStl = DB::table('mr_style')->select('stl_smv', 'stl_id')->where('stl_smv', '>', 0)->pluck('stl_smv', 'stl_id');
+            }else{
+                $getStl = DB::table('mr_style')->select('stl_smv', 'stl_id')->where('stl_smv', '>', 0)->pluck('stl_smv', 'stl_id');
+            }
+            $update = [];
+            $insert = [];
+            foreach ($getOrder as $key => $order) {
+                $stlId = $order->stl_id;
+                $getOrcSty = $getSty[$stlId]??null;
+                $getErpSty = $getStl[$stlId]??null;
+                if ($getOrcSty != null && $getErpSty != null) {
+                    $order->MON = date('M', strtotime('2022-' . $order->MON . '-01'));
+                    $order->YR = date('y', strtotime($order->YR . '-01-01'));
+                    $order->COMPANY = $unit[$order->COMPANY]['hr_unit_short_name'];
+                    $order->COMPANY_PROD = $unit[$order->COMPANY_PROD]['hr_unit_short_name']??$order->COMPANY;
+                    $order->BYR = $getOrcSty->byr;
+                    $order->BR1 = $getOrcSty->byr_style;
+                    $order->GDES = $getOrcSty->stl_dsc;
+                    $order->INPUTDT = date("Y-m-d");
+                    $order->AUTO_CODE = $getOrcSty->auto_code;
+                    unset($order->stl_id);
+                
+                    if (!isset($getOrcOrder[$order->ERP_ID])) {
+                        $insert[] = (array) $order;
+                    }elseif(isset($getOrcOrder[$order->ERP_ID])){
+                        $oraOrd = $getOrcOrder[$order->ERP_ID];
+                        
+                        if($order->BYR != $oraOrd->byr || $order->BR1 != $oraOrd->br1 || $order->QTY != $oraOrd->qty || $order->MBM_ORDER != $oraOrd->mbm_order || $order->MON != $oraOrd->mon || $order->YR != $oraOrd->yr || $order->COMPANY != $oraOrd->company || $order->COMPANY_PROD != $oraOrd->company_prod || $order->AUTO_CODE != $oraOrd->auto_code || date('Y-m-d', strtotime($order->PCD)) != date('Y-m-d', strtotime($oraOrd->pcd)) || date('Y-m-d', strtotime($order->GDD)) != date('Y-m-d', strtotime($oraOrd->gdd))){
+                            $update[] = $order;
+                        }
+                    }
+                }
+            }
+            // dd($update);
+            /*if(count($insert) > 0){
+                $chunk = collect($insert)->chunk(50);
+                foreach ($chunk as $key => $n) {        
+                    $oracleDB->table('mbm_order')->insert(collect($n)->toArray());
+                }
+            }*/
+            $getUpdate = collect($update)->take(300);
+            // dd($getUpdate);
+            foreach ($getUpdate as $key => $value) {
+                $value = (array) $value;
+                $oracleDB
+                ->table('mbm_order')
+                ->where('erp_id', $value['ERP_ID'])
+                ->update($value);
+            }
+            dd(count($update), count($getUpdate));
+            return "success";
+        } catch (\Exception $e) {
+            DB::table('error_ora_syn')->insert(['msg'=> 'Oracle order Update auto issue  '.$e->getMessage()]);
             return 'error';
         }
     }

@@ -239,7 +239,7 @@
                         <!-- Start :: Available Columns Checkbox -->
                         <div class="report_format_section">
                             <hr />
-                            <div v-if="fields.report_type === 'capacity_utilization'">
+                            <div v-if="fields.report_type === 'capacity_utilization' || fields.report_type === 'capacity_utilization_prod_unit_base'">
 
                                 <div class="row" id="range-form">
                                     <div class="col">
@@ -736,7 +736,7 @@
                                 </div>
 
                             </div>
-
+                            
                             <!-- Start :: Year Input Box -->
                             <div
                                 class="form-group has-float-label select-search-group"
@@ -763,7 +763,7 @@
                             <!-- Start :: Ex Factory Date Input Box -->
                             <div class="row" v-if="exFactoryDateSection">
                                 <div class="col">
-                                    <div class="form-group has-float-label select-search-group" v-if="exFactoryDateSection">
+                                    <div class="form-group has-float-label select-search-group mb-1" v-if="exFactoryDateSection">
                                         <input type="date"
                                             v-model="fields.ex_factory_from"
                                             class="report_date datepicker form-control"
@@ -775,7 +775,7 @@
                                     </div>
                                 </div>
                                 <div class="col">
-                                    <div class="form-group has-float-label select-search-group" v-if="exFactoryDateSection">
+                                    <div class="form-group has-float-label select-search-group mb-1" v-if="exFactoryDateSection">
                                         <input type="date"
                                             v-model="fields.ex_factory_to"
                                             class="report_date datepicker form-control"
@@ -797,6 +797,21 @@
                                 />
                                 <label for="ex_factory_date">Ex Factory Date</label>
                             </div> -->
+
+                            <div v-if="unitCatFlag">
+                                <hr class="mt-2" style="margin-bottom:5px;" />
+                                Unit Base On
+                                <div class="form-inline mb-3">
+                                    <div class="custom-control custom-radio custom-control-inline">
+                                        <input type="radio" id="unit_base_on_production" class=" custom-control-input" v-model="fields.unit_category" value="production" />
+                                        <label class="custom-control-label cursor-pointer" for="unit_base_on_production"> Production</label>
+                                    </div>
+                                    <div class="custom-control custom-radio custom-control-inline" >
+                                        <input type="radio" id="unit_base_on_contract" class=" custom-control-input" v-model="fields.unit_category" value="contract"/>
+                                        <label class="custom-control-label cursor-pointer" for="unit_base_on_contract"> Contract</label>
+                                    </div>
+                                </div>
+                            </div>
                             <!-- End :: Ex Factory Date Input Box -->
                             <div class="form-group has-float-label select-search-group"
                                 v-if="(fields.report_type === 'order_details' && attributes.role === true)"
@@ -814,6 +829,7 @@
                                 </v-select>
                                 <label for="file_no">File No.</label>
                             </div>
+
                             <!-- Start :: Commercial Export Dates -->
                             <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'sales_turnover'">
                                 <v-select v-model="export_dates_checked" multiple @input="setExportSearchDates"
@@ -868,9 +884,9 @@
                                 v-if="
                                     columnSection &&
                                     fields.report_type !== 'po_cutting_sheet' &&
-                                    fields.report_type !==
-                                        'capacity_utilization' && fields.report_type !==
-                                        'shipment_plan' &&
+                                    fields.report_type !== 'capacity_utilization' && 
+                                    fields.report_type !== 'capacity_utilization_prod_unit_base' && 
+                                    fields.report_type !== 'shipment_plan' &&
                                     fields.report_type !== 'load_vs_capacity' &&
                                     fields.report_type !== 'tna' &&
                                     fields.report_type !== 'order_po_details'  &&
@@ -986,6 +1002,7 @@ export default {
             exFactoryDateSection: false,
             columnSection: true,
             poSection: false,
+            unitCatFlag: false,
             showAttributes: {
                 unit: { show: false },
                 buyer: { show: false },
@@ -1035,6 +1052,7 @@ export default {
                 tna_template: "",
                 range_type: 'po',
                 monitoring_type: null,
+                unit_category: 'production',
                 export_search_dates:[],
                 columns: [
                     { sl: 1, name: "buyer" },
@@ -1070,7 +1088,8 @@ export default {
             reportWiseColumn: [],
             getType: [
                 { key: "Style Details", value: "style_details" },
-                { key: "Capacity Utilization", value: "capacity_utilization" },
+                { key: "Capacity Utilization Base On Contract", value: "capacity_utilization" },
+                { key: "Capacity Utilization", value: "capacity_utilization_prod_unit_base" },
                 // { key: "Order Reconciliation", value: "order_reconciliation" },
                 { key: "Order Details", value: "order_details" },
                 { key: "Order Consumption Monitoring", value: "order_consumption_monitoring" },
@@ -1494,6 +1513,7 @@ export default {
             this.garmentTypeSection = false;
             this.exFactoryDateSection = false;
             this.poSection = false;
+            this.unitCatFlag = false;
             this.multipleOrderSection = false;
 
             this.fields.unit = [];
@@ -1522,7 +1542,12 @@ export default {
 
             if (this.fields.report_type === "load_vs_capacity") {
                 this.yearSection = true;
-            } else if (this.fields.report_type === "capacity_utilization") {
+            } else if (this.fields.report_type === "capacity_utilization" || this.fields.report_type === 'capacity_utilization_prod_unit_base') {
+                if(this.fields.report_type === 'capacity_utilization_prod_unit_base'){
+                    this.fields.unit_category = 'production';
+                }else{
+                    this.fields.unit_category = 'contract';
+                }
                 this.fields.columns = [];
                 this.fields.from_month = this.attributes.fromMonYear;
                 this.fields.to_month = this.attributes.toMonYear;
@@ -1575,6 +1600,7 @@ export default {
                 ];
                 this.getDependentData("buyer");
             } else if (this.fields.report_type === "order_details") {
+                this.unitCatFlag = true;
                 this.brandSection = true;
                 this.styleSection = true;
                 this.orderSection = true;
@@ -1583,7 +1609,8 @@ export default {
                 this.styles = styles;
                 this.orders = orders;
                 this.fields.columns = [
-                    { sl: 1, name: "unit" },
+                    { sl: 1, name: "contract_unit" },
+                    { sl: 1, name: "production_unit" },
                     { sl: 2, name: "order_no" },
                     { sl: 3, name: "file_no" },
                     { sl: 4, name: "sales_contract_no" },
@@ -1721,6 +1748,7 @@ export default {
                     { sl: 18, name: "sah" },
                 ];
             } else if (this.fields.report_type === "order_po_details") {
+                this.unitCatFlag = true;
                 this.brandSection = true;
                 this.styleSection = true;
                 this.orderSection = true;
@@ -1730,7 +1758,8 @@ export default {
                 this.styles = styles;
                 this.orders = orders;
                 this.fields.columns = [
-                    { sl: 1, name: "unit" },
+                    { sl: 1, name: "contract_unit" },
+                    { sl: 1, name: "production_unit" },
                     { sl: 2, name: "order_no" },
                     { sl: 3, name: "file_no" },
                     { sl: 4, name: "sales_contract_no" },
@@ -2044,7 +2073,7 @@ export default {
         ) {
             this.fields.report_type = this.attributes.input.report_type;
             this.reportChange();
-            if(this.fields.report_type === 'capacity_utilization'){
+            if(this.fields.report_type === 'capacity_utilization' || this.fields.report_type === 'capacity_utilization_prod_unit_base'){
                 this.filter();
             }
             // console.log(this.fields);

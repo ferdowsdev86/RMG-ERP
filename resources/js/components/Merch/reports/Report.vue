@@ -209,7 +209,7 @@
         <!-- End :: Po Cutting Sheet Report -->
 
         <!-- Start :: Capacity Utilization Report ()-->
-        <div v-else-if="fields.report_type === 'capacity_utilization'">
+        <div v-else-if="fields.report_type === 'capacity_utilization' || fields.report_type === 'capacity_utilization_prod_unit_base'">
             <div class="row" v-if="loader">
                 <div class="col">
                     <div class="panel">
@@ -295,16 +295,10 @@
                                         class="col-sm-6"
                                         style="width: 50%; float: left"
                                     >
-                                        <h4
-                                            style="
-                                                margin: 4px 10px;
-                                                font-weight: bold;
-                                                text-align: center;
-                                                text-transform: capitalize;
-                                            "
-                                        >
-                                            {{ reportName }} Report
-                                        </h4>
+                                        <h4 v-if="fields.report_type == 'capacity_utilization_prod_unit_base'" style="margin: 4px 10px; font-weight: bold; text-align: center; text-transform: capitalize;"
+                                        >Capacity Utilization Report </h4>
+                                        <h4 v-else style="margin: 4px 10px; font-weight: bold; text-align: center; text-transform: capitalize;"
+                                        >Capacity Utilization Base On Contract Report </h4>
                                     </div>
                                 </div>
                                 <h6
@@ -2149,7 +2143,8 @@
                                     >
                                         <thead>
                                             <tr class="sticky-head text-center">
-                                                <th style="white-space:nowrap;font-size:11px;">Unit</th>
+                                                <th style="white-space:nowrap;font-size:11px;">Contract Unit</th>
+                                                <th style="white-space:nowrap;font-size:11px;">Production Unit</th>
                                             <th style="white-space:nowrap;font-size:11px;">Order No</th>
                                             <th style="white-space:nowrap;font-size:11px;">File No</th>
                                             <th style="white-space:nowrap;font-size:11px;">Sales Contract No</th>
@@ -2187,13 +2182,16 @@
                                             <template v-else>
                                                 <template v-for="(buyer, bkey) in resultData">
                                                     <tr :key="bkey+'_buyer_'" style="background:#e7ffdd;font-size:11px;" class="sticky-head2">
-                                                        <td colspan="25"><b>{{bkey}}</b></td>
+                                                        <td colspan="26"><b>{{bkey}}</b></td>
                                                     </tr>
                                                     <template v-for="(item, itemIndex) in buyer">
                                                         <template v-if="item.poList.length === 0">
                                                             <tr :key="bkey+'_'+itemIndex" style="font-size:11px;">
                                                                 <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
-                                                                    {{ item.unit }}
+                                                                    {{ item.contract_unit }}
+                                                                </td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
+                                                                    {{ item.production_unit }}
                                                                 </td>
                                                                 <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
                                                                     {{ item.order_no }}
@@ -2281,7 +2279,10 @@
                                                         <template>
                                                             <tr v-for="(po, index) in item.poList" :key="po.id+'_'+index+'_'+itemIndex+'_'+bkey" style="font-size:11px;">
                                                                 <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0" :rowspan="item.poList.length > 0 ? item.poList.length : 1">
-                                                                    {{ item.unit }}
+                                                                    {{ item.contract_unit }}
+                                                                </td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0" :rowspan="item.poList.length > 0 ? item.poList.length : 1">
+                                                                    {{ item.production_unit }}
                                                                 </td>
                                                                 <td  style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0" :rowspan="item.poList.length > 0 ? item.poList.length : 1">
                                                                     {{ item.order_no }}
@@ -2541,7 +2542,7 @@
                                                         </template>
                                                     </template>
                                                     <tr :key="bkey+'_buyer_total'" style="font-size:11px;">
-                                                        <td colspan="10"><b>{{bkey}} Total</b></td>
+                                                        <td colspan="11"><b>{{bkey}} Total</b></td>
                                                         <td class="text-center"><b>{{numberFormat(buyer.reduce((total,{order_qty}) => parseFloat(total) + parseFloat(order_qty||0),0),0)}}</b></td>
                                                         <td colspan="2"></td>
                                                         <td class="text-center"><b>{{numberFormat(buyer.reduce((total,{cm}) => parseFloat(total) + parseFloat(cm||0),0),4)}}</b></td>
@@ -5272,7 +5273,8 @@ export default {
                 buyer: buyer_ids,
                 month_year: month_year,
                 from_month: this.fields.from_month,
-                to_month: this.fields.to_month
+                to_month: this.fields.to_month,
+                unit_category: this.fields.unit_category
             };
             this.orderDetailsModal = true;
         },

@@ -34,7 +34,7 @@
                             <div class="form-group has-float-label has-required select-search-group">
                                 <v-select v-model="fields.opr_id" label="label"
                                     :reduce="item => item.value" :filterable="false"
-                                    :options="[{'label': 'Sewing', 'value': 2}, {'label': 'Wash', 'value': 9}, {'label': 'Finish', 'value': 3}]" @input="getFloors" id="operation-type"
+                                    :options="[{'label': 'Cutting', 'value': 1}, {'label': 'Sewing', 'value': 2}, {'label': 'Finish', 'value': 3}]" @input="getFloors" id="operation-type"
                                     placeholder="Type to search operation ...">
                                 </v-select>
                                 <label for="operation-type"> Operation Type</label>

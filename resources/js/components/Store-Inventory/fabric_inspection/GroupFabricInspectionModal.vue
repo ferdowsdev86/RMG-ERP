@@ -195,7 +195,7 @@
                                             <div>
                                                 <v-select id="after-clr-id_bulk" name="after-clr-id_bulk"
                                                 :style="{ width: '150px' }" v-model="blukColor"
-                                                :options="Object.values(color)" label="clr_name"
+                                                :options="Object.values(color)" label="label"
                                                 :reduce="(clr) => clr.clr_id" placeholder="After Color" @input="changeBulkColor"></v-select>
                                             </div>
 
@@ -492,7 +492,7 @@
                                             <input type="checkbox" :id="`check_${index}`" :name="`check_${index}`" style="margin-right: 5px;" v-model="checkedRolesForBulkAssignColor" :value="row.id" />
                                             <v-select :id="`after-clr-id_${index}`" :name="`after-clr-id_${index}`"
                                                 :style="{ width: '150px' }" v-model="row.after_clr_id"
-                                                :options="Object.values(color)" label="clr_name"
+                                                :options="Object.values(color)" label="label"
                                                 :reduce="(clr) => clr.clr_id" placeholder="After Color"></v-select>
                                         </td>
                                         <td class="text-center" :class="row.avg_shrinkage_length ? '' : 'table-danger'">

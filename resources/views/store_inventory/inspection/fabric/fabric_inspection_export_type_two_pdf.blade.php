@@ -178,6 +178,22 @@
                 <tr>
                     <td>
                         <b>
+                            Orders
+                        </b>
+                    </td>
+                    <td colspan="3">
+                        <b>
+                            {{ $export['orders'] }}
+                        </b>
+                    </td>
+                    <td>
+                        <b></b>
+                    </td>
+                    
+                </tr>
+                <tr>
+                    <td>
+                        <b>
                             Invoice#
                         </b>
                     </td>

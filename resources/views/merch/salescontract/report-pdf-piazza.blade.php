@@ -172,67 +172,72 @@
       
         <h6 style="text-align: left; margin-bottom:3px;">Details of Finished Goods</h6>
         <table class="table table-bordered finish-goods" style="width:100%;">
-          <thead>
-              <tr>
-                  <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Style No.</th>
-                  <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Fabric code</th>
-                  <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Mill</th>
-                  <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">PO NO.</th>
-                  <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">COLOR</th>
-                  <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Order qty</th>
-                  <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">FOB $</th>
-                  <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Total Value</th>
-                  <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Shipment Date</th>
-              </tr>
-          </thead>
-          <tbody>
-              @php
-                  $total_qty =  0;
-                  $total_po_qty =  0;
-                  $total_value =  0;
-                  $last_date = '';
-                  $items = json_decode($sales_order[0]->po_info);
-                  $tQty = $item->po_qty ?? $sales_order[0]->order_qty;
-              @endphp
-              {{-- {{dd($sales_order)}} --}}
-              @if (count($items) > 0)
-                  @foreach ($items as $item)
-                  @php
-                    $itemQty = $item->po_qty ?? $sales_order[0]->contract_value;
-                    $contract_fob = number_format($sales_order[0]->contract_fob * 0.97, 2);
-                  @endphp
-                  <tr>
-                      <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $sales_order[0]->stl_no ?? '' }}</td>
-                      <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
-                      <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item->fabric_supplier ?? '' }}</td>
-                      <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item->po_no }}</td>
-                      <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $colorList[$item->clr_id] }}</td>
-                      <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $itemQty }}</td>
-                      <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $contract_fob }}</td>
-                      <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $contract_fob * $itemQty }}</td>
-                      <td style="font-size:8px; text-align: center; border:1px solid black;">{{ date('d-M-Y', strtotime($item->po_ex_fty ?? '')) }}</td>
-                  </tr>
-                  @php
-                      $total_qty += $sales_order[0]->order_qty;
-                      $total_po_qty += $itemQty;
-                      $total_value += $itemQty * $contract_fob;
-                  @endphp
-                  @endforeach
-              @else
-                  <tr>
-                      <td colspan="9" style="font-size:8px; text-align: center; border:1px solid black;">No Data Found</td>
-                  </tr>
-              @endif
-      
-              <tr>
-                  <td colspan="5" style="font-size:8px; text-align: center; border:1px solid black;"></td>
-                  <td style="font-size:8px; text-align: center; border:1px solid black;"><b>{{ $total_po_qty ?? $total_qty }}</b></td>
-                  <td colspan="1" style="font-size:8px; text-align: center; border:1px solid black;"></td>
-                  <td style="font-size:8px; text-align: center; border:1px solid black;"><b>${{ number_format($total_value, 2, '.', ',') }}</b></td>
-                  <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
-              </tr>
-          </tbody>
-      </table>      
+            <thead>
+                <tr>
+                    <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Style No.</th>
+                    <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Fabric code</th>
+                    <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Mill</th>
+                    <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">PO NO.</th>
+                    <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">COLOR</th>
+                    <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Order qty</th>
+                    <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">FOB $</th>
+                    <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Total Value</th>
+                    <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Shipment Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @php
+                    $total_qty =  0;
+                    $total_po_qty =  0;
+                    $total_value =  0;
+                    $last_date = '';
+                @endphp
+                
+                @foreach ($sales_order as $order)
+                    @php
+                        $items = json_decode($order->po_info);
+                    @endphp
+                    
+                    @if (count((array)$items) > 0)
+                        @foreach ($items as $item)
+                        @php
+                            $itemQty = $item->po_qty ?? $order->order_qty;
+                            $contract_fob = number_format($order->contract_fob * 0.97, 2);
+                        @endphp
+                        <tr>
+                            <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $order->stl_no ?? '' }}</td>
+                            <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $order->fabric_art_name ?? '' }}</td>
+                            <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item->fabric_supplier ?? $order->fabric_supplier ?? '' }}</td>
+                            <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item->po_no }}</td>
+                            <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $colorList[$item->clr_id] ?? '' }}</td>
+                            <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $itemQty }}</td>
+                            <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $contract_fob }}</td>
+                            <td style="font-size:8px; text-align: center; border:1px solid black;">{{ number_format($contract_fob * $itemQty, 2, '.', ',') }}</td>
+                            <td style="font-size:8px; text-align: center; border:1px solid black;">{{ date('d-M-Y', strtotime($item->po_ex_fty ?? '')) }}</td>
+                        </tr>
+                        @php
+                            $total_qty += $order->order_qty;
+                            $total_po_qty += $itemQty;
+                            $total_value += $itemQty * $contract_fob;
+                        @endphp
+                        @endforeach
+                    @else
+                        <tr>
+                            <td colspan="9" style="font-size:8px; text-align: center; border:1px solid black;">No Data Found</td>
+                        </tr>
+                    @endif
+                @endforeach
+                
+                <tr>
+                    <td colspan="5" style="font-size:8px; text-align: center; border:1px solid black;"></td>
+                    <td style="font-size:8px; text-align: center; border:1px solid black;"><b>{{ $total_po_qty ?? $total_qty }}</b></td>
+                    <td colspan="1" style="font-size:8px; text-align: center; border:1px solid black;"></td>
+                    <td style="font-size:8px; text-align: center; border:1px solid black;"><b>${{ number_format($total_value, 2, '.', ',') }}</b></td>
+                    <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
+                </tr>
+            </tbody>
+        </table>
+             
         <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:20px;margin-bottom:5px; ">
             {!! $sales->buyer_terms_conditions_two !!}
         </div>

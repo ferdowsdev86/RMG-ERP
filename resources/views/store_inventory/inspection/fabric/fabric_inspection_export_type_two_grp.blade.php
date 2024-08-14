@@ -190,6 +190,18 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         <tr>
             <td style="font-size: large;">
                 <b>
+                    Orders:
+                </b>
+            </td>
+            <td style="font-size: large;">
+                <b>
+                    {{ $export['orders'] }}
+                </b>
+            </td>
+        </tr>
+        <tr>
+            <td style="font-size: large;">
+                <b>
                     Invoice#
                 </b>
             </td>
@@ -335,6 +347,18 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                 {{$shrinkageGroupDataArray[1]??''}}
             </td>
             @endif
+        </tr>
+        <tr>
+            <td style="font-size: large;">
+                <b>
+                    Orders:
+                </b>
+            </td>
+            <td style="font-size: large;">
+                <b>
+                    {{ $export['orders'] }}
+                </b>
+            </td>
         </tr>
         <tr>
             <td style="font-size: large;">
@@ -486,6 +510,18 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         <tr>
             <td style="font-size: large;">
                 <b>
+                    Orders:
+                </b>
+            </td>
+            <td style="font-size: large;">
+                <b>
+                    {{ $export['orders'] }}
+                </b>
+            </td>
+        </tr>
+        <tr>
+            <td style="font-size: large;">
+                <b>
                     Invoice#
                 </b>
             </td>
@@ -631,6 +667,18 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         <tr>
             <td style="font-size: large;">
                 <b>
+                    Orders:
+                </b>
+            </td>
+            <td style="font-size: large;">
+                <b>
+                    {{ $export['orders'] }}
+                </b>
+            </td>
+        </tr>
+        <tr>
+            <td style="font-size: large;">
+                <b>
                     Invoice#
                 </b>
             </td>
@@ -769,6 +817,18 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td colspan="3" style=" font-weight: bold; border: 1px solid black;">
             </td>
             @endif
+        </tr>
+        <tr>
+            <td style="font-size: large;">
+                <b>
+                    Orders:
+                </b>
+            </td>
+            <td style="font-size: large;">
+                <b>
+                    {{ $export['orders'] }}
+                </b>
+            </td>
         </tr>
         <tr>
             <td style="font-size: large;">

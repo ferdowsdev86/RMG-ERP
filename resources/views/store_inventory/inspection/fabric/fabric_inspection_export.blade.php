@@ -140,6 +140,20 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="font-size: large;">
                 <b>
+                    Orders:
+                </b>
+            </td>
+            <td style="font-size: large;">
+                <b>
+                    {{ $export['orders'] }}
+                </b>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="3">
+            </td>
+            <td style="font-size: large;">
+                <b>
                     Invoice#
                 </b>
             </td>

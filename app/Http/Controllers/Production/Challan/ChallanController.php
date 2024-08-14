@@ -1586,9 +1586,10 @@ class ChallanController extends Controller
             ->select('clr_name','clr_id','clr_code','clr_addt_name')->get()
             ->keyBy('clr_id');
 
-            $data = collect($po_data)->map(function($q) use ($countries,$colors,$purchase_orders,$units){
+            $data = collect($po_data)->map(function($q) use ($countries,$colors,$purchase_orders,$units,$po_wash){
                 $cnt_id = isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->country_id : '';
                 $clr = isset($colors[$q->clr_id]) ? $colors[$q->clr_id]->clr_name.($colors[$q->clr_id]->clr_code ? ' | '.$colors[$q->clr_id]->clr_code : '').($colors[$q->clr_id]->clr_addt_name ? ' | '.$colors[$q->clr_id]->clr_addt_name : '') : '';
+
                 return [
                     'po_id' => $q->po_id,
                     'order_id' => $q->order_id,

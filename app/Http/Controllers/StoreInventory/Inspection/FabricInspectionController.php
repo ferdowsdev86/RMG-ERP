@@ -930,8 +930,14 @@ class FabricInspectionController extends Controller
             }*/
             $data['shrinkage_group'] = $shrinkage_group->get();
 
-            $color = material_color_by_id();
-            $data['color'] = $color;
+            $colors = collect(material_color_by_id())->map(function ($color) {
+                $color->label = $color->clr_name . ' | ' . $color->clr_addt_name;
+                $color->label = trim($color->label, ' | ');
+    
+                return $color;
+            })->toArray();
+            
+            $data['color'] = $colors;
             $data['articles'] = article_by_id();
 
             if(isset($data['inspection_data'][0])){
@@ -1101,9 +1107,14 @@ class FabricInspectionController extends Controller
 
             $data['shrinkage_group'] = $shrinkage_group->get();
 
-            $color = material_color_by_id();
+            $colors = collect(material_color_by_id())->map(function ($color) {
+                $color->label = $color->clr_name . ' | ' . $color->clr_addt_name;
+                $color->label = trim($color->label, ' | ');
+    
+                return $color;
+            })->toArray();
 
-            $data['color'] = $color;
+            $data['color'] = $colors;
 
             if(isset($data['inspection_data'][0])){
                 $data['gate_in_data'] = collect($data['inspection_data'][0])->only(['inv_no', 'challan_no', 'package', 'monthyear']);
@@ -1432,6 +1443,8 @@ class FabricInspectionController extends Controller
             }
             $data['inspection_data'] = $query->get();
 
+            $data['orders'] = implode(', ', array_unique($data['inspection_data']->pluck('order_code')->toArray()));
+
             $st_inspection_fabric_child = DB::table('mbm_store_inventory.st_inspection_fabric_child')->whereIn('inspection_fabric_id', $data['inspection_data']->pluck('id'))->get();
 
             collect($data['inspection_data'])->map(function ($q) use ($st_inspection_fabric_child) {
@@ -1594,7 +1607,7 @@ class FabricInspectionController extends Controller
     public function inspectionExcelByGrp(Request $request)
     {
         $data['type'] = 'error';
-        // try {
+        try {
             if (!$request->has('rows')) {
                 throw new UserDisplayableException('Invalid Request');
             }
@@ -1667,6 +1680,8 @@ class FabricInspectionController extends Controller
             }
 
             $data['inspection_data'] = $query->get();
+
+            $data['orders'] = implode(', ', array_unique($data['inspection_data']->pluck('order_code')->toArray()));
             
             $st_inspection_fabric_child = DB::table('mbm_store_inventory.st_inspection_fabric_child')->whereIn('inspection_fabric_id', $data['inspection_data']->pluck('id'))->get();
 
@@ -1820,16 +1835,15 @@ class FabricInspectionController extends Controller
             }
 
             $filename .= '.xlsx';
-
             return Excel::download(new ExportFabricInspectionGrp($data), $filename);
-        // } catch (\Exception $e) {
-        //     unset($data);
+        } catch (\Exception $e) {
+            unset($data);
 
-        //     $data['status'] = 'error';
-        //     $data['message'] = $e->getMessage();
+            $data['status'] = 'error';
+            $data['message'] = $e->getMessage();
 
-        //     return abort(403, $e->getMessage());
-        // }
+            return abort(403, $e->getMessage());
+        }
     }
 
     public function additional_info_update(Request $request)

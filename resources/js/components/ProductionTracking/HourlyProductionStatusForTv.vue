@@ -30,6 +30,16 @@
                                 <label for="incentive-date">Production Date</label>
                             </div>
                         </div>
+                        <div class="col-2 pb-0 pr-0">
+                            <div class="form-group has-float-label has-required select-search-group">
+                                <v-select v-model="fields.opr_id" label="label"
+                                    :reduce="item => item.value" :filterable="false"
+                                    :options="[{'label': 'Sewing', 'value': 2}, {'label': 'Wash', 'value': 9}, {'label': 'Finish', 'value': 3}]" @input="getFloors" id="operation-type"
+                                    placeholder="Type to search operation ...">
+                                </v-select>
+                                <label for="operation-type"> Operation Type</label>
+                            </div>
+                        </div>
                         <div class="col pb-0">
                             <div class="form-group has-float-label has-required select-search-group">
                                 <v-select
@@ -224,6 +234,7 @@ export default {
                 fields: {
                     unit_id: null,
                     floor_id: null,
+                    opr_id: 2,
                     production_date: "",
                     columns:[
                         {'sl':1,'name':'line_no'},{'sl':2,'name':'daily_target','label':'daily_target'},{'sl':3,'name':'production_hours','label':'working_hour'},{'sl':4,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':5,'name':'current_target','label':'required_target'},{'sl':29,'name':'total_prod','label':'total_prod'},{'sl':30,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':31,'name':'balance_prod','label':'balance_prod'}
@@ -1088,12 +1099,13 @@ export default {
                 this.fields.floor_id = null;
                 let unit_id = this.fields.unit_id;
                 let production_date = this.fields.production_date;
+                let opr_id = this.fields.opr_id;
                 this.floors = [];
 
                 // this.loading = true;
                 if (unit_id !== null && production_date !== null) {
                     axios
-                        .get(this.url + "/production-tracking/date-wise-floors?unit_id=" + unit_id + "&production_date=" + production_date+"&operation=2")
+                        .get(`${this.url}/production-tracking/date-wise-floors?unit_id=${unit_id}&production_date=${production_date}&operation=${opr_id}`)
                         .then((response) => {
                             this.floors = response.data;
                             this.floors.unshift({

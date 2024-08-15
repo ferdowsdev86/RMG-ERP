@@ -204,11 +204,12 @@ class StyleImportController extends Controller
                         
                         $stl = $this->stlService->styleAutoStore($stlInfo['style_info']);
                         if($stl['type'] == 'error'){
-                            DB::rollback();
-                            return [
-                                'type' => 'error',
-                                'message' => 'Tab - '.$pkey. '-'.$stl['message']
-                            ];
+                            continue;
+                            // DB::rollback();
+                            // return [
+                            //     'type' => 'error',
+                            //     'message' => 'Tab - '.$pkey. '-'.$stl['message']
+                            // ];
                         }
                         $valuesData = [
                             'stl_id' => $stl['stl_id'],
@@ -223,11 +224,12 @@ class StyleImportController extends Controller
                         // $resultData[] = $valuesData;
                         $stlBom = $this->stlService->styleCostingAutoStore($valuesData);
                         if($stlBom['type'] == 'error'){
-                            DB::rollback();
+                            continue;
+                            /*DB::rollback();
                             return [
                                 'type' => 'error',
                                 'message' => 'Tab - '.$pkey. '-'.$stlBom['message']
-                            ];
+                            ];*/
                         }
                         $createFlag++;
                     }

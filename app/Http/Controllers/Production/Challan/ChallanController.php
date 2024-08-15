@@ -1571,12 +1571,14 @@ class ChallanController extends Controller
                 $po_data = $query->get();
                 if(!$po_data->isEmpty())
                 {
-                    $po_wash = DB::table('daily_productions')
-                        ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'In'],['prod_qty','>',0]])
-                        ->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
-                        ->selectRaw("po_id,SUM(prod_qty) as prod_qty")
-                        ->groupBy('po_id')
-                        ->get()->keyBy('po_id');
+                    // $po_wash = DB::table('daily_productions')
+                    //     ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'In'],['prod_qty','>',0]])
+                    //     ->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
+                    //     ->selectRaw("po_id,SUM(prod_qty) as prod_qty")
+                    //     ->groupBy('po_id')
+                    //     ->get()->keyBy('po_id');
+
+                    $po_wash = [];
 
                 }
 
@@ -1589,7 +1591,7 @@ class ChallanController extends Controller
             $data = collect($po_data)->map(function($q) use ($countries,$colors,$purchase_orders,$units,$po_wash){
                 $cnt_id = isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->country_id : '';
                 $clr = isset($colors[$q->clr_id]) ? $colors[$q->clr_id]->clr_name.($colors[$q->clr_id]->clr_code ? ' | '.$colors[$q->clr_id]->clr_code : '').($colors[$q->clr_id]->clr_addt_name ? ' | '.$colors[$q->clr_id]->clr_addt_name : '') : '';
-
+                // dd($q->prod_qty,$po_wash[$q->po_id]->prod_qty);
                 return [
                     'po_id' => $q->po_id,
                     'order_id' => $q->order_id,

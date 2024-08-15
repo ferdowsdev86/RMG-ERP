@@ -45,7 +45,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-1 pb-0 pr-0">
+                            <div class="col-1 pb-0 pr-0 pl-0">
                                 <div class="form-group has-float-label">
                                     <v-select v-model="fields.hour" label="label"
                                         :reduce="item => item.value" :filterable="false"

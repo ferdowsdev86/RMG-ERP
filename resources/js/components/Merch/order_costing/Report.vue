@@ -25,8 +25,8 @@
 	                    			<table class="table table-bordered table-hover table-fixed table-head item-table-head">
 	                            		<thead>
 		                                    <tr>
-		                                        <th style="vertical-align: middle;" width="2%"> &nbsp; &nbsp; </th>
-		                                        <th style="vertical-align: middle;" width="10%">Item</th>
+		                                        <!-- <th style="vertical-align: middle;" width="2%"> &nbsp; &nbsp; </th> -->
+		                                        <th colspan="2" style="vertical-align: middle;" width="10%">Item</th>
 		                                        <th style="vertical-align: middle;" width="10%">Depends</th>
 		                                        <th style="vertical-align: middle;" width="20%">Supplier / Article</th>
 		                                        <th style="vertical-align: middle;" width="12%">

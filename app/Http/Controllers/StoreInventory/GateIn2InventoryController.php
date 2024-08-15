@@ -137,7 +137,7 @@ class GateIn2InventoryController extends Controller
                 $s = DB::table("mbm_store_inventory.st_stocks as s")
                         ->select("s.id", "stl.stl_no", "s.order_id", 'a.mr_supplier_sup_id as sup_id', "s.clr_id", "s.qty", 's.stock', "s.leftover_qty as leftover", "s.uom_id", 
                                 "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", 
-                                "o.order_qty", "o.pcd", "a.art_name", "a.composition", "a.construction", "i.item_name", "i.id as item_id", 
+                                "o.order_qty", "o.pcd", "a.art_name", 's.art_id', "a.composition", "a.construction", "i.item_name", "i.id as item_id", 
                                 DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, a.id, i.id) as grp_key"),
                                 's.created_at')
                         ->leftJoin('mr_order_entry as o', 'o.order_id', "s.order_id")
@@ -243,6 +243,7 @@ class GateIn2InventoryController extends Controller
                             'unit' => isset($units[$a->unit_id]) && isset($units[$a->unit_id]['hr_unit_short_name']) ? $units[$a->unit_id]['hr_unit_short_name'] : '',
                             'sup_name' => isset($supplier[$a->sup_id]) ? $supplier[$a->sup_id]->sup_name : '',
                             'order_code' => $a->order_code,
+                            'order_id' => $a->order_id,
                             'order_year' => $a->order_year,
                             'pcd' => $a->pcd,
                             'ex_factory_date' => $a->ex_factory_date,
@@ -260,6 +261,8 @@ class GateIn2InventoryController extends Controller
                             'color' => isset($colors[$a->clr_id]) ? $colors[$a->clr_id]->clr_name . (strlen($colors[$a->clr_id]->clr_addt_name) > 0 ? ' (' . $colors[$a->clr_id]->clr_addt_name . ')' : '') : 'N/A',
                             'item_name' => $a->item_name,
                             'item_id' => $a->item_id,
+                            'clr_id' => $a->clr_id,
+                            'art_id' => $a->art_id,
                             'art_name' => $a->art_name,
                             'composition' => htmlspecialchars($a->composition) ?? '',
                             'construction' => htmlspecialchars($a->construction) ?? '',
@@ -1043,5 +1046,72 @@ class GateIn2InventoryController extends Controller
             DB::rollBack();
             return response()->json(["message" => $ex->getMessage()], 400);
         }
+    }
+
+    public function ordRoll(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            // dd($request->all());
+            $inventoryQuery = DB::table('mbm_store_inventory.st_inventory as inv')
+                ->select('inv.id', 'inv.roll', 'inv.order_id', 'inv.clr_id', 'inv.art_id', 'inv.item_id', 'inv.clr_id', 'inv.qty', 'inv.remaining_qty', 'fab.sup_roll_no', 'fab.lot_no', 'fab.shrinkage_group', 'inv.roll_stage', 'fab.shade', DB::raw('CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END as width'))
+                ->leftJoin('mbm_store_inventory.st_inspection_fabric as fab', 'inv.roll', 'fab.roll_no')
+                // ->where('inv.roll_stage', $request->roll_stage)
+                ->where('inv.order_id', $request->order_id)
+                ->where('inv.item_id', $request->item_id);
+            if($request->clr_id > 0){
+                $inventoryQuery->where('inv.clr_id', $request->clr_id);
+            }else{
+                $inventoryQuery->whereNull('inv.clr_id');
+            }
+            if($request->art_id > 0){
+                $inventoryQuery->where('inv.art_id', $request->art_id);
+            }else{
+                $inventoryQuery->whereNull('inv.art_id');
+            }
+            $getInventory = $inventoryQuery->get();
+
+            if(count($getInventory) > 0){
+                $items = item_by_id();
+                $colors = material_color_by_id();
+                $articles = article_by_id();
+                $getInventory = collect($getInventory)->map(function($q)use($items, $colors, $articles){
+                    $clr_name = '';
+                    if($q->clr_id != null && $q->clr_id != ''){
+                        $clr = $colors[$q->clr_id]->clr_name??'';
+                        $clrAdd = ' | '.$colors[$q->clr_id]->clr_addt_name??'';
+                        $clr_name =  rtrim($clr.$clrAdd, ' | ');
+                    }
+                    $q->clr_name = $clr_name;
+                    $q->art_name = $q->art_id !=null?$articles[$q->art_id]->art_name:'';
+                    $q->item_name = $items[$q->item_id]->item_name;
+                    if($q->roll_stage == 1){
+                        $q->stage_name = 'inventory';
+                    }elseif($q->roll_stage == 2){
+                        $q->stage_name = 'stock';
+                    }else{
+                        $q->stage_name = 'leftover';
+                    }
+                    return $q;
+                })->groupBy('stage_name', true)->all();
+                
+            }
+            if(!isset($getInventory['inventory'])){
+                $getInventory['inventory'] = [];
+            }
+            if(!isset($getInventory['stock'])){
+                $getInventory['stock'] = [];
+            }
+            if(!isset($getInventory['leftover'])){
+                $getInventory['leftover'] = [];
+            }
+            // dd($getInventory);
+            $data['values'] = $getInventory;
+            // $data['fields'] = $request->all();
+            $data['type'] = 'success';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
     }
 }

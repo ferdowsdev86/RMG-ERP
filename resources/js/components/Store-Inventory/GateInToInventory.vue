@@ -9,10 +9,41 @@
                             <v-col>
                                 <!-- <v-card> -->
 
-                                <div class="panel-heading">
+                                <div class="panel-heading" style="position:relative;">
                                     <v-card-title class="custom-header">
                                         Gate In To Inventory
                                     </v-card-title>
+                                    <div class="btn-group column-hide-show" role="group" style="position:absolute; right:10px; top:10px;">
+                                        <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm rounded-pill dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            <i class="lar la-eye-slash"></i>
+                                        </button>
+                                        <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px" @click.stop>
+                                            <div class="dropdown-item">
+                                                <h6 class="bold">
+                                                    You can show or hide your specific column
+                                                </h6>
+                                            </div>
+                                            <hr>
+                                            <div class="dropdown-item scroll">
+                                                <div class="row pt-2">
+                                                    <div class="col-12 d-flex justify-content-between" v-for="(column, column_index) in availableColumn" :key="column_index" style="padding-bottom: 0px; padding-top: 3px">
+                                                        <h6 :style="column.isDisabled ? 'text-decoration: line-through;' : ''">{{ column.name }}</h6>
+                                                        <div
+                                                            class="custom-control custom-switch custom-switch-color custom-control-inline m-0">
+                                                            <input type="checkbox" class="custom-control-input bg-primary float-right" @change="column.isVisible = !column.isVisible; reflectOnCheckbox(column_index)" :id="column_index" :checked="column.isVisible" :disabled="column.isDisabled">
+                                                            <label class="custom-control-label" style="min-width: 0px;" :for="column_index"></label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <hr>
+                                            <div class="dropdown-item">
+                                                <button class="btn btn-sm btn-default float-right" type="button" @click="resetColumnHide">
+                                                    Clear
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                                 <div class="panel-body">
                                     <div class="row">
@@ -84,42 +115,6 @@
                                                 <button   @click="getReport('excel')" target="_blank" class="btn btn-sm btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                                                     <i class="fa fa-file-excel-o" style="font-size: larger;"></i>
                                                 </button>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="row">
-                                        <div class="col-4">
-                                            <div class="btn-group column-hide-show" role="group">
-                                                <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm rounded-pill dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                    <i class="lar la-eye-slash"></i>
-                                                </button>
-                                                <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px" @click.stop>
-                                                    <div class="dropdown-item">
-                                                        <h6 class="bold">
-                                                            You can show or hide your specific column
-                                                        </h6>
-                                                    </div>
-                                                    <hr>
-                                                    <div class="dropdown-item scroll">
-                                                        <div class="row pt-2">
-                                                            <div class="col-12 d-flex justify-content-between" v-for="(column, column_index) in availableColumn" :key="column_index" style="padding-bottom: 0px; padding-top: 3px">
-                                                                <h6 :style="column.isDisabled ? 'text-decoration: line-through;' : ''">{{ column.name }}</h6>
-                                                                <div
-                                                                    class="custom-control custom-switch custom-switch-color custom-control-inline m-0">
-                                                                    <input type="checkbox" class="custom-control-input bg-primary float-right" @change="column.isVisible = !column.isVisible; reflectOnCheckbox(column_index)" :id="column_index" :checked="column.isVisible" :disabled="column.isDisabled">
-                                                                    <label class="custom-control-label" style="min-width: 0px;" :for="column_index"></label>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <hr>
-                                                    <div class="dropdown-item">
-                                                        <button class="btn btn-sm btn-default float-right" type="button" @click="resetColumnHide">
-                                                            Clear
-                                                        </button>
-                                                    </div>
-                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -256,7 +251,14 @@
                                                                     </template>
                                                                     <span v-else class="hover-text-primary" style="cursor: pointer;" @click="openTimeLine(data)">{{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}</span>
                                                                 </td>
-                                                                <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Inventory')).isVisible">{{ numberFormat(data.inventory_qty, 2, '.', ',') }}</td>
+                                                                <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Inventory')).isVisible">
+                                                                    <a @click="getRollInfo(data, '1', 'inventory')" v-if="data.inventory_qty.length > 0" class="hover-text-primary">
+                                                                        {{ numberFormat(data.inventory_qty, 2, '.', ',') }}
+                                                                    </a>
+                                                                    <p v-else>
+                                                                        {{ numberFormat(data.inventory_qty, 2, '.', ',') }}
+                                                                    </p>
+                                                                </td>
                                                                 <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Stock')).isVisible">{{ numberFormat(data.stock_qty, 2, '.', ',') }}</td>
                                                                 <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Leftover')).isVisible">{{ numberFormat(data.leftover, 2, '.', ',') }}</td>
                                                             </tr>
@@ -407,6 +409,160 @@
         </div>
         <FabricInspectionDetails v-if="fabricInspectionModal" :item="fabricInspectionData"
             @hideModal="fabricInspectionModal = false; modalClose(); getReport('web', 1, true)" :unit="fields.unit" />
+
+        <!-- roll modal -->
+        <div class="modal right fade" id="right_modal_common" role="dialog" aria-labelledby="right_modal_common">
+          <div class="modal-dialog modal-lg right-modal-width" role="document" >
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="row w-100">
+                        <div class="col-md-4 d-flex">
+                            <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report" >
+                            <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Order Roll Info </h5>
+                        </div>
+                        <div class="col-4 p-0 text-center">
+                             
+                        </div>
+                        <div class="col-md-4 d-flex justify-content-end">
+                            <div>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close" >
+                                <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-body" style="padding-top: 0;">
+                    <div class="h-min-400">
+                      <div class="modal-content-result" id="content-result-common">
+                        <div v-if="roll_info.loading" class="animationLoading">
+                            <div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div>
+                        </div>
+                        <div v-else class="item_section">
+                            <div class="panel">
+                                <div class="panel-body pl-0 pr-0">
+                                    <div class="table-responsive">
+                                        <table class="table table-borderless">
+                                          <tr>
+                                            <td style="text-align: left; font-size: 14px; font-weight: 600;">
+                                              Style: {{ roll_info.fields.stl_no }}
+                                            </td>
+                                            <td style="text-align: center; font-size: 14px; font-weight: 600;">
+                                              Order No: {{ roll_info.fields.order_code }}
+                                            </td>
+                                            <td style="text-align: center; font-size: 14px; font-weight: 600;">
+                                              Order Qty: {{ roll_info.fields.order_qty }}
+                                            </td>
+                                            <td style="text-align: center; font-size: 14px; font-weight: 600;">
+                                              Color: {{ roll_info.fields.color }}
+                                            </td>
+                                            <td style="text-align: center; font-size: 14px; font-weight: 600; text-transform:capitalize">
+                                                {{ tab_active }} Yds: 
+                                                <b v-if="tab_active == 'inventory'">{{ roll_info.fields.inventory_qty }}</b>
+                                                <b v-else-if="tab_active == 'stock'">{{ roll_info.fields.stock_qty }}</b>
+                                                <b v-else-if="tab_active == 'leftover'">{{ roll_info.fields.leftover }}</b>
+                                            </td>
+                                          </tr>
+                                        </table>
+                                        <ul class="nav nav-tabs modal-nav" role="tablist">
+                                            <li role="presentation" :class="tab_active == 'inventory'?'active':''" @click="tab_active = 'inventory'"><a href="#inventory-tab" aria-controls="inventory-tab"     role="tab" data-toggle="tab">Inventory</a></li>
+                                            <li role="presentation" :class="tab_active == 'stock'?'active':''" @click="tab_active = 'stock'"><a href="#stock-tab" aria-controls="stock-tab" role="tab" data-toggle="tab">Stock</a></li>
+                                            <li role="presentation" :class="tab_active == 'leftover'?'active':''" @click="tab_active = 'leftover'"><a href="#leftover-tab" aria-controls="leftover-tab" role="tab" data-toggle="tab">Leftover</a></li>
+                                        </ul>
+                                        <div class="tab-content">
+                                            <div class="cost_making">
+                                                <table class="table table-bordered table-hover table-fixed table-head item-table-head">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="bg-primary text-white" style="vertical-align: middle;" width="2%"> &nbsp; &nbsp; </th>
+                                                            <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Sup Roll</th>
+                                                            <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Factory Roll</th>
+                                                            <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Lot</th>
+                                                            <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Width</th>
+                                                            <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Shrinkage</th>
+                                                            <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Shade</th>
+                                                            <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Roll Qty</th>
+                                                            <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Remaining Qty</th>
+                                                        </tr>
+                                                    </thead>
+                                                    
+                                                    <tbody>
+                                                        <tr class="type-active sub_cost_area">
+                                                            <td colspan="2"> 
+                                                                <h4 class="capitalize">{{ tab_active }}</h4> 
+                                                            </td>
+                                                            <td colspan="6">
+                                                                <!-- <div class="add_item_new">
+                                                                    <button class="btn btn-xs btn-outline-success" @click="addNewRoll"><i class="ace-icon fa fa-plus f-16"></i> Add New</button>
+                                                                </div>
+
+                                                                <div class="check_section_item" v-if="area_check">
+                                                                    <button class="btn btn-xs btn-outline-danger"><i class="las la-trash f-16"></i> Delete Roll</button>
+                                                                    <button class="btn btn-xs btn-outline-primary"><i class="las la-copy f-16"></i> Copy Roll</button>
+                                                                </div> -->
+                                                            </td>
+                                                            
+                                                            <td class="text-left fwb">
+                                                                <b v-if="tab_active == 'inventory'">{{ roll_info.fields.inventory_qty }}</b>
+                                                                <b v-else-if="tab_active == 'stock'">{{ roll_info.fields.stock_qty }}</b>
+                                                                <b v-else-if="tab_active == 'leftover'">{{ roll_info.fields.leftover }}</b>
+                                                            </td>
+                                                        </tr>
+                                                        <tr v-for="(roll) in roll_info.data[tab_active]">
+                                                            <td class="">
+                                                                
+                                                            </td>
+                                                            <td>{{ roll.sup_roll_no }}</td>
+                                                            <td>{{ roll.roll }}</td>
+                                                            <td>{{ roll.lot_no }}</td>
+                                                            <td>{{ roll.width }}</td>
+                                                            <td>{{ roll.shrinkage_group }}</td>
+                                                            <td>{{ roll.shade }}</td>
+                                                            <td>{{ roll.qty }}</td>
+                                                            <td>{{ roll.remaining_qty }}</td>
+                                                        </tr>
+                                                        <tr v-if="typeof roll_info.data[tab_active] != 'undefined' && roll_info.data[tab_active].length === 0">
+                                                            <td :colspan="9" class="text-center">
+                                                                <h4>No roll found!</h4>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                    
+                                                </table>
+                                            </div>
+                                            
+                                        </div>
+
+                                        <!--  -->
+                                    </div>
+                                </div>
+                            </div>
+                            
+                        </div>
+                      </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <div style="display: flex; justify-content: center;">
+                        
+                    </div>
+                    <div style="display: flex; justify-content: center;">
+                        
+                    </div>
+                  <div class="inner_buttons">
+
+                    <!-- <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" @click="selectedOk">
+                     <i class="las la-check"></i> Done
+                    </button>
+                    <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"><i class="las la-times"></i> Cancel </a> -->
+
+                  </div>
+                </div>
+            </div>
+          </div>
+        </div>
     </div>
     <!-- /.page-content -->
 </template>
@@ -422,9 +578,16 @@
         data() {
             return {
                 loading: false,
+                roll_info:{
+                    loading: false,
+                    fields:{},
+                    data:[]
+                },
                 tableData: [],
                 summary: null,
                 prev_request: null,
+                tab_active:'',
+                area_check: false,
                 fields: {
                     category: null,
                     unit: null,
@@ -450,7 +613,26 @@
                 fabricInspectionModal: false,
                 // units: this.attributes.units,
                 // categories: this.attributes.categories,
-
+                emptyRoll:{
+                    id:null,
+                    art_id: '',
+                    art_name: '',
+                    clr_id: '',
+                    clr_name: '',
+                    item_id: '',
+                    item_name: '',
+                    lot_no: '',
+                    order_id: '',
+                    qty: 0,
+                    remaining_qty: 0,
+                    roll: 0,
+                    roll_stage: '',
+                    shade: '',
+                    shrinkage_group: '',
+                    stage_name: '',
+                    sup_roll_no: '',
+                    width: '',
+                },
                 availableColumn: [
                     { sl: 1, name: "Serial", isVisible: true, isDisabled: true },
                     { sl: 2, name: "Buyer", isVisible: true, isDisabled: false },
@@ -627,12 +809,58 @@
                     });
                 }
                 
+            },
+            async getRollInfo(data, type, category){
+                $("#right_modal_common").modal('show');
+                this.roll_info.loading = true;
+                this.roll_info.fields = data;
+                this.tab_active = category;
+                data.roll_stage = type;
+                this.setEmptyRoll(data);
+                await http.get("/store_inventory/order-wise-roll-info", { params: data }).then(res => {
+                    if(res.data.type === 'success'){
+                        
+                        this.roll_info.data = res.data.values;
+                        this.roll_info.loading = false;
+                    }else{
+                        $.notify(res.data.message, res.data.type)
+                    }
+                });
+            },
+            addNewRoll(){
+                let roll = JSON.parse(JSON.stringify(this.emptyRoll));
+                
+            },
+            setEmptyRoll(data){
+                this.emptyRoll.art_id = data.art_id;
+                this.emptyRoll.art_name = data.art_name;
+                this.emptyRoll.clr_id = data.clr_id;
+                this.emptyRoll.clr_name = data.color;
+                this.emptyRoll.item_id = data.item_id;
+                this.emptyRoll.item_name = data.item_name;
+                this.emptyRoll.order_id = data.order_id;
             }
         },
     };
 </script>
 
 <style scoped>
+    .cost_making{
+        height: calc(100vh - 200px);
+        overflow: auto;
+    }
+    .type-active {
+        box-shadow: 0 2px 2px -1px rgba(0, 0, 0, .4);
+        color: #000;
+    }
+    .sub_cost_area td{
+        background: white;
+        position: sticky;
+        top: 30px;
+        box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
+        color: #000;
+        z-index: 1;
+    }
     .stock_regular {
         color: white !important;
         background: #0692a2 !important;
@@ -653,6 +881,22 @@
     
     .v-btn__content {
         color: white !important;
+    }
+    .modal-nav>li>a {
+        position: relative;
+        display: block;
+        padding: 10px 15px;
+        margin-right: 2px;
+        line-height: 1.42857143;
+        border: 1px solid transparent;
+        border-radius: 4px 4px 0 0;
+    }
+    .modal-nav>li.active>a, .modal-nav>li.active>a:focus, .modal-nav>li.active>a:hover {
+        color: #555;
+        cursor: default;
+        background-color: #fff;
+        border: 1px solid #ddd;
+        border-bottom-color: transparent;
     }
 
     .timeline-area:before {

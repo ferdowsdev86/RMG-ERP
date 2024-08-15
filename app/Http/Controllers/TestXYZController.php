@@ -66,7 +66,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        // return $this->aqlBillCheck();
+        // return $this->buyerAttProcessWithSalary();
 
         // return $this->_convertPlanSMV2NewStyle2();
         // $d = $this->attSyn->ceilLineDeviceSyn();
@@ -3902,7 +3902,7 @@ class TestXYZController extends Controller
         // 
         $buyerId = 5; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
 
-        $start_date = '2024-06-01';
+        $start_date = '2024-07-01';
         // $end_date = '2023-09-30';
         $end_date = date('Y-m-t', strtotime($start_date));
         /*$start_date = '2023-09-26';
@@ -3916,7 +3916,7 @@ class TestXYZController extends Controller
         $associateIds = array_values(array_unique(array_column($data, 'associate_id')));
         // dd($associateIds);
         $basicInfo = DB::table('hr_as_basic_info')
-            ->select('as_id', 'associate_id', 'as_line_id')
+            ->select('as_id', 'associate_id', 'as_line_id', 'as_ot')
             ->whereIn('associate_id', $associateIds)
             ->get()
             ->keyBy('associate_id');
@@ -3941,9 +3941,9 @@ class TestXYZController extends Controller
         foreach ($dataSheet as $key => $daValue) {
             $associate_id = collect($daValue)->pluck('associate_id')->first();
             $basic = $basicInfo[$associate_id]??'';
-            
             $as_id = $basic->as_id;
             $line_id = $basic->as_line_id;
+            $otStatus = $basic->as_ot;
             foreach ($daValue as $key => $value) {
                 $value['in_date'] = date('Y-m-d', strtotime($value['in_date']));
                 $inDate = $value['in_date'];
@@ -3981,6 +3981,11 @@ class TestXYZController extends Controller
                     $value['hr_shift_code'] = $shift_code??'D';  // 2=C1, 3=THREEDA, 8=D
                 }
                 $shift_code = $value['hr_shift_code'];
+                if(strtolower($value['remarks']) == 'ot' && $otStatus == 1){
+                    $otHour = 8;
+                }else{
+                    $otHour = 0;
+                }
                 $insert[] = [
                     'as_id' => $as_id,
                     'in_date' => $inDate,
@@ -3989,7 +3994,7 @@ class TestXYZController extends Controller
                     'att_status' => $value['att_status'],
                     'remarks' => $value['remarks'],
                     'hr_shift_code' => $value['hr_shift_code'],
-                    'ot_hour' => 0,
+                    'ot_hour' => $otHour,
                     'late_status' => 0,
                     'line_id' => $line_id,
                     'additional_flag' => $additional_flag,

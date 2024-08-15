@@ -518,6 +518,8 @@ class StyleImportController extends Controller
                 'opr_type' => [1, 1, 1, 1, 1],
                 'operation_smv' => [0],
                 'smv_opr_id' => [2],
+                'prd_type_id' => '',
+                'gmt_id' => '',
                 'stl_year' => date('Y'),
             ];
 
@@ -586,9 +588,11 @@ class StyleImportController extends Controller
                             $style['stl_description'] = $row[$columnKeys['garmentDescriptionKey']]??'';
                             $seasonName = $seasonYear.$seasonQuarterKey; 
                             $style['se_id'] = $libraries['season'][$seasonName]??null;
-                            $prodType = $row[$columnKeys['productTypeKey']]??null;           
+                            $prodType = $row[$columnKeys['productTypeKey']]??null;
+                            $prodType = strtolower(str_replace(["\n", ' ', '-', "'", '"'], '', $prodType));            
                             $gmtType = $row[$columnKeys['garmentTypeKey']]??null;
-                            $style['prd_type_id'] = $libraries['prodType'][$prodType]??null;          
+                            $gmtType = strtolower(str_replace(["\n", ' ', '-', "'", '"'], '', $gmtType));            
+                            $style['prd_type_id'] = $libraries['prodType'][$prodType]??null;       
                             $style['gmt_id'] = $libraries['gmtType'][$gmtType]??null;     
                             $style['wash'] = [];     
                             $styles[$styleName]['style_info'] = $style;
@@ -760,6 +764,7 @@ class StyleImportController extends Controller
                     }
                 }
             }
+            
             return [
                 'type' => 'success',
                 'value' => $styles

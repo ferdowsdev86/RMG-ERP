@@ -831,6 +831,7 @@ class FinalInventoryController extends Controller
                             'item_id' => $row['item_id'],
                             'uom_id' => $row['uom_id'],
                             'qty' => $row['qty'],
+                            'roll_stage' => 1,
                             'stock_qty' => $prev_stock_qty,
                             'remaining_qty' => $row['qty'],
                             'inspection_type' => 'Fabric',

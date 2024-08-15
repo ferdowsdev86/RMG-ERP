@@ -3075,6 +3075,10 @@ class ProformaInvoiceController extends Controller
                 $filteredBuyerIds = $buyerList->filter(function ($shortname) use ($value) {
                     return stripos($shortname, $value) !== false;
                 })->keys()->toArray();
+                $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+                $filteredUnitIds = $unitList->filter(function ($shortname) use ($value) {
+                    return stripos($shortname, $value) !== false;
+                })->keys()->toArray();
                 $filteredUserIds = $users->filter(function ($shortname) use ($value) {
                     return stripos($shortname, $value) !== false;
                 })->keys()->toArray();
@@ -3083,6 +3087,7 @@ class ProformaInvoiceController extends Controller
                 // ->orWhere('csc.lc_contract_no', 'like', "%{$value}%")
                 ->orWhere('mbm.mr_booking_id', 'like', "%{$value}%")
                 ->orWhereIn('a.mr_buyer_b_id', $filteredBuyerIds)
+                ->orWhereIn('a.unit_id', $filteredUnitIds)
                 ->orWhereIn('a.created_by', $filteredUserIds);
             })
             ->when($request->filled('filter'), function ($q) use ($request,$users) {
@@ -3103,6 +3108,13 @@ class ProformaInvoiceController extends Controller
                                         return stripos($shortname, $value) !== false;
                                     })->keys()->toArray();
                                     $q->whereIn('a.created_by', $filteredUserIds);
+                                    break;
+                                case 'unit_id':
+                                    $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+                                    $filteredUnitIds = $unitList->filter(function ($shortname) use ($value) {
+                                        return stripos($shortname, $value) !== false;
+                                    })->keys()->toArray();
+                                    $q->whereIn('a.unit_id', $filteredUnitIds);
                                     break;
                                 case 'mr_buyer_b_id':
                                     $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');

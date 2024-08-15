@@ -1000,7 +1000,7 @@
                                                                     class="custom-control custom-checkbox custom-control-inline move-checkbox">
                                                                     <input type="checkbox" class="custom-control-input"
                                                                         :id="'item-' + po.po_id" v-model="selected_po" :value="po"
-                                                                        @change="itemOnChange(po, $event)" :disabled="po.selection_status == 'exported'">
+                                                                        @change="itemOnChange(po, $event)">
                                                                     <label class="custom-control-label control-labelbox"
                                                                         :for="'item-' + po.po_id"></label>
                                                                 </div>

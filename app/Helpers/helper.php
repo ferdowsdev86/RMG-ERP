@@ -2360,3 +2360,56 @@ if (!function_exists('flush_user_roles')) {
         });
     }
 }
+
+
+if(!function_exists('order_by_id')){
+    function order_by_id()
+    {
+        $unit_permissions = auth()->user()->unit_permissions();
+        $data = Cache::remember('orders', config('cache.ttl.day'), function () {
+            return DB::table('mr_order_entry as o')->select('o.order_id', 'o.order_code', 'o.prod_unit', 'o.mr_buyer_b_id', 'o.pcd', 'o.order_qty', DB::raw("DATE_FORMAT(o.order_delivery_date, '%d-%m-%y') as ex_factory_date"))->get()->keyBy('order_id')->map(function($a) {
+                return collect($a)->toArray();
+            })->toArray();
+        });
+
+        return collect($data)
+                ->filter(function($q) use ($unit_permissions) {
+                    return in_array($q['prod_unit'], $unit_permissions);
+                })
+                ->values()->toArray();
+
+    }
+}
+
+if(!function_exists('po_by_id')){
+    function po_by_id()
+    {
+        return Cache::remember('pos', config('cache.ttl.day'), function () {
+            return DB::table('mr_purchase_order as po')->select('po.po_id', 'po.po_no', 'po.po_ex_fty', 'po.mr_order_entry_order_id as order_id')->get()->keyBy('po_id')->map(function($a) {
+                return collect($a)->toArray();
+            })->toArray();
+        });
+    }
+}
+
+if(!function_exists('style_by_id')){
+    function style_by_id()
+    {
+        return Cache::remember('styles', config('cache.ttl.day'), function () {
+            return DB::table('mr_style as s')->select('s.stl_id', 's.stl_no')->get()->keyBy('stl_id')->map(function($a) {
+                return collect($a)->toArray();
+            })->toArray();
+        });
+    }
+}
+
+if(!function_exists('pi_by_id')){
+    function pi_by_id()
+    {
+        return Cache::remember('pis', config('cache.ttl.day'), function () {
+            return DB::table('cm_pi_master as p')->select('p.id', 'p.pi_no')->get()->keyBy('id')->map(function($a) {
+                return collect($a)->toArray();
+            })->toArray();
+        });
+    }
+}

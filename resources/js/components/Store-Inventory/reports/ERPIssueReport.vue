@@ -32,38 +32,52 @@
                             From {{ fields.from_date }} to {{ fields.to_date }}
                         </h6>
                         <h6 style=" font-weight: bold; text-align: center; text-transform: capitalize;" v-if="fields.from_date">
-                            Total Qty: {{ new Intl.NumberFormat('en-IN').format(totalQuantity) }}
+                            Total Qty: {{ new Intl.NumberFormat('en-IN').format(data.total_qty) }}
                         </h6>
                         <div class="report-gsp-fixed" id="printArea">
                             <table class="table table-bordered table-sm">
                                 <thead class="bg-primary">
                                     <tr class="text-center">
                                         <th>SL</th>
+                                        <th>&nbsp;&nbsp;Issue&nbsp;No&nbsp;&nbsp;</th>
                                         <th>Unit</th>
                                         <th>Buyer</th>
                                         <th>Style</th>
                                         <th>Order</th>
+                                        <!-- <th>Category</th> -->
                                         <th>Item</th>
+                                        <th>Color</th>
                                         <th>UOM</th>
                                         <th>Qty</th>
-                                        <th>Issue Date</th>
+                                        <th>App. Cons.</th>
+                                        <th>Issue&nbsp;Date</th>
+                                        <th>Issue By</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <template v-if="data.lenght === 0">
+                                    <template v-if="data.values.lenght === 0">
                                         <tr><td colspan="9" class="text-center text-danger"><b>No Data Found</b></td></tr>
                                     </template>
                                     <template v-else>
-                                        <tr v-for="(item,i) in data" :key="i">
+                                        <tr v-for="(item,i) in data.values" :key="i">
                                             <td class="text-center">{{ i+1 }}</td>
+                                            <td class="text-center">
+                                                <a target="_blank" :href="base_url+'/store_inventory/store-issue/'+item.id+'?send=issue'">{{ item.issue_no }}</a>
+                                            </td>
                                             <td class="text-center">{{ item.unit_name }}</td>
                                             <td class="text-center">{{ item.b_name }}</td>
                                             <td class="text-center">{{ item.stl_no }}</td>
                                             <td class="text-center">{{ item.order_code }}</td>
+                                            <!-- <td class="text-center">{{ item.category }}</td> -->
                                             <td class="text-center">{{ item.item_name }}</td>
+                                            <td class="text-center">{{ item.clr_name }}</td>
                                             <td class="text-center">{{ item.uom }}</td>
                                             <td class="text-center">{{ new Intl.NumberFormat('en-IN').format(item.qty) }}</td>
+                                            <td class="text-center">{{ item.approved_consumption }}</td>
                                             <td class="text-center">{{ item.issue_date }}</td>
+                                            <td class="text-center">
+                                                <a target="_blank" :href="base_url+'/hr/recruitment/employee/show/'+item.associate_id">{{ item.issue_by }}</a>
+                                            </td>
                                         </tr>
                                     </template>
                                 </tbody>

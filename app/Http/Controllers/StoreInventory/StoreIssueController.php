@@ -559,7 +559,7 @@ class StoreIssueController extends Controller
 
             $issue = StoreInventoryIssue::with('details','requisition')->findOrFail($id);
 
-            //d('start',$issue);
+            
 
             $po_get= DB::table("mr_purchase_order as mp")->select(
                 "mp.*")
@@ -622,14 +622,18 @@ class StoreIssueController extends Controller
                 $q->available_qty = $requisitionDetails->available_qty??'';
                 $q->total_qty = $requisitionDetails->qty??'';
                 $q->today_issue = $q->qty??'';
-                $q->roll_qty = count(json_decode($q->qty_seg))??'';
+                if($q->qty_seg == null){
+                    $q->roll_qty = 1;
+                }else{
+                    $q->roll_qty = count(json_decode($q->qty_seg))??'';
+                }
                 $q->shade_name = $getShade[$requisitionDetails->shade_id]->shade_name??'';
                 $q->tape_color = $tapeColor[$requisitionDetails->tape_id]->tape_color??'';
                 $q->size_length = $requisitionDetails->size_length??'';
                 $q->remarks = $requisitionDetails->remarks??'';
                 return $q;
             });
-
+            
             return view("store_inventory.issue_view", compact("issue"));
         } catch (\Exception $e) {
             $data["message"] = $e->getMessage();
@@ -698,6 +702,58 @@ class StoreIssueController extends Controller
         $perPage = $request->itemsPerPage??10;
         // dd($getRequisition);
         return (new Collection($getRequisition))->paginate($perPage);
+    }
+
+    public function issuePendingListData(Request $request)
+    {
+        $searchStyleId = collect();
+        $searchOrderId = collect();
+
+        if ($request->search) {
+            $searchStyleId = DB::table('mr_style')
+                ->where('stl_no', 'like', '%' . $request->search . '%')
+                ->pluck('stl_id');
+
+            $searchOrderId = DB::table('mr_order_entry')
+                ->where('order_code', 'like', '%' . $request->search . '%')
+                ->pluck('order_id');
+        }
+
+        // Initial query to fetch the requisitions
+        $query = DB::table('mbm_store_inventory.st_requisition as r')
+            ->select('r.*', 's.stl_no', 'o.order_code', DB::raw('CASE WHEN r.delivery_status = 0 THEN "Pending" WHEN r.delivery_status = 2 THEN "Partial" ELSE "Done" END as status_stage'))
+            ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
+            ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
+            ->where('r.delivery_status', '!=', 1)
+            ->orderBy('r.id', 'desc')
+            ->when($request->filled('search'), function ($q) use ($searchStyleId, $searchOrderId, $request) {
+                if ($searchStyleId->isNotEmpty()) {
+                    $q->whereIn('r.style_id', $searchStyleId);
+                } else if ($searchOrderId->isNotEmpty()) {
+                    $q->whereIn('r.order_id', $searchOrderId);
+                } else {
+                    $q->where('r.requisition_no', 'like', '%' . $request->search . '%');
+                }
+            });
+        
+        // Pagination handling
+        $perPage = $request->input('per_page', 20);
+        $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
+
+        // Fetch additional data
+        $buyer = buyer_by_id();
+        $itemCat = item_category_by_id();
+        $user = DB::table('users')->pluck('name', 'id');
+
+        // Transform the results to include additional details
+        $results->getCollection()->transform(function ($q) use ($buyer, $itemCat, $user) {
+            $q->buyer_name = $buyer[$q->buyer_id]->b_shortname ?? '';
+            $q->item_category = $itemCat[$q->item_type]->mcat_name ?? '';
+            $q->approval_name = $user[$q->approve_by] ?? '';
+            return $q;
+        });
+
+        return new QueryBuilderBaseDataTableCollection($results);
     }
 
     public function pendingView($id)
@@ -1018,11 +1074,15 @@ class StoreIssueController extends Controller
     public function ordItems(Request $request)
     {
         $data['type'] = 'error';
+        // dd($request->all());
         try {
-            $getStock = DB::table('mbm_store_inventory.st_stocks')
+            $queryStock = DB::table('mbm_store_inventory.st_stocks')
                 ->select('id', 'item_id', 'stock', 'qty', 'clr_id', 'pi_consumption', 'uom_id', 'size_length', 'art_id', 'shade_id', 'thread_brand', 'tex_id', 'depends_on', 'tape_id', 'size_id', 'receive_qty', 'order_qty', 'issued_qty', 'issued_stock', 'approved_consumption')
-                ->where('order_id', $request->order_id)
-                ->get();
+                ->where('order_id', $request->order_id);
+                if(isset($request->type) && $request->type != null){
+                    $queryStock->where('item_type', $request->type);
+                }
+            $getStock = $queryStock->get();
             // dd($getStock);
             // dd($request->order_qty);
             $items = item_by_id();
@@ -1067,6 +1127,121 @@ class StoreIssueController extends Controller
                 }
                 $q->issue_qty = 0;
                 $q->issue_stock = 0;
+                unset($q->depends_on, $q->clr_name, $q->shade_name, $q->tex_name, $q->tape_name, $q->size_name);
+                return $q;
+            })->sortBy('item_id')->groupBy('item_id', true)->map(function($q){
+                $item = (object)[];
+                $item->item_name = $q->first()->item_name;
+                $item->uom_name = $q->first()->uom_name;
+                $item->art_name = $q->first()->art_name;
+                $item->pi_consumption = $q->first()->pi_consumption;
+                $item->approved_consumption = '';
+                $item->values = $q->sortBy('description');
+                $item->t_count = $q->count()??1;
+                $item->total_qty = $q->sum('qty')??0;
+                $item->total_stock = $q->sum('stock')??0;
+                return $item;
+            });
+            // dd($getItems);
+            $data['value'] = $getItems;
+            $data['type'] = 'success';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function ordShrinkageItems(Request $request)
+    {
+        $data['type'] = 'error';
+        // dd($request->all());
+        try {
+            $queryStock = DB::table('mbm_store_inventory.st_stocks')
+                ->select('id', 'item_id', 'stock', 'qty', 'clr_id', 'pi_consumption', 'uom_id', 'size_length', 'art_id', 'shade_id', 'thread_brand', 'tex_id', 'depends_on', 'tape_id', 'size_id', 'receive_qty', 'order_qty', 'issued_qty', 'issued_stock', 'approved_consumption', DB::raw("CONCAT(CONCAT(CONCAT(order_id, '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as item_clr"))
+                ->where('order_id', $request->order_id);
+                if(isset($request->type) && $request->type != null){
+                    $queryStock->where('item_type', $request->type);
+                }
+            $getStock = $queryStock->get();
+            $getItems = collect($getStock)->pluck('item_id')->unique();
+            $getInventory = [];
+            if(isset($request->type) && $request->type == 1 && count($getItems) > 0){
+                $getInventory = DB::table('mbm_store_inventory.st_inventory as inv')
+                    ->select('inv.order_id', 'inv.item_id', 'sif.art_id', 'inv.clr_id', 'sif.shrinkage_group', DB::raw('CASE WHEN sif.act_width > 0 THEN sif.act_width ELSE sif.inv_width END as fab_width'), DB::raw('CASE WHEN sif.act_yds > 0 THEN sif.act_yds ELSE sif.inv_yds END as fab_yds'), DB::raw("CONCAT(CONCAT(CONCAT(inv.order_id, '-', inv.item_id), '-', inv.clr_id), '-', IFNULL (sif.art_id, '')) as item_clr"), DB::raw("CONCAT(IFNULL (sif.shrinkage_group, ''), '-', (CASE WHEN sif.act_width > 0 THEN sif.act_width ELSE sif.inv_width END)) as shrinkage_width"))
+                    ->leftJoin('mbm_store_inventory.st_inspection_fabric as sif', 'inv.roll', 'sif.roll_no')
+                    ->where('inv.order_id', $request->order_id)
+                    ->whereIn('inv.item_id', $getItems)
+                    ->get()
+                    ->groupBy('item_clr', true);
+                // dd($getInventory);
+
+            }
+            
+            // dd($getStock, $getInventory);
+            $items = item_by_id();
+            $colors = material_color_by_id();
+            $articles = article_by_id();
+            $uoms = uom_by_id();
+            $shades = thread_shade_by_id();
+            $texs = thread_tex_by_id();
+            $tapes = tape_color_by_id();
+            $sizes = size_by_id();
+            // dd($items);
+            $getItems = collect($getStock)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $request, $getInventory){
+                $q->item_name = $items[$q->item_id]->item_name;
+                $clr_name = '';
+                if($q->clr_id != null && $q->clr_id != ''){
+                    $clr = $colors[$q->clr_id]->clr_name??'';
+                    $clrAdd = ' | '.$colors[$q->clr_id]->clr_addt_name??'';
+                    $clr_name = '#Color-'.$clr.$clrAdd;
+                }
+                $q->clr_name = $clr_name;
+                $q->uom_name = $q->uom_id !=null && $q->uom_id != '0'?$uoms[$q->uom_id]->measurement_name:'';
+                // $art_name = $q->art_id !=null?$articles[$q->art_id]->art_name:'';
+                $q->art_name = $q->art_id !=null?$articles[$q->art_id]->art_name:'';
+                $q->shade_name = $q->shade_id !=null?', #shade-'.$shades[$q->shade_id]->shade_name:'';
+                $q->tex_name = $q->tex_id !=null?', #tex-'.$texs[$q->tex_id]->tex_name:'';
+                $q->tape_name = $q->tape_id !=null?', #tape-'.$tapes[$q->tape_id]->tape_color:'';
+                $q->size_name = $q->size_id !=null?', #size-'.$sizes[$q->size_id]->mr_product_pallete_name:'';
+                $q->size_length_size = $q->size_length;
+                $q->size_length = $q->size_length !=null?', #Length-'.$q->size_length:'';
+                $q->description = $q->clr_name.$q->size_name.$q->tape_name.$q->size_length.$q->shade_name.$q->tex_name;
+                $q->description = ltrim($q->description, ', #');
+                // $q->order_qty = $q->order_qty > 0?$q->order_qty:$request->order_qty;
+                $q->total_require_qty = 0;
+                if($q->order_qty > 0 && $q->approved_consumption > 0){
+                    $q->required_qty = number_format(($q->order_qty*$q->approved_consumption)-($q->issued_qty + $q->issued_stock), 2, '.', '');
+                    $q->total_require_qty = number_format($q->order_qty*$q->approved_consumption, 2, '.', '');
+                    if($q->required_qty < 0){
+                        $q->required_qty = 0;
+                    }
+                }else{
+                    $q->required_qty = 0;
+                }
+                $q->issue_qty = 0;
+                $q->issue_stock = 0;
+                // shrinkage width
+                $shrinkage_data = $getInventory[$q->item_clr]??[];
+                if(count($shrinkage_data) > 0){
+                    $shrinkage_width = collect($shrinkage_data)->sortBy('shrinkage_group')->groupBy('shrinkage_width', true)->map(function($s){
+                        return [
+                            'shrinkage' => $s->first()->shrinkage_group??null,
+                            'width' => $s->first()->fab_width??null,
+                            'qty' => $s->sum('fab_yds')??0,
+                            'require_garment' => null,
+                            'check' => false
+                        ];
+                    });
+                }else{
+                    $shrinkage_width[] = [
+                        'shrinkage' => null,
+                        'width' => null,
+                        'qty' => 0,
+                        'require_garment' => null
+                    ];
+                }
+                $q->shrinkage_row = count($shrinkage_width) == 0?1:count($shrinkage_width)+1;
+                $q->shrinkage_width = $shrinkage_width;
                 unset($q->depends_on, $q->clr_name, $q->shade_name, $q->tex_name, $q->tape_name, $q->size_name);
                 return $q;
             })->sortBy('item_id')->groupBy('item_id', true)->map(function($q){
@@ -1255,9 +1430,10 @@ class StoreIssueController extends Controller
                         // requisition details
                         // check requisition details exits
                         $checkReqDetails = StoreInventoryRequisitionDetails::checkRequisitionDetails($value, $requisition->id);
+                        $getStock = StStocks::findOrFail($value['id']);
                         if($checkReqDetails == null){
                             $reqItem = collect($value)->only([
-                                "item_id", "uom_id","clr_id", 'size_id','shade_id', 'size_length', 'tex_id','tape_id', 'approved_consumption' 
+                                "item_id", "uom_id","clr_id", 'art_id', 'size_id','shade_id', 'size_length', 'tex_id','tape_id', 'approved_consumption' 
                             ])->merge([
                                 'requisition_id' => $requisition->id,
                                 'qty' => $issueQty,
@@ -1266,7 +1442,8 @@ class StoreIssueController extends Controller
                                 'total_require_qty' => $issueQty,
                                 'final_require_qty' => $issueQty,
                                 'available_qty' => $avaQty,
-                                'created_by' => auth()->user()->id
+                                'created_by' => auth()->user()->id,
+                                'stock_id' => $getStock->id??null
                             ])->all();
                             // dd($reqItem);
                             $req_id = StoreInventoryRequisitionDetails::insertGetId($reqItem);
@@ -1276,7 +1453,7 @@ class StoreIssueController extends Controller
                         }
                         
                         // stock update
-                        $getStock = StStocks::findOrFail($value['id']);
+                        
                         // dd($getStock);
                         if($getStock != null && ((float)$getStock->qty >= (float)$value['issue_qty']) && ((float)$getStock->stock >= (float)$value['issue_stock'])){
                             $qty = (float)$getStock->qty - (float)$value['issue_qty'];
@@ -1354,6 +1531,164 @@ class StoreIssueController extends Controller
                     }
                 }
             }
+            DB::commit();
+            $data['type'] = 'success';
+            $data['url'] = url("/store_inventory/store-issue/$issueId?send=issue");
+            $data['message'] = 'Successfully Issue';
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+    }
+
+    public function issueRawMaterial(Request $request)
+    {   
+        $data['type'] = 'error';
+        $validator = Validator::make($request->all(), [
+            'issue_date' => 'required',
+            'employee_id' => 'required',
+        ]);
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
+                $result['message'] = $message;
+                return $result;
+            }
+        }
+        $getItem = item_by_id();
+        $getTex = thread_tex_by_id();
+        $requisition = $request->requisition;
+        $requisitionId = collect($requisition['details'])->pluck('requisition_id')->unique();
+        // dd($requisition);
+        DB::beginTransaction();
+        try {
+            
+            $issueNo = $this->getIssueNo($requisition['unit_id']);
+            $user = DB::table('users')->where('id', $requisition['created_by'])->pluck('associate_id')->first()??'';
+            $floorId = null;
+            $lineId = null;
+            $departmentId = null;
+            if($user != ''){
+                $employee = DB::table('hr_as_basic_info')->select('as_floor_id', 'as_department_id', 'as_line_id')->where('associate_id', $user)->first();
+                $floorId = $employee->as_floor_id??null;
+                $lineId = $employee->as_line_id??null;
+                $departmentId = $employee->as_department_id??null;
+            }
+            
+            $issue = collect($requisition)->only([
+                "unit_id", "buyer_id","employee_id"
+            ])->merge([
+                'issue_no' => 'R'.$issueNo,
+                'requisition_id' => $requisition['id'],
+                'type' => 0,
+                'style_no' => $requisition['style_no'],
+                'order_no' => $requisition['order_code'],
+                'issue_date' => $request->issue_date,
+                'floor_id' => $floorId,
+                'line_id' => $lineId,
+                'department_id' => $departmentId,
+                'ref_order_id' => $requisition['order_id'],
+            ])->all();
+            
+            // get issue id
+            $issueId = DB::table('mbm_store_inventory.st_issue')->insertGetId($issue);
+            // get 
+            // get issue details
+            $inv_details = [];
+            $details = [];
+            $totalIssueQty = 0;
+            $requiredQty = 0;
+            foreach ($requisition['details'] as $key => $value) {
+                $requiredQty += (float)$value['require_qty']??0;
+                if($value['issue_qty'] > 0 || $value['issue_stock'] > 0){
+                    
+                    $issueQty = (float)$value['issue_qty'] + (float)$value['issue_stock'];
+                    $totalIssueQty += $issueQty;
+                    $avaQty = (float)$value['qty'] + (float)$value['stock'];
+                    
+                    // stock update
+                    $getStock = StStocks::findOrFail($value['stock_id']);
+                    // dd($getStock);
+                    if($getStock != null && ((float)$getStock->qty >= (float)$value['issue_qty']) && ((float)$getStock->stock >= (float)$value['issue_stock'])){
+                        $qty = (float)$getStock->qty - (float)$value['issue_qty'];
+                        $stock = (float)$getStock->stock - (float)$value['issue_stock'];
+                        $appConsumption = $value['approved_consumption'] > 0?$value['approved_consumption']:$getStock->approved_consumption;
+                        $ordQty = $value['garment_qty'] > 0?$value['garment_qty']:$getStock->order_qty;
+                        $issuedQty = ($getStock->issued_qty+$value['issue_qty']);
+                        $issuedStock = ($getStock->issued_stock+$value['issue_stock']);
+                        $getStock->update(
+                            [
+                                'qty' => $qty,
+                                'stock' => $stock,
+                                'order_qty' => $ordQty,
+                                'approved_consumption' => $appConsumption,
+                                'issued_qty' => $issuedQty,
+                                'issued_stock' => $issuedStock,
+                            ]);
+                    }else{
+                        DB::rollback();
+                        $data['message'] = $value['item_name'].' - '.$issueQty.' stock and inventory qty not found';
+                        return $data;
+                    }
+                    
+                    // issue update
+                    $issueDetails = [
+                        'stock_id' => $getStock->id,
+                        'issue_id' => $issueId,
+                        'order_id' => $requisition['order_id'],
+                        'item_id' => $value['item_id'],
+                        'clr_id' => $value['clr_id']??null,
+                        'uom_id' => $value['uom_id'],
+                        'qty' => $value['issue_qty'],
+                        'shrinkage' => $value['shrinkage']??null,
+                        'width' => $value['width']??null,
+                        'stock' => $value['issue_stock'],
+                        'req_qty' => $value['require_qty'],
+                        'balance_qty' => $qty,
+                        'balance_stock' => $stock,
+                        'approved_consumption' => $value['approved_consumption'],
+                        'order_qty' => $value['garment_qty'],
+                        'qty_seg' => null,
+                        'requisition_details_id' => $value['id'],
+                        'description' => $value['description']??null
+                    ];
+                    $details[] = $issueDetails;
+                }
+            }
+            // dd($details);
+            // update total issue qty
+            StoreInventoryIssue::where('id', $issueId)->update(['issue_qty' => $totalIssueQty]);
+
+            // issue details insert
+            if(count($details) > 0){
+                $chunk = collect($details)->chunk(10);
+                foreach ($chunk as $key => $n) {
+                    DB::table('mbm_store_inventory.st_issue_details')->insertOrIgnore(collect($n)->toArray());
+                }
+            }
+
+            $totalIssue = DB::table('mbm_store_inventory.st_issue as s')
+                ->select(DB::raw('SUM(sd.stock+sd.qty) as issue_qty'))
+                ->leftJoin('mbm_store_inventory.st_issue_details as sd', 's.id', 'sd.issue_id')
+                ->whereIn('s.requisition_id', $requisitionId)
+                ->groupBy('requisition_id')
+                ->pluck('issue_qty')
+                ->first()??0;
+            
+            if($requisition['requisition_qty'] > $totalIssue){
+                $deliveryStatus = 2;
+            }elseif($totalIssue >= $requisition['requisition_qty']){
+                $deliveryStatus = 1;
+            }else{
+                $deliveryStatus = 0;
+            }
+            // requisition update
+            DB::table('mbm_store_inventory.st_requisition')->where('id', $requisition['id'])->update([
+                'delivery_status'=>$deliveryStatus,
+                'issue_qty' => $totalIssue
+            ]);
+            
             DB::commit();
             $data['type'] = 'success';
             $data['url'] = url("/store_inventory/store-issue/$issueId?send=issue");

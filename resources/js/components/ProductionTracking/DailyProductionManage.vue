@@ -41,7 +41,8 @@
                                                 <strong v-if="fields.opr_id === '1'">Cutting </strong>
                                                 <strong v-else-if="fields.opr_id === '2'">Sewing </strong>
                                                 <strong v-else-if="fields.opr_id === '3'">Finishing </strong>
-                                                <strong v-else-if="fields.opr_id === '9'">Wash </strong>
+
+                                                <!-- <strong v-else-if="fields.opr_id === '9'">Wash </strong> -->
                                                 <template v-if="fields.opr_id == '9'">
                                                     <strong>Send</strong>
                                                 </template>
@@ -57,7 +58,7 @@
                                                 <strong v-if="fields.opr_id === '1'">Cutting </strong>
                                                 <strong v-else-if="fields.opr_id === '2'">Sewing </strong>
                                                 <strong v-else-if="fields.opr_id === '3'">Finishing </strong>
-                                                <strong v-else-if="fields.opr_id === '9'">Wash </strong>
+                                                <!-- <strong v-else-if="fields.opr_id === '9'">Wash </strong> -->
                                                 <template v-if="fields.opr_id == '9'">
                                                     <strong>Receive</strong>
                                                 </template>
@@ -88,7 +89,7 @@
                                     ></v-select>
                                 </div>
                             </div>
-                            
+
                             <div class="col-2 pb-0 pr-0">
                                 <div class="form-group has-float-label has-required">
                                     <input type="date" @input="onSearchDate" v-model="fields.production_date"
@@ -999,7 +1000,7 @@
                                                                     class="custom-control custom-checkbox custom-control-inline move-checkbox">
                                                                     <input type="checkbox" class="custom-control-input"
                                                                         :id="'item-' + po.po_id" v-model="selected_po" :value="po"
-                                                                        @change="itemOnChange(po, $event)" :disabled="po.selection_status == 'exported'">
+                                                                        @change="itemOnChange(po, $event)">
                                                                     <label class="custom-control-label control-labelbox"
                                                                         :for="'item-' + po.po_id"></label>
                                                                 </div>
@@ -2088,7 +2089,11 @@ export default {
                     if (val.pt_daily_line_target_id === null) {
                         val.pt_daily_line_target_id = self.result_data[fk][lk].id;
                     }
-                    val.wpInQty = val.wp = parseFloat(val.clr_qty) - (parseFloat(val.in_qty) + parseFloat(val.out_qty));
+                    if(parseInt(self.fields.opr_id) !== 3)
+                    {
+                        val.wpInQty = val.wp = parseFloat(val.clr_qty) - (parseFloat(val.in_qty) + parseFloat(val.out_qty));
+                    }
+
 
                     self.result_data[fk][lk].value.push(val)
                 });

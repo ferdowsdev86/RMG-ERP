@@ -15,6 +15,9 @@
                 <li>
                     <a href="#">Fabric Inspection</a>
                 </li>
+                <li>
+                    <a href="#">Shade Shrinkage</a>
+                </li>
 
             </ul>
         </div>

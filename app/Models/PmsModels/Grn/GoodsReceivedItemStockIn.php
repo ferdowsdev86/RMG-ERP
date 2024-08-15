@@ -35,7 +35,7 @@ class GoodsReceivedItemStockIn extends BaseModel
         'total_amount',
         'is_grn_complete',
         'is_material',
-        'depreciation_status'
+        'depreciation_status','transport_cost'
     ];
     protected $dates = [
         'created_at', 'updated_at'

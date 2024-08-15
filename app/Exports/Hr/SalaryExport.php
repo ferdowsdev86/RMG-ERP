@@ -53,6 +53,7 @@ class SalaryExport implements FromView, WithHeadingRow
         $getEmployee = array();
         $format = $input['report_group'];
         $uniqueGroups = ['all'];
+        $top_management_salary = config('base.top_management_salary');
 
         $queryData = DB::table('hr_monthly_salary AS s')
         ->whereNotIn('s.as_id', config('base.ignore_salary'));
@@ -112,6 +113,10 @@ class SalaryExport implements FromView, WithHeadingRow
            return $query->where('s.sub_section_id', $input['subSection']);
         })
         ->orderBy('emp.as_department_id', 'ASC');
+        
+        if(!auth()->user()->can('Management Salary Access')){
+            $query->whereNotIn('emp.associate_id', $top_management_salary);
+        }
         $queryData->leftjoin(DB::raw('(' . $employeeData_sql. ') AS emp'), function($join) use ($employeeData) {
             $join->on('emp.associate_id','s.as_id')->addBinding($employeeData->getBindings());
         });

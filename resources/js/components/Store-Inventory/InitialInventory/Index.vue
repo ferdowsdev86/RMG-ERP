@@ -548,7 +548,7 @@
                                                                                             <div class="row sticky-top2 pt-0">
                                                                                                 <div class="col-md-4 col-sm-4 px-1 py-0 pb-3">
                                                                                                     <div class="form-group has-required has-float-label">
-                                                                                                        <v-select v-model="color.clr_id" @input="setColorName" :id="`clr_id_${k}`" :options="data.colors" label="clr_name" :reduce="color=>color.clr_id" placeholder="Select Color">
+                                                                                                        <v-select v-model="color.clr_id" @input="setColorName" :id="`clr_id_${k}`" :options="data.colors" label="label" :reduce="color=>color.clr_id" placeholder="Select Color">
 
                                                                                                         </v-select>
                                                                                                         <label :for="`clr_id_${k}`">Color</label>
@@ -1376,6 +1376,13 @@
                                                     </v-btn>
                                                 </template>
                                             </template>
+                                            <template v-else>
+                                                <template v-if="fields.pi_or_color_wise === 'head_cut'">
+                                                    <v-btn color="blue darken-1" style="color: white;" @click="updateRollData">
+                                                        <i v-if="btnLoader === true" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-floppy-o" aria-hidden="true"></i> Update
+                                                    </v-btn>
+                                                </template>
+                                            </template>
 
                                         </template>
                                     </div>
@@ -1921,11 +1928,13 @@ export default {
 
         },
         setColorName(){
-            this.colors[this.color_index].clr_name = this.data.colors.filter((clr) => {
-                    return (
-                        parseInt(clr.clr_id) == parseInt( this.colors[this.color_index].clr_id)
-                    );
-                })[0].clr_name;
+            let color = this.data.colors.filter((clr) => {
+                return (
+                    parseInt(clr.clr_id) == parseInt( this.colors[this.color_index].clr_id)
+                );
+            })[0];
+
+            this.colors[this.color_index].clr_name = color.clr_name + '(' + color.clr_addt_name + ')';
         },
         setWidth()
         {
@@ -2309,10 +2318,12 @@ export default {
         },
 
         updateRollData(){
+            $('.app-loader').show();
             this.btnLoader = true;
             axios
                 .post("/store_inventory/initial_inventory/head_cut_roll_data_update", this.colors)
                 .then((response) => {
+                    $('.app-loader').hide();
                     this.btnLoader = false;
                     $.notify(response.data.message, response.data.type);
                     if (response.data.type === "success") {
@@ -2320,6 +2331,7 @@ export default {
                     }
                 })
                 .catch((err) => {
+                    $('.app-loader').hide();
                     console.log(err);
                 });
         },

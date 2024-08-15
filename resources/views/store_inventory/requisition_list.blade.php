@@ -9,7 +9,7 @@
                         <i class="ace-icon fa fa-home home-icon"></i>
                         <a href="#">Store Inventory</a>
                     </li>
-                    <li class="active">Requisition List</li>
+                    <li class="active">Store Requisition List</li>
                 </ul><!-- /.breadcrumb -->
             </div>
             @include('inc/message')

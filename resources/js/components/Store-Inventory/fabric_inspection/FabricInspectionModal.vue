@@ -117,35 +117,48 @@
                             <table class="table table-sm table-bordered table-hover roll_table" style="display: table;">
                                 <thead class="sticky-top">
                                     <tr>
-                                        <th scope="col" rowspan="2" class="text-center bg-primary" style="width:20px;">
+                                        <th scope="col" rowspan="2" class="text-center bg-primary first_column" style="width:20px;">
                                             Sl&nbsp;NO
                                         </th>
-                                        <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
-                                            Roll&nbsp;No.
-                                            <input v-model="filter_roll_no" type="text" name="filter" id="filter_roll_no"
-                                                class="form-control" autocomplete="off" placeholder="Filter"
-                                                :readonly="Object.keys(inspection_data).length == 0"
+                                        
+                                        <th scope="col" rowspan="2" class="text-center bg-primary second_column" style="width: 110px;">
+                                            <input v-model="filter_roll_no" type="text" name="filter" id="filter_roll_no" class="form-control" autocomplete="off" placeholder="Roll No." :readonly="Object.keys(inspection_data).length == 0"
                                                 style="background: aliceblue; " />
                                         </th>
-                                        <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
-                                            Sup&nbsp;Roll&nbsp;No.
-                                            <input v-model="filter_sup_roll_no" type="text" name="filter"
-                                                id="filter_sup_roll_no" class="form-control" autocomplete="off"
-                                                placeholder="Filter" :readonly="Object.keys(inspection_data).length == 0"
-                                                style="background: aliceblue; " />
+                                        <th scope="col" colspan="2" class="text-center bg-primary third_column">
+                                            Supplier
                                         </th>
-                                        <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
-                                            Supplier Length (Yds.)
-                                            <input v-model="filter_inv_yds" type="text" name="filter" id="filter_inv_yds"
-                                                class="form-control" autocomplete="off" placeholder="Filter"
-                                                :readonly="Object.keys(inspection_data).length == 0"
-                                                style="background: aliceblue;width: 100px; " />
-                                        </th>
+                                        
 
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
-                                            Supplier Length (Mtr.)
+                                            Supplier Len&nbsp;(Mtr.)
                                         </th>
-                                        <th scope="col" rowspan="2" class="text-center bg-primary">
+                                        <th scope="col" rowspan="2" class="text-center" style="width: 110px; position: relative; background-color: #0cb1c4;">
+                                            <!-- <div class="custom-control custom-checkbox">
+                                                <input type="checkbox" class="custom-control-input bg-success" id="checkall" v-model="checkAll" @click="checkAllForBulkColorAssign">
+                                                <label class="custom-control-label" for="checkall">Check all</label>
+                                            </div> -->
+                                            <div>
+                                                <v-select id="after-clr-id_bulk" name="after-clr-id_bulk"  v-model="blukColor"
+                                                :options="Object.values(color)" label="label"
+                                                :reduce="(clr) => clr.clr_id" placeholder="After Color" @input="changeBulkColor"></v-select>
+                                            </div>
+                                            <div class="custom-control custom-checkbox d-inline">
+                                                <input type="checkbox" class="custom-control-input bg-success" id="checkall" v-model="checkAll" @click="checkAllForBulkColorAssign">
+                                                <label class="custom-control-label" for="checkall">&nbsp;</label>
+                                            </div>| &nbsp; After Color | <a @click="unSetCheck('color')" class="text-red">UNSET</a>
+                                        </th>
+                                        <th scope="col" rowspan="2" class="text-center" style="width: 110px; position: relative; background-color: #0cb1c4;">
+                                            <div>
+                                                <v-select id="article-id_bulk" name="article-id_bulk" v-model="blukArticle" :options="Object.values(articles)" label="art_name" :style="{ width: '100%' }" 
+                                                :reduce="(art) => art.id" placeholder="Article" @input="changeBulkArticle" style="width:110px"></v-select>
+                                            </div>
+                                            <div class="custom-control custom-checkbox d-inline">
+                                                <input type="checkbox" class="custom-control-input bg-success" id="checkall-article" v-model="checkAllArticle" @click="checkAllForBulkArticleAssign">
+                                                <label class="custom-control-label" for="checkall-article">&nbsp;</label>
+                                            </div>| &nbsp; Article | <a @click="unSetCheck('article')" class="text-red">UNSET</a>
+                                        </th>
+                                        <th scope="col" rowspan="2" class="text-center bg-primary order_column">
                                             Style | Order
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary">
@@ -164,16 +177,13 @@
                                             Actual Width
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
-                                            Shrinkage Group
                                             <input v-model="filter_shrinkage_group" type="text" name="filter"
                                                 id="filter_shrinkage_group" class="form-control" autocomplete="off"
-                                                placeholder="Filter" :readonly="Object.keys(inspection_data).length == 0"
+                                                placeholder="Shrinkage" :readonly="Object.keys(inspection_data).length == 0"
                                                 style="background: aliceblue;width: 100px; margin-left: auto; margin-right: auto;" />
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
-                                            Shade
-                                            <input v-model="filter_shade" type="text" name="filter" id="filter_shade"
-                                                class="form-control" autocomplete="off" placeholder="Filter"
+                                            <input v-model="filter_shade" type="text" name="filter" id="filter_shade" class="form-control" autocomplete="off" placeholder="Shade"
                                                 :readonly="Object.keys(inspection_data).length == 0"
                                                 style="background: aliceblue;width: 100px;margin-left: auto; margin-right: auto; " />
                                         </th>
@@ -182,25 +192,12 @@
                                             :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'">
                                             Wash {{ wash_index }}
                                         </th>
-                                        <th scope="col" rowspan="2" class="text-center" style="width: 110px; position: relative; background-color: #0cb1c4;">
-                                            <div class="custom-control custom-checkbox">
-                                                <input type="checkbox" class="custom-control-input bg-success" id="checkall" v-model="checkAll" @click="checkAllForBulkColorAssign">
-                                                <label class="custom-control-label" for="checkall">Check all</label>
-                                            </div>
-                                            <div>
-                                                <v-select id="after-clr-id_bulk" name="after-clr-id_bulk"
-                                                :style="{ width: '150px' }" v-model="blukColor"
-                                                :options="Object.values(color)" label="clr_name"
-                                                :reduce="(clr) => clr.clr_id" placeholder="After Color" @input="changeBulkColor"></v-select>
-                                            </div>
-
-                                            After Color
+                                        
+                                        <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
+                                            Shrinkage Avg.&nbsp;Len
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
-                                            Avg. Shrinkage Length
-                                        </th>
-                                        <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
-                                            Avg. Shrinkage Width
+                                            Shrinkage Avg.&nbsp;Width
                                         </th>
 
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
@@ -210,6 +207,18 @@
 
                                     </tr>
                                     <tr>
+                                        <th scope="col" class="text-center bg-primary sup_roll_column" style="width: 110px;">
+                                            <input v-model="filter_sup_roll_no" type="text" name="filter"
+                                                id="filter_sup_roll_no" class="form-control" autocomplete="off"
+                                                placeholder="Sup Roll" :readonly="Object.keys(inspection_data).length == 0"
+                                                style="background: aliceblue; width: 80px;" />
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary sup_len" style="width: 110px;">
+                                            <input v-model="filter_inv_yds" type="text" name="filter" id="filter_inv_yds" class="form-control" autocomplete="off" placeholder="Len (Yds.)" :readonly="Object.keys(inspection_data).length == 0"
+                                                style="background: aliceblue;width: 100px; " />
+                                        </th>
+
+                                        
                                         <template v-for="(wash_index,m) in number_of_wash">
                                             <th scope="col" class="text-center" :key="m+'_1'"
                                                 :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
@@ -239,7 +248,6 @@
                                             </th>
                                             <th scope="col" class="text-center" :key="m+'_5'"
                                                 :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'">
-
                                                 <input type="number" :id="'common-before-wash-width'"
                                                     @input="common_before_wash_width_calc(wash_index - 1)"
                                                     :name="'common-before-wash-width'"
@@ -266,22 +274,22 @@
                                             <th scope="col" class="text-center" :key="m+'_9'"
                                                 :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
                                                 style="width: 110px;">
-                                                Avg Length
+                                                Avg&nbsp;Len
                                             </th>
                                             <th scope="col" class="text-center" :key="m+'_10'"
                                                 :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
                                                 style="width: 110px;">
-                                                Avg Width
+                                                Avg&nbsp;Width
                                             </th>
                                             <th scope="col" class="text-center" :key="m+'_11'"
                                                 :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
                                                 style="width: 110px;">
-                                                Shrinkage Length
+                                                Shrinkage&nbsp;Len
                                             </th>
                                             <th scope="col" class="text-center" :key="m+'_12'"
                                                 :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
                                                 style="width: 110px;">
-                                                Shrinkage Width
+                                                Shrinkage&nbsp;Width
                                             </th>
                                         </template>
                                     </tr>
@@ -305,9 +313,28 @@
                                         <td class="text-center">
                                             {{ row.inv_mtr }}
                                         </td>
+                                        <td class="text-center" :class="row.after_clr_id ? '' : 'table-danger'" >
+                                            <div class="" style="display: inline-flex; justify-content: space-between;">
+                                                <input type="checkbox" :id="`check_${index}`" :name="`check_${index}`" style="margin-right: 12px; width: 20px;" v-model="checkedRolesForBulkAssignColor" :value="row.id" />
+                                                <v-select :id="`after-clr-id_${index}`" :name="`after-clr-id_${index}`"
+                                                    :style="{ width: '150px' }" v-model="row.after_clr_id"
+                                                    :options="Object.values(color)" label="label"
+                                                    :reduce="(clr) => clr.clr_id" placeholder="After Color"></v-select>
+                                            </div>
+                                        </td>
+                                        <td class="text-center" :class="row.art_id ? '' : 'table-danger'" >
+                                            <div style="display: inline-flex; justify-content: space-between;">
+                                                <input type="checkbox" :id="`check1_${index}`" :name="`check1_${index}`" style="margin-right: 12px; width: 20px;" v-model="checkedRolesForBulkAssignArticle" :value="row.id" />
+                                            <v-select :id="`art-id_${index}`" :name="`art-id_${index}`"
+                                                :style="{ width: '150px' }" v-model="row.art_id"
+                                                :options="Object.values(articles)" label="art_name"
+                                                :reduce="(art) => art.id" placeholder="Article"></v-select>
+                                            </div>
+                                            
+                                        </td>
                                         <td class="text-center">
                                             <v-select :id="`order-id_${index}`" :name="`order-id_${index}`"
-                                                :style="{ width: '400px' }" v-model="row.order_id"
+                                                :style="{ width: '300px' }" v-model="row.order_id"
                                                 :options="Object.values(order_list)" @input="setStyle(row)"
                                                 label="style_order" :reduce="(order) => order.order_id"
                                                 placeholder="Order No"></v-select>
@@ -315,7 +342,7 @@
 
                                         <td class="text-center">
                                             <v-select :id="`po-id_${index}`" :name="`po-id_${index}`"
-                                                :style="{ width: '400px' }" v-model="row.po_id"
+                                                :style="{ width: '300px' }" v-model="row.po_id"
                                                 :options="Object.values(po_list)" label="po_no" :reduce="(po) => po.po_id"
                                                 placeholder="PO No"></v-select>
                                         </td>
@@ -478,13 +505,7 @@
                                                 {{ wash.shrinkage_width }}
                                             </td>
                                         </template>
-                                        <td class="text-center" :class="row.after_clr_id ? '' : 'table-danger'" style="display: inline-flex; justify-content: space-between;">
-                                            <input type="checkbox" :id="`check_${index}`" :name="`check_${index}`" style="margin-right: 5px;" v-model="checkedRolesForBulkAssignColor" :value="row.id" />
-                                            <v-select :id="`after-clr-id_${index}`" :name="`after-clr-id_${index}`"
-                                                :style="{ width: '150px' }" v-model="row.after_clr_id"
-                                                :options="Object.values(color)" label="clr_name"
-                                                :reduce="(clr) => clr.clr_id" placeholder="After Color"></v-select>
-                                        </td>
+                                        
                                         <td class="text-center" :class="row.avg_shrinkage_length ? '' : 'table-danger'">
                                             {{ row.avg_shrinkage_length }}
                                         </td>
@@ -673,6 +694,7 @@ export default {
             invoice_no: null,
             clr_name: null,
             color: [],
+            articles: [],
             order_list: [],
             po_list: [],
             pi_list: [],
@@ -745,8 +767,11 @@ export default {
             slip_data: {},
             gate_in_data: {},
             checkAll: false,
+            checkAllArticle: false,
             checkedRolesForBulkAssignColor: [],
+            checkedRolesForBulkAssignArticle: [],
             blukColor: null,
+            blukArticle: null,
             currentArticleName: null,
         };
     },
@@ -837,6 +862,31 @@ export default {
                 Object.values(this.inspection_data).forEach((roll) => {
                     if(!(this.checkedRolesForBulkAssignColor).includes(roll.id)) {
                         this.checkedRolesForBulkAssignColor.push(roll.id);
+                    }
+                });
+            }
+        },
+        changeBulkArticle() {
+            let inspectionData = Object.values(this.inspection_data);
+            this.checkedRolesForBulkAssignArticle.forEach(rollId => {
+                let index = inspectionData.findIndex(data => {
+                    return data.id == rollId
+                })
+
+                if (index != -1) {
+                    inspectionData[index].art_id = this.blukArticle
+                }
+            })
+            this.inspection_data = inspectionData;
+        },
+        checkAllForBulkArticleAssign() {
+            this.isCheckAllArticle = !this.isCheckAllArticle;
+            this.checkedRolesForBulkAssignArticle = [];
+            if(this.isCheckAllArticle)
+            {
+                Object.values(this.inspection_data).forEach((roll) => {
+                    if(!(this.checkedRolesForBulkAssignArticle).includes(roll.id)) {
+                        this.checkedRolesForBulkAssignArticle.push(roll.id);
                     }
                 });
             }
@@ -966,6 +1016,7 @@ export default {
         },
         getFabricRollData() {
             this.color = [],
+            this.articles = [],
             this.order_list = [],
             this.po_list = [],
             this.pi_list = [],
@@ -990,6 +1041,7 @@ export default {
                         this.current_page = 0;
                         this.inspection_data = response.data.inspection_data;
                         this.color = response.data.color;
+                        this.articles = response.data.articles;
                         this.order_list = response.data.order_list;
                         this.po_list = response.data.po_list;
                         this.pi_list = response.data.gate_id_details;
@@ -1177,6 +1229,7 @@ export default {
             }
         },
         save(event) {
+            $(".app-loader").show();
             event.preventDefault();
             let self = this;
             let counter = 0;
@@ -1186,9 +1239,11 @@ export default {
                 }
             });
             if (counter === 0) {
+                
                 self.btnLoader = true;
                 axios.post("/store_inventory/inspection/fabric-inspection-bulk-store", { inspection_data: this.inspection_data, shrinkage_sheet: this.item.shrinkage_sheet, gate_id:this.item.gate_id })
                     .then(function (response) {
+                        $(".app-loader").hide();
                         $.notify(response.data.message, response.data.type);
                         self.btnLoader = false;
                         // self.$emit('hideModal');
@@ -1203,6 +1258,7 @@ export default {
 
                     });
             } else {
+                $(".app-loader").hide();
                 $.notify('Please select order', 'error');
             }
 
@@ -1247,6 +1303,17 @@ export default {
                 this.printDialog = true;
             }, 10);
         },
+        unSetCheck(type){
+            if(type == 'color'){
+                // this.checkAll = false;
+                this.blukColor = null;
+                this.checkedRolesForBulkAssignColor = [];
+            }else{
+                // this.checkAllArticle = false;
+                this.blukArticle = null;
+                this.checkedRolesForBulkAssignArticle = [];
+            }
+        },
         printAllSlip() {
             this.allPrint = true;
             setTimeout(() => {
@@ -1258,6 +1325,9 @@ export default {
 </script>
 
 <style scoped>
+.table-bordered thead th {
+    border-bottom-width: 0px !important;
+}
 .bt-1 {
     border-top: 1px solid #000;
     width: 137px !important;
@@ -1305,7 +1375,7 @@ span {
     font-size: 12px;
 }
 
-.roll_table tr>th:first-child,
+.first_column,
 tr>td:first-child {
     position: sticky;
     left: 0;
@@ -1313,7 +1383,7 @@ tr>td:first-child {
     background: white;
 }
 
-.roll_table tr>th:nth-child(2),
+.second_column,
 tr>td:nth-child(2) {
     position: sticky;
     left: 42px;
@@ -1321,15 +1391,21 @@ tr>td:nth-child(2) {
     background: white;
 }
 
-.roll_table tr>th:nth-child(3),
+.third_column,
 tr>td:nth-child(3) {
     position: sticky;
     left: 132px;
     z-index: 999;
     background: white;
 }
+.sup_roll_column{
+    position: sticky;
+    left: 132px;
+    z-index: 999;
+    background: white;
+}
 
-.roll_table tr>th:nth-child(4),
+.sup_len,
 tr>td:nth-child(4) {
     position: sticky;
     left: 213px;
@@ -1340,7 +1416,8 @@ tr>td:nth-child(4) {
 .roll_table tr:hover td:first-child,
 .roll_table tr:hover td:nth-child(2),
 .roll_table tr:hover td:nth-child(3),
-.roll_table tr:hover td:nth-child(4) {
+.roll_table tr:hover td:nth-child(4),
+.roll_table tr:hover td:nth-child(5) {
     background: #deefbc !important;
 }
 

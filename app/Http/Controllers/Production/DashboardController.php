@@ -933,7 +933,7 @@ class DashboardController extends Controller
     }
 
     public function weeklyTargetDataApp(Request $request)
-    {   
+    {
         $weeklyData = [];
         if($request->weeklyDate){
             $weeklyDate = Carbon::parse($request->input('weeklyDate'))->startOfWeek(Carbon::SATURDAY);
@@ -956,7 +956,7 @@ class DashboardController extends Controller
     }
 
     public function weeklyTargetData(Request $request)
-    {   
+    {
         $weeklyDate = Carbon::parse($request->input('weeklyDate'))->startOfWeek(Carbon::SATURDAY);
         $startOfWeek = $weeklyDate->toDateString();
         // $endOfWeek = $weeklyDate->endOfWeek(Carbon::THURSDAY)->toDateString();
@@ -977,7 +977,7 @@ class DashboardController extends Controller
             $data['report_date'] = date('Y-m-d', strtotime('-1 day'));
         }
         $data['current_date'] = date('Y-m-d');
-        $data['unitList'] = collect(unit_by_id())->whereNotIn('hr_unit_id', [4, 5, 8, 9, 10, 16])->pluck('hr_unit_short_name', 'hr_unit_id');
+        $data['unitList'] = collect(unit_by_id())->whereIn('hr_unit_id', [1,2,3])->pluck('hr_unit_short_name', 'hr_unit_id');
 
         return view('production.reports.index', compact('data'));
     }
@@ -1517,7 +1517,8 @@ class DashboardController extends Controller
             $getWeeks = $this->getWeekByDateRange([], $startDate, $endDate);
 
             $params = [];
-            $params['unit'] = [1, 2, 3];
+            $params['unit'] = collect(unit_by_id())->whereIn('hr_unit_id', [1, 2, 3])->pluck('hr_unit_id')->toArray();
+
             $params['excludes']['as_department_id'] = [67];
             $params['excludes']['as_location'] = [12, 13];
             $getEmp = $this->employeeRepository->getEmployeeBy($params, $date, ['as_id', 'as_ot', 'associate_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_section_id', 'as_subsection_id', 'as_department_id', 'as_designation_id', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id")]);
@@ -1528,11 +1529,20 @@ class DashboardController extends Controller
             $holidayOT = $this->getDashHolidays($date, $getEmp, $associates);
             // get leave by associate_id
             $leave = $this->attendanceRepository->getLeave($date)->toArray();
+            $mbmData = [];
+            $ceilData = [];
+            $aqlData = [];
+            if(in_array(1, $params['unit'])){
+                $mbmData = $this->getAttendanceData('hr_attendance_mbm', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[1]);
+            }
+            if(in_array(2, $params['unit'])){
+                $ceilData = $this->getAttendanceData('hr_attendance_ceil', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[2]);
+            }
 
-            $mbmData = $this->getAttendanceData('hr_attendance_mbm', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[1]);
-            // dd($mbmData);
-            $ceilData = $this->getAttendanceData('hr_attendance_ceil', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[2]);
-            $aqlData = $this->getAttendanceData('hr_attendance_aql', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[3]);
+            if(in_array(3, $params['unit'])){
+                $aqlData = $this->getAttendanceData('hr_attendance_aql', $startDate, $date, $holidayOT, $leave, $getUnitGroupEmp[3]);
+            }
+
             // absent
 
             $absentUnit = [];
@@ -1540,9 +1550,15 @@ class DashboardController extends Controller
                 return $q->count();
             });
 
-            $value['MBM'] = $this->getProData($mbmData, $absentUnit[1] ?? 0, $employeeOnroll[1] ?? 0);
-            $value['CEIL'] = $this->getProData($ceilData, $absentUnit[2] ?? 0, $employeeOnroll[2] ?? 0);
-            $value['AQL'] = $this->getProData($aqlData, $absentUnit[3] ?? 0, $employeeOnroll[3] ?? 0);
+            if(in_array(1, $params['unit'])){
+                $value['MBM'] = $this->getProData($mbmData, $absentUnit[1] ?? 0, $employeeOnroll[1] ?? 0);
+            }
+            if(in_array(2, $params['unit'])){
+                $value['CEIL'] = $this->getProData($ceilData, $absentUnit[2] ?? 0, $employeeOnroll[2] ?? 0);
+            }
+            if(in_array(3, $params['unit'])){
+                $value['AQL'] = $this->getProData($aqlData, $absentUnit[3] ?? 0, $employeeOnroll[3] ?? 0);
+            }
 
             $productData = DB::table('daily_productions as d')
                 ->select('d.pt_daily_line_target_id','d.e_order_code', 'd.order_id', 'd.status', 'd.prod_qty', 'd.po_id', 'd.e_po_no', 'd.clr_id', 'd.mr_operation_type_id', 'd.prod_date', 'd.prod_unit_id as d_prod_unit', 'd.stl_id','d.e_stl_no as stl_no', 'd.e_order_code as order_code', 'd.e_po_no as po_no','d.po_id','d.prod_unit_id as hr_unit_id',
@@ -1559,6 +1575,7 @@ class DashboardController extends Controller
                 ->where('d.mr_operation_type_id', Line::OPR_SEWING)
                 ->where('d.status', 'Out')
                 ->where('d.prod_qty', '>', '0')
+                ->whereIn('d.prod_unit_id', $params['unit'])
                 // ->where('prod_unit_id', 1)->where('prod_date', '2024-05-21')
                 ->whereBetween('d.prod_date', [$startDate, $request->date])
                 ->get();
@@ -1907,7 +1924,7 @@ class DashboardController extends Controller
             $value['production'] = $info;
             $value['weeks'] = $getWeeks;
             $data['value'] = $value;
-
+            // dd($data);
             return response()->json($data);
         } catch (\Exception $e) {
             $data['type'] = 'error';
@@ -2295,6 +2312,7 @@ class DashboardController extends Controller
         $cumulaWorkingHour = $unitData['cumulativeWorking'] ?? 0;
         $proData = $unitData['att'] ?? [];
         $absCount = $unitData['absent'] ?? 0;
+        $moreThan = $unitData['more_than_ot'] ?? 0;
         $groupSub = collect($proData)->groupBy('as_subsection_id', true)->map(function ($q) {
             return $q->count();
         });
@@ -2306,7 +2324,6 @@ class DashboardController extends Controller
         // dd($proData);
         // 398, 298, 414, 374
         $opr = ($groupDeg[398]??0)+($groupDeg[298]??0)+($groupDeg[414]??0)+($groupDeg[374]??0);*/
-
         $present = $proData->count();
         $ot = collect($proData)->sum('ot_hour');
         $workingHour = collect($proData)->sum('working_hour');
@@ -2334,7 +2351,8 @@ class DashboardController extends Controller
             'absentPer' => $absCount > 0 && $totalEmp > 0 ? round(($absCount / $totalEmp) * 100, 2) : 0,
             'mmr' => round(($present / ($opr < 1 ? 1 : $opr)), 2),
             'total_emp' => $totalEmp,
-            'total_vari' => round($totalEmp - $present)
+            'total_vari' => round($totalEmp - $present),
+            'more_than_ot' => $moreThan
         ];
     }
 
@@ -2365,7 +2383,7 @@ class DashboardController extends Controller
             ->select('as_id', 'ot_hour', 'in_time', 'out_time', DB::raw('ROUND(((TIMESTAMPDIFF(MINUTE, in_time, out_time) - break_minute) / 60), 2) as working_hour'))
             ->where('in_date', $date)
             ->get();
-        // dd($data);
+        $moreThan = collect($data)->where('ot_hour', '>', 4)->count()??0;
         $present = collect($data)->pluck('as_id')->unique();
         $present = collect($present)->map(function ($q, $i) use ($employee) {
             return $employee[$q]->associate_id ?? null;
@@ -2400,6 +2418,7 @@ class DashboardController extends Controller
             'cumulativeOt' => $cumulativeOt,
             'cumulativeWorking' => $cumulativeWorking,
             'att' => $att,
+            'more_than_ot' => $moreThan,
             'absent' => $absentCount
         ];
     }
@@ -3365,44 +3384,27 @@ class DashboardController extends Controller
 
     private function purchaseOrders($type,$unit_id,$request)
     {
-
         $buyer_id = $request->b_id;
         $orders = [];
         if($type == 1)
         {
             $from_date = date('Y-m-01',strtotime($request->production_month));
             $to_date = date('Y-m-t',strtotime($from_date));
-            // $orders = DB::table('mr_order_entry')
-            // ->where([['order_month', (int) date('m',strtotime($request->production_month))],
-            // ['order_year', (int) date('Y',strtotime($request->production_month))]])
-            // ->where('unit_id', $unit_id)
-            // ->when($buyer_id != 0,function($q) use ($buyer_id){
-            //     $q->where('mr_buyer_b_id',$buyer_id);
-            // })
-            // ->select('order_id','order_code','order_qty','order_delivery_date')
-            // ->get();
+
             $purchase_orders = DB::table('mr_order_entry as o')
             ->leftJoin('mr_purchase_order as po','o.order_id','po.mr_order_entry_order_id')
             ->where([['o.order_month', (int) date('m',strtotime($request->production_month))],
             ['o.order_year', (int) date('Y',strtotime($request->production_month))]])
-            ->where('o.unit_id', $unit_id)
+            // ->where('o.prod_unit', $unit_id)
             ->when($buyer_id != 0,function($q) use ($buyer_id){
                 $q->where('o.mr_buyer_b_id',$buyer_id);
             })
-            ->select('po.po_id','po.po_no','o.mr_buyer_b_id','po.po_qty','o.order_id','o.order_qty')
+            ->where('o.order_qty','>',0)
+            ->select('po.po_id','po.po_no','o.mr_buyer_b_id','po.po_qty','o.order_id','o.order_code','o.order_qty','o.unit_id',
+            'o.prod_unit','o.mr_style_stl_id as stl_id','po.clr_id','po.po_delivery_country as cnt_id','po.po_ex_fty','o.order_delivery_date')
             ->get();
 
 
-            // DB::table('mr_purchase_order as po')
-            // ->leftJoin('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
-            // ->where([['o.order_month', (int) date('m',strtotime($request->production_month))],
-            // ['o.order_year', (int) date('Y',strtotime($request->production_month))]])
-            // ->where('o.unit_id', $unit_id)
-            // ->when($buyer_id != 0,function($q) use ($buyer_id){
-            //     $q->where('o.mr_buyer_b_id',$buyer_id);
-            // })
-            // ->select('po.po_id','po.po_no','o.mr_buyer_b_id','po.po_qty','o.order_id')
-            // ->get();
         }else{
             $from_date = $request->from_date;
             $to_date = $request->to_date;
@@ -3413,7 +3415,9 @@ class DashboardController extends Controller
             ->when($buyer_id != 0,function($q) use ($buyer_id){
                 $q->where('o.mr_buyer_b_id',$buyer_id);
             })
-            ->select('po.po_id','po.po_no','o.mr_buyer_b_id','po.po_qty','o.order_id','o.order_qty')
+            ->select('po.po_id','po.po_no','o.mr_buyer_b_id','po.po_qty','o.order_id',
+            'o.order_code','o.order_qty','o.mr_style_stl_id as stl_id','po.clr_id',
+            'po.po_delivery_country as cnt_id','po.po_ex_fty','o.order_delivery_date')
             ->get();
         }
         return ['from_date'=>$from_date,'to_date'=>$to_date,'purchase_orders'=>$purchase_orders];
@@ -3477,7 +3481,8 @@ class DashboardController extends Controller
             ->where('dp.status', 'Out')
             ->where('dp.prod_unit_id', $unit_id)
             ->distinct()
-            ->pluck('po_id')->toArray();
+            ->pluck('po_id')
+            ->toArray();
 
             $planPoIdsNotExistInOrderMonthPoIds = array_diff($planOrderPoIds,$getMonthProduction);
             $orderPullPoData = collect($planOrderPoData)
@@ -3506,43 +3511,90 @@ class DashboardController extends Controller
 
         $buyer = buyer_by_id();
 
-        $buyerPo = $purchase_orders->groupBy('mr_buyer_b_id')->map(function($q){
-            return $q->whereNotNull('po_id')->sum('po_qty') + $q->whereNull('po_id')->sum('order_qty');
-        });
+        if($type == 1)
+        {
+            $buyerPo = $purchase_orders->where('prod_unit',$unit_id)->groupBy('mr_buyer_b_id')->map(function($q){
+                return $q->groupBy('order_id')->map(function($o){
+                    $orderQty = $o->first()->order_qty;
+                    $poQty = $o->sum('po_qty');
+                    return $orderQty != $poQty ? $orderQty : $poQty;
+                })->sum();
+                // return $q->whereNotNull('po_id')->sum('po_qty') + $q->whereNull('po_id')->sum('order_qty');
+            });
+            $buyerPoContractQty = $purchase_orders->where('unit_id',$unit_id)->groupBy('mr_buyer_b_id')->map(function($q){
+                return $q->groupBy('order_id')->map(function($o){
+                    $orderQty = $o->first()->order_qty;
+                    $poQty = $o->sum('po_qty');
+                    return $orderQty != $poQty ? $orderQty : $poQty;
+                })->sum();
+                // return $q->whereNotNull('po_id')->sum('po_qty') + $q->whereNull('po_id')->sum('order_qty');
+            });
+            // dd($buyerPoContractQty);
+            return $buyer->map(function ($b) use ($type,$getProduction, $getPacking,$buyerPo, $planData,$orderPullPoData,$buyerPoContractQty) {
+                $buyer = (object)[];
+                $buyer->b_id = $b->b_id;
+                $buyer->b_name = $b->b_shortname;
+                $buyer->contract_qty = $buyerPoContractQty[$b->b_id] ?? 0;
+                $buyer->po_qty = $buyerPo[$b->b_id] ?? 0;
+                $buyer->cutting = $getProduction[$b->b_id.'_1']->total_prod_qty ?? 0; //1=Cutting
+                $buyer->sewing = $getProduction[$b->b_id.'_2']->total_prod_qty ?? 0; //2=Sewing
+                $buyer->washing = $getProduction[$b->b_id.'_9']->total_prod_qty ?? 0; //3=Washing
+                $buyer->finishing = $getProduction[$b->b_id.'_3']->total_prod_qty ?? 0; //3=Finishing
+                $buyer->shipment = $getPacking[$b->b_id] ?? 0;
+                $buyer->plan_qty =  $planData[$b->b_id] ?? 0;
+                $buyer->order_pull_qty =  $orderPullPoData[$b->b_id] ?? 0;
+                $buyer->check_production = $buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing;
+                // $buyer->order_pull_qty = isset($notDesiredMonthProduction[$b->b_id]) ? collect($notDesiredMonthProduction[$b->b_id])->sum('total_order_pull_qty') : 0;
+                if($type == 1)
+                {
+                    return ($buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing + $buyer->shipment + $buyer->order_pull_qty + $buyer->plan_qty + $buyer->po_qty) > 0 ? $buyer : null;
+                }else{
+                    return ($buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing + $buyer->shipment + $buyer->po_qty) > 0 ? $buyer : null;
+                }
 
-        return $buyer->map(function ($b) use ($type,$getProduction, $getPacking,$buyerPo, $planData,$orderPullPoData) {
-            $buyer = (object)[];
-            $buyer->b_id = $b->b_id;
-            $buyer->b_name = $b->b_shortname;
-            $buyer->po_qty = $buyerPo[$b->b_id] ?? 0;
-            $buyer->cutting = $getProduction[$b->b_id.'_1']->total_prod_qty ?? 0; //1=Cutting
-            $buyer->sewing = $getProduction[$b->b_id.'_2']->total_prod_qty ?? 0; //2=Sewing
-            $buyer->washing = $getProduction[$b->b_id.'_9']->total_prod_qty ?? 0; //3=Washing
-            $buyer->finishing = $getProduction[$b->b_id.'_3']->total_prod_qty ?? 0; //3=Finishing
-            $buyer->shipment = $getPacking[$b->b_id] ?? 0;
-            $buyer->plan_qty =  $planData[$b->b_id] ?? 0;
-            $buyer->order_pull_qty =  $orderPullPoData[$b->b_id] ?? 0;
-            $buyer->check_production = $buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing;
-            // $buyer->order_pull_qty = isset($notDesiredMonthProduction[$b->b_id]) ? collect($notDesiredMonthProduction[$b->b_id])->sum('total_order_pull_qty') : 0;
-            if($type == 1)
-            {
-                return ($buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing + $buyer->shipment + $buyer->order_pull_qty + $buyer->plan_qty + $buyer->po_qty) > 0 ? $buyer : null;
-            }else{
-                return ($buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing + $buyer->shipment + $buyer->po_qty) > 0 ? $buyer : null;
-            }
+            })->filter()->values();
+        }else{
+            $buyerPo = $purchase_orders->groupBy('mr_buyer_b_id')->map(function($q){
+                return $q->whereNotNull('po_id')->sum('po_qty') + $q->whereNull('po_id')->sum('order_qty');
+            });
+            return $buyer->map(function ($b) use ($type,$getProduction, $getPacking,$buyerPo, $planData,$orderPullPoData) {
+                $buyer = (object)[];
+                $buyer->b_id = $b->b_id;
+                $buyer->b_name = $b->b_shortname;
+                $buyer->po_qty = $buyerPo[$b->b_id] ?? 0;
+                $buyer->cutting = $getProduction[$b->b_id.'_1']->total_prod_qty ?? 0; //1=Cutting
+                $buyer->sewing = $getProduction[$b->b_id.'_2']->total_prod_qty ?? 0; //2=Sewing
+                $buyer->washing = $getProduction[$b->b_id.'_9']->total_prod_qty ?? 0; //3=Washing
+                $buyer->finishing = $getProduction[$b->b_id.'_3']->total_prod_qty ?? 0; //3=Finishing
+                $buyer->shipment = $getPacking[$b->b_id] ?? 0;
+                $buyer->plan_qty =  $planData[$b->b_id] ?? 0;
+                $buyer->order_pull_qty =  $orderPullPoData[$b->b_id] ?? 0;
+                $buyer->check_production = $buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing;
+                // $buyer->order_pull_qty = isset($notDesiredMonthProduction[$b->b_id]) ? collect($notDesiredMonthProduction[$b->b_id])->sum('total_order_pull_qty') : 0;
+                if($type == 1)
+                {
+                    return ($buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing + $buyer->shipment + $buyer->order_pull_qty + $buyer->plan_qty + $buyer->po_qty) > 0 ? $buyer : null;
+                }else{
+                    return ($buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing + $buyer->shipment + $buyer->po_qty) > 0 ? $buyer : null;
+                }
 
-        })->filter()->values();
+            })->filter()->values();
+        }
+
+
+
     }
 
     public function productionDetailsData(Request $request)
     {
-
         $unit_id = $request->unit_id;
         $type = $request->type;
         $buyer_id = $request->b_id;
         $purchaseData = $this->purchaseOrders($type,$unit_id,$request);
+
         $from_date = $purchaseData['from_date'];
         $to_date = $purchaseData['to_date'];
+
         $purchase_orders = $purchaseData['purchase_orders'];
         $poIds = $purchase_orders->pluck('po_id')->all();
 
@@ -3572,19 +3624,80 @@ class DashboardController extends Controller
                 "items" =>  $query->get(),
                 'operation' => 'Shipment'
             ];
-        }elseif ($request->opr_id == 0) {
-            $query = DB::table('mr_purchase_order as po')
-                ->select('o.order_code', 'po.po_no', 'po.po_qty', 'po.po_qty as qty', 'po.po_ex_fty', 's.stl_no', 'mmc.clr_name','b.b_shortname')
-                ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', 'o.order_id')
-                ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-                ->join('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')
-                ->leftJoin('mr_material_color as mmc', 'po.clr_id', '=', 'mmc.clr_id')
-                ->whereIn('po.po_id',$poIds);
-            $data = [
-                "total_qty" => $query->sum('po_qty'),
-                "items" => $query->get(),
-                'operation' => 'PO'
-            ];
+        }elseif ($request->opr_id == 0 || $request->opr_id == 22) {
+            if($type == 1)
+            {
+                $productionPoData = $request->opr_id == 22 ? collect($purchase_orders)->where('unit_id',$unit_id) : collect($purchase_orders)->where('prod_unit',$unit_id);
+                $styles = DB::table('mr_style')->whereIn('stl_id',collect($productionPoData)->pluck('stl_id')->unique()->all())->pluck('stl_no','stl_id')->toArray();
+                $colors = DB::table('mr_material_color')->whereIn('clr_id',collect($productionPoData)->pluck('clr_id')->filter()->unique()->all())->pluck('clr_name','clr_id')->toArray();
+                $buyers = DB::table('mr_buyer')->whereIn('b_id',collect($productionPoData)->pluck('mr_buyer_b_id')->filter()->unique()->all())->pluck('b_shortname','b_id')->toArray();
+
+                $query = $productionPoData->groupBy('order_id')->map(function($o) use ($styles,$colors,$buyers){
+                    $order = $o->first();
+                    $orderQty = $order->order_qty;
+                    $poQty = $o->sum('po_qty');
+                    if($orderQty == $poQty)
+                    {
+                        return $o->map(function($q) use ($styles,$colors,$buyers){
+                            $q->stl_no = $styles[$q->stl_id] ?? null;
+                            $q->clr_name = $colors[$q->clr_id] ?? null;
+                            // $q->po_ex_fty = $q->po_ex_fty ?? $q->order_delivery_date;
+                            $q->b_shortname = $buyers[$q->mr_buyer_b_id] ?? null;
+
+                            return $q;
+                        })->values();
+                    }else{
+                        $order->po_id =  null;
+                        $order->po_no =  null;
+                        $order->mr_buyer_b_id =  68;
+                        $order->po_qty = $order->order_qty;
+                        $order->order_id =  8452;
+                        $order->order_code =  "24H2LEV239";
+                        $order->order_qty =  1700;
+                        $order->unit_id =  2;
+                        $order->prod_unit =  2;
+                        $order->stl_id =  4137;
+                        $order->clr_id =  null;
+                        $order->cnt_id =  null;
+                        $order->po_ex_fty =  null;
+                        $order->stl_no = $styles[$order->stl_id] ?? null;
+                        $order->clr_name = null;
+                        $order->b_shortname = $buyers[$order->mr_buyer_b_id] ?? null;
+                        $order->order_delivery_date =  "2024-08-15";
+                        return $order;
+                    }
+                })->flatten(1);
+
+                // $query = $productionPoData->map(function($q) use ($styles,$colors,$buyers){
+                //     $q->stl_no = $styles[$q->stl_id] ?? null;
+                //     $q->clr_name = $colors[$q->clr_id] ?? null;
+                //     // $q->po_ex_fty = $q->po_ex_fty ?? $q->order_delivery_date;
+                //     $q->b_shortname = $buyers[$q->mr_buyer_b_id] ?? null;
+                //     $q->po_qty = $q->po_qty ?? $q->order_qty;
+                //     return $q;
+                // })->values();
+                $data = [
+                    "total_qty" => $query->sum('po_qty'),
+                    "items" => $query,
+                    'operation' => 'PO'
+                ];
+            }else{
+                $query = DB::table('mr_purchase_order as po')
+                    ->select('o.order_code', 'po.po_no', 'po.po_qty', 'po.po_qty as qty', 'po.po_ex_fty', 's.stl_no', 'mmc.clr_name','b.b_shortname')
+                    ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', 'o.order_id')
+                    ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                    ->join('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')
+                    ->leftJoin('mr_material_color as mmc', 'po.clr_id', '=', 'mmc.clr_id')
+                    ->whereIn('po.po_id',$poIds);
+                $data = [
+                        "total_qty" => $query->sum('po_qty'),
+                        "items" => $query->get(),
+                        'operation' => 'PO'
+                    ];
+            }
+
+
+
         }elseif ($request->opr_id == 20) {
             $planData = DB::table('line_loading_plan as llp')
             ->join('mr_order_entry as o','llp.order_no','o.order_code')
@@ -3669,7 +3782,8 @@ class DashboardController extends Controller
             $planData = DB::table('line_loading_plan as llp')
             ->join('mr_order_entry as o','llp.order_no','o.order_code')
             ->join('line_loading_target as llt','llp.id','llt.line_loading_id')
-            ->selectRaw("llp.style_no,llp.order_no,o.order_id,o.mr_buyer_b_id as b_id,SUM(plan_target) as target_qty,o.order_delivery_date")
+            ->selectRaw("llp.style_no,llp.order_no,o.order_id,o.mr_buyer_b_id as b_id,SUM(plan_target) as target_qty,
+            o.order_delivery_date,o.order_month,o.order_year,o.order_qty")
             ->whereBetween('llt.plan_date', [$from_date, $to_date])
             ->where('llp.unit_id', $unit_id)
             ->when($buyer_id != 0,function($q) use ($buyer_id){
@@ -3701,7 +3815,7 @@ class DashboardController extends Controller
             $productionData = DB::table('daily_productions as dp')
             ->select('dp.po_id', 'dp.mr_operation_type_id as opr_id')
             ->selectRaw("SUM(dp.prod_qty) as total_prod_qty,CONCAT_WS('_',dp.po_id,dp.mr_operation_type_id) as po_opr")
-            // ->whereBetween('dp.prod_date', [$from_date, $to_date])
+            ->whereBetween('dp.prod_date', [$from_date, $to_date])
             ->where('dp.status', 'Out')
             ->whereIn('dp.po_id', $poIds)
             ->where('dp.prod_unit_id', $request->unit_id)
@@ -3709,7 +3823,7 @@ class DashboardController extends Controller
             ->get()->keyBy('po_opr');
             $shippedData = DB::table('mbm_production.pr_challan_child as pc')
             ->join('mbm_production.pr_challan_master as pm','pc.pr_challan_master_id','pm.id')
-            // ->whereBetween('pm.challan_date', [$from_date, $to_date])
+            ->whereBetween('pm.challan_date', [$from_date, $to_date])
             ->where([['pm.unit_id', $request->unit_id],['pm.challan_type',0]])
             ->whereIn('pc.po_id', $poIds)
             ->selectRaw("pc.po_id,SUM(pc.shift_qty) as shift_qty")
@@ -3723,6 +3837,9 @@ class DashboardController extends Controller
                     'order_no' => $order->order_no,
                     'order_delivery_date' => $order->order_delivery_date,
                     'style_no' => $order->style_no,
+                    'order_month' => $order->order_month,
+                    'order_year' => $order->order_year,
+                    'order_qty' => $order->order_qty,
                     'b_name' => $buyers[$order->b_id],
                     'target_qty' => $order->target_qty,
                 ];
@@ -3764,6 +3881,7 @@ class DashboardController extends Controller
                 ->leftJoin('mr_buyer as byr', 'o.mr_buyer_b_id', '=', 'byr.b_id')
                 ->leftJoin('mr_material_color as mmc', 'dp.clr_id', '=', 'mmc.clr_id')
                 ->where('dp.status', 'Out')
+                ->where('dp.prod_qty','>', 0)
                 ->where('dp.prod_unit_id', $unit_id)
                 ->where('dp.mr_operation_type_id', $request->opr_id)
 
@@ -3789,6 +3907,324 @@ class DashboardController extends Controller
                 "items" => $query->get(),
                 'operation' => $operation[ $request->opr_id]
             ];
+        }
+        return response()->json($data);
+    }
+
+    public function otDetails(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $tableName = [];
+            $unitName = strtolower($request->unit_name);
+            $getUnit = unit_by_id();
+            $unitData = collect($getUnit)->pluck('hr_unit_id', 'hr_unit_short_name')->toArray();
+            //
+            if($unitName != 'all'){
+                $unitId = $unitData[$request->unit_name]??1;
+                $tableName[$unitId] = 'hr_attendance_'.$unitName;
+            }else{
+                if(in_array(1, $unitData)){
+                    $tableName[1] = 'hr_attendance_mbm';
+                }
+                if(in_array(2, $unitData)){
+                    $tableName[2] = 'hr_attendance_ceil';
+                }
+                if(in_array(3, $unitData)){
+                    $tableName[3] = 'hr_attendance_aql';
+                }
+                // $tableName = [
+                //     1 => 'hr_attendance_mbm',
+                //     2 => 'hr_attendance_ceil',
+                //     3 => 'hr_attendance_aql',
+                // ];
+
+                $request->unit_name = 'MBM, CEIL, AQL';
+            }
+            $unitIds = array_keys($tableName);
+            // dd($unitIds, $tableName);
+            $endDate = $request->date;
+            if($request->category == 'date'){
+                $startDate = $request->date;
+            }else{
+                $startDate = date('Y-m-01', strtotime($request->date));
+            }
+
+            $getEmp = DB::table('hr_as_basic_info')
+                ->select('as_id', 'as_name', 'associate_id', 'as_unit_id', 'as_department_id', 'as_section_id', 'as_subsection_id')
+                ->whereIn('as_unit_id', $unitIds)
+                ->where('as_ot', 1)
+                ->where(function ($q) use ($startDate) {
+                    $q->where(function ($qa) {
+                        $qa->where('as_status', 1);
+                    });
+                    $q->orWhere(function ($qa) use ($startDate) {
+                        $qa->whereIn('as_status', [2, 3, 4, 5, 6, 7, 8]);
+                        $qa->where('as_status_date', '>', $startDate);
+                    });
+                })
+                ->get()
+                ->keyBy('as_id');
+            // dd($getEmp);
+            $attEmp = [];
+            foreach ($tableName as $key => $table) {
+                $attData = DB::table($table)
+                    ->select('as_id', DB::raw('SUM(ot_hour) as ot_hours'), DB::raw('SUM(ot_hour-4) as more_than_ot'), DB::raw('COUNT(*) as total_days'), 'line_id')
+                    ->whereBetween('in_date', [$startDate, $endDate])
+                    ->where('ot_hour', '>', 4)
+                    ->groupBy('as_id')
+                    ->get()
+                    ->toArray();
+                if(count($attData) > 0){
+                    $attEmp = array_merge($attEmp, $attData);
+                }
+            }
+            $summary = [];
+            $unit_summary = [];
+            $sub_section_summary = [];
+            $department_summary = [];
+            if(count($attEmp) > 0){
+                $departments = department_by_id();
+                $sections = section_by_id();
+                $subSections = subSection_by_id();
+                $getLine = line_by_id();
+                $getFloor = floor_by_id();
+                $attEmp = collect($attEmp)->map(function($q)use($getEmp, $getUnit, $departments, $sections, $subSections, $getLine, $getFloor){
+                    $emp = $getEmp[$q->as_id]??'';
+                    if($emp != ''){
+                        $q->unit_name = $getUnit[$emp->as_unit_id]['hr_unit_short_name']??'';
+                        $q->department_name = $departments[$emp->as_department_id]['hr_department_name']??'';
+                        $q->section_name = $sections[$emp->as_section_id]['hr_section_name']??'';
+                        $q->sub_section_name = $subSections[$emp->as_subsection_id]['hr_subsec_name']??'';
+                        $q->sub_section_id = $emp->as_subsection_id;
+                        $q->department_id = $emp->as_department_id;
+                        $q->section_id = $emp->as_section_id;
+                        $q->ot_hours_clock = numberToTimeClockFormat($q->ot_hours);
+                        $q->more_than_ot_clock = numberToTimeClockFormat($q->more_than_ot);
+                        $q->line_name = $getLine[$q->line_id]['hr_line_name']??'';
+                        $floorId = $getLine[$q->line_id]['hr_line_floor_id']??'';
+                        $q->floor_name = '';
+                        if($floorId != ''){
+                            $q->floor_name = $getFloor[$floorId]['hr_floor_name']??'';
+                        }
+                        $q->as_name = $emp->as_name;
+                        $q->associate_id = $emp->associate_id;
+                        unset($q->line_id);
+                        return $q;
+                    }
+                })->filter()->values();
+                $summary = [
+                    'units' => $request->unit_name,
+                    'start_date' => $startDate,
+                    'end_date' => $endDate,
+                    'total_emp' => $attEmp->count(),
+                    'total_ot' => numberToTimeClockFormat($attEmp->sum('ot_hours'))??0,
+                    'more_than_ot' => numberToTimeClockFormat($attEmp->sum('more_than_ot'))??0,
+                ];
+                $unit_summary = collect($attEmp)->groupBy('unit_name', true)
+                    ->map(function($q){
+                        return [
+                            'total_emp' => $q->count(),
+                            'total_ot' => numberToTimeClockFormat($q->sum('ot_hours'))??0,
+                            'more_than_ot' => numberToTimeClockFormat($q->sum('more_than_ot'))??0,
+                        ];
+                    });
+                // $hoursRanges = [
+                //     'less_than_four' => [4, 5],
+                //     'five_to_six' => [5, 6],
+                //     'six_to_seven' => [6, 7],
+                //     'eight_plus' => [8, PHP_INT_MAX],
+                // ];
+                /*$sub_section_summary = collect($attEmp)->sortBy('department_name')->groupBy('sub_section_id', true)
+                    ->map(function($q){
+                        $subSectionData = $q->first();
+                        $p = (object)[];
+                        $p->sub_section_id = $subSectionData->sub_section_id;
+                        $p->sub_section_name = $subSectionData->section_name.' - '.$subSectionData->sub_section_name;
+                        $p->department_name = $subSectionData->department_name;
+                        // $p->section_name = $subSectionData->section_name;
+                        $p->total_emp = $q->count();
+                        $p->total_ot = numberToTimeClockFormat($q->sum('ot_hours'))??0;
+                        $p->greater_than_four = $q->where('ot_hours', '>', 4)->where('ot_hours', '<', 5)->count()??0;
+                        $p->five_to_six = $q->where('ot_hours', '>=', 5)->where('ot_hours', '<', 6)->count()??0;
+                        $p->six_to_seven = $q->where('ot_hours', '>=', 6)->where('ot_hours', '<', 7)->count()??0;
+                        $p->eight_plus = $q->where('ot_hours', '>=', 8)->count()??0;
+
+                        return $p;
+                    });*/
+                $department_summary = collect($attEmp)->sortBy('department_name')->groupBy('department_id', true)
+                    ->map(function($d, $dk)use($subSections){
+                        $departmentData = $d->first();
+                        $dp = (object)[
+                            'department_name' => $departmentData->department_name,
+                            'section_status' => in_array($dk, [52, 65]) ? 1 : 0, // department:  52 = HRD & M, 65 = Production
+                            'data' => $this->calculateOtSummary($d) + ['department_id' => $departmentData->department_id],
+                        ];
+
+                        if (in_array($dk, [52, 65])) {
+                            $dp->section_info = $this->getSectionOtInfo($d, $subSections);
+                        }
+
+                        return $dp;
+                    });
+            }
+
+            $data['type'] = 'success';
+            $data['values'] = [
+                'year_month' =>  date('Y-m', strtotime($startDate)),
+                'summary' => $summary,
+                'unit_summary' => $unit_summary,
+                'department_summary' => $department_summary,
+                'sub_section_summary' => $sub_section_summary,
+                'values' => $attEmp,
+            ];
+            // dd($data['values']);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    private function getSectionOtInfo($d, $subSections)
+    {
+        return collect($d)
+            ->groupBy('section_id', true)
+            ->map(function($s, $sk) use ($subSections) {
+                $sectionData = $s->first();
+                $sp = (object)[
+                    'section_name' => $sectionData->section_name,
+                    'sub_section_status' => in_array($sk, [126, 127, 99]) ? 1 : 0, // section: 126 = SEWING, 127 = FINISHING, 99 = Admin
+                    'data' => $this->calculateOtSummary($s) + ['section_id' => $sectionData->section_id],
+                ];
+
+                if (in_array($sk, [126, 127, 99])) {
+                    $sp->sub_suction_info = $this->getSubSectionInfo($s, $sk, $subSections);
+
+                    if(is_array($sp->sub_suction_info)){
+                        $sp->sub_suction_info = array_filter($sp->sub_suction_info);
+                    }
+                    $sp->sub_suction_info = collect($sp->sub_suction_info)->sortByDesc('sub_section_id');
+                }
+                return $sp;
+            })
+            ->filter()
+            ->all();
+    }
+
+    private function getSubSectionInfo($s, $sk, $subSections)
+    {
+        if ($sk == 126) {
+            return [
+                138 => $this->getSubSectionWiseGroupedOt($s, [138, 306], 'y', $subSections),
+                139 => $this->getSubSectionWiseGroupedOt($s, [139, 304], 'y', $subSections),
+                137 => $this->getSubSectionWiseGroupedOt($s, [137], 'y', $subSections),
+                0 => $this->getSubSectionWiseGroupedOt($s, [138, 306, 139, 304, 137], 'n', $subSections),
+            ];
+        } elseif ($sk == 127) {
+            return [
+                219 => $this->getSubSectionWiseGroupedOt($s, [219, 214, 216, 353, 375, 376, 377, 378], 'y', $subSections),
+                142 => $this->getSubSectionWiseGroupedOt($s, [142, 354], 'y', $subSections),
+                190 => $this->getSubSectionWiseGroupedOt($s, [190], 'y', $subSections),
+                213 => $this->getSubSectionWiseGroupedOt($s, [213], 'y', $subSections),
+                0 => $this->getSubSectionWiseGroupedOt($s, [142, 354, 190, 213, 219, 214, 216, 353, 375, 376, 377, 378], 'n', $subSections),
+            ];
+        } else {
+            return collect($s)
+                ->groupBy('sub_section_id', true)
+                ->map(function($subsec, $subsecKey) {
+                    return $this->calculateOtSummary($subsec) + [
+                        'sub_section_name' => $subsec->first()->sub_section_name,
+                        'sub_section_id' => $subsecKey,
+                    ];
+                })
+                ->all();
+        }
+    }
+
+    private function calculateOtSummary($collection)
+    {
+        return [
+            'total_emp' => $collection->count(),
+            'total_ot' => numberToTimeClockFormat($collection->sum('ot_hours')) ?? 0,
+            'greater_than_four' => $collection->whereBetween('ot_hours', [4, 4.99])->count() ?? 0,
+            'five_to_six' => $collection->whereBetween('ot_hours', [5, 5.99])->count() ?? 0,
+            'six_to_seven' => $collection->whereBetween('ot_hours', [6, 6.99])->count() ?? 0,
+            'eight_plus' => $collection->where('ot_hours', '>=', 8)->count() ?? 0,
+        ];
+    }
+
+    public function getSubSectionWiseGroupedOt($att, $subsec, $type, $getSubSection)
+    {
+        // dd($att, $subsec, $type, $getSubSection);
+        if ($type == 'y') {
+            $id = array_values($subsec)[0];
+            $name = $getSubSection[$id]['hr_subsec_name'] ?? '';
+            $data = collect($att)->whereIn('sub_section_id', $subsec);
+        } else {
+            $id = 0;
+            $name = 'Others';
+            $data = collect($att)->whereNotIn('sub_section_id', $subsec);
+        }
+
+        if (count($data) > 0) {
+            $data = $this->calculateOtSummary($data) + [
+                'sub_section_name' => $name,
+                'sub_section_id' => $id,
+            ];
+            return $data;
+        }
+    }
+
+    public function otEmp(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            // dd(collect($request->values)->pluck('sub_section_id')->unique());
+            if($request->category == 'sub_section_id' && $request->ref_category != 99){
+                $catId = array_values($request->category_id)[0];
+                if($catId == 0){
+                    $values = collect($request->values)
+                        ->where('section_id', $request->ref_category);
+                    if($request->ref_category == 126){
+                        $values = collect($values)->whereNotIn('sub_section_id', [138, 306, 139, 304, 137]);
+                    }elseif($request->ref_category == 127){
+                        $values = collect($values)->whereNotIn('sub_section_id', [142, 354, 190, 213, 219, 214, 216, 353, 375, 376, 377, 378]);
+                    }
+
+                }elseif($catId == 138){
+                    $values = collect($request->values)
+                        ->whereIn('sub_section_id', [138, 306]);
+                }elseif($catId == 139){
+                    $values = collect($request->values)
+                        ->whereIn('sub_section_id', [139, 304]);
+                }elseif($catId == 219){
+                    $values = collect($request->values)
+                        ->whereIn('sub_section_id', [219, 214, 216, 353, 375, 376, 377, 378]);
+                }elseif($catId == 142){
+                    $values = collect($request->values)
+                        ->whereIn('sub_section_id', [142, 354]);
+                }else{
+                    $values = collect($request->values)
+                        ->whereIn($request->category, $request->category_id);
+                }
+            } else{
+                $values = collect($request->values)
+                    ->whereIn($request->category, $request->category_id);
+            }
+            if($request->hours == '4'){
+                $values = collect($values)->whereBetween('ot_hours', [4, 4.99]);
+            }elseif ($request->hours == '5') {
+                $values = collect($values)->whereBetween('ot_hours', [5, 5.99]);
+            }elseif ($request->hours == '6') {
+                $values = collect($values)->whereBetween('ot_hours', [6, 6.99]);
+            }elseif ($request->hours == '8') {
+                $values = collect($values)->where('ot_hours', '>=', 8);
+            }
+            $data['values']['data'] = $values->values()->all();
+            $data['values']['total_emp'] = $values->count();
+            $data['type'] = 'success';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
         }
         return response()->json($data);
     }

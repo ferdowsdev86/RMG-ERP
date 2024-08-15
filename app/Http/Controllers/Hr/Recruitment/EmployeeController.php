@@ -574,8 +574,12 @@ class EmployeeController extends Controller
             ->whereNotIn('as_id', auth()->user()->management_permissions())
             ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
             ->get();
+        $top_management_salary = config('base.top_management_salary');
+        $managementSalaryAccess = auth()->user()->can('Management Salary Access');
+        
         $data = collect($data)->map(function($q) use ($benefitData, $medicalData, $advData){
             $q->ben_current_salary = $benefitData[$q->associate_id]??0;
+            
             $q->blood_group = $medicalData[$q->associate_id]??'';
             $q->emp_adv_info_per_vill = $advData[$q->associate_id]->emp_adv_info_per_vill??'';
             $q->emp_adv_info_per_po = $advData[$q->associate_id]->emp_adv_info_per_po??'';
@@ -593,7 +597,7 @@ class EmployeeController extends Controller
             return $q;
         })->sortByDesc('ben_current_salary');
         // $data = collect($data);
-
+        
         // $avail = $data->pluck('associate_id');
         $today = date('Y-m-d');
         // modify data with current line & floor
@@ -702,11 +706,16 @@ class EmployeeController extends Controller
                 return $educationDeg;
                 
             })
-            ->addColumn('salary', function($user) use ($sal){
+            ->addColumn('salary', function($user) use ($sal, $top_management_salary, $managementSalaryAccess){
                 if($sal){
                     $salary = $user->ben_current_salary;
                 }else{
                     $salary = '';
+                }
+                if(in_array($user->associate_id, $top_management_salary)){
+                    if(!$managementSalaryAccess){
+                        $salary = '';
+                    }
                 }
                 return $salary;
                 
@@ -1043,7 +1052,14 @@ class EmployeeController extends Controller
             $request = new Request();
             $request->associate_id = auth()->user()->associate_id;
         }
-
+        $top_management_salary = config('base.top_management_salary');
+        if(in_array($request->associate_id, $top_management_salary)){
+            if(!auth()->user()->can('Management Salary Access')){
+                toastr()->error($request->associate_id.' information view restricted!');
+                return back();
+            }
+        }
+        
         if (!empty($request->associate_id))
         {
             $info = get_employee_by_id($request->associate_id);
@@ -1209,7 +1225,8 @@ class EmployeeController extends Controller
                     $salaryFlag = $totalTimeDiff->days>30?true:false;
                 }
                 
-            } 
+            }
+            $salaryFlag = false;
             $incrementStatus = collect($increments)->where('incrementShow', false)->isEmpty();
 
             $educations = DB::table('hr_education AS e')
@@ -1820,10 +1837,10 @@ class EmployeeController extends Controller
 
         $employeeTypes  = collect(emp_type_by_id())->pluck('hr_emp_type_name', 'emp_type_id');
         $unitList  = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
-
+        $areaList = collect(area_by_id())->pluck('hr_area_name', 'hr_area_id');
         return view('hr/recruitment/idcard', compact(
             'employeeTypes',
-            'unitList'
+            'unitList','areaList'
         ));
     }
 
@@ -1863,12 +1880,16 @@ class EmployeeController extends Controller
         $type   = $request->emp_type;
         $unit   = $request->unit;
         $floor  = $request->floor;
-        $line   = $request->line;
+        $line  = $request->line;
+        $area   = $request->area;
+        $department   = $request->department;
+        $section   = $request->section;
+        $sub_section   = $request->sub_section;
         $doj_from = $request->doj_from;
         $doj_to = $request->doj_to;
         $associate_id = $request->associate_id;
         #-----------------------------------------------------------
-        $employees = Employee::where(function($q) use($type, $unit, $floor, $line, $doj_from, $doj_to,$associate_id) {
+        $employees = Employee::where(function($q) use($type, $unit, $floor, $area, $department, $section, $sub_section, $line, $doj_from, $doj_to,$associate_id) {
                 if (!empty($type)){
                     $q->where('as_emp_type_id', $type);
                 }
@@ -1877,6 +1898,18 @@ class EmployeeController extends Controller
                 }
                 if (!empty($floor)){
                     $q->where('as_floor_id', $floor);
+                }
+                if (!empty($area)){
+                    $q->where('as_area_id', $area);
+                }
+                if (!empty($department)){
+                    $q->where('as_department_id', $department);
+                }
+                if (!empty($section)){
+                    $q->where('as_section_id', $section);
+                }
+                if (!empty($sub_section)){
+                    $q->where('as_subsection_id', $sub_section);
                 }
                 if (!empty($line)){
                     $q->where('as_line_id', $line);

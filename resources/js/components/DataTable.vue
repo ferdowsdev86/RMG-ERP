@@ -1,7 +1,7 @@
 <template>
     <div>
         <div class="row">
-            <div class="col-sm-12 col-md-10">
+            <div class="col-sm-12 col-md-8">
                 <div class="btn-group" role="group">
                     <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle"
                         data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -51,8 +51,9 @@
                 <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm ml-2 text-white"><i class="la la-refresh"></i> Refresh </a>
                 <p class="btn btn-transparent" v-show="daterange_filtered.value">{{ daterange_filtered.label }} From: {{ daterange.from }} To: {{ daterange.to }}</p>
             </div>
-            <div class="col-sm-12 col-md-2">
-                <div class="form-group has-search">
+            <div class="col-sm-12 col-md-4">
+                <slot name="header_btn"></slot>
+                <div class="form-group has-search" style="width: 300px; float: right;">
                     <span class="fa fa-search form-control-feedback"></span>
                     <input type="search" class="form-control border-primary search-input filter-input" @input.prevent="search($event.target.value)"
                         autofocus placeholder="Type here to search..." />
@@ -513,6 +514,7 @@ export default {
                 });
         },
         async exportData(type) {
+            $(".app-loader").show();
             const dataUrl = window.location.origin + this.dataUrl;
             let params = {};
             if(type == 'print'){
@@ -526,6 +528,7 @@ export default {
                     params: params
                 })
                 .then((res) => {
+                    $(".app-loader").hide();
                     // console.log("res", res);
                     if (res.data.download) {
                         window.open(res.data.download, '_blank');
@@ -539,6 +542,7 @@ export default {
                     }
                 })
                 .catch((err) => {
+                    $(".app-loader").hide();
                     console.log(err);
                 });
         },

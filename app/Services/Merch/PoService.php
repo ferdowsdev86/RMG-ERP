@@ -250,24 +250,26 @@ class PoService
         $summery = $this->levisSummery($pages);
         // dd($summery);
         $getSeason = $request->season_code;
-        if(strlen($getSeason) == 4){
-            $seasonCode = substr($getSeason, 0, 2);
-            $poSeCode = $seasonCode == 'H1'?1:3;
-            $seasonYear = substr($getSeason, -2);
-            $poSeaon = $seasonYear.$poSeCode;
-            if($poSeaon != $summery['value']['season_code']){
+        if(!auth()->user()->hasRole('Super Admin')){
+            if(strlen($getSeason) == 4){
+                $seasonCode = substr($getSeason, 0, 2);
+                $poSeCode = $seasonCode == 'H1'?1:3;
+                $seasonYear = substr($getSeason, -2);
+                $poSeaon = $seasonYear.$poSeCode;
+                if($poSeaon != $summery['value']['season_code']){
+                    return [
+                        'type' => 'error',
+                        'message' => $poSeaon.' - '.$summery['value']['season_code'].' Mismatch of PO season and style season!',
+                    ];
+                }
+                
+            }else{
                 return [
                     'type' => 'error',
-                    'message' => $poSeaon.' - '.$summery['value']['season_code'].' Mismatch of PO season and style season!',
+                    'message' => 'System could not get PO season!',
                 ];
             }
-        }else{
-            return [
-                'type' => 'error',
-                'message' => 'System could not get PO season!',
-            ];
         }
-        
         if ($summery['type'] == 'error') {
             return $summery;
         }
@@ -2432,6 +2434,7 @@ class PoService
             }
         }
         // dd($sizeKey);
+        $oldCnt = [];
         $i = 0;
         foreach ($pages as $pageMul) {
             // $pageMul = $pages[1];
@@ -2452,7 +2455,9 @@ class PoService
                         $summaryAddress = $getCnt['country_address']??'UPIM';
                     }
                 }
-                $getCnt = $this->ovsSummaryCountry($page, $getCountry, $summaryAddress, $pageType);
+
+                $getCnt = $this->ovsSummaryCountry($page, $getCountry, $summaryAddress, $pageType, $oldCnt);
+                $oldCnt = $getCnt;
                 $summary['country_address'] = $getCnt['country_address'];
                 $summary['po_delivery_country'] = $getCnt['country_id'];
                 // get all color section
@@ -2890,7 +2895,7 @@ class PoService
         return $colors;
     }
 
-    public function ovsSummaryCountry($page, $getCountry, $summaryAddress, $pageType)
+    public function ovsSummaryCountry($page, $getCountry, $summaryAddress, $pageType, $oldCnt)
     {
         $countryName = '';
         $countryAddress = '';
@@ -2899,7 +2904,7 @@ class PoService
             $countryName = 'UPIM';
             if(isset($countryEx[1])){
                 $countryFirst = explode("\r\n", $countryEx[0]);
-                $countryFirst = trim(end($countryFirst));
+                $countryFirst = trim(end($countryFirst))??'';
                 $countryAddress = trim($countryFirst.' '.$countryName);
             }else{
                 $countryAddress = $summaryAddress??$countryName;
@@ -2916,8 +2921,14 @@ class PoService
                 $countryRef = preg_replace('/[0-9]+/', '', $countryRef);
                 $countryName = trim($countryRef);
             }
-            $countryAddress = trim($countryFirst.' OVS '.$countryName);
+            
+            if(!isset($countryFirst) && isset($oldCnt['country_address'])){
+                $countryAddress = $oldCnt['country_address'];
+            }else{
+                $countryAddress = trim($countryFirst.' OVS '.$countryName);
+            }
         }
+        
         $summaryAddress = $countryAddress;
         // dump($countryName);
         $countryId = $getCountry[$countryName] ?? '';

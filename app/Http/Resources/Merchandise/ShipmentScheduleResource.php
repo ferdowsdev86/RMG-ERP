@@ -17,6 +17,7 @@ class ShipmentScheduleResource extends JsonResource
 
         return [
             'unit' => $this->unit,
+            'prod_unit' => $this->prod_unit,
             'style' => $this->style,
             'order_no' => $this->order_no,
             'invoice_no' => $this->invoice_no,

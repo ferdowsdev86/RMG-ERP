@@ -879,6 +879,7 @@ export default {
     this.fields.month_year = this.serach_params.month_year;
     this.fields.from_month = this.serach_params.from_month;
     this.fields.to_month = this.serach_params.to_month;
+    this.fields.unit_category = this.serach_params.unit_category;
 
     if(typeof this.fields.month_year !== 'undefined' && this.fields.month_year !== null){
       this.fields.columns = [

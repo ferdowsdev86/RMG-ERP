@@ -28,7 +28,7 @@ $segment5 = request()->segment(5);
             <a href="{{ url('/production/export-invoice') }}" class="iq-waves-effect"><i class="las la-file-export"></i><span>Export Invoice</span></a>
         </li>
         @endif
-        @if(auth()->user()->canany(['Daily Production Operation']) || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Daily Production Operation']))
         <li class="@if($segment2 == 'operation') active @endif">
          <a href="#operation" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-money-check-alt"></i><span>Operation</span><i class="las la-angle-right iq-arrow-right"></i></a>
          <ul id="operation" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
@@ -40,7 +40,7 @@ $segment5 = request()->segment(5);
          </ul>
         </li>
         @endif
-        @if(auth()->user()->canany(['Production Packing Entry','Production Packing List']) || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Production Packing Entry','Production Packing List']))
         <li class="@if($segment1=='production'&&$segment2 == 'packing') active @endif">
             <a href="#packing" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-box" ></i><span>Packing</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="packing" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
@@ -65,6 +65,16 @@ $segment5 = request()->segment(5);
         @if($user->can('Production Challan List'))
             <li class="@if($segment1=='production' && $segment2 == 'challan' && $segment3 == 'list') active @endif">
                 <a href="{{ url('/production/challan/list') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Challan List</span></a>
+            </li>
+        @endif
+        @if($user->can('Sub Contract Wash Challan List'))
+            <li class="@if($segment1=='production' && $segment2 == 'sub-contract-wash-challan') active @endif">
+                <a href="{{ url('/production/sub-contract-wash-challan') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Sub Contract Wash Challan</span></a>
+            </li>
+        @endif
+        @if($user->can('Wash Balance Update'))
+            <li class="@if($segment1=='production' && $segment2 == '/wash-balance') active @endif">
+                <a href="{{ url('/production/wash-balance') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Wash Balance Update</span></a>
             </li>
         @endif
         @if($user->can('Production Challan Receive List'))
@@ -232,6 +242,13 @@ $segment5 = request()->segment(5);
                     </a>
                 </li>
                 @endif
+                @if (auth()->user()->canany(['Daily Wash Send & Receive Report']))
+                <li class="{{ $segment2 == 'wash_send_receive_status' ? 'active' : '' }}">
+                    <a href="{{ url('/production-tracking/daily-wash-send-receive-report')}}" class="iq-waves-effect">
+                        <i class="las la-calendar-day"></i><span>Daily Wash Send & Receive</span>
+                    </a>
+                </li>
+                @endif
 
                 @if (auth()->user()->canany(['Finishing Production Report']))
                 <li class="{{ $segment2 == 'daily_finishing_report' ? 'active' : '' }}">
@@ -284,6 +301,33 @@ $segment5 = request()->segment(5);
             <a href="{{ url('production/production-state-journal') }}" class="iq-waves-effect">
                 <i class="las la-plus-circle"></i><span>Production State Journal </span>
             </a>
+        </li>
+        @endif
+        @if(auth()->user()->canany(['Store Inventory Requisition', 'Store Inventory Create Requisition', 'Store Inventory Requisition List', 'Sub Store Requisition']))
+        <li class="menu-level @if($segment2 == 'requisition' || $segment2 == 'raw-material') active @endif">
+            <a href="#store_requisition" class="iq-waves-effect collapsed" data-toggle="collapse"
+                aria-expanded="false"><i class="las la-share-square"></i><span>Requisition</span><i class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="store_requisition" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if($user->can('Store Inventory Create Requisition'))
+                <li class="@if($segment2 == 'raw-material' && $segment3 == 'requisition-create') active @endif"><a
+                        href="{{ url('production/raw-material/requisitions/create') }}"><i class="las la-folder-plus"></i>Create</a></li>
+                @endif
+                @if($user->can('Store Inventory Requisition List'))
+                <li class="@if($segment2 == 'requisition' && $segment3 == 'requisition-operation') active @endif"><a
+                        href="{{ url('store_inventory/requisition/requisition-operation') }}"><i class="las la-folder-plus"></i> List</a></li>
+                @endif
+            </ul>
+        </li>
+        @endif
+        @if($user->can('Store Inventory Requisition Approval'))
+        <li class="{{ $segment2 == 'requisition-approval-list'?'active':'' }}">
+            <a href="{{ url('/store_inventory/requisition-approval-list') }}" class="iq-waves-effect"><i
+                    class="las la-radiation-alt"></i><span>Requisition Approval</span></a>
+        </li>
+        @endif
+        @if($user->can('Review PI List'))
+        <li class="@if($segment2 == 'review-pi-list') active @endif">
+            <a href="{{url('production/review-pi-list')}}" class="iq-waves-effect"><i class="las la-list-ol"></i> PI List</a>
         </li>
         @endif
         @if (auth()->user()->canany(['Cut Plan']))
@@ -343,7 +387,7 @@ $segment5 = request()->segment(5);
         </li>
         @endif
 
-        @if (auth()->user()->canany(['Production Setup']) || $user->hasRole('Super Admin'))
+        @if (auth()->user()->canany(['Production Setup']))
         <li class="menu-level @if ($segment2 == 'setup') active @endif">
             <a href="#setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-tools"></i><span>Setup</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="setup" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">

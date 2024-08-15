@@ -29,7 +29,18 @@
                                     <input type="radio" id="view_type_1" :checked="parseInt(view_type) === 1 ? true : false" v-model="view_type" value="1"> CM
                                     <input type="radio" id="view_type_2" :checked="parseInt(view_type) === 2 ? true : false" v-model="view_type" value="2"> FOB
                                 </div>
-
+                                <button v-if="parseInt(item.lsa_status) === 1"
+                                    type="button"
+                                    class="btn btn-sm btn-info hidden-print"
+                                    @click="apparel_invoice = !apparel_invoice"
+                                    data-toggle="tooltip"
+                                    data-placement="top"
+                                    title=""
+                                    data-original-title="Print Report"
+                                    style="font-size: 14px"
+                                >
+                                    {{apparel_invoice === true ? 'Hide Apparel Invoice' : 'Show Apparel Invoice'}}
+                                </button>
                                 <button v-if="parseInt(item.mr_buyer_b_id) === 51"
                                     type="button"
                                     class="btn btn-sm btn-info hidden-print"
@@ -2817,7 +2828,49 @@
                                 </tbody>
                             </table>
                             <table class="table table-bordered custom-table" width="100%">
-                                <template v-if="parseInt(item.mr_buyer_b_id) === 47 && parseInt(item.size_group_status) === 1">
+                                <template v-if="apparel_invoice === true && parseInt(item.mr_buyer_b_id) === 68">
+                                    <tbody>
+                                        <tr>
+                                            <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>PO No.</b></td>
+                                            <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Material</b></td>
+                                            <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;width:80px !important;"><b>Hanger</b></td>
+                                            <td style="text-align:center;border-top:0px;text-transform:uppercase;width:200px;"><b>Description Of Goods</b></td>
+                                            <td width="15%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Fabric Composition</b></td>
+                                            <td width="7%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>HS Code</b></td>
+                                            <td width="8%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Carton Qty</b></td>
+                                            <td width="7%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Quantity <br>(Pcs)</b></td>
+                                            <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Unit Price <br> Fob/Pc </b></td>
+                                            <td width="15%" style="text-align:center;border-top:0px;text-transform:uppercase;width:150px !important;"><b>Amount <br> Fob {{ item.currency_name }} </b></td>
+                                        </tr>
+
+                                        <tr v-for="(po,i) in item.po_info" :key="i">
+                                            <td style="text-align:center;" class="pt-6">{{ po.po_no }}{{ po.sl_no ? ('-'+po.sl_no) : '' }}</td>
+                                            <td style="text-align:center;" class="pt-6">{{ po.pc9 }}</td>
+                                            <td style="text-align:center;" class="pt-6">{{ po.hanger_status }}</td>
+                                            <td style="text-align:left;width:200px;padding-left:3px;padding-right:3px;" class="pt-6">{{ po.garment_description }}</td>
+                                            <td style="text-align:left;padding-left:3px;padding-right:3px;" class="pt-6">{{ po.fabric_description }}</td>
+                                            <td style="text-align:center;" class="pt-6">{{ po.hs_code }}</td>
+                                            <td style="text-align:center;" class="pt-6">{{ po.carton_qty ? parseInt(po.carton_qty) : 0 }}</td>
+                                            <td style="text-align:center;" class="pt-6">{{ parseInt(po.inv_qty) }}</td>
+
+                                            <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ parseFloat(po.unit_price - (po.unit_price * 0.03)).toFixed(2) }}</td>
+                                            <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ (parseFloat(po.unit_price - (po.unit_price * 0.03)).toFixed(2) * parseInt(po.inv_qty)).toFixed(2) }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="text-align:right;" colspan="6"><b>TOTAL</b></td>
+                                            <td style="text-align:center;"><b>{{ parseInt(item.total_ctn_qty) }}</b></td>
+                                            <td style="text-align:center;"><b>{{ parseInt(item.total_invoice_qty) }}</b></td>
+                                            <td></td>
+                                            <td style="text-align:right;padding-right:3px;"><b>{{ item.currency_symbol }} {{ parseFloat(item.po_info.reduce((total,po) => parseFloat(total) + parseFloat((parseFloat(po.unit_price - (po.unit_price * 0.03)).toFixed(2) * parseInt(po.inv_qty)).toFixed(2)),0)).toFixed(2) }}</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="10" style="text-transform:uppercase;text-align:center;">
+                                                <b>INVOICE VALUE IN WORDS: U.S. DOLLARS {{ convertNumberToWords(item.po_info.reduce((total,po) => parseFloat(total) + ((parseFloat(po.unit_price - (po.unit_price * 0.03)).toFixed(2) * parseInt(po.inv_qty)).toFixed(2)),0),'USD') }}</b>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </template>
+                                <template v-else-if="parseInt(item.mr_buyer_b_id) === 47 && parseInt(item.size_group_status) === 1">
                                     <tbody>
                                         <tr>
                                             <td width="8%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>PO No.</b></td>
@@ -3022,7 +3075,7 @@
                                             <td style="text-align:center;"><b>{{ parseInt(item.total_invoice_qty) }}</b></td>
                                             <td style="text-align:center;" v-if="parseInt(item.mr_buyer_b_id) === 47"><b>{{ parseFloat(parseInt(item.total_invoice_qty)/12).toFixed(2) }}</b></td>
                                             <td></td>
-                                            <template v-if="parseInt(item.mr_buyer_b_id) === 44">
+                                            <template v-if="parseInt(item.mr_buyer_b_id) === 44 || parseInt(item.mr_buyer_b_id) === 121">
                                                 <td style="text-align:right;padding-right:3px;"><b>{{ item.currency_symbol }} {{ parseFloat(item.invoice_value).toFixed(2) }}</b></td>
                                             </template>
                                             <template v-else-if="parseInt(item.mr_buyer_b_id) === 170">
@@ -3098,25 +3151,57 @@
 
                                         </template>
                                         <template v-else>
-                                            <template v-if="parseFloat(item.total_discount_amount) > 0">
-                                                <tr>
-                                                    <td colspan="8" style="text-transform:uppercase;text-align:right;">
-                                                    <b>{{item.discount_remarks}} (-)</b>
+                                            <template v-if="parseInt(item.mr_buyer_b_id) === 171">
 
-                                                    </td>
-                                                    <td style="text-transform:uppercase;text-align:right;padding-right:3px;">
-                                                        <b>{{ item.currency_symbol }} {{ parseFloat(item.total_discount_amount).toFixed(2) }}</b>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td colspan="8" style="text-transform:uppercase;text-align:right;">
-                                                    <b>GRAND TOTAL</b>
-                                                    </td>
-                                                    <td style="text-transform:uppercase;text-align:right;padding-right:3px;">
-                                                        <b>{{ item.currency_symbol }} {{ parseFloat(item.total_invoice_value).toFixed(2) }}</b>
-                                                    </td>
-                                                </tr>
+                                                    <tr>
+                                                        <td colspan="8" style="text-transform:uppercase;text-align:right;">
+                                                        <b>{{item.discount_remarks}} (-)</b>
+
+                                                        </td>
+                                                        <td style="text-transform:uppercase;text-align:right;padding-right:3px;">
+                                                            <b>{{ item.currency_symbol }} {{ parseFloat(item.total_discount_amount).toFixed(2) }}</b>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td colspan="8" style="text-transform:uppercase;text-align:right;">
+                                                        <b>{{item.prc_remarks}} (-)</b>
+
+                                                        </td>
+                                                        <td style="text-transform:uppercase;text-align:right;padding-right:3px;">
+                                                            <b>{{ item.currency_symbol }} {{ parseFloat(item.total_prc_amount).toFixed(2) }}</b>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td colspan="8" style="text-transform:uppercase;text-align:right;">
+                                                        <b>GRAND TOTAL</b>
+                                                        </td>
+                                                        <td style="text-transform:uppercase;text-align:right;padding-right:3px;">
+                                                            <b>{{ item.currency_symbol }} {{ parseFloat(item.total_invoice_value).toFixed(2) }}</b>
+                                                        </td>
+                                                    </tr>
                                             </template>
+                                            <template v-else>
+                                                <template v-if="parseFloat(item.total_discount_amount) > 0">
+                                                    <tr>
+                                                        <td colspan="8" style="text-transform:uppercase;text-align:right;">
+                                                        <b>{{item.discount_remarks}} (-)</b>
+
+                                                        </td>
+                                                        <td style="text-transform:uppercase;text-align:right;padding-right:3px;">
+                                                            <b>{{ item.currency_symbol }} {{ parseFloat(item.total_discount_amount).toFixed(2) }}</b>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td colspan="8" style="text-transform:uppercase;text-align:right;">
+                                                        <b>GRAND TOTAL</b>
+                                                        </td>
+                                                        <td style="text-transform:uppercase;text-align:right;padding-right:3px;">
+                                                            <b>{{ item.currency_symbol }} {{ parseFloat(item.total_invoice_value).toFixed(2) }}</b>
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+
                                         </template>
                                         <tr>
                                             <template v-if="parseInt(item.mr_buyer_b_id) === 44">
@@ -3355,6 +3440,7 @@ export default {
         return {
             alphabets:['A','B','C','D','E','F','G','H','I'],
             hide_section:true,
+            apparel_invoice:false,
             view_type:1,
             viewWeightReportModal:false,
             weightReportData:{}

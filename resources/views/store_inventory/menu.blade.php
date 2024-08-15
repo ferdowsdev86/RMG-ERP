@@ -37,14 +37,14 @@
         @endif
 
         @if(auth()->user()->canany(['Store Inventory Requisition', 'Store Inventory Create Requisition', 'Store Inventory Requisition List', 'Sub Store Requisition']))
-        <li class="menu-level @if($segment2 == 'requisition') active @endif">
+        <li class="menu-level @if($segment2 == 'requisition' || $segment2 == 'raw-material') active @endif">
             <a href="#store_requisition" class="iq-waves-effect collapsed" data-toggle="collapse"
                 aria-expanded="false"><i class="las la-share-square"></i><span>Requisition</span><i
                     class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="store_requisition" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 @if($user->can('Store Inventory Create Requisition') || $user->hasRole('Super Admin'))
-                <li class="@if($segment2 == 'requisition' && $segment3 == 'create') active @endif"><a
-                        href="{{ url('store_inventory/requisition/requisition-operation/create') }}"><i class="las la-folder-plus"></i>Create</a></li>
+                <!-- <li class="@if($segment2 == 'raw-material' && $segment3 == 'requisition-create') active @endif"><a
+                        href="{{ url('store_inventory/raw-material/requisition-create') }}"><i class="las la-folder-plus"></i>Create</a></li> -->
                 @endif
                 @if($user->can('Store Inventory Requisition List') || $user->hasRole('Super Admin'))
                 <li class="@if($segment2 == 'requisition' && $segment3 == 'requisition-operation') active @endif"><a
@@ -279,6 +279,17 @@
 
             </ul>
         </li>
+        @endif
+
+        @if (auth()->user()->canany(['Roll Update']))
+        
+        <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'roll-update' ? 'active' : '' }}">
+            <a href="{{ url('/store_inventory/roll-update') }}" class="iq-waves-effect">
+                <i class="las la-list-ol"></i>
+                <span>Roll Update</span>
+            </a>
+        </li>
+        
         @endif
 
         @if (auth()->user()->canany(['Store Final Inventory']))

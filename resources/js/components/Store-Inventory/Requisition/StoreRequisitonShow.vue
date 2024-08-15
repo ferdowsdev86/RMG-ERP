@@ -31,8 +31,9 @@
                             <div class="row mb-1" style="background-color: #eeeeee; border-radius: 5px;">
                                 <div class="col-9">
                                     <p><b>Buyer Name :</b>&nbsp;{{tableData.buyer_name}}</p>
-                                    <p><b>PO/STYLE : </b> &nbsp;{{tableData.style_no}}</p>
-                                    <p><b>PO.NO : </b>&nbsp; {{tableData.po_no}}</p>
+                                    <p><b>STYLE : </b> &nbsp;{{tableData.style_no}}</p>
+                                    <p><b>ORDER : </b>&nbsp; {{tableData.order_code}}</p>
+                                    <p v-if="tableData.ref_order_code != ''"><b>Ref. ORDER : </b>&nbsp; {{tableData.ref_order_code}}</p>
                                     <p></p>
                                 </div>
                                 <div class="col-3 text-right">
@@ -87,7 +88,7 @@
                             </div>
 
                             <div class="row web-view ">
-                                <div class="col" style="padding:0px; margin:0px;">
+                                <div class="col-12" style="padding:0px; margin:0px;">
                                     <!-- <div class="table-responsive" > -->
                                     <table class="table table-bordered table-responsive" style="width:100%;">
                                         <thead class="table-head">
@@ -96,56 +97,60 @@
                                                     SL&nbsp;No
                                                 </th>
                                                 <th class="text-center" style="width: 7% !important;">
-                                                   Description
+                                                    Item
                                                 </th>
-
+                                                <th class="text-center" style="width: 15% !important;">
+                                                   Item Description
+                                                </th>
                                                 <th class="text-center" style="width: 7% !important;">
-                                                    Color
+                                                    Article
                                                 </th>
                                                 <th class="text-center" style="width: 7% !important;">
                                                     Order Qty
                                                 </th>
                                                 <th class="text-center" style="width: 7% !important;">
-                                                    Act Con
+                                                    Require Garment
                                                 </th>
                                                 <th class="text-center" style="width: 7% !important;">
-                                                    Req.Qty
+                                                    Require Qty
                                                 </th>
-                                                <th class="text-center" style="width: 7% !important;">
+                                                <!-- <th class="text-center" style="width: 7% !important;">
                                                     Issue Qty
-                                                </th>
+                                                </th> -->
                                                 <th class="text-center" style="width: 7% !important;">
                                                     Balance Qty
                                                 </th>
                                                 <th class="text-center" style="width: 7% !important;">
-                                                    Today Req
+                                                    Requisition Qty
                                                 </th>
                                                 <th class="text-center" style="width: 7% !important;">
-                                                    Today Issue
+                                                    Issue Qty
                                                 </th>
-                                                <th class="text-center" style="width: 7% !important;">
+                                                <!-- <th v-if="tableData.item_type== 1" class="text-center" style="width: 7% !important;">
                                                     Roll Qty
+                                                </th> -->
+                                                <th v-if="tableData.item_type== 1" class="text-center" style="width: 7% !important;">
+                                                    Shrinkage
                                                 </th>
-                                                <th class="text-center" style="width: 7% !important;">
-                                                    Shade
+                                                <th v-if="tableData.item_type== 1" class="text-center" style="width: 7% !important;">
+                                                    Width
                                                 </th>
-                                                <th class="text-center"  v-if="tableData.item_type== 1" style="width: 7% !important;">
-                                                    Unit consumption
+                                                <th class="text-center" v-if="tableData.item_type== 1" style="width: 7% !important;">
+                                                    Booking consumption
                                                 </th>
-                                                <th class="text-center"  v-if="tableData.item_type== 1" style="width: 7% !important;">
+                                                <th class="text-center" v-if="tableData.item_type== 1" style="width: 7% !important;">
                                                     Approved Consumption
                                                 </th>
-                                                <th class="text-center"  v-if="tableData.item_type== 1" style="width: 7% !important;">
+                                                <th class="text-center" v-if="tableData.item_type== 1" style="width: 7% !important;">
                                                     Cutting Percentage
                                                 </th>
-                                                <th class="text-center" style="width: 7% !important;">
+                                                <!-- <th class="text-center" style="width: 7% !important;">
                                                     Remarks
-                                                </th>
+                                                </th> -->
                                             </tr>
                                         </thead>
 
                                         <tbody >
-                                            
                                             <tr v-if="table_length < 1">
                                                 <td colspan="13">
                                                     <h4 class="text-center">
@@ -162,38 +167,43 @@
                                                 </td>
 
                                                 <td class="text-center">
-                                                    {{ data.color_name }}
+                                                    {{ data.description }}
                                                 </td>
+                                                <td class="text-center">{{ data.art_name }}</td>
                                                 <td class="text-center">
                                                     {{ data.garment_qty}}
                                                 </td>
-                                                <td class="text-center">
-
-                                                </td>
+                                                <td class="text-center">{{ data.require_garment }}</td>
                                                 <td class="text-center">
                                                     {{data.total_require_qty}}
                                                 </td>
-                                                <td class="text-center">
+                                                <!-- <td class="text-center">
                                                     {{data.total_issue_qty}}
-                                                </td>
+                                                </td> -->
                                                 <td class="text-center">
                                                     {{data.available_qty}}
                                                 </td>
+
                                                 <td class="text-center">
                                                     {{ data.qty }}
                                                 </td>
-                                                <td class="text-center"></td>
-                                                <td class="text-center"></td>
-                                                <td class="text-center"></td>
+                                                
+                                                <td class="text-center">{{ data.issue_qty }}</td>
+                                                <!-- <td class="text-center"></td> -->
+                                                <td class="text-center" v-if="tableData.item_type== 1">{{ data.shrinkage }}</td>
+                                                <td class="text-center" v-if="tableData.item_type== 1">{{ data.width }}</td>
                                                 <td class="text-center" v-if="tableData.item_type== 1"> {{ data.unit_consumption }}</td>
                                                 <td class="text-center" v-if="tableData.item_type== 1"> {{ data.approved_consumption}}</td>
                                                 <td class="text-center" v-if="tableData.item_type== 1"> {{ data.cutting_percentage}}</td>
                                                
-                                                <td class="text-center "></td>
+                                                <!-- <td class="text-center "></td> -->
                                                 
                                             </tr>
                                         </tbody>
                                     </table>
+                                </div>
+                                <div v-if="tableData.remarks != ''" class="col-12">
+                                    <h5 class="fwb">Remarks: {{ tableData.remarks }}</h5>
                                 </div>
                             </div>
 

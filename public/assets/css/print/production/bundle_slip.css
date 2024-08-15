@@ -35,10 +35,14 @@
     .td4{
         font-size: 5pt !important;
     }
-    .table-bordered tr{
+    .table-sm tr{
         page-break-inside: avoid;
         page-break-after: auto;
     }
+    .sub-table tr td{
+        border:1px solid black;
+    }
+
     .col1{
         width: 12% !important;
     }

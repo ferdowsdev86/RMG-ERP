@@ -26,7 +26,7 @@ class Line extends Model
     const OPR_FINISHING = 3;
     const OPR_PACKING = 4;
     const OPR_SHIPPING = 5;
-    const OPR_WASH = 6;
+    const OPR_WASH = 9;
 
     const TC_LINE_ID = 406; // TC line of MBM
 

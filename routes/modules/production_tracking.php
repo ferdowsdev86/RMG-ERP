@@ -140,6 +140,11 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
 
     $router->get('reports/quality', 'ProductionQualityReportController@index');
     $router->post('quality-reports-data', 'ProductionQualityReportController@reportsData');
+
+    $router->get('daily-wash-send-receive-report', 'DailyWashSendReceiveReportController@index');
+    $router->get('daily-wash-send-receive-report-data', 'DailyWashSendReceiveReportController@reportData');
+    $router->post('wash-po-closed', 'DailyWashSendReceiveReportController@washPOClosed');
+
 });
 
 Route::prefix('production')->namespace('Production\Finance')->group(function (Router $router) {

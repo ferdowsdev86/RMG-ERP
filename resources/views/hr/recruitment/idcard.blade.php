@@ -57,7 +57,31 @@
 									{{ Form::select('line', [], null, ['placeholder'=>'Select Line', 'class'=>'form-control filter']) }} 
 									<label for="emp_type">Line</label>  
 								</div>
-							</div>  
+							</div>
+							<div class="col-sm-6">
+								<div class="form-group has-float-label  select-search-group">
+                                    {{ Form::select('area', $areaList, Request::get('area'), ['placeholder'=>'Select Area', 'id'=>'area', 'class'=>'form-control filter']) }}
+                                    <label for="area"> Area </label>
+                                </div>
+	                        </div>
+	                        <div class="col-sm-6">
+	                            <div class="form-group has-float-label  select-search-group">
+                                    {{ Form::select('department', !empty(Request::get('area'))?$deptList:[], Request::get('department'), ['placeholder'=>'Select Department ', 'id'=>'department', 'class'=>'form-control filter']) }}
+                                    <label for="department">Department </label>
+                                </div>
+	                        </div>
+	                        <div class="col-sm-6">
+	                            <div class="form-group has-float-label  select-search-group">
+                                    {{ Form::select('section', !empty(Request::get('section'))?$sectionList:[], Request::get('section'), ['placeholder'=>'Select Section ', 'id'=>'section', 'class'=>'form-control filter']) }}
+                                    <label for="section">Section </label>
+                                </div>
+	                        </div>
+	                        <div class="col-sm-6">
+                                <div class="form-group has-float-label  select-search-group">
+                                    {{ Form::select('subSection', !empty(Request::get('subSection'))?$subSectionList:[], Request::get('subSection'), ['placeholder'=>'Select Sub-Section ', 'id'=>'subSection', 'class'=>'form-control filter']) }}
+                                    <label for="subSection">Sub-Section </label>
+                                </div>
+                            </div>
 							<div class="col-sm-6 id_info">
 								<div class="form-group has-float-label  ">
 									
@@ -82,7 +106,7 @@
 							
 							
 							
-							<div class="col-sm-4">
+							<div class="col-sm-3 pr-0">
 								<div class="form-group mt-10">
 									<select id="print-layout" class="form-control">
 										<option value="landscape" selected>Landscape</option>
@@ -96,17 +120,19 @@
 	                                </button> 
 	                            </div>
 							</div>
-							<div class="col-sm-3 ">
+							<div class="col-sm-4 pr-0">
 	    						{{ Form::radio('type', 'en',true, ['id'=>'en']) }}  
 								<label for="en">English</label> <br>
 	    						{{ Form::radio('type', 'bn', false, ['id'=>'bn']) }}
-								<label for="bn">Bengali</label>
+								<label for="bn">Bengali</label> <br>
+	    						{{ Form::radio('type', 'exit', false, ['id'=>'exit']) }}
+								<label for="exit">Emergency Card</label>
 							</div>
 							<div class="col-sm-2 p-0">
-								<div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline ">
+								<div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline pl-0">
 									{{ Form::radio('issue', 'custom', true, ['id'=>'custom', 'class'=>'issue-type']) }}
 									<label for="custom">Replace</label>
-									
+									<br>
 									{{ Form::radio('issue', 'doj',false, ['id'=>'doj', 'class'=>'issue-type']) }}  
 									<label for="doj">DOJ</label>
 		    						
@@ -242,6 +268,38 @@ $(document).ready(function(){
 			}
 		});
 	});
+	function ajaxOnChange(ajaxUrl, ajaxType, valueObject, successStoreId) {           
+        $.ajax({
+            url : ajaxUrl,
+            type: ajaxType,
+            data: valueObject,
+            success: function(data)
+            {
+                successStoreId.html(data); 
+            },
+            error: function()
+            {
+                alert('failed...');
+            }
+        });            
+    }
+	//Load Department List By Area ID
+    var area = $("#area");
+    var department = $("#department");
+    area.on('change', function() {
+        ajaxOnChange('{{ url("hr/setup/getDepartmentListByAreaID") }}', 'get', {area_id: $(this).val()}, department);            
+    });
+
+    //Load Section List by department
+    var section = $("#section");
+    department.on('change', function() {
+        ajaxOnChange('{{ url("hr/setup/getSectionListByDepartmentID") }}', 'get', {area_id: area.val(), department_id: $(this).val()}, section);
+    });
+    //Load Sub Section List by Section
+    var subSection = $("#subSection");
+    section.on('change', function() {
+        ajaxOnChange('{{ url("hr/setup/getSubSectionListBySectionID") }}', 'get', {area_id: area.val(), department_id: department.val(), section_id: $(this).val()}, subSection);
+    });
 
 	// line list by floor & unit id
 	floor.on('change', function(){
@@ -275,6 +333,10 @@ $(document).ready(function(){
 				unit: $("select[name=unit]").val(),
 				floor: $("select[name=floor]").val(),
 				line: $("select[name=line]").val(), 
+				area: $("select[name=area]").val(), 
+				department: $("select[name=department]").val(), 
+				section: $("select[name=section]").val(), 
+				sub_section: $("select[name=subSection]").val(), 
 				doj_from: $("input[name=doj_from]").val(), 
 				associate_id: $("#as_id").val(), 
 				doj_to: $("input[name=doj_to]").val() 

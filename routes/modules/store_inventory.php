@@ -117,10 +117,15 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/fabric-inspection-data', 'FabricInspectionController@dataTable');
         Route::get('/fabric-inspection-new', 'FabricInspectionController@new');
         Route::get('/fabric-inspection-entry', 'FabricInspectionController@inspectionEntry');
+        Route::get('/fabric-inspection-group-entry', 'FabricInspectionController@inspectionGroupEntry');
         Route::get('/fabric-inspection-excel', 'FabricInspectionController@inspectionExcel');
+        Route::get('/fabric-inspection-excel-by-grp', 'FabricInspectionController@inspectionExcelByGrp');
         Route::post('/fabric-inspection-bulk-store', 'FabricInspectionController@inspectionBulkStore');
+        Route::post('/fabric-inspection-bulk-store-by-grp', 'FabricInspectionController@inspectionBulkStoreByGrp');
         Route::post('/fabric-inspection-additional-info-update', 'FabricInspectionController@additional_info_update');
+        Route::post('/fabric-inspection-additional-info-update-by-grp', 'FabricInspectionController@additional_info_update_by_grp');
         Route::get('/fabric-inspection-additional-info-get', 'FabricInspectionController@additional_info_get');
+        Route::get('/fabric-inspection-additional-info-get-by-grp', 'FabricInspectionController@additional_info_get_by_grp');
         Route::patch('fabric-inspection-style-update/{id}', 'FabricInspectionController@styleUpdate');
 
         Route::get('/fabric-inspection-create/{id}', 'FabricInspectionController@insCreate');
@@ -202,6 +207,18 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/get_article_n_gate_in_data', 'FinalInventoryController@getArticleNGateInData');
     });
 
+    // store raw-material requisition/review/issue
+    Route::group(['prefix' => 'raw-material'], function(){
+        Route::get('/requisition-create', 'RequisitionController@requisitionCreate');
+        Route::get('/requisition-review', 'RequisitionController@requisitionReview');
+        Route::post('/requisition-store', 'RequisitionController@requisitionStore');
+        Route::post('/requisition-review-update', 'RequisitionController@requisitionUpdate');
+
+        // issue
+        Route::get('/issue-pending/{id}', 'RequisitionController@issuePending');
+        Route::post('/issue-store', 'StoreIssueController@issueRawMaterial');
+    });
+
 
     Route::group(['prefix' => 'requisition'], function () {
         Route::resource('/requisition-operation', RequisitionController::class);
@@ -223,12 +240,18 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('requisition-approval/{id}', 'RequisitionController@approval');
     Route::get('requisition-approved-list', 'RequisitionController@approvedList');
 
+    Route::get('requisition-approval-data', 'RequisitionController@approvalListData');
+    Route::get('requisition-approved-data', 'RequisitionController@approvedListData');
+    Route::get('requisition-store-data', 'RequisitionController@storeRequisitionList');
+
     Route::group(['prefix' => 'warehouse_inventory'], function () {
         Route::resource('/', WarehouseInventoryController::class);
         Route::get('/list', 'WarehouseInventoryController@list');
         Route::get('/report/{type}', 'WarehouseInventoryController@downloadFile');
 
     });
+
+    Route::resource('roll-update', RollUpdateController::class)->only(['index', 'store']);
 
     Route::get('erp-stock', 'StockController@eprStock');
     Route::get('erp-inventory-stock', 'StockController@eprInventoryStock');
@@ -252,6 +275,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('details-from-inspection', 'GateIn2InventoryController@detailsFromInspection');
     Route::get('inspection-entry-from-gate-in-to-inventory', 'GateIn2InventoryController@inspectionEntry');
     Route::get('transfer-to-bin-without-stock', 'GateIn2InventoryController@transferToBinWithoutStock');
+
+    // roll wise
+    Route::get('order-wise-roll-info', 'GateIn2InventoryController@ordRoll');
 
     //setup
     Route::group(['prefix' => 'setup'], function () {
@@ -292,8 +318,10 @@ Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], fu
     Route::get('store-issue-pending/{id}', 'StoreIssueController@pendingView');
     Route::get('store-issue-get-roll', 'StoreIssueController@getRoll');
     Route::get('store-issue-pending-list', 'StoreIssueController@issuePendingList');
+    Route::get('store-issue-pending-list-data', 'StoreIssueController@issuePendingListdata');
     Route::resource('store-issue', 'StoreIssueController');
     Route::get('stock-order-wise-items', 'StoreIssueController@ordItems');
+    Route::get('stock-shrinkage-wise-items', 'StoreIssueController@ordShrinkageItems');
     Route::post('manual-issue', 'StoreIssueController@manualStore');
     Route::post('search-requisition-no', 'StoreIssueController@searchRequisition');
     Route::get('store-issue', 'StoreIssueController@issue');

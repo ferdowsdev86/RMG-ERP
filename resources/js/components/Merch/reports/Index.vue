@@ -57,11 +57,15 @@
                                                         fields.report_type ==
                                                             'order_details' ||
                                                         fields.report_type ==
+                                                            'order_consumption_monitoring' ||
+                                                        fields.report_type ==
                                                             'pcd_incorrect' ||
                                                         fields.report_type ==
                                                             'order_po_details' ||
                                                         fields.report_type ==
                                                             'pi_details' ||
+                                                        fields.report_type ==
+                                                            'pi_cad_review' ||
                                                         fields.report_type ==
                                                             'shipment_schedule'
                                                             ? unit
@@ -235,7 +239,7 @@
                         <!-- Start :: Available Columns Checkbox -->
                         <div class="report_format_section">
                             <hr />
-                            <div v-if="fields.report_type === 'capacity_utilization'">
+                            <div v-if="fields.report_type === 'capacity_utilization' || fields.report_type === 'capacity_utilization_prod_unit_base'">
 
                                 <div class="row" id="range-form">
                                     <div class="col">
@@ -567,7 +571,7 @@
                                         v-if="
                                             fields.report_type !=
                                             'shipment_schedule' && fields.report_type !=
-                                            'shipment_plan' &&  fields.report_type !== 'cutting_to_ship'
+                                            'shipment_plan' &&  fields.report_type !== 'cutting_to_ship' && fields.report_type !== 'order_consumption_monitoring'
                                         "
                                     >
                                         <input
@@ -589,7 +593,7 @@
                                         class="custom-control custom-radio custom-control-inline"
                                         v-if="
                                             fields.report_type !=
-                                            'shipment_schedule' &&  fields.report_type != 'cutting_to_ship'
+                                            'shipment_schedule' &&  fields.report_type != 'cutting_to_ship' && fields.report_type !== 'order_consumption_monitoring'
                                         "
                                     >
                                         <input
@@ -610,8 +614,9 @@
                                         class="custom-control custom-radio custom-control-inline"
                                         v-if="
                                             fields.report_type !=
-                                                'order_reconciliation' && fields.report_type !=
-                                                'order_details' &&
+                                                'order_reconciliation' &&
+                                                fields.report_type != 'order_details' &&
+                                                fields.report_type != 'order_consumption_monitoring' &&
                                             fields.report_type !=
                                                 'pcd_incorrect' &&
                                             fields.report_type !=
@@ -620,6 +625,8 @@
                                                 'order_po_details' &&
                                             fields.report_type !=
                                                 'pi_details' &&
+                                            fields.report_type !=
+                                                'pi_cad_review' &&
                                             fields.report_type != 'cutting_to_ship'
                                         "
                                     >
@@ -674,13 +681,13 @@
                                     <label for="month">Month</label>
                                 </div>
                                 <div v-else-if="fields.date_type === 'range'">
-                                    <div v-if="fields.report_type === 'shipment_schedule' || fields.report_type === 'cutting_to_ship'">
+                                    <div v-if="fields.report_type === 'shipment_schedule' || fields.report_type === 'cutting_to_ship' || fields.report_type === 'order_consumption_monitoring'">
                                         <div class="form-inline mb-3">
 
 
                                             <div class="custom-control custom-radio custom-control-inline" >
                                                 <input type="radio" id="range_po_type" class=" custom-control-input" v-model="fields.range_type" value="po"/>
-                                                <label class="custom-control-label cursor-pointer" for="range_po_type"> PO </label>
+                                                <label class="custom-control-label cursor-pointer" for="range_po_type"> PO</label>
                                             </div>
                                             <div class="custom-control custom-radio custom-control-inline" v-if="fields.report_type !== 'cutting_to_ship'">
                                                 <input type="radio" id="range_order_type" class=" custom-control-input" v-model="fields.range_type" value="order" />
@@ -729,7 +736,7 @@
                                 </div>
 
                             </div>
-
+                            
                             <!-- Start :: Year Input Box -->
                             <div
                                 class="form-group has-float-label select-search-group"
@@ -756,7 +763,7 @@
                             <!-- Start :: Ex Factory Date Input Box -->
                             <div class="row" v-if="exFactoryDateSection">
                                 <div class="col">
-                                    <div class="form-group has-float-label select-search-group" v-if="exFactoryDateSection">
+                                    <div class="form-group has-float-label select-search-group mb-1" v-if="exFactoryDateSection">
                                         <input type="date"
                                             v-model="fields.ex_factory_from"
                                             class="report_date datepicker form-control"
@@ -768,7 +775,7 @@
                                     </div>
                                 </div>
                                 <div class="col">
-                                    <div class="form-group has-float-label select-search-group" v-if="exFactoryDateSection">
+                                    <div class="form-group has-float-label select-search-group mb-1" v-if="exFactoryDateSection">
                                         <input type="date"
                                             v-model="fields.ex_factory_to"
                                             class="report_date datepicker form-control"
@@ -790,6 +797,21 @@
                                 />
                                 <label for="ex_factory_date">Ex Factory Date</label>
                             </div> -->
+
+                            <div v-if="unitCatFlag">
+                                <hr class="mt-2" style="margin-bottom:5px;" />
+                                Unit Base On
+                                <div class="form-inline mb-3">
+                                    <div class="custom-control custom-radio custom-control-inline">
+                                        <input type="radio" id="unit_base_on_production" class=" custom-control-input" v-model="fields.unit_category" value="production" />
+                                        <label class="custom-control-label cursor-pointer" for="unit_base_on_production"> Production</label>
+                                    </div>
+                                    <div class="custom-control custom-radio custom-control-inline" >
+                                        <input type="radio" id="unit_base_on_contract" class=" custom-control-input" v-model="fields.unit_category" value="contract"/>
+                                        <label class="custom-control-label cursor-pointer" for="unit_base_on_contract"> Contract</label>
+                                    </div>
+                                </div>
+                            </div>
                             <!-- End :: Ex Factory Date Input Box -->
                             <div class="form-group has-float-label select-search-group"
                                 v-if="(fields.report_type === 'order_details' && attributes.role === true)"
@@ -807,6 +829,7 @@
                                 </v-select>
                                 <label for="file_no">File No.</label>
                             </div>
+
                             <!-- Start :: Commercial Export Dates -->
                             <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'sales_turnover'">
                                 <v-select v-model="export_dates_checked" multiple @input="setExportSearchDates"
@@ -861,13 +884,14 @@
                                 v-if="
                                     columnSection &&
                                     fields.report_type !== 'po_cutting_sheet' &&
-                                    fields.report_type !==
-                                        'capacity_utilization' && fields.report_type !==
-                                        'shipment_plan' &&
+                                    fields.report_type !== 'capacity_utilization' && 
+                                    fields.report_type !== 'capacity_utilization_prod_unit_base' && 
+                                    fields.report_type !== 'shipment_plan' &&
                                     fields.report_type !== 'load_vs_capacity' &&
                                     fields.report_type !== 'tna' &&
                                     fields.report_type !== 'order_po_details'  &&
                                     fields.report_type !== 'pi_details' &&
+                                    fields.report_type !== 'pi_cad_review' &&
                                     fields.report_type !== 'sample' &&
                                     fields.report_type !== 'bom_monitoring' &&
                                     fields.report_type !== 'bom_monitoring_detail_report' &&
@@ -978,6 +1002,7 @@ export default {
             exFactoryDateSection: false,
             columnSection: true,
             poSection: false,
+            unitCatFlag: false,
             showAttributes: {
                 unit: { show: false },
                 buyer: { show: false },
@@ -1027,6 +1052,7 @@ export default {
                 tna_template: "",
                 range_type: 'po',
                 monitoring_type: null,
+                unit_category: 'production',
                 export_search_dates:[],
                 columns: [
                     { sl: 1, name: "buyer" },
@@ -1062,9 +1088,11 @@ export default {
             reportWiseColumn: [],
             getType: [
                 { key: "Style Details", value: "style_details" },
-                { key: "Capacity Utilization", value: "capacity_utilization" },
+                { key: "Capacity Utilization Base On Contract", value: "capacity_utilization" },
+                { key: "Capacity Utilization", value: "capacity_utilization_prod_unit_base" },
                 // { key: "Order Reconciliation", value: "order_reconciliation" },
                 { key: "Order Details", value: "order_details" },
+                { key: "Order Consumption Monitoring", value: "order_consumption_monitoring" },
                 { key: "Order PO Details", value: "order_po_details" },
                 { key: "Shipment Schedule", value: "shipment_schedule" },
                 { key: "Shipment Plan", value: "shipment_plan" },
@@ -1072,6 +1100,7 @@ export default {
                 { key: "Production Status", value: "production_status" },
                 { key: "PO Cutting Sheet", value: "po_cutting_sheet" },
                 { key: "PI Details", value: "pi_details" },
+                { key: "PI CAD Review", value: "pi_cad_review" },
                 // { key: "Load Vs Capacity", value: "load_vs_capacity" },
                 { key: "Sample Status", value: "sample" },
                 { key: "TNA", value: "tna" },
@@ -1484,6 +1513,7 @@ export default {
             this.garmentTypeSection = false;
             this.exFactoryDateSection = false;
             this.poSection = false;
+            this.unitCatFlag = false;
             this.multipleOrderSection = false;
 
             this.fields.unit = [];
@@ -1512,7 +1542,12 @@ export default {
 
             if (this.fields.report_type === "load_vs_capacity") {
                 this.yearSection = true;
-            } else if (this.fields.report_type === "capacity_utilization") {
+            } else if (this.fields.report_type === "capacity_utilization" || this.fields.report_type === 'capacity_utilization_prod_unit_base') {
+                if(this.fields.report_type === 'capacity_utilization_prod_unit_base'){
+                    this.fields.unit_category = 'production';
+                }else{
+                    this.fields.unit_category = 'contract';
+                }
                 this.fields.columns = [];
                 this.fields.from_month = this.attributes.fromMonYear;
                 this.fields.to_month = this.attributes.toMonYear;
@@ -1565,6 +1600,7 @@ export default {
                 ];
                 this.getDependentData("buyer");
             } else if (this.fields.report_type === "order_details") {
+                this.unitCatFlag = true;
                 this.brandSection = true;
                 this.styleSection = true;
                 this.orderSection = true;
@@ -1573,7 +1609,8 @@ export default {
                 this.styles = styles;
                 this.orders = orders;
                 this.fields.columns = [
-                    { sl: 1, name: "unit" },
+                    { sl: 1, name: "contract_unit" },
+                    { sl: 1, name: "production_unit" },
                     { sl: 2, name: "order_no" },
                     { sl: 3, name: "file_no" },
                     { sl: 4, name: "sales_contract_no" },
@@ -1591,12 +1628,52 @@ export default {
                     { sl: 16, name: "ex_factory_date" },
                     { sl: 17, name: "smv" },
                     { sl: 18, name: "cm" },
-                    { sl: 19, name: "wash_cm" },
-                    { sl: 20, name: "wash_type" },
-                    { sl: 21, name: "total_fob" },
-                    { sl: 22, name: "sah" },
-                    { sl: 23, name: "style_description" },
-                    { sl: 24, name: "lsa_status" },
+                    { sl: 19, name: "cm_smv" },
+                    { sl: 20, name: "wash_cm" },
+                    { sl: 21, name: "wash_type" },
+                    { sl: 22, name: "total_fob" },
+                    { sl: 23, name: "sah" },
+                    { sl: 24, name: "style_description" },
+                    { sl: 25, name: "lsa_status" },
+                ];
+            } else if (this.fields.report_type === "order_consumption_monitoring") {
+                this.brandSection = true;
+                this.styleSection = true;
+                this.orderSection = true;
+                this.monthSection = true;
+                this.exFactoryDateSection = false;
+                this.fields.date_type = "range";
+                this.fields.range_type = "order";
+                this.styles = styles;
+                this.orders = orders;
+                this.fields.columns = [
+                    { sl: 1, name: "unit" },
+                    { sl: 2, name: "order_no" },
+                    { sl: 3, name: "file_no" },
+                    { sl: 4, name: "sales_contract_no" },
+                    { sl: 5, name: "month" },
+                    { sl: 6, name: "year" },
+                    { sl: 7, name: "brand" },
+                    { sl: 8, name: "style" },
+                    { sl: 9, name: "product_type" },
+                    { sl: 10, name: "gender" },
+                    { sl: 11, name: "garment_type" },
+                    { sl: 12, name: "season" },
+                    { sl: 13, name: "order_qty" },
+                    { sl: 14, name: "pcd_date" },
+                    { sl: 15, name: "ex_factory_date" },
+                    { sl: 16, name: "smv" },
+                    { sl: 17, name: "cm" },
+                    // { sl: 18, name: "wash_cm" },
+                    // { sl: 19, name: "wash_type" },
+                    { sl: 20, name: "total_fob" },
+                    { sl: 21, name: "sah" },
+                    { sl: 22, name: "costing_consumption" },
+                    { sl: 23, name: "booking_consumption" },
+                    { sl: 24, name: "pi_consumption" },
+                    { sl: 25, name: "issue_consumption" },
+                    // { sl: 26, name: "style_description" },
+                    // { sl: 27, name: "lsa_status" },
                 ];
             } else if (this.fields.report_type === "order_reconciliation") {
                 this.brandSection = true;
@@ -1671,6 +1748,7 @@ export default {
                     { sl: 18, name: "sah" },
                 ];
             } else if (this.fields.report_type === "order_po_details") {
+                this.unitCatFlag = true;
                 this.brandSection = true;
                 this.styleSection = true;
                 this.orderSection = true;
@@ -1680,7 +1758,8 @@ export default {
                 this.styles = styles;
                 this.orders = orders;
                 this.fields.columns = [
-                    { sl: 1, name: "unit" },
+                    { sl: 1, name: "contract_unit" },
+                    { sl: 1, name: "production_unit" },
                     { sl: 2, name: "order_no" },
                     { sl: 3, name: "file_no" },
                     { sl: 4, name: "sales_contract_no" },
@@ -1727,6 +1806,31 @@ export default {
                     { sl: 12, name: "pi_value" },
                     { sl: 13, name: "garments_qty" },
                     { sl: 14, name: "uom" },
+                ];
+            } else if (this.fields.report_type === "pi_cad_review") {
+                this.styleSection = true;
+                this.orderSection = true;
+                this.monthSection = true;
+                this.exFactoryDateSection = true;
+                this.styles = styles;
+                this.orders = orders;
+                this.fields.columns = [
+                    { sl: 1, name: "pi_no" },
+                    { sl: 2, name: "buyer" },
+                    { sl: 3, name: "supplier" },
+                    { sl: 4, name: "pi_date" },
+                    { sl: 5, name: "sales_contract" },
+                    { sl: 6, name: "file_no" },
+                    { sl: 7, name: "stl_no" },
+                    { sl: 8, name: "order_code" },
+                    { sl: 9, name: "item_category" },
+                    { sl: 10, name: "item_name" },
+                    { sl: 11, name: "pi_consumption" },
+                    { sl: 12, name: "cad_review" },
+                    { sl: 13, name: "pi_qty" },
+                    { sl: 14, name: "pi_value" },
+                    { sl: 15, name: "garments_qty" },
+                    { sl: 16, name: "uom" },
                 ];
             } else if (this.fields.report_type === "shipment_schedule") {
                 this.brandSection = true;
@@ -1969,7 +2073,7 @@ export default {
         ) {
             this.fields.report_type = this.attributes.input.report_type;
             this.reportChange();
-            if(this.fields.report_type === 'capacity_utilization'){
+            if(this.fields.report_type === 'capacity_utilization' || this.fields.report_type === 'capacity_utilization_prod_unit_base'){
                 this.filter();
             }
             // console.log(this.fields);

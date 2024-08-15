@@ -209,7 +209,7 @@
         <!-- End :: Po Cutting Sheet Report -->
 
         <!-- Start :: Capacity Utilization Report ()-->
-        <div v-else-if="fields.report_type === 'capacity_utilization'">
+        <div v-else-if="fields.report_type === 'capacity_utilization' || fields.report_type === 'capacity_utilization_prod_unit_base'">
             <div class="row" v-if="loader">
                 <div class="col">
                     <div class="panel">
@@ -295,16 +295,10 @@
                                         class="col-sm-6"
                                         style="width: 50%; float: left"
                                     >
-                                        <h4
-                                            style="
-                                                margin: 4px 10px;
-                                                font-weight: bold;
-                                                text-align: center;
-                                                text-transform: capitalize;
-                                            "
-                                        >
-                                            {{ reportName }} Report
-                                        </h4>
+                                        <h4 v-if="fields.report_type == 'capacity_utilization_prod_unit_base'" style="margin: 4px 10px; font-weight: bold; text-align: center; text-transform: capitalize;"
+                                        >Capacity Utilization Report </h4>
+                                        <h4 v-else style="margin: 4px 10px; font-weight: bold; text-align: center; text-transform: capitalize;"
+                                        >Capacity Utilization Base On Contract Report </h4>
                                     </div>
                                 </div>
                                 <h6
@@ -2149,7 +2143,8 @@
                                     >
                                         <thead>
                                             <tr class="sticky-head text-center">
-                                                <th style="white-space:nowrap;font-size:11px;">Unit</th>
+                                                <th style="white-space:nowrap;font-size:11px;">Contract Unit</th>
+                                                <th style="white-space:nowrap;font-size:11px;">Production Unit</th>
                                             <th style="white-space:nowrap;font-size:11px;">Order No</th>
                                             <th style="white-space:nowrap;font-size:11px;">File No</th>
                                             <th style="white-space:nowrap;font-size:11px;">Sales Contract No</th>
@@ -2187,13 +2182,16 @@
                                             <template v-else>
                                                 <template v-for="(buyer, bkey) in resultData">
                                                     <tr :key="bkey+'_buyer_'" style="background:#e7ffdd;font-size:11px;" class="sticky-head2">
-                                                        <td colspan="25"><b>{{bkey}}</b></td>
+                                                        <td colspan="26"><b>{{bkey}}</b></td>
                                                     </tr>
                                                     <template v-for="(item, itemIndex) in buyer">
                                                         <template v-if="item.poList.length === 0">
                                                             <tr :key="bkey+'_'+itemIndex" style="font-size:11px;">
                                                                 <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
-                                                                    {{ item.unit }}
+                                                                    {{ item.contract_unit }}
+                                                                </td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
+                                                                    {{ item.production_unit }}
                                                                 </td>
                                                                 <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
                                                                     {{ item.order_no }}
@@ -2281,7 +2279,10 @@
                                                         <template>
                                                             <tr v-for="(po, index) in item.poList" :key="po.id+'_'+index+'_'+itemIndex+'_'+bkey" style="font-size:11px;">
                                                                 <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0" :rowspan="item.poList.length > 0 ? item.poList.length : 1">
-                                                                    {{ item.unit }}
+                                                                    {{ item.contract_unit }}
+                                                                </td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0" :rowspan="item.poList.length > 0 ? item.poList.length : 1">
+                                                                    {{ item.production_unit }}
                                                                 </td>
                                                                 <td  style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0" :rowspan="item.poList.length > 0 ? item.poList.length : 1">
                                                                     {{ item.order_no }}
@@ -2541,7 +2542,7 @@
                                                         </template>
                                                     </template>
                                                     <tr :key="bkey+'_buyer_total'" style="font-size:11px;">
-                                                        <td colspan="10"><b>{{bkey}} Total</b></td>
+                                                        <td colspan="11"><b>{{bkey}} Total</b></td>
                                                         <td class="text-center"><b>{{numberFormat(buyer.reduce((total,{order_qty}) => parseFloat(total) + parseFloat(order_qty||0),0),0)}}</b></td>
                                                         <td colspan="2"></td>
                                                         <td class="text-center"><b>{{numberFormat(buyer.reduce((total,{cm}) => parseFloat(total) + parseFloat(cm||0),0),4)}}</b></td>
@@ -3774,6 +3775,8 @@
                                             fields.report_type ===
                                                 'order_details' ||
                                             fields.report_type ===
+                                                'order_consumption_monitoring' ||
+                                            fields.report_type ===
                                                 'shipment_schedule' ||
                                             fields.report_type ===
                                                 'style_details'
@@ -3783,15 +3786,15 @@
                                             <tr>
                                                 <td style="text-align: left" v-if="
                                                         fields.report_type ===
-                                                        'order_details'
+                                                        'order_details' || fields.report_type === 'order_consumption_monitoring'
                                                     ">
-                                                    <b>Total Order Qty:</b>{{ numberFormat(getData.total_order,0) }}
+                                                    <b>Total Order Qty: </b> {{ numberFormat(getData.total_order,0) }}
                                                 </td>
                                                 <td style="text-align: left" v-if="
                                                         fields.report_type ===
                                                         'shipment_schedule'
                                                     ">
-                                                    <b>Total PO Qty:</b>{{ numberFormat(getData.total_po_qty,0) }}
+                                                    <b>Total PO Qty: </b> {{ numberFormat(getData.total_po_qty,0) }}
                                                 </td>
                                                 <td :style="
                                                         fields.report_type ===
@@ -3799,25 +3802,28 @@
                                                             ? 'text-align: left;'
                                                             : 'text-align: center;'
                                                     ">
-                                                    <b>Total CM:</b>{{
+                                                    <b>Total CM: </b> {{
                                                         getData.total_cm > 0
                                                             ? numberFormat(
-                                                                  getData.total_cm,2
+                                                                  getData.total_cm
                                                               )
                                                             : "0"
                                                     }}
                                                 </td>
                                                 <td style="text-align: center">
-                                                    <b>Total Wash:</b>{{
+                                                    <template v-if="fields.report_type  !== 'order_consumption_monitoring'">
+                                                        <b>Total Wash: </b> {{
                                                         getData.total_wash > 0
                                                             ? numberFormat(
-                                                                  getData.total_wash,2
+                                                                  getData.total_wash
                                                               )
                                                             : "0"
                                                     }}
+                                                    </template>
+
                                                 </td>
                                                 <td style="text-align: right">
-                                                    <b>Total Fob:</b>{{getData.total_fob > 0 ? numberFormat(getData.total_fob,2): "0"
+                                                    <b>Total Fob: </b>{{getData.total_fob > 0 ? numberFormat(getData.total_fob): "0"
                                                     }}
                                                 </td>
                                             </tr>
@@ -3903,16 +3909,17 @@
                                             text-align: left;
                                         " border="1" id="example">
                                         <thead>
-                                            <tr>
+                                            <tr class="">
                                                 <th
                                                     v-for="(
                                                         col, key
                                                     ) in columnSequence"
                                                     :key="key"
-                                                    class="capitalize cursor-pointer text-center"
+                                                    class="capitalize cursor-pointer text-center bg-primary text-white"
                                                     @click="sortBy(col.name)">
-                                                    <span v-html="columnName(col)"></span>
-                                                    <span class="dataTables_filter"  v-if="fields.report_type !== 'order_details'">
+                                                    <div style="white-space:nowrap; text-wrap: nowrap; display:flex; padding: 5px 10px;">
+                                                        {{ columnNameNoSpace(col) }} &nbsp;
+                                                        <span class="dataTables_filter"  v-if="fields.report_type !== 'order_details' && fields.report_type !== 'order_consumption_monitoring'">
                                                         <i
                                                             :class="
                                                                 sort.field ===
@@ -3922,12 +3929,15 @@
                                                                     : 'las la-sort-amount-up'
                                                             "
                                                         ></i>
-                                                    </span>
+                                                        </span>
+                                                    </div>
+                                                    
                                                 </th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <template  v-if="fields.report_type === 'order_details'">
+                                            <template  v-if="fields.report_type === 'order_details' || fields.report_type ===
+                                                'order_consumption_monitoring'">
                                                 <template v-for="(buyer, bkey) in sortedData">
                                                     <tr :key="bkey+'_buyer_'" style="background:#e7ffdd;font-size:11px;" class="sticky-head2"><td :colspan="columnSequence.length"><b>{{buyer[0]?.buyer}}</b></td></tr>
                                                     <template v-for="(d,key) in buyer">
@@ -3984,7 +3994,19 @@
 
                                                             </template>
                                                             <template v-else>
-                                                                <p>
+                                                                <a v-if="col.name === 'pi_no'" target="_blank" style="white-space:nowrap; text-wrap: nowrap; display:flex;cursor: pointer;" class="text-success" :href="base_url+'/merch/proforma_invoice/pi_report/'+d.pi_id">
+                                                                    {{ d[col.name] }}
+                                                                </a>
+                                                                <a v-else-if="col.name === 'order_code'" target="_blank" style="cursor: pointer" class="text-success" :href="base_url+'/merch/orders/costingView/'+d.order_id+'/view'">
+                                                                    {{ d[col.name] }}
+                                                                </a>
+                                                                <p v-else-if="col.name === 'pi_date' || col.name === 'stl_no'" style="white-space:nowrap; text-wrap: nowrap; display:flex;">
+                                                                    {{ d[col.name] }}
+                                                                </p>
+                                                                <a v-else-if="col.name === 'supplier'" class="text-black"data-toggle="tooltip" data-placement="top" title="" :data-original-title="d.supplier_full" style="white-space:nowrap; text-wrap: nowrap; display:flex;">
+                                                                    {{ d[col.name] }}
+                                                                </a>
+                                                                <p v-else>
                                                                     {{ d[col.name] }}
                                                                 </p>
                                                             </template>
@@ -4383,7 +4405,7 @@ export default {
             washType: [],
             orderSummaryFlag:false,
             center_columns:['unit','order_no','file_no','sales_contract_no','month','year','buyer','brand','product_type','season','pcd_date','ex_factory_date','wash_type','lsa_status'],
-            numeric_columns:['order_qty','cm','wash_cm','total_fob','smv','sah'],
+            numeric_columns:['order_qty','cm','wash_cm','total_fob','smv','sah','costing_consumption','booking_consumption','pi_consumption','issue_consumption'],
             showDetails:false,
             showOrderPODetails:false,
             orderDetailsSummary:{},
@@ -4703,6 +4725,20 @@ export default {
                         //     );
                         // });
                     }
+                    if (this.fields.report_type === "order_consumption_monitoring") {
+                        const filteredData = {};
+
+                        for (const buyer in resultArray) {
+                            const orders = resultArray[buyer].filter(order => {
+                                return Object.values(order).some(orderValue => String(orderValue).includes(this.searchValue));
+                            });
+                            if (orders.length > 0) {
+                                filteredData[buyer] = orders;
+                            }
+                        }
+
+                        resultArray = filteredData;
+                    }
                     if (this.fields.report_type === "shipment_schedule") {
                         resultArray = resultArray.filter((item) => {
                             return (
@@ -4786,7 +4822,7 @@ export default {
                     }
                 }
                 $(".app-loader").hide();
-                if (this.fields.report_type === "order_details") {
+                if (this.fields.report_type === "order_details" || this.fields.report_type === "order_consumption_monitoring") {
                     return resultArray;
                 }else{
                     return resultArray.sort((a, b) => {
@@ -5041,6 +5077,31 @@ export default {
                 encodeURIComponent(this.searchValue) +
                 "&export=excel";
         },
+        columnNameNoSpace(text){
+            if(text.name === 'month_year'){
+                return 'mon_yr';
+            }else if(text.name === 'cm'){
+                return 'CM';
+            }else if(text.name === 'smv'){
+                return 'SMV';
+            }else if(text.name === 'cad_review'){
+                return 'CAD Review';
+            }else if(text.name === 'cm_smv'){
+                return 'CM/SMV';
+            }else if(text.name === 'order_qty' && this.fields.report_type === 'pcd_incorrect'){
+                return 'QTY';
+            }else if(text.name === 'total_fob' && this.fields.report_type === 'pcd_incorrect'){
+                return 'FOB';
+            }else if(text.name === 'wash_cm' && this.fields.report_type === 'pcd_incorrect'){
+                return 'W_CM';
+            }else if(text.name === 'wash_type' && this.fields.report_type === 'pcd_incorrect'){
+                return 'W_Type';
+            }else if(text.name === 'style'){
+                return 'Style Number';
+            }else{
+                return text.name.replace(/(?:_)/g, " ");
+            }
+        },
         columnName(text) {
             if(text.name === 'month_year'){
                 return 'mon_yr';
@@ -5048,6 +5109,14 @@ export default {
             //     return 'pcd_date';
             // }else if(text.name === 'ex_factory_date'){
             //     return 'ex_factory_date';
+            }else if(text.name === 'cm'){
+                return 'CM';
+            }else if(text.name === 'smv'){
+                return 'SMV';
+            }else if(text.name === 'cad_review'){
+                return 'CAD Review';
+            }else if(text.name === 'cm_smv'){
+                return 'CM/SMV';
             }else if(text.name === 'order_qty' && this.fields.report_type === 'pcd_incorrect'){
                 return 'QTY';
             }else if(text.name === 'total_fob' && this.fields.report_type === 'pcd_incorrect'){
@@ -5204,7 +5273,8 @@ export default {
                 buyer: buyer_ids,
                 month_year: month_year,
                 from_month: this.fields.from_month,
-                to_month: this.fields.to_month
+                to_month: this.fields.to_month,
+                unit_category: this.fields.unit_category
             };
             this.orderDetailsModal = true;
         },

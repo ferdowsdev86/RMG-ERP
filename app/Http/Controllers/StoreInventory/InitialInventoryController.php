@@ -49,7 +49,14 @@ class InitialInventoryController extends Controller
     {
         $data['supplier'] = collect(supplier_by_id())->where('status', 1)->pluck('sup_name', 'sup_id');
         $data['uom'] = collect(uom_by_id())->pluck('measurement_short_name', 'id');
-        $data['colors'] = DB::table('mr_material_color')->where('status', 1)->get();
+        $data['colors'] = DB::table('mr_material_color')->where('status', 1)->get()->map(function ($color) {
+            $color->label = $color->clr_name . ' | ' . $color->clr_addt_name;
+            // $color->label = str_replace(' |  | ', ' | ', $color->label);
+            $color->label = trim($color->label, ' | ');
+
+            return $color;
+        });
+
         $data['received_by_gate_in_id'] = DB::table('mbm_store_inventory.st_inspection_fabric as sif')
                                             ->selectRaw('sim.gi_id, ROUND(SUM(sif.inv_yds), 2) as total_inv_yds')
                                             ->leftJoin('mbm_store_inventory.st_inspection_master as sim', 'sim.id', '=', 'sif.inspection_id')
@@ -2187,6 +2194,7 @@ class InitialInventoryController extends Controller
                                 'po_id' => $poId,
                                 'cutable_witdh' => $roll['cutable_witdh'],
                                 'barcode_status' => $roll['barcode_status'] ?? 0,
+                                'art_id' => $color['color']['article_id']??null,
                                 'gi_child_id' => $color['color']['article_id'] != 0 ? collect($gate_in_details)->where('clr_id', $roll['clr_id'])->where('art_id', $color['color']['article_id'])->first()->id : collect($gate_in_details)->where('clr_id', $roll['clr_id'])->whereNull('art_id')->first()->id,
                             ]);
                         } else {
@@ -2194,6 +2202,7 @@ class InitialInventoryController extends Controller
                                 'inspection_id' => $color['inspection_master']['id'],
                                 'gi_child_id' => $color['color']['article_id'] != 0 ? collect($gate_in_details)->where('clr_id', $roll['clr_id'])->where('art_id', $color['color']['article_id'])->first()->id : collect($gate_in_details)->where('clr_id', $roll['clr_id'])->whereNull('art_id')->first()->id,
                                 'sup_roll_no' => $roll['sup_roll_no'],
+                                'art_id' => $color['color']['article_id']??null,
                                 'roll_no' => $roll['roll_no'],
                                 'inv_width' => $roll['inv_width'],
                                 'act_width' => $roll['act_width'],
@@ -3717,6 +3726,7 @@ class InitialInventoryController extends Controller
                     }
                     $clr->pi_data = $clr_pi_data;
                 }
+
                 $rolls = collect($color->rolls)->chunk(50);
                 foreach ($rolls as $roll) {
                     foreach ($roll as $rollInfo) {
@@ -3729,7 +3739,7 @@ class InitialInventoryController extends Controller
 
             $fabric_summary = DB::table('mbm_store_inventory.gate_in_details_fabric_summary')->insert($color_data);
             $po_data = [];
-
+            // dd($gate_in_details_data);
             foreach ($gate_in_details_data as $key => $value) {
                 $gi_details = GateInDetails::create(collect($value)->except('roll_id')->all());
                 $inspection_fabrics = InspectionFabric::select('id','clr_name','reference_clr_id','reference_clr_code')->whereIn('id', $value['roll_id'])->get();
@@ -3747,6 +3757,7 @@ class InitialInventoryController extends Controller
                             'after_clr_group_code' => $fabricData->reference_clr_code,
                             'unit_id' => $gi_details->unit_id,
                             'receiver_unit_id' => $gi_details->receiver_unit_id,
+                            'art_id' => $gi_details->art_id,
                         ]);
                         if(!empty($fabricData->after_clr_group_id))
                         {
@@ -4021,7 +4032,7 @@ class InitialInventoryController extends Controller
                         "reference_clr_code","clr_group_id", "clr_group_name","clr_group_code",
                         "sup_roll_no","act_width","inv_yds","lot_no","inv_width","inv_mtr", "shade",
                         "after_clr_group_id","after_clr_group_name","after_clr_group_code"
-                    ])->merge(['gi_child_id' => $gi_details->id,'result' => $request->send_status == 'inventory' ? 1 : NULL,
+                    ])->merge(['gi_child_id' => $gi_details->id,'art_id' => $gi_details->art_id,'result' => $request->send_status == 'inventory' ? 1 : NULL,
                      'binable' => $request->send_status == 'inventory' ? 1 : NULL])->all());
                 }
 
@@ -4275,7 +4286,7 @@ class InitialInventoryController extends Controller
                             $fabric_roll->update(collect($roll)->only([
                                 "stl_id", "order_id", "clr_id", "reference_clr_id", "clr_name", "reference_clr_code", "clr_group_id",
                                 "clr_group_name", "clr_group_code", "sup_roll_no", "act_width", "inv_yds", "lot_no", "inv_width", "inv_mtr", "shade"
-                            ])->merge(['gi_child_id' => $gi_details->id,
+                            ])->merge(['gi_child_id' => $gi_details->id,'art_id' => $gi_details->art_id,
                              'result' => $request->send_status == 'inventory' ? 1 : NULL,
                               'binable' => $request->send_status == 'inventory' ? 1 : NULL])->all());
                         }else{
@@ -4283,7 +4294,7 @@ class InitialInventoryController extends Controller
                                 "stl_id", "order_id", "clr_id", "reference_clr_id", "clr_name", "reference_clr_code", "clr_group_id",
                                 "clr_group_name", "clr_group_code", "sup_roll_no", "act_width", "inv_yds", "lot_no", "inv_width", "inv_mtr", "shade",
                                 "after_clr_group_id","after_clr_group_name","after_clr_group_code"
-                            ])->merge(['gi_child_id' => $gi_details->id,
+                            ])->merge(['gi_child_id' => $gi_details->id,'art_id' => $gi_details->art_id,
                              'result' => $request->send_status == 'inventory' ? 1 : NULL,
                               'binable' => $request->send_status == 'inventory' ? 1 : NULL])->all());
                         }

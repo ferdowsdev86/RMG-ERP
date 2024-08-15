@@ -439,40 +439,55 @@ class ReportBuilderController extends Controller
     {
         $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : '';
         $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : '';
+        // dd($from_date, $to_date);
         $query = DB::table('mbm_store_inventory.st_issue_details as sid')
-             ->leftJoin('mbm_store_inventory.st_issue as si','sid.issue_id', 'si.id')
-             ->leftJoin('mr_order_entry as o', 'sid.order_id', 'o.order_id')
-             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-             ->leftJoin('mr_buyer as b', 'si.buyer_id','b.b_id')
-             ->leftJoin('hr_unit as u', 'si.unit_id','u.hr_unit_id')
-             ->leftJoin('mr_cat_item as mci','sid.item_id','mci.id')
-             ->leftJoin('uom','sid.uom_id','uom.id')
-             ->selectRaw("u.hr_unit_short_name as unit_name,b.b_name,s.stl_no,o.order_code,mci.item_name,sid.qty,
-             uom.measurement_short_name as uom,DATE_FORMAT(si.issue_date,'%d-%b-%y') as issue_date,
+            ->leftJoin('mbm_store_inventory.st_issue as si','sid.issue_id', 'si.id')
+            ->leftJoin('mr_order_entry as o', 'sid.order_id', 'o.order_id')
+            ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+             ->selectRaw("s.stl_no,o.order_code,sid.qty, sid.stock,DATE_FORMAT(si.issue_date,'%d-%b-%y') as issue_date,
              CASE WHEN si.type = 1 THEN 'FABRIC' ELSE 'ACCESSORIES' END as category,
-             CONCAT(sid.order_id,'_',CONCAT(sid.item_id,'_',REPLACE(DATE_FORMAT(si.issue_date,'%d-%b-%y'),'-','_'))) as item_date")
-             ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
+             CONCAT(sid.order_id,'_',CONCAT(sid.item_id,'_',REPLACE(DATE_FORMAT(si.issue_date,'%d-%b-%y'),'-','_'))) as item_date, si.issue_no, sid.approved_consumption, sid.clr_id, si.created_by, sid.uom_id, sid.item_id, si.buyer_id, si.unit_id, si.id")
+            ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
                 $q->whereIn('si.unit_id', $input['unit']);
             })
-             ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
+            ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
                 $q->whereIn('si.buyer_id', $input['buyers']);
             })
-             ->when(isset($input['styles']) && count($input['styles']), function ($q) use ($input) {
+            ->when(isset($input['styles']) && count($input['styles']), function ($q) use ($input) {
                 $q->whereIn('o.mr_style_stl_id', $input['styles']);
             })
-             ->when(isset($input['orders']) && count($input['orders']), function ($q) use ($input) {
+            ->when(isset($input['orders']) && count($input['orders']), function ($q) use ($input) {
                 $q->whereIn('sid.order_id', $input['orders']);
             })
-             ->when(isset($input['items']) && count($input['items']), function ($q) use ($input) {
+            ->when(isset($input['items']) && count($input['items']), function ($q) use ($input) {
                 $q->whereIn('sid.item_id', $input['items']);
             })
-             ->when($from_date && $to_date, function ($q) use ($from_date,$to_date) {
+            ->when($from_date && $to_date, function ($q) use ($from_date,$to_date) {
                 $q->whereBetween('si.issue_date', [$from_date,$to_date]);
             })
             ->orderBy('sid.id','asc')
             ->get();
-        $data = collect([]);
-        if(!$query->isEmpty())
+        $getUserId = collect($query)->pluck('created_by')->unique();
+        $users = DB::table('users')->select('id', 'name', 'associate_id')->whereIn('id', $getUserId)->get()->keyBy('id');
+        $getColor = material_color_by_id();
+        $getUnit = unit_by_id();
+        $getUom = uom_by_id();
+        $getItem = item_by_id();
+        $getBuyer = buyer_by_id();
+        $data = collect($query)->map(function($q)use($users, $getColor, $getUom, $getUnit, $getItem, $getBuyer){
+            $q->issue_by = $users[$q->created_by]->name??'';
+            $q->associate_id = $users[$q->created_by]->associate_id??'';
+            $q->unit_name = $getUnit[$q->unit_id]['hr_unit_short_name']??'';
+            $q->b_name = $getBuyer[$q->buyer_id]->b_name??'';
+            $q->uom = $getUom[$q->uom_id]->measurement_short_name??'';
+            $q->item_name = $getItem[$q->item_id]->item_name??'';
+            $q->clr_name = $getColor[$q->clr_id]->clr_name??'';
+            $q->qty = ($q->qty+$q->stock);
+            unset($q->clr_id, $q->created_by, $q->uom_id, $q->item_id, $q->buyer_id, $q->unit_id);
+            return $q;
+        });
+        // dd($data);
+        /*if(!$query->isEmpty())
         {
             $data = collect($query)->groupBy('item_date')->map(function($q){
                 $item_data = collect($q)->first();
@@ -488,8 +503,11 @@ class ReportBuilderController extends Controller
                     "category" => $item_data->category
                 ];
             })->values();
-        }
-        return $data;
+        }*/
+        return [
+            'values' => $data,
+            'total_qty' => collect($data)->sum('qty')??0,
+        ];
     }
 
     public function erp_received_report($input)
@@ -499,7 +517,7 @@ class ReportBuilderController extends Controller
         $query = DB::table('mbm_store_inventory.st_inventory as si')
              ->leftJoin('mr_order_entry as o', 'si.order_id', 'o.order_id')
              ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-             ->leftJoin('mr_buyer as b', 'si.buyer_id','b.b_id')
+             ->leftJoin('mr_buyer as b', 'o.mr_buyer_b_id','b.b_id')
              ->leftJoin('mbm_store_inventory.st_warehouse as w', 'si.ware_house_id','w.id')
              ->leftJoin('hr_unit as u', 'w.unit_id','u.hr_unit_id')
              ->leftJoin('mr_cat_item as mci','si.item_id','mci.id')
@@ -511,7 +529,7 @@ class ReportBuilderController extends Controller
                 $q->whereIn('w.unit_id', $input['unit']);
             })
              ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
-                $q->whereIn('si.buyer_id', $input['buyers']);
+                $q->whereIn('o.mr_buyer_b_id', $input['buyers']);
             })
              ->when(isset($input['styles']) && count($input['styles']), function ($q) use ($input) {
                 $q->whereIn('o.mr_style_stl_id', $input['styles']);
@@ -527,6 +545,7 @@ class ReportBuilderController extends Controller
             })
             ->orderBy('si.id','asc')
             ->get();
+        
         $data = collect([]);
         if(!$query->isEmpty())
         {
@@ -779,6 +798,10 @@ class ReportBuilderController extends Controller
                     $total_avg_width = number_format((collect($clrWiseInspections)->where('act_width', '!=', '')->sum('act_width')/$total_inspected_rolls),2,'.','');
                 } else {
                     $total_avg_width = number_format((collect($clrWiseInspections)->where('inv_width', '!=', '')->sum('inv_width')/$total_inspected_rolls),2,'.','');
+                }
+
+                if ((float)$tActWidth == 0 && (float)$total_avg_width == 0) {
+                    throw new UserDisplayableException('Either actual width or supplier width is missing on initial inventory headcut option. Please mention atleast one for further proceed.');
                 }
 
                 $total_point = number_format(($total_defect_points * 3600) / ($total_inspected_yds * $total_avg_width),2,'.','');
@@ -1853,6 +1876,7 @@ class ReportBuilderController extends Controller
                     ->leftJoin('mr_cat_item as i', 'gid.mr_cat_item_id', 'i.id')
                     ->where('gi.id', $request->challan_id)
                     ->select('gid.mr_cat_item_id as value', 'i.item_name as label', 'gi.mr_cat_id')
+                    ->where('gid.mr_cat_item_id', '!=', NULL)
                     ->get()
                     ->unique('value')
                     ->values()
@@ -1867,7 +1891,6 @@ class ReportBuilderController extends Controller
 
     public function challanInv(Request $request)
     {
-        // dd($request->all());
         $data['type'] = 'error';
         try {
             if($request->challan_id == null || $request->challan_id == ''){
@@ -1890,21 +1913,37 @@ class ReportBuilderController extends Controller
             if($items->mr_cat_id == '1'){
                 $getInvRoll = collect($getInv)->keyBy('roll');
                 $invQuery = DB::table('mbm_store_inventory.st_inspection_fabric as sif')
-                    ->select('sif.id', 'sif.sup_roll_no', 'sif.roll_no', 'sif.inspection_id', 'sif.inv_yds', 'sif.inv_yds as qty', 'sif.act_yds', 'sif.shrinkage_group', 'sif.shade', 'mr_style.stl_no', 'o.order_code', 'c.clr_name', DB::raw("'0' as checked"), DB::raw("CONCAT_WS('-', c.clr_name, c.clr_addt_name) as clr_add_name"), 'o.order_qty as garments_qty', 'gid.cm_pi_details_id', 'gid.pi_unit_price', 'gid.pi_id', 'c.clr_id', 'sif.order_id', 'gid.mr_cat_item_id as item_id', 'sif.gi_child_id as gid_id', 'gid.gate_in_id as gi_id', 'sif.stl_id', 'gi.mr_supplier_id as sup_id', 'gi.mr_buyer_b_id as b_id', 'gid.pi_uom_id as uom_id', 'gi.challan_no', 'gid.art_id', 'gid.mr_order_bom_costing_booking_id as bom_id', DB::raw('CASE WHEN gid.garment_qty > 0 THEN gid.garment_qty ELSE o.order_qty END as item_order_qty'), 'a.art_name', 'a.id as art_id')
+                    ->select('sif.id', 'sif.sup_roll_no', 'sif.roll_no', 'sif.inspection_id', 'sif.inv_yds', 'sif.inv_yds as qty', 'sif.act_yds', 'sif.shrinkage_group', 'sif.shade', 'mr_style.stl_no', 'o.order_code', 'c.clr_name', DB::raw("'0' as checked"), DB::raw("CONCAT_WS('-', c.clr_name, c.clr_addt_name) as clr_add_name"), 'o.order_qty as garments_qty', 'gid.cm_pi_details_id', 'gid.pi_unit_price', 'gid.pi_id', 'c.clr_id', 'sif.order_id', 'gid.mr_cat_item_id as item_id', 'sif.gi_child_id as gid_id', 'gid.gate_in_id as gi_id', 'sif.stl_id', 'gi.mr_supplier_id as sup_id', 'gi.mr_buyer_b_id as b_id', 'gid.pi_uom_id as uom_id', 'gi.challan_no', 'sif.art_id', 'gid.mr_order_bom_costing_booking_id as bom_id', DB::raw('CASE WHEN gid.garment_qty > 0 THEN gid.garment_qty ELSE o.order_qty END as item_order_qty'), 'a.art_name', 'gi.send_status', 'sif.binable')
                     ->leftJoin('mbm_store_inventory.gate_in_details as gid','gid.id','sif.gi_child_id')
-                    ->leftJoin('mr_article as a', 'a.id', 'gid.art_id')
+                    ->leftJoin('mr_article as a', 'a.id', 'sif.art_id')
                     ->leftJoin('mbm_store_inventory.gate_in as gi','gi.id','gid.gate_in_id')
                     ->leftJoin('mr_style','mr_style.stl_id','sif.stl_id')
                     ->leftJoin('mr_order_entry as o','o.order_id','sif.order_id')
                     ->leftJoin('mr_material_color as c','sif.after_clr_group_id','c.clr_id')
                     ->whereIn('gi.receiver_unit_id', auth()->user()->unit_permissions())
-                    ->where('sif.binable',1)
+                    // ->when(function ($q) {
+                    //     // if ($q->send_sataus == 1) {
+                    //     //     return $q->where('sif.binable', 1);
+                    //     // }
+                    //     return $q->send_sataus == 1;
+                    //     // 'gi.send_status' == 1
+                    // }, function($q) {
+                    //     return $q->where('sif.binable',1);
+                    // })
+                    // // ->where('sif.binable',1)
                     ->where('gi.id', $request->challan_id)
                     ->where('gid.mr_cat_item_id', $items->value);
-                // if(count($getInvRoll) > 0){
-                //     // $invQuery->whereNotIn('roll_no', $getInvRoll);
-                // }
-                $invData = $invQuery->get();
+                $invData = $invQuery->get()->filter(function ($roll) {
+                    // dd($roll);
+                    if ($roll->send_status == 1 || $roll->binable) {
+                        return true;
+                    } else if ($roll->send_status == 2) {
+                        return true;
+                    } else {
+                        return false;
+                    }
+                    
+                });
                 // dd($invData);
                 $getBin = DB::table('mbm_store_inventory.st_bin')
                     ->pluck('name', 'id');

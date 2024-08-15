@@ -24,6 +24,7 @@ use App\Notifications\Merch\OrderUnitApprovalNotification;
 use App\Notifications\Merch\PlannerNotification;
 use App\Services\Merch\OrderService;
 use App\Services\Merch\StyleService;
+use App\Models\Hr\Unit;
 use App\User;
 use DB;
 use Illuminate\Http\Request;
@@ -53,7 +54,7 @@ class OrderController extends Controller
     public function indexNew()
     {
         // $d = $this->orderOrcStore('1746','3044');
-        // $d = $this->orderOrcMultiStore();
+        // $d = $this->orderOrcaSynUpdate();
         // dd($d);
         $unitList = unit_by_id();
         $unitList = collect($unitList)->pluck(
@@ -69,7 +70,7 @@ class OrderController extends Controller
     
     public function index()
     {
-        $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        $unitList = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
         $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
         $brandList = collect(brand_by_id())->pluck('br_name', 'br_id');
         $seasonList = collect(season_by_id())->pluck('se_name', 'se_id');
@@ -143,10 +144,16 @@ class OrderController extends Controller
                 ->whereNotIn('hr_unit_id', [4,5,9])
                 ->pluck("hr_unit_name", "hr_unit_id")
                 ->toArray();
+            $prodUnitList = DB::table('hr_unit')
+                ->whereIn('hr_unit_id', [1,2,3,8,17,16,18,19])
+                ->pluck("hr_unit_name", "hr_unit_id")
+                ->toArray();
+            
             $buyerList = buyer_by_id();
 
             $sales_contracts = DB::table('cm_sales_contract')->select('id','lc_contract_no')->where('mr_buyer_b_id',$style->mr_buyer_b_id)->get();
             $contractId = collect($sales_contracts)->last()->id??'';
+            
 
             $styleSizeGroup = DB::table('mr_stl_size_group as a')
                 ->leftJoin('mr_product_size as b', 'a.mr_product_size_group_id', 'b.mr_product_size_group_id')
@@ -158,7 +165,7 @@ class OrderController extends Controller
             }
             $upPrdType = collect($productType)->where('status', 1)->pluck('prd_type_name', 'prd_type_id');
             // $upGmType = collect($garmentsType)->where('status', 1);
-            return view("merch.order.create", compact("style","season","productType","brand","unitList","buyerList","styleSizeGroup","styleSizeGroupFound","sales_contracts",'contractId', "garmentsType", "upPrdType"));
+            return view("merch.order.create", compact("style","season","productType","brand","unitList","buyerList","styleSizeGroup","styleSizeGroupFound","sales_contracts",'contractId', "garmentsType", "upPrdType", "prodUnitList"));
         }
         return view("merch.order.create");
     }
@@ -631,6 +638,10 @@ class OrderController extends Controller
             $order = OrderEntry::orderInfoWithStyle($id);
             $unitList = unit_by_id();
             $unitList = collect($unitList)->pluck("hr_unit_name", "hr_unit_id");
+            $prodUnitList = DB::table('hr_unit')
+                ->whereIn('hr_unit_id', [1,2,3,8,17])
+                ->pluck("hr_unit_name", "hr_unit_id")
+                ->toArray();
             $buyerList = buyer_by_id();
             $seasonList = season_by_id();
             $getRes = Reservation::getReservationIdWiseReservation(
@@ -664,7 +675,8 @@ class OrderController extends Controller
                     "resQty",
                     "seasonList",
                     "unitList",
-                    "styleSizeGroup"
+                    "styleSizeGroup",
+                    "prodUnitList"
                 )
             );
         } catch (\Exception $e) {
@@ -689,7 +701,7 @@ class OrderController extends Controller
         $input["order_year"] = $yearMonth[0];
         // return $input;
         // dd($input['product_no']);
-
+        // dd($input);
         $checkPcd = date('Y-m-25', strtotime('-1 month', strtotime($input['ord_year_month'].'-01')));
         /*if($checkPcd > $input['pcd']){
             $data['error_type'] = 'pcd';
@@ -730,6 +742,7 @@ class OrderController extends Controller
                 "unit_change_status" => $input["unit_change_status"],
                 "changed_unit_id" => $input["hr_unit_id"],
                 "order_type" => $input["order_type"],
+                "prod_unit" => $input["prod_unit"],
                 "lsa_status" => $input["lsa_status"] ?? "",
                 "product_no" => $input["product_no"],
                 "updated_by" => auth()->user()->id,
@@ -739,6 +752,8 @@ class OrderController extends Controller
 
             if($updated){
                 $data['updatedData']['id'] = $id;
+                $data['updatedData']['unit_name'] = $this->unitById($input["hr_unit_id"]);
+                $data['updatedData']['prod_unit_name'] = $this->unitById($input["prod_unit"]);
             }
             // dd($ordId);
             // dd($id);
@@ -907,6 +922,7 @@ class OrderController extends Controller
                         "unit_change_status" => 2,
                         "unit_id" => $input["hr_unit_id"],
                         "lsa_status" => $input["lsa_status"]??'',
+                        "prod_unit" => $input["prod_unit"],
                         "changed_unit_id" => null,
                     ]);
                     $data["type"] = "success";
@@ -954,6 +970,11 @@ class OrderController extends Controller
         }
     }
 
+    private function unitById($id){
+        $unitList = DB::table('hr_unit')->select('hr_unit_short_name')->where('hr_unit_id', $id)->first();
+        return $unitList->hr_unit_short_name ?? '';
+    }
+
     /**
      * Remove the specified resource from storage.
      *
@@ -973,6 +994,7 @@ class OrderController extends Controller
                     ->select(
                         'moe.order_code',
                         'moe.unit_id',
+                        'moe.prod_unit',
                         'moe.mr_buyer_b_id',
                         'moe.mr_brand_br_id',
                         'moe.mr_season_se_id',
@@ -2504,7 +2526,7 @@ class OrderController extends Controller
             if ($getOrcSty != null) {
 
                 $order = DB::table('mr_order_entry')
-                    ->select('order_id as ERP_ID', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'pcd as PCD', 'res_id as RES_ID')
+                    ->select('order_id as ERP_ID', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'prod_unit as COMPANY_PROD', 'pcd as PCD', 'res_id as RES_ID')
                     ->where('order_id', $orderId)
                     ->first();
                 if ($order != null) {
@@ -2513,8 +2535,8 @@ class OrderController extends Controller
                         strtotime("2022-" . $order->MON . "-01")
                     );
                     $order->YR = date("y", strtotime($order->YR . "-01-01"));
-                    $order->COMPANY =
-                        $unit[$order->COMPANY]["hr_unit_short_name"];
+                    $order->COMPANY = $unit[$order->COMPANY]["hr_unit_short_name"];
+                    $order->COMPANY_PROD = $unit[$order->COMPANY_PROD]['hr_unit_short_name']??$order->COMPANY;
                     $order->BYR = $getOrcSty->byr;
                     $order->BR1 = $getOrcSty->byr_style;
                     $order->GDES = $getOrcSty->stl_dsc;
@@ -2665,6 +2687,88 @@ class OrderController extends Controller
         } catch (\Exception $e) {
             dd($e->getMessage());
             DB::table('error_ora_syn')->insert(['msg'=> 'Oracle order Create/Update issue '.$orderId.' '.$e->getMessage()]);
+            return 'error';
+        }
+    }
+
+    public function orderOrcaSynUpdate()
+    {
+        $unit = Unit::orderBy('hr_unit_name','DESC')->get()->keyBy('hr_unit_id')->toArray();
+        try {
+            $oracleDB = oracle_db();
+            $getOrder = DB::table('mr_order_entry')
+                ->select('order_id as ERP_ID', 'mr_style_stl_id as stl_id', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'prod_unit as COMPANY_PROD', 'pcd as PCD', 'res_id as RES_ID')
+                ->where('order_year', '>', 2022)
+                ->get();
+
+            $getOrcOrder = $oracleDB
+                    ->table('mbm_order')
+                    // ->select('erp_id')
+                    ->whereNotNull('erp_id')
+                    ->get()
+                    ->keyBy('erp_id');
+
+            $getSty = $oracleDB
+                    ->table('style_information')
+                    ->whereNotNull('erp_id')
+                    ->get()
+                    ->keyBy('erp_id');
+            // dd($getSty);
+            if(count($getOrder) > 0){
+                $getStl = DB::table('mr_style')->select('stl_smv', 'stl_id')->whereIn('stl_id', array_unique(array_column($getOrder->toArray(), 'stl_id')))->where('stl_smv', '>', 0)->pluck('stl_smv', 'stl_id');
+                // $getStl = DB::table('mr_style')->select('stl_smv', 'stl_id')->where('stl_smv', '>', 0)->pluck('stl_smv', 'stl_id');
+            }else{
+                $getStl = DB::table('mr_style')->select('stl_smv', 'stl_id')->where('stl_smv', '>', 0)->pluck('stl_smv', 'stl_id');
+            }
+            $update = [];
+            $insert = [];
+            foreach ($getOrder as $key => $order) {
+                $stlId = $order->stl_id;
+                $getOrcSty = $getSty[$stlId]??null;
+                $getErpSty = $getStl[$stlId]??null;
+                if ($getOrcSty != null && $getErpSty != null) {
+                    $order->MON = date('M', strtotime('2022-' . $order->MON . '-01'));
+                    $order->YR = date('y', strtotime($order->YR . '-01-01'));
+                    $order->COMPANY = $unit[$order->COMPANY]['hr_unit_short_name'];
+                    $order->COMPANY_PROD = $unit[$order->COMPANY_PROD]['hr_unit_short_name']??$order->COMPANY;
+                    $order->BYR = $getOrcSty->byr;
+                    $order->BR1 = $getOrcSty->byr_style;
+                    $order->GDES = $getOrcSty->stl_dsc;
+                    $order->INPUTDT = date("Y-m-d");
+                    $order->AUTO_CODE = $getOrcSty->auto_code;
+                    unset($order->stl_id);
+                
+                    if (!isset($getOrcOrder[$order->ERP_ID])) {
+                        $insert[] = (array) $order;
+                    }elseif(isset($getOrcOrder[$order->ERP_ID])){
+                        $oraOrd = $getOrcOrder[$order->ERP_ID];
+                        
+                        if($order->BYR != $oraOrd->byr || $order->BR1 != $oraOrd->br1 || $order->QTY != $oraOrd->qty || $order->MBM_ORDER != $oraOrd->mbm_order || $order->MON != $oraOrd->mon || $order->YR != $oraOrd->yr || $order->COMPANY != $oraOrd->company || $order->COMPANY_PROD != $oraOrd->company_prod || $order->AUTO_CODE != $oraOrd->auto_code || date('Y-m-d', strtotime($order->PCD)) != date('Y-m-d', strtotime($oraOrd->pcd)) || date('Y-m-d', strtotime($order->GDD)) != date('Y-m-d', strtotime($oraOrd->gdd))){
+                            $update[] = $order;
+                        }
+                    }
+                }
+            }
+            // dd($update);
+            /*if(count($insert) > 0){
+                $chunk = collect($insert)->chunk(50);
+                foreach ($chunk as $key => $n) {        
+                    $oracleDB->table('mbm_order')->insert(collect($n)->toArray());
+                }
+            }*/
+            $getUpdate = collect($update)->take(300);
+            // dd($getUpdate);
+            foreach ($getUpdate as $key => $value) {
+                $value = (array) $value;
+                $oracleDB
+                ->table('mbm_order')
+                ->where('erp_id', $value['ERP_ID'])
+                ->update($value);
+            }
+            dd(count($update), count($getUpdate));
+            return "success";
+        } catch (\Exception $e) {
+            DB::table('error_ora_syn')->insert(['msg'=> 'Oracle order Update auto issue  '.$e->getMessage()]);
             return 'error';
         }
     }

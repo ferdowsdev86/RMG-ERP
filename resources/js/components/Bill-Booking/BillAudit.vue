@@ -34,30 +34,30 @@
                                 <label :for="'user_id'">Employee</label>
                             </div>
                         </div>
-                        <div class="col-md-3 pb-0">
+                        <div class="col-md-3 pb-0 mb-0">
                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                 <v-select v-model="options.filter.causer_id" :options="attributes.audit_users" label="name"
                                     :reduce="users=>users.id" :id="'user_id'"></v-select>
                                 <label :for="'user_id'">Auditor</label>
                             </div>
                         </div>
-                        <div class="col-md-3 pb-0">
-                            <div class="form-group m-0 has-float-label select-search-group">
+                        <div class="col-md-3 pb-0 mb-0">
+                            <div class="form-group m-0 has-float-label select-search-group" style="margin-bottom: 0px;">
                                 <input class="form-control" id="invoice_no" type="text"
                                     v-model.lazy="options.filter.invoice_no" />
                                 <label for="invoice_no">Invoice No.</label>
                             </div>
                         </div>
 
-                        <div class="col-md-3 pb-0 pt-0">
-                            <div class="form-group m-0 has-float-label select-search-group">
+                        <div class="col-md-3 pb-0 mb-0">
+                            <div class="form-group m-0 has-float-label select-search-group" style="margin-bottom: 0px;">
                                 <input class="form-control text-right" id="amount" type="text"
                                     v-model.lazy="options.filter.amount" />
                                 <label for="amount">Amount</label>
                             </div>
                         </div>
-                        <div class="col-md-3 pb-0">
-                            <div class="form-group has-required has-float-label">
+                        <div class="col-md-3 pb-0 mb-0">
+                            <div class="form-group has-required has-float-label" style="margin-bottom: 0px;">
                                 <label>Amount Range</label>
                                 <div class="custom-input-div">
                                     <div style="position: relative;margin-right: 5px;">
@@ -75,7 +75,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-3 pb-0">
+                        <div class="col-md-3 py-0">
                             <div class="form-group has-required has-float-label">
                                 <label>Date</label>
                                 <div class="custom-input-div">
@@ -179,6 +179,19 @@
                                                             <span
                                                                 v-html="`${row.subject.author.name}<br>(${row.subject.author.associate_id})<br>${ dateFormat(row.subject.bill_of_date) }`"></span>
                                                         </template>
+                                                        <template v-else-if="column.key === 'supplier'">
+                                                                <template v-if="row.subject.supplier_id">
+                                                                    <span v-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ row.subject.supplier?.sup_name }}</span>
+                                                                    <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ row.subject.supplier?.name  }}</span>
+                                                                    <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrVehicle'">{{ row.subject.supplier?.vehicle_no  }}</span>
+                                                                    <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ row.subject.supplier?.ship_company_name }}</span>
+                                                                    <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ row.subject.supplier?.name }}</span>
+                                                                    <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ row.subject.supplier?.company_name }}</span>
+                                                                    <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-CnfAgent'">{{ row.subject.supplier?.agent_name }}</span>
+                                                                    <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Suppliers'">{{ row.subject.supplier?.name }}</span>
+                                                                    <span v-else>{{ row.subject.supplier_name }}</span>
+                                                                </template>
+                                                            </template>
                                                         <!-- <template v-else-if="column.key === 'sent_date'">
                                                             {{ dateFormat(row.created_at) }}
                                                         </template> -->
@@ -233,6 +246,13 @@
                                                             class="btn btn-xs text-white article-update btn-secondary hidden-print"
                                                             disabled><i
                                                                 class="ace-icon fa fa-download bigger-120"></i></a>
+
+                                                        <a type="button" @click="billReceiveHistory(row.subject.id)"
+                                                            class="btn btn-xs text-white btn-warning hidden-print" title="History"
+                                                            ><i
+                                                                class="ace-icon fa fa-history bigger-120"></i></a>
+
+
 
                                                     </template>
                                                     <template v-else-if="column.type === 'custom-html'">
@@ -523,6 +543,66 @@
             </div>
         </div>
         <!-- End :: Add  View Dialog Modal -->
+         <!-- bill Receive history modal -->
+         <div id="right_modal_item" v-if="billReceiveHistoryDialog" role="dialog" aria-labelledby="right_modal_item"
+             class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 40% !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <a class="view prev_btn-job" @click="billReceiveHistoryDialog=false" data-toggle="tooltip"
+                           data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+                            <i class="las la-chevron-right"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Bill Receive Tracking</h5>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <div class="container">
+                            <div class="panel iq-card-block iq-card-stretch iq-card-height" style="height: calc(100% - 10px);">
+                                <div class="panel-body">
+                                    <template v-if="billReceiveHistoryLoader">
+                                        <div class="col-md-12 text-center py-5">
+                                            <i class="fa fa-spinner fa-spin text-primary fa-3x"></i>
+                                        </div>
+                                    </template>
+                                    <template v-else>
+                                        <ul class="speciality-list m-0 p-0">
+                                            <template v-if="billReceiveHistoryData.length > 0">
+                                                <li v-for="(data,i) in billReceiveHistoryData" :key="i" class="d-flex mb-4 align-items-center">
+                                                    <div class="user-img img-fluid">
+                                                        <a href="#" :class="data.bg" style="padding-top:4px;">
+                                                            <i :class="data.icon" style="font-size:20px;"></i>
+                                                        </a>
+                                                    </div>
+                                                    <div class="media-support-info ml-3">
+                                                        <h6 style="text-transform:uppercase;font-size:10px;">
+                                                        {{data.stage}}
+                                                        <small class="float-right mt-1 text-dark" style="font-size:9px;">{{ data.send_date }}</small>
+                                                        </h6>
+                                                        <small><b>Notified To:</b> {{data.notified_user}}</small>
+                                                        <template v-if="data.status !== 'Pending'">
+                                                            <h6  style="text-transform:capitalize !important;font-size:10px;"><b class="text-dark">{{ data.status }} By </b>- {{ data.approver }}
+                                                                <small class="float-right mt-1 text-dark" style="font-size:9px;">{{ data.approve_date }}</small>
+                                                            </h6>
+                                                            <span class="mb-0">
+                                                            <blockquote style="font-size:10px;"><b>Remarks:</b> {{ data.comment }}</blockquote>
+                                                            </span>
+                                                        </template>
+                                                    </div>
+                                                </li>
+                                            </template>
+                                            <template v-else>
+                                                <li class="mb-4 text-center text-danger">No Data Available</li>
+                                            </template>
+                                        </ul>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- bill Receive history modal -->
         <InsuranceSubmissionReport v-if="insuranceView" :item="viewData" @hideModal="insuranceView = false" />
         <CNFChargeExportReport v-if="CNFChargeExportView" :item="viewData" @hideModal="CNFChargeExportView = false" />
         <CNFChargeImportReport v-if="CNFChargeImportView" :item="viewData" @hideModal="CNFChargeImportView = false" />
@@ -556,6 +636,9 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                 viewDialog: false,
                 dialogView: true,
                 dialog: false,
+                billReceiveHistoryDialog: false,
+                billReceiveHistoryLoader: false,
+                billReceiveHistoryData:[],
                 modalType: "Add",
                 modalTitle: "",
                 fields: {
@@ -643,6 +726,13 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                             isVisible: true,
                             orderable: true,
                             textAlign:'center'
+                        },
+                        {
+                            title: 'Supplier',
+                            type: 'text',
+                            key: 'supplier',
+                            isVisible: true,
+                            orderable: true
                         },
                         {
                             title: "Amount",
@@ -829,6 +919,16 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
             },
         },
         methods: {
+            async billReceiveHistory(bill_id) {
+                this.billReceiveHistoryData = [];
+                this.billReceiveHistoryDialog = true;
+                this.billReceiveHistoryLoader = true;
+                await axios.get("/bill-history/" + bill_id).then((response) => {
+                    this.billReceiveHistoryData = response.data;
+                    this.billReceiveHistoryLoader = false;
+
+                });
+            },
             //Start::DataTable
             async getListData(url) {
                 this.options.loader = true;
@@ -995,13 +1095,13 @@ import CNFChargeImportReport from "./CNFChargeImportReport.vue";
                     this.btnLoader  = false;
                     $.notify(response.data.message,response.data.type);
                     if (response.data.type === 'success') {
-                        this.getListData();
+
+                        this.options.responseData[this.fieldsConfirm.index].status = this.fieldsConfirm.status === 6 ? 2 : 1;
+                        // this.getListData();
                         this.commentBox = false;
                         this.confirmButton = false;
                         this.confirmDialog = false;
                     }
-
-
                 });
             },
             numberFormat(value,decimal)

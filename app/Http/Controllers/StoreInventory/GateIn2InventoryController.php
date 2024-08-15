@@ -87,11 +87,12 @@ class GateIn2InventoryController extends Controller
 
             $supplier = supplier_by_id();
 
-            if ($request->has('category') == 1) {
+            if ($request->category == 1) {
                 $now = Carbon::now()->format('Y-m-d');
                 
                 $data = DB::table("mbm_store_inventory.st_inspection_fabric as f")
                             ->select(
+                                "gi.package",
                                 "f.inspection_id",
                                 "f.gi_child_id",
                                 // "sup.sup_name",
@@ -136,7 +137,7 @@ class GateIn2InventoryController extends Controller
                 $s = DB::table("mbm_store_inventory.st_stocks as s")
                         ->select("s.id", "stl.stl_no", "s.order_id", 'a.mr_supplier_sup_id as sup_id', "s.clr_id", "s.qty", 's.stock', "s.leftover_qty as leftover", "s.uom_id", 
                                 "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", 
-                                "o.order_qty", "o.pcd", "a.art_name", "a.composition", "a.construction", "i.item_name", "i.id as item_id", 
+                                "o.order_qty", "o.pcd", "a.art_name", 's.art_id', "a.composition", "a.construction", "i.item_name", "i.id as item_id", 
                                 DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, a.id, i.id) as grp_key"),
                                 's.created_at')
                         ->leftJoin('mr_order_entry as o', 'o.order_id', "s.order_id")
@@ -242,6 +243,7 @@ class GateIn2InventoryController extends Controller
                             'unit' => isset($units[$a->unit_id]) && isset($units[$a->unit_id]['hr_unit_short_name']) ? $units[$a->unit_id]['hr_unit_short_name'] : '',
                             'sup_name' => isset($supplier[$a->sup_id]) ? $supplier[$a->sup_id]->sup_name : '',
                             'order_code' => $a->order_code,
+                            'order_id' => $a->order_id,
                             'order_year' => $a->order_year,
                             'pcd' => $a->pcd,
                             'ex_factory_date' => $a->ex_factory_date,
@@ -249,6 +251,7 @@ class GateIn2InventoryController extends Controller
                             'stl_no' => $a->stl_no,
                             'pi_no' => '-',
                             'gate_code' => '-',
+                            'package' => '-',
                             'stock' => 'Yes',
                             'inventory_qty' => $a->qty,
                             'stock_qty' => $a->stock??0,
@@ -258,6 +261,8 @@ class GateIn2InventoryController extends Controller
                             'color' => isset($colors[$a->clr_id]) ? $colors[$a->clr_id]->clr_name . (strlen($colors[$a->clr_id]->clr_addt_name) > 0 ? ' (' . $colors[$a->clr_id]->clr_addt_name . ')' : '') : 'N/A',
                             'item_name' => $a->item_name,
                             'item_id' => $a->item_id,
+                            'clr_id' => $a->clr_id,
+                            'art_id' => $a->art_id,
                             'art_name' => $a->art_name,
                             'composition' => htmlspecialchars($a->composition) ?? '',
                             'construction' => htmlspecialchars($a->construction) ?? '',
@@ -349,6 +354,317 @@ class GateIn2InventoryController extends Controller
                 ];
 
                 return response()->json($data);        
+            }
+
+            if ($request->category == 2) {
+                $x = time();
+
+                $styles = style_by_id();    
+                $orders = order_by_id();    
+                $pos = po_by_id();  
+                $articles = article_by_id();    
+                $items = item_by_id();  
+                $pis = pi_by_id();  
+                $tapes = tape_color_by_id();    
+                $shades = thread_shade_by_id(); 
+                $texs = thread_tex_by_id(); 
+                $sizes = size_by_id();  
+                $buyers = buyer_by_id();    
+                $suppliers = supplier_by_id();  
+                $units = unit_by_id();  
+                $colors = material_color_by_id();   
+                $uoms = uom_by_id();    
+                DB::enableQueryLog();   
+                $insps = DB::table("mbm_store_inventory.st_accessories_inspection as insp") 
+                            ->select(
+                                DB::raw("CONCAT_WS('-', 'i:', d.mr_cat_item_id, 'o:', d.order_id, 'a:', d.art_id, 'sz:', d.size_id, 'szl:', d.size_length, 'tp:', d.tape_id, 'sd:', d.shade_id, 'tx:', d.tex_id) as grp_key"),
+                                // DB::raw("CONCAT_WS('-', 'i:', d.mr_cat_item_id, 'o:', d.order_id) as grp_key"),
+                                'gi.gate_in_code', 'gi.challan_no', 'insp.acc_code', 'insp_s.clr_id as insp_clr_id', 'd.clr_id', 'd.pi_uom_id', 'd.qty', 'd.size', DB::raw("SUM(insp.received_qty) as rcv_qty"), 'd.mr_cat_item_id', 'd.art_id', 'd.order_id', 'd.tape_id', 'd.shade_id', 'd.tex_id', 'd.size_length', 'd.stl_id', 'd.size_id', 'd.po_id', 'gid.pi_id', 'gi.mr_supplier_id as sup_id', 'gi.mr_buyer_b_id as buyer_id', 'gi.package', "gi.pkg_uom_id as uom_id", "inv.acc_code as xcode", DB::raw("SUM(inv.qty) as inventory_qty"))    
+                            ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "insp.gi_child_id")  
+                            ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', 'gid.gate_in_id')  
+                            ->leftJoin('mbm_store_inventory.st_accessories_inspection_summary as insp_s', 'insp_s.inspection_id', 'insp.inspection_id') 
+                            ->leftJoin('mbm_store_inventory.st_accessories_details as d', 'd.gate_in_details_id', 'gid.id', 'd.gate_in_details_id') 
+                            ->leftJoin('mbm_store_inventory.st_inventory as inv', 'inv.acc_code', 'insp.acc_code')  
+                            ->where('mr_cat_id', $request->category)    
+                            ->where('gi.receiver_unit_id', $request->unit)  
+                            // ->whereIn('inv.acc_code', [117240128, 135230823, 283240116, 280240129, 210240129, 308240203, 227240129, 360240129, 350240129, 123240203, 289240129, 316240203, 155240203, 306240124, 142240118, 235240128, 100240203])   
+                            ->groupBy('grp_key')    
+                            ->get()->keyBy('grp_key');  
+                // $g= time();
+                // dd($insps);
+
+                $invs = DB::table("mbm_store_inventory.st_inventory as inv")
+                            ->select(
+                                DB::raw("CONCAT_WS('-', 'i:', inv.item_id, 'o:', inv.order_id, 'a:', inv.art_id, 'sz:', inv.size_id, 'szl:', inv.size_length, 'tp:', inv.tape_id, 'sd:', inv.shade_id, 'tx:', inv.tex_id) as grp_key"), 
+                                // DB::raw("CONCAT_WS('-', 'i:', inv.item_id, 'o:', inv.order_id) as grp_key"), 
+                                'inv.sup_id', 'inv.style_id as stl_id', 'inv.order_id', 'inv.buyer_id', 'inv.challan_no', 'inv.item_id', DB::raw("SUM(inv.qty) as inventory_qty"), 'inv.tape_id', 'inv.size_length', 'inv.acc_code', 'inv.shade_id', 'inv.tex_id', 'inv.size_id', 'inv.art_id', 'pd.pi_id', 'pd.clr_id', 'inv.uom_id')
+                            ->leftJoin("mbm_store_inventory.st_warehouse as sw", 'sw.id', 'inv.ware_house_id')
+                            ->leftJoin("cm_pi_details as pd", "pd.id", 'inv.pi_details_id')
+                            ->where('inspection_type', 'Accessories')
+                            ->where('sw.unit_id', $request->unit)
+                            ->groupBy('grp_key')
+                            ->get()->keyBy('grp_key');
+
+                $stks = DB::table("mbm_store_inventory.st_stocks as st")
+                            ->select(
+                                DB::raw("CONCAT_WS('-', 'i:', st.item_id, 'o:', st.order_id, 'a:', st.art_id, 'sz:', st.size_id, 'szl:', st.size_length, 'tp:', st.tape_id, 'st:', st.shade_id, 'tx:', st.tex_id) as grp_key"), 
+                                // DB::raw("CONCAT_WS('-', 'i:', st.item_id, 'o:', st.order_id) as grp_key"),
+                                'st.order_id', 'st.item_id', 'st.clr_id', 'st.uom_id', 'st.size_length', 'st.art_id', 'st.shade_id', 'st.tex_id', 'st.tape_id', 'st.size_id', "st.qty", 'st.stock', "st.leftover_qty as leftover")
+                            ->where('st.unit_id', $request->unit)
+                            ->get()->keyBy('grp_key');
+                
+                $keys = array_unique(array_merge($insps->pluck('grp_key')->toArray(), $invs->pluck('grp_key')->toArray(), $stks->pluck('grp_key')->toArray()));
+                // dd($keys);
+                $insps = $insps->toArray();
+                $invs = $invs->toArray();
+                $stks = $stks->toArray();
+                $data = [];
+                $serial = 1;
+                collect($keys)->map(function ($key) use (&$serial, &$data, $insps, $invs, $stks, $styles, $articles, $pis, $items, $orders, $tapes, $shades, $texs, $pos, $sizes, $buyers, $suppliers, $units, $colors, $uoms) {
+                    
+                    $data[$key]['serial'] = $serial;
+                    if (isset($insps[$key])) {
+                        $data[$key] = array_merge($data[$key], collect($insps[$key])->toArray());
+                        $data[$key]['inv_qty'] = 0;
+                        $data[$key]['buyer'] = isset($buyers[$insps[$key]->buyer_id]) ? $buyers[$insps[$key]->buyer_id]->b_name : 'n/a';
+                        $data[$key]['sup_name'] = isset($suppliers[$insps[$key]->sup_id]) ? $suppliers[$insps[$key]->sup_id]->sup_name : 'n/a';
+                        $data[$key]['stl_no'] = isset($styles[$insps[$key]->stl_id]) ? $styles[$insps[$key]->stl_id]['stl_no'] : 'n/a' ;
+                        $data[$key]['art_name'] = isset($articles[$insps[$key]->art_id]) ? $articles[$insps[$key]->art_id]['art_name'] : 'n/a' ;
+                        $data[$key]['construction'] = isset($articles[$insps[$key]->art_id]) ? $articles[$insps[$key]->art_id]['construction'] : 'n/a' ;
+                        $data[$key]['composition'] = isset($articles[$insps[$key]->art_id]) ? $articles[$insps[$key]->art_id]['composition'] : 'n/a' ;
+                        $data[$key]['item_name'] = isset($items[$insps[$key]->mr_cat_item_id]) ? $items[$insps[$key]->mr_cat_item_id]->item_name : 'n/a';
+                        $data[$key]['order_code'] = isset($orders[$insps[$key]->order_id]) ? $orders[$insps[$key]->order_id]['order_code'] : 'n/a'; 
+                        $data[$key]['ex_factory_date'] = isset($orders[$insps[$key]->order_id]) ? $orders[$insps[$key]->order_id]['ex_factory_date'] : 'n/a'; 
+                        $data[$key]['unit'] = isset($orders[$insps[$key]->order_id]) && isset($units[$orders[$insps[$key]->order_id]['prod_unit']]) ? $units[$orders[$insps[$key]->order_id]['prod_unit']]['hr_unit_short_name'] : 'n/a'; 
+                        $data[$key]['pcd'] = isset($orders[$insps[$key]->order_id]) ? $orders[$insps[$key]->order_id]['pcd'] : 'n/a'; 
+                        $data[$key]['order_qty'] = isset($orders[$insps[$key]->order_id]) ? $orders[$insps[$key]->order_id]['order_qty'] : 'n/a'; 
+                        $data[$key]['tape'] = !is_null($insps[$key]->tape_id) && strlen($insps[$key]->tape_id) && isset($tapes[$insps[$key]->tape_id]) ? $tapes[$insps[$key]->tape_id]->tape_color : 'n/a';
+                        $data[$key]['shade'] = !is_null($insps[$key]->shade_id) && strlen($insps[$key]->shade_id) && isset($shades[$insps[$key]->shade_id]) ? $shades[$insps[$key]->shade_id]->shade_name : 'n/a';
+                        $data[$key]['tex'] = !is_null($insps[$key]->tex_id) && strlen($insps[$key]->tex_id) && isset($texs[$insps[$key]->tex_id]) ? $texs[$insps[$key]->tex_id]->tex_name : 'n/a';
+                        $data[$key]['size_name'] = is_null($insps[$key]->size_length) && !is_null($insps[$key]->size_id) && isset($sizes[$insps[$key]->size_id]) ? $sizes[$insps[$key]->size_id]->mr_product_pallete_name : 'n/a';
+                        $data[$key]['pi_no'] = intval($insps[$key]->pi_id) > 0 && isset($pis[$insps[$key]->pi_id]) ? $pis[$insps[$key]->pi_id]['pi_no'] : 'n/a';
+                        
+                        $data[$key]['color'] = intval($insps[$key]->clr_id) > 0 && isset($colors[$insps[$key]->clr_id]) ? $colors[$insps[$key]->clr_id]->clr_name . '(' . $colors[$insps[$key]->clr_id]->clr_code . ')' : 'n/a';
+                        $data[$key]['uom'] = intval($insps[$key]->uom_id) > 0 && isset($uoms[$insps[$key]->uom_id]) ? $uoms[$insps[$key]->uom_id]->measurement_short_name : 'n/a';
+                        $data[$key]['inventory_qty'] = isset($invs[$key]) ? $insps[$key]->rcv_qty : 0;
+                        $data[$key]['stock_qty'] = isset($stks[$key]) ? $stks[$key]->stock : 0;
+                        $data[$key]['leftover'] = isset($stks[$key]) ? $stks[$key]->leftover : 0;
+                        // $data[$key]['po'] = !is_null($insps[$key]->po_id) && intval($insps[$key]->po_id) > 0 && isset($pos[$insps[$key]->po_id]) ? $texs[$insps[$key]->po_id]->po_no : 'n/a';
+                        // $data[$key]['pi'] = isset($pis[$data[$key]['pi_id']]) ? $pis[$data[$key]['id']]['pi_no'] : 'n/a' ;
+                    }
+                    if (isset($invs[$key])) {
+                        if (!isset($data[$key])) {
+                            $data[$key] = array_merge($data[$key], collect($invs[$key])->toArray());
+                            $data[$key]['rcv_qty'] = 0;
+                        } else {
+                            $data[$key] = array_merge($data[$key], collect($invs[$key])->toArray());
+                        }
+                    }
+                    if (isset($stks[$key])) {
+                        if (!isset($data[$key])) {
+                            $data[$key] = array_merge($data[$key], collect($stks[$key])->toArray());
+                            $data[$key]['rcv_qty'] = 0;
+                        } else {
+                            $data[$key] = array_merge($data[$key], collect($stks[$key])->toArray());
+                        }
+                    }
+                    // buyer name for inventory accessories
+                    if (!(isset($data[$key]['buyer'])) && isset($data[$key]['buyer_id']) && isset($buyers[$data[$key]['buyer_id']])) {
+                        $data[$key]['buyer'] = $buyers[$data[$key]['buyer_id']]->b_name;
+                    }
+                    // Supplier name for inventory accessories
+                    if (!(isset($data[$key]['sup_name'])) && isset($data[$key]['sup_id']) && isset($suppliers[$data[$key]['sup_id']])) {
+                        $data[$key]['sup_name'] = $suppliers[$data[$key]['sup_id']]->sup_name;
+                    }
+                    
+                    // style no for inventory accessories
+                    if (!(isset($data[$key]['stl_no'])) && isset($data[$key]['stl_id']) && isset($styles[$data[$key]['stl_id']])) {
+                        $data[$key]['stl_no'] = $styles[$data[$key]['stl_id']]['stl_no'];
+                    }
+                    // article name for inventory accessories
+                    if (!(isset($data[$key]['art_name'])) && isset($data[$key]['art_id']) && isset($articles[$data[$key]['art_id']])) {
+                        // dd($articles[$data[$key]['art_id']]->art_name);
+                        $data[$key]['art_name'] = $articles[$data[$key]['art_id']]->art_name;
+                    }
+                    // var_dump($serial);
+                    // if ($serial == 2248 || $serial == 2249) {
+                    //     dump($data[$key]);
+                    // }
+                    if (!isset($data[$key]['art_id']) || is_null($data[$key]['art_id'])) {
+                        $data[$key]['art_name'] = 'n/a';
+                    }
+                    // article composition for inventory accessories
+                    if (!(isset($data[$key]['composition'])) && isset($data[$key]['art_id']) && isset($articles[$data[$key]['art_id']])) {
+                        $data[$key]['composition'] = $articles[$data[$key]['art_id']]->composition;
+                    }
+                    if (!isset($data[$key]['art_id']) || is_null($data[$key]['art_id'])) {
+                        $data[$key]['composition'] = 'n/a';
+                    }
+                    // article construction for inventory accessories
+                    if (!(isset($data[$key]['construction'])) && isset($data[$key]['art_id']) && isset($articles[$data[$key]['art_id']])) {
+                        $data[$key]['construction'] = $articles[$data[$key]['art_id']]->construction;
+                    }
+                    if (!isset($data[$key]['art_id']) || is_null($data[$key]['art_id'])) {
+                        $data[$key]['construction'] = 'n/a';
+                    }
+                    // item name for inventroy accessories
+                    if (!(isset($data[$key]['item_name'])) && isset($data[$key]['item_id']) && isset($items[$data[$key]['item_id']])) {
+                        $data[$key]['item_name'] = $items[$data[$key]['item_id']]->item_name;
+                    }
+                    
+                    // order code for inventory accessories
+                    if (!(isset($data[$key]['order_code'])) && isset($data[$key]['order_id']) && isset($orders[$data[$key]['order_id']])) {
+                        $data[$key]['order_code'] = $orders[$data[$key]['order_id']]['order_code'];
+                    }
+                    
+                    // order ex factory date for inventory accessories
+                    if (!(isset($data[$key]['ex_factory_date'])) && isset($data[$key]['order_id']) && isset($orders[$data[$key]['order_id']])) {
+                        $data[$key]['ex_factory_date'] = $orders[$data[$key]['order_id']]['ex_factory_date'];
+                    }
+                    // order unit for inventory accessories
+                    if (!(isset($data[$key]['unit'])) && isset($data[$key]['order_id']) && isset($orders[$data[$key]['order_id']])) {
+                        $data[$key]['unit'] = $units[$orders[$data[$key]['order_id']]['prod_unit']]['hr_unit_short_name'];
+                    }
+                    // order pcd for inventory accessories
+                    if (!(isset($data[$key]['pcd'])) && isset($data[$key]['order_id']) && isset($orders[$data[$key]['order_id']])) {
+                        $data[$key]['pcd'] = $orders[$data[$key]['order_id']]['pcd'];
+                    }
+                    // order pcd for inventory accessories
+                    if (!(isset($data[$key]['order_qty'])) && isset($data[$key]['order_id']) && isset($orders[$data[$key]['order_id']])) {
+                        $data[$key]['order_qty'] = $orders[$data[$key]['order_id']]['order_qty'];
+                    }
+                    // tape color for inventory accessories
+                    if (!(isset($data[$key]['tape'])) && isset($data[$key]['tape_id']) && isset($tapes[$data[$key]['tape_id']])) {
+                        $data[$key]['tape'] = $tapes[$data[$key]['tape_id']]->tape_color;
+                    }
+                    if (!isset($data[$key]['tape_id']) || is_null($data[$key]['tape_id'])) {
+                        $data[$key]['tape'] = 'n/a';
+                    }
+                    // shade name for inventory accessories
+                    if (!(isset($data[$key]['shade'])) && isset($data[$key]['shade_id']) && isset($shades[$data[$key]['shade_id']])) {
+                        $data[$key]['shade'] = $shades[$data[$key]['shade_id']]->shade_name;
+                    }
+                    if (!isset($data[$key]['shade_id']) || is_null($data[$key]['shade_id'])) {
+                        $data[$key]['shade'] = 'n/a';
+                    }
+                    // tex name for inventory accessories
+                    if (!(isset($data[$key]['tex'])) && isset($data[$key]['tex_id']) && isset($texs[$data[$key]['tex_id']])) {
+                        $data[$key]['tex'] = $texs[$data[$key]['tex_id']]->tex_name;
+                    }
+                    if (!isset($data[$key]['tex_id']) || is_null($data[$key]['tex_id'])) {
+                        $data[$key]['tex'] = 'n/a';
+                    }
+                    // Size length for inventories accessories
+                    if (isset($data[$key]['size_length']) && !is_null($data[$key]['size_id']) && isset($sizes[$data[$key]['size_id']])) {
+                        $data[$key]['size_name'] = $sizes[$data[$key]['size_id']]->mr_product_pallete_name;
+                    }
+                    if (!isset($data[$key]['size_id']) || is_null($data[$key]['size_id'])) {
+                        $data[$key]['size_name'] = 'n/a';
+                    }
+                    // PI no for inventory accessories
+                    if (!(isset($data[$key]['pi_no'])) && isset($data[$key]['pi_id']) && isset($pis[$data[$key]['pi_id']])) {
+                        $data[$key]['pi_no'] = $pis[$data[$key]['pi_id']]['pi_no'];
+                    }
+                    if (isset($data[$key]['color']) && intval($data[$key]['clr_id']) > 0 && isset($colors[$data[$key]['clr_id']])) {
+                        $data[$key]['color'] = $colors[$data[$key]['clr_id']]->clr_name . '(' . $colors[$data[$key]['clr_id']]->clr_code . ')';
+                    }
+                    if (!isset($data[$key]['clr_id']) || intval($data[$key]['clr_id']) == 0) {
+                        $data[$key]['color'] = 'n/a';
+                    }
+                    if (!isset($data[$key]['color'])) {
+                        $data[$key]['color'] = 'n/a';
+                    }
+                    $data[$key]['color'] = str_replace('()', '', $data[$key]['color']);
+                    if (isset($data[$key]['uom']) && intval($data[$key]['uom_id']) > 0 && isset($uoms[$data[$key]['uom_id']])) {
+                        $data[$key]['uom'] = $uoms[$data[$key]['uom_id']]->measurement_short_name;
+                    }
+                    if (!isset($data[$key]['uom_id']) || intval($data[$key]['uom_id']) == 0) {
+                        $data[$key]['uom'] = 'n/a';
+                    }
+                    $data[$key]['color'] = isset($insps[$key]) && intval($insps[$key]->clr_id) > 0 && isset($colors[$insps[$key]->clr_id]) ? $colors[$insps[$key]->clr_id]->clr_name . '(' . $colors[$insps[$key]->clr_id]->clr_code . ')' : 'n/a';
+
+                    $data[$key]['rcv_qty'] = !isset($data[$key]['rcv_qty']) ? 0 : $data[$key]['rcv_qty'];
+                    $data[$key]['incomplete_stock_qty'] = (int)$data[$key]['rcv_qty'] > 0 ? (int)$data[$key]['rcv_qty'] - (int)$data[$key]['inventory_qty'] : 0;
+
+                    // stuff from stock
+                    // if (!(isset($data[$key]['buyer'])) && isset($data[$key]['order_id']) && isset($orders[$data[$key]['order_id']])) {
+                    //     dd($orders[$data[$key]['order_id']]['mr_buyer_b_id']);
+                    // }
+                    if (!(isset($data[$key]['buyer'])) && isset($data[$key]['order_id']) && isset($orders[$data[$key]['order_id']]) && $buyers[$orders[$data[$key]['order_id']]['mr_buyer_b_id']]) {
+                        $data[$key]['buyer'] = $buyers[$orders[$data[$key]['order_id']]['mr_buyer_b_id']]->b_name;
+                    }
+
+                    if (!isset($data[$key]['order_qty'])) {
+                        $data[$key]['order_qty'] = 0;                        
+                    }
+
+                    if (!(isset($data[$key]['stock_qty'])) && isset($stks[$key])) {
+                        $data[$key]['stock_qty'] = isset($stks[$key]) ? $stks[$key]->stock : 0;
+                    }
+                    if (!(isset($data[$key]['leftover'])) && isset($stks[$key])) {
+                        $data[$key]['leftover'] = isset($stks[$key]) && isset($stks[$key]->leftover_qty)
+                                                    ? $stks[$key]->leftover_qty 
+                                                    : 0;
+                    }
+                    $serial++;
+                });
+
+                // return $data;
+
+                // $data = collect($data)->sort(function($a, $b)  { 
+                //     if ($a == $b) {
+                //     return 0; 
+                //     }
+                //     return ($a > $b) ? -1 : 1; 
+                // });
+                // return $data;
+
+                $total = (object)[
+                    'serial' => -1,
+                    'order_qty' => collect($data)->sum(function ($x) {
+                        return intval($x??0);
+                    }),
+                    'incomplete_stock_qty' => collect($data)->sum('incomplete_stock_qty'),
+                    'inventory_qty' => collect($data)->sum('inventory_qty'),
+                    'stock_qty' => collect($data)->sum('stock_qty'),
+                    'leftover' => collect($data)->sum('leftover'),
+                ];
+
+                // $page = $request->has('page') ? $request->page : 1;
+                // $perPage = 1000;
+                // if ($request->has('per_page')) $perPage = $request->per_page;
+                
+                // $offset = max(0, ($page - 1) * $perPage);
+                // $resultArray = array_slice($data, $offset, $perPage);
+                // $paginator = new LengthAwarePaginator($resultArray, count($data), $perPage, $page);
+                // $paginator->setPath(url()->current());
+                // $paginator->appends(['per_page' => $perPage]);
+                // $data = [
+                //     'data' => extract_paginated_response($paginator->toArray()),
+                //     'summary' => count($data),
+                //     'prev_request' => $request->all()
+                // ];
+                
+                // return response()->json($data);
+
+                $page = $request->has('page') ? $request->page : 1;
+                $perPage = 14;
+                if ($request->has('per_page')) $perPage = $request->per_page;
+                
+                $offset = max(0, ($page - 1) * $perPage);
+                $resultArray = array_slice($data, $offset, $perPage);
+                $paginator = new LengthAwarePaginator($resultArray, count($data), $perPage, $page);
+                $paginator->setPath(url()->current());
+                $paginator->appends(['per_page' => $perPage]);
+
+                $data = [
+                    'data' => extract_paginated_response($paginator->toArray()),
+                    'summary' => $total,
+                    'prev_request' => $request->all()
+                ];
+
+                return response()->json($data);  
+
             }
         } catch (Exception $e) {
             return response()->json(['type' => 'error', 'message' => $e->getMessage()], 400);
@@ -730,5 +1046,72 @@ class GateIn2InventoryController extends Controller
             DB::rollBack();
             return response()->json(["message" => $ex->getMessage()], 400);
         }
+    }
+
+    public function ordRoll(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            // dd($request->all());
+            $inventoryQuery = DB::table('mbm_store_inventory.st_inventory as inv')
+                ->select('inv.id', 'inv.roll', 'inv.order_id', 'inv.clr_id', 'inv.art_id', 'inv.item_id', 'inv.clr_id', 'inv.qty', 'inv.remaining_qty', 'fab.sup_roll_no', 'fab.lot_no', 'fab.shrinkage_group', 'inv.roll_stage', 'fab.shade', DB::raw('CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END as width'))
+                ->leftJoin('mbm_store_inventory.st_inspection_fabric as fab', 'inv.roll', 'fab.roll_no')
+                // ->where('inv.roll_stage', $request->roll_stage)
+                ->where('inv.order_id', $request->order_id)
+                ->where('inv.item_id', $request->item_id);
+            if($request->clr_id > 0){
+                $inventoryQuery->where('inv.clr_id', $request->clr_id);
+            }else{
+                $inventoryQuery->whereNull('inv.clr_id');
+            }
+            if($request->art_id > 0){
+                $inventoryQuery->where('inv.art_id', $request->art_id);
+            }else{
+                $inventoryQuery->whereNull('inv.art_id');
+            }
+            $getInventory = $inventoryQuery->get();
+
+            if(count($getInventory) > 0){
+                $items = item_by_id();
+                $colors = material_color_by_id();
+                $articles = article_by_id();
+                $getInventory = collect($getInventory)->map(function($q)use($items, $colors, $articles){
+                    $clr_name = '';
+                    if($q->clr_id != null && $q->clr_id != ''){
+                        $clr = $colors[$q->clr_id]->clr_name??'';
+                        $clrAdd = ' | '.$colors[$q->clr_id]->clr_addt_name??'';
+                        $clr_name =  rtrim($clr.$clrAdd, ' | ');
+                    }
+                    $q->clr_name = $clr_name;
+                    $q->art_name = $q->art_id !=null?$articles[$q->art_id]->art_name:'';
+                    $q->item_name = $items[$q->item_id]->item_name;
+                    if($q->roll_stage == 1){
+                        $q->stage_name = 'inventory';
+                    }elseif($q->roll_stage == 2){
+                        $q->stage_name = 'stock';
+                    }else{
+                        $q->stage_name = 'leftover';
+                    }
+                    return $q;
+                })->groupBy('stage_name', true)->all();
+                
+            }
+            if(!isset($getInventory['inventory'])){
+                $getInventory['inventory'] = [];
+            }
+            if(!isset($getInventory['stock'])){
+                $getInventory['stock'] = [];
+            }
+            if(!isset($getInventory['leftover'])){
+                $getInventory['leftover'] = [];
+            }
+            // dd($getInventory);
+            $data['values'] = $getInventory;
+            // $data['fields'] = $request->all();
+            $data['type'] = 'success';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
     }
 }

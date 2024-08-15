@@ -16,6 +16,12 @@
     @font-face { 
         font-family: Helvetica-Medium; src: url('/assets/fonts/helvetica/HelveticaLTStd-67.woff');
     }
+    @font-face { 
+        font-family: Sutonny-MJ; src: url('/assets/fonts/SutonnyMJ-Regular.ttf');
+    }
+    @font-face { 
+        font-family: Li-Ador; src: url('/assets/fonts/Li-Ador-Noirrit Regular.ttf');
+    }
     body {
         font-family: Poppins,sans-serif;
     }
@@ -35,16 +41,16 @@
             }
         @endphp
         @if($associate->as_emp_type_id != 3 && $associate->as_unit_id != 10)
-        <table border="0" style="float:left;margin: 20px 10px;width: 200px;height: 319px;background:white;border:1px solid #999;margin-right: 0; border-collapse: unset; border-radius: 12.4px;">
+        <table border="0" style="float:left;margin: 20px 10px;width: 204.2px;height: 323.2px;background:white;border:1px solid #999;margin-right: 0; border-collapse: unset; border-radius: 12.4px;">
             <tr>
                 <td colspan="2" style="text-align: right; position:relative;">
                     <!-- <img style="margin: 0px auto; width: 130px; height: 130px; display: block; object-fit: contain; border-radius: 20%; margin-top: 27px;"  src="{{ url('assets/idcard/head/check.png') }}" > -->
                     <img style="margin: 0px auto; width: 130px; height: 130px; display: block; object-fit: contain; border-radius: 20%; margin-top: 27px;" src="{{url(emp_profile_picture($associate))}}" >
                     @if($associate->as_unit_id == 9)
-                    <img style="position: absolute;width: 100%;top: -2px;right: 2px;" 
+                    <img style="position: absolute;width: 100%;top: -1.8px;right: 1.8px;" 
                         src="{{ url('assets/idcard/head/fcl_head.png') }}" alt="Logo">
                     @else
-                    <img style="position: absolute;width: 100%;top: -2px;right: -2.1px;" 
+                    <img style="position: absolute;width: 100%;top: -1.8px;right: -1.8px;" 
                         src="{{ url('assets/idcard/head/common_head.png') }}" alt="Logo">
                     @endif
                 </td>
@@ -53,24 +59,24 @@
             <tr>
                 <td colspan="2" style="text-align: center;">
                     @if($associate->as_unit_id == 9)
-                    <span style="display:block;font-size:8.37pt; margin-top: 4px; font-family:Helvetica-Regular; color: #59595B;line-height: 15px;">{{$associate->as_name}}</span>
+                    <span style="display:block;font-size:8.37pt; margin-top: 4px; font-family:Helvetica-Regular; color: #59595B;line-height: 15px;font-weight: 600;">{{$associate->as_name}}</span>
                     @else
-                    <span style="display:block;font-size:8.37pt; margin-top: 5px; font-family:Helvetica-Regular; color: #59595B;line-height: 15px;">{{$associate->as_name}}</span>
+                    <span style="display:block;font-size:8.37pt; margin-top: 5px; font-family:Helvetica-Regular; color: #59595B;line-height: 15px;font-weight: 600;">{{$associate->as_name}}</span>
                     @endif
-                    <span style="display:block; font-size:6.7pt; font-family:Helvetica-Regular; color: #59595B;line-height: 12px;">
+                    <span style="display:block; font-size:8pt; font-family:Helvetica-Regular; color: #59595B;line-height: 13px;">
                         {{$associate->hr_designation_name}} 
                         @if($associate->as_level != null)
                             - {{ $associate->as_level }}
                         @endif
                     </span>
-                    <span style="display:block; font-size:6.7pt; font-family:Helvetica-Regular; color: #59595B;line-height: 12px;">{{$associate->hr_department_name}}</span>
+                    <span style="display:block; font-size:8pt; font-family:Helvetica-Regular; color: #59595B;line-height: 13px;">{{$associate->hr_department_name}}</span>
                     
                 </td>
             </tr>
             <tr>
                 <td colspan="2" style="padding-left: 5px; position: relative; text-align:center;">
-                    <p style="display:block; font-family:Helvetica-Condensed; font-size:6.7pt; color: #59595B;line-height: 13px; margin-top: 5px;">Employee ID</p>
-                    <span style="display:block; font-weight:700; font-family:Helvetica-Medium; font-size:6.7pt; color: #59595B;line-height: 15px;">
+                    <p style="display:block; font-family:Helvetica-Condensed; font-size:8pt; color: #59595B;line-height: 14px; margin-top: 3px;">Employee ID</p>
+                    <span style="display:block; font-weight:700; font-family:Helvetica-Medium; font-size:8pt; color: #59595B;line-height: 13px;">
                         @php
                             $strId = (!empty($associate->associate_id)?
                         (substr_replace($associate->associate_id, "<big style='font-size:8.37pt'>".$associate->temp_id."</big>", 3, 6)):
@@ -78,7 +84,7 @@
                         @endphp
                         {!!$strId!!}
                     </span>
-                    <span style="display:block; font-weight:700; font-family:Helvetica-Medium; font-size: 7.19pt; color: #59595B;">Blood Group: {{$associate->med_blood_group}} (ve)</span>
+                    <span style="display:block; font-weight:700; font-family:Helvetica-Medium; font-size: 8pt; color: #59595B;">Blood Group: {{$associate->med_blood_group}} (ve)</span>
                     
                 </td>
             </tr>
@@ -92,10 +98,10 @@
                 </td>
             </tr>
         </table>
-        <table border="0" style="float:left;margin: 20px 10px;width: 200px;height: 319px;background:white;border:1px solid #999;margin-right: 0; border-collapse: unset; border-radius: 12px;">
+        <table border="0" style="float:left;margin: 20px 10px;width: 204.2px;height: 323.2px;background:white;border:1px solid #999;margin-right: 0; border-collapse: unset; border-radius: 12px;">
             <tr style="position:relative; height: 35px; width:100%;">
-                <td colspan="2" style="text-align: center;background: #59595B;width: 200px;color: #fff;position: absolute;left: -3px;border-radius: 11px 11px 0px 0px;top: -3px;padding: 10px;">
-                    <p style="display:block; font-family:Helvetica-Condensed; font-size: 5.4pt; line-height: 12px;">
+                <td colspan="2" style="text-align: center;background: #59595B;width: 103%;color: #fff;position: absolute;left: -3px;border-radius: 11px 11px 0px 0px;top: -3px;">
+                    <p style="display:block; font-family:Helvetica-Condensed; font-size: 5.4pt; line-height: 12px;padding: 10px;">
                         THIS IDENTITY CARD IS NOT TRANSFERABLE.<br>
                         IF LOST IT MUST BE REPORTED TO THE ISSUING AUTHORITY
                     </p>
@@ -403,4 +409,121 @@
         <div class="pagebreak"></div>
     @endforeach
 
+@endif
+@if($type == "exit")
+    @php $chunkedEm = array_chunk($employees->toArray(), 8); @endphp
+    @foreach($chunkedEm as $key1 => $emps)
+        @foreach($emps as $key =>$associate )
+        @php
+            $input['issue'] = !isset($input['issue'])?date('Y-m-d'):$input['issue'];
+            $input['disburse_date'] = !isset($input['disburse_date'])?date('Y-m-d'):$input['disburse_date'];
+            if($input['issue'] == 'doj'){
+                $issueDate = $associate->as_doj;
+            }else{
+                $issueDate = $input['disburse_date'];
+            }
+        @endphp
+        <table border="0" style="float:left;margin: 20px 10px;width: 200px;height: 319px;background:white;border:1px solid #999;margin-right: 0; border-collapse: unset;">
+            <tr>
+                <td colspan="2" style="text-align: right; position:relative;">
+                    
+                    <img style="margin: 0px auto; width: 105px; height: 105px; display: block; object-fit: contain; border-radius: 20%; margin-top: 40px;" src="{{url(emp_profile_picture($associate))}}" >
+                    
+                    <img style="position: absolute; width: 198.5px; top: -2.4px; right: -2.4px; height: 152px;" 
+                        src="{{ url('assets/idcard/head/emergency-card-front.png') }}" alt="Logo">
+                    
+                </td>
+            </tr>
+            
+            <tr>
+                <td colspan="2" style="text-align: center;">
+                    
+                    <span style="display:block;font-size:10pt; margin-bottom: 4px; font-family:Li-Ador; color: #59595B;line-height: 15px;">{{($associate->hr_bn_associate_name?$associate->hr_bn_associate_name:null)}}</span>
+                    
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" style="padding-left: 5px; position: relative; text-align:center;">
+                    <span style="display:block; font-size:7.63pt; font-family:Sutonny-MJ; color: #59595B;line-height: 15px;">
+                        পদবীঃ {{$associate->hr_designation_name_bn?$associate->hr_designation_name_bn:null}}
+                    </span>
+                    <span style="display:block; font-size:7.63pt; font-family:Sutonny-MJ; color: #59595B;line-height: 15px;">বিভাগঃ {{($associate->hr_department_name_bn?$associate->hr_department_name_bn:null)}} ({{$associate->hr_section_name_bn?$associate->hr_section_name_bn:null}})</span>
+                    <span style="display:block; font-weight:500; font-size:7.63pt;  color: #59595B;line-height: 15px;">
+                        
+                        @php
+                            $strId = (!empty($associate->associate_id)?
+                        (substr_replace($associate->associate_id, "<big style='font-size:8.37pt'>".$associate->temp_id."</big>", 3, 6)):
+                        '');
+                        @endphp
+                        আইডিঃ{!!$strId!!}
+                    </span>
+                    <span style="display:block; font-weight:500;  font-size:7.63pt; font-family:Sutonny-MJ; color: #59595B;line-height: 15px;">জরুরী মোবাইল নংঃ {{ $associate->hr_unit_emergency_contract }}</span>
+                    
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" style="text-align: center;">
+                    
+                    @if(in_array($associate->as_unit_id, [2, 8]))
+                    <img style="width: auto; height: 50px; margin-bottom: 10px; margin-top: 0px;" src="{{url(!empty($associate->hr_unit_logo)?$associate->hr_unit_logo:'')}}" alt="{{ $associate->hr_unit_name }}">
+                    @else
+                    <img style="width: auto; height: 42px; margin-bottom: 10px; margin-top: 8px;" src="{{url(!empty($associate->hr_unit_logo)?$associate->hr_unit_logo:'')}}" alt="{{ $associate->hr_unit_name }}">
+                    @endif
+                    
+                </td>
+            </tr>
+        </table>
+        <table border="0" style="float:left;margin: 20px 10px;width: 200px;height: 319px;background:white;border:1px solid #999;margin-right: 0; border-collapse: unset; border-radius: 0px;">
+            <tr style=" position: relative; height:50px; width:100%;">
+                <td colspan="2" style="text-align: center;">
+                    <img style="width: 198px; position: absolute; left: -2px; height: auto; top: -2.2px;" src="{{ url('assets/idcard/head/emergency-card-back-top.png') }}" >
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" style="text-align: center;padding-top: 20px;">
+                    <span style="display:block; font-family: Li-Ador; font-size: 9.57pt; font-weight: 500; margin-top: 2px; color:#59595B;">{{$associate->hr_unit_name_bn}}</span>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" style="text-align: center;">
+                    <p style=" font-size:6.6pt; font-family:Sutonny-MJ; margin-top: 0px; margin-left: 10px; margin-right: 10px; color:#59595B; line-height: 15px;">
+                        অগ্নিকান্ড, ভূমিকম্প বা যে কোনো জরূরী মুহূর্তে 
+                        <br>
+                        কারখানা ত্যাগ করার সময় কার্ড টি মেইন<br> 
+                        গেইট এ রাখা নির্দিষ্ট বিনে জমা দিন।
+                    </p>
+                    
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" style="text-align: center;padding-top: 10px;">
+                    <span style="display:block; font-family: Li-Ador; font-size: 9.57pt; font-weight: 500; margin-top: 2px; color:#59595B;">{{$associate->hr_unit_name_bn}}</span>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" style="text-align: center;">
+                    <p style="font-size:6.6pt; font-family:Sutonny-MJ; margin-top: 0px; margin-left: 10px; margin-right: 10px; color:#59595B;">
+                        {!!$associate->hr_unit_address_bn!!}
+                    </p>
+                    
+                    
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" style="text-align: center;padding-bottom: 20px; padding-top:10px;">
+                    <span style="display:block;font-size:7.56pt; font-family:Sutonny-MJ;font-weight:500; margin-top: 0px; color:#59595B;">মেয়াদঃ চাকুরী নিষ্পত্তি র্পযন্ত</span>
+                </td>
+            </tr>
+            
+            
+            <tr style=" position: relative; height:50px; width:100%;">
+                <td colspan="2" style="">
+                    <img style="width: 198px; right: -2.3px; height: auto; position: absolute; bottom: -2.5px;" src="{{ url('assets/idcard/head/emergency-card-back-down.png') }}" >
+                </td>
+            </tr>
+            
+        </table>
+        @endforeach
+        <div class="pagebreak"></div> 
+    @endforeach
 @endif

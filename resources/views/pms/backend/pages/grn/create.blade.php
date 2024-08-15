@@ -111,7 +111,7 @@
                                     $receiveQty=0;
 
                                     if ($item->relReceiveProduct->count() > 0){
-                                        $receiveQty =  isset($item->grn_qty) && $item->grn_qty > 0  ? $item->grn_qty : 0;
+                                        $receiveQty =  isset($item->grn_qty) && $item->grn_qty > 0  ? $item->grn_qty : $item->challan_qty;
                                         $totalReceiveQty += $receiveQty;
                                     }
                                     $leftQty = $item->qty-$receiveQty;
@@ -168,13 +168,25 @@
                                         </td> --}}
                                         <td class="text-center">
                                             {{$item->qty}}
-                                            <input type="hidden" value="{{$leftQty}}" id="main_qty_{{$product_id}}">
+                                            <input type="hidden" value="{{$item->qty}}" id="main_qty_{{$product_id}}">
                                         </td>
                                         <td class="text-center" id="pre_rcv_qty_{{$product_id}}">
-                                            {{$receiveQty}}
+                                            {{$receiveQty}} {{-- Prv.Rcv Qty --}}
                                         </td>
                                         <td class="text-center">
-                                            <input type="text" name="qty[{{$product_id}}]" onchange="this.value = this.value === '' ? '0' : this.value" onkeyup="leftQty({{$product_id}})"  class="form-control bg-white rcvQty text-center" min="0" max="{{$leftQty}}" id="receive_qty_{{$product_id}}" data-id="{{$product_id}}" value="{{$leftQty}}" placeholder="0">
+                                            <input 
+                                                type="text" 
+                                                name="qty[{{$product_id}}]" 
+                                                onchange="this.value = this.value === '' ? '0' : this.value; validateMax(this);" 
+                                                onkeyup="leftQty({{$product_id}}); validateMax(this);"  
+                                                class="form-control bg-white rcvQty text-center" 
+                                                min="0" 
+                                                max="{{$leftQty}}" 
+                                                id="receive_qty_{{$product_id}}" 
+                                                data-id="{{$product_id}}" 
+                                                value="{{$leftQty}}" 
+                                                placeholder="0"
+                                            >
                                         </td>
 
                                         <td class="text-center" id="left_qty_{{$product_id}}">0</td>
@@ -364,6 +376,15 @@
 
     }
 
+    function validateMax(input) {
+        let max = parseFloat(input.max);
+        let value = parseFloat(input.value);
+        
+        if (value > max) {
+            input.value = max;
+        }
+    }
+
     const getAllContent = () => {
         var contents = document.querySelectorAll('.grnItemContent');
         Array.from(contents).map((item, key) => {
@@ -439,16 +460,12 @@
 
         element.parent().next().html((replace-prev)-value);
     }
-
-    function leftQty(product_id)
-    {
-
+    function leftQty(product_id) {
         let qty = $(`#main_qty_${product_id}`).val() ? parseFloat($(`#main_qty_${product_id}`).val()) : 0;
         let prev_received_qty = $(`#pre_rcv_qty_${product_id}`).text() ? parseFloat($(`#pre_rcv_qty_${product_id}`).text()) : 0;
-        let received_qty = $(`#receive_qty_${product_id}`) ? parseFloat($(`#receive_qty_${product_id}`)) : 0;
-        let left_qty = 0;
-        left_qty = qty - (prev_received_qty + received_qty);
-        $(`#left_qty_${product_id}`).text(left_qty);
+        let received_qty = $(`#receive_qty_${product_id}`).val() ? parseFloat($(`#receive_qty_${product_id}`).val()) : 0;
+        let left_qty = qty - (prev_received_qty + received_qty);
+        $(`#left_qty_${product_id}`).text(left_qty > 0 ? left_qty : 0);
     }
     function generateChallanNo()
     {

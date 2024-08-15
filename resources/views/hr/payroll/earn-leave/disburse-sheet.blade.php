@@ -125,7 +125,7 @@
                                     <p style="margin:0;padding:0;">{{ $empBanglaName }}</p>
                                     <p style="margin:0;padding:0;">{{ !empty($emp->as_doj)?(eng_to_bn(date('d-m-Y', strtotime($emp->as_doj)))):'' }}</p>
                                     <p style="margin:0;padding:0;">
-                                        {{$designation[$emp->as_designation_id]['hr_designation_name_bn']}}
+                                        {{$designation[$emp->as_designation_id]['hr_designation_name_bn']??''}}
                                     </p>
                                     <p style="margin:0;padding:0;line-height:18px;">
                                         {{-- {{$department[$emp->as_department_id]['hr_department_name_bn'] ?? ''}} / 

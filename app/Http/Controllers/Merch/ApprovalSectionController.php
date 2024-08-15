@@ -15,6 +15,8 @@ class ApprovalSectionController extends Controller
     public function index($user_agent = null, $approval_name = null)
     {  
         $getData = MrCommonApproval::select('id', 'notified_id', 'approval_name', 'description', 'permission')
+            // ->whereNotIn('approval_name', ['cf_bill', 'tt_rtgs_bill', 'sales_contract_amend'])
+            ->whereIn('approval_name', ['pi_tt_payment', 'bill_approval', 'order_costing'])
             ->where('status', 0)
             ->get();
         if(!auth()->user()->hasRole('Super Admin')){
@@ -44,6 +46,16 @@ class ApprovalSectionController extends Controller
                 $p = (object)[];
                 $p->url = $url;
                 $p->count = $q->count();
+                if($k == 'pi_tt_payment'){
+                    $name = "Row Materials TT/RTGS";
+                }elseif($k == 'sales_contract_amend'){
+                    $name = 'Sales Contract';
+                }elseif($k == 'bill_approval'){
+                    $name = 'Bill Tracking';
+                }else{
+                    $name = $k;
+                }
+                $p->name = $name;
                 return $p;
             });
 
@@ -145,7 +157,7 @@ class ApprovalSectionController extends Controller
             }
             
         }
-        
+        // dd($getData);
         return view('merch/approval_section.index', compact('getData'));
     }
 

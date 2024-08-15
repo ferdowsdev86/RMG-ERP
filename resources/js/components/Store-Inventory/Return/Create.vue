@@ -71,6 +71,7 @@
                                             <th class="vertical-align" width="100">Inventory</th>
                                             <th class="vertical-align" width="100">Stock</th>
                                             <th class="vertical-align" width="100">LeftOver</th>
+                                            <th class="vertical-align" width="100">Return Inventory</th>
                                             <th class="vertical-align" width="100">Return Stock</th>
                                             <th class="vertical-align" width="100">Return LeftOver</th>
                                         </tr>
@@ -85,7 +86,7 @@
                                             <!-- <td>
                                                 <input type="number" step="any" v-model="details.approved_consumption" class="form-control cursor-pointer" @input="onGlobalChagne(details, 'approved_consumption')">
                                             </td> -->
-                                            <td colspan="2"></td>
+                                            <td colspan="3"></td>
                                         </tr>
                                         <template v-for="value in details.values">
                                             <tr>
@@ -98,6 +99,9 @@
                                                 <td>{{ value.qty }} {{ value.uom_name }}</td>
                                                 <td>{{ value.stock }} {{ value.uom_name }}</td>
                                                 <td>{{ value.leftover_qty }} {{ value.uom_name }}</td>
+                                                <td class="table-warning">
+                                                    <input type="text" step="any" v-model="value.issue_inventory" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
+                                                </td>
                                                 <td class="table-warning">
                                                     <input type="text" step="any" v-model="value.issue_stock" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
                                                 </td>
@@ -555,7 +559,7 @@
                     let qty = 0;
                     let msg = '';
                     Object.values(this.selectedItems).forEach((item) => {
-                        qty += parseFloat(item.issue_stock+item.issue_leftover)??0;
+                        qty += parseFloat(item.issue_stock+item.issue_leftover+item.issue_inventory)??0;
                     });
                     if(parseFloat(qty) < 0.1){
                         msg = 'Return qty can not be null!';

@@ -24,7 +24,7 @@
                                 <div class="form-group has-float-label has-required select-search-group">
                                     <v-select v-model="fields.opr_id" label="label"
                                         :reduce="item => item.value" :filterable="false"
-                                        :options="[{'label': 'Sewing', 'value': 2}]" @input="onSearch" id="operation-type"
+                                        :options="[{'label': 'Cutting', 'value': 1}, {'label': 'Sewing', 'value': 2}, {'label': 'Finish', 'value': 3}]" @input="onSearch" id="operation-type"
                                         placeholder="Type to search operation ...">
                                     </v-select>
                                     <label for="operation-type"> Operation Type</label>
@@ -38,14 +38,14 @@
                                             <input v-model="fields.status" @input="onSearch" class="form-check-input"
                                                 type="radio" id="Out" :value="'Out'">
                                             <label class="form-check-label" for="Out">
-                                                <strong>Sewing Production</strong>
+                                                <strong>{{ oprName }} Production</strong>
                                             </label>
                                         </div>
 
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-1 pb-0 pr-0">
+                            <div class="col-1 pb-0 pr-0 pl-0">
                                 <div class="form-group has-float-label">
                                     <v-select v-model="fields.hour" label="label"
                                         :reduce="item => item.value" :filterable="false"
@@ -56,7 +56,7 @@
                                 </div>
                             </div>
                             <div class="col-2 pb-0 pr-0">
-                                <div class="form-group has-float-label" v-if="fields.opr_id == '2' || fields.opr_id == '3'">
+                                <div class="form-group has-float-label" v-if="fields.opr_id == '1' || fields.opr_id == '2' || fields.opr_id == '3'">
                                     <v-select
                                         v-model="fields.floors" multiple
                                         :options="floors"
@@ -173,7 +173,7 @@ $(function () {
 import HoulyOutputTable from './components/HourlyOutputTable.vue';
 
 export default {
-    name: "HourlyProductionManage",
+    name: "HourlyProductionEntryManage",
     props: ['attributes'],
     components: { HoulyOutputTable },
     data() {
@@ -188,7 +188,7 @@ export default {
             po_loading: false,
             fields: {
                 unit_id: null,
-                opr_id: 2,
+                opr_id: null,
                 status: 'Out',
                 hour: 1,
                 production_date: '',
@@ -292,6 +292,17 @@ export default {
         // displayHourlyOutputTable() {
         //     return this.hourlyOutputData.length > 0;
         // }
+
+        oprName() {
+            let oprs = [{"value": 1, 'label': 'Cutting'}, {"value": 2, 'label': 'Sewing'}, {"value": 3, 'label': 'Finish'}];
+            let index = oprs.findIndex(x => x.value == this.fields.opr_id)
+
+            if (index != -1) {
+                return oprs[index].label;
+            }
+
+            return 'Sewing';
+        }
     },
     created() {
         this.fields.production_date = this.attributes.current_date;
@@ -480,7 +491,7 @@ export default {
                     // this.dailyProductionLoad();
                 }
             }, 800);
-            if (this.fields.unit_id != null && this.fields.opr_id == '2' || this.fields.opr_id == '3') {
+            if (this.fields.unit_id != null && this.fields.opr_id == '1' || this.fields.opr_id == '2' || this.fields.opr_id == '3') {
                 axios.post('/xhr-get-lines-by-unit-n-operation', { unit_id: this.fields.unit_id, opr_id: this.fields.opr_id })
                     .then(res => {
                         let data = Object.values(res.data);

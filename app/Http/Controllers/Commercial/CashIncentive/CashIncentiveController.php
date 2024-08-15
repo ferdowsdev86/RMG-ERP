@@ -72,10 +72,11 @@ class CashIncentiveController extends Controller
             } else {
                 $invoice_list = collect([]);
             }
-            $oracle_invoice_list = CashIncentiveMaster::oracle_invoice_list($file_no, $incentive_type, $already_submitted_invoice_list);
+            // $oracle_invoice_list = CashIncentiveMaster::oracle_invoice_list($file_no, $incentive_type, $already_submitted_invoice_list);
             $erp_invoice_list = CashIncentiveMaster::erp_invoice_list($file_no, $incentive_type, $already_submitted_invoice_list);
 
-            $invoices = collect($oracle_invoice_list)->merge($erp_invoice_list)->sortBy('exp_number')->map(function ($q) use ($invoice_list) {
+            // $invoices = collect($oracle_invoice_list)->merge($erp_invoice_list)->sortBy('exp_number')->map(function ($q) use ($invoice_list) {
+            $invoices = $erp_invoice_list->sortBy('exp_number')->map(function ($q) use ($invoice_list) {
                 $from_date = new DateTime($q->rdt);
                 $to_date = new DateTime(date('Y-m-d'));
                 $q->tenor_days = $from_date->diff($to_date)->days;
@@ -275,17 +276,19 @@ class CashIncentiveController extends Controller
 
         $already_submitted_invoice_list = CashIncentiveMaster::already_submitted_invoice_list($ci_master->file_no, $ci_master->incentive_type);
 
-        $oracle_invoice_list = CashIncentiveMaster::oracle_invoice_list($ci_master->file_no, $ci_master->incentive_type, $already_submitted_invoice_list);
+        // $oracle_invoice_list = CashIncentiveMaster::oracle_invoice_list($ci_master->file_no, $ci_master->incentive_type, $already_submitted_invoice_list);
         $erp_invoice_list = CashIncentiveMaster::erp_invoice_list($ci_master->file_no, $ci_master->incentive_type, $already_submitted_invoice_list);
-        $invoices = collect($ci_master_invoices)->merge($oracle_invoice_list);
-        $data['invoices'] = collect($invoices)->merge($erp_invoice_list)->sortBy('exp_number')->map(function ($q) {
+        // $invoices = collect($ci_master_invoices)->merge($oracle_invoice_list);
+        // $data['invoices'] = collect($invoices)->merge($erp_invoice_list)->sortBy('exp_number')->map(function ($q) {
+        $data['invoices'] = collect($ci_master_invoices)->merge($erp_invoice_list)->sortBy('exp_number')->map(function ($q) {
             $from_date = new DateTime($q->rdt);
             $to_date = new DateTime(date('Y-m-d'));
             $q->tenor_days = $from_date->diff($to_date)->days;
             return $q;
         })->values();
 
-        $first_invoice = collect($invoices)->sortBy('rdt')->first();
+        // $first_invoice = collect($invoices)->sortBy('rdt')->first();
+        $first_invoice = collect($ci_master_invoices)->sortBy('rdt')->first();
         $from_date     = new DateTime($first_invoice->rdt);
         $to_date       = new DateTime(date('Y-m-d'));
         $data['tenor_days'] = $from_date->diff($to_date)->days;

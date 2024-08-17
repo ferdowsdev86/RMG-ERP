@@ -447,9 +447,9 @@ class ReportController extends Controller{
             ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'ssm.id', 'im.ship_mode_id')
             ->leftJoin('mbmcomm.cm_epz as epz', 'epz.id', 'im.epz_id')
             ->leftJoin('mbmcomm.setup_shipping_company_name as sscn', 'sscn.id', 'im.ship_company_id')
-            ->leftJoin('erp_dev.cm_file as file', 'file.id', 'bm.file_id')
-            ->leftJoin('erp_dev.mr_supplier as supplier', 'supplier.sup_id', 'bm.mr_supplier_id')
-            ->leftJoin('erp_dev.currencies as currencies', 'currencies.id', 'bm.lc_currency')
+            ->leftJoin('cm_file as file', 'file.id', 'bm.file_id')
+            ->leftJoin('mr_supplier as supplier', 'supplier.sup_id', 'bm.mr_supplier_id')
+            ->leftJoin('currencies as currencies', 'currencies.id', 'bm.lc_currency')
             ->select(
                 'im.id',
                 'im.transp_doc_no1 as consignment_no',

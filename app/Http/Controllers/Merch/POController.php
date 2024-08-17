@@ -21,9 +21,11 @@ use App\Models\Merch\OrderOperationNCost;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderBomCostingBooking;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Commercial\Bank\SalesContract;
 use Rap2hpoutre\FastExcel\FastExcel;
 use App\Notifications\Merch\NotifyWithEmail;
 use Illuminate\Support\Facades\Config;
+use Barryvdh\DomPDF\Facade as PDF;
 
 
 class POController extends Controller
@@ -103,7 +105,7 @@ class POController extends Controller
         $query = DB::table("mr_purchase_order as po")
             ->select("po.po_no", 'po.ref_po_no', "po.po_qty", "po.remarks", "po.po_ex_fty", "po.po_delivery_country", "po.priority_flag","po.others",
             "po.country_fob", "po.clr_id", "po.po_id", "po.sent_commercial", "po.po_status", "po.port_id","po.rfid_requirement",
-            "po.selling_fob","o.order_code","o.unit_id", "o.mr_buyer_b_id", "o.order_qty", "po.hanger_status", "po.vendor_code",
+            "po.selling_fob","o.order_code","o.unit_id", "o.mr_buyer_b_id", "o.order_qty", "o.lsa_status", "po.hanger_status", "po.vendor_code",
             DB::raw("CONCAT(s.stl_no,'-', ms.se_name) AS stl_no"), "ms.se_name", "po.mr_order_entry_order_id as order_id")
             ->leftJoin("mr_order_entry as o", "po.mr_order_entry_order_id", "o.order_id")
             ->leftJoin("mr_style as s", "o.mr_style_stl_id", "s.stl_id")
@@ -1295,6 +1297,220 @@ class POController extends Controller
         return $this->poService->pdfProcessNUpload($request);
     }
 
+    public function download_report_pdf(int $id)
+    {
+        try {
+            // PO Information
+            $po = PurchaseOrder::where("po_id", $id)->first();
+            $country = collect(country_by_id())
+                ->where("cnt_id", $po->po_delivery_country)
+                ->first();
+            $materialColor = collect(material_color_by_id());
+            $color = $materialColor->where("clr_id", $po->clr_id)->first();
+            $port = DB::table("mr_port")
+                ->where("id", $po->port_id)
+                ->first();
+
+            $buyer = collect(buyer_by_id())->pluck("b_name", "b_id");
+            $unit = collect(unit_by_id())->pluck("hr_unit_name", "hr_unit_id");
+            $orderData = DB::table("mr_order_entry as moe")
+                    ->join(
+                        "mr_style as ms",
+                        "moe.mr_style_stl_id",
+                        "=",
+                        "ms.stl_id"
+                    )
+                    ->join("hr_unit as hu", "hu.hr_unit_id", "=", "moe.unit_id")
+                    ->where("moe.order_id", $po->mr_order_entry_order_id)
+                    ->select("moe.*", "ms.stl_no as style_no","hu.hr_unit_name","hu.hr_unit_address")
+                    ->first();
+
+                
+
+            if ($orderData != null) {
+                $orderData->unit_name = $unit[$orderData->unit_id] ?? "";
+                $orderData->buyer_name =
+                    $buyer[$orderData->mr_buyer_b_id] ?? "";
+            }
+
+            $styleImages = DB::table("mr_style_image")
+                ->where("mr_stl_id", $orderData->mr_style_stl_id)
+                ->get();
+
+            //Size Breakdown
+            $poSizeQty = collect(
+                DB::table("mr_po_size_qty")
+                    ->where("po_id", $id)
+                    ->get()
+            );
+            $product_size_ids = $poSizeQty->pluck("mr_product_size_id");
+            $productSize = collect(size_by_id())->whereIn(
+                "id",
+                $product_size_ids
+            );
+
+            $sizeQty = $productSize->map(function ($item) use ($poSizeQty) {
+                $q = collect($item)->toArray();
+                $q["qty"] =
+                    $poSizeQty->where("mr_product_size_id", $item->id)->first()
+                        ->qty ?? null;
+                return $q;
+            });
+
+            //bom information
+            // $poBoms = PoBOM::with('category', 'item', 'supplier', 'article', 'materialColor')->where('po_id', $po->po_id)->get();
+
+            // bom and costing information;
+            $poBomNCosting = DB::table("mr_po_bom_costing_booking")
+                ->where("mr_po_bom_costing_booking.po_id", $id)
+                ->get();
+
+            $materialCategory = collect(item_category_by_id());
+            $catItem = collect(item_by_id());
+            $supplier = collect(supplier_by_id());
+            $article = collect(article_by_id());
+
+            if ($poBomNCosting != null) {
+                $poBomNCosting = $poBomNCosting->map(function ($item) use (
+                    $materialCategory,
+                    $catItem,
+                    $supplier,
+                    $article,
+                    $materialColor
+                ) {
+                    $q = collect($item)->toArray();
+                    $q["mcat_id"] =
+                        $materialCategory[$q["mr_material_category_mcat_id"]]
+                            ->mcat_id ?? "0";
+                    $q["mcat_name"] =
+                        $materialCategory[$q["mr_material_category_mcat_id"]]
+                            ->mcat_name ?? "";
+
+                    $q["item_name"] =
+                        $catItem[$q["mr_cat_item_id"]]->item_name ?? "";
+                    $q["item_code"] =
+                        $catItem[$q["mr_cat_item_id"]]->item_code ?? "";
+                    $q["dependent_on"] =
+                        $catItem[$q["mr_cat_item_id"]]->dependent_on ?? "";
+                    $q["mr_material_sub_cat_id"] =
+                        $catItem[$q["mr_cat_item_id"]]
+                            ->mr_material_sub_cat_id ?? "";
+                    $q["description"] =
+                        $catItem[$q["mr_cat_item_id"]]->description ?? "";
+                    $q["tab_index"] =
+                        $catItem[$q["mr_cat_item_id"]]->tab_index ?? "";
+
+                    $q["sup_id"] =
+                        $supplier[$q["mr_supplier_sup_id"]]->sup_id ?? "";
+                    $q["cnt_id"] =
+                        $supplier[$q["mr_supplier_sup_id"]]->cnt_id ?? "";
+                    $q["sup_name"] =
+                        $supplier[$q["mr_supplier_sup_id"]]->sup_name ?? "";
+                    $q["sup_address"] =
+                        $supplier[$q["mr_supplier_sup_id"]]->sup_address ?? "";
+                    $q["sup_type"] =
+                        $supplier[$q["mr_supplier_sup_id"]]->sup_type ?? "";
+                    $q["status"] =
+                        $supplier[$q["mr_supplier_sup_id"]]->status ?? "";
+                    $q["unit_id"] =
+                        $supplier[$q["mr_supplier_sup_id"]]->unit_id ?? "";
+
+                    $q["art_name"] =
+                        $article[$q["mr_article_id"]]->art_name ?? "";
+                    $q["composition"] =
+                        $article[$q["mr_article_id"]]->composition ?? "";
+                    $q["construction"] =
+                        $article[$q["mr_article_id"]]->construction ?? "";
+
+                    $q["clr_name"] =
+                        $materialColor[$q["clr_id"]]->clr_name ?? "";
+                    $q["clr_code"] =
+                        $materialColor[$q["clr_id"]]->clr_code ?? "";
+                    $q["clr_description"] =
+                        $materialColor[$q["clr_id"]]->clr_description ?? "";
+
+                    return $q;
+                });
+            }
+            $poBomCost = collect($poBomNCosting)->groupBy("mcat_name", true);
+            $poCatMcatFabs = $poBomNCosting->where(
+                "mr_material_category_mcat_id",
+                1
+            );
+            $poCatMcatSwings = $poBomNCosting->where(
+                "mr_material_category_mcat_id",
+                2
+            );
+            $poCatMcatFinishing = $poBomNCosting->where(
+                "mr_material_category_mcat_id",
+                3
+            );
+
+            $special_operations = DB::table("mr_po_operation_n_cost AS oc")
+                ->leftJoin(
+                    "mr_operation AS o",
+                    "oc.mr_operation_opr_id",
+                    "=",
+                    "o.opr_id"
+                )
+                ->where("oc.po_id", $id)
+                ->where("oc.opr_type", 2)
+                ->get();
+
+            $other_cost = MrPoBomOtherCosting::getOpIdWisePoOtherCosting($id);
+
+            $pdf = PDF::loadView("merch.po.lsa_sheet",compact(
+                "po",
+                "country",
+                "color",
+                "orderData",
+                "port",
+                "sizeQty",
+                "poCatMcatFabs",
+                "poCatMcatSwings",
+                "poCatMcatFinishing",
+                "special_operations",
+                "other_cost",
+                "styleImages",
+                "poBomCost"
+            ));
+            // return response()->json($orderData);
+            // return view("merch.po.lsa_sheet",compact(
+            //     "po",
+            //     "country",
+            //     "color",
+            //     "orderData",
+            //     "port",
+            //     "sizeQty",
+            //     "poCatMcatFabs",
+            //     "poCatMcatSwings",
+            //     "poCatMcatFinishing",
+            //     "special_operations",
+            //     "other_cost",
+            //     "styleImages",
+            //     "poBomCost"
+            // ));
+            return $pdf->stream( "lsa-sheet-" . $id . ".pdf" );
+        } catch (\Exception $e) {
+            return $e;
+            $data["type"] = "error";
+            $data["message"] = $e->getMessage();
+            return "error";
+        }
+    }
+
+    public function download_report_pdf1(int $id,Request $request)
+    {   
+        $type = $request['type'];
+        $sales = SalesContract::with("mr_buyer","mr_unit","approver", "buyer_contact")
+            ->where("id", $id)
+            ->first();
+
+        $pdf = PDF::loadView("merch.po.lsa_sheet",compact("sales") );
+        return $pdf->stream( "lsa-sheet-" . $id . ".pdf" );
+        // return view("merch.po.lsa_sheet");
+    }
+
     public function poSyn(Request $request)
     {
         return $this->poService->poFileReProcess($request);
@@ -1560,7 +1776,7 @@ class POController extends Controller
                 ->get();
 
             $other_cost = MrPoBomOtherCosting::getOpIdWisePoOtherCosting($id);
-
+                    
             return view(
                 "merch.po.po_profile",
                 compact(

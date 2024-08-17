@@ -288,6 +288,19 @@ export default {
                             }
                         },
                         {
+                            label: "LSA PO File",
+                            icon: "fa-file-text-o",
+                            target: "_blank",
+                            url: row => `merch/po-sheet/${row.po_id}`,
+                            disabled: row => {
+                                if (row.lsa_status == 'LSA') {
+                                    return false;
+                                } else {
+                                    return true;
+                                }
+                            }
+                        },
+                        {
                             label: "PO Sync",
                             icon: "fa-refresh",
                             action: this.poSyncAction,

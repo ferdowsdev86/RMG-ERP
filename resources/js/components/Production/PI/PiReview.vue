@@ -136,10 +136,10 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '100px',
-                    render: row => {
-                        const pi_no = row.pi_no.length > 20 ? row.pi_no.substring(0, 20) + '...' : row.pi_no;
-                        return `<a href="/merch/proforma_invoice/pi_report/${row.id}">${pi_no}</a>`;
-                    }
+                    // render: row => {
+                    //     const pi_no = row.pi_no.length > 20 ? row.pi_no.substring(0, 20) + '...' : row.pi_no;
+                    //     return `<a target="_blank" href="/merch/proforma_invoice/pi_report/${row.id}">${pi_no}</a>`;
+                    // }
                 },
                 {
                     title: "Booking No",
@@ -150,7 +150,7 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '85px',
-                    render: row => `<a href="/merch/order_po_booking/booking_report/${row.booking_no}">${row.booking_no}</a>`
+                    render: row => `<a target="_blank" href="/merch/order_po_booking/booking_report/${row.booking_no}">${row.booking_no}</a>`
                 },
                 // {
                 //     title: "Sales Contract No",
@@ -322,17 +322,19 @@ export default {
                     componentName: "action-button",
                     textAlign: 'center',
                     actions: [
-                        {
-                            label: "View PI",
-                            icon: "fa-eye",
-                            url: row => `merch/proforma_invoice/pi_report/${row.id}`,
-                            disabled: row => false
-                        },
+                        // {
+                        //     label: "View PI",
+                        //     icon: "fa-eye",
+                        //     url: row => `merch/proforma_invoice/pi_report/${row.id}`,
+                        //     disabled: row => false,
+                        //     target: '_blank',
+                        // },
                         {
                             label: "View Booking",
                             icon: "fa-eye",
                             url: row => `merch/order_po_booking/booking_report/${row.booking_no}`,
-                            disabled: row => row.booking_no == null ? true : false
+                            disabled: row => row.booking_no == null ? true : false,
+                            target: '_blank',
                         },
                         {
                             label: "PI Review",

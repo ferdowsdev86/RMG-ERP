@@ -706,7 +706,22 @@
                                           </a>
                                         </div>
                                       @endif
-
+                                      
+                                      @if($user->can('Journal Monitoring Report'))
+                                      <div class="col-md-4 pr-0">
+                                        <a href="{{ url('journal-monitoring-report') }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
+                                              <div class="feature-i iq-bg-success">
+                                                <i class="las la-sitemap"></i>
+                                              </div>
+                                              <div class="feature-icon">
+                                                  <h5>Journal Monitoring Report</h5>
+                                                  <p>Report</p>
+                                              </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                      @endif
 
                                     </div>
                                   </div>

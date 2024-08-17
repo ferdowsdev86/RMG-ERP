@@ -251,6 +251,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     });
 
+    Route::resource('roll-update', RollUpdateController::class)->only(['index', 'store']);
+
     Route::get('erp-stock', 'StockController@eprStock');
     Route::get('erp-inventory-stock', 'StockController@eprInventoryStock');
     Route::post('erp-inventory-stock', 'StockController@eprInventoryStock');
@@ -273,6 +275,10 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('details-from-inspection', 'GateIn2InventoryController@detailsFromInspection');
     Route::get('inspection-entry-from-gate-in-to-inventory', 'GateIn2InventoryController@inspectionEntry');
     Route::get('transfer-to-bin-without-stock', 'GateIn2InventoryController@transferToBinWithoutStock');
+
+    // roll wise
+    Route::get('order-wise-roll-info', 'GateIn2InventoryController@ordRoll');
+    Route::post('order-wise-roll-update', 'GateIn2InventoryController@ordRollUpdate');
 
     //setup
     Route::group(['prefix' => 'setup'], function () {

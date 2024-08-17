@@ -66,7 +66,7 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        // return $this->aqlBillCheck();
+        return $this->earnLeaveCarreyUpdate();
 
         // return $this->_convertPlanSMV2NewStyle2();
         // $d = $this->attSyn->ceilLineDeviceSyn();
@@ -3902,7 +3902,7 @@ class TestXYZController extends Controller
         // 
         $buyerId = 5; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
 
-        $start_date = '2024-06-01';
+        $start_date = '2024-07-01';
         // $end_date = '2023-09-30';
         $end_date = date('Y-m-t', strtotime($start_date));
         /*$start_date = '2023-09-26';
@@ -3916,7 +3916,7 @@ class TestXYZController extends Controller
         $associateIds = array_values(array_unique(array_column($data, 'associate_id')));
         // dd($associateIds);
         $basicInfo = DB::table('hr_as_basic_info')
-            ->select('as_id', 'associate_id', 'as_line_id')
+            ->select('as_id', 'associate_id', 'as_line_id', 'as_ot')
             ->whereIn('associate_id', $associateIds)
             ->get()
             ->keyBy('associate_id');
@@ -3941,9 +3941,9 @@ class TestXYZController extends Controller
         foreach ($dataSheet as $key => $daValue) {
             $associate_id = collect($daValue)->pluck('associate_id')->first();
             $basic = $basicInfo[$associate_id]??'';
-            
             $as_id = $basic->as_id;
             $line_id = $basic->as_line_id;
+            $otStatus = $basic->as_ot;
             foreach ($daValue as $key => $value) {
                 $value['in_date'] = date('Y-m-d', strtotime($value['in_date']));
                 $inDate = $value['in_date'];
@@ -3981,6 +3981,11 @@ class TestXYZController extends Controller
                     $value['hr_shift_code'] = $shift_code??'D';  // 2=C1, 3=THREEDA, 8=D
                 }
                 $shift_code = $value['hr_shift_code'];
+                if(strtolower($value['remarks']) == 'ot' && $otStatus == 1){
+                    $otHour = 8;
+                }else{
+                    $otHour = 0;
+                }
                 $insert[] = [
                     'as_id' => $as_id,
                     'in_date' => $inDate,
@@ -3989,7 +3994,7 @@ class TestXYZController extends Controller
                     'att_status' => $value['att_status'],
                     'remarks' => $value['remarks'],
                     'hr_shift_code' => $value['hr_shift_code'],
-                    'ot_hour' => 0,
+                    'ot_hour' => $otHour,
                     'late_status' => 0,
                     'line_id' => $line_id,
                     'additional_flag' => $additional_flag,
@@ -6549,6 +6554,85 @@ class TestXYZController extends Controller
         }
         return count($update);
         dd($update[0]);
+
+    }
+
+    public function earnLeaveCarreyUpdate($value='')
+    {
+        $data = [
+            '21M117406N',
+            '21F112483N',
+            '21F112555N',
+            '21F000594A',
+            '21F112665N',
+            '21F000597A',
+            '21F112689N',
+            '21F112694N',
+            '21F113026N',
+            '21F501742O',
+            '21F113528N',
+            '21F113559N',
+            '21F000615A',
+            '21F113571N',
+            '21G113825N',
+            '21H065240K',
+            '21H114479N',
+            '21H065244K',
+            '21H114516N',
+            '21H114528N',
+            '21H114561N',
+            '21H114571N',
+            '21H114706N',
+            '21H114709N',
+            '21H114793N',
+            '21H114796N',
+            '21H114801N',
+            '21H115201N',
+            '21H115204N',
+            '21H115211N',
+            '21H115214N',
+            '21J115586N',
+            '21J115622N',
+            '21J115647N',
+            '21J115661N',
+            '21J115682N',
+            '21J501982O',
+            '21J115777N',
+            '21K000673A',
+            '21K116214N',
+            '21K116262N',
+            '21K116383N',
+            '21L116610N',
+            '21L116664N',
+            '21L502088O',
+            '21L117089N'
+        ];
+
+        $getEarnLeave = DB::table('hr_earned_leave')
+            ->whereIn('associate_id', $data)
+            ->where('leave_year', '>', 2021)
+            ->get()
+            ->groupBy('associate_id', true)
+            ->map(function($q){
+                return $q->keyBy('leave_year');
+            });
+        foreach ($getEarnLeave as $key => $earn) {
+            // 2023 update
+            $pre22Bal = ($earn[2022]->carried + $earn[2022]->earned) - ($earn[2022]->enjoyed + $earn[2022]->paid);
+            $pre23Bal = ($pre22Bal + $earn[2023]->earned) - ($earn[2023]->enjoyed + $earn[2023]->paid);
+            DB::table('hr_earned_leave')
+                ->where('id', $earn[2023]->id)
+                ->update([
+                    'carried' => $pre22Bal
+                ]);
+            DB::table('hr_earned_leave')
+                ->where('id', $earn[2024]->id)
+                ->update([
+                    'carried' => $pre23Bal
+                ]);
+            dd($pre22Bal, $pre23Bal, $earn);
+        }
+        dd($getEarnLeave);
 
     }
 

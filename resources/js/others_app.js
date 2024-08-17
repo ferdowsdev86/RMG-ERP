@@ -25,6 +25,7 @@ Vue.use(Vuetify)
 
 require('./resources/compliance');
 require('./resources/billBooking');
+require('./resources/monitoring');
 require('./resources/machineInventory');
 require('./resources/indentTracking');
 require('./resources/industrial-engineering');

@@ -38,8 +38,11 @@
 
       }
       #po_no .vs__selected{
-    font-size: 10px !important;
-}
+         font-size: 10px !important;
+      }
+      .table thead th, .table thead td{
+         vertical-align: middle !important;
+      }
    </style>
 </head>
 

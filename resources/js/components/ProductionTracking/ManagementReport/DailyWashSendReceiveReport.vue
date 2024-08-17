@@ -31,12 +31,12 @@
                             label="hr_unit_short_name"
                             :reduce="unit => unit.hr_unit_id"
                             :filterable="false"
-                            :options="attributes.units.filter(item => [8,17].includes(parseInt(item.hr_unit_id)))"
+                            :options="attributes.units"
                             id="unit"
                             placeholder="Type to search unit ..."
                         >
                         </v-select>
-                        <label for="unit"> Unit</label>
+                        <label for="unit"> From Unit</label>
                     </div>
                 </div>
                 <div class="col pb-0" v-if="fields.type === 1">
@@ -46,12 +46,12 @@
                             label="hr_unit_short_name"
                             :reduce="unit => unit.hr_unit_id"
                             :filterable="false"
-                            :options="attributes.units.filter(item => [1,2,3].includes(parseInt(item.hr_unit_id)))"
+                            :options="attributes.units"
                             id="factory"
                             placeholder="Type to search factory ..."
                         >
                         </v-select>
-                        <label for="factory"> Factory</label>
+                        <label for="factory"> To Unit</label>
                     </div>
                 </div>
 

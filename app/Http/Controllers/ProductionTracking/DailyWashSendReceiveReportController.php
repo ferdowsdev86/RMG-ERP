@@ -14,6 +14,87 @@ class DailyWashSendReceiveReportController extends Controller
 {
     public function index()
     {
+        // header("Content-Type: application/xls");
+        // header("Content-Disposition: attachment; filename=po-wise-wash-balance-report.xls");
+        // header("Pragma: no-cache");
+        // header("Expires: 0");
+        // $colors = material_color_by_id();
+
+        // $washProductionOutData = DB::table('daily_productions as p')
+        //             ->join('mr_order_entry as o','p.order_id', 'o.order_id')
+        //             ->join('mr_style as s','p.stl_id', 's.stl_id')
+        //             ->join('mr_purchase_order as po','p.po_id', 'po.po_id')
+        //             ->join('mr_buyer as b','o.mr_buyer_b_id', 'b.b_id')
+        //             ->select('b.b_id','b.b_shortname as buyer','s.stl_no','p.stl_id','o.order_code','p.order_id','p.po_id',
+        //             'po.po_no','p.hr_unit_id','p.clr_id','p.clr_qty',DB::raw("SUM(p.prod_qty) as prod_qty"),DB::raw("SUM(p.rewash_qty) as rewash_qty"),
+        //             DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id) as group_key"))
+        //             ->where('p.prod_unit_id', 2)
+        //             ->where('p.status', 'Out')
+        //             ->where('p.mr_operation_type_id', 9)
+        //             ->orderBy('b.b_id','asc')
+        //             ->groupBy('group_key')
+        //             ->get()->keyBy('group_key');
+
+        // $washProductionInData = collect(DB::table('daily_productions as p')
+        // ->join('mr_order_entry as o','p.order_id', 'o.order_id')
+        // ->join('mr_style as s','p.stl_id', 's.stl_id')
+        // ->join('mr_purchase_order as po','p.po_id', 'po.po_id')
+        // ->join('mr_buyer as b','o.mr_buyer_b_id', 'b.b_id')
+        // ->select('b.b_id','b.b_shortname as buyer','s.stl_no','p.stl_id','o.order_code','p.order_id','p.po_id',
+        // 'po.po_no','p.hr_unit_id','p.clr_id','p.clr_qty',DB::raw("SUM(p.prod_qty) as prod_qty"),DB::raw("SUM(p.rewash_qty) as rewash_qty"),
+        // DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id) as group_key"))
+        // ->where('p.prod_unit_id', 2)
+        // ->where('p.status', 'In')
+        // ->where('p.mr_operation_type_id', 9)
+        // ->orderBy('b.b_id','asc')
+        // ->groupBy('group_key')
+        //             ->get())->map(function($q) use ($colors,$washProductionOutData){
+
+        //                 $clr_name = isset($colors[$q->clr_id]) ? ($q->b_id == 68 ? $colors[$q->clr_id]->clr_name.(!empty($colors[$q->clr_id]->clr_addt_name) ? ' | '.$colors[$q->clr_id]->clr_addt_name : '') : $colors[$q->clr_id]->clr_name) : null;
+
+        //                 $po = (Object)[];
+        //                 $po->buyer = $q->buyer;
+        //                 $po->stl_no = $q->stl_no;
+        //                 $po->order_code = $q->order_code;
+        //                 $po->po_no = $q->po_no;
+        //                 $po->clr_name = $clr_name;
+        //                 $po->po_qty = $q->clr_qty;
+        //                 $po->in_qty = $q->prod_qty - $q->rewash_qty;
+        //                 $po->out_qty = isset($washProductionOutData[$q->group_key]) ? ($washProductionOutData[$q->group_key]->prod_qty - $washProductionOutData[$q->group_key]->rewash_qty) : 0;
+        //                 $po->balance = $po->in_qty - $po->out_qty;
+        //                 return $po;
+        //             });
+        // $table = '<table border="1">
+        // <thead>
+        // <tr>
+        // <th>Buyer</th>
+        // <th>Style</th>
+        // <th>Order Code</th>
+        // <th>PO No</th>
+        // <th>Color</th>
+        // <th>Color Qty</th>
+        // <th>Wash In Qty</th>
+        // <th>Wash Out Qty</th>
+        // <th>Wash Balance Qty</th>
+        // </tr>
+        // </thead>
+        // <tbody>';
+        // foreach ($washProductionInData as $key => $value) {
+        //     $table .= '<tr><td>'.$value->buyer.'</td>
+        //     <td>'.$value->stl_no.'</td>
+        //     <td>'.$value->order_code.'</td>
+        //     <td style="mso-number-format:\'@\';">'.$value->po_no.'</td>
+        //     <td>'.$value->clr_name.'</td>
+        //     <td>'.$value->po_qty.'</td>
+        //     <td>'.$value->in_qty.'</td>
+        //     <td>'.$value->out_qty.'</td>
+        //     <td>'.$value->balance.'</td></tr>';
+        // }
+        // $table .= '</tbody>
+        // </table>';
+        // return $table;
+        // // exit;
+        // ///////
         $data['units'] = Unit::select('hr_unit_id','hr_unit_name','hr_unit_short_name')->whereIn('hr_unit_id',[1,2,3,8,17])->get();
         $data['buyers'] = DB::table('mr_buyer')->select('b_id','b_shortname')->get();
         $data['current_date'] = date('Y-m-d',strtotime('-1 day'));
@@ -44,10 +125,7 @@ class DailyWashSendReceiveReportController extends Controller
                         $q->where('p.prod_unit_id', $request->unit_id);
                     })
                     ->when($request->factory_id, function($q) use ($request){
-                        $q->where('p.hr_unit_id', $request->factory_id);
-                    })
-                    ->when($start_date && $end_date, function($q) use ($start_date,$end_date){
-                        $q->whereBetween('p.prod_date', [$start_date,$end_date]);
+                        $q->where('p.wash_send_unit_id', $request->factory_id);
                     })
                     ->when($request->buyer_id, function($q) use ($request){
                         $q->where('o.mr_buyer_b_id',$request->buyer_id);
@@ -153,7 +231,7 @@ class DailyWashSendReceiveReportController extends Controller
                     $q->balance_qty = $q->total_rcvd_qty - $q->total_dlvrd_qty;
                     $q->wash_type = isset($washCategories[$q->stl_id]) ? implode(', ',collect($washCategories[$q->stl_id])->pluck('category_name')->unique()->all()) : null;
 
-                    if($q->status == 1 && $q->balance_qty > 0)
+                    if($q->status == 1 && $q->balance_qty >= 0)
                     {
                         return $q;
                     }

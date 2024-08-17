@@ -1065,7 +1065,7 @@ class GateIn2InventoryController extends Controller
                 $inventoryQuery->whereNull('inv.clr_id');
             }
             if($request->art_id > 0){
-                $inventoryQuery->where('inv.art_id', $request->art_id);
+                $inventoryQuery->where('fab.art_id', $request->art_id);
             }else{
                 $inventoryQuery->whereNull('inv.art_id');
             }
@@ -1105,11 +1105,30 @@ class GateIn2InventoryController extends Controller
             if(!isset($getInventory['leftover'])){
                 $getInventory['leftover'] = [];
             }
-            // dd($getInventory);
+            $getSummary = collect($getInventory)->map(function($q){
+                return [
+                    'total_qty' => collect($q)->sum('qty')??0,
+                    'total_remaining_qty' => collect($q)->sum('remaining_qty')??0,
+                ];
+            });
+            
             $data['values'] = $getInventory;
+            $data['summary'] = $getSummary;
             // $data['fields'] = $request->all();
             $data['type'] = 'success';
         } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function ordRollUpdate(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            dd($request->all());
+        } catch (\Exception $e) {
+
             $data['message'] = $e->getMessage();
         }
         return response()->json($data);

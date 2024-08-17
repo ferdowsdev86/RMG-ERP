@@ -73,11 +73,6 @@
                                         <th rowspan="2">GRN Rerefence No</th>
                                         <th colspan="2">Journal Code</th>
                                     </tr>
-
-                                    <tr class="text-center">
-                                        <th>GRN</th>
-                                        <th>Bill</th>
-                                    </tr>
                                 </thead>
                                 <tbody>
                                     <tr v-if="loading">

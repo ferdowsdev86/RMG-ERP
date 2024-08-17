@@ -2385,7 +2385,7 @@ if(!function_exists('po_by_id')){
     function po_by_id()
     {
         return Cache::remember('pos', config('cache.ttl.day'), function () {
-            return DB::table('mr_purchase_order as po')->select('po.po_id', 'po.po_no', 'po.po_ex_fty')->get()->keyBy('po_id')->map(function($a) {
+            return DB::table('mr_purchase_order as po')->select('po.po_id', 'po.po_no', 'po.po_ex_fty', 'po.mr_order_entry_order_id as order_id')->get()->keyBy('po_id')->map(function($a) {
                 return collect($a)->toArray();
             })->toArray();
         });

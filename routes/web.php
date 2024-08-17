@@ -38,6 +38,29 @@ Auth::routes();
 // need to modify this routes
 // Route::get('hr/payroll/promotion-jobs', 'Hr\Recruitment\BenefitController@promotionJobs');
 // Route::get('hr/payroll/increment-jobs', 'Hr\Recruitment\BenefitController@incrementJobs');
+Route::get('journal-monitoring-report', 'ReportController@journal_monitoring');
+
+Route::get('amendment-monitoring', 'ReportController@amendment_monitoring');
+Route::get('amendment-monitoring/{from}/{to}', 'ReportController@amendment_monitoring');
+
+Route::get('consignment-monitoring', 'ReportController@consignment_monitoring');
+Route::get('consignment-monitoring/{from}/{to}', 'ReportController@consignment_monitoring');
+
+Route::get('import-payment-monitoring', 'ReportController@import_payment_monitoring');
+Route::get('import-payment-monitoring/{from}/{to}', 'ReportController@import_payment_monitoring');
+
+Route::get('export-receivable', 'ReportController@export_receivable_monitoring');
+Route::get('export-receivable/{from}/{to}', 'ReportController@export_receivable_monitoring');
+
+Route::get('export-payment-receive', 'ReportController@export_payment_receive_monitoring');
+Route::get('export-payment-receive/{from}/{to}', 'ReportController@export_payment_receive_monitoring');
+
+Route::get('export-discount-monitoring', 'ReportController@export_discount_monitoring');
+Route::get('export-discount-monitoring/{from}/{to}', 'ReportController@export_discount_monitoring');
+
+Route::get('local-purchase-monitoring', 'ReportController@local_purchase_monitoring');
+Route::get('local-purchase-monitoring/{from}/{to}', 'ReportController@local_purchase_monitoring');
+
 Route::get('hr/payroll/earn-leave-job', 'Hr\Payroll\BenefitsCalculationController@leaveJobs');
 
 Route::get('rtp', [HourlyProductionStatusController::class,'rtpIndex']);

@@ -259,8 +259,22 @@
                                                                         {{ numberFormat(data.inventory_qty, 2, '.', ',') }}
                                                                     </p>
                                                                 </td>
-                                                                <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Stock')).isVisible">{{ numberFormat(data.stock_qty, 2, '.', ',') }}</td>
-                                                                <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Leftover')).isVisible">{{ numberFormat(data.leftover, 2, '.', ',') }}</td>
+                                                                <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Stock')).isVisible">
+                                                                    <a @click="getRollInfo(data, '2', 'stock')" v-if="data.stock_qty.length > 0" class="hover-text-primary">
+                                                                        {{ numberFormat(data.stock_qty, 2, '.', ',') }}
+                                                                    </a>
+                                                                    <p v-else>
+                                                                        {{ numberFormat(data.stock_qty, 2, '.', ',') }}
+                                                                    </p>
+                                                                </td>
+                                                                <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Leftover')).isVisible">
+                                                                    <a @click="getRollInfo(data, '3', 'leftover')" v-if="data.leftover.length > 0" class="hover-text-primary">
+                                                                        {{ numberFormat(data.leftover, 2, '.', ',') }}
+                                                                    </a>
+                                                                    <p v-else>
+                                                                        {{ numberFormat(data.leftover, 2, '.', ',') }}
+                                                                    </p>
+                                                                </td>
                                                             </tr>
                                                         </template>
                                                         <tr v-else>
@@ -411,7 +425,7 @@
             @hideModal="fabricInspectionModal = false; modalClose(); getReport('web', 1, true)" :unit="fields.unit" />
 
         <!-- roll modal -->
-        <div class="modal right fade" id="right_modal_common" role="dialog" aria-labelledby="right_modal_common">
+        <div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common" data-backdrop="false"  aria-hidden="true">
           <div class="modal-dialog modal-lg right-modal-width" role="document" >
             <div class="modal-content">
                 <div class="modal-header">
@@ -476,9 +490,9 @@
                                                 <table class="table table-bordered table-hover table-fixed table-head item-table-head">
                                                     <thead>
                                                         <tr>
-                                                            <th class="bg-primary text-white" style="vertical-align: middle;" width="2%"> &nbsp; &nbsp; </th>
+                                                            <!-- <th class="bg-primary text-white" style="vertical-align: middle;" width="2%"> &nbsp; &nbsp; </th> -->
+                                                            <th colspan="2" class="bg-primary text-white" style="vertical-align: middle;" width="10%">Factory Roll</th>
                                                             <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Sup Roll</th>
-                                                            <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Factory Roll</th>
                                                             <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Lot</th>
                                                             <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Width</th>
                                                             <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Shrinkage</th>
@@ -493,35 +507,68 @@
                                                             <td colspan="2"> 
                                                                 <h4 class="capitalize">{{ tab_active }}</h4> 
                                                             </td>
-                                                            <td colspan="6">
-                                                                <!-- <div class="add_item_new">
+                                                            <td colspan="5">
+                                                                <div class="add_item_new">
                                                                     <button class="btn btn-xs btn-outline-success" @click="addNewRoll"><i class="ace-icon fa fa-plus f-16"></i> Add New</button>
                                                                 </div>
 
-                                                                <div class="check_section_item" v-if="area_check">
-                                                                    <button class="btn btn-xs btn-outline-danger"><i class="las la-trash f-16"></i> Delete Roll</button>
-                                                                    <button class="btn btn-xs btn-outline-primary"><i class="las la-copy f-16"></i> Copy Roll</button>
-                                                                </div> -->
+                                                                <div class="check_section_item" v-if="typeof area_check[tab_active] != 'undefined' && area_check[tab_active].data.length > 0">
+                                                                    <button v-if="tab_active !== 'inventory'" class="btn btn-xs btn-outline-success" @click="(async ()=>{ await onClickMoveRoll('inventory', '1') })"><i class="las la-arrows-alt f-16"></i> Move to Inventory</button>
+                                                                    <button v-if="tab_active !== 'stock'" class="btn btn-xs btn-outline-primary" @click="(async ()=>{ await onClickMoveRoll('stock', '2') })"><i class="las la-arrows-alt f-16"></i> Move to Stock</button>
+                                                                    <button v-if="tab_active !== 'leftover'" class="btn btn-xs btn-outline-danger" @click="(async ()=>{ await onClickMoveRoll('leftover', '3') })"><i class="las la-arrows-alt f-16"></i> Move to LeftOver</button>
+                                                                </div>
                                                             </td>
                                                             
-                                                            <td class="text-left fwb">
-                                                                <b v-if="tab_active == 'inventory'">{{ roll_info.fields.inventory_qty }}</b>
-                                                                <b v-else-if="tab_active == 'stock'">{{ roll_info.fields.stock_qty }}</b>
-                                                                <b v-else-if="tab_active == 'leftover'">{{ roll_info.fields.leftover }}</b>
+                                                            <td v-if="typeof roll_info.summary[tab_active] != 'undefined'" class="text-left fwb">
+                                                                {{ roll_info.summary[tab_active].total_qty }}
+                                                            </td>
+                                                            <td v-if="typeof roll_info.summary[tab_active] != 'undefined'" class="text-left fwb">
+                                                                {{ roll_info.summary[tab_active].total_remaining_qty }}
                                                             </td>
                                                         </tr>
-                                                        <tr v-for="(roll) in roll_info.data[tab_active]">
-                                                            <td class="">
-                                                                
+                                                        <tr v-for="(roll, k) in roll_info.data[tab_active]">
+                                                            <td class="text-center">
+                                                                <div v-if="roll.id != null" class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                                  <input type="checkbox" class="custom-control-input" :id="tab_active+'-'+roll.id+'-'+k" v-model="area_check[tab_active].data" :value="roll">
+                                                                  <label class="custom-control-label" :for="tab_active+'-'+roll.id+'-'+k"></label>
+                                                               </div>
                                                             </td>
-                                                            <td>{{ roll.sup_roll_no }}</td>
-                                                            <td>{{ roll.roll }}</td>
-                                                            <td>{{ roll.lot_no }}</td>
-                                                            <td>{{ roll.width }}</td>
-                                                            <td>{{ roll.shrinkage_group }}</td>
-                                                            <td>{{ roll.shade }}</td>
-                                                            <td>{{ roll.qty }}</td>
-                                                            <td>{{ roll.remaining_qty }}</td>
+                                                            <td>
+                                                                <input v-if="roll.id == null" type="text" class="form-control" v-model="roll.roll">
+                                                                <p v-else>
+                                                                    {{ roll.roll }}
+                                                                </p>
+                                                            </td>
+                                                            <td>
+                                                                <input v-if="roll.id == null" type="text" class="form-control" v-model="roll.sup_roll_no">
+                                                                <p v-else>
+                                                                    {{ roll.sup_roll_no }}
+                                                                </p>
+                                                            </td>
+                                                            <td>
+                                                                <input v-if="roll.id == null" type="text" class="form-control" v-model="roll.lot_no">
+                                                                <p v-else>
+                                                                    {{ roll.lot_no }}
+                                                                </p>
+                                                            </td>
+                                                            <td>
+                                                                <input type="text" class="form-control" v-model="roll.width">
+                                                            </td>
+                                                            <td>
+                                                                <input type="number" class="form-control" v-model="roll.shrinkage_group">
+                                                            </td>
+                                                            <td>
+                                                                <input type="text" class="form-control" v-model="roll.shade" >
+                                                            </td>
+                                                            <td>
+                                                                <input v-if="roll.id == null" type="number" class="form-control" v-model="roll.qty" @input="roll.remaining_qty = roll.qty, calculateRollTotal(tab_active)">
+                                                                <p v-else>
+                                                                    {{ roll.qty }}
+                                                                </p>
+                                                            </td>
+                                                            <td>
+                                                                <input type="number" class="form-control" v-model="roll.remaining_qty" @input="calculateRollTotal(tab_active)">
+                                                            </td>
                                                         </tr>
                                                         <tr v-if="typeof roll_info.data[tab_active] != 'undefined' && roll_info.data[tab_active].length === 0">
                                                             <td :colspan="9" class="text-center">
@@ -553,10 +600,10 @@
                     </div>
                   <div class="inner_buttons">
 
-                    <!-- <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" @click="selectedOk">
+                    <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" @click="updateRollInfo">
                      <i class="las la-check"></i> Done
                     </button>
-                    <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"><i class="las la-times"></i> Cancel </a> -->
+                    <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"><i class="las la-times"></i> Cancel </a>
 
                   </div>
                 </div>
@@ -577,17 +624,32 @@
         components: { Pagination, FabricInspectionDetails },
         data() {
             return {
+                url: window.location.origin,
                 loading: false,
                 roll_info:{
                     loading: false,
                     fields:{},
-                    data:[]
+                    data:[],
+                    summary:{}
                 },
                 tableData: [],
                 summary: null,
                 prev_request: null,
                 tab_active:'',
-                area_check: false,
+                area_check:{
+                    inventory:{
+                        check: false,
+                        data:[]
+                    },
+                    stock:{
+                        check: false,
+                        data:[]
+                    },
+                    leftover:{
+                        check: false,
+                        data:[]
+                    },
+                },
                 fields: {
                     category: null,
                     unit: null,
@@ -625,12 +687,12 @@
                     order_id: '',
                     qty: 0,
                     remaining_qty: 0,
-                    roll: 0,
+                    roll: null,
                     roll_stage: '',
                     shade: '',
                     shrinkage_group: '',
                     stage_name: '',
-                    sup_roll_no: '',
+                    sup_roll_no: null,
                     width: '',
                 },
                 availableColumn: [
@@ -811,6 +873,7 @@
                 
             },
             async getRollInfo(data, type, category){
+                this.resetRoll();
                 $("#right_modal_common").modal('show');
                 this.roll_info.loading = true;
                 this.roll_info.fields = data;
@@ -819,8 +882,8 @@
                 this.setEmptyRoll(data);
                 await http.get("/store_inventory/order-wise-roll-info", { params: data }).then(res => {
                     if(res.data.type === 'success'){
-                        
                         this.roll_info.data = res.data.values;
+                        this.roll_info.summary = res.data.summary;
                         this.roll_info.loading = false;
                     }else{
                         $.notify(res.data.message, res.data.type)
@@ -829,7 +892,15 @@
             },
             addNewRoll(){
                 let roll = JSON.parse(JSON.stringify(this.emptyRoll));
-                
+                if(this.tab_active == 'inventory'){
+                    roll.roll_stage = '1';
+                }else if(this.tab_active == 'stock'){
+                    roll.roll_stage = '2';
+                }else{
+                    roll.roll_stage = '3';
+                }
+                roll.stage_name = this.tab_active;
+                this.roll_info.data[this.tab_active].push(roll);
             },
             setEmptyRoll(data){
                 this.emptyRoll.art_id = data.art_id;
@@ -839,6 +910,59 @@
                 this.emptyRoll.item_id = data.item_id;
                 this.emptyRoll.item_name = data.item_name;
                 this.emptyRoll.order_id = data.order_id;
+            },
+            onChangeCheck(){
+                if(this.area_check[this.tab_active].data.length > 0){
+                    this.area_check[this.tab_active].check = true;
+                }else{
+                    this.area_check[this.tab_active].check = false;
+                }
+            },
+            onClickMoveRoll(stage, position){
+                $('.app-loader').show();
+                let self = this;
+                self.area_check[self.tab_active].data.map(function(value) {
+                    value.roll_stage = position;
+                    value.stage_name = stage;
+                    // move
+                    self.roll_info.data[stage].push(value);
+                    // remove
+                    let idx = self.roll_info.data[self.tab_active].indexOf(value);
+                    if (idx > -1) {
+                        self.roll_info.data[self.tab_active].splice(idx, 1);
+                    }
+                });
+                self.area_check[self.tab_active].data = [];
+                this.calculateRollTotal(self.tab_active);
+                this.calculateRollTotal(stage);
+                $('.app-loader').hide();
+            },
+            calculateRollTotal(stage){
+                let self = this;
+                let totalQty = 0;
+                let totalRemainingQty = 0;
+                self.roll_info.data[stage].map(function(roll) {
+                    totalQty += parseFloat(roll.qty) > 0?parseFloat(roll.qty):0;
+                    totalRemainingQty += parseFloat(roll.remaining_qty) > 0?parseFloat(roll.remaining_qty):0;
+                });
+                self.roll_info.summary[stage].total_qty = totalQty;
+                self.roll_info.summary[stage].total_remaining_qty = totalRemainingQty;
+            },
+            async updateRollInfo(){
+                $('.app-loader').show();
+                console.log(this.roll_info);
+                await axios.post(this.url+'/store_inventory/order-wise-roll-update', this.roll_info)
+                .then(response => {
+                    console.log(response.data)
+                });
+            },
+            resetRoll(){
+                this.area_check.inventory.check = true;
+                this.area_check.inventory.data = [];
+                this.area_check.stock.check = true;
+                this.area_check.stock.data = [];
+                this.area_check.leftover.check = true;
+                this.area_check.leftover.data = [];
             }
         },
     };

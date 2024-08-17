@@ -276,6 +276,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     // roll wise
     Route::get('order-wise-roll-info', 'GateIn2InventoryController@ordRoll');
+    Route::post('order-wise-roll-update', 'GateIn2InventoryController@ordRollUpdate');
 
     //setup
     Route::group(['prefix' => 'setup'], function () {

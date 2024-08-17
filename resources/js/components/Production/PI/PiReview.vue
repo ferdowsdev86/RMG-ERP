@@ -136,10 +136,10 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '100px',
-                    render: row => {
-                        const pi_no = row.pi_no.length > 20 ? row.pi_no.substring(0, 20) + '...' : row.pi_no;
-                        return `<a target="_blank" href="/merch/proforma_invoice/pi_report/${row.id}">${pi_no}</a>`;
-                    }
+                    // render: row => {
+                    //     const pi_no = row.pi_no.length > 20 ? row.pi_no.substring(0, 20) + '...' : row.pi_no;
+                    //     return `<a target="_blank" href="/merch/proforma_invoice/pi_report/${row.id}">${pi_no}</a>`;
+                    // }
                 },
                 {
                     title: "Booking No",
@@ -322,13 +322,13 @@ export default {
                     componentName: "action-button",
                     textAlign: 'center',
                     actions: [
-                        {
-                            label: "View PI",
-                            icon: "fa-eye",
-                            url: row => `merch/proforma_invoice/pi_report/${row.id}`,
-                            disabled: row => false,
-                            target: '_blank',
-                        },
+                        // {
+                        //     label: "View PI",
+                        //     icon: "fa-eye",
+                        //     url: row => `merch/proforma_invoice/pi_report/${row.id}`,
+                        //     disabled: row => false,
+                        //     target: '_blank',
+                        // },
                         {
                             label: "View Booking",
                             icon: "fa-eye",

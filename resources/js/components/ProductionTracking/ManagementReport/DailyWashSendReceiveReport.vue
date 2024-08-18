@@ -138,7 +138,7 @@
                                                                 <b>Date: {{dateFormat(fields.production_date)}}</b>
                                                             </td>
                                                             <td style="width:25%;text-align: right;">
-                                                                <template v-if="fields.type === 1" >
+                                                                <!-- <template v-if="fields.type === 1" >
                                                                     <template v-if="!editReport">
                                                                         <button type="button" class="btn btn-sm btn-info mr-2" @click="editReport = !editReport"><i class="fa fa-edit" aria-hidden="true"></i> Edit</button>
                                                                     </template>
@@ -151,7 +151,7 @@
                                                                         <button type="button" class="btn btn-sm btn-danger mr-2" @click="editReport = !editReport"><i class="fa fa-window-close-o" aria-hidden="true"></i> Cancel</button>
 
                                                                     </template>
-                                                                </template>
+                                                                </template> -->
 
 
 
@@ -174,16 +174,16 @@
                                                                 <th style="white-space: nowrap;font-size: 10px;">Color</th>
                                                                 <th style="white-space: nowrap;font-size: 10px;">Order Qty</th>
                                                                 <th style="white-space: nowrap;font-size: 10px;">Wash Type</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Prev. Rcv.</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">{{ ([1,2,3]).includes(parseInt(fields.unit_id)) ? 'Prev. Send' : 'Prev. Rcv.' }}</th>
                                                                 <th style="white-space: nowrap;font-size: 10px;" v-if="editReport">Act. Rcv.</th>
                                                                 <th style="white-space: nowrap;font-size: 10px;" v-if="editReport">Adj. Rcv.</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Day Rcv.</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Total Rcv.</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Prev. Delv.</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">{{ ([1,2,3]).includes(parseInt(fields.unit_id)) ? 'Day Send' : 'Day Rcv.' }}</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Total {{ ([1,2,3]).includes(parseInt(fields.unit_id)) ? 'Send' : 'Rcv.' }}</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">{{ ([1,2,3]).includes(parseInt(fields.unit_id)) ? 'Prev. Rcv.' : 'Prev. Delv.' }}</th>
                                                                 <th style="white-space: nowrap;font-size: 10px;" v-if="editReport">Act. Delv.</th>
                                                                 <th style="white-space: nowrap;font-size: 10px;" v-if="editReport">Adj. Delv.</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Day Delv.</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Total Delv.</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">{{ ([1,2,3]).includes(parseInt(fields.unit_id)) ? 'Day Rcv.' : 'Day Delv.' }}</th>
+                                                                <th style="white-space: nowrap;font-size: 10px;">Total {{ ([1,2,3]).includes(parseInt(fields.unit_id)) ? 'Rcv.' : 'Delv.' }}</th>
                                                                 <th style="white-space: nowrap;font-size: 10px;">Balance</th>
                                                                 <th style="white-space: nowrap;font-size: 10px;">Shipment Date</th>
                                                                 <th style="white-space: nowrap;font-size: 10px;" v-if="editReport">

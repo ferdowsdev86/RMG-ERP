@@ -283,6 +283,7 @@ class DailyWashSendReceiveReportController extends Controller
                     $data['type'] = $request->type;
                     $data['date'] = $production_date;
                     $data['unit'] = $units[$request->unit_id]->hr_unit_name ?? null;
+                    $data['unit_id'] = $request->unit_id;
                     $filename = ($request->type == 1 ? 'Wash-Daily-In-House-Received-Delivery-' : 'Wash-Sub-Contract-Daily-Received-Delivery-').date('d_m_y',strtotime($production_date));
                     $filename .= '.xlsx';
                     return Excel::download(new WashReceivedDeliveredReportExcel($data, 'report_builder'), $filename);

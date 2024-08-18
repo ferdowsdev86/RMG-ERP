@@ -42,6 +42,9 @@ http.interceptors.response.use(
                 window.location.reload();
             }, 3000);
         }
+        if (error.response && error.response.status == 500) {
+            $.notify(error.response.data.message, 'error');
+        }
         return Promise.reject(error);
     }
 );

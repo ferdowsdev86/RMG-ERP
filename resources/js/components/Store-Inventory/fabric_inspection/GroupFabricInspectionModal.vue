@@ -1220,7 +1220,7 @@ export default {
             });
             if (counter === 0) {
                 self.btnLoader = true;
-                axios.post("/store_inventory/inspection/fabric-inspection-bulk-store-by-grp", { inspection_data: this.inspection_data, shrinkage_sheet: this.data.inspection_data[0].shrinkage_sheet, rows: this.checked_rows })
+                axios.post("/store_inventory/inspection/fabric-inspection-bulk-store-by-grp", { inspection_data: this.inspection_data, shrinkage_sheet: this.shrinkage_sheet, rows: this.checked_rows })
                     .then(function (response) {
                         $.notify(response.data.message, response.data.type);
                         self.btnLoader = false;

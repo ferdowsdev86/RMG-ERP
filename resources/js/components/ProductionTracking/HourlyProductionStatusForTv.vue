@@ -234,7 +234,7 @@ export default {
                 fields: {
                     unit_id: null,
                     floor_id: null,
-                    opr_id: 2,
+                    opr_id: null,
                     production_date: "",
                     columns:[
                         {'sl':1,'name':'line_no'},{'sl':2,'name':'daily_target','label':'daily_target'},{'sl':3,'name':'production_hours','label':'working_hour'},{'sl':4,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':5,'name':'current_target','label':'required_target'},{'sl':29,'name':'total_prod','label':'total_prod'},{'sl':30,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':31,'name':'balance_prod','label':'balance_prod'}
@@ -306,6 +306,7 @@ export default {
                 totalBalanceProduction: 0,
                 totalTargetQty: 0,
                 sync: false,
+                floorCount: 0,
             };
         },
         computed: {
@@ -584,7 +585,7 @@ export default {
             if (this.tableData == undefined) {
                 this.tableData = [];
             }
-            this.syncWithServer();
+            // this.syncWithServer();
         },
         methods: {
             syncWithServer() {
@@ -782,18 +783,20 @@ export default {
                 return i + "th";
             },
             filter() {
-
-                this.isAllReport = null;
-                this.displayBackFlag = false;
-                if(!this.backgroundFetch){
-                    this.loading = true;
-                }
-                const query = $.param(this.fields);
-                if (this.fields.unit_id === null) {
+                
+                if (this.floorCount == 0) {
+                    $.notify("No record found!", 'warning');
+                } else if (this.fields.unit_id === null) {
                     $.notify("Please Select Unit", "error");
                 } else if (this.fields.floor_id === null) {
                     $.notify("Please Select Floor", "error");
                 } else {
+                    this.isAllReport = null;
+                    this.displayBackFlag = false;
+                    if(!this.backgroundFetch){
+                        this.loading = true;
+                    }
+                    const query = $.param(this.fields);
 
                     axios
                     .post(this.url + "/production-tracking/hourly-production-status", this.fields)
@@ -1107,6 +1110,7 @@ export default {
                     axios
                         .get(`${this.url}/production-tracking/date-wise-floors?unit_id=${unit_id}&production_date=${production_date}&operation=${opr_id}`)
                         .then((response) => {
+                            this.floorCount = response.data.length;
                             this.floors = response.data;
                             this.floors.unshift({
                                 hr_floor_id: 'all',

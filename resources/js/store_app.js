@@ -49,6 +49,8 @@ require('./resources/store_inventory');
 // Datatable Core Component
 require('./resources/datatable');
 
+Vue.component('roll-details', require('./components/Store-Inventory/RollDetails.vue').default);
+
 const app = new Vue({
     el: '#app',
     http: {

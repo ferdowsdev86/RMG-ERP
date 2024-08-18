@@ -266,6 +266,56 @@ class RollUpdateController extends Controller
 
             return  response()->json(['status' => 'error', 'message' => $ex->getMessage()], 400);
         }
-        
+    }
+
+    public function rollDetails(Request $request)
+    {
+        try {
+            if (!$request->has('roll_no')) {
+                throw new UserDisplayableException('Roll no required!');
+            }
+
+            if (strlen($request->roll_no) == 0) {
+                throw new UserDisplayableException('Valid roll no required!');
+            }
+
+            $roll = DB::table('mbm_store_inventory.st_inspection_fabric as f')
+                        ->select(
+                        'f.sup_roll_no', 'f.shrinkage_group', 'f.shade', 'f.roll_no', 'f.inv_width', 'f.act_width', 'f.lot_no', 'f.inv_yds', 'f.inv_mtr', 'f.act_yds', 'f.before_wash_width', 'f.before_wash_length', 'f.length_1', 'f.length_2', 'f.length_3', 'f.width_1', 'f.width_2', 'f.width_3', 'f.avg_length', 'f.avg_width', 'f.shrinkage_length', 'f.shrinkage_width',
+                        DB::raw("CASE WHEN f.inspection_status = 0 THEN 'Not Complete' WHEN f.inspection_status = 1 THEN 'Complete' END as inspection_status"), 'f.clr_id', 'f.total_point', 'f.avg_point', 'f.fabric_length', 'f.inspection_date', 'f.total_first_pt', 'f.total_second_pt', 'f.total_third_pt', 'f.total_fourth_pt', 'f.stl_id', 'f.order_id', 'f.po_id', 'f.cutable_witdh', 'f.roll_no_year_month', 'f.roll_no_unique', 'f.inspection_entry_status', 'f.clr_name', 'f.reference_clr_id', 'f.reference_clr_code',
+                        'f.avg_shrinkage_length', 'f.avg_shrinkage_width', 'f.binable', 'f.after_clr_group_id', 'f.after_clr_group_name', 'f.after_clr_group_code', 'f.art_id')
+                        ->where('f.roll_no', $request->roll_no)
+                        ->orderBy('f.roll_no', 'ASC')
+                        ->first();
+
+            if (is_null($roll)) {
+                throw new UserDisplayableException('No roll found');
+            }
+
+            $colors = material_color_by_id();
+            $styles = collect(style_by_id())->keyBy('stl_id');
+            $orders = collect(order_by_id())->keyBy('order_id');
+            $pos = collect(po_by_id())->keyBy('po_id');
+            $articles = article_by_id();
+
+            $rollOnInventory = DB::table('mbm_store_inventory.st_inventory as i')->select('i.roll', 'i.qty', 'i.remaining_qty')->where('roll', $request->roll_no)->first();
+
+            $roll->style = !is_null($roll->stl_id) && isset($styles[$roll->stl_id]) ? $styles[$roll->stl_id]['stl_no'] : 'N/a';
+            
+            $roll->order = !is_null($roll->order_id) && isset($orders[$roll->order_id]) ? $orders[$roll->order_id]['order_code'] : 'N/a';
+
+            $roll->po = !is_null($roll->po_id) && isset($pos[$roll->po_id]) ? $pos[$roll->po_id]['po_no'] : 'N/a';
+
+            $roll->article = !is_null($roll->art_id) && isset($articles[$roll->art_id]) ? $articles[$roll->art_id]->art_name : 'N/a';
+
+            $roll->after_color_grp = isset($colors[$roll->after_clr_group_id]) ? $colors[$roll->after_clr_group_id]->clr_name . '(' . $colors[$roll->after_clr_group_id]->clr_addt_name . ')' : 'N/a';
+
+            $roll->inv_qty = !is_null($rollOnInventory) ? $rollOnInventory->qty : 0;
+            $roll->inv_remaining_qty = !is_null($rollOnInventory) ? $rollOnInventory->remaining_qty : 0;
+
+            return response(['message' => 'success', 'roll' => $roll, 'message' => 'Roll details found'], 200);
+        } catch (\Exception $ex) {
+            return response()->json(['status' => 'error', 'message' => $ex->getMessage()], 400);
+        }
     }
 }

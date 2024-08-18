@@ -97,6 +97,9 @@
                            data-placement="right" title="" data-original-title="Window FullScreen"><i
                               class="las la-expand" style="font-size: 20px; margin-top: 7px;"></i></a>
                      </div>
+                     <div class="ml-5 nav-item">
+                        <roll-details></roll-details>
+                     </div>
                      <div class="collapse navbar-collapse" id="navbarSupportedContent">
                         @if(auth()->user()->employee)
                         @include('store_inventory.notification-icon')

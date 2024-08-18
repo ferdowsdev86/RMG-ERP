@@ -53,3 +53,8 @@
     </script>
 @endpush
 @endsection
+@section('nav-content')
+<div class="ml-5 nav-item">
+    <roll-details></roll-details>
+ </div>
+@endsection

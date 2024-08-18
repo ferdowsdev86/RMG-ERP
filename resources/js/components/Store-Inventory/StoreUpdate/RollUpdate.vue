@@ -8,7 +8,7 @@
                         <div class="row">
                             <div class="col-2 pb-0">
                                 <div class="form-group has-float-label has-required select-search-group">
-                                    <input type="text" class="form-control border-primary" id="challan_no" v-model="fields.challan_no" autofocus placeholder="Search Challan" />
+                                    <input type="text" class="form-control border-primary" id="challan_no" v-model="fields.challan_no" @keyup.enter="getAllRolls" autofocus placeholder="Search Challan" />
                                     <label for="challan_no">Challan No.</label>
                                 </div>
                             </div>
@@ -36,7 +36,7 @@
                                                     <th>Invoice No</th>
                                                     <td>: {{ rolls[0].inv_no }}</td>
                                                     <th>Inspection Date</th>
-                                                    <td>: {{ rolls[0].inspection_date }}</td>
+                                                    <td>: {{ rolls[0].package }}</td>
                                                 </tr>
                                                 <!-- <tr>
                                                     <th>Gate IN</th>
@@ -54,14 +54,14 @@
                                                     <th>UOM</th>
                                                     <td>: {{ rolls[0].uom }}</td>
                                                 </tr>
-                                                <tr>
+                                                <!-- <tr>
                                                     <th>Shade</th>
                                                     <td>: {{ rolls[0].shade }}</td>
                                                     <th>Shrinkage</th>
                                                     <td>: {{ rolls[0].shrinkage }}</td>
                                                     <th>Package</th>
                                                     <td>: {{ rolls[0].package }}</td>
-                                                </tr>
+                                                </tr> -->
                                             </thead>
                                         </table>
                                         <template v-if="isChecked">
@@ -120,21 +120,28 @@
                                         <table class="table table-bordered table-sm" id="app-table" v-if="rolls.length > 0">
                                             <tbody>
                                                 <tr>
-                                                    <th colspan="6" class="text-center">Details</th>
+                                                    <th colspan="19" class="text-center">Details</th>
                                                 </tr>
                                                 <tr>
                                                     <th>&nbsp;</th>
                                                     <th>Serial</th>
+                                                    <th>Unit</th>
                                                     <th>Supplier Roll</th>
                                                     <th>ERP Roll</th>
-                                                    <th>Cutable Width</th>
+                                                    <th>Width</th>
+                                                    <th>Inv Yd.</th>
+                                                    <th>Inv Mtr.</th>
+                                                    <th>Buyer</th>
+                                                    <th>Supplier</th>
                                                     <th>Style</th>
                                                     <th>Order</th>
                                                     <th>PO</th>
                                                     <th>Article</th>
                                                     <th>Color</th>
-                                                    <th>Barcode</th>
-                                                    <th>Binable</th>
+                                                    <th>Shade</th>
+                                                    <th>Shrinkage Group</th>
+                                                    <th>Shrinkage Length</th>
+                                                    <th>Shrinkage Width</th>
                                                 </tr>
                                                 <tr v-for="(roll, r) in rolls" :key="r">
                                                     <td>
@@ -143,16 +150,23 @@
                                                         <!-- </div> -->
                                                     </td>
                                                     <td>{{ r + 1 }}</td>
+                                                    <td>{{ roll.unit }}</td>
                                                     <td>{{ roll.sup_roll_no }}</td>
                                                     <td>{{ roll.roll_no }}</td>
-                                                    <td>{{ roll.cutable_witdh }}</td>
+                                                    <td>{{ roll.act_witdh ?? roll.inv_width }}</td>
+                                                    <td>{{ roll.inv_yds }}</td>
+                                                    <td>{{ roll.inv_mtr }}</td>
+                                                    <td>{{ roll.buyer }}</td>
+                                                    <td>{{ roll.supplier }}</td>
                                                     <td>{{ roll.style }}</td>
                                                     <td>{{ roll.order }}</td>
                                                     <td>{{ roll.po }}</td>
                                                     <td>{{ roll.article }}</td>
                                                     <td>{{ roll.after_clr_group_name }}</td>
-                                                    <td>{{ roll.barcode }}</td>
-                                                    <td>{{ roll.binable }}</td>
+                                                    <td>{{ roll.shade ?? '-' }}</td>
+                                                    <td>{{ roll.shrinkage_group ?? '-' }}</td>
+                                                    <td>{{ roll.shrinkage_length ?? '-' }}</td>
+                                                    <td>{{ roll.shrinkage_width ?? '-' }}</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -187,107 +201,6 @@
                     po_id: null,
                     art_id: null,
                     clr_id: null,
-                },
-                options: {
-                    loader: false,
-                    title: "Custom Datatable",
-                    responseData: [],
-                    columns: [
-                        {
-                            title: "SL",
-                            type: "text",
-                            key: "serial",
-                            isVisible: true,
-                            orderable: false,
-                            textAlign: "right",
-                        },
-                        {
-                            title: "Transfer Challan No",
-                            type: "text",
-                            key: "transfered_challan",
-                            isVisible: true,
-                            orderable: false,
-                            textAlign: "center",
-                        },
-                        {
-                            title: "Store Challan No",
-                            type: "text",
-                            key: "challan_no",
-                            isVisible: true,
-                            orderable: false,
-                            textAlign: "center",
-                        },
-                        {
-                            title: "Challan Date",
-                            type: "text",
-                            key: "challan_date",
-                            isVisible: true,
-                            orderable: false,
-                            textAlign: "center",
-                        },
-                        {
-                            title: "Source Unit",
-                            type: "text",
-                            key: "source_unit",
-                            isVisible: true,
-                            orderable: false,
-                            textAlign: "center",
-                        },
-                        {
-                            title: "Destination Unit",
-                            type: "text",
-                            key: "destination_unit",
-                            isVisible: true,
-                            orderable: false,
-                            textAlign: "center",
-                        },
-                        {
-                            title: "Total Rolls",
-                            type: "text",
-                            key: "total_rolls",
-                            isVisible: true,
-                            orderable: false,
-                            textAlign: "center",
-                        },
-                        {
-                            title: "Total Roll Qty",
-                            type: "text",
-                            key: "total_roll_qty",
-                            isVisible: true,
-                            orderable: false,
-                            textAlign: "center",
-                        },
-                        {
-                            title: "Action",
-                            type: "action",
-                            key: "actions",
-                            isVisible: true,
-                            orderable: false,
-                            componentName: "action-button",
-                            textAlign: "center",
-                        },
-                    ],
-                    meta: {},
-                    links: {},
-                    request: {
-                        per_page: 20,
-                        search: "",
-                        orderBy: "",
-                        orderDir: "",
-                        page: 1,
-                    },
-                    exports: {
-                        csv: "",
-                        excel: "",
-                        pdf: "",
-                        print: "",
-                    },
-                    filter: {
-                        challan_no: "",
-                        unit_id: "",
-                        gate_in_challan:"",
-                        destination: "",
-                    },
                 },
                 rolls: [],
                 orderFromPi: [],
@@ -331,6 +244,13 @@
         methods: {
             async getAllRolls() {
                 this.disableGetRollBtn = true;
+                this.fields = {
+                    challan_no: this.fields.challan_no,
+                    order_id: null,
+                    po_id: null,
+                    art_id: null,
+                    clr_id: null,
+                },
                 await http.get(`store_inventory/roll-update?challan=${this.fields.challan_no}`)
                             .then(response => {
                                 this.disableGetRollBtn = false;
@@ -343,6 +263,9 @@
                                 this.articleFromPi = response.data.article_from_pi;
                                 this.po = response.data.po_from_pi;
                             })
+                            .finally(error => {
+                                this.disableGetRollBtn = false;
+                            })
             },
             async save() {
                 this.disableSaveBtn = true;
@@ -351,7 +274,24 @@
                 await http.post('store_inventory/roll-update', data)
                             .then(response => {
                                 this.disableSaveBtn = false;
-                                console.log(response)
+                                if (response.data.message) {
+                                    $.notify(response.data.message, 'success');
+                                }
+                                if (response.data.rolls.length == 0) {
+                                    this.getAllRolls();
+                                } else {
+                                    let rolls = response.data.rolls;
+
+                                    rolls.map(roll => {
+                                        let index = this.rolls.findIndex(r => r.roll_no == roll.roll_no)
+                                        if (index != -1) {
+                                            this.rolls[index] = roll;
+                                        }
+                                    })
+                                }
+                            })
+                            .finally(error => {
+                                this.disableSaveBtn = false;
                             })
             }
         },

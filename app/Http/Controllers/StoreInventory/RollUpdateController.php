@@ -270,7 +270,7 @@ class RollUpdateController extends Controller
 
     public function rollDetails(Request $request)
     {
-        // try {
+        try {
             if (!$request->has('roll_no')) {
                 throw new UserDisplayableException('Roll no required!');
             }
@@ -292,15 +292,11 @@ class RollUpdateController extends Controller
                 throw new UserDisplayableException('No roll found');
             }
 
-            // $suppliers = supplier_by_id();
-            // $buyers = buyer_by_id();
-            // $uoms = uom_by_id();
             $colors = material_color_by_id();
             $styles = collect(style_by_id())->keyBy('stl_id');
             $orders = collect(order_by_id())->keyBy('order_id');
             $pos = collect(po_by_id())->keyBy('po_id');
             $articles = article_by_id();
-            // $units = unit_by_id();
 
             $rollOnInventory = DB::table('mbm_store_inventory.st_inventory as i')->select('i.roll', 'i.qty', 'i.remaining_qty')->where('roll', $request->roll_no)->first();
 
@@ -318,8 +314,8 @@ class RollUpdateController extends Controller
             $roll->inv_remaining_qty = !is_null($rollOnInventory) ? $rollOnInventory->remaining_qty : 0;
 
             return response(['message' => 'success', 'roll' => $roll, 'message' => 'Roll details found'], 200);
-        // } catch (\Exception $ex) {
-        //     return response()->json(['status' => 'error', 'message' => $ex->getMessage()], 400);
-        // }
+        } catch (\Exception $ex) {
+            return response()->json(['status' => 'error', 'message' => $ex->getMessage()], 400);
+        }
     }
 }

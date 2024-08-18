@@ -1,4 +1,6 @@
-
+@php
+    $units = [1,2,3];
+@endphp
 @if($data['type'] == 1)
 <table class="table table-sm table-bordered">
     <thead>
@@ -15,12 +17,12 @@
             <th style="text-align:center;border:1px solid black;"><b>Color</b></th>
             <th style="text-align:center;border:1px solid black;"><b>Order Qty</b></th>
             <th style="text-align:center;border:1px solid black;"><b>Wash Type</b></th>
-            <th style="text-align:center;border:1px solid black;"><b>Prev. Rcv.</b></th>
-            <th style="text-align:center;border:1px solid black;"><b>Day Rcv.</b></th>
-            <th style="text-align:center;border:1px solid black;"><b>Total Rcv.</b></th>
-            <th style="text-align:center;border:1px solid black;"><b>Prev. Delv.</b></th>
-            <th style="text-align:center;border:1px solid black;"><b>Day Delv.</b></th>
-            <th style="text-align:center;border:1px solid black;"><b>Total Delv.</b></th>
+            <th style="text-align:center;border:1px solid black;"><b>{{in_array($data['unit_id'],$units) ? 'Prev. Send' : 'Prev. Rcv.'}}</b></th>
+            <th style="text-align:center;border:1px solid black;"><b>Day {{in_array($data['unit_id'],$units) ? 'Send' : 'Rcv.'}}</b></th>
+            <th style="text-align:center;border:1px solid black;"><b>Total {{in_array($data['unit_id'],$units) ? 'Send' : 'Rcv.'}}</b></th>
+            <th style="text-align:center;border:1px solid black;"><b>Prev. {{in_array($data['unit_id'],$units) ? 'Prev. Rcv.' : 'Prev. Delv.'}}</b></th>
+            <th style="text-align:center;border:1px solid black;"><b>Day {{in_array($data['unit_id'],$units) ? 'Rcv.' : 'Delv.'}}</b></th>
+            <th style="text-align:center;border:1px solid black;"><b>Total {{in_array($data['unit_id'],$units) ? 'Rcv.' : 'Delv.'}}</b></th>
             <th style="text-align:center;border:1px solid black;"><b>Balance</b></th>
             <th style="text-align:center;border:1px solid black;"><b>Shipment Date</b></th>
         </tr>

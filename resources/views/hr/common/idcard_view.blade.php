@@ -131,8 +131,8 @@
             </tr>
             <tr>
                 <td colspan="2" style="text-align: center;padding-top: 5px;">
-                    <p style=" font-family: Helvetica-Condensed; font-size: 7pt; margin-top: 0px; margin-left: 10px; margin-right: 10px; color:#59595B;">
-                        House - 1358, Avenue - 11, Mirpur DOHS,<br> Dhaka - 1216.
+                    <p style=" font-family: Helvetica-Condensed; font-size: 7pt; margin-top: 0px; margin-left: 10px; margin-right: 10px; color:#59595B; text-transform:uppercase;">
+                        House-1358, Avenue-11, Mirpur DOHS,<br> Dhaka-1216.
                     </p>
                     <p style=" font-family: Helvetica-Condensed; font-size: 7pt; margin-top: 2px; margin-left: 12px; margin-right: 12px; color:#59595B;">Phone: +88 096 7841 1412 (Ext. - 1131)</p>
                     <p style=" font-family: Helvetica-Condensed; font-size: 7pt; margin-top: 1px; margin-left: 12px; margin-right: 12px; color:#59595B;">Email: hr@mbm.group</p>

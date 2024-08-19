@@ -11,17 +11,153 @@ class ReportController extends Controller{
         return view('report.journal-monitoring-report');
     }
 
-    //Local Purchase Monitoring
-    public function local_purchase_monitoring($from = null, $to = null){
+    //PO Payment Monitoring (Local PO)
+    public function po_payment_monitoring($from = null, $to = null){
         $data['data'] = [];
         //ST - Bill Provision, Bill Payable, Bill Settlement, po-bill, bill_iou_adjustment, bill_cash_adjustment, bill_adjustment, Bill Vat & Tax
         if($from & $to){
-            $qry = DB::table('pms.purchase_orders as po')
-            ->join('pms.goods_received_notes as grn', 'grn.purchase_order_id', 'po.id')
+            $qry = DB::table('pms.billing_master as bm')
+            ->join('pms.purchase_orders as po', 'bm.po_id', 'po.id')
+            ->join('pms.suppliers as sp', 'sp.id', 'bm.supplier_id')
+            ->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'po.hr_unit_id')
+            ->select(
+                'po.id',
+                'po.reference_no',
+                'bm.status as audit_status',
+                'bm.id as billing_master_id',
+                'bm.payment_status',
+                'bm.finance_status',
+                'bm.bill_no',
+                'bm.bill_date',
+                'unit.hr_unit_short_name as unit',
+                'sp.name as supplier'
+            )
+            ->whereBetween('bm.bill_date', [$from, $to])
+            ->orderBy('bm.bill_date', 'asc')
+            ->paginate(500);
+            
+            foreach($qry as $ftc){
+                //payable
+                $jcheck = DB::table('pms.entries as e')
+                        ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+                        ->join('pms.entry_types as et', 'et.id', 'e.entry_type_id')
+                        ->select(
+                            'e.code',
+                            'e.id',
+                            'et.name'
+                        )
+                        ->where('e.subject_id', $ftc->billing_master_id)
+                        ->where('e.subject_type', 'po-bill'); 
+
+                //paid bill
+                $bill_adjust = DB::table('pms.bill_adjustment')
+                    ->whereJsonContains('bills', ['bill_id' => $ftc->billing_master_id])
+                    ->get();
+                $bill_id = count($bill_adjust) > 0 ? $bill_adjust->first()->id : '';
+                $j_check = '';
+                if($bill_id){
+                    $j_check = DB::table('pms.entries as e')
+                        ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+                        ->join('pms.entry_types as et', 'et.id', 'e.entry_type_id')
+                        ->select(
+                            'e.code',
+                            'e.id',
+                            'et.name'
+                        )
+                        ->where('e.subject_id', $bill_id)
+                        ->where('e.subject_type', 'supplier-payment');    
+                }
+                
+                $data['data'][] = [
+                    "id" => $ftc->id,
+                    "unit" => $ftc->unit,
+                    "bill_id" => $bill_id,
+                    "bill_no" => $ftc->bill_no,
+                    "bill_date" => $ftc->bill_date,
+                    "reference_no" => $ftc->reference_no,
+                    "audit_status" => $ftc->audit_status,
+                    "payment_status" => $ftc->payment_status,
+                    "finance_status" => $ftc->finance_status,
+                    "supplier" => $ftc->supplier,
+                    "journal_code" => $j_check && $j_check->exists() ? $j_check->first()->code : '',
+                    "entry_id" => $j_check && $j_check->exists() ? $j_check->first()->id : '',
+                    "entry_type" => $j_check && $j_check->exists() ? $j_check->first()->name : '',
+
+                    "p_journal_code" => $jcheck && $jcheck->exists() ? $jcheck->first()->code : '',
+                    "p_entry_id" => $jcheck && $jcheck->exists() ? $jcheck->first()->id : '',
+                    "p_entry_type" => $jcheck && $jcheck->exists() ? $jcheck->first()->name : '',
+                ];
+            }
+
+            return $data;
+
+
+            // foreach($qry as $ftc){
+            //     $master_bills = DB::table('pms.billing_master')->wherePoId($ftc->po_id)->pluck("id");
+
+            //     $j_check = DB::table('pms.entries as e')
+            //         ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+            //         ->join('pms.entry_types as et', 'et.id', 'e.entry_type_id')
+            //         ->select(
+            //             'e.code',
+            //             'e.id',
+            //             'et.name'
+            //         )
+            //         ->where('e.subject_id', $ftc->id)
+            //         ->where('e.subject_type', 'pms_grn');
+                
+            //     //get bill number
+            //     $bill_check = DB::table('pms.bill_adjustment')->where('bills', 'like', '%'.$ftc->billing_master_id.'%');
+            //     $bill_id = $bill_check->exists() ? $bill_check->first()->id : '';
+
+            //     $p_check = "";
+            //     if($bill_id){
+            //         $p_check = DB::table('pms.entries as e')
+            //             ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+            //             ->join('pms.entry_types as et', 'et.id', 'e.entry_type_id')
+            //             ->select(
+            //                 'e.code',
+            //                 'e.id',
+            //                 'et.name'
+            //             )
+            //             ->where('e.subject_id', $bill_id)
+            //             ->where('e.subject_type', 'supplier-payment');    
+            //     }                
+
+            //     $data['data'][] = [
+            //         "master_bills" => $master_bills,
+            //         "payment_status" => $ftc->payment_status,
+            //         "grn_date" => $ftc->grn_date,
+            //         "audit_status" => $ftc->audit_status,
+            //         "po_reference_no" => $ftc->reference_no,
+            //         "grn_reference_no" => $ftc->grn_reference_no,
+            //         "journal_code" => $j_check->exists() ? $j_check->first()->code : '',
+            //         "entry_id" => $j_check->exists() ? $j_check->first()->id : '',
+            //         "entry_type" => $j_check->exists() ? $j_check->first()->name : '',
+
+            //         "pj_journal_code" => $p_check && $p_check->exists() ? $p_check->first()->code : '',
+            //         "pj_entry_id" => $p_check && $p_check->exists() ? $p_check->first()->id : '',
+            //         "pj_entry_type" => $p_check && $p_check->exists() ? $p_check->first()->name : '',
+            //     ];
+            // }
+            // return $data;
+        }
+        return view('report.po-payment-monitoring', $data);
+    }
+
+    //GRN Monitoring
+    public function grn_monitoring($from = null, $to = null){
+        $data['data'] = [];
+        if($from & $to){
+            $from = $from.' 00:00:01';
+            $to = $to.' 23:59:59';
+            $qry = DB::table('pms.goods_received_notes as grn')
+            ->join('pms.purchase_orders as po', 'grn.purchase_order_id', 'po.id')
             ->select(
                 'po.reference_no',
                 'grn.id',
-                'grn.grn_reference_no'
+                'grn.grn_reference_no',
+                'grn.grn_date'
             )
             ->whereBetween('grn.grn_date', [$from, $to])
             ->paginate(50);
@@ -39,16 +175,17 @@ class ReportController extends Controller{
                     ->where('e.subject_type', 'pms_grn');
 
                 $data['data'][] = [
+                    "grn_date" => $ftc->grn_date,
                     "po_reference_no" => $ftc->reference_no,
                     "grn_reference_no" => $ftc->grn_reference_no,
                     "journal_code" => $j_check->exists() ? $j_check->first()->code : '',
                     "entry_id" => $j_check->exists() ? $j_check->first()->id : '',
-                    "entry_type" => $j_check->exists() ? $j_check->first()->name : '',
+                    "entry_type" => $j_check->exists() ? $j_check->first()->name : ''
                 ];
             }
             return $data;
         }
-        return view('report.local-purchase-monitoring', $data);
+        return view('report.grn-monitoring', $data);
     }
 
     //Import Payment Monitoring

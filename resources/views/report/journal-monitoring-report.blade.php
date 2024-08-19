@@ -22,6 +22,9 @@
                 </li>
             </ul>
         </div>
+
+        <journal-monitoring>
+            
         <div class="row">
             <div class="col-lg-12">
                 <div class="panel">

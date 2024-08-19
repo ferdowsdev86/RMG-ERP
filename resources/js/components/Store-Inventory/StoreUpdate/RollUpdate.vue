@@ -8,8 +8,8 @@
                         <div class="row">
                             <div class="col-2 pb-0">
                                 <div class="form-group has-float-label has-required select-search-group">
-                                    <input type="text" class="form-control border-primary" id="challan_no" v-model="fields.challan_no" @keyup.enter="getAllRolls" autofocus placeholder="Search Challan/ Invoice" />
-                                    <label for="challan_no">Challan/ Invoice No.</label>
+                                    <input type="text" class="form-control border-primary" id="challan_no" v-model="fields.challan_no" @keyup.enter="getAllRolls" autofocus placeholder="Search Challan" />
+                                    <label for="challan_no">Challan No.</label>
                                 </div>
                             </div>
                             <div class="col-2 pb-0 pr-0">

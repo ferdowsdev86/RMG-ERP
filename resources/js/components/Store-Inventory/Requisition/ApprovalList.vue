@@ -48,7 +48,7 @@
                                                 <td>{{data.requisition_date}}</td>
                                                 <td>{{data.request_status}}</td>
                                                 <td>
-                                                    <a type="button" class="btn btn-xs btn-primary text-white article-update" :href="'/store_inventory/requisition/requisition-operation/'+item.id+'?send=requisition'">
+                                                    <a target="_blank" type="button" class="btn btn-xs btn-primary text-white article-update" :href="'/store_inventory/requisition/requisition-operation/'+item.id+'?send=requisition'">
                                                         <i class="ace-icon fa fa-eye bigger-120"></i>
                                                     </a>
                                                     <!-- <a v-if="!approvedlist" class="btn btn-xs btn-success text-white" @click="reviewRequisition(data, tableData.indexOf(data))"><i class="fa fa-refresh"></i></a> -->
@@ -141,7 +141,7 @@
             <!-- delete modal -->
             <!-- review modal -->
             <div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common">
-              <div class="modal-dialog modal-lg right-modal-width" role="document" >
+              <div class="modal-dialog modal-lg right-modal-width" role="document"style="width:90% !important" >
                 <div class="modal-content">
                     <div class="modal-header">
                         <div class="row w-100">
@@ -193,15 +193,16 @@
                                                         <!-- <th class="vertical-align" width="100">Stock</th> -->
                                                         <th class="vertical-align" width="80">Shrinkage</th>
                                                         <th class="vertical-align" width="80">Width</th>
+                                                        <th class="vertical-align" width="80">Total&nbsp;Yds (roll)</th>
                                                         <th class="vertical-align" width="80">Require Garment</th>
                                                         <th class="vertical-align" width="80">
-                                                            PI Consumption
+                                                            PI Cons.
                                                         </th>
                                                         <th class="vertical-align" width="80">
                                                             Approval Consumption
                                                         </th>
                                                         <th class="vertical-align" width="80">Required Yds</th>
-                                                        <th class="vertical-align" width="100">Requisition Yds</th>
+                                                        <th class="vertical-align" width="100">Approved Yds</th>
                                                         
                                                     </tr>
                                                 </thead>
@@ -221,6 +222,7 @@
                                                             <td>{{ value.total_issue_qty }}</td>
                                                             <td>{{ value.shrinkage }}</td>
                                                             <td>{{ value.width }}</td>
+                                                            <td>{{ value.total_yds }} ({{ value.no_of_roll }})</td>
                                                             <td>
                                                                 <input type="text" step="any" v-model="value.require_garment" @input="onChangeReq(value)"  class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
                                                             </td>
@@ -373,7 +375,7 @@
                         textAlign: 'center',
                     },
                     {
-                        title: "Status",
+                        title: "Review",
                         type: "custom-html",
                         key: "req_status",
                         isVisible: true,
@@ -488,27 +490,23 @@
                         data-toggle="tooltip"
                         data-placement="top"
                         title="Requisition Details"
-                        class="btn btn-xs btn-primary">
-                        <i class="las la-eye text-white f-25"></i>
+                        class="btn btn-sm btn-outline-primary" target="_blank">
+                        <i class="las la-eye f-18"></i>
                     </a>
-                    <a class="review-requisition btn btn-xs btn-success" 
+                    <a class="review-requisition btn btn-sm btn-outline-success" 
                         id="${row.id}"
                         requisition_no="${row.requisition_no}"
                         data-toggle="tooltip"
                         data-placement="top"
                         title="Review">
-                        <i class="las la-sync text-white f-25"></i>
+                        <i class="las la-sync f-18"></i>
                     </a>`;
             },
             renderStatus(row) {
                 if (row.status == 0) {
-                    return `<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Pending" >
-                                <i class="las la-exclamation-triangle text-yellow f-25"></i>
-                            </a>`;
+                    return `<span class="badge badge-warning">Pending</span>`;
                 } else {
-                    return `<a data-toggle="tooltip"  data-placement="top" title="" data-original-title="Approved" >
-                                <i class="las la-check-circle text-green f-25"></i>
-                            </a>`;
+                    return `<span class="badge badge-primary">Approved</span>`;
                 }
             },
             getDataLoad() {
@@ -591,7 +589,7 @@
             },
 
             approvalStatus(data, k) {
-                console.log(data);
+                // console.log(data);
                 this.dialogApproval = true;
                 this.item.id = data.id;
                 this.item.requisition_no = data.requisition_no;

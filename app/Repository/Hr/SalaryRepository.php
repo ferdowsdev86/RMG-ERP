@@ -208,10 +208,10 @@ class SalaryRepository implements SalaryInterface
             }
         }
         
-        $allowedMonths = ['2024-03', '2024-04', '2024-05', '2024-06', '2024-07'];
+        /*$allowedMonths = ['2024-03', '2024-04', '2024-05', '2024-06', '2024-07'];
         if(in_array(7, auth()->user()->location_permissions()) && in_array($params['year_month'], $allowedMonths)){
             $tableName = 'hr_salary_temp';
-        }
+        }*/
         $salaryQuery = DB::table($tableName)
         ->select($tableName.'.*', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'))
         ->whereIn('emp_status', $params['emp_status'])

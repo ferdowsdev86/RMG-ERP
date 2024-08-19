@@ -22,6 +22,12 @@
                                     >
                                         <i class="las la-print"></i>
                                     </button>
+                                    <button type="button" class="btn btn-sm btn-success hidden-print"
+                                        @click="excelDownload()" data-toggle="tooltip" data-placement="top"
+                                        title="Download Details" data-original-title="Excel Download"
+                                        style="font-size: 14px">
+                                        <i class="fa fa-file-excel-o"></i>
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -146,6 +152,16 @@ export default {
             });
 
             print.render(document.getElementById("printArea"));
+        },
+        excelDownload() {
+            var myBlob =  new Blob( [$("#report-section").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = "erp-issue-report.xls";
+            a.click();
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },
     },
 

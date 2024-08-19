@@ -33,8 +33,8 @@
                                 <table class="table table-bordered table-hover table-fixed table-head table-fiexed-section " id="itemList">
                                     <thead class="top_fixed_area">
                                         <tr class="text-center active ">
-                                            <th class="vertical-align" width="120">Item</th>
-                                            <th class="vertical-align" width="220">Item Description</th>
+                                            <!-- <th class="vertical-align" width="120">Item</th> -->
+                                            <th class="vertical-align" width="250">Item Description</th>
                                             <!-- <th class="vertical-align" width="120">UOM</th> -->
                                             <!-- <th class="vertical-align" width="100">Article</th> -->
                                             <th class="vertical-align" width="100">Garment Qty</th>
@@ -50,8 +50,8 @@
                                             <th class="vertical-align" width="80">Total Issued</th>
                                             <th class="vertical-align" width="100">Inventory</th>
                                             <th class="vertical-align" width="100">Stock</th>
-                                            <th class="vertical-align" width="80">Required Qty</th>
-                                            <th class="vertical-align" width="80">Already Issued</th>
+                                            <th class="vertical-align" width="80">Approved Qty</th>
+                                            <th class="vertical-align" width="80">Partial Issued</th>
                                             <th class="vertical-align" width="100">Issue Inventory</th>
                                             <th class="vertical-align" width="100">Issue Stock</th>
                                         </tr>
@@ -60,7 +60,7 @@
                                         
                                         <template v-for="(value, i) in attributes.requisition.details">
                                             <tr>
-                                                <td>{{ value.item_name }}</td>
+                                                <!-- <td>{{ value.item_name }}</td> -->
                                                 <td v-html="value.description"></td>
                                                 <!-- <td>{{ value.art_name }}</td> -->
                                                 <td>
@@ -80,12 +80,24 @@
                                                 <td>{{ value.stock }} {{ value.uom_name }}</td>
                                                 <td> {{ value.require_qty }}</td>
                                                 <td> {{ value.already_issue }}</td>
-                                                <td class="table-warning">
+                                                <td class="text-center">
+                                                    <p v-if="value.require_qty == 0 || value.qty == 0">-</p>
+                                                    <div v-else class="info-box1 has-float-text">
+                                                        <a @click="onClickIssue(value, i, 'inventory', 'issue_qty')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Roll" class="number fwb">{{ value.issue_qty }}</a>
+                                                    </div>
+                                                </td>
+                                                <td class="text-center">
+                                                    <p v-if="value.require_qty == 0 || value.stock == 0">-</p>
+                                                    <div v-else class="info-box1 has-float-text">
+                                                        <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Roll" class="number fwb">{{ value.issue_stock }}</a>
+                                                    </div>
+                                                </td>
+                                                <!-- <td class="table-warning">
                                                     <input type="text" step="any" v-model="value.issue_qty" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()" :readonly="value.require_qty == 0 || value.qty == 0">
                                                 </td>
                                                 <td class="table-warning">
                                                     <input type="text" step="any" v-model="value.issue_stock" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()" :readonly="value.require_qty == 0 || value.stock == 0">
-                                                </td>
+                                                </td> -->
                                             </tr>
                                         </template>
                                     </tbody>
@@ -95,6 +107,7 @@
                     </div>
                     
                 </div>
+
                 <div class="panel panel-info border-panel">
                     <div class="panel-body">
                         <div class="row">
@@ -302,6 +315,65 @@
             </div>
           </div>
         </div>
+        <!--  -->
+        <div class="modal fade apps-modal apps-data-modal" id="sizeQtyModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:auto;left:5%;width: 55%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area p-4">
+                        <h4 class="font-weight-bold text-center"> Roll Info</h4>
+                        <hr>
+                        <div class="item_section row">
+                            <div class='col quick-bom-table table-custom-scrollbar' id="po-list-section">
+                                <table class="table table-bordered table-hover table-fixed modal-table" id="itemList">
+                                    <thead>
+                                        <tr>
+                                            <th>&nbsp;</th>
+                                            <th>Roll</th>
+                                            <th>Shrinkage</th>
+                                            <th>Width</th>
+                                            <th>Shade</th>
+                                            <th>Qty</th>
+                                            <th>Remaining</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="roll in roll_info.data">
+                                            <td>
+                                                <input type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.id" style="width:20px; height: 20px;" @change="onChangeCheckRoll()">
+                                            </td>
+                                            <td>{{ roll.roll }}</td>
+                                            <td>{{ roll.shrinkage_group }}</td>
+                                            <td>{{ roll.fab_width }}</td>
+                                            <td>{{ roll.shade }}</td>
+                                            <td>{{ roll.qty }}</td>
+                                            <td>{{ roll.remaining_qty }}</td>
+                                        </tr>
+                                        <tr v-if="roll_info.data.length === 0">
+                                            <td colspan="7" class="text-center">No roll found!</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div> 
+                        <hr>
+                        <div class="row">
+                            <div class="col">
+                                <div class="info-box1 has-float-text">
+                                    <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Qty"  class="number">{{ total_roll_yds(roll_info.data) }}</a>
+                                    <p>Total Yds</p>
+                                </div>
+                            </div>
+                            <div class="col pl-0">
+                                <div class="submit-invoice invoice-save-btn pull-right">
+                                    <button type="button" class="btn btn-outline-success" @click="okModal"> <i class="fa fa-check"></i> OK &nbsp; </button> 
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 <script>
@@ -335,6 +407,13 @@
                         issue_qty: 0,
                     }
                     
+                },
+                roll_info:{
+                    category: '',
+                    total_yds: 0,
+                    key: '',
+                    qty_column: '',
+                    data:[]
                 },
                 unitList: [],
                 buyerList: [],
@@ -561,6 +640,42 @@
                 }else{
                     value.required_qty = 0;
                 }
+            },
+            onClickIssue(value, key, type, total_yds){
+                let column = type+'_roll';
+                this.roll_info = {
+                    'category': type,
+                    'data': value[column],
+                    'key': key,
+                    'qty_column': total_yds,
+                    'total_yds': value[total_yds],
+                };
+                $('#sizeQtyModal').modal('show');
+            },
+            onChangeCheckRoll(){
+                let total = 0;
+                $.each(this.roll_info.data, function(index, val){
+                    if(val.checked){
+                        total += parseFloat(val.remaining_qty);
+                    }
+                });
+                let key = this.roll_info.key;
+                let qty_column = this.roll_info.qty_column;
+                this.attributes.requisition.details[key][qty_column] = total;
+                // this.roll_info.total_yds = total;
+            },
+            total_roll_yds(data){
+                let total = 0;
+                $.each(data, function(index, val){
+                    if(val.checked){
+                        total += parseFloat(val.remaining_qty);
+                    }
+                });
+                return total;
+            },
+            okModal(){
+                
+                $('#sizeQtyModal').modal('hide');
             },
             formSubmit(){
                 let count = 0;

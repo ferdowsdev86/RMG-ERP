@@ -53,7 +53,8 @@ class GateIn2InventoryController extends Controller
                     'label' => 'Accessories',
                     'value' => 2,
                 ]
-            ]
+            ],
+            'inventory_modify' => auth()->user()->can('Store Inventory Modify'),
         ];
 
         return view("store_inventory.gate-in-to-inventory.list", compact('data'));
@@ -135,7 +136,7 @@ class GateIn2InventoryController extends Controller
                 });
 
                 $s = DB::table("mbm_store_inventory.st_stocks as s")
-                        ->select("s.id", "stl.stl_no", "s.order_id", 'a.mr_supplier_sup_id as sup_id', "s.clr_id", "s.qty", 's.stock', "s.leftover_qty as leftover", "s.uom_id", 
+                        ->select("s.id", "stl.stl_no", "o.mr_style_stl_id as style_id", "s.order_id", 'a.mr_supplier_sup_id as sup_id', "s.clr_id", "s.qty", 's.stock', "s.leftover_qty as leftover", "s.uom_id", 
                                 "o.unit_id", "o.mr_buyer_b_id", "o.order_code", "o.order_month", "o.order_year", "o.order_delivery_date as ex_factory_date", 
                                 "o.order_qty", "o.pcd", "a.art_name", 's.art_id', "a.composition", "a.construction", "i.item_name", "i.id as item_id", 
                                 DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, a.id, i.id) as grp_key"),
@@ -241,8 +242,12 @@ class GateIn2InventoryController extends Controller
                             'serial' => $serial,
                             'buyer' => isset($buyers[$a->mr_buyer_b_id]) && isset($buyers[$a->mr_buyer_b_id]->b_shortname) ? $buyers[$a->mr_buyer_b_id]->b_shortname : '',
                             'unit' => isset($units[$a->unit_id]) && isset($units[$a->unit_id]['hr_unit_short_name']) ? $units[$a->unit_id]['hr_unit_short_name'] : '',
+                            'sup_id' => $a->sup_id??null,
                             'sup_name' => isset($supplier[$a->sup_id]) ? $supplier[$a->sup_id]->sup_name : '',
                             'order_code' => $a->order_code,
+                            'buyer_id' => $a->mr_buyer_b_id,
+                            'unit_id' => $a->unit_id,
+                            'style_id' => $a->style_id,
                             'order_id' => $a->order_id,
                             'order_year' => $a->order_year,
                             'pcd' => $a->pcd,
@@ -1054,7 +1059,7 @@ class GateIn2InventoryController extends Controller
         try {
             // dd($request->all());
             $inventoryQuery = DB::table('mbm_store_inventory.st_inventory as inv')
-                ->select('inv.id', 'inv.roll', 'inv.order_id', 'inv.clr_id', 'inv.art_id', 'inv.item_id', 'inv.clr_id', 'inv.qty', 'inv.remaining_qty', 'fab.sup_roll_no', 'fab.lot_no', 'fab.shrinkage_group', 'inv.roll_stage', 'fab.shade', DB::raw('CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END as width'))
+                ->select('inv.id', 'fab.id as fab_id', 'inv.roll', 'inv.order_id', 'inv.art_id', 'inv.item_id', 'inv.clr_id', 'inv.qty', 'inv.remaining_qty', 'fab.sup_roll_no', 'fab.lot_no', 'fab.shrinkage_group', 'inv.roll_stage', 'fab.shade', DB::raw('CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END as width'))
                 ->leftJoin('mbm_store_inventory.st_inspection_fabric as fab', 'inv.roll', 'fab.roll_no')
                 // ->where('inv.roll_stage', $request->roll_stage)
                 ->where('inv.order_id', $request->order_id)
@@ -1125,10 +1130,220 @@ class GateIn2InventoryController extends Controller
     public function ordRollUpdate(Request $request)
     {
         $data['type'] = 'error';
+        DB::beginTransaction();
         try {
-            dd($request->all());
-        } catch (\Exception $e) {
+            $stData = $request->data;
+            $fields = $request->fields;
+            // dd($fields);
+            $newRolls = [];
 
+            foreach ($stData as $key => $value) {
+                $qtyFieldMapping = [
+                    'inventory' => 'inventory_qty',
+                    'stock' => 'stock_qty',
+                    'leftover' => 'leftover'
+                ];
+
+                if (isset($qtyFieldMapping[$key])) {
+                    $totalQty = collect($value)->sum('remaining_qty') ?? 0;
+                    $expectedQty = $fields[$qtyFieldMapping[$key]];
+                    if ($totalQty != $expectedQty) {
+                        return response()->json(['message' => ucfirst($key) . ' Qty and Roll remaining Qty do not match!']);
+                    }
+                }
+                $nwRoll = collect($value)->whereNull('id')->pluck('roll')->unique()->toArray();
+                if(count($nwRoll) > 0){
+                    $newRolls = array_filter(array_merge($newRolls, $nwRoll));
+                }
+            }
+            if(count($newRolls) > 0){
+                $checkRollExsist = DB::table('mbm_store_inventory.st_inspection_fabric')
+                    ->whereIn('roll_no', $newRolls)
+                    ->pluck('roll_no')
+                    ->toArray();
+                if(count($checkRollExsist) > 0){
+                    $data['message'] = 'These roll are already exists, '.implode(', ',$checkRollExsist);
+                    return response()->json($data);
+                }
+            }
+            
+            $getFabIns = [];
+            $getInvs = [];
+            $fabIds = [];
+            $invIds = [];
+            foreach ($stData as $value) {
+                $fabIds = array_merge($fabIds, array_filter(array_column($value, 'fab_id')));
+                $invIds = array_merge($invIds, array_filter(array_column($value, 'id')));
+            }
+            
+            if(count($fabIds) > 0){
+                $getFabIns = DB::table('mbm_store_inventory.st_inspection_fabric')
+                ->select('id', 'shrinkage_group', 'shade', 'act_width')
+                ->whereIn('id', $fabIds)
+                ->get()
+                ->keyBy('id');
+            }
+            if(count($invIds) > 0){
+                $getInvs = DB::table('mbm_store_inventory.st_inventory')
+                ->select('id', 'remaining_qty', 'qty', 'roll_stage')
+                ->whereIn('id', $invIds)
+                ->get()
+                ->keyBy('id');
+            }
+            
+            $invInsert = [];
+            $fabInsert = [];
+            $invUpdate = [];
+            $fabUpdate = [];
+
+            $stageMap = [
+                'stock' => 2,
+                'leftover' => 3,
+            ];
+
+            foreach ($stData as $stKey => $storeData) {
+                $stage = $stageMap[$stKey] ?? 1; // Default to 1 if key is not found
+                foreach ($storeData as $value) {
+                    // Inspection Fabric
+                    $insFab = $getFabIns[$value['fab_id']] ?? null;
+
+                    if (is_null($value['fab_id']) || is_null($insFab)) {
+                        $fabInsert[] = [
+                            'roll_no' => $value['roll'],
+                            'sup_roll_no' => $value['sup_roll_no'],
+                            'status' => 1,
+                            'shrinkage_group' => $value['shrinkage_group'],
+                            'shade' => $value['shade'],
+                            'act_width' => $value['width'],
+                            'lot_no' => $value['lot_no'],
+                            'act_yds' => $value['qty'],
+                            'result' => 1,
+                            'clr_id' => $fields['clr_id'],
+                            'clr_group_id' => $fields['clr_id'],
+                            'after_clr_id' => $fields['clr_id'],
+                            'after_clr_group_id' => $fields['clr_id'],
+                            'after_clr_group_name' => $fields['color'],
+                            'clr_name' => $fields['color'],
+                            'stl_id' => $fields['style_id'],
+                            'order_id' => $fields['order_id'],
+                            'art_id' => $fields['art_id'],
+                            'unit_id' => $fields['unit_id'],
+                            'binable' => 1,
+                            'gi_child_id' => 0,
+                            'inspection_id' => 0,
+                            'st_inspection_result_id' => 1,
+                            'created_by' => auth()->user()->id,
+                        ];
+                    } else {
+                        $fabricUpdates = [];
+                        if ($value['shrinkage_group'] !== $insFab->shrinkage_group) {
+                            $fabricUpdates['shrinkage_group'] = $value['shrinkage_group'];
+                        }
+                        if ($value['shade'] !== $insFab->shade) {
+                            $fabricUpdates['shade'] = $value['shade'];
+                        }
+                        if ($value['width'] !== $insFab->act_width) {
+                            $fabricUpdates['act_width'] = $value['width'];
+                        }
+                        if (!empty($fabricUpdates)) {
+                            $fabricUpdates['lot_no'] = $value['lot_no'];
+                            $fabUpdate[] = [
+                                'data' => $fabricUpdates,
+                                'keyval' => $value['fab_id'],
+                            ];
+                        }
+                    }
+
+                    // Inventory
+                    $inv = $getInvs[$value['id']] ?? null;
+
+                    if (is_null($value['id']) || is_null($inv)) {
+                        $invInsert[] = [
+                            'roll' => $value['roll'],
+                            'inspection_type' => 'Fabric',
+                            'clr_id' => $fields['clr_id'],
+                            'sup_id' => $fields['sup_id'],
+                            'style_id' => $fields['style_id'],
+                            'order_id' => $fields['order_id'],
+                            'buyer_id' => $fields['buyer_id'],
+                            'item_id' => $fields['item_id'],
+                            'art_id' => $fields['art_id'],
+                            'unit_id' => $fields['unit_id'],
+                            'uom_id' => 6,
+                            'qty' => $value['qty'],
+                            'stock_qty' => 0,
+                            'remaining_qty' => $value['remaining_qty'],
+                            'roll_stage' => $stage,
+                            'pi_details_id' => 0,
+                            'item_inspection_id' => 0,
+                            'ware_house_id' => 0,
+                            'bin_id' => 0,
+                            'inspection_id' => 0,
+                            'gate_in_id' => 0,
+                            'gate_in_details_id' => 0,
+                            'depends_on' => 1,
+                            'created_by' => auth()->user()->id,
+                        ];
+                    } else {
+                        $inventoryUpdates = [];
+                        if ($value['qty'] !== $inv->qty) {
+                            $inventoryUpdates['qty'] = $value['qty'];
+                        }
+                        if ($value['remaining_qty'] !== $inv->remaining_qty) {
+                            $inventoryUpdates['remaining_qty'] = $value['remaining_qty'];
+                        }
+                        if ((int)$stage !== (int)$inv->roll_stage) {
+                            $inventoryUpdates['roll_stage'] = $stage;
+                        }
+                        if (!empty($inventoryUpdates)) {
+                            $invUpdate[] = [
+                                'data' => $inventoryUpdates,
+                                'keyval' => $value['id'],
+                            ];
+                        }
+                    }
+                }
+            }
+
+            // insert inspection
+            if(count($fabInsert) > 0){
+                $chunkFabInsert = collect($fabInsert)->chunk(70);
+                foreach ($chunkFabInsert as $key => $n) {
+                    DB::table('mbm_store_inventory.st_inspection_fabric')->insertOrIgnore(collect($n)->toArray());
+                }
+            }
+            // update inspection
+            if(count($fabUpdate) > 0){
+                $chunkedFabUpdate = array_chunk($fabUpdate, 100);
+                foreach ($chunkedFabUpdate as $key => $update) {
+                    (new QueryExtra)
+                    ->table('mbm_store_inventory.st_inspection_fabric')
+                    ->whereKey('id')
+                    ->bulkup($update);
+                }
+            }
+            // insert inventory
+            if(count($invInsert) > 0){
+                $chunkInvInsert = collect($invInsert)->chunk(70);
+                foreach ($chunkInvInsert as $key => $n) {
+                    DB::table('mbm_store_inventory.st_inventory')->insertOrIgnore(collect($n)->toArray());
+                }
+            }
+            // update inventory
+            if(count($invUpdate) > 0){
+                $chunkedInvUpdate = array_chunk($invUpdate, 100);
+                foreach ($chunkedInvUpdate as $key => $update) {
+                    (new QueryExtra)
+                    ->table('mbm_store_inventory.st_inventory')
+                    ->whereKey('id')
+                    ->bulkup($update);
+                }
+            }
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully updated!';
+        } catch (\Exception $e) {
+            DB::rollBack();
             $data['message'] = $e->getMessage();
         }
         return response()->json($data);

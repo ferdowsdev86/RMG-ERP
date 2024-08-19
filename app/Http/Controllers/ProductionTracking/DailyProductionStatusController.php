@@ -1201,6 +1201,7 @@ class DailyProductionStatusController extends Controller
                     ->orderBy('hr_unit_name', 'desc')
                     ->pluck('hr_unit_name', 'hr_unit_id');
             $floors = collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id');
+            // $lines = collect(line_by_id())->pluck('hr_line_name', 'hr_line_id');
             return view('production.reports.floor-index', compact('unitList', 'floors'));
         } catch (\Exception $exception) {
             dd($exception->getMessage());

@@ -199,7 +199,7 @@ class JobCardRepository
 
     public function employeePreviousBasicInfo($value='')
     {
-        $allowedMonths = ['2024-03', '2024-04', '2024-05', '2024-06', '2024-07'];
+        /*$allowedMonths = ['2024-03', '2024-04', '2024-05', '2024-06', '2024-07'];
         if ($value['as_unit_id'] == 2 && in_array(date('Y-m', strtotime($value['year'].'-'.$value['month'].'-01')), $allowedMonths)) {
             $salary = DB::table('hr_salary_temp')
             ->select('as_id', 'designation_id', 'sub_section_id', 'unit_id', 'ot_status', 'ot_hour', 'present', 'absent', 'roaster_status')
@@ -214,13 +214,13 @@ class JobCardRepository
             ->where('month', $value['month'])
             ->where('year', $value['year'])
             ->first();
-        }
-        /*$salary = HrMonthlySalary::
+        }*/
+        $salary = HrMonthlySalary::
             select('as_id', 'designation_id', 'sub_section_id', 'unit_id', 'ot_status', 'ot_hour', 'present', 'absent', 'roaster_status')
             ->where('as_id', $value['associate_id'])
             ->where('month', $value['month'])
             ->where('year', $value['year'])
-            ->first();*/
+            ->first();
         
         if($salary != null){
             $subSection = subSection_by_id();

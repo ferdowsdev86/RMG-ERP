@@ -121,10 +121,10 @@
                                                     Balance Qty
                                                 </th>
                                                 <th class="text-center" style="width: 7% !important;">
-                                                    Requisition Qty
+                                                    Approved Qty
                                                 </th>
                                                 <th class="text-center" style="width: 7% !important;">
-                                                    Issue Qty
+                                                    Total issued
                                                 </th>
                                                 <!-- <th v-if="tableData.item_type== 1" class="text-center" style="width: 7% !important;">
                                                     Roll Qty

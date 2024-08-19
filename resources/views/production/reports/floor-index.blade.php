@@ -30,6 +30,15 @@
                             </div>
                         </div>
 
+                        <!-- <div class="col-md-3 col-xs-6 pb-0">
+                            <div class="form-group has-float-label select-search-group">
+                                <select name="line_id" class="form-control capitalize select-search" id="floor_id" disabled >
+                                    <option selected="" value="">Choose...</option>
+                                </select>
+                                <label for="floor_id">Line</label>
+                            </div>
+                        </div> -->
+
                         <div class="col-md-3 col-xs-6 pb-0">
                             <div class="form-group has-float-label has-required">
                                 <input type="date" class="report_date datepicker form-control" id="in_date" name="in_date" placeholder="Y-m-d" required="required" value="{{ date('Y-m-d') }}" autocomplete="off" />

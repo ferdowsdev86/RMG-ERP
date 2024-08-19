@@ -698,9 +698,7 @@
                                                 </div>
                                                 <div class="feature-icon">
                                                     <h5>Skill Matrix</h5>
-                                                    <p>
-                                                        Search
-                                                    </p>
+                                                    <p>Search</p>
                                                 </div>
                                             </div>
                                           </a>

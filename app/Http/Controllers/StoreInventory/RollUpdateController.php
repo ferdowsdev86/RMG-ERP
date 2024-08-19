@@ -59,7 +59,7 @@ class RollUpdateController extends Controller
             $gateInId = $rolls->first()->gate_in_id;
 
             $piInfos = DB::table('mbm_store_inventory.gate_in_details as d')
-                ->select('pi.pi_no', 'pi.pi_category', 'pid.order_id', 'pid.clr_id', 'pid.art_id', )
+                ->select('pi.pi_no', 'pi.pi_category', 'pid.order_id', 'pid.clr_id', 'pid.art_id')
                 ->leftJoin('cm_pi_master as pi', 'pi.id', 'd.pi_id')
                 ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
                 ->where('gate_in_id', $gateInId)->get();

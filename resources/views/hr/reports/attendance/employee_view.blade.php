@@ -54,6 +54,9 @@
 						<thead>
 			                <tr>
 			                    <th >Sl</th>
+			                    @if(in_array($request['status'], ['A', 'L', 'H']))
+			                    <th >Photo</th>
+			                    @endif
 			                    <th >Associate ID</th>
 			                    <th >Name & Phone</th>
 			                    <th >Oracle ID</th>
@@ -63,7 +66,9 @@
 			                    <th >Sub Section</th>
 			                    <th >Floor</th>
 			                    <th >Line</th>
-			                    <!-- <th >Shift</th> -->
+			                    @if($request['status'] == 'A')
+			                    <th >Last 6 Month</th>
+			                    @endif
 			                    <th >Status</th>
 			                </tr>
 			            </thead>
@@ -72,6 +77,9 @@
 							@foreach($att as $key => $employee)
 				            	<tr>
 				            		<td>{{ ++$i }}</td>
+				            		@if(in_array($request['status'], ['A', 'L', 'H']))
+				            		<td><img src="{{ emp_profile_picture($employee) }}" class='small-image min-img-file'></td>
+				            		@endif
 					            	<td><a class="job_card" data-name="{{ $employee->as_name }}" data-associate="{{ $employee->associate_id }}" data-month-year="{{ $month }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Job Card">{{ $employee->associate_id }}</a></td>
 					            	<td>
 					            		<b>{{ $employee->as_name }}</b>
@@ -84,14 +92,20 @@
 					            	<td>{{ $subSection[$employee->as_subsection_id]['hr_subsec_name']??'' }}</td>
 					            	<td>{{ $floor[$employee->as_floor_id]['hr_floor_name']??'' }}</td>
 					            	<td>{{ $line[$employee->as_line_id]['hr_line_name']??'' }}</td>
-					            	<!-- <td>
-					            		{{$employee->as_shift_id}}
-					            	</td> -->
+					            	@if($request['status'] == 'A')
+				                    <td >
+				                    	@php
+				                    		$asId = $employee->associate_id;
+				                    		$dateRange = $request['date_range'];
+				                    	@endphp
+				                    	<a onclick="showAbsentList(`{{ $asId }}`, `{{ $dateRange }}`,`{{ $getAbsentList[$employee->associate_id] }}`)">{{ isset($getAbsentList[$employee->associate_id])?count($getAbsentList[$employee->associate_id]):0 }}</a>
+				                    </td>
+				                    @endif
 					            	<td>
 					            		@if($employee->status == 'P') Present
-					            		@elseif($employee->status == 'H') <span class="text-center d-block bg-warning">Holiday</span> 
-					            		@elseif($employee->status == 'L') <span class="text-center d-block bg-primary">Leave</span>
-					            		@elseif($employee->status == 'A') <span class="text-center d-block bg-danger">Absent</span>
+					            		@elseif($employee->status == 'H') <span class="text-center badge badge-warning">Holiday</span> 
+					            		@elseif($employee->status == 'L') <span class="text-center badge badge-primary">Leave</span>
+					            		@elseif($employee->status == 'A') <span class="text-center badge badge-danger">Absent</span>
 					            		@endif
 
 					            	</td>

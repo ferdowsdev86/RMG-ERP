@@ -202,6 +202,36 @@
 	</div>
 	
 	@include('common.right-modal')
+	{{-- modal absent list --}}
+	<div class="modal fade apps-modal" id="absent-details" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+	    <div class="modal-dialog modal-dialog-centered" role="document">
+	        <div class="modal-content" style="height:400px;width: 300px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+	            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+	            <div class="content-area pt-4 pl-4 pb-0">
+	                <h4 class="font-weight-bold text-center">Absent List</h4>
+	                <h5 class="text-center">Employee Id: <b id="emp-no"></b></h5>
+	                <h5 class="text-center">Date: <b id="date-range"></b></h5>
+	            </div>
+	            <div id="absent" class="pb-1" style="overflow:auto">
+	                <div class="panel">
+	                    <div class="panel-body">
+	                        <table class="table table-striped table-bordered table-head">
+					            <thead>
+						            <tr>
+						                <th>SL</th>
+						                <th>Date</th>
+						            </tr>
+					            </thead>
+					            <tbody id="absent-body">
+					                
+					            </tbody>
+					        </table>
+	                    </div>
+	                </div>  
+	            </div>
+	        </div>
+	    </div>
+	</div>
 @endsection
 
 @push('js')
@@ -273,7 +303,29 @@
 	        })
 	    }
 
-
+	    function showAbsentList(id, date, data) {
+	    	$("#emp-no").html(id)
+	    	data = JSON.parse(data);
+	    	$("#date-range").html(date)
+	    	var dataArray = Object.values(data);
+	    	/*var table = '<table class="table table-striped table-bordered table-head">';
+	    	table .= '<tr><th>SL</th><th>Date</th></tr>';
+			
+	    	table .= '<tr>';*/
+	    	var tableBody = '';
+			if (Array.isArray(dataArray) && dataArray.length) {
+			    dataArray.forEach((element, i) => {
+			        tableBody += '<tr>';
+			        tableBody += '<td>' + (i + 1) + '</td>';
+			        tableBody += '<td>' + element.date + '</td>';
+			        tableBody += '</tr>';
+			    });
+			    $("#absent-body").html(tableBody);
+			} else {
+			    console.error("Data is not an array or is empty.");
+			}
+	    	$("#absent-details").modal('show')
+	    }
 
 	</script>
 @endpush

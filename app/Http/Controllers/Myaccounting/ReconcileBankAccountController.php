@@ -30,7 +30,6 @@ class ReconcileBankAccountController extends Controller
             ])->find(request()->get('bank_account_id'));
             $date = request()->has('date') && strtotime(request()->get('date')) > 0 ? request()->get('date') : date('Y-m-d');
             $accounts = [isset($bankAccount->chart_of_account_id) ? $bankAccount->chart_of_account_id : 0];
-
             $bookBalance = $this->bookBalance($date, $accounts);
 
             $code = '';
@@ -275,7 +274,6 @@ class ReconcileBankAccountController extends Controller
                         ]);
                     }
                 }
-
 
                 $code = '';
                 if(isset($bankAccount->id)){

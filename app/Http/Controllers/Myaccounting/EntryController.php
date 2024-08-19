@@ -26,12 +26,20 @@ use \App\Models\PmsModels\Accounts\CurrencyType;
 use \App\Models\PmsModels\Accounts\Currency;
 use \App\Models\PmsModels\Accounts\ExchangeRate;
 
-use App, DB, DataTables;
+use App, DB, DataTables, File;
 use App\Models\Hr\Unit;
 use Illuminate\Support\Facades\Auth;
+use App\Services\Finance\FinanceService;
+use App\Imports\Accounting\BankStatementImport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class EntryController extends Controller
 {
+    public $financeService;
+    public function __construct(FinanceService $financeService){
+        $this->financeService = $financeService;
+    }
+
     public function headerColumns($value='')
     {
         return array(
@@ -203,6 +211,96 @@ class EntryController extends Controller
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());
         }
+    }
+
+    public function missing_journal_entries(Request $e){
+        return 'on-hold';
+        //journal section
+        $datetime = date('Y-m-d H:i:s', strtotime($e->date.' '.$e->time));
+        $exchangeRateId = '';
+        $json_data = (object)[];
+
+        $item_data = [];
+        // array_push($item_data, [
+        //     'cost_centre_id' => '',
+        //     'chart_of_account_id' => '',
+        //     'debit' => $e->debit_amount,
+        //     'credit' => '',
+        //     'narration' => $e->narrative,
+        //     'type' => '',
+        //     'source' => '',
+        // ]);
+
+        // array_push($item_data, [
+        //     'cost_centre_id' => '',
+        //     'chart_of_account_id' => '',
+        //     'debit' => '',
+        //     'credit' => $e->debit_amount,
+        //     'narration' => $e->narrative,
+        //     'type' => '',
+        //     'source' => '',
+        // ]);
+
+        //$entry_type_id, $datetime, $tag_id, $number, $notes, $items, $exchange_rate_id = 3, $is_advance = 0, $advance_category_id = 0, $is_manual = 0, $company_id = 0,$json_data, $meta = []
+        $x = $this->financeService->saveLedgerEntries(
+            4, $datetime, 1, '', 'Bank Charge', $item_data, $exchangeRateId, 0, 0, 0, '', $json_data
+        );
+        return $x;
+    }
+
+    public function bank_statement_preview(Request $e){
+        $file = $e->file('bank_statement_upload');
+
+        $arr = [];
+        if($file){
+            $sheets = Excel::toArray(new BankStatementImport, $file);
+            if(isset($sheets[0])){
+                foreach($sheets as $sheet){
+                    $arr = collect($sheet)->toArray();
+                }
+            }
+        }
+        
+        $data = [];
+        foreach($arr as $ftc){
+            $bank_info = DB::table('pms.bank_accounts as ba')
+            ->join('pms.bank_account_types as bat', 'bat.id', 'ba.type')
+            ->join('pms.chart_of_accounts as coa', 'coa.id', 'ba.chart_of_account_id')
+            ->join('pms.account_groups as ag', 'ag.id', 'coa.account_group_id')
+            ->join('pms.account_groups as ag2', 'ag2.id', 'ag.parent_id')
+            ->select(
+                'coa.name as ledger_head',
+                'coa.id as coa_id',
+                'coa.code as ledger_code',
+                'ag.code as group_code',
+                'ag.name as group_name',
+                'ag2.name as group2_name',
+                'ag2.code as group2_code',
+            )->where('ba.number', $ftc['account_number']);
+            $bank = $bank_info->exists() ? $bank_info->first() : '';
+            
+            $data[] = [
+                "ledger_head" => $bank ? $bank->ledger_head : '',
+                "ledger_code" => $bank ? $bank->ledger_code : '',
+                "group_code" => $bank ? $bank->group_code : '',
+                "group_name" => $bank ? $bank->group_name : '',
+                "group2_name" => $bank ? $bank->group2_name : '',
+                "group2_code" => $bank ? $bank->group2_code : '',
+                "coa_id" => $bank ? $bank->coa_id : '',
+                "narrative" => $ftc['narrative'],
+                "value_date" => $ftc['value_date'],
+                "time" => $ftc['time'],
+                "account_name" => $ftc['account_name'],
+                "currency" => $ftc['currency'],
+                "debit_amount" => $ftc['debit_amount'] ?: 0,
+                "credit_amount" => $ftc['credit_amount'] ?: 0,
+                "effective_ledger_code" => $ftc['effective_ledger_code'],
+                "unique_type_number" => $ftc['unique_type_number'],
+                "most_related_source" => $ftc['most_related_source'],
+            ];
+        }
+        
+        return $data;
     }
 
     public function create()

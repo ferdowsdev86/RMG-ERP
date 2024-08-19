@@ -6,4 +6,5 @@ Vue.component('export-discount-monitoring', require('../components/Monitoring/Ex
 Vue.component('import-payment-monitoring', require('../components/Monitoring/ImportPaymentMonitoring.vue').default);
 Vue.component('grn-monitoring', require('../components/Monitoring/GrnMonitoring.vue').default);
 Vue.component('po-payment-monitoring', require('../components/Monitoring/PoPaymentMonitoring.vue').default);
+Vue.component('ait-monitoring', require('../components/Monitoring/AitMonitoring.vue').default);
 Vue.component('journal-monitoring', require('../components/Monitoring/JournalMonitoring.vue').default);

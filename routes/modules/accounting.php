@@ -44,6 +44,8 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     //--------Settings End-------//
 
     //--------Entries Start-------//
+    Route::post('entries/bank-statement-preview','Myaccounting\EntryController@bank_statement_preview');
+    Route::post('entries/missing-journal-entry','Myaccounting\EntryController@missing_journal_entries');
     Route::resource('entries','Myaccounting\EntryController');//->middleware('permission:entries|entry-create|entry-view|entry-edit|entry-delete');
     //--------Entries End-------//
 

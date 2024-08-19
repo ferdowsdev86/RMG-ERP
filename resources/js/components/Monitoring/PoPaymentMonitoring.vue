@@ -34,6 +34,9 @@
                             <li class="nav-item">
                                 <a class="active bg-success text-white nav-link" href="/po-payment-monitoring">PO Payment Monitoring</a>
                             </li>
+                            <li class="nav-item ml-2">
+                                <a class="active nav-link" href="/ait-monitoring">AIT Monitoring</a>
+                            </li>
                         </ul>
                     </div>
                 </div>

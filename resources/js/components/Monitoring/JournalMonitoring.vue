@@ -249,8 +249,9 @@ export default {
                 { key: "Export Discount Monitoring", value: "export_discount_monitoring"},
                 { key: "GRN Monitoring", value: "grn_monitoring"},
                 { key: "PO Payment Monitoring", value: "po_payment_monitoring"},
+                { key: "AIT Monitoring", value: "ait_monitoring"},
             ],
-            static_layout_reports:['amendment_monitoring', 'consignment_monitoring', 'import_payment_monitoring', 'export_receivable_monitoring', 'export_payment_receive_monitoring', 'export_discount_monitoring', 'grn_monitoring', 'po_payment_monitoring'],
+            static_layout_reports:['amendment_monitoring', 'consignment_monitoring', 'import_payment_monitoring', 'export_receivable_monitoring', 'export_payment_receive_monitoring', 'export_discount_monitoring', 'grn_monitoring', 'po_payment_monitoring', 'ait_monitoring'],
             dynamic_layout_reports:[]
         };
     },

@@ -11,6 +11,69 @@ class ReportController extends Controller{
         return view('report.journal-monitoring-report');
     }
 
+    //tax and vat monitoring
+    public function ait_monitoring($from = null, $to = null){
+        $data['data'] = [];
+        if($from & $to){
+            $qry = DB::table('pms.billing_master as bm')
+            ->join('pms.purchase_orders as po', 'bm.po_id', 'po.id')
+            ->join('pms.suppliers as sp', 'sp.id', 'bm.supplier_id')
+            ->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'po.hr_unit_id')
+            ->select(
+                'po.id',
+                'po.reference_no',
+                'bm.status as audit_status',
+                'bm.id as billing_master_id',
+                'bm.payment_status',
+                'bm.finance_status',
+                'bm.bill_no',
+                'bm.vat_amount',
+                'bm.bill_date',
+                'unit.hr_unit_short_name as unit',
+                'sp.name as supplier'
+            )
+            ->where('bm.vat_amount', '>', 0)
+            ->whereBetween('bm.bill_date', [$from, $to])
+            ->orderBy('bm.bill_date', 'asc')
+            ->paginate(50);
+            
+            foreach($qry as $ftc){
+                //payable
+                $jcheck = DB::table('pms.entries as e')
+                        ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+                        ->join('pms.entry_types as et', 'et.id', 'e.entry_type_id')
+                        ->select(
+                            'e.code',
+                            'e.id',
+                            'et.name'
+                        )
+                        ->where('e.subject_id', $ftc->billing_master_id)
+                        //->where('e.subject_type', 'Bill Vat & Tax'); 
+                        ->where('e.subject_type', 'supplier-payment'); 
+                
+                $data['data'][] = [
+                    "id" => $ftc->id,
+                    "unit" => $ftc->unit,
+                    "bill_no" => $ftc->bill_no,
+                    "vat_amount" => $ftc->vat_amount,
+                    "bill_date" => $ftc->bill_date,
+                    "reference_no" => $ftc->reference_no,
+                    "audit_status" => $ftc->audit_status,
+                    "payment_status" => $ftc->payment_status,
+                    "finance_status" => $ftc->finance_status,
+                    "supplier" => $ftc->supplier,
+
+                    "p_journal_code" => $jcheck && $jcheck->exists() ? $jcheck->first()->code : '',
+                    "p_entry_id" => $jcheck && $jcheck->exists() ? $jcheck->first()->id : '',
+                    "p_entry_type" => $jcheck && $jcheck->exists() ? $jcheck->first()->name : '',
+                ];
+            }
+
+            return $data;
+        }
+        return view('report.ait-monitoring', $data);
+    }
+
     //PO Payment Monitoring (Local PO)
     public function po_payment_monitoring($from = null, $to = null){
         $data['data'] = [];
@@ -34,7 +97,7 @@ class ReportController extends Controller{
             )
             ->whereBetween('bm.bill_date', [$from, $to])
             ->orderBy('bm.bill_date', 'asc')
-            ->paginate(500);
+            ->paginate(50);
             
             foreach($qry as $ftc){
                 //payable

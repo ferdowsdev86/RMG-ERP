@@ -941,13 +941,25 @@ class RequisitionController extends Controller
                 $requisition->ref_order_code = '';
             }
             
-            $requisition->details = collect($requisition->details)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $request){
+            $inventoryQuery = DB::table('mbm_store_inventory.st_inventory as inv')
+                ->select('inv.id', 'inv.roll','inv.remaining_qty',
+                    DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(inv.item_id, '-', inv.clr_id), '-', IFNULL (fab.art_id, '')), '-', IFNULL (fab.shrinkage_group, '')), '-',(CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END)) as item_shirnk")
+                )
+                ->leftJoin('mbm_store_inventory.st_inspection_fabric as fab', 'inv.roll', 'fab.roll_no')
+                ->where('inv.order_id', $requisition->order_id)
+                ->where('inv.remaining_qty', '>', 0)
+                ->whereIn('inv.roll_stage', [1,2])
+                ->get()
+                ->groupBy('item_shirnk', true);
+            
+            $requisition->details = collect($requisition->details)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $request, $inventoryQuery){
                 $q->item_name = $items[$q->item_id]->item_name;
                 $clr_name = '';
                 if($q->clr_id != null && $q->clr_id != ''){
                     $clr = $colors[$q->clr_id]->clr_name??'';
                     $clrAdd = $colors[$q->clr_id]->clr_addt_name??'';
                     $clr_name = '#Color-'.$clr.' | '.$clrAdd;
+                    $clr_name =  rtrim($clr_name, ' | ');
                 }
                 $q->clr_name = $clr_name;
                 $q->uom_name = $q->uom_id !=null && $q->uom_id != '0'?$uoms[$q->uom_id]->measurement_name:'';
@@ -962,7 +974,9 @@ class RequisitionController extends Controller
                 $q->description = $q->clr_name.$q->size_name.$q->tape_name.$q->size_length.$q->shade_name.$q->tex_name;
                 $q->description = ltrim($q->description, ', #');
                 // $q->order_qty = $q->order_qty > 0?$q->order_qty:$request->order_qty;
-                
+                $keys = $q->item_id.'-'.$q->clr_id.'-'.$q->art_id.'-'.$q->shrinkage.'-'.$q->width;
+                $q->no_of_roll = $inventoryQuery[$keys]->count()??0;
+                $q->total_yds = $inventoryQuery[$keys]->sum('remaining_qty')??0;
                 unset($q->clr_name, $q->shade_name, $q->tex_name, $q->tape_name, $q->size_name);
                 return $q;
             })->sortBy('item_id')->groupBy('item_id', true)->map(function($q){
@@ -974,11 +988,11 @@ class RequisitionController extends Controller
                 $item->approved_consumption = '';
                 $item->values = $q->sortBy('description');
                 $item->t_count = $q->count()??1;
-                $item->total_qty = $q->sum('qty')??0;
+                $item->total_qty = $q->sum('remaining_qty')??0;
                 $item->total_stock = $q->sum('stock')??0;
                 return $item;
             });
-            // dd($requisition);
+            // dd($requisition->details);
             $data['value'] = $requisition;
             $data['type'] = 'success';
         } catch (\Exception $e) {
@@ -1064,7 +1078,18 @@ class RequisitionController extends Controller
                 $getStock = DB::table('mbm_store_inventory.st_stocks')->select('id', 'leftover_qty', 'receive_stock', 'receive_qty', 'stock', 'issued_stock', 'qty', 'issued_qty')->whereIn('id', $stockIds)->get()->keyBy('id');
             }
             $requisitionIds = collect($requisition->details)->pluck('id')->unique();
-            
+            $inventoryQuery = DB::table('mbm_store_inventory.st_inventory as inv')
+                ->select('inv.id', 'inv.roll','inv.remaining_qty','inv.qty', 'fab.shade', 'fab.shrinkage_group', DB::raw('CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END as fab_width'),'inv.roll_stage',
+                    DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(inv.item_id, '-', inv.clr_id), '-', IFNULL (fab.art_id, '')), '-', IFNULL (fab.shrinkage_group, '')), '-',(CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END)) as item_shirnk"),
+                    DB::raw('FALSE as checked')
+                )
+                ->leftJoin('mbm_store_inventory.st_inspection_fabric as fab', 'inv.roll', 'fab.roll_no')
+                ->where('inv.order_id', $requisition->order_id)
+                ->where('inv.remaining_qty', '>', 0)
+                ->whereIn('inv.roll_stage', [1,2])
+                ->get()
+                ->groupBy('item_shirnk', true);
+            // dd($inventoryQuery); 
             $getIssue = DB::table('mbm_store_inventory.st_issue_details')
                 ->select('requisition_details_id as details_id', DB::raw('SUM(qty+stock) as issued_qty'))
                 ->whereIn('requisition_details_id', $requisitionIds)
@@ -1074,7 +1099,7 @@ class RequisitionController extends Controller
             // dd($requisitionIds, $getIssue);
             $requisition->created_name = $users[$requisition->created_by]??null;
             $requisition->approve_name = $users[$requisition->approve_by]??null;
-            $requisition->details = collect($requisition->details)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $getStock, $getIssue){
+            $requisition->details = collect($requisition->details)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $getStock, $getIssue, $inventoryQuery){
                 $q->item_name = $items[$q->item_id]->item_name;
                 $clr_name = '';
                 $q->require_qty = $q->qty;
@@ -1104,6 +1129,18 @@ class RequisitionController extends Controller
                 $q->receive_qty = $getStock[$q->stock_id]->receive_qty??0;
                 $q->receive_stock = $getStock[$q->stock_id]->receive_stock??0;
                 $q->receive_qty = $q->receive_qty+$q->receive_stock;
+                $keys = $q->item_id.'-'.$q->clr_id.'-'.$q->art_id.'-'.$q->shrinkage.'-'.$q->width;
+                $rolls = $inventoryQuery[$keys]??[];
+                $q->inventory_roll = collect($rolls)->where('roll_stage', 1)->map(function ($item) {
+                    $item->checked = $item->checked ? true : false;
+                    return $item;
+                })->all()??[];
+                // $q->inventory_roll_select = [];
+                $q->stock_roll = collect($rolls)->where('roll_stage', 2)->map(function ($item) {
+                    $item->checked = $item->checked ? true : false;
+                    return $item;
+                })->all()??[];
+                // $q->stock_roll_select = [];
                 $q->issue_stock = 0;
                 $q->issue_qty = 0;
                 $q->already_issue = $getIssue[$q->id]??0;
@@ -1121,28 +1158,6 @@ class RequisitionController extends Controller
                 return $item;
             });
             
-            /*$data["unitList"] = DB::table("hr_unit")
-            ->select("hr_unit_id", "hr_unit_short_name")
-            ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
-            ->whereIn('hr_unit_id', [1,2,3,8])
-            ->get();
-            $unitIds = array_column($data["unitList"]->toArray(), 'hr_unit_id');
-            $data["departments"] = DB::table("hr_department")
-                ->select("hr_department_id", "hr_department_name")
-                ->get();
-            
-            $data['unit_id'] = '';
-            $data['buyer_id'] = '';
-            if(in_array(1, $unitIds)){
-                $data['unit_id'] = '1';
-                $data['buyer_id'] = '68';
-            }elseif(in_array(2, $unitIds)){
-                $data['unit_id'] = '2';
-            }elseif(in_array(3, $unitIds)){
-                $data['unit_id'] = '3';
-            }elseif(in_array(8, $unitIds)){
-                $data['unit_id'] = '8';
-            }*/
             $data['current_date'] = date('Y-m-d');
             $data['requisition'] = $requisition;
             return view('store_inventory.issue.raw-material-create', compact("data"));

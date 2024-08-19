@@ -355,7 +355,7 @@
                         textAlign: 'center',
                     },
                     {
-                        title: "Status",
+                        title: "Review",
                         type: "custom-html",
                         key: "req_status",
                         isVisible: true,
@@ -479,19 +479,15 @@
                 return `<a href="/store_inventory/requisition/requisition-operation/${row.id}?send=requisition" 
                     data-toggle="tooltip" 
                     data-placement="top" 
-                    title="Requisition Details">
-                    <i class="las la-eye text-yellow f-25"></i>
+                    title="Requisition Details" class="btn btn-xs btn-outline-primary">
+                    <i class="las la-eye f-18"></i>
                 </a>`;
             },
             renderStatus(row) {
                 if (row.status == 0) {
-                    return `<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Pending" >
-                                <i class="las la-exclamation-triangle text-yellow f-25"></i>
-                            </a>`;
+                    return `<span class="badge badge-warning">Pending</span>`;
                 } else {
-                    return `<a data-toggle="tooltip"  data-placement="top" title="" data-original-title="Approved" >
-                                <i class="las la-check-circle text-green f-25"></i>
-                            </a>`;
+                    return `<span class="badge badge-primary">Approved</span>`;
                 }
             },
             getDataLoad() {

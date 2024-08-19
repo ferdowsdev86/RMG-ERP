@@ -23,7 +23,7 @@
             </li>
         @endif
         <li class="@if ($segment2 == 'checking-info') active @endif">
-            <a href="{{ url('store_inventory/checking-info') }}" class="iq-waves-effect"><i class="las la-search"></i><span>Check Booking/PI</span></a>
+            <a href="{{ url('store_inventory/checking-info') }}" class="iq-waves-effect"><i class="las la-clipboard-check"></i><span>Check Booking/PI</span></a>
         </li>
         @if ($user->can(['Store Inventory PI Forwarding List']))
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'pi_forwarding_list' ? 'active' : '' }}">

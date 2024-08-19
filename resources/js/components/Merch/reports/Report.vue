@@ -4028,6 +4028,9 @@
                                                                 <a v-if="col.name === 'pi_no'" target="_blank" style="white-space:nowrap; text-wrap: nowrap; display:flex;cursor: pointer;" class="text-success" :href="base_url+'/merch/proforma_invoice/pi_report/'+d.pi_id">
                                                                     {{ d[col.name] }}
                                                                 </a>
+                                                                <a v-else-if="col.name === 'booking_no'" target="_blank" style="white-space:nowrap; text-wrap: nowrap; display:flex;cursor: pointer;" class="text-success" :href="base_url+'/merch/order_po_booking/booking_report/'+d.booking_no">
+                                                                    {{ d[col.name] }}
+                                                                </a>
                                                                 <a v-else-if="col.name === 'order_code'" target="_blank" style="cursor: pointer" class="text-success" :href="base_url+'/merch/orders/costingView/'+d.order_id+'/view'">
                                                                     {{ d[col.name] }}
                                                                 </a>

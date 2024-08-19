@@ -309,12 +309,12 @@ $segment5 = request()->segment(5);
                 aria-expanded="false"><i class="las la-share-square"></i><span>Requisition</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="store_requisition" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 @if($user->can('Store Inventory Create Requisition'))
-                <li class="@if($segment2 == 'raw-material' && $segment3 == 'requisition-create') active @endif"><a
+                <li class="@if($segment2 == 'raw-material' && $segment4 == 'create') active @endif"><a
                         href="{{ url('production/raw-material/requisitions/create') }}"><i class="las la-folder-plus"></i>Create</a></li>
                 @endif
                 @if($user->can('Store Inventory Requisition List'))
                 <li class="@if($segment2 == 'requisition' && $segment3 == 'requisition-operation') active @endif"><a
-                        href="{{ url('store_inventory/requisition/requisition-operation') }}"><i class="las la-folder-plus"></i> List</a></li>
+                        href="{{ url('store_inventory/requisition/requisition-operation') }}"><i class="las la-list-ul"></i> List</a></li>
                 @endif
             </ul>
         </li>

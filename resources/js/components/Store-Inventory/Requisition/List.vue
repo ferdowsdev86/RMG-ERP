@@ -260,7 +260,7 @@
                         textAlign: 'center',
                     },
                     {
-                        title: "Status",
+                        title: "Review Status",
                         type: "custom-html",
                         key: "req_status",
                         isVisible: true,
@@ -292,7 +292,8 @@
                                 label: "Show",
                                 icon: "fa-eye",
                                 url: row => `store_inventory/requisition/requisition-operation/${row.id}?send=requisition`,
-                                disabled: row => false
+                                disabled: row => false,
+                                target: "_blank"
                             },
                             {
                                 label: "Delete",
@@ -381,14 +382,11 @@
         },
         methods: {
             renderStatus(row) {
+
                 if (row.status == 0) {
-                    return `<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Pending" >
-                                <i class="las la-exclamation-triangle text-yellow f-25"></i>
-                            </a>`;
+                    return `<span class="badge badge-warning">Pending</span>`;
                 } else {
-                    return `<a data-toggle="tooltip"  data-placement="top" title="" data-original-title="Approved" >
-                                <i class="las la-check-circle text-green f-25"></i>
-                            </a>`;
+                    return `<span class="badge badge-primary">Approved</span>`;
                 }
             },
             renderDeliveryStatus(row) {

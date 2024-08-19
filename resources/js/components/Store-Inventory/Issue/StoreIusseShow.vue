@@ -20,7 +20,7 @@
                         </div>
                     </div>
                     <div class="row" id="printArea">
-                        <div class="container ">
+                        <div class="container-fluid ">
                             <div class="row mb-2">
                                 <div class="col text-center">
                                     <h3>{{tableData.unit_name}}</h3>
@@ -33,14 +33,14 @@
                                     <p><b>BUYER NAME :</b>&nbsp;{{tableData.buyer_name}}</p>
                                     <p><b>PO/STYLE : </b> &nbsp;{{tableData.style_no}}</p>
                                     <p><b>ORDER NO : </b> &nbsp;{{tableData.order_no}}</p>
-                                    <p><b>PO. NO : </b>&nbsp; {{tableData.po_no}}</p>
+                                    <!-- <p><b>PO. NO : </b>&nbsp; {{tableData.po_no}}</p> -->
                                     <p></p>
                                 </div>
                                 <div class="col-3 text-right">
                                     <p><b>ISSUE NO. :</b> &nbsp; {{ tableData.issue_no }}</p>
                                     <p><b>DATE OF ISSUE :</b> &nbsp; {{ tableData.issue_date }}</p>
                                     <p><b>REQ#NO :</b> &nbsp;{{tableData.requisition[0].requisition_no}}</p>
-                                    <p><b>DATE :</b> &nbsp;{{currentDate()}}</p>
+                                    <!-- <p><b>DATE :</b> &nbsp;{{currentDate()}}</p> -->
                                 </div>
                             </div>
                           
@@ -58,9 +58,12 @@
                                                    Description
                                                 </th>
 
-                                                <!-- <th class="text-center" style="width: 7% !important;">
-                                                    Color
-                                                </th> -->
+                                                <th v-if="tableData.type== 1" class="text-center" style="width: 7% !important;">
+                                                    Shrinkage
+                                                </th>
+                                                <th v-if="tableData.type== 1" class="text-center" style="width: 7% !important;">
+                                                    Width
+                                                </th>
                                                 <th class="text-center"  style="width: 7% !important;">
                                                     Order Qty
                                                 </th>
@@ -94,9 +97,9 @@
                                                 <th v-if="tableData.type== 1" class="text-center" style="width: 7% !important;">
                                                     Roll Qty
                                                 </th>
-                                                <th v-if="tableData.type== 1" class="text-center" style="width: 7% !important;">
+                                                <!-- <th v-if="tableData.type== 1" class="text-center" style="width: 7% !important;">
                                                     Shade
-                                                </th>
+                                                </th> -->
                                                 <th v-if="tableData.type== 2" class="text-center" style="width: 7% !important;">
                                                     Tape Color
                                                 </th>
@@ -128,9 +131,12 @@
                                                     {{ data.description }}
                                                 </td>
 
-                                                <!-- <td class="text-center">
-                                                    {{ data.color_name }}
-                                                </td> -->
+                                                <td v-if="tableData.type== 1" class="text-center">
+                                                    {{ data.shrinkage }}
+                                                </td>
+                                                <td v-if="tableData.type== 1" class="text-center">
+                                                    {{ data.width }}
+                                                </td>
                                                 <td class="text-center" >
                                                     {{ data.order_qty}}
                                                 </td>
@@ -162,7 +168,7 @@
                                                     {{ data.today_issue }}
                                                 </td> -->
                                                 <td class="text-center" v-if="tableData.type== 1">{{ data.roll_qty }}</td>
-                                                <td class="text-center" v-if="tableData.type== 1">{{data.shade_name}}</td>
+                                                <!-- <td class="text-center" v-if="tableData.type== 1">{{data.shade_name}}</td> -->
                                                 <td class="text-center" v-if="tableData.type== 2">{{ data.tape_color}}</td>
                                                 <td class="text-center" v-if="tableData.type== 2">{{ data.size_length}}</td>
                                                 <td class="text-center">{{data.remarks}}</td>

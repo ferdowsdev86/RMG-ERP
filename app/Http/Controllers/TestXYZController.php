@@ -66,11 +66,11 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        return $this->earnLeaveCarreyUpdate();
+        // return $this->earnLeaveCarreyUpdate();
 
         // return $this->_convertPlanSMV2NewStyle2();
-        // $d = $this->attSyn->ceilLineDeviceSyn();
-        // dd($d);
+        $d = $this->attSyn->mbmLineDeviceSyn();
+        dd($d);
         return "";
     }
 
@@ -6513,16 +6513,18 @@ class TestXYZController extends Controller
         $getEarn = DB::table('hr_earned_leave as el')
             ->select('el.*', 'b.as_id')
             ->leftJoin('hr_as_basic_info as b', 'el.associate_id', 'b.associate_id')
-            ->where('el.leave_year', 2022)
+            ->where('el.leave_year', 2023)
             ->whereIn('b.as_unit_id', $uniti)
-            ->where('carried', '<', 40)
+            ->where('b.as_ot', 1)
+            // ->where('carried', '<', 40)
             ->whereIn('b.as_status', [1,6])
             ->get()
             ->keyBy('as_id');
-
+        // dd($getEarn);
         $att = DB::table($tb)
             ->select('as_id', DB::raw('count(*) as total_att'))
-            ->whereYear('in_date', 2022)
+            ->where('in_date', 'like', '2023-%')
+            ->whereNotIn('as_id', [14283])
             ->groupBy('as_id')
             ->get();
 
@@ -6533,7 +6535,9 @@ class TestXYZController extends Controller
                 $elBal = $el->earned - number_format($value->total_att/18, 2, '.', '');
                 if($elBal <> 0){
                     $p = [
-                        'earned' => number_format($value->total_att/18, 2, '.', '')
+                        'earned' => number_format($value->total_att/18, 2, '.', ''),
+                        'total' => $value->total_att,
+                        'total_day' => $value->total_att/18,
                     ];
                     $update[] =
                     [
@@ -6543,6 +6547,7 @@ class TestXYZController extends Controller
                 }
             }
         }
+        dd($update);
         $chunked = array_chunk($update, 100);
         foreach ($chunked as $key => $up) {
             if(count($up) > 0){
@@ -6560,52 +6565,68 @@ class TestXYZController extends Controller
     public function earnLeaveCarreyUpdate($value='')
     {
         $data = [
-            '21M117406N',
-            '21F112483N',
-            '21F112555N',
-            '21F000594A',
-            '21F112665N',
-            '21F000597A',
-            '21F112689N',
-            '21F112694N',
-            '21F113026N',
-            '21F501742O',
-            '21F113528N',
+            '16L700236P',
             '21F113559N',
-            '21F000615A',
+            '21M117406N',
+            '21H114801N',
+            '21F113528N',
+            '21H115211N',
+            '21F501742O',
+            '21J501982O',
+            '21L116664N',
+            '21L117089N',
+            '21H115214N',
             '21F113571N',
-            '21G113825N',
-            '21H065240K',
-            '21H114479N',
-            '21H065244K',
-            '21H114516N',
+            '21J115647N',
+            '21L502088O',
+            '21K116383N',
+            '21K116262N',
+            '21J115777N',
+            '22H120444N',
+            '21A700499P',
+            '21F112689N',
+            '21F113026N',
             '21H114528N',
-            '21H114561N',
-            '21H114571N',
-            '21H114706N',
+            '21G113825N',
+            '21H114516N',
+            '21J115586N',
+            '21J115661N',
+            '21F112483N',
             '21H114709N',
+            '21H114706N',
+            '21F112694N',
+            '21F112555N',
+            '21M117307N',
+            '21M117322N',
+            '21M117325N',
+            '19K700523P',
+            '21J115682N',
+            '21J115622N',
+            '21H065244K',
+            '21M065282K',
+            '21M065280K',
+            '21M000683A',
+            '21F000615A',
+            '21H065240K',
+            '16C065046K',
+            '21K000673A',
+            '21M065277K',
+            '21M065281K',
+            '21F000594A',
+            '21F000597A',
+            '21M065283K',
+            '21M065278K',
+            '21M117342N',
+            '21F112665N',
+            '21L116610N',
+            '21K116214N',
+            '21H114571N',
+            '21H114479N',
+            '21H114561N',
             '21H114793N',
             '21H114796N',
-            '21H114801N',
             '21H115201N',
-            '21H115204N',
-            '21H115211N',
-            '21H115214N',
-            '21J115586N',
-            '21J115622N',
-            '21J115647N',
-            '21J115661N',
-            '21J115682N',
-            '21J501982O',
-            '21J115777N',
-            '21K000673A',
-            '21K116214N',
-            '21K116262N',
-            '21K116383N',
-            '21L116610N',
-            '21L116664N',
-            '21L502088O',
-            '21L117089N'
+            '21H115204N'
         ];
 
         $getEarnLeave = DB::table('hr_earned_leave')
@@ -6620,19 +6641,22 @@ class TestXYZController extends Controller
             // 2023 update
             $pre22Bal = ($earn[2022]->carried + $earn[2022]->earned) - ($earn[2022]->enjoyed + $earn[2022]->paid);
             $pre23Bal = ($pre22Bal + $earn[2023]->earned) - ($earn[2023]->enjoyed + $earn[2023]->paid);
-            DB::table('hr_earned_leave')
+            if($earn[2023]->carried != $pre22Bal){
+                DB::table('hr_earned_leave')
                 ->where('id', $earn[2023]->id)
                 ->update([
                     'carried' => $pre22Bal
                 ]);
-            DB::table('hr_earned_leave')
-                ->where('id', $earn[2024]->id)
-                ->update([
-                    'carried' => $pre23Bal
-                ]);
-            dd($pre22Bal, $pre23Bal, $earn);
+            }
+            if($earn[2024]->carried != $pre23Bal){
+                DB::table('hr_earned_leave')
+                    ->where('id', $earn[2024]->id)
+                    ->update([
+                        'carried' => $pre23Bal
+                    ]);
+            }
         }
-        dd($getEarnLeave);
+        dd(count($getEarnLeave));
 
     }
 

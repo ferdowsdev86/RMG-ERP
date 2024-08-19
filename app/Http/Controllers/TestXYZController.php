@@ -69,8 +69,8 @@ class TestXYZController extends Controller
         // return $this->earnLeaveCarreyUpdate();
 
         // return $this->_convertPlanSMV2NewStyle2();
-        $d = $this->attSyn->mbmLineDeviceSyn();
-        dd($d);
+        // $d = $this->attSyn->mbmLineDeviceSyn();
+        // dd($d);
         return "";
     }
 

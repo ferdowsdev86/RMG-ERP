@@ -28,8 +28,11 @@
                             <li class="nav-item mr-2">
                                 <a class="active nav-link" href="/export-discount-monitoring">Export Discount Monitoring</a>
                             </li>
+                            <li class="nav-item mr-2">
+                                <a class="active nav-link" href="/grn-monitoring">GRN Monitoring</a>
+                            </li>
                             <li class="nav-item">
-                                <a class="active bg-success text-white nav-link" href="/local-purchase-monitoring">Local Purchase Monitoring</a>
+                                <a class="active bg-success text-white nav-link" href="/po-payment-monitoring">PO Payment Monitoring</a>
                             </li>
                         </ul>
                     </div>
@@ -69,19 +72,46 @@
                                 <thead>
                                     <tr class="text-center">
                                         <th rowspan="2">Sl</th>
+                                        <th rowspan="2">Unit</th>
+                                        <th rowspan="2">Bill No</th>
+                                        <th rowspan="2">Bill Date</th>
                                         <th rowspan="2">PO Reference No</th>
-                                        <th rowspan="2">GRN Rerefence No</th>
-                                        <th colspan="2">Journal Code</th>
+                                        <th rowspan="2">Supplier</th>
+                                        <th rowspan="2">Payment Status</th>
+                                        <th colspan="3">Journal Code</th>
+                                    </tr>
+                                    <tr class="text-center">
+                                        <th>Audit</th>
+                                        <th>Payable</th>
+                                        <th>Payment</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr v-if="loading">
-                                        <td colspan="4" class="text-center"><i class="fa fa-spin fa-spinner"></i> Please Wait...</td>
+                                        <td colspan="10" class="text-center"><i class="fa fa-spin fa-spinner"></i> Please Wait...</td>
                                     </tr>
                                     <tr v-else v-for="(ftc, i) in rsp_data" :key="i">
                                         <td class="text-center">{{ ++i }}</td>
-                                        <td class="text-center">{{ ftc.po_reference_no }}</td>
-                                        <td class="text-center">{{ ftc.grn_reference_no }}</td>
+                                        <td class="text-center">{{ ftc.unit }}</td>
+                                        <td class="text-center">{{ ftc.bill_no }}</td>
+                                        <td class="text-center">{{ ftc.bill_date }}</td>
+                                        <td class="text-center">{{ ftc.reference_no }}</td>
+                                        <td>{{ ftc.supplier }}</td>
+                                        <td class="text-center">
+                                            <label v-if="ftc.payment_status == 0" class="badge badge-danger">Not Paid</label>
+                                            <label v-else-if="ftc.payment_status == 1" class="badge badge-warning">Partial Paid</label>
+                                            <label v-else-if="ftc.payment_status == 2" class="badge badge-success">Full Paid</label>
+                                        </td>
+                                        <td class="text-center">
+                                            <label v-if="ftc.audit_status == 3" class="badge badge-danger">Rejected</label>
+                                            <label v-else-if="ftc.audit_status == 2" class="badge badge-success">Approved</label>
+                                            <label v-else-if="ftc.audit_status == 1" class="badge badge-warning">Sent to Audit</label>
+                                            <label v-else-if="ftc.audit_status == 0" class="badge badge-danger">Pending</label>
+                                        </td>
+                                        <td class="text-center">
+                                            <a @click="getShortDetails(ftc.p_entry_type, ftc.p_journal_code, ftc.p_entry_id)" v-if="ftc.p_journal_code" class="text-primary">{{ ftc.p_journal_code }}</a>
+                                            <span v-else class="fa fa-times-circle fa-2x text-danger"></span>
+                                        </td>
                                         <td class="text-center">
                                             <a @click="getShortDetails(ftc.entry_type, ftc.journal_code, ftc.entry_id)" v-if="ftc.journal_code" class="text-primary">{{ ftc.journal_code }}</a>
                                             <span v-else class="fa fa-times-circle fa-2x text-danger"></span>
@@ -149,7 +179,7 @@ export default {
             showPerPage: [
                 10, 15, 25, 50, 100, 'All'
             ],
-            dataUrl: window.location.origin + '/local-purchase-monitoring',
+            dataUrl: window.location.origin + '/po-payment-monitoring',
             options: {
                 loader: false,
                 title: "Custom Datatable",

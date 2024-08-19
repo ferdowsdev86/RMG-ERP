@@ -4,4 +4,6 @@ Vue.component('export-receivable', require('../components/Monitoring/ExportRecei
 Vue.component('export-payment-receive', require('../components/Monitoring/ExportPaymentReceive.vue').default);
 Vue.component('export-discount-monitoring', require('../components/Monitoring/ExportDiscountMonitoring.vue').default);
 Vue.component('import-payment-monitoring', require('../components/Monitoring/ImportPaymentMonitoring.vue').default);
-Vue.component('local-purchase-monitoring', require('../components/Monitoring/LocalPurchaseMonitoring.vue').default);
+Vue.component('grn-monitoring', require('../components/Monitoring/GrnMonitoring.vue').default);
+Vue.component('po-payment-monitoring', require('../components/Monitoring/PoPaymentMonitoring.vue').default);
+Vue.component('journal-monitoring', require('../components/Monitoring/JournalMonitoring.vue').default);

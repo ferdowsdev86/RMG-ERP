@@ -64,6 +64,9 @@ Route::get('grn-monitoring/{from}/{to}', 'ReportController@grn_monitoring');
 Route::get('po-payment-monitoring', 'ReportController@po_payment_monitoring');
 Route::get('po-payment-monitoring/{from}/{to}', 'ReportController@po_payment_monitoring');
 
+Route::get('ait-monitoring', 'ReportController@ait_monitoring');
+Route::get('ait-monitoring/{from}/{to}', 'ReportController@ait_monitoring');
+
 Route::get('hr/payroll/earn-leave-job', 'Hr\Payroll\BenefitsCalculationController@leaveJobs');
 
 Route::get('rtp', [HourlyProductionStatusController::class,'rtpIndex']);

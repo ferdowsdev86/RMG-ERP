@@ -59,7 +59,7 @@ class RollUpdateController extends Controller
             $gateInId = $rolls->first()->gate_in_id;
 
             $piInfos = DB::table('mbm_store_inventory.gate_in_details as d')
-                ->select('pi.pi_no', 'pi.pi_category', 'pid.order_id', 'pid.clr_id', 'pid.art_id')
+                ->select('pi.pi_no', 'pi.pi_category', 'pid.order_id', 'pid.clr_id', 'pid.art_id', )
                 ->leftJoin('cm_pi_master as pi', 'pi.id', 'd.pi_id')
                 ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
                 ->where('gate_in_id', $gateInId)->get();
@@ -87,6 +87,11 @@ class RollUpdateController extends Controller
                 return in_array($order['order_id'], $ordersFromPi);
             })->values()->toArray();
 
+            $stylesFromPi = array_unique(collect($data['order_from_pi'])->pluck('stl_id')->toArray());
+            $data['style_from_pi']  = collect($styles)->filter(function ($stl) use ($stylesFromPi)  {
+                return in_array($stl['stl_id'], $stylesFromPi);
+            })->values()->toArray();
+
             $data['color_from_pi'] = collect($colors)->filter(function ($color) use ($colorsFromPi) {
                 return in_array($color->clr_id, $colorsFromPi) ;
             })->values()->toArray();
@@ -104,7 +109,7 @@ class RollUpdateController extends Controller
                 
                 $roll->style = isset($styles[$roll->stl_id]) ? $styles[$roll->stl_id]['stl_no'] : 'N/a';
                 
-                $roll->order = isset($orders[$roll->stl_id]) ? $orders[$roll->order_id]['order_code'] : 'N/a';
+                $roll->order = isset($orders[$roll->order_id]) ? $orders[$roll->order_id]['order_code'] : 'N/a';
 
                 $roll->po = isset($pos[$roll->po_id]) ? $pos[$roll->po_id]['po_no'] : 'N/a';
 
@@ -159,6 +164,7 @@ class RollUpdateController extends Controller
         DB::beginTransaction();
         try {
             // $challan_no = $request->challan_no;
+            $stl_id = $request->has('stl_id') ? $request->stl_id : null;
             $order_id = $request->has('order_id') ? $request->order_id : null;
             $po_id = $request->has('po_id') ? $request->po_id : null;
             $art_id = $request->has('art_id') ? $request->art_id : null;
@@ -169,6 +175,7 @@ class RollUpdateController extends Controller
             $rollNos = collect($request->rolls)->pluck('roll_no')->toArray();
 
             $data = [];
+            if ($stl_id) $data['stl_id'] = $stl_id;
             if ($order_id) $data['order_id'] = $order_id;
             if ($po_id) $data['po_id'] = $po_id;
             if ($art_id) $data['art_id'] = $art_id;
@@ -185,7 +192,7 @@ class RollUpdateController extends Controller
             // ];
             // dd($data);
             if (count($data) == 0) {
-                throw new UserDisplayableException('Request need any of the following parameter: order, po, article and/ or color');
+                throw new UserDisplayableException('Request need any of the following parameter: style, order, po, article and/ or color');
             }
 
             // dd($rollNos);
@@ -235,7 +242,7 @@ class RollUpdateController extends Controller
                 
                 $roll->style = isset($styles[$roll->stl_id]) ? $styles[$roll->stl_id]['stl_no'] : 'N/a';
                 
-                $roll->order = isset($orders[$roll->stl_id]) ? $orders[$roll->order_id]['order_code'] : 'N/a';
+                $roll->order = isset($orders[$roll->order_id]) ? $orders[$roll->order_id]['order_code'] : 'N/a';
 
                 $roll->po = isset($pos[$roll->po_id]) ? $pos[$roll->po_id]['po_no'] : 'N/a';
 

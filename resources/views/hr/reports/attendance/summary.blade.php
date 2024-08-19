@@ -198,11 +198,6 @@
     		<p class="flex"><b class="subhead-left-text">Performing Shift : </b> <span class="subhead-right-text">{{ count($runningShift)}}/{{count($allShift) }} </span> </p>
     		{{-- <p class="flex"><b class="subhead-left-text">Enrolled Shift : </b> <span class="subhead-right-text">{{ implode(", ",$runningShift) }} </span> </p> --}}
     		@endif
-
-
-    		
-
-    		
 		
 	</div>
 	<div style="width:60%">

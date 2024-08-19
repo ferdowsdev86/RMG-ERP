@@ -49,14 +49,14 @@
 
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
-                                <input class="form-control float-right" id="requisition_date" type="text" placeholder="Requisition Date..." v-model.lazy="options.filter.requisition_date" />
+                                <input class="form-control float-right" id="requisition_date" type="date" placeholder="Requisition Date..." v-model.lazy="options.filter.requisition_date" />
                                 <label for="requisition_date">Requisition Date</label>
                             </div>
                         </div>
 
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
-                                <input class="form-control float-right" id="invoice_no" type="text" placeholder="Issue Date..." v-model.lazy="options.filter.issue_date" />
+                                <input class="form-control float-right" id="invoice_no" type="date" placeholder="Issue Date..." v-model.lazy="options.filter.issue_date" />
                                 <label for="invoice_no">Issue Date</label>
                             </div>
                         </div>

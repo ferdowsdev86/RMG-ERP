@@ -33,7 +33,7 @@ class RollUpdateController extends Controller
             $challanNo = request()->challan;          
             
             $rolls = DB::table('mbm_store_inventory.gate_in as gi')
-                        ->select('gi.id as gate_in_id', 'gi.gate_in_code', 'gi.challan_no', 'gi.mr_supplier_id', 'gi.mr_buyer_b_id', 'gi.package', 'gi.inv_no', 'gi.inv_date', 'gi.delivery', 'gi.total_receive_qty', 'gi.total_roll_qty', 'gi.received_by', 
+                        ->select('gi.receiver_unit_id', 'gi.id as gate_in_id', 'gi.gate_in_code', 'gi.challan_no', 'gi.mr_supplier_id', 'gi.mr_buyer_b_id', 'gi.package', 'gi.inv_no', 'gi.inv_date', 'gi.delivery', 'gi.total_receive_qty', 'gi.total_roll_qty', 'gi.received_by', 
                         DB::raw("CASE WHEN gi.status = 1 THEN 'Gate In' WHEN gi.status = 2 THEN 'Inventory' ELSE 'Stock' END as status"), 
                         DB::raw("CASE WHEN dig.id != NULL THEN true ELSE false END as is_direct"), 
                         DB::raw("CASE WHEN m.type = 1 THEN 'Fabric' ELSE 'Accessories' END as category"), 
@@ -47,7 +47,11 @@ class RollUpdateController extends Controller
                         ->leftJoin('mbm_store_inventory.st_inspection_master as m', 'm.gi_id', 'gi.id')
                         ->leftJoin('mbm_store_inventory.st_inspection_fabric as f', 'f.inspection_id', 'm.id')
                         ->where('gi.challan_no', $challanNo)
+                        ->orderBy('gi.receiver_unit_id', 'ASC')
+                        ->orderBy('f.roll_no', 'ASC')
                         ->get();
+
+            // dd($rolls);
 
             $rollNos = array_unique($rolls->pluck('roll_no')->toArray());
 
@@ -69,10 +73,13 @@ class RollUpdateController extends Controller
             $buyers = buyer_by_id();
             $uoms = uom_by_id();
             $colors = material_color_by_id();
-            $styles = style_by_id();
-            $orders = order_by_id();
-            $pos = po_by_id();
+            $styles = collect(style_by_id())->keyBy('stl_id');
+            $orders = collect(order_by_id())->keyBy('order_id');
+            // $orders = collect($orders)->keyBy('order_id');
+            // dd($orders);
+            $pos = collect(po_by_id())->keyBy('po_id');
             $articles = article_by_id();
+            $units = unit_by_id();
 
             $data['po_from_pi'] = collect($pos)->filter(function ($po) use ($ordersFromPi) {
                 return in_array($po['order_id'], $ordersFromPi);
@@ -90,7 +97,7 @@ class RollUpdateController extends Controller
                 return in_array($article->id, $articlesFromPi) ;
             })->values()->toArray();
 
-            $rolls = $rolls->map(function ($roll) use ($suppliers, $buyers, $uoms, $colors, $styles, $orders, $pos, $articles, $rollOnInventory) {
+            $rolls = $rolls->map(function ($roll) use ($suppliers, $buyers, $uoms, $colors, $styles, $orders, $pos, $articles, $rollOnInventory, $units) {
                 $roll->supplier = isset($suppliers[$roll->mr_supplier_id]) ? $suppliers[$roll->mr_supplier_id]->sup_name : 'N/a';
 
                 $roll->buyer = isset($buyers[$roll->mr_buyer_b_id]) ? $buyers[$roll->mr_buyer_b_id]->b_shortname : 'N/a';
@@ -115,6 +122,7 @@ class RollUpdateController extends Controller
 
                 $roll->checked = false;
                 $roll->disabled = in_array($roll->roll_no, $rollOnInventory);
+                $roll->unit = isset($units[$roll->receiver_unit_id]) ? $units[$roll->receiver_unit_id]['hr_unit_short_name'] : 'N/a';
 
                 return $roll;
             });
@@ -153,36 +161,161 @@ class RollUpdateController extends Controller
         DB::beginTransaction();
         try {
             // $challan_no = $request->challan_no;
-            $order_id = $request->order_id;
-            $po_id = $request->po_id;
-            $art_id = $request->art_id;
-            $clr_id = $request->clr_id; 
+            $order_id = $request->has('order_id') ? $request->order_id : null;
+            $po_id = $request->has('po_id') ? $request->po_id : null;
+            $art_id = $request->has('art_id') ? $request->art_id : null;
+            $clr_id = $request->has('clr_id') ? $request->clr_id : null; 
 
             $color = DB::table('mr_material_color')->where('clr_id', $clr_id)->first();
 
             $rollNos = collect($request->rolls)->pluck('roll_no')->toArray();
 
-            $data = [
-                'order_id' => $order_id,
-                'po_id' => $po_id,
-                'art_id' => $art_id,
-                'after_clr_group_id' => $clr_id,
-                'after_clr_group_name' => $color->clr_addt_name
-            ];
+            $data = [];
+            if ($order_id) $data['order_id'] = $order_id;
+            if ($po_id) $data['po_id'] = $po_id;
+            if ($art_id) $data['art_id'] = $art_id;
+            if ($clr_id) $data['after_clr_group_id'] = $clr_id;
+            if ($clr_id) $data['after_clr_group_name'] = $color->clr_name;
+            // dd($data);
+            
+            // $data = [
+            //     'order_id' => $order_id,
+            //     'po_id' => $po_id,
+            //     'art_id' => $art_id,
+            //     'after_clr_group_id' => $clr_id,
+            //     'after_clr_group_name' => $color->clr_addt_name
+            // ];
+            // dd($data);
+            if (count($data) == 0) {
+                throw new UserDisplayableException('Request need any of the following parameter: order, po, article and/ or color');
+            }
 
             // dd($rollNos);
             DB::table('mbm_store_inventory.st_inspection_fabric')->whereIn('roll_no', $rollNos)->update($data);
 
-            // DB::update("UPDATE `mbm_store_inventory.st_inspection_fabric` SET order_id = ?, po_id = ?, art_id = ?, after_clr_group_id = ?, after_clr_group_name = ? WHERE roll_no IN ($rollNos)", [$order_id, $po_id, $art_id, $clr_id, $color->clr_addt_name]);
+            // DB::update("UPDATE `mbm_store_inventory.st_inspection_fabric` SET order_id = ?, po_id = ?, art_id = ?, after_clr_group_id = ?, after_clr_group_name = ? WHERE roll_no IN ($rollNos)", [$order_id, $po_id, $art_id,$clr_id, $color->clr_addt_name]);
+
+            $rolls = DB::table('mbm_store_inventory.gate_in as gi')
+                        ->select('gi.receiver_unit_id', 'gi.id as gate_in_id', 'gi.gate_in_code', 'gi.challan_no', 'gi.mr_supplier_id', 'gi.mr_buyer_b_id', 'gi.package', 'gi.inv_no', 'gi.inv_date', 'gi.delivery', 'gi.total_receive_qty', 'gi.total_roll_qty', 'gi.received_by', 
+                        DB::raw("CASE WHEN gi.status = 1 THEN 'Gate In' WHEN gi.status = 2 THEN 'Inventory' ELSE 'Stock' END as status"), 
+                        DB::raw("CASE WHEN dig.id != NULL THEN true ELSE false END as is_direct"), 
+                        DB::raw("CASE WHEN m.type = 1 THEN 'Fabric' ELSE 'Accessories' END as category"), 
+                        'm.uom as uom_id', 
+                        DB::raw("CASE WHEN m.gi_type = 0 THEN 'Color Wise' WHEN m.gi_type = 1 THEN 'PI Wise' WHEN m.gi_type = 2 THEN 'Package Wise' END as distribution_type"),
+                        'f.sup_roll_no', 'f.shrinkage_group', 'f.shade', 'f.roll_no', 'f.inv_width', 'f.act_width', 'f.lot_no', 'f.inv_yds', 'f.inv_mtr', 'f.act_yds', 'f.before_wash_width', 'f.before_wash_length', 'f.length_1', 'f.length_2', 'f.length_3', 'f.width_1', 'f.width_2', 'f.width_3', 'f.avg_length', 'f.avg_width', 'f.shrinkage_length', 'f.shrinkage_width',
+                        DB::raw("CASE WHEN f.inspection_status = 0 THEN 'Not Complete' WHEN f.inspection_status = 1 THEN 'Complete' END as inspection_status"), 'f.clr_id', 'f.total_point', 'f.avg_point', 'f.fabric_length', 'f.inspection_date', 'f.total_first_pt', 'f.total_second_pt', 'f.total_third_pt', 'f.total_fourth_pt', 'f.stl_id', 'f.order_id', 'f.po_id', 'f.cutable_witdh', 'f.roll_no_year_month', 'f.roll_no_unique', 'f.inspection_entry_status', 'f.clr_name', 'f.reference_clr_id', 'f.reference_clr_code', 
+                        DB::raw("CASE WHEN barcode_status = 0 THEN 'Not Print' ELSE 'Print' END as barcode"),
+                        'f.avg_shrinkage_length', 'f.avg_shrinkage_width', 'f.clr_group_id', 'f.clr_group_name', 'f.clr_group_code', 'f.binable', 'f.after_clr_group_id', 'f.after_clr_group_name', 'f.after_clr_group_code', 'f.art_id')
+                        ->leftJoin('mbm_store_inventory.direct_gate_in_master as dig', 'dig.gate_in_code', 'gi.gate_in_code')
+                        ->leftJoin('mbm_store_inventory.st_inspection_master as m', 'm.gi_id', 'gi.id')
+                        ->leftJoin('mbm_store_inventory.st_inspection_fabric as f', 'f.inspection_id', 'm.id')
+                        ->whereIn('f.roll_no', $rollNos)
+                        ->orderBy('gi.receiver_unit_id', 'ASC')
+                        ->orderBy('f.roll_no', 'ASC')
+                        ->get();
+
+            $suppliers = supplier_by_id();
+            $buyers = buyer_by_id();
+            $uoms = uom_by_id();
+            $colors = material_color_by_id();
+            $styles = collect(style_by_id())->keyBy('stl_id');
+            $orders = collect(order_by_id())->keyBy('order_id');
+            // $orders = collect($orders)->keyBy('order_id');
+            // dd($orders);
+            $pos = collect(po_by_id())->keyBy('po_id');
+            $articles = article_by_id();
+            $units = unit_by_id();
+
+            $rollOnInventory = DB::table('mbm_store_inventory.st_inventory as i')->select('i.roll')->where('roll', $rollNos)->get()->toArray();
+
+            $rolls = $rolls->map(function ($roll) use ($suppliers, $buyers, $uoms, $colors, $styles, $orders, $pos, $articles, $rollOnInventory, $units) {
+                $roll->supplier = isset($suppliers[$roll->mr_supplier_id]) ? $suppliers[$roll->mr_supplier_id]->sup_name : 'N/a';
+
+                $roll->buyer = isset($buyers[$roll->mr_buyer_b_id]) ? $buyers[$roll->mr_buyer_b_id]->b_shortname : 'N/a';
+
+                $roll->uom = isset($uoms[$roll->uom_id]) ? $uoms[$roll->uom_id]->measurement_short_name : 'N/a';
+                
+                $roll->style = isset($styles[$roll->stl_id]) ? $styles[$roll->stl_id]['stl_no'] : 'N/a';
+                
+                $roll->order = isset($orders[$roll->stl_id]) ? $orders[$roll->order_id]['order_code'] : 'N/a';
+
+                $roll->po = isset($pos[$roll->po_id]) ? $pos[$roll->po_id]['po_no'] : 'N/a';
+
+                $roll->article = isset($articles[$roll->art_id]) ? $articles[$roll->art_id]->art_name : 'N/a';
+
+                $roll->color = isset($colors[$roll->clr_id]) ? $colors[$roll->clr_id]->clr_name . '(' . $colors[$roll->clr_id]->clr_addt_name . ')' : 'N/a';
+
+                $roll->referance_color = isset($colors[$roll->reference_clr_id]) ? $colors[$roll->reference_clr_id]->clr_name . '(' . $colors[$roll->reference_clr_id]->clr_addt_name . ')' : 'N/a';
+
+                $roll->color_grp = isset($colors[$roll->clr_group_id]) ? $colors[$roll->clr_group_id]->clr_name . '(' . $colors[$roll->clr_group_id]->clr_addt_name . ')' : 'N/a';
+
+                $roll->after_color_grp = isset($colors[$roll->after_clr_group_id]) ? $colors[$roll->after_clr_group_id]->clr_name . '(' . $colors[$roll->after_clr_group_id]->clr_addt_name . ')' : 'N/a';
+
+                $roll->checked = false;
+                $roll->disabled = in_array($roll->roll_no, $rollOnInventory);
+                $roll->unit = isset($units[$roll->receiver_unit_id]) ? $units[$roll->receiver_unit_id]['hr_unit_short_name'] : 'N/a';
+
+                return $roll;
+            });
 
             DB::commit();
 
-            return response()->json(['status' => 'success', 'message' => 'Roll has been updated'], 200);
+            return response()->json(['status' => 'success', 'message' => 'Roll has been updated', 'rolls' => $rolls], 200);
         } catch (\Exception $ex) {
             DB::rollBack();
 
             return  response()->json(['status' => 'error', 'message' => $ex->getMessage()], 400);
         }
-        
+    }
+
+    public function rollDetails(Request $request)
+    {
+        try {
+            if (!$request->has('roll_no')) {
+                throw new UserDisplayableException('Roll no required!');
+            }
+
+            if (strlen($request->roll_no) == 0) {
+                throw new UserDisplayableException('Valid roll no required!');
+            }
+
+            $roll = DB::table('mbm_store_inventory.st_inspection_fabric as f')
+                        ->select(
+                        'f.sup_roll_no', 'f.shrinkage_group', 'f.shade', 'f.roll_no', 'f.inv_width', 'f.act_width', 'f.lot_no', 'f.inv_yds', 'f.inv_mtr', 'f.act_yds', 'f.before_wash_width', 'f.before_wash_length', 'f.length_1', 'f.length_2', 'f.length_3', 'f.width_1', 'f.width_2', 'f.width_3', 'f.avg_length', 'f.avg_width', 'f.shrinkage_length', 'f.shrinkage_width',
+                        DB::raw("CASE WHEN f.inspection_status = 0 THEN 'Not Complete' WHEN f.inspection_status = 1 THEN 'Complete' END as inspection_status"), 'f.clr_id', 'f.total_point', 'f.avg_point', 'f.fabric_length', 'f.inspection_date', 'f.total_first_pt', 'f.total_second_pt', 'f.total_third_pt', 'f.total_fourth_pt', 'f.stl_id', 'f.order_id', 'f.po_id', 'f.cutable_witdh', 'f.roll_no_year_month', 'f.roll_no_unique', 'f.inspection_entry_status', 'f.clr_name', 'f.reference_clr_id', 'f.reference_clr_code',
+                        'f.avg_shrinkage_length', 'f.avg_shrinkage_width', 'f.binable', 'f.after_clr_group_id', 'f.after_clr_group_name', 'f.after_clr_group_code', 'f.art_id')
+                        ->where('f.roll_no', $request->roll_no)
+                        ->orderBy('f.roll_no', 'ASC')
+                        ->first();
+
+            if (is_null($roll)) {
+                throw new UserDisplayableException('No roll found');
+            }
+
+            $colors = material_color_by_id();
+            $styles = collect(style_by_id())->keyBy('stl_id');
+            $orders = collect(order_by_id())->keyBy('order_id');
+            $pos = collect(po_by_id())->keyBy('po_id');
+            $articles = article_by_id();
+
+            $rollOnInventory = DB::table('mbm_store_inventory.st_inventory as i')->select('i.roll', 'i.qty', 'i.remaining_qty')->where('roll', $request->roll_no)->first();
+
+            $roll->style = !is_null($roll->stl_id) && isset($styles[$roll->stl_id]) ? $styles[$roll->stl_id]['stl_no'] : 'N/a';
+            
+            $roll->order = !is_null($roll->order_id) && isset($orders[$roll->order_id]) ? $orders[$roll->order_id]['order_code'] : 'N/a';
+
+            $roll->po = !is_null($roll->po_id) && isset($pos[$roll->po_id]) ? $pos[$roll->po_id]['po_no'] : 'N/a';
+
+            $roll->article = !is_null($roll->art_id) && isset($articles[$roll->art_id]) ? $articles[$roll->art_id]->art_name : 'N/a';
+
+            $roll->after_color_grp = isset($colors[$roll->after_clr_group_id]) ? $colors[$roll->after_clr_group_id]->clr_name . '(' . $colors[$roll->after_clr_group_id]->clr_addt_name . ')' : 'N/a';
+
+            $roll->inv_qty = !is_null($rollOnInventory) ? $rollOnInventory->qty : 0;
+            $roll->inv_remaining_qty = !is_null($rollOnInventory) ? $rollOnInventory->remaining_qty : 0;
+
+            return response(['message' => 'success', 'roll' => $roll, 'message' => 'Roll details found'], 200);
+        } catch (\Exception $ex) {
+            return response()->json(['status' => 'error', 'message' => $ex->getMessage()], 400);
+        }
     }
 }

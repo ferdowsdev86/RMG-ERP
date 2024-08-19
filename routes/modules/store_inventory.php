@@ -253,6 +253,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     Route::resource('roll-update', RollUpdateController::class)->only(['index', 'store']);
 
+    Route::get('get-roll-details', 'RollUpdateController@rollDetails');
+
     Route::get('erp-stock', 'StockController@eprStock');
     Route::get('erp-inventory-stock', 'StockController@eprInventoryStock');
     Route::post('erp-inventory-stock', 'StockController@eprInventoryStock');

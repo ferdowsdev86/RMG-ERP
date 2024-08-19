@@ -1904,8 +1904,8 @@ class FabricInspectionController extends Controller
                     [
                         'gate_in_id' => $_row['gate_in_id'] ?? null,
                         'ref_clr_name' => $_row['ref_clr_name'] ?? null,
-                        'reference_clr_id' => $_row['reference_clr_id'] ?? null,
-                        'reference_clr_code' => $_row['reference_clr_code'] ?? null,
+                        'reference_clr_id' => $_row['after_clr_group_id'] ?? null,
+                        'reference_clr_code' => $_row['after_clr_group_code'] ?? null,
                         'stl_id' => $_row['stl_id'] ?? null,
                     ],
                     [

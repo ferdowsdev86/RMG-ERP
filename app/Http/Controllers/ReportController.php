@@ -6,6 +6,11 @@ use App\Http\Controllers\Controller;
 
 class ReportController extends Controller{
 
+    //journal monitoring report
+    public function journal_monitoring(){
+        return view('report.journal-monitoring-report');
+    }
+
     //Local Purchase Monitoring
     public function local_purchase_monitoring($from = null, $to = null){
         $data['data'] = [];
@@ -19,12 +24,12 @@ class ReportController extends Controller{
                 'grn.grn_reference_no'
             )
             ->whereBetween('grn.grn_date', [$from, $to])
-            ->paginate(25);
+            ->paginate(50);
 
             foreach($qry as $ftc){
                 $j_check = DB::table('pms.entries as e')
                     ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
-                    ->leftJoin('pms.entry_types as et', 'et.id', 'e.entry_type_id')
+                    ->join('pms.entry_types as et', 'et.id', 'e.entry_type_id')
                     ->select(
                         'e.code',
                         'e.id',
@@ -71,14 +76,14 @@ class ReportController extends Controller{
             )
             ->whereBetween('cbai.acceptance_date', [$from, $to]) 
             ->orderBy('cbai.acceptance_date', 'asc')
-            ->paginate(25);
+            ->paginate(50);
 
             foreach($qry as $ftc){
                 $j_check = $pj_check = $lc_comm = "";
                 if($ftc->acceptance_date){
                     $j_check = DB::table('pms.entries as e')
                         ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
-                        ->leftJoin('pms.entry_types as et', 'et.id', 'e.entry_type_id')
+                        ->join('pms.entry_types as et', 'et.id', 'e.entry_type_id')
                         ->select(
                             'e.code',
                             'e.id',
@@ -90,7 +95,7 @@ class ReportController extends Controller{
                     //sight lc
                     $lc_comm = DB::table('pms.entries as e')
                     ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
-                    ->leftJoin('pms.entry_types as et', 'et.id', 'e.entry_type_id')
+                    ->join('pms.entry_types as et', 'et.id', 'e.entry_type_id')
                     ->select(
                         'e.code',
                         'e.id',
@@ -103,7 +108,7 @@ class ReportController extends Controller{
                 if($ftc->dad_date){
                     $pj_check = DB::table('pms.entries as e')
                         ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
-                        ->leftJoin('pms.entry_types as et', 'et.id', 'e.entry_type_id')
+                        ->join('pms.entry_types as et', 'et.id', 'e.entry_type_id')
                         ->select(
                             'e.code',
                             'e.id',
@@ -172,7 +177,7 @@ class ReportController extends Controller{
             $data['data'] = [];
             foreach($qry as $ftc){
                 $j_check = DB::table('pms.entries as e')
-                    ->leftJoin('pms.entry_types as et', 'et.id', 'e.entry_type_id')
+                    ->join('pms.entry_types as et', 'et.id', 'e.entry_type_id')
                     ->select('e.code', 'e.id', 'et.name')
                     ->where('e.subject_id', $ftc->id)
                     ->where('e.subject_type', 'mbmcomm.cm_export_discounting_master');
@@ -242,7 +247,7 @@ class ReportController extends Controller{
             //->where()
             ->whereBetween('cbac.rdt', [$from, $to])
             ->orderBy('cbac.rdt', 'asc')
-            ->paginate(25);
+            ->paginate(50);
             
             foreach($qry as $ftc){
                 $j_check = DB::table('pms.entries as e')
@@ -310,12 +315,12 @@ class ReportController extends Controller{
             // })
 
             ->whereBetween('em.bl_date', [$from, $to])
-            ->paginate(100);
+            ->paginate(50);
 
             foreach($qry as $ftc){                
                 $j_check = DB::table('pms.entries as e')
                 ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
-                ->leftJoin('pms.entry_types as et', 'et.id', 'e.entry_type_id')
+                ->join('pms.entry_types as et', 'et.id', 'e.entry_type_id')
                 ->select(
                     'e.code',
                     'e.id',
@@ -382,19 +387,19 @@ class ReportController extends Controller{
             ->whereBetween('amend_date', [$from, $to])
             ->orderBy('amend_date', 'asc')
             ->groupBy('bc.id')
-            ->paginate(25);
+            ->paginate(50);
 
             foreach($qry as $ftc){
                 $lc_crg_jc = DB::table('pms.entry_items as ei')
-                    ->leftJoin('pms.entries as e', 'e.id', 'ei.entry_id')
-                    ->leftJoin('pms.entry_types as et', 'et.id', 'e.entry_type_id')
+                    ->join('pms.entries as e', 'e.id', 'ei.entry_id')
+                    ->join('pms.entry_types as et', 'et.id', 'e.entry_type_id')
                     ->select('e.code', 'e.id', 'et.name')
                     ->where('ei.source', $ftc->btb_child_id)
                     ->where('ei.type', 'git_lc_charge');
 
                 $ins_crg_jc = DB::table('pms.entry_items as ei')
-                    ->leftJoin('pms.entries as e', 'e.id', 'ei.entry_id')
-                    ->leftJoin('pms.entry_types as et', 'et.id', 'e.entry_type_id')
+                    ->join('pms.entries as e', 'e.id', 'ei.entry_id')
+                    ->join('pms.entry_types as et', 'et.id', 'e.entry_type_id')
                     ->select('e.id', 'e.code', 'et.name')
                     ->where('ei.source', $ftc->bci_id)
                     ->where('ei.type', 'git_lc_insurance');
@@ -447,9 +452,9 @@ class ReportController extends Controller{
             ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'ssm.id', 'im.ship_mode_id')
             ->leftJoin('mbmcomm.cm_epz as epz', 'epz.id', 'im.epz_id')
             ->leftJoin('mbmcomm.setup_shipping_company_name as sscn', 'sscn.id', 'im.ship_company_id')
-            ->leftJoin('erp_dev.cm_file as file', 'file.id', 'bm.file_id')
-            ->leftJoin('erp_dev.mr_supplier as supplier', 'supplier.sup_id', 'bm.mr_supplier_id')
-            ->leftJoin('erp_dev.currencies as currencies', 'currencies.id', 'bm.lc_currency')
+            ->leftJoin('cm_file as file', 'file.id', 'bm.file_id')
+            ->leftJoin('mr_supplier as supplier', 'supplier.sup_id', 'bm.mr_supplier_id')
+            ->leftJoin('currencies as currencies', 'currencies.id', 'bm.lc_currency')
             ->select(
                 'im.id',
                 'im.transp_doc_no1 as consignment_no',
@@ -481,10 +486,11 @@ class ReportController extends Controller{
                     foreach($provisions as $provision){
                         $subject_type = 'git_'.str_replace(' ','_',str_replace('&','n',strtolower($provision->name)));
                         $journal_check = DB::table('pms.entries as e')
+                        ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
                         ->join('pms.entry_types as et', 'et.id', 'e.entry_type_id')
                         ->select('e.id', 'e.code', 'et.name')
-                        ->whereSubjectId($ftc->id)
-                        ->whereSubjectType($subject_type);
+                        ->where('e.subject_id', $ftc->id)
+                        ->where('e.subject_type', $subject_type);
                         $provision_data[] = [
                             "ibct_id"   => $provision->ibct_id,
                             "name"      => $provision->name,

@@ -30,6 +30,7 @@ class ChallanController extends Controller
      */
     public function index()
     {
+
         $data['unit'] = Unit::where('hr_unit_id','<>',5)->get();
         $data['buyer'] = buyer_4_select();
         $data['country'] = country_4_select();
@@ -416,6 +417,7 @@ class ChallanController extends Controller
                         $daily_production = [
                             'pt_daily_line_target_id' => $line_target_id,
                             'hr_unit_id' => $order['hr_unit_id'],
+                            'wash_send_unit_id' => $request->to_unit,
                             'stl_id' => $order['stl_id'],
                             'order_id' => $order['order_id'],
                             'mr_operation_type_id' => 9,
@@ -535,6 +537,7 @@ class ChallanController extends Controller
                         $daily_production = [
                             'pt_daily_line_target_id' => $line_target_id,
                             'hr_unit_id' => $order['hr_unit_id'],
+                            'wash_send_unit_id' => $request->to_unit,
                             'stl_id' => $order['stl_id'],
                             'order_id' => $order['order_id'],
                             'mr_operation_type_id' => 9,
@@ -656,6 +659,7 @@ class ChallanController extends Controller
                         $daily_production = [
                             'pt_daily_line_target_id' => $line_target_id,
                             'hr_unit_id' => $order['hr_unit_id'],
+                            'wash_send_unit_id' => $request->to_unit,
                             'stl_id' => $order['stl_id'],
                             'order_id' => $order['order_id'],
                             'mr_operation_type_id' => 9,
@@ -1576,7 +1580,7 @@ class ChallanController extends Controller
                     //     ->whereIn('po_id',collect($po_data)->pluck('po_id')->unique()->all())
                     //     ->selectRaw("po_id,SUM(prod_qty) as prod_qty")
                     //     ->groupBy('po_id')
-                    //     ->get()->keyBy('po_id');
+                    //     ->get()->keyBy('po_id');`
 
                     $po_wash = [];
 

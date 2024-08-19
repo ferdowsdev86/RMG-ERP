@@ -80,7 +80,7 @@
                                         <th rowspan="2">Bill Date</th>
                                         <th rowspan="2">PO Reference No</th>
                                         <th rowspan="2">Supplier</th>
-                                        <th rowspan="2">Payment Status</th>
+                                        <!-- <th rowspan="2">Payment Status</th> -->
                                         <th colspan="3">Journal Code</th>
                                     </tr>
                                     <tr class="text-center">
@@ -91,7 +91,7 @@
                                 </thead>
                                 <tbody>
                                     <tr v-if="loading">
-                                        <td colspan="10" class="text-center"><i class="fa fa-spin fa-spinner"></i> Please Wait...</td>
+                                        <td colspan="9" class="text-center"><i class="fa fa-spin fa-spinner"></i> Please Wait...</td>
                                     </tr>
                                     <tr v-else v-for="(ftc, i) in rsp_data" :key="i">
                                         <td class="text-center">{{ ++i }}</td>
@@ -100,11 +100,11 @@
                                         <td class="text-center">{{ ftc.bill_date }}</td>
                                         <td class="text-center">{{ ftc.reference_no }}</td>
                                         <td>{{ ftc.supplier }}</td>
-                                        <td class="text-center">
+                                        <!-- <td class="text-center">
                                             <label v-if="ftc.payment_status == 0" class="badge badge-danger">Not Paid</label>
                                             <label v-else-if="ftc.payment_status == 1" class="badge badge-warning">Partial Paid</label>
                                             <label v-else-if="ftc.payment_status == 2" class="badge badge-success">Full Paid</label>
-                                        </td>
+                                        </td> -->
                                         <td class="text-center">
                                             <label v-if="ftc.audit_status == 3" class="badge badge-danger">Rejected</label>
                                             <label v-else-if="ftc.audit_status == 2" class="badge badge-success">Approved</label>

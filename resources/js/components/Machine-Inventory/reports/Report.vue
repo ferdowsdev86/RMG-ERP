@@ -1368,7 +1368,7 @@
                     })
                     .then((response) => {
                         self.resultData = [];
-                        // $('.app-loader').hide();
+                        $('.app-loader').hide();
                         // console.log(response.data)
                         if (response.data.type === "success") {
                             setTimeout(function () {
@@ -1385,7 +1385,7 @@
                                 self.loader = false;
 
                                 self.dataCount = self.dataLimit;
-                                if (self.fields.report_type !== "line-wise-summary") {
+                                if (self.fields.report_type !== "line-wise-summary" && self.fields.report_type !== "day-efficiency") {
                                     self.availableColumnChagne();
                                 }
                             }, 1000);

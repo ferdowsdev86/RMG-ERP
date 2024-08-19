@@ -28,14 +28,18 @@ class ReportController extends Controller{
                 'bm.finance_status',
                 'bm.bill_no',
                 'bm.vat_amount',
+                'bm.tax_amount',
                 'bm.bill_date',
                 'unit.hr_unit_short_name as unit',
                 'sp.name as supplier'
             )
-            ->where('bm.vat_amount', '>', 0)
+            ->where(function($q){
+                $q->where('bm.vat_amount', '>', 0)
+                ->orWhere('bm.tax_amount', '>', 0);
+            })            
             ->whereBetween('bm.bill_date', [$from, $to])
             ->orderBy('bm.bill_date', 'asc')
-            ->paginate(50);
+            ->paginate(200);
             
             foreach($qry as $ftc){
                 //payable
@@ -56,6 +60,7 @@ class ReportController extends Controller{
                     "unit" => $ftc->unit,
                     "bill_no" => $ftc->bill_no,
                     "vat_amount" => $ftc->vat_amount,
+                    "tax_amount" => $ftc->tax_amount,
                     "bill_date" => $ftc->bill_date,
                     "reference_no" => $ftc->reference_no,
                     "audit_status" => $ftc->audit_status,

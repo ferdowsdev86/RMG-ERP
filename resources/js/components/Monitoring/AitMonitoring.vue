@@ -81,6 +81,7 @@
                                         <th rowspan="2">PO No</th>
                                         <th rowspan="2">Supplier</th>
                                         <th rowspan="2">VAT Amount</th>
+                                        <th rowspan="2">TAX Amount</th>
                                         <th colspan="2">Journal Code</th>
                                     </tr>
                                     <tr class="text-center">
@@ -90,16 +91,19 @@
                                 </thead>
                                 <tbody>
                                     <tr v-if="loading">
-                                        <td colspan="9" class="text-center"><i class="fa fa-spin fa-spinner"></i> Please Wait...</td>
+                                        <td colspan="10" class="text-center">
+                                            <i class="fa fa-spin fa-spinner"></i> Please Wait...
+                                        </td>
                                     </tr>
                                     <tr v-else v-for="(ftc, i) in rsp_data" :key="i">
                                         <td class="text-center">{{ ++i }}</td>
                                         <td class="text-center">{{ ftc.unit }}</td>
                                         <td class="text-center">{{ ftc.bill_no }}</td>
                                         <td class="text-center">{{ ftc.bill_date }}</td>
-                                        <td class="text-center">{{ ftc.reference_no }}</td>
+                                        <td class="text-left">{{ ftc.reference_no }}</td>
                                         <td>{{ ftc.supplier }}</td>
                                         <td class="text-right">{{ ftc.vat_amount }}</td>
+                                        <td class="text-right">{{ ftc.tax_amount }}</td>
                                         <td class="text-center">
                                             <a @click="getShortDetails(ftc.p_entry_type, ftc.p_journal_code, ftc.p_entry_id)" v-if="ftc.p_journal_code" class="text-primary">{{ ftc.p_journal_code }}</a>
                                             <span v-else class="fa fa-times-circle fa-2x text-danger"></span>

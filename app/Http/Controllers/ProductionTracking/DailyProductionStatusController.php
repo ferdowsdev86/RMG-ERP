@@ -1201,10 +1201,10 @@ class DailyProductionStatusController extends Controller
                     ->orderBy('hr_unit_name', 'desc')
                     ->pluck('hr_unit_name', 'hr_unit_id');
             $floors = collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id');
-            // $lines = collect(line_by_id())->pluck('hr_line_name', 'hr_line_id');
+            $lines = collect(line_by_id())->pluck('hr_line_name', 'hr_line_id');
             return view('production.reports.floor-index', compact('unitList', 'floors'));
         } catch (\Exception $exception) {
-            dd($exception->getMessage());
+            
             toastr()->error($exception->getMessage());
             return redirect()->back();
         }
@@ -1233,9 +1233,12 @@ class DailyProductionStatusController extends Controller
             if(isset($request->unit)){
                 $getQuery->where('emp.as_unit_id', $request->unit);
             }
-            // ->when(!empty($request->floor_id), function ($query) use ($request) {
-            //     return $query->where('l.hr_line_floor_id', $request->floor_id);
-            // })
+            $getQuery->when(!empty($request->floor_id), function ($query) use ($request) {
+                return $query->where('l.hr_line_floor_id', $request->floor_id);
+            })
+            ->when(!empty($request->line_id), function ($query) use ($request) {
+                return $query->where('l.hr_line_id', $request->line_id);
+            });
             $getQuery->where('a.in_date', $request->in_date)
             ->orderBy('a.as_id', 'asc');
         $getAtt = $getQuery->get();

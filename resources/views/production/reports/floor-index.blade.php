@@ -10,7 +10,7 @@
                         <div class="col-md-12 pb-0">
                             <span class="header-title"> Floor Att Status</span>
                         </div>
-                        <div class="col-md-3 col-xs-6 pb-0">
+                        <div class="col-md-2 col-xs-6 pb-0">
                             <div class="form-group has-float-label has-required select-search-group">
                                 <select name="unit" class="form-control capitalize select-search" id="unit"  >
                                     <option value=""> Select Unit</option>
@@ -21,7 +21,7 @@
                               <label for="unit">Unit</label>
                             </div>
                         </div>
-                        <div class="col-md-3 col-xs-6 pb-0">
+                        <div class="col-md-2 col-xs-6 pb-0">
                             <div class="form-group has-float-label select-search-group">
                                 <select name="floor_id" class="form-control capitalize select-search" id="floor_id" disabled >
                                     <option selected="" value="">Choose...</option>
@@ -30,14 +30,14 @@
                             </div>
                         </div>
 
-                        <!-- <div class="col-md-3 col-xs-6 pb-0">
+                        <div class="col-md-2 col-xs-6 pb-0">
                             <div class="form-group has-float-label select-search-group">
-                                <select name="line_id" class="form-control capitalize select-search" id="floor_id" disabled >
+                                <select name="line_id" class="form-control capitalize select-search" id="line_id" disabled >
                                     <option selected="" value="">Choose...</option>
                                 </select>
-                                <label for="floor_id">Line</label>
+                                <label for="line_id">Line</label>
                             </div>
-                        </div> -->
+                        </div>
 
                         <div class="col-md-3 col-xs-6 pb-0">
                             <div class="form-group has-float-label has-required">
@@ -101,6 +101,7 @@
       
       var unit = $('select[name="unit"]').val();
       var floor = $('select[name="floor_id"]').val();
+      var line = $('select[name="line_id"]').val();
       
       var in_date = $('input[name="in_date"]').val();
       var flag = 0;
@@ -118,7 +119,8 @@
             data: {
                 unit:unit,
                 in_date:in_date,
-                floor_id:floor
+                floor_id:floor,
+                line_id:line
             }, // serializes the form's elements.
             success: function(response)
             {
@@ -148,6 +150,20 @@
             error: function(reject)
             {
                console.log(reject);
+            }
+        });
+        $.ajax({
+            url : "{{ url('hr/reports/line_by_unit') }}",
+            type: 'get',
+            data: {unit : $(this).val()},
+            success: function(data)
+            {
+                $('#line_id').removeAttr('disabled');
+                $("#line_id").html(data);
+            },
+            error: function(reject)
+            {
+                console.log(reject);
             }
         });
     });

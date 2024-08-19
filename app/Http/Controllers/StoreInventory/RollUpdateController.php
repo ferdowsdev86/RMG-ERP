@@ -47,11 +47,10 @@ class RollUpdateController extends Controller
                         ->leftJoin('mbm_store_inventory.st_inspection_master as m', 'm.gi_id', 'gi.id')
                         ->leftJoin('mbm_store_inventory.st_inspection_fabric as f', 'f.inspection_id', 'm.id')
                         ->where('gi.challan_no', $challanNo)
+                        ->orWhere('gi.inv_no', $challanNo)
                         ->orderBy('gi.receiver_unit_id', 'ASC')
                         ->orderBy('f.roll_no', 'ASC')
                         ->get();
-
-            // dd($rolls);
 
             $rollNos = array_unique($rolls->pluck('roll_no')->toArray());
 
@@ -75,8 +74,7 @@ class RollUpdateController extends Controller
             $colors = material_color_by_id();
             $styles = collect(style_by_id())->keyBy('stl_id');
             $orders = collect(order_by_id())->keyBy('order_id');
-            // $orders = collect($orders)->keyBy('order_id');
-            // dd($orders);
+           
             $pos = collect(po_by_id())->keyBy('po_id');
             $articles = article_by_id();
             $units = unit_by_id();

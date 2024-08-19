@@ -35,6 +35,8 @@ Vue.mixin(mixin);
 import VueBarcode from '@chenfengyuan/vue-barcode';
 Vue.component(VueBarcode.name, VueBarcode);
 
+Vue.component('roll-details', require('./components/Store-Inventory/RollDetails.vue').default);
+
 const app = new Vue({
     el: '#app',
     http: {

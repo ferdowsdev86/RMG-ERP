@@ -198,6 +198,7 @@ class ChallanReceiveController extends Controller
                     $daily_production = [
                         'pt_daily_line_target_id' => $line_target_id,
                         'hr_unit_id' => $item['unit_id'],
+                        'wash_send_unit_id' => $request->master_data['unit_id'],
                         'stl_id' => $item['stl_id'],
                         'order_id' => $item['order_id'],
                         'mr_operation_type_id' => 9,

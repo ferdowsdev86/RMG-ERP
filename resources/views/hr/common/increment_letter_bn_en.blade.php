@@ -158,7 +158,11 @@
                         @elseif(($inc->employee->as_unit_id == 3 || $inc->employee->as_unit_id == 8) && $inc->employee->as_emp_type_id == 3)
                         সহঃ মহাব্যবস্থাপক
                         @else
-                        ব্যবস্থাপক 
+                            @if($inc->employee->as_unit_id == 1)
+                            সিনিয়র ব্যবস্থাপক
+                            @else
+                            ব্যবস্থাপক 
+                            @endif
                         @endif
                         (প্রশাসন, মানবসম্পদ ও কমপ্লায়েন্স)</u></p>
                     <br>

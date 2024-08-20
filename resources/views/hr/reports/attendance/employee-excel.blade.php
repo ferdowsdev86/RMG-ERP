@@ -44,7 +44,7 @@
         	<tr>
         		<td>{{ ++$i }}</td>
                 @if(in_array($request['status'], ['A']))
-                <td><img src="{{ public_path(emp_profile_picture($employee)) }}" class='small-image min-img-file' style="height: 40px; width: auto;"></td>
+                <td><img src="{{ public_path(emp_profile_picture($employee)) }}" class='small-image min-img-file' style="height: 40px; width: auto;" height="50" width="40"></td>
                 @endif
             	<td>{{ $employee->associate_id }}</td>
             	<td>{{ $employee->as_name }}</td>

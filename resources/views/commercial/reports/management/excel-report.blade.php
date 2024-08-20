@@ -945,11 +945,11 @@
 <table class="table table-bordered">
     <tbody>
         <tr>
-            <td colspan="10" style="margin:4px 10px; font-weight: bold; text-align: center;font-size:15px;"><b>{{ $input['report_type'] == 'monthly_plan' ? 'Monthly Plan Report' : 'Monthly Receivable As Per Plan'}}</b></td>
+            <td colspan="12" style="margin:4px 10px; font-weight: bold; text-align: center;font-size:15px;"><b>{{ $input['report_type'] == 'monthly_plan' ? 'Monthly Plan Report' : 'Monthly Receivable As Per Plan'}}</b></td>
         </tr>
         @if ($input['report_type'] == 'monthly_plan')
         <tr>
-            <td colspan="4"><b>Run Time: </b> {{ $data['run_time'] }}</td>
+            <td colspan="6"><b>Run Time: </b> {{ $data['run_time'] }}</td>
             <td colspan="3" style="text-align:right;"><b>{{ $data['from_month'] }} Total Value:</b> ${{ number_format($data['from_month_value'],2,'.',',') }}</td>
             <td colspan="3" style="text-align:right;"><b>After {{ $data['from_month'] }} Total Value:</b> ${{ number_format($data['next_month_value'],2,'.',',') }}</td>
         </tr>
@@ -963,6 +963,8 @@
         <tr>
             <td style="text-align:center;border: 1px solid #000;"><b>UNIT</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>BUYER</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>BANK</b></td>
+            <td style="text-align:center;border: 1px solid #000;"><b>FILE NO</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>ORDER NO</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>PO NO</b></td>
             <td style="text-align:center;border: 1px solid #000;"><b>COUNTRY</b></td>
@@ -979,6 +981,8 @@
             <tr>
                 <td style="border: 1px solid #000;text-align: center;">{{ $po->unit }}</td>
                 <td style="border: 1px solid #000;text-align: center;">{{ $po->buyer }}</td>
+                <td style="border: 1px solid #000;text-align: center;">{{ $po->bank }}</td>
+                <td style="border: 1px solid #000;text-align: center;">{{ $po->file_no }}</td>
                 <td style="border: 1px solid #000;text-align: center;">{{ $po->order_code }}</td>
                 <td style="border: 1px solid #000;text-align: center;">{{ $po->po_no }}</td>
                 <td style="border: 1px solid #000;text-align: center;">{{ $po->cnt_name }}</td>
@@ -989,7 +993,7 @@
                 <td style="border: 1px solid #000;text-align: center;">{{ $po->expected_dt }}</td>
             @endforeach
             <tr class="bg-primary text-white">
-                <th colspan="5" style="border: 1px solid #000;text-align: right;"><b>Total</b></th>
+                <th colspan="7" style="border: 1px solid #000;text-align: right;"><b>Total</b></th>
                 <th style="border: 1px solid #000;text-align: center;"><b>{{$data['total_qty']}}</b></th>
                 <th style="border: 1px solid #000;text-align: right;"></th>
                 <th style="border: 1px solid #000;text-align: right;"><b>{{$data['total_value']}}</b></th>

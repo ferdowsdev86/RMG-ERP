@@ -205,7 +205,7 @@
 	{{-- modal absent list --}}
 	<div class="modal fade apps-modal" id="absent-details" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
 	    <div class="modal-dialog modal-dialog-centered" role="document">
-	        <div class="modal-content" style="height:400px;width: 300px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+	        <div class="modal-content" style="height:300px;width: 350px;left: 35%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
 	            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
 	            <div class="content-area pt-4 pl-4 pb-0">
 	                <h4 class="font-weight-bold text-center">Absent List</h4>
@@ -220,6 +220,7 @@
 						            <tr>
 						                <th>SL</th>
 						                <th>Date</th>
+						                <th>Type</th>
 						            </tr>
 					            </thead>
 					            <tbody id="absent-body">
@@ -318,6 +319,7 @@
 			        tableBody += '<tr>';
 			        tableBody += '<td>' + (i + 1) + '</td>';
 			        tableBody += '<td>' + element.date + '</td>';
+			        tableBody += '<td><span class="text-center badge badge-danger">Absent</span></td>';
 			        tableBody += '</tr>';
 			    });
 			    $("#absent-body").html(tableBody);

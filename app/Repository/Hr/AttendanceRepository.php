@@ -169,12 +169,15 @@ class AttendanceRepository
 						->get()
 						->groupBy('associate_id', true);
 					$request['date_range'] = $lastSixMonth.' TO '.$request['report_date'];
+					$request['totalDays'] = ((strtotime($request['report_date']) - strtotime($lastSixMonth)) / (60 * 60 * 24))+1;
 				}
 				
 			}
 
 			if(isset($request['export'])){
 				$data['att'] = $att;
+				$data['request'] = $request;
+				$data['getAbsentList'] = $getAbsentList;
 				return  Excel::download(new AttendanceSummaryExport($data, 'employee'), 'attendance-summary-employee-'.$date.'.xlsx');
 			}
 

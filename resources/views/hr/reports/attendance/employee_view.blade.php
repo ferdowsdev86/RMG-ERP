@@ -68,6 +68,7 @@
 			                    <th >Line</th>
 			                    @if($request['status'] == 'A')
 			                    <th >Last 6 Month</th>
+			                    <th class="text-center">Absent %</th>
 			                    @endif
 			                    <th >Status</th>
 			                </tr>
@@ -78,7 +79,7 @@
 				            	<tr>
 				            		<td>{{ ++$i }}</td>
 				            		@if(in_array($request['status'], ['A', 'L', 'H']))
-				            		<td><img src="{{ emp_profile_picture($employee) }}" class='small-image min-img-file'></td>
+				            		<td><img src="{{ emp_profile_picture($employee) }}" class='small-image min-img-file' style="height: 40px; width: auto;"></td>
 				            		@endif
 					            	<td><a class="job_card" data-name="{{ $employee->as_name }}" data-associate="{{ $employee->associate_id }}" data-month-year="{{ $month }}" data-toggle="tooltip" data-placement="top" title="" data-original-title="Job Card">{{ $employee->associate_id }}</a></td>
 					            	<td>
@@ -100,6 +101,21 @@
 				                    		$dateRange = $request['date_range'];
 				                    	@endphp
 				                    	<a onclick="showAbsentList(`{{ $asId }}`, `{{ $dateRange }}`,`{{ $getAbsentList[$employee->associate_id] }}`)">{{ isset($getAbsentList[$employee->associate_id])?count($getAbsentList[$employee->associate_id]):0 }}</a>
+				                    	@else
+				                    	0
+				                    	@endif
+				                    </td>
+				                    <td>
+				                    	@if(isset($getAbsentList[$employee->associate_id]))
+				                    	@php
+				                    		$totalAbsent = count($getAbsentList[$employee->associate_id])??0;
+				                    		if($totalAbsent > 0){
+				                    			$absentPercent = round(($totalAbsent/$request['totalDays'])*100, 2);
+				                    		}else{
+				                    			$absentPercent = 0;
+				                    		}
+				                    		echo $absentPercent;
+				                    	@endphp
 				                    	@else
 				                    	0
 				                    	@endif

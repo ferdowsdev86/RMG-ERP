@@ -18,7 +18,7 @@ class RequisitionsController extends Controller
      */
     public function index()
     {
-        //
+        
     }
 
     /**
@@ -110,7 +110,7 @@ class RequisitionsController extends Controller
                             'requisition_id' => $requisition->id,
                             'unit_consumption' => $value['pi_consumption'],
                             'garment_qty' => $request->order['order_qty'],
-                            'available_qty' => $avaQty,
+                            // 'available_qty' => $avaQty,
                             'stock_id' => $value['id'],
                             'created_by' => auth()->user()->id
                         ])->all();
@@ -119,6 +119,7 @@ class RequisitionsController extends Controller
                                 $reqItem['shrinkage'] = $shrinkWid['shrinkage'];
                                 $reqItem['width'] = $shrinkWid['width'];
                                 $reqItem['require_garment'] = $shrinkWid['require_garment'];
+                                $reqItem['available_qty'] = $shrinkWid['qty']??$avaQty;
                                 $details[] = $reqItem;
                             }
                         }

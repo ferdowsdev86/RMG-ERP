@@ -1514,7 +1514,7 @@ class RequestProposalController extends Controller
 
 
     public function sendToPurchaseSubmit(Request $request){
-
+        //dd($request->all());
         $this->validate($request, [
             'request_date' => ['required', 'date'],
             'type' => ['required'],
@@ -1528,6 +1528,7 @@ class RequestProposalController extends Controller
         try {
             // dd($request->all());
             $requisition = Requisition::with('unit')->where(['id'=>$request->requisition_id,'status'=>1,'approved_id'=>1,'is_send_to_rfp'=>'yes','delivery_status'=>'processing'])->first();
+            //dd($requisition->unit->hr_unit_short_name);
             $prefix = $request->prefix;
             $prefix = collect(explode('-',$request->prefix))->filter()->all();
             $rprefix = $prefix[0].'-'.$prefix[1].'-'.($requisition->unit->hr_unit_short_name).'-';
@@ -1540,12 +1541,14 @@ class RequestProposalController extends Controller
             ];
             $rprefix = str_replace(array_keys($replacements), array_values($replacements), $rprefix);
             $refNo = uniqueCode(16,$rprefix,'pms.request_proposals','id');
+            //dd($refNo);
 
             if(RequestProposal::where('reference_no',$refNo)->exists())
             {
                 $ref_no = explode('-',$refNo);
                 $refNo = $ref_no[0].'-'.$ref_no[1].'-'.$ref_no[2].'-'.($ref_no+1);
             }
+            //dd($refNo);
 
             //update requistion id
             $requisition->update(['delivery_status'=>'rfp','updated_by'=>auth()->user()->id,'updated_at'=>date('Y-m-d h:i')]);
@@ -1566,7 +1569,7 @@ class RequestProposalController extends Controller
                 $quotationFilePath=$this->fileUpload($request->file('quotation_file'),'upload/quotation/pdf-file');
             }
 
-            $quotation=Quotations::create([
+            $quotation = Quotations::create([
                 'supplier_id'=>$request->supplier_id,
                 'request_proposal_id'=>$requestProposal->id,
                 'reference_no'=>$erefNo,
@@ -1581,7 +1584,7 @@ class RequestProposalController extends Controller
                 'is_approved'=> 'processing',
                 'supplier_payment_terms_id'=>$request->supplier_payment_terms_id,
                 'quotation_file'=>$quotationFilePath,
-                'is_approved' => 'approved',
+                //'is_approved' => 'approved',
                 'is_po_generate'=>'yes'
             ]);
 

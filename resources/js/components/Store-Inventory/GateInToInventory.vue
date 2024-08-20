@@ -434,7 +434,10 @@
                             <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report" >
                             <i class="las la-chevron-left"></i>
                             </a>
-                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Order Roll Info </h5>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> 
+                                Order Roll Info 
+                                <button v-if="attributes.inventory_modify" type="button" class="ml-5 btn btn-xs " :class="viewType == 'edit' ? 'btn-warning':'btn-primary'" @click="onChangeViewType()"><i class="fa" :class="viewType == 'edit' ? 'fa-eye' : 'fa-pencil-square-o'" aria-hidden="true"></i></button>
+                            </h5>
                         </div>
                         <div class="col-4 p-0 text-center">
                              
@@ -508,14 +511,16 @@
                                                                 <h4 class="capitalize">{{ tab_active }}</h4> 
                                                             </td>
                                                             <td colspan="5">
-                                                                <div class="add_item_new">
-                                                                    <button class="btn btn-xs btn-outline-success" @click="addNewRoll"><i class="ace-icon fa fa-plus f-16"></i> Add New</button>
-                                                                </div>
+                                                                <div v-if="viewType == 'edit'">
+                                                                    <div class="add_item_new">
+                                                                        <button class="btn btn-xs btn-outline-success" @click="addNewRoll"><i class="ace-icon fa fa-plus f-16"></i> Add New</button>
+                                                                    </div>
 
-                                                                <div class="check_section_item" v-if="typeof area_check[tab_active] != 'undefined' && area_check[tab_active].data.length > 0">
-                                                                    <button v-if="tab_active !== 'inventory'" class="btn btn-xs btn-outline-success" @click="(async ()=>{ await onClickMoveRoll('inventory', '1') })"><i class="las la-arrows-alt f-16"></i> Move to Inventory</button>
-                                                                    <button v-if="tab_active !== 'stock'" class="btn btn-xs btn-outline-primary" @click="(async ()=>{ await onClickMoveRoll('stock', '2') })"><i class="las la-arrows-alt f-16"></i> Move to Stock</button>
-                                                                    <button v-if="tab_active !== 'leftover'" class="btn btn-xs btn-outline-danger" @click="(async ()=>{ await onClickMoveRoll('leftover', '3') })"><i class="las la-arrows-alt f-16"></i> Move to LeftOver</button>
+                                                                    <div  class="check_section_item" v-if="typeof area_check[tab_active] != 'undefined' && area_check[tab_active].data.length > 0">
+                                                                        <button v-if="tab_active !== 'inventory'" class="btn btn-xs btn-outline-success" @click="(async ()=>{ await onClickMoveRoll('inventory', '1') })"><i class="las la-arrows-alt f-16"></i> Move to Inventory</button>
+                                                                        <button v-if="tab_active !== 'stock'" class="btn btn-xs btn-outline-primary" @click="(async ()=>{ await onClickMoveRoll('stock', '2') })"><i class="las la-arrows-alt f-16"></i> Move to Stock</button>
+                                                                        <button v-if="tab_active !== 'leftover'" class="btn btn-xs btn-outline-danger" @click="(async ()=>{ await onClickMoveRoll('leftover', '3') })"><i class="las la-arrows-alt f-16"></i> Move to LeftOver</button>
+                                                                    </div>
                                                                 </div>
                                                             </td>
                                                             
@@ -528,46 +533,50 @@
                                                         </tr>
                                                         <tr v-for="(roll, k) in roll_info.data[tab_active]">
                                                             <td class="text-center">
-                                                                <div v-if="roll.id != null" class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                                <div v-if="roll.id != null && viewType == 'edit'" class="custom-control custom-checkbox custom-control-inline move-checkbox">
                                                                   <input type="checkbox" class="custom-control-input" :id="tab_active+'-'+roll.id+'-'+k" v-model="area_check[tab_active].data" :value="roll">
                                                                   <label class="custom-control-label" :for="tab_active+'-'+roll.id+'-'+k"></label>
                                                                </div>
                                                             </td>
                                                             <td>
-                                                                <input v-if="roll.id == null" type="text" class="form-control" v-model="roll.roll">
+                                                                <input v-if="roll.id == null && viewType == 'edit'" type="text" class="form-control" v-model="roll.roll">
                                                                 <p v-else>
                                                                     {{ roll.roll }}
                                                                 </p>
                                                             </td>
                                                             <td>
-                                                                <input v-if="roll.id == null" type="text" class="form-control" v-model="roll.sup_roll_no">
+                                                                <input v-if="roll.id == null && viewType == 'edit'" type="text" class="form-control" v-model="roll.sup_roll_no">
                                                                 <p v-else>
                                                                     {{ roll.sup_roll_no }}
                                                                 </p>
                                                             </td>
                                                             <td>
-                                                                <input v-if="roll.id == null" type="text" class="form-control" v-model="roll.lot_no">
+                                                                <input v-if="roll.id == null && viewType == 'edit'" type="text" class="form-control" v-model="roll.lot_no">
                                                                 <p v-else>
                                                                     {{ roll.lot_no }}
                                                                 </p>
                                                             </td>
                                                             <td>
-                                                                <input type="text" class="form-control" v-model="roll.width">
+                                                                <input v-if="viewType == 'edit'" type="text" class="form-control" v-model="roll.width">
+                                                                <p v-else>{{ roll.width }}</p>
                                                             </td>
                                                             <td>
-                                                                <input type="number" class="form-control" v-model="roll.shrinkage_group">
+                                                                <input v-if="viewType == 'edit'" type="number" class="form-control" v-model="roll.shrinkage_group">
+                                                                <p v-else>{{ roll.shrinkage_group }}</p>
                                                             </td>
                                                             <td>
-                                                                <input type="text" class="form-control" v-model="roll.shade" >
+                                                                <input v-if="viewType == 'edit'" type="text" class="form-control" v-model="roll.shade" >
+                                                                <p v-else>{{ roll.shade }}</p>
                                                             </td>
                                                             <td>
-                                                                <input v-if="roll.id == null" type="number" class="form-control" v-model="roll.qty" @input="roll.remaining_qty = roll.qty, calculateRollTotal(tab_active)">
+                                                                <input v-if="roll.id == null && viewType == 'edit'" type="number" class="form-control" v-model="roll.qty" @input="roll.remaining_qty = roll.qty, calculateRollTotal(tab_active)">
                                                                 <p v-else>
                                                                     {{ roll.qty }}
                                                                 </p>
                                                             </td>
                                                             <td>
-                                                                <input type="number" class="form-control" v-model="roll.remaining_qty" @input="calculateRollTotal(tab_active)">
+                                                                <input v-if="viewType == 'edit'" type="number" class="form-control" v-model="roll.remaining_qty" @input="calculateRollTotal(tab_active)">
+                                                                <p v-else>{{ roll.remaining_qty }}</p>
                                                             </td>
                                                         </tr>
                                                         <tr v-if="typeof roll_info.data[tab_active] != 'undefined' && roll_info.data[tab_active].length === 0">
@@ -598,7 +607,7 @@
                     <div style="display: flex; justify-content: center;">
                         
                     </div>
-                  <div class="inner_buttons">
+                  <div class="inner_buttons" v-if="viewType == 'edit'">
 
                     <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" @click="updateRollInfo">
                      <i class="las la-check"></i> Done
@@ -626,6 +635,7 @@
             return {
                 url: window.location.origin,
                 loading: false,
+                viewType:'view',
                 roll_info:{
                     loading: false,
                     fields:{},
@@ -677,6 +687,7 @@
                 // categories: this.attributes.categories,
                 emptyRoll:{
                     id:null,
+                    fab_id:null,
                     art_id: '',
                     art_name: '',
                     clr_id: '',
@@ -911,6 +922,9 @@
                 this.emptyRoll.item_name = data.item_name;
                 this.emptyRoll.order_id = data.order_id;
             },
+            onChangeViewType(){
+                this.viewType = this.viewType == 'edit'?'view':'edit';
+            },
             onChangeCheck(){
                 if(this.area_check[this.tab_active].data.length > 0){
                     this.area_check[this.tab_active].check = true;
@@ -950,10 +964,11 @@
             },
             async updateRollInfo(){
                 $('.app-loader').show();
-                console.log(this.roll_info);
+                // console.log(this.roll_info);
                 await axios.post(this.url+'/store_inventory/order-wise-roll-update', this.roll_info)
                 .then(response => {
-                    console.log(response.data)
+                    $('.app-loader').hide();
+                    $.notify(response.data.message, response.data.type);
                 });
             },
             resetRoll(){

@@ -3003,6 +3003,37 @@
         </div>
         <!-- End :: BOM Monitoring Report -->
 
+        <!-- Start :: Material Transaction Details Report -->
+        <div v-else-if="fields.report_type === 'material_transaction'">
+            <div class="row" v-if="loader">
+                <div class="col">
+                    <div class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
+                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-else class="row">
+                <div class="col-sm-12">
+
+                    <MaterialTransaction :resultData="resultData"/>
+                </div>
+            </div>
+        </div>
+        <!-- End :: BOM Monitoring Report -->
+
         <!-- Start :: Shipment Plan Report ()-->
         <div v-else-if="fields.report_type === 'shipment_plan'">
             <div class="row" v-if="loader">
@@ -3997,6 +4028,9 @@
                                                                 <a v-if="col.name === 'pi_no'" target="_blank" style="white-space:nowrap; text-wrap: nowrap; display:flex;cursor: pointer;" class="text-success" :href="base_url+'/merch/proforma_invoice/pi_report/'+d.pi_id">
                                                                     {{ d[col.name] }}
                                                                 </a>
+                                                                <a v-else-if="col.name === 'booking_no'" target="_blank" style="white-space:nowrap; text-wrap: nowrap; display:flex;cursor: pointer;" class="text-success" :href="base_url+'/merch/order_po_booking/booking_report/'+d.booking_no">
+                                                                    {{ d[col.name] }}
+                                                                </a>
                                                                 <a v-else-if="col.name === 'order_code'" target="_blank" style="cursor: pointer" class="text-success" :href="base_url+'/merch/orders/costingView/'+d.order_id+'/view'">
                                                                     {{ d[col.name] }}
                                                                 </a>
@@ -4335,6 +4369,7 @@ import OrderDetailsModal from "./OrderDetailsModal.vue";
 import ReservationModal from "./ReservationModal.vue";
 import OrderMonitoringReport from "./OrderMonitoringReport.vue";
 import BomMonitoringDetailReport from "./BomMonitoringDetailReport.vue";
+import MaterialTransaction from "./MaterialTransaction.vue";
 import OrderToShipReport from "./OrderToShipReport.vue";
 import InvoicePOList from "./InvoicePOList.vue";
 import OrderSummaryModal from "./OrderSummaryModal.vue";
@@ -4349,6 +4384,7 @@ export default {
         ReservationModal,
         OrderMonitoringReport,
         BomMonitoringDetailReport,
+        MaterialTransaction,
         OrderToShipReport,
         InvoicePOList,
         OrderSummaryModal,
@@ -4395,6 +4431,7 @@ export default {
                 "sample",
                 "bom_monitoring",
                 "bom_monitoring_detail_report",
+                "material_transaction",
                 "shipment_plan",
                 "cutting_to_ship",
                 "order_to_ship",

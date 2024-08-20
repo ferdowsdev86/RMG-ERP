@@ -28,8 +28,14 @@
                             <li class="nav-item mr-2">
                                 <a class="active nav-link" href="/export-discount-monitoring">Export Discount Monitoring</a>
                             </li>
+                            <li class="nav-item mr-2">
+                                <a class="active nav-link" href="/grn-monitoring">GRN Monitoring</a>
+                            </li>
+                            <li class="nav-item mr-2">
+                                <a class="active nav-link" href="/po-payment-monitoring">PO Payment Monitoring</a>
+                            </li>
                             <li class="nav-item">
-                                <a class="active bg-success text-white nav-link" href="/local-purchase-monitoring">Local Purchase Monitoring</a>
+                                <a class="active bg-success text-white nav-link" href="/ait-monitoring">AIT Monitoring</a>
                             </li>
                         </ul>
                     </div>
@@ -69,19 +75,39 @@
                                 <thead>
                                     <tr class="text-center">
                                         <th rowspan="2">Sl</th>
-                                        <th rowspan="2">PO Reference No</th>
-                                        <th rowspan="2">GRN Rerefence No</th>
+                                        <th rowspan="2">Unit</th>
+                                        <th rowspan="2">Bill No</th>
+                                        <th rowspan="2">Bill Date</th>
+                                        <th rowspan="2">PO No</th>
+                                        <th rowspan="2">Supplier</th>
+                                        <th rowspan="2">VAT Amount</th>
+                                        <th rowspan="2">TAX Amount</th>
                                         <th colspan="2">Journal Code</th>
+                                    </tr>
+                                    <tr class="text-center">
+                                        <th>Payable</th>
+                                        <th>Payment</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr v-if="loading">
-                                        <td colspan="4" class="text-center"><i class="fa fa-spin fa-spinner"></i> Please Wait...</td>
+                                        <td colspan="10" class="text-center">
+                                            <i class="fa fa-spin fa-spinner"></i> Please Wait...
+                                        </td>
                                     </tr>
                                     <tr v-else v-for="(ftc, i) in rsp_data" :key="i">
                                         <td class="text-center">{{ ++i }}</td>
-                                        <td class="text-center">{{ ftc.po_reference_no }}</td>
-                                        <td class="text-center">{{ ftc.grn_reference_no }}</td>
+                                        <td class="text-center">{{ ftc.unit }}</td>
+                                        <td class="text-center">{{ ftc.bill_no }}</td>
+                                        <td class="text-center">{{ ftc.bill_date }}</td>
+                                        <td class="text-left">{{ ftc.reference_no }}</td>
+                                        <td>{{ ftc.supplier }}</td>
+                                        <td class="text-right">{{ ftc.vat_amount }}</td>
+                                        <td class="text-right">{{ ftc.tax_amount }}</td>
+                                        <td class="text-center">
+                                            <a @click="getShortDetails(ftc.p_entry_type, ftc.p_journal_code, ftc.p_entry_id)" v-if="ftc.p_journal_code" class="text-primary">{{ ftc.p_journal_code }}</a>
+                                            <span v-else class="fa fa-times-circle fa-2x text-danger"></span>
+                                        </td>
                                         <td class="text-center">
                                             <a @click="getShortDetails(ftc.entry_type, ftc.journal_code, ftc.entry_id)" v-if="ftc.journal_code" class="text-primary">{{ ftc.journal_code }}</a>
                                             <span v-else class="fa fa-times-circle fa-2x text-danger"></span>
@@ -149,7 +175,7 @@ export default {
             showPerPage: [
                 10, 15, 25, 50, 100, 'All'
             ],
-            dataUrl: window.location.origin + '/local-purchase-monitoring',
+            dataUrl: window.location.origin + '/ait-monitoring',
             options: {
                 loader: false,
                 title: "Custom Datatable",

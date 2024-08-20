@@ -59,7 +59,7 @@
 </head>
 
 <body
-   class="@if(request()->segment(1) == 'production' || request()->segment(3) =='bom' || request()->segment(3) =='costing' || request()->segment(2) =='po-costing' || request()->segment(2) =='po-bom' || request()->segment(2) =='daily-production' || request()->segment(3) =='hourly-production-outputs' || request()->segment(2) =='production-scan-process' || request()->segment(2) =='cut-plan') sidebar-main-menu @endif">
+   class="@if(request()->segment(1) == 'production' || request()->segment(3) =='bom' || request()->segment(3) =='costing' || request()->segment(2) =='po-costing' || request()->segment(2) =='po-bom' || request()->segment(2) =='daily-production' || request()->segment(3) =='hourly-production-outputs' || request()->segment(2) =='production-scan-process' || request()->segment(2) =='cut-plan' || request()->segment(3) =='floor-attendance') sidebar-main-menu @endif">
    <!-- loader Start -->
    <div id="loading">
       <div id="loading-center">
@@ -130,6 +130,7 @@
                            data-placement="right" title="" data-original-title="Window FullScreen"><i
                               class="las la-expand" style="font-size: 20px; margin-top: 7px;"></i></a>
                      </div>
+                     @yield('nav-content')
                      <div class="collapse navbar-collapse" id="navbarSupportedContent">
                         
                      </div>

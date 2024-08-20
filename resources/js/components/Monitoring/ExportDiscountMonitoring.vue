@@ -30,8 +30,14 @@
                             <li class="nav-item mr-2">
                                 <a class="active bg-success text-white nav-link" href="/export-discount-monitoring">Export Discount Monitoring</a>
                             </li>
+                            <li class="nav-item mr-2">
+                                <a class="active nav-link" href="/grn-monitoring">GRN Monitoring</a>
+                            </li>
                             <li class="nav-item">
-                                <a class="active nav-link" href="/local-purchase-monitoring">Local Purchase Monitoring</a>
+                                <a class="active nav-link" href="/po-payment-monitoring">PO Payment Monitoring</a>
+                            </li>
+                            <li class="nav-item ml-2">
+                                <a class="active nav-link" href="/ait-monitoring">AIT Monitoring</a>
                             </li>
                         </ul>
                     </div>

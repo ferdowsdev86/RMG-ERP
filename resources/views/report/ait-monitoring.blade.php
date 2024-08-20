@@ -1,5 +1,5 @@
 @extends('bill-tracking.layout')
-@section('title', 'Local Purchase Monitoring')
+@section('title', 'AIT Monitoring')
 @push('css')
 <style type="text/css">
 .form-card-details {
@@ -18,11 +18,12 @@
                     <a href="#">Report</a>
                 </li>
                 <li>
-                    <a href="#">Local Purchase Monitoring</a>
+                    <a href="#">AIT Monitoring</a>
                 </li>
             </ul>
         </div>
-        <local-purchase-monitoring>
+
+        <ait-monitoring>
     </div>
 </div>
 @endsection

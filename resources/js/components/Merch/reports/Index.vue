@@ -489,9 +489,9 @@
 
                             <!-- Start :: Order Delivery Date -->
                             <div
-                                v-if="fields.report_type === 'po_cutting_sheet' || fields.report_type === 'bom_monitoring_detail_report'"
+                                v-if="fields.report_type === 'po_cutting_sheet' || fields.report_type === 'bom_monitoring_detail_report' || fields.report_type === 'material_transaction'"
                             >
-                                <label for="delivery_date" v-if="fields.report_type === 'bom_monitoring_detail_report'">PCD Date <span style="font-weight: bold; color: red;">*</span>:</label>
+                                <label for="delivery_date" v-if="fields.report_type === 'bom_monitoring_detail_report' || fields.report_type === 'material_transaction'">PCD Date <span style="font-weight: bold; color: red;">*</span>:</label>
                                 <label for="delivery_date" v-else>Delivery Date:</label>
                                 <div class="row" id="range-form">
                                     <div class="col">
@@ -505,7 +505,7 @@
                                                 placeholder="Y-m-d"
                                                 autocomplete="off"
                                             />
-                                            <label for="from_date" v-if="fields.report_type === 'bom_monitoring_detail_report'">From PCD Date</label>
+                                            <label for="from_date" v-if="fields.report_type === 'bom_monitoring_detail_report' || fields.report_type === 'material_transaction'">From PCD Date</label>
                                             <label for="from_date" v-else>From Date</label
                                             >
                                         </div>
@@ -521,7 +521,7 @@
                                                 placeholder="Y-m-d"
                                                 autocomplete="off"
                                             />
-                                            <label for="to_date" v-if="fields.report_type === 'bom_monitoring_detail_report'">To PCD Date</label>
+                                            <label for="to_date" v-if="fields.report_type === 'bom_monitoring_detail_report' || fields.report_type === 'material_transaction'">To PCD Date</label>
                                             <label for="to_date" v-else>To Date</label>
                                         </div>
                                     </div>
@@ -895,6 +895,7 @@
                                     fields.report_type !== 'sample' &&
                                     fields.report_type !== 'bom_monitoring' &&
                                     fields.report_type !== 'bom_monitoring_detail_report' &&
+                                    fields.report_type !== 'material_transaction' &&
                                     fields.report_type !== 'cutting_to_ship' &&
                                     fields.report_type !== 'sales_turnover'
                                 "
@@ -1109,6 +1110,7 @@ export default {
                 { key: "Cutting To Ship", value: "cutting_to_ship" },
                 { key: "Order To Ship Monitoring", value: "order_to_ship" },
                 { key: "Sales Turnover", value: "sales_turnover" },
+                { key: "Material Transaction", value: "material_transaction" },
             ],
         };
     },
@@ -1488,6 +1490,35 @@ export default {
                 }else{
                     $.notify(msg, "error");
                 }
+
+            } else if (this.fields.report_type === "material_transaction") {
+                let material_transaction = true;
+                let msg = '';
+                if (this.fields.from_date == '') {
+                    material_transaction = false;
+                    msg = 'from Date is required!';
+                } else if (this.fields.to_date == '') {
+                    material_transaction = false;
+                    msg = 'To Date is required!';
+                } else if (
+                    Date.parse(this.fields.to_date) <
+                    Date.parse(this.fields.from_date)
+                ) {
+                    material_transaction = false;
+                    msg = 'To date must be greater than or equal from date';
+                }
+                if(this.fields.order !== '' && this.fields.order !== null){
+                    material_transaction = true;
+                }
+                if (material_transaction == true) {
+                    this.reportShow = true;
+                    this.$router.push({
+                        name: "filterReport",
+                        params: { report_type: data },
+                    });
+                }else{
+                    $.notify(msg, "error");
+                }
             } else {
                 this.reportShow = true;
                 this.$router.push({
@@ -1815,22 +1846,23 @@ export default {
                 this.styles = styles;
                 this.orders = orders;
                 this.fields.columns = [
-                    { sl: 1, name: "pi_no" },
-                    { sl: 2, name: "buyer" },
-                    { sl: 3, name: "supplier" },
-                    { sl: 4, name: "pi_date" },
-                    { sl: 5, name: "sales_contract" },
-                    { sl: 6, name: "file_no" },
-                    { sl: 7, name: "stl_no" },
-                    { sl: 8, name: "order_code" },
-                    { sl: 9, name: "item_category" },
-                    { sl: 10, name: "item_name" },
-                    { sl: 11, name: "pi_consumption" },
-                    { sl: 12, name: "cad_review" },
-                    { sl: 13, name: "pi_qty" },
-                    { sl: 14, name: "pi_value" },
-                    { sl: 15, name: "garments_qty" },
-                    { sl: 16, name: "uom" },
+                    { sl: 1, name: "booking_no" },
+                    { sl: 2, name: "pi_no" },
+                    { sl: 3, name: "buyer" },
+                    { sl: 4, name: "supplier" },
+                    { sl: 5, name: "pi_date" },
+                    { sl: 6, name: "sales_contract" },
+                    { sl: 7, name: "file_no" },
+                    { sl: 8, name: "stl_no" },
+                    { sl: 9, name: "order_code" },
+                    { sl: 10, name: "item_category" },
+                    { sl: 11, name: "item_name" },
+                    { sl: 12, name: "pi_consumption" },
+                    { sl: 13, name: "cad_review" },
+                    { sl: 14, name: "pi_qty" },
+                    { sl: 15, name: "pi_value" },
+                    { sl: 16, name: "garments_qty" },
+                    { sl: 17, name: "uom" },
                 ];
             } else if (this.fields.report_type === "shipment_schedule") {
                 this.brandSection = true;
@@ -1947,6 +1979,11 @@ export default {
                 this.orderSection = true;
                 this.styles = styles;
                 this.orders = orders;
+            } else if (this.fields.report_type === "material_transaction") {
+                this.styleSection = true;
+                this.orderSection = true;
+                this.styles = styles;
+                this.orders = orders;    
             } else if (this.fields.report_type === "cutting_to_ship") {
                 this.styleSection = true;
                 this.orderSection = true;

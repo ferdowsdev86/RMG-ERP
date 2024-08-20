@@ -75,7 +75,7 @@
             </tr>
             <tr>
                 <td colspan="2" style="padding-left: 5px; position: relative; text-align:center;">
-                    <p style="display:block; font-family:Helvetica-Condensed; font-size:8pt; color: #59595B;line-height: 14px; margin-top: 3px;">Employee ID</p>
+                    <!-- <p style="display:block; font-family:Helvetica-Condensed; font-size:8pt; color: #59595B;line-height: 14px; margin-top: 3px;">Employee ID</p>
                     <span style="display:block; font-weight:700; font-family:Helvetica-Medium; font-size:8pt; color: #59595B;line-height: 13px;">
                         @php
                             $strId = (!empty($associate->associate_id)?
@@ -83,17 +83,26 @@
                         '');
                         @endphp
                         {!!$strId!!}
+                    </span> -->
+                    <span style="display:block; font-weight:700; font-family:Helvetica-Medium; font-size: 8pt; color: #59595B;line-height: 14px; margin-top: 3px;">
+                        
+                        @php
+                            $strId = (!empty($associate->associate_id)?
+                        (substr_replace($associate->associate_id, "<big>".$associate->temp_id."</big>", 3, 6)):
+                        '');
+                        @endphp
+                        ID: {!!$strId!!}
                     </span>
-                    <span style="display:block; font-weight:700; font-family:Helvetica-Medium; font-size: 8pt; color: #59595B;">Blood Group: {{$associate->med_blood_group}} (ve)</span>
+                    <span style="display:block; font-weight:700; font-family:Helvetica-Medium; font-size: 8pt; color: #59595B;">Blood Group: {{$associate->med_blood_group}} </span>
                     
                 </td>
             </tr>
             <tr>
                 <td colspan="2" style="text-align: center;">
                     @if(in_array($associate->as_unit_id, [2, 8]))
-                    <img style="width: auto; height: 50px; margin-bottom: 10px; margin-top: 0px;" src="{{url(!empty($associate->hr_unit_logo)?$associate->hr_unit_logo:'')}}" alt="{{ $associate->hr_unit_name }}">
+                    <img style="width: auto; height: 50px; margin-bottom: 13px; margin-top: 0px;" src="{{url(!empty($associate->hr_unit_logo)?$associate->hr_unit_logo:'')}}" alt="{{ $associate->hr_unit_name }}">
                     @else
-                    <img style="width: auto; height: 42px; margin-bottom: 10px; margin-top: 8px;" src="{{url(!empty($associate->hr_unit_logo)?$associate->hr_unit_logo:'')}}" alt="{{ $associate->hr_unit_name }}">
+                    <img style="width: auto; height: 42px; margin-bottom: 13px; margin-top: 8px;" src="{{url(!empty($associate->hr_unit_logo)?$associate->hr_unit_logo:'')}}" alt="{{ $associate->hr_unit_name }}">
                     @endif
                 </td>
             </tr>
@@ -122,8 +131,8 @@
             </tr>
             <tr>
                 <td colspan="2" style="text-align: center;padding-top: 5px;">
-                    <p style=" font-family: Helvetica-Condensed; font-size: 7pt; margin-top: 0px; margin-left: 10px; margin-right: 10px; color:#59595B;">
-                        House - 1358, Avenue - 11, Mirpur DOHS,<br> Dhaka - 1216.
+                    <p style=" font-family: Helvetica-Condensed; font-size: 7pt; margin-top: 0px; margin-left: 10px; margin-right: 10px; color:#59595B; text-transform:uppercase;">
+                        House-1358, Avenue-11, Mirpur DOHS,<br> Dhaka-1216.
                     </p>
                     <p style=" font-family: Helvetica-Condensed; font-size: 7pt; margin-top: 2px; margin-left: 12px; margin-right: 12px; color:#59595B;">Phone: +88 096 7841 1412 (Ext. - 1131)</p>
                     <p style=" font-family: Helvetica-Condensed; font-size: 7pt; margin-top: 1px; margin-left: 12px; margin-right: 12px; color:#59595B;">Email: hr@mbm.group</p>
@@ -182,7 +191,7 @@
             @endif
             <tr>
                 <td colspan="2" style="text-align: center;padding-top: 6px;">
-                    <img style=" width: auto; height: 28px; margin-bottom: 7px;" src="{{ url('assets/idcard/mbm_group.png') }}">
+                    <img style=" width: auto; height: 33px; margin-bottom: 14px;" src="{{ url('assets/idcard/mbm_group.png') }}">
                 </td>
             </tr>
             

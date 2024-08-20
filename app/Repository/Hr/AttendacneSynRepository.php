@@ -159,7 +159,7 @@ class AttendacneSynRepository
             $getlastSynId = DB::table('hr_attsyn_setup')->pluck('mbm_line_device_syn')->first();
             $query = DB::connection($connection)
                 ->table('iclock_transaction')
-                ->select('id', 'punch_time', 'terminal_id as devid', 'emp_code as user_id', 'upload_time As entry_at', 'area_alias');
+                ->select('id', 'punch_time', 'terminal_id as devid', 'emp_code as user_id', 'upload_time As entry_at', 'area_alias', 'terminal_alias');
                 if($getlastSynId != ''){
                     $query->where('id', '>=', $getlastSynId);
                 }
@@ -175,7 +175,7 @@ class AttendacneSynRepository
                         ->onQueue('attautosyn')
                         ->delay(Carbon::now()->addSeconds(2));
                         dispatch($queueAtt);
-                    // $d = $this->autoAttLineDataProcess($data, 'associate_id', $unit, 0, $connection);
+                    // $d = $this->autoAttLineDataProcess($data, 'as_rfid_code', $unit, 0, $connection);
                     // dd($d);
                     if($flag == 0){
                         $lastArray = collect($n)->last();
@@ -206,7 +206,7 @@ class AttendacneSynRepository
             $getlastSynId = DB::table('hr_attsyn_setup')->pluck('ceil_line_device_syn')->first();
             $query = DB::connection($connection)
                 ->table('iclock_transaction')
-                ->select('id', 'punch_time', 'terminal_id as devid', 'emp_code as user_id', 'upload_time As entry_at', 'area_alias');
+                ->select('id', 'punch_time', 'terminal_id as devid', 'emp_code as user_id', 'upload_time As entry_at', 'area_alias', 'terminal_alias');
                 if($getlastSynId != ''){
                     $query->where('id', '>=', $getlastSynId);
                 }
@@ -454,12 +454,12 @@ class AttendacneSynRepository
                             $queue['connection_att_id'] = $value->id;
                         }
                         // check line
-                        $lineInfoEx = explode('$',$value->area_alias);
+                        $lineInfoEx = explode('$',$value->terminal_alias);
                         $lineName = end($lineInfoEx);
                         $lineId = $getLine[$lineName]??'';
                         // dd($lineId);
                         if($lineId == ''){
-                            DB::table('error')->insert(['msg' => 'Att syn line device issue - '.$value->area_alias.' - '.$as_info->as_id.' - '.$as_info->as_unit_id]);
+                            DB::table('error')->insert(['msg' => 'Att syn line device issue - '.$value->terminal_alias.' - '.$as_info->as_id.' - '.$as_info->as_unit_id]);
                             continue;
                         }
                         // dd($lineName);

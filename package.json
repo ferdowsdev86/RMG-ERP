@@ -36,6 +36,7 @@
         "html2pdf.js": "^0.10.1",
         "http-build-query": "^0.7.0",
         "laravel-echo": "^1.15.3",
+        "moment-timezone": "^0.5.45",
         "pusher-js": "^8.3.0",
         "qrcode.vue": "^1.0.0",
         "simple-print": "^1.4.3",

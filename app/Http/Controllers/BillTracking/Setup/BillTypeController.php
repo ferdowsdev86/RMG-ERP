@@ -92,7 +92,7 @@ class BillTypeController extends Controller
             return $data;
         }
 
-        if (DB::table('bill_type')->where('bill_type', $request->bill_type)->whereNull('deleted_at')->exists()) {
+        if (BillType::where('bill_type', $request->bill_type)->whereNull('deleted_at')->exists()) {
             $data["message"] = "This record already used!";
             return $data;
         }
@@ -162,7 +162,8 @@ class BillTypeController extends Controller
             }
             return $data;
         } else {
-            if (DB::table('bill_type')->where([['id', '!=', $id], ['bill_type', $request->bill_type]])->whereNull('deleted_at')->exists()) {
+
+            if (BillType::where([['id', '!=', $id], ['bill_type', $request->bill_type]])->exists()) {
                 $data["message"] = "This record already used!";
                 return $data;
             }

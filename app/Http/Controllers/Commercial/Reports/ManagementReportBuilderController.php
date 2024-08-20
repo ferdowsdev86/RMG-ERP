@@ -3504,6 +3504,9 @@ class ManagementReportBuilderController extends Controller
         $from_date = isset($input['from_date']) ? $input['from_date'] : date('Y-m-01');
         $to_date = isset($input['to_date']) ? $input['to_date'] : date('Y-m-t');
 
+        $banks = DB::table('bank')->pluck('short_code','id')->toArray();
+        $files = DB::table('cm_file')->pluck('file_no','id')->toArray();
+
         $master_data = DB::table('mr_purchase_order as x')
         ->leftJoin('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
         ->leftJoin('hr_unit as hu','o.unit_id','hu.hr_unit_id')
@@ -3518,7 +3521,7 @@ class ManagementReportBuilderController extends Controller
             WHEN mb.b_shortname = 'Next' THEN 'NXT'
             WHEN mb.b_shortname = 'L&F' THEN 'LNF'
             WHEN mb.b_shortname = 'K&F' THEN 'KNF'
-            ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,
+            ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
             REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,x.po_ex_fty,
             mb.ageing as buyer_ageing,(CASE WHEN mb.b_shortname = 'LEVIS' AND (
             des.cnt_name = 'Turkey'
@@ -3584,9 +3587,37 @@ class ManagementReportBuilderController extends Controller
         })
         ->orderBy('x.po_ex_fty','asc')
         ->get();
-        $data['master_data'] = $master_data;
+        $poIds = collect($master_data)->pluck('po_id')->all();
+        $orderIds = collect($master_data)->pluck('order_id')->unique()->all();
+        $exportInvoices = DB::table('mbmcomm.export_child_po_info as po')
+        ->join('mbmcomm.export_master as e','po.export_master_id','e.id')
+        ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+        ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', 'elc.id')
+        ->leftJoin('mbmcomm.cm_bank_advice_child as ba','e.id','ba.export_master_id')
+        ->whereIn('po.mr_purchase_order_id',$poIds)
+        ->selectRaw("po.mr_purchase_order_id as po_id,COALESCE(s.lc_open_bank_id,elc.lean_bank_id) as bank_id,e.file_id,e.id as invoice_id,ba.rdt,po.value")
+        ->orderByDesc('po.id')
+        ->get()
+        ->groupBy('po_id')->toArray();
+        $order_sales_contracts = DB::table('cm_sales_contract_order as o')
+        ->join('cm_sales_contract_amend as a','o.cm_sales_contract_amend_id','a.id')
+        ->join('cm_sales_contract as s','o.cm_sales_contract_id','s.id')
+        ->selectRaw("o.mr_order_entry_order_id as order_id,s.file_no_id as file_id,s.lc_open_bank_id as bank_id")
+        ->whereIn('o.mr_order_entry_order_id',$orderIds)
+        ->orderByDesc('o.id')
+        ->get()->groupBy('order_id')->toArray();
         $data['total_qty']   = collect($master_data)->sum('po_qty');
         $data['total_value'] = number_format(collect($master_data)->sum('value'),2,'.','');
+        $data['master_data'] = collect($master_data)->map(function($q) use ($banks,$files,$exportInvoices,$order_sales_contracts){
+            $file_id = isset($exportInvoices[$q->po_id]) ? $exportInvoices[$q->po_id][0]->file_id : ($order_sales_contracts[$q->order_id][0]->file_id ?? null);
+            $bank_id = isset($exportInvoices[$q->po_id]) ? $exportInvoices[$q->po_id][0]->bank_id : ($order_sales_contracts[$q->order_id][0]->bank_id ?? null);
+            $q->file_no = $file_id ? ($files[$file_id] ?? null) : null;
+            $q->bank = $bank_id ? ($banks[$bank_id] ?? null) : null;
+            // $q->invoices = isset($exportInvoices[$q->po_id]) ? $exportInvoices[$q->po_id] : [];
+            return $q;
+        });
+        // dd($data['master_data']);
+
         $data['run_time']   = date('l, F d Y').' '.date('h:i A');
         return $data;
     }

@@ -329,7 +329,7 @@ class BundleCutController extends Controller
                 $organizedArray = [];
                 foreach ($mergedArray as $item) {
                     $part = $item->part;
-                    $item->group_name = $groupList[$g];
+                    $item->group_name = $groupList[$g] ?? null;
                     $organizedArray[$part][] = $item;
                 }
                 $secondArray[$i][$j] = collect($organizedArray)->values();

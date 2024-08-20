@@ -94,11 +94,15 @@
 					            	<td>{{ $line[$employee->as_line_id]['hr_line_name']??'' }}</td>
 					            	@if($request['status'] == 'A')
 				                    <td >
+				                    	@if(isset($getAbsentList[$employee->associate_id]))
 				                    	@php
 				                    		$asId = $employee->associate_id;
 				                    		$dateRange = $request['date_range'];
 				                    	@endphp
 				                    	<a onclick="showAbsentList(`{{ $asId }}`, `{{ $dateRange }}`,`{{ $getAbsentList[$employee->associate_id] }}`)">{{ isset($getAbsentList[$employee->associate_id])?count($getAbsentList[$employee->associate_id]):0 }}</a>
+				                    	@else
+				                    	0
+				                    	@endif
 				                    </td>
 				                    @endif
 					            	<td>

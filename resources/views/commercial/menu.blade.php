@@ -273,6 +273,11 @@ $segment5 = request()->segment(5);
                     <a href="{{ url('commercial/bank/bank-advice') }}"><i class="las la-folder-plus"></i>Bank Advice</a>
                 </li>
                 @endif
+				@if (auth()->user()->can('Debit Note'))
+                <li class="{{ $segment3 == 'bank-advice' ? 'active' : '' }}">
+                    <a href="{{ url('commercial/bank/debit-note') }}"><i class="las la-folder-plus"></i>Debit Note</a>
+                </li>
+                @endif
             </ul>
         </li>
 	    @endif

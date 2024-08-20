@@ -44,4 +44,5 @@ Vue.component('prod-qr-generate', require('../components/ProductionTracking/Prod
 
 Vue.component('production-quality-report', require('../components/ProductionTracking/reports/QualityReport.vue').default);
 Vue.component('production-management-report', require('../components/ProductionTracking/ManagementReport/Index.vue').default);
+Vue.component('laysheet', require('../components/ProductionTracking/Laysheet/Index.vue').default);
 

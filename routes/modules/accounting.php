@@ -252,5 +252,10 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('vat-tax-payment-data', 'Myaccounting\VatTaxPaymentController@paymentData');
     Route::post('vat-tax-payment-store', 'Myaccounting\VatTaxPaymentController@store');
 
+    Route::get('product-coa-setup','Myaccounting\ProductCOAController@index');
+    Route::post('product-coa-list','Myaccounting\ProductCOAController@productList');
+    Route::post('product-coa-update','Myaccounting\ProductCOAController@update');
+
+
 });
 Route::get('all-supplier-list', 'Myaccounting\VatTaxPaymentController@supplierList');

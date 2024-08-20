@@ -16,6 +16,7 @@ use App\Models\StoreInventory\Setup\Bin;
 use App\Models\StoreInventory\StInventory;
 use App\Exceptions\UserDisplayableException;
 use Illuminate\Pagination\LengthAwarePaginator;
+use App\Packages\QueryExtra\QueryExtra;
 use App\Models\StoreInventory\StoreInventoryStocks;
 use App\Exports\StoreInventory\ErpStore\ErpStockReport;
 use App\Exports\StoreInventory\ErpStore\InventoryTransaction;

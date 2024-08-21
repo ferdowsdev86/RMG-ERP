@@ -48,7 +48,7 @@ class GrnController extends Controller{
                 'grn.id as grn_id',
                 'grn.grn_reference_no as grn_no',
                 'grn.grn_date',
-                'grn.gross_price as grn_value',
+                DB::raw('sum(grn.gross_price) as grn_value'),
                 'grn.bill_status',
                 'po.reference_no as po_no',
                 'sup.name as supplier',

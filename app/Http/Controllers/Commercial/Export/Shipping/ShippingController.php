@@ -551,7 +551,7 @@ class ShippingController extends Controller
                 'bank_account_id' => 0,
                 'supplier_payment_id' => 0,
                 'exchange_rate_id' =>  $exchangeRateId,
-                'supplier_type'=> 8,
+                'supplier_type'=> 9,
                 'entry_id' => $result['entry']->id
             ];
             $supplier_ledger_data =  $this->financeService->saveSupplierLedger($buyer_ledger,9);

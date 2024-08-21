@@ -1424,7 +1424,7 @@ class FabricInspectionController extends Controller
                                             ->leftJoin('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
                                             ->leftJoin('mr_material_color AS clr', 'f.clr_id', 'clr.clr_id')
                                             // ->leftJoin('mbm_store_inventory.po_roll as pr', 'f.id', 'pr.st_inspection_fabric_id')
-                                            ->leftJoin('mr_article AS art', 'gid.art_id', 'art.id')
+                                            ->leftJoin('mr_article AS art', 'f.art_id', 'art.id')
                                             ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id');
 
             if($request->has('gate_in_id')) {
@@ -1665,7 +1665,7 @@ class FabricInspectionController extends Controller
                                             ->leftJoin('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
                                             ->leftJoin('mr_material_color AS clr', 'f.clr_id', 'clr.clr_id')
                                             // ->leftJoin('mbm_store_inventory.po_roll as pr', 'f.id', 'pr.st_inspection_fabric_id')
-                                            ->leftJoin('mr_article AS art', 'gid.art_id', 'art.id')
+                                            ->leftJoin('mr_article AS art', 'f.art_id', 'art.id')
                                             ->leftJoin('mr_order_entry as o', 'o.order_id', 'f.order_id');
 
             if(count($gateIns) > 0) {

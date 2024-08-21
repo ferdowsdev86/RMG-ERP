@@ -1,5 +1,5 @@
 @extends('bill-tracking.layout')
-@section('title', 'Unbilled GRN')
+@section('title', 'Supplier GRN List')
 @push('css')
 <style type="text/css">
 .form-card-details {
@@ -18,7 +18,7 @@
                     <a href="#">Report</a>
                 </li>
                 <li>
-                    <a href="#">Unbilled GRN</a>
+                    <a href="#">{{ $title }} GRN</a>
                 </li>
             </ul>
         </div>
@@ -26,7 +26,7 @@
         <!-- <unbilled-grn :rspData="{{ json_encode($data) }}"> -->
         <div class="card">
             <div class="card-header d-flex align-items-center justify-content-between">
-                <h3 class="card-title">Unbilled GRN List</h3> 
+                <h3 class="card-title">Supplier Ledger :: GRN {{ $title }}</h3> 
                 <div class="card-tools">
                     <!-- <button type="button" onclick="excel_export('unbilled-grn-list', 'unbilled-grn-table')" class="btn btn-sm btn-info hidden-print" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="font-size: 14px">
                         <i class="fa fa-file-excel-o"></i>
@@ -53,7 +53,15 @@
                             <label>To Date</label>
                             <input name="tdt" value="{{ $tdt }}" type="date" placeholder="To Date" class="form-control">
                         </div>
-                        <div class="col-md-3"><br>
+                        <div class="col-md-2">
+                            <label>Status</label>
+                            <select class="form-control" name="sts">
+                                <option value="">Selct</option>
+                                <option value="unb" @if($sts == 'unb') selected @endif>Unbilled</option>
+                                <option value="una" @if($sts == 'una') selected @endif>Unaudited</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2"><br>
                             <button class="btn btn-primary"><i class="fa fa-search"></i></button>
                             @if($sup || $fdt || $tdt)
                             <a href="{{ url('pms/grn/unbilled') }}" class="btn btn-danger"><i class="fa fa-times-circle"></i></a>
@@ -62,6 +70,7 @@
                     </div>    
                 </form>
                 
+                @if($sts)
                 <div class="row mb-4">
                     <div class="col-md-12">
                         <div class="table-responsive">
@@ -102,6 +111,7 @@
                         </div>
                     </div>
                 </div>
+                @endif
             </div>
         </div>
     </div>

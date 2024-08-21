@@ -1702,6 +1702,8 @@
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Buyer</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Bank</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">File No</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">As Unit</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Contract No.</th>
 
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Order No.</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO No.</th>
@@ -1720,6 +1722,8 @@
                                                 <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.buyer }}</td>
                                                 <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.bank }}</td>
                                                 <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.file_no }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.file_unit }}</td>
+                                                <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.contract_no }}</td>
 
                                                 <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.order_code }}</td>
                                                 <td style="border: 1px solid #dee2e6;text-align: center;">{{ po.po_no }}</td>
@@ -1732,7 +1736,7 @@
                                             </tr>
 
                                             <tr class="bg-primary text-white table-footer">
-                                                <th colspan="8" style="text-align:right;"><b>Total</b></th>
+                                                <th colspan="10" style="text-align:right;"><b>Total</b></th>
                                                 <th style="text-align:center;">{{parseFloat(resultData.total_qty).toLocaleString('en-US')}}</th>
                                                 <th></th>
                                                 <th style="text-align:right;">${{parseFloat(resultData.total_value).toLocaleString('en-US')}}</th>

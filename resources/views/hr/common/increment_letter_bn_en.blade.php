@@ -158,7 +158,11 @@
                         @elseif(($inc->employee->as_unit_id == 3 || $inc->employee->as_unit_id == 8) && $inc->employee->as_emp_type_id == 3)
                         সহঃ মহাব্যবস্থাপক
                         @else
-                        ব্যবস্থাপক 
+                            @if($inc->employee->as_unit_id == 1)
+                            সিনিয়র ব্যবস্থাপক
+                            @else
+                            ব্যবস্থাপক 
+                            @endif
                         @endif
                         (প্রশাসন, মানবসম্পদ ও কমপ্লায়েন্স)</u></p>
                     <br>
@@ -285,7 +289,7 @@
                     <br>
                     ------------------------------------
                     @if(isset($inc->employee->as_unit_id) && in_array($inc->employee->as_unit_id, [1,2,4,5]) && $inc->employee->as_location != 12)
-                    <p style="margin-top:5px;"> DEPUTY GENERAL MANAGER - HRD & M </p>                    
+                    <p style="margin-top:5px;"> GENERAL MANAGER - HRD & M </p>                    
                     @else
                     <p style="margin-top:5px;"> Assistant General Manager - HR </p>
                     @endif

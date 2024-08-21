@@ -437,6 +437,13 @@
                             <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> 
                                 Order Roll Info 
                                 <button v-if="attributes.inventory_modify" type="button" class="ml-5 btn btn-xs " :class="viewType == 'edit' ? 'btn-warning':'btn-primary'" @click="onChangeViewType()"><i class="fa" :class="viewType == 'edit' ? 'fa-eye' : 'fa-pencil-square-o'" aria-hidden="true"></i></button>
+                                &nbsp; &nbsp; &nbsp;
+                                <button type="button" class="btn btn-xs btn-success hidden-print"
+                                    @click="excelDownload()" data-toggle="tooltip" data-placement="top"
+                                    title="Download Details" data-original-title="Excel Download"
+                                    style="font-size: 14px">
+                                    <i class="fa fa-file-excel-o"></i>
+                                </button>
                             </h5>
                         </div>
                         <div class="col-4 p-0 text-center">
@@ -924,6 +931,16 @@
             },
             onChangeViewType(){
                 this.viewType = this.viewType == 'edit'?'view':'edit';
+            },
+            excelDownload() {
+                var myBlob =  new Blob( [$("#content-result-common").html()] , {type:'application/vnd.ms-excel'});
+                var url = window.URL.createObjectURL(myBlob);
+                var a = document.createElement("a");
+                document.body.appendChild(a);
+                a.href = url;
+                a.download = "order-roll-details.xls";
+                a.click();
+                setTimeout(function() {window.URL.revokeObjectURL(url);},0);
             },
             onChangeCheck(){
                 if(this.area_check[this.tab_active].data.length > 0){

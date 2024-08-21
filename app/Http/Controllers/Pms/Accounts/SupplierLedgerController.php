@@ -166,8 +166,12 @@ class SupplierLedgerController extends Controller
             $buyers = MrBuyer::whereHas('supplierLedgers')->select('b_id as id', 'b_name as name', DB::raw("null as code"))->selectRaw("'9' AS supplier_type")->get()->toArray();
             $suppliers = array_merge($pms_suppliers, $merch_supplier, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder,$vehicles,$cnf_agents+$buyers);
 
-            $ledgers = SupplierLedgers::select('id', 'date', 'debit', 'credit', 'payment_details', 'notes')->where('supplier_id', $supplier_id)->where('supplier_type', $supplier_type)
-                ->whereBetween('date', [$from_date, $to_date])->orderBy('date', 'asc')->get();
+            $ledgers = SupplierLedgers::with(['entry.entryType'])
+            ->where('supplier_id', $supplier_id)->where('supplier_type', $supplier_type)
+            ->whereBetween('date', [$from_date, $to_date])
+            ->orderBy('date', 'asc')
+            ->get();
+
             $ledger_balance = SupplierLedgers::where('supplier_id', $supplier_id)->where('supplier_type', $supplier_type)->whereDate('date', '<', $from_date);
             $suplier_ob = $ledger_balance->sum('credit') - $ledger_balance->sum('debit');
             //return 'total Credit: '. (int) $ledger_balance->sum('credit').' - total Debit: '. (int) $ledger_balance->sum('debit') . ' = '. (int) $suplier_ob;

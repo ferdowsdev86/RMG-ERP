@@ -120,13 +120,17 @@
 											<tr class="text-center">
 												<th>Sl</th>
 												<th>Date</th>
-												<th>Details</th>
+												<th>Journal Code</th>
+                                                <th>Source</th>
+                                                <th>Reference</th>
 												<th>Note</th>
 												<th>Debit</th>
 												<th>Credit</th>
 												<!-- <th>Balance</th> -->
 											</tr>
 											<tr>
+												<th></th>
+												<th></th>
 												<th></th>
 												<th></th>
 												<th></th>
@@ -137,10 +141,11 @@
 											</tr>
 										</thead>
 										<tbody>
-											@php 
-											$sl = 1; 
+											@php
+											$sl = 1;
 											$ob = $supplier_ob;
 											$total_debit = $total_credit = 0;
+
 											@endphp
 											@foreach($ledgers as $key => $ledger)
 											@php
@@ -154,11 +159,44 @@
 											<tr>
 												<td>{{ $sl++ }}</td>
 												<td>{{ $ledger->date }}</td>
-												<td>{{ $ledger->payment_details }}</td>
-												<td>{{ $ledger->notes }}</td>
+												<td class="text-center">
+                                                    @if($ledger->entry_id)
+                                                    <a class="text-primary" onclick="getShortDetails($(this))" data-id="{{$ledger->entry_id}}" data-entry-type="{{isset($ledger->entry->entryType) ? $ledger->entry->entryType->name : null}}" data-code="{{optional($ledger->entry)->code}}">
+                                                        {{ optional($ledger->entry)->code }}
+                                                    </a>
+                                                    @endif
+                                                </td>
+												<td class="text-center">{{ $ledger->entry_id ? (JOURNAL_SOURCE[optional($ledger->entry)->subject_type] ?? null) : null }}</td>
+												<td class="text-center">
+                                                    @if($ledger->entry_id)
+                                                        @php
+                                                        // dd($ledger->entry->subject_type);
+                                                        $data = $ledger->entry->json_details ? $ledger->entry->json_details : [];
+                                                        $reference = [];
+                                                        $reference = array_values(array_filter($data, function($item) {
+                                                            return in_Array($item['key'],['BILL NO.','Bill No.','INVOICE NO.','B/L NO.','Invoice No','INVOICE NO.','Invoice No.']);
+                                                        }));
+                                                        $reference_no = isset($reference[0]['value']) ? $reference[0]['value'] : null;
+
+                                                        $type = null;
+                                                        if(in_array(optional($ledger->entry)->subject_type,['Bill Provision','Bill Payable','Bill Settlement','bill_vat_tax','bill_adjustment','supplier-payment','po-bill']))
+                                                        {
+                                                            $type = 'Bill No.';
+                                                        }elseif (in_array(optional($ledger->entry)->subject_type,['supplier_payment_loan_creation', 'git_bank_acceptane_imp'])) {
+                                                            $type = 'B/L No.';
+                                                        }elseif (in_array(optional($ledger->entry)->subject_type,['mbmcomm.export_master', 'mbmcomm.cm_export_discounting_master','mbmcomm.cm_bank_advice_master'])) {
+                                                            $type = 'Invoice No.';
+                                                        }elseif (in_array(optional($ledger->entry)->subject_type,['Bill Vat & Tax'])) {
+                                                            $type = 'Invoice No.';
+                                                        }
+
+                                                        @endphp
+                                                        {{$type.' '.$reference_no}}
+                                                    @endif
+                                                </td>
+												<td class="text-left">{{ $ledger->notes }}</td>
 												<td class="text-right">{{ $ledger->debit }}</td>
 												<td class="text-right">{{ $ledger->credit }}</td>
-												<!-- <td class="text-right">{{ $cl }}</td> -->
 											</tr>
 											@endforeach
 										</tbody>
@@ -171,12 +209,16 @@
 												<th></th>
 												<th></th>
 												<th></th>
+												<th></th>
+												<th></th>
 												<th class="text-right">Total</th>
 												<th class="text-right">{{ $ledgers->sum('debit') }}</th>
 												<th class="text-right">{{ $ledgers->sum('credit') }}</th>
 												<!-- <th class="text-right">{{ $supplier_ob + $ledgers->sum('credit') - $ledgers->sum('debit') }}</th> -->
 											</tr>
 											<tr>
+												<th></th>
+												<th></th>
 												<th></th>
 												<th></th>
 												<th></th>
@@ -199,10 +241,33 @@
 
 	@endsection
 
-	{{--
-	@section('page-script')
-	@include('yajra.js')
 
+	@section('page-script')
+    <script type="text/javascript">
+     $(document).ready(function(){
+        $('body').addClass('sidebar-main');
+    });
+        function getShortDetails(element) {
+            $.dialog({
+                title: (element.attr('data-entry-type'))+" Voucher #"+(element.attr('data-code')),
+                content: "url:{{ url('accounting/entries') }}/"+(element.attr('data-id'))+"?short-details",
+                animation: 'scale',
+                columnClass: 'col-md-12',
+                closeAnimation: 'scale',
+                backgroundDismiss: true
+            });
+        }
+        function ShowTransactionSource(id) {
+            $.dialog({
+                title: 'Transaction Source',
+                content: 'url:{{ url('accounting/entries') }}/'+id+'?source',
+                animation: 'scale',
+                columnClass: 'medium',
+                closeAnimation: 'scale',
+                backgroundDismiss: true,
+            });
+        }
+    </script>
 	@endsection
 
-	--}}
+

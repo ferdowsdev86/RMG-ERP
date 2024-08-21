@@ -276,6 +276,7 @@ class LaysheetController extends Controller
             ->selectRaw("si.roll as roll_no,f.shade,f.shrinkage_group,COALESCE(si.laysheet_remaining_qty,si.qty) as qty,null as lay,
             null as used_qty,null as remaining_qty,null as short_qty,null as remarks,o.order_code,o.order_id")
             ->whereIn('si.roll',$rolls)
+            ->whereRaw("COALESCE(si.laysheet_remaining_qty,si.qty) > 0")
             ->get();
         }
         return response()->json($inventory_rolls);
@@ -292,13 +293,14 @@ class LaysheetController extends Controller
         ->selectRaw("si.roll as roll_no,f.shade,f.shrinkage_group,COALESCE(si.laysheet_remaining_qty,si.qty) as qty,null as lay,
         null as used_qty,null as remaining_qty,null as short_qty,null as remarks,o.order_code,o.order_id")
         ->whereIn('si.order_id',$request->order_ids)
-        ->where('sr.laysheet_status','<>',1)
+        // ->where('sr.laysheet_status','<>',1)
         ->where(function($q) use ($clr){
             $q->where('c.clr_name','LIKE',"%{$clr->clr_name}%")
             ->orWhere('c.clr_name','LIKE',"%{$clr->clr_addt_name}%")
             ->orWhere('c.clr_addt_name','LIKE',"%{$clr->clr_name}%")
             ->orWhere('c.clr_addt_name','LIKE',"%{$clr->clr_addt_name}%");
         })
+        ->whereRaw("COALESCE(si.laysheet_remaining_qty,si.qty) > 0")
         ->get();
         return response()->json($inventory_rolls);
     }

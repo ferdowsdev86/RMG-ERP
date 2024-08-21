@@ -538,7 +538,7 @@
                                             <table class="table table-bordered table-sm roll-table" style="width:100%;">
                                                 <thead>
                                                     <tr class="sticky-1">
-                                                        <td class="text-center"><i class="fa"
+                                                        <td class="text-center"><i class="search-icon fa"
                                                                 :class="roll_loader ? 'fa-spin fa-spinner' : 'fa-search'"></i>
                                                         </td>
                                                         <td colspan="10">
@@ -666,7 +666,7 @@
                             <div class="modal-body" style="padding: 10px 0 0 0;">
                                 <div class="container-fluid pt-3">
                                     <div class="row">
-                                        <div class="col-md-12  col-lg-12 table-responsive pt-0" style="height: calc(100vh-50px);">
+                                        <div class="col-md-12  col-lg-12 table-responsive pt-0" style="height: 650px;">
                                             <table class="table table-bordered table-sm roll-table" style="width:100%;">
                                                 <thead>
                                                     <tr class="text-center sticky-1">
@@ -686,7 +686,7 @@
                                                 </thead>
                                                 <tbody>
                                                     <template v-if="orderColorRollList.length > 0">
-                                                        <tr>
+                                                        <tr class="sticky-4">
                                                             <td></td>
                                                             <td></td>
                                                             <td><input type="text" v-model="rollSearch.roll_no" class="form-control" placeholder="Search Roll No"/></td>
@@ -2154,7 +2154,19 @@ table.c-table thead th span{
     background: #fff;
     border: 1px solid #dee2e6;
 }
-tr.sticky-1 td,tr.sticky-2 td,tr.sticky-3 td {
-    border: 1px solid #dee2e6; /* Match Bootstrap's table border color */
+.sticky-4{
+    position: sticky;
+    top: 33px;
+    z-index: 999;
+    background: #fff;
+    border: 1px solid #dee2e6;
+}
+tr.sticky-1 td,tr.sticky-2 td,tr.sticky-3 td,tr.sticky-4 td,tr.sticky-1 th,tr.sticky-2 th,tr.sticky-3 th,tr.sticky-4 th {
+    border: 1px solid #dee2e6 !important; /* Match Bootstrap's table border color */
+}
+.search-icon{
+    padding: 10px;
+    background: #dee2e6;
+    border-radius: 50%;
 }
 </style>

@@ -130,6 +130,7 @@ class FabricInspectionController extends Controller
             'g.mr_supplier_id',
             DB::raw("CONCAT(CONCAT(gid.gate_in_id,'_',CONCAT(f.after_clr_group_id,'_',CONCAT(REPLACE(f.after_clr_group_name,' ','_'),'_',f.after_clr_group_code))),'_',gid.art_id,'_',f.stl_id) as ref_code"),
             DB::raw("CONCAT_WS('-', g.id, f.after_clr_group_id, gid.art_id, f.stl_id) as gca"),
+            DB::raw("CONCAT_WS('-', 'g', g.id, 'c', f.after_clr_group_id, 'a', gid.art_id, 's', f.stl_id, 'o', f.order_id) as gcaso"),
             'gid.art_id',
             DB::raw("ROUND(SUM(f.inv_yds), 2) as total_inv_yds"),
             DB::raw("COUNT(f.id) as total_roll"),

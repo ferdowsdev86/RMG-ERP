@@ -20,10 +20,11 @@ use App\Models\PmsModels\Accounts\Entry;
 use App\Models\StoreInventory\GateInGrn;
 use App\Services\Finance\FinanceService;
 use App\Models\Commercial\ImportCfCharge;
+use App\Exceptions\UserDisplayableException;
 use App\Models\StoreInventory\GateInDetails;
 use App\Models\PmsModels\Accounts\ExchangeRate;
-use App\Models\StoreInventory\InspectionFabric;
 
+use App\Models\StoreInventory\InspectionFabric;
 use App\Models\StoreInventory\InspectionMaster;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Models\StoreInventory\StAccessoriesDetail;
@@ -3352,6 +3353,13 @@ class InitialInventoryController extends Controller
             }
             // dd(collect($rolls)->where('inv_yds','<>',''));
             $total_rolls = collect($rolls)->count();
+            $rollWithoutInvYds = collect($rolls)->filter(function ($roll) {
+                return intval($roll['inv_yds']) == 0;
+            });
+
+            if ($rollWithoutInvYds->count() > 0) {
+                throw new UserDisplayableException("Actual width missing! Please make sure you do input actual yds on every roll before saving. Thank you!");
+            } 
 
             $inspection_master = InspectionMaster::updateOrCreate(['gi_id' => $inputs->id], [
                 'gi_id' => $inputs->id,
@@ -3522,8 +3530,15 @@ class InitialInventoryController extends Controller
                                 ->select('sti.*', 'im.gi_id', DB::raw("CONCAT(REPLACE(sti.clr_name,' ','_'),'_',sti.reference_clr_code) as ref_code"), 's.stl_no', 'sti.shade')
                                 ->orderBy('sti.id', 'asc')->get();
 
+            $orderIds = array_unique($rolls_data->pluck('order_id')->toArray());
+
+            $orders = DB::table('mr_order_entry as o')->select('o.order_id', 'o.order_code')->whereIn('order_id', $orderIds)->get()->keyBy('order_id');
+            
+            $pos = po_by_id();
+            $articles = article_by_id();
+
             if (count($rolls_data) > 0) {
-                $rolls = collect($rolls_data)->groupBy('ref_code')->map(function ($q) {
+                $rolls = collect($rolls_data)->groupBy('ref_code')->map(function ($q) use ($orders, $pos, $articles) {
                     $clr_data = collect($q)->first();
                     $color = (object)[];
                     $color->gi_id = $clr_data->gi_id;
@@ -3533,7 +3548,7 @@ class InitialInventoryController extends Controller
                     $color->width = collect($q)->first()->cutable_witdh;
                     $color->total_roll = collect($q)->count();
                     $color->total_roll_qty = number_format(collect($q)->sum('inv_yds'), 2, '.', '');
-                    $color->rolls = collect($q)->map(function ($r) {
+                    $color->rolls = collect($q)->map(function ($r) use ($orders, $pos, $articles) {
                         $roll                   = (object)[];
                         $roll->id               = $r->id;
                         $roll->roll_no          = $r->roll_no;
@@ -3549,6 +3564,10 @@ class InitialInventoryController extends Controller
                         $roll->shade            = $r->shade;
                         $roll->shrinkage_group  = $r->shrinkage_group;
                         $roll->stl_no =  $r->stl_no;
+                        $roll->order = isset($orders[$r->order_id]) ? $orders[$r->order_id]->order_code : '-';
+                        $roll->po = isset($pos[$r->po_id]) ? $pos[$r->po_id]['po_no'] : '-';
+                        $roll->article = isset($articles[$r->art_id]) ? $articles[$r->art_id]->art_name : '-';
+                        
                         return $roll;
                     })->values();
                     $color->total_inv_qty = 0;

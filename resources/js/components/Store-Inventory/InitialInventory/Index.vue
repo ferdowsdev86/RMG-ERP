@@ -982,6 +982,18 @@
                                                                                                                 >
                                                                                                                 Factory Roll No.
                                                                                                             </th>
+                                                                                                            <th scope="col" rowspan="2" class="text-center bg-primary vam" style="white-space: nowrap;">
+                                                                                                                Style
+                                                                                                            </th>
+                                                                                                            <th scope="col" rowspan="2" class="text-center bg-primary vam" style="white-space: nowrap;">
+                                                                                                                Order
+                                                                                                            </th>
+                                                                                                            <th scope="col" rowspan="2" class="text-center bg-primary vam" style="white-space: nowrap;">
+                                                                                                                PO
+                                                                                                            </th>
+                                                                                                            <th scope="col" rowspan="2" class="text-center bg-primary vam" style="white-space: nowrap;">
+                                                                                                                Article
+                                                                                                            </th>
 
                                                                                                             <th scope="col" rowspan="2" class="text-center bg-primary vam"
                                                                                                                 >
@@ -1035,6 +1047,18 @@
                                                                                                             </td>
                                                                                                             <td class="text-center">
                                                                                                                 {{ roll.roll_no ?? '' }}
+                                                                                                            </td>
+                                                                                                            <td class="text-center">
+                                                                                                                {{ roll.stl_no ?? '-' }}
+                                                                                                            </td>
+                                                                                                            <td class="text-center">
+                                                                                                                {{ roll.order ?? '-' }}
+                                                                                                            </td>
+                                                                                                            <td class="text-center">
+                                                                                                                {{ roll.po ?? '-' }}
+                                                                                                            </td>
+                                                                                                            <td class="text-center">
+                                                                                                                {{ roll.article ?? '-' }}
                                                                                                             </td>
                                                                                                             <td
                                                                                                                 :class="roll.cutable_width ? 'table-warning' : 'table-danger'">
@@ -2290,6 +2314,7 @@ export default {
             let formData = new FormData();
             formData.append("inputs", JSON.stringify(this.fields));
             formData.append("colors", JSON.stringify(this.colors));
+            console.log(formData)
 
             axios
                 .post("/store_inventory/initial_inventory/package_store", formData)

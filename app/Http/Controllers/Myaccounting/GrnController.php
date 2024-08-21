@@ -1,0 +1,81 @@
+<?php
+namespace App\Http\Controllers\Myaccounting;
+
+use DB;
+use App\Http\Controllers\Controller;
+
+class GrnController extends Controller{
+    public function unbilled(){
+        $fdt = $data['fdt'] = isset($_GET['fdt']) ? $_GET['fdt'] : '';
+        $tdt = $data['tdt'] = isset($_GET['tdt']) ? $_GET['tdt'] : '';
+        $sup = $data['sup'] = isset($_GET['sup']) ? $_GET['sup'] : '';
+        $sts = $data['sts'] = isset($_GET['sts']) ? $_GET['sts'] : 'una';
+        $data['title'] = $sts == 'unb' ? 'Unbilled' : 'Unaudited';
+        
+        if($sts == 'una'){
+            $qry = DB::table('pms.goods_received_notes as grn')
+            ->join('pms.billing_child as bc', 'bc.grn_id', 'grn.id')
+            ->join('pms.billing_master as bm', 'bm.id', 'bc.bm_id')
+            ->join('pms.purchase_orders as po', 'po.id', 'grn.purchase_order_id')
+            ->join('pms.suppliers as sup', 'sup.id', 'bm.supplier_id')
+            ->join('pms.quotations as qt', 'qt.id', 'po.quotation_id')
+            ->select(
+                'grn.id as grn_id',
+                'grn.grn_reference_no as grn_no',
+                'grn.grn_date',
+                'grn.gross_price as grn_value',
+                'po.reference_no as po_no',
+                'sup.name as supplier',
+                'sup.id as sup_id',
+                'bm.id as bill_id',
+                'bm.bill_no',
+                'bm.bill_amount',
+                'bm.bill_date',
+                'bm.status as bm_status',
+            )
+            ->where('qt.type', 'manual')
+            ->where('grn.grn_status', 1)
+            ->where('grn.bill_status', 1)
+            ->where('bm.status', '1');
+
+        } else {
+            $qry = DB::table('pms.goods_received_notes as grn')
+            ->join('pms.purchase_orders as po', 'po.id', 'grn.purchase_order_id')
+            ->join('pms.quotations as qt', 'qt.id', 'po.quotation_id')
+            ->join('pms.suppliers as sup', 'sup.id', 'qt.supplier_id')
+            ->select(
+                'grn.grn_reference_no as grn_no',
+                'grn.grn_date',
+                'grn.gross_price as grn_value',
+                'po.reference_no as po_no',
+                'sup.name as supplier',
+                'sup.id as sup_id'
+            )
+            ->where('qt.type', 'manual')
+            ->where('grn.grn_status', 1)
+            ->where('grn.bill_status', 0);
+        }
+
+        if($fdt && $tdt){
+            $qry = $qry->whereBetween('grn.grn_date', [$fdt.' 00:00:00', $tdt.' 23:59:59']);
+        } else if($fdt){
+            $qry = $qry->whereDate('grn.grn_date', $fdt);
+        }
+
+        if($sup){
+            $qry = $qry->where('sup.id', $sup);
+        }
+
+        $data['data'] = $qry->get();
+
+        $data['suppliers'] = DB::table('pms.suppliers as sup')
+        ->join('pms.quotations as qt', 'qt.supplier_id', 'sup.id')
+        ->select('sup.*')
+        ->where('sup.status', 'active')
+        ->groupBy('qt.supplier_id')
+        ->orderBy('sup.name', 'asc')
+        ->get();
+
+        return view('report.unbilled-grn', $data);
+    }
+}

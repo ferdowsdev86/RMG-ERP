@@ -1,5 +1,5 @@
 @extends('bill-tracking.layout')
-@section('title', 'Unbilled GRN')
+@section('title', 'Supplier GRN List')
 @push('css')
 <style type="text/css">
 .form-card-details {
@@ -18,7 +18,7 @@
                     <a href="#">Report</a>
                 </li>
                 <li>
-                    <a href="#">Unbilled GRN</a>
+                    <a href="#">{{ $title }} GRN</a>
                 </li>
             </ul>
         </div>
@@ -26,7 +26,7 @@
         <!-- <unbilled-grn :rspData="{{ json_encode($data) }}"> -->
         <div class="card">
             <div class="card-header d-flex align-items-center justify-content-between">
-                <h3 class="card-title">Unbilled GRN List</h3> 
+                <h3 class="card-title">Supplier Ledger :: GRN {{ $title }}</h3> 
                 <div class="card-tools">
                     <!-- <button type="button" onclick="excel_export('unbilled-grn-list', 'unbilled-grn-table')" class="btn btn-sm btn-info hidden-print" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="font-size: 14px">
                         <i class="fa fa-file-excel-o"></i>
@@ -53,7 +53,15 @@
                             <label>To Date</label>
                             <input name="tdt" value="{{ $tdt }}" type="date" placeholder="To Date" class="form-control">
                         </div>
-                        <div class="col-md-3"><br>
+                        <div class="col-md-2">
+                            <label>Status</label>
+                            <select class="form-control" name="sts">
+                                <option value="">Selct</option>
+                                <option value="unb" @if($sts == 'unb') selected @endif>Unbilled</option>
+                                <option value="una" @if($sts == 'una') selected @endif>Unaudited</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2"><br>
                             <button class="btn btn-primary"><i class="fa fa-search"></i></button>
                             @if($sup || $fdt || $tdt)
                             <a href="{{ url('pms/grn/unbilled') }}" class="btn btn-danger"><i class="fa fa-times-circle"></i></a>
@@ -62,6 +70,7 @@
                     </div>    
                 </form>
                 
+                @if($sts == 'unb')
                 <div class="row mb-4">
                     <div class="col-md-12">
                         <div class="table-responsive">
@@ -102,6 +111,57 @@
                         </div>
                     </div>
                 </div>
+                @elseif($sts == 'una')
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="table-responsive">
+                            <table class="table table-bordered DataTable" id="unbilled-grn-table">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>SL</th>
+                                        <th>Supplier</th>
+                                        <th>PO No</th>
+                                        <th>GRN No</th>
+                                        <th>GRN Date</th>
+                                        <th>GRN Value</th>
+                                        <th>Bill No</th>
+                                        <th>Bill Date</th>
+                                        <th>Bill Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($data as $k => $ftc)
+                                    <tr>
+                                        <td class="text-center">{{ $k + 1 }}</td>                                        
+                                        <td>{{ $ftc->supplier.' ('.$ftc->sup_id.')' }}</td>
+                                        <td>{{ $ftc->po_no }}</td>
+                                        <td class="text-center">{{ $ftc->grn_no }}</td>
+                                        <td class="text-center">{{ $ftc->grn_date }}</td>
+                                        <td class="text-right">{{ number_format($ftc->grn_value, 2) }}</td>
+                                        <td class="text-center">{{ $ftc->bill_no }}</td>
+                                        <td class="text-center">{{ $ftc->bill_date }}</td>
+                                        <td class="text-right">{{ number_format($ftc->bill_amount, 2) }}</td>
+                                    </tr>
+                                    @endforeach
+                                </tbody>
+                                <thead>
+                                    <tr class="text-center">
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                        <th class="text-right">Total</th>
+                                        <th class="text-right">{{ number_format($data->sum('grn_value'), 2) }}</th>
+                                        <th></th>
+                                        <th></th>
+                                        <th class="text-right">{{ number_format($data->sum('bill_amount'), 2) }}</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                @endif
             </div>
         </div>
     </div>

@@ -9,36 +9,19 @@ class GrnController extends Controller{
         $fdt = $data['fdt'] = isset($_GET['fdt']) ? $_GET['fdt'] : '';
         $tdt = $data['tdt'] = isset($_GET['tdt']) ? $_GET['tdt'] : '';
         $sup = $data['sup'] = isset($_GET['sup']) ? $_GET['sup'] : '';
-        $sts = $data['sts'] = isset($_GET['sts']) ? $_GET['sts'] : 'una';
-        $data['title'] = $sts == 'unb' ? 'Unbilled' : 'Unaudited';
+        $sts = $data['sts'] = isset($_GET['sts']) ? $_GET['sts'] : '0';//'una'
+        //$data['title'] = $sts == 'unb' ? 'Unbilled' : 'Unaudited';
+        if($sts == 0){
+            $data['title'] = 'Pending';
+        } else if($sts == 1){
+            $data['title'] = 'Sent to Pending';
+        } else if($sts == 2){
+            $data['title'] = 'Audited';
+        } else if($sts == 3){
+            $data['title'] = 'Rejected by Audit';
+        }
         
-        if($sts == 'una'){
-            $qry = DB::table('pms.goods_received_notes as grn')
-            ->join('pms.billing_child as bc', 'bc.grn_id', 'grn.id')
-            ->join('pms.billing_master as bm', 'bm.id', 'bc.bm_id')
-            ->join('pms.purchase_orders as po', 'po.id', 'grn.purchase_order_id')
-            ->join('pms.suppliers as sup', 'sup.id', 'bm.supplier_id')
-            ->join('pms.quotations as qt', 'qt.id', 'po.quotation_id')
-            ->select(
-                'grn.id as grn_id',
-                'grn.grn_reference_no as grn_no',
-                'grn.grn_date',
-                'grn.gross_price as grn_value',
-                'po.reference_no as po_no',
-                'sup.name as supplier',
-                'sup.id as sup_id',
-                'bm.id as bill_id',
-                'bm.bill_no',
-                'bm.bill_amount',
-                'bm.bill_date',
-                'bm.status as bm_status',
-            )
-            ->where('qt.type', 'manual')
-            ->where('grn.grn_status', 1)
-            ->where('grn.bill_status', 1)
-            ->whereIn('bm.status', ['0', '1']);
-
-        } else {
+        if($sts == 'unb') {
             $qry = DB::table('pms.goods_received_notes as grn')
             ->join('pms.purchase_orders as po', 'po.id', 'grn.purchase_order_id')
             ->join('pms.quotations as qt', 'qt.id', 'po.quotation_id')
@@ -54,6 +37,34 @@ class GrnController extends Controller{
             ->where('qt.type', 'manual')
             ->where('grn.grn_status', 1)
             ->where('grn.bill_status', 0);
+        } else {
+            $qry = DB::table('pms.goods_received_notes as grn')
+            ->join('pms.billing_child as bc', 'bc.grn_id', 'grn.id')
+            ->join('pms.billing_master as bm', 'bm.id', 'bc.bm_id')
+            ->join('pms.purchase_orders as po', 'po.id', 'grn.purchase_order_id')
+            ->join('pms.suppliers as sup', 'sup.id', 'bm.supplier_id')
+            ->join('pms.quotations as qt', 'qt.id', 'po.quotation_id')
+            ->select(
+                'grn.id as grn_id',
+                'grn.grn_reference_no as grn_no',
+                'grn.grn_date',
+                'grn.gross_price as grn_value',
+                'grn.bill_status',
+                'po.reference_no as po_no',
+                'sup.name as supplier',
+                'sup.id as sup_id',
+                'bm.id as bill_id',
+                'bm.bill_no',
+                'bm.bill_amount',
+                'bm.bill_date',
+                'bm.status as bm_status',
+            )
+            ->where('qt.type', 'manual')
+            ->where('grn.grn_status', 1)
+            //->where('grn.bill_status', 1)
+            ->where('bm.status', $sts) //['0', '1']
+            ->groupBy('bc.bm_id');
+            //return $qry->get();
         }
 
         if($fdt && $tdt){

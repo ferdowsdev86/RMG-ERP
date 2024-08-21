@@ -26,7 +26,7 @@
         <!-- <unbilled-grn :rspData="{{ json_encode($data) }}"> -->
         <div class="card">
             <div class="card-header d-flex align-items-center justify-content-between">
-                <h3 class="card-title">Supplier Ledger :: GRN {{ $title }}</h3> 
+                <h3 class="card-title">Supplier GRN Ledger</h3> 
                 <div class="card-tools">
                     <!-- <button type="button" onclick="excel_export('unbilled-grn-list', 'unbilled-grn-table')" class="btn btn-sm btn-info hidden-print" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="font-size: 14px">
                         <i class="fa fa-file-excel-o"></i>
@@ -54,11 +54,18 @@
                             <input name="tdt" value="{{ $tdt }}" type="date" placeholder="To Date" class="form-control">
                         </div>
                         <div class="col-md-2">
-                            <label>Status</label>
-                            <select class="form-control" name="sts">
+                            <label>Billing Status</label>
+                            <!-- <select class="form-control" name="sts">
                                 <option value="">Selct</option>
                                 <option value="unb" @if($sts == 'unb') selected @endif>Unbilled</option>
                                 <option value="una" @if($sts == 'una') selected @endif>Unaudited</option>
+                            </select> -->
+                            <select class="form-control" name="sts">
+                                <option value="">Select</option>
+                                <option value="0" @if($sts == 0) selected @endif>Pending</option>
+                                <option value="1" @if($sts == 1) selected @endif>Send to Audit</option>
+                                <option value="2" @if($sts == 2) selected @endif>Audited</option>
+                                <option value="3" @if($sts == 3) selected @endif>Rejected by Audit</option>
                             </select>
                         </div>
                         <div class="col-md-2"><br>
@@ -111,7 +118,7 @@
                         </div>
                     </div>
                 </div>
-                @elseif($sts == 'una')
+                @else
                 <div class="row mb-4">
                     <div class="col-md-12">
                         <div class="table-responsive">
@@ -127,6 +134,7 @@
                                         <th>Bill No</th>
                                         <th>Bill Date</th>
                                         <th>Bill Value</th>
+                                        <th>Bill Status</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -141,6 +149,17 @@
                                         <td class="text-center">{{ $ftc->bill_no }}</td>
                                         <td class="text-center">{{ $ftc->bill_date }}</td>
                                         <td class="text-right">{{ number_format($ftc->bill_amount, 2) }}</td>
+                                        <td class="text-center">
+                                        @if($ftc->bm_status == 0) 
+                                            <label class="badge badge-danger">Pending</label>
+                                        @elseif($ftc->bm_status == 1) 
+                                            <label class="badge badge-warning">Sent to Audit</label>
+                                        @elseif($ftc->bm_status == 2) 
+                                            <label class="badge badge-success">Audited</label>
+                                        @elseif($ftc->bm_status == 3) 
+                                            <label class="badge badge-warning">Rejected by Audit</label>
+                                        @endif
+                                        </td>
                                     </tr>
                                     @endforeach
                                 </tbody>
@@ -155,6 +174,7 @@
                                         <th></th>
                                         <th></th>
                                         <th class="text-right">{{ number_format($data->sum('bill_amount'), 2) }}</th>
+                                        <th></th>
                                     </tr>
                                 </thead>
                             </table>

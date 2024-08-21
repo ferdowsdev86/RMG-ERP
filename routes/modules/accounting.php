@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('/accounting')->as('accounting.')->group(function (){
+    Route::get('supplier-grn-ledger','Myaccounting\GRNController@unbilled');
+
     Route::resource('/','Myaccounting\DashboardController');
     Route::get('get-cheque-number/{bank_account_id}', 'Myaccounting\DashboardController@getChequeNumber');
     Route::post('approval','Myaccounting\DashboardController@approval');

@@ -50,12 +50,12 @@ class LaysheetController extends Controller
         ->selectRaw("cpm.order_data,cpm.clr_data,ms.stl_no,mse.se_name,cpm.clr_qty,cpmr.marker_no,
         CONCAT(cpmr.cut_no,'',cpms.st_marker_no) as cut_no,u.hr_unit_short_name,u.hr_unit_name,u.hr_unit_logo,
         ms.mr_buyer_b_id,cpm.stl_description,cpm.cp_table_id,
-        l.id, l.unit_id, l.cpm_id, l.cpms_id, l.laysheet_date, l.start_time, l.end_time,
+        l.id, l.unit_id, l.cpm_id,l.cp_marker_id, l.cpms_id, l.laysheet_date, l.start_time, l.end_time,
         l.marker_width, l.marker_efficiency, l.marker_length_yds, l.marker_length_inch,
         l.marker_length, l.lay_length_yds, l.lay_length_inch, l.lay_length, l.consumption,
         l.total_fabric_qty, l.total_lay, l.total_fabric_used_qty, l.total_fabric_remaining_qty,
         l.total_fabric_short_qty, l.pattern_group, l.sg_group, l.status, l.created_by,l.causer_id,c.name as creator,
-        cc.name as approver,l.parimeter,l.total_cut_qty,l.total_fabric_cutting_qty,cpms.st_total_plies")
+        cc.name as approver,l.parimeter,l.total_cut_qty,l.total_fabric_cutting_qty,cpms.st_total_plies,l.parimeter")
         ->when(auth()->user()->can('Laysheet Approve') && !auth()->user()->hasRole('Super Admin'),function($q){
             $q->where('l.notified_ids','LIKE',"%".auth()->user()->id."%");
         })
@@ -319,10 +319,10 @@ class LaysheetController extends Controller
             $cutPlanMarker->update();
             $marker_no=['A','B','C','D','E','F','G','H','I','J','K','L','M', 'N', 'O', 'P', 'Q','R','S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'];
             $shrinkage_group = array_column($request->rolls, 'shrinkage_group');
-            $shades = collect($request->rolls)->sortBy('shade')->groupBy('shade')->map(function($q,$shade){
+            $shades = collect($request->rolls)->sortByDesc('shade')->groupBy('shade')->map(function($q,$shade){
                 return (Object)[
                     "shade_no"=> $shade,
-                    "shade_qty"=> count($q),
+                    "shade_qty"=> collect($q)->sum('lay'),
                     "shade_remarks"=> null,
                     "initial_status"=> 0,
                     "initial_sizes"=> []
@@ -457,14 +457,14 @@ class LaysheetController extends Controller
         DB::beginTransaction();
         try {
             $laysheet       = Laysheet::findOrFail($id);
-            $jsonResponse   = $this->cutPlanSizeRatio($laysheet->cpm_id,$laysheet->cpms_id);
+            $jsonResponse   = $this->cutPlanMarkerSizeRatio($laysheet->cpm_id,$laysheet->cp_marker_id);
             $cut_plan_data  = $jsonResponse->getData(true);
-            $marker_cut_qty = collect($cut_plan_data['marker']['sizes'])->sum('cut_qty');
-            $marker_sizes   = collect($cut_plan_data['marker']['sizes'])->where('cut_qty','>',0)->values()->all();
+            $marker_sizes   = collect($cut_plan_data['marker_sizes'])->where('cut_qty','>',0)->values()->all();
             //Marker cut qty and total lay wise size qty
             foreach ($marker_sizes as $key => &$value) {
                 $value['size_qty'] = (int) ($laysheet->total_lay * $value['cut_qty']);
             }
+
             //PO remaining qty calculation
             $po_sizes = $cut_plan_data['po_sizes'];
             foreach ($po_sizes as $key => &$q) {
@@ -494,7 +494,6 @@ class LaysheetController extends Controller
                                 $p['total_cut_qty'] += $ms['size_qty'];
                                 $ms['size_qty'] -= $ms['size_qty'];
                             }
-
                         }
                     }
                 }
@@ -663,21 +662,8 @@ class LaysheetController extends Controller
                     }
                 }
 
-                if((int) $total_production_qty == (int) ($marker_cut_qty * $laysheet->total_lay))
+                if((int) $total_production_qty == (int) $laysheet->total_fabric_cutting_qty)
                 {
-                    // $cutPlanMarkerStatement = CutPlanMarkerStatement::find($laysheet->cpms_id);
-                    // $cutPlanMarkerStatement->update([
-                    //     'st_total_item_qty' => $total_production_qty,
-                    //     'st_marker_cw' => $laysheet->marker_width,
-                    //     'st_yds' => $laysheet->lay_length_yds,
-                    //     'st_inches' => $laysheet->lay_length_inch,
-                    //     'st_net_yds' => $laysheet->total_fabric_used_qty,
-                    //     'st_net_yds_extra' => ceil($laysheet->total_fabric_used_qty + ($laysheet->total_fabric_used_qty * 0.02)),
-                    //     'st_m_eff' => $laysheet->marker_efficiency,
-                    //     'st_pattern' => $laysheet->pattern_group,
-                    //     'st_sg' => implode('+',collect($laysheet->sg_group)->sort()->all()),
-                    //     'st_cut_date' => $prod_date
-                    // ]);
                     DB::commit();
                     $data['status'] = 'success';
                     $data['message'] = 'Status updated successfully';

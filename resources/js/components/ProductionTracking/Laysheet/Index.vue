@@ -863,6 +863,22 @@ export default {
                         textAlign:'center'
                     },
                     {
+                        title: "Total Lay",
+                        type: "text",
+                        key: "total_lay",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Date",
+                        type: "text",
+                        key: "laysheet_date",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
                         title: "Status",
                         type: "text",
                         key: "status",

@@ -36,7 +36,7 @@ class GrnController extends Controller{
             ->where('qt.type', 'manual')
             ->where('grn.grn_status', 1)
             ->where('grn.bill_status', 1)
-            ->where('bm.status', '1');
+            ->whereIn('bm.status', ['0', '1']);
 
         } else {
             $qry = DB::table('pms.goods_received_notes as grn')

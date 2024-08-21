@@ -1,0 +1,51 @@
+<?php
+namespace App\Http\Controllers\Myaccounting;
+
+use DB;
+use App\Http\Controllers\Controller;
+
+class GrnController extends Controller{
+    public function unbilled(){
+        $fdt = $data['fdt'] = isset($_GET['fdt']) ? $_GET['fdt'] : '';
+        $tdt = $data['tdt'] = isset($_GET['tdt']) ? $_GET['tdt'] : '';
+        $sup = $data['sup'] = isset($_GET['sup']) ? $_GET['sup'] : '';
+
+        $data['data'] = DB::table('pms.goods_received_notes as grn')
+        ->join('pms.purchase_orders as po', 'po.id', 'grn.purchase_order_id')
+        ->join('pms.quotations as qt', 'qt.id', 'po.quotation_id')
+        ->join('pms.suppliers as sup', 'sup.id', 'qt.supplier_id')
+        ->select(
+            'grn.grn_reference_no as grn_no',
+            'grn.grn_date',
+            'grn.gross_price as grn_value',
+            'po.reference_no as po_no',
+            'sup.name as supplier',
+            'sup.id as sup_id',
+        )
+        ->where('qt.type', 'manual')
+        ->where('grn.grn_status', 1)
+        ->where('grn.bill_status', 0);
+
+        if($fdt && $tdt){
+            $data['data'] = $data['data']->whereBetween('grn.grn_date', [$fdt.' 00:00:00', $tdt.' 23:59:59']);
+        } else if($fdt){
+            $data['data'] = $data['data']->whereDate('grn.grn_date', $fdt);
+        }
+
+        if($sup){
+            $data['data'] = $data['data']->where('sup.id', $sup);
+        }
+
+        $data['data'] = $data['data']->get();
+
+        $data['suppliers'] = DB::table('pms.suppliers as sup')
+        ->join('pms.quotations as qt', 'qt.supplier_id', 'sup.id')
+        ->select('sup.*')
+        ->where('sup.status', 'active')
+        ->groupBy('qt.supplier_id')
+        ->orderBy('sup.name', 'asc')
+        ->get();
+
+        return view('report.unbilled-grn', $data);
+    }
+}

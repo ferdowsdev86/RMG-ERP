@@ -3003,8 +3003,8 @@
         </div>
         <!-- End :: BOM Monitoring Report -->
 
-        <!-- Start :: Material Transaction Details Report -->
-        <div v-else-if="fields.report_type === 'material_transaction'">
+        <!-- Start :: Raw Material Monitoring Details Report -->
+        <div v-else-if="fields.report_type === 'raw_material_monitoring'">
             <div class="row" v-if="loader">
                 <div class="col">
                     <div class="panel">
@@ -4431,7 +4431,7 @@ export default {
                 "sample",
                 "bom_monitoring",
                 "bom_monitoring_detail_report",
-                "material_transaction",
+                "raw_material_monitoring",
                 "shipment_plan",
                 "cutting_to_ship",
                 "order_to_ship",

@@ -86,8 +86,7 @@
                                             <td><b>MARKER WIDTH</b></td>
                                             <td><b>:</b> {{ item.marker_width }}</td>
                                             <td><b>MARKER LENGTH</b></td>
-                                            <td><b>:</b> {{ item.marker_length_yds }}Y{{ item.marker_length_inch }}"
-                                            </td>
+                                            <td><b>:</b> {{ item.marker_length_yds }}Y{{ item.marker_length_inch }}"</td>
                                             <td><b>LAY LENGTH</b></td>
                                             <td><b>:</b> {{ item.lay_length_yds }}Y{{ item.lay_length_inch }}"</td>
                                             <td><b>PATTERN GROUP</b></td>
@@ -99,13 +98,19 @@
                                             <td><b>:</b> {{ JSON.parse(item.sg_group).sort().join('+') }}</td>
                                             <td><b>MARKER EFFICIENCY</b></td>
                                             <td><b>:</b> {{ item.marker_efficiency }}</td>
-                                            <td><b>STYLE</b></td>
-                                            <td colspan="3"><b>:</b> {{ item.stl_no }} {{ item.se_name }}</td>
+                                            <td><b>PARIMETER</b></td>
+                                            <td><b>:</b> {{ item.parimeter }}</td>
+                                            <td><b>TOTAL CUT QTY</b></td>
+                                            <td><b>:</b> {{ item.total_fabric_cutting_qty }}</td>
+
 
                                         </tr>
                                         <tr>
+                                            <td><b>STYLE</b></td>
+                                            <td colspan="3"><b>:</b> {{ item.stl_no }} {{ item.se_name }}</td>
                                             <td><b>STYLE DESCRIPTION</b></td>
-                                            <td colspan="7"><b>:</b> {{ item.stl_description }}</td>
+                                            <td colspan="3"><b>:</b> {{ item.stl_description }}</td>
+
                                         </tr>
                                     </tbody>
                                 </table>
@@ -223,7 +228,7 @@
                                             <td class="text-right" colspan="3"><b>TOTAL</b></td>
                                             <td class="text-center"><b>{{ item.total_fabric_qty }}</b></td>
                                             <td class="text-center"><b>{{ item.total_lay }}</b></td>
-                                            <td></td>
+                                            <td class="text-center"><b>Planned Plys: {{ item.st_total_plies }}</b></td>
                                             <td class="text-center"><b>{{ item.total_fabric_used_qty }}</b></td>
                                             <td class="text-center"><b>{{ item.total_fabric_remaining_qty }}</b></td>
                                             <td class="text-center"><b>{{ item.total_fabric_short_qty }}</b></td>

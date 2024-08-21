@@ -508,6 +508,7 @@ export default {
             rowHeight: 47.77,
             groupShadeSirinkage: false,
             gcas: [],
+            gcasos: [],
             checkedRows: [],
             enableGrpShadeShrinkage: false,
             grpShadeShrinkageData: null,
@@ -554,9 +555,9 @@ export default {
         },
         checkedOrds() {
             let orders = [];
-            this.gcas.map(gca => {
+            this.gcasos.map(gca => {
                 this.checkedRows.map(d => {
-                    if (d.gca == gca) {
+                    if (d.gcaso == gca) {
                         orders.push(d.order_code)
                     }
                 })
@@ -665,7 +666,7 @@ export default {
         updateChecked(row) {
             
             let rowIndex = this.checkedRows.findIndex(x => {
-                return x.gca == row.gca;
+                return x.gcaso == row.gcaso;
             })
             // console.log(rowIndex);
             if (rowIndex == -1) {
@@ -674,12 +675,12 @@ export default {
                 this.checkedRows.splice(rowIndex, 1);
             }
 
-            let index = this.gcas.indexOf(row.gca);
+            let index = this.gcasos.indexOf(row.gca);
             // console.log(index);
             if (index == -1) {
-                this.gcas.push(row.gca);
+                this.gcasos.push(row.gca);
             } else {
-                this.gcas.splice(index, 1);
+                this.gcasos.splice(index, 1);
             }
             // this.gcas.push(gca);
             // // console.log(this.gcas, gca);

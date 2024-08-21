@@ -101,14 +101,93 @@
 								<hr>
 							</div>
 
-							<div class="col-md-12 mb-4">
+							{{-- <div class="col-md-12 mb-4">
 								@include('yajra.datatable', [
 								'title' => 'Ledger of '.$selected_supplier->name.' | '.date('F jS Y',
 								strtotime($from_date)).' to '.date('F jS Y', strtotime($to_date))
 								])
-							</div>
+							</div> --}}
 							@endif
 
+						</div>
+
+						<div class="row">
+							<div class="col-md-12 mb-4">
+								<div class="table-responsive">
+									<table class="table table-bordered">
+										<thead>
+											<tr class="text-center">
+												<th>Sl</th>
+												<th>Date</th>
+												<th>Details</th>
+												<th>Note</th>
+												<th>Debit</th>
+												<th>Credit</th>
+												<!-- <th>Balance</th> -->
+											</tr>
+											<tr>
+												<th></th>
+												<th></th>
+												<th></th>
+												<th class="text-right">Opening Balance</th>
+												<th class="text-right">{{ $supplier_ob < 0 ? $supplier_ob : 0}}</th>
+												<th class="text-right">{{ $supplier_ob > 0 ? $supplier_ob : 0}}</th>
+												<!-- <th class="text-right">{{ $supplier_ob }}</th> -->
+											</tr>
+										</thead>
+										<tbody>
+											@php 
+											$sl = 1; 
+											$ob = $supplier_ob;
+											$total_debit = $total_credit = 0;
+											@endphp
+											@foreach($ledgers as $key => $ledger)
+											@php
+											$cl = 0;
+											if($key == 0){
+												$cl = $ob + $ledger->credit - $ledger->debit;
+											} else {
+												$cl += $ledger->credit - $ledger->debit;
+											}
+											@endphp
+											<tr>
+												<td>{{ $sl++ }}</td>
+												<td>{{ $ledger->date }}</td>
+												<td>{{ $ledger->payment_details }}</td>
+												<td>{{ $ledger->notes }}</td>
+												<td class="text-right">{{ $ledger->debit }}</td>
+												<td class="text-right">{{ $ledger->credit }}</td>
+												<!-- <td class="text-right">{{ $cl }}</td> -->
+											</tr>
+											@endforeach
+										</tbody>
+
+										@php
+										$cl_balance = $supplier_ob + $ledgers->sum('credit') - $ledgers->sum('debit');
+										@endphp
+										<tfoot>
+											<tr>
+												<th></th>
+												<th></th>
+												<th></th>
+												<th class="text-right">Total</th>
+												<th class="text-right">{{ $ledgers->sum('debit') }}</th>
+												<th class="text-right">{{ $ledgers->sum('credit') }}</th>
+												<!-- <th class="text-right">{{ $supplier_ob + $ledgers->sum('credit') - $ledgers->sum('debit') }}</th> -->
+											</tr>
+											<tr>
+												<th></th>
+												<th></th>
+												<th></th>
+												<th class="text-right">Closing Balance</th>
+												<th class="text-right">{{ $cl_balance < 0 ? $cl_balance : 0 }}</th>
+												<th class="text-right">{{ $cl_balance > 0 ? $cl_balance : 0 }}</th>
+												<!-- <th class="text-right">{{ $supplier_ob + $ledgers->sum('credit') - $ledgers->sum('debit') }}</th> -->
+											</tr>
+										</tfoot>
+									</table>
+								</div>
+							</div>
 						</div>
 					</div>
 				</div>
@@ -117,7 +196,11 @@
 	</div>
 
 	@endsection
+
+	{{--
 	@section('page-script')
 	@include('yajra.js')
 
 	@endsection
+
+	--}}

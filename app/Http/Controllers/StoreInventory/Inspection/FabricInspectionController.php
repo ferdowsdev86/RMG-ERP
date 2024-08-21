@@ -1403,6 +1403,7 @@ class FabricInspectionController extends Controller
                                                 // 'f.clr_name as ref_clr_name',
                                                 'f.after_clr_group_name',
                                                 DB::raw("CASE WHEN f.after_clr_group_name = null THEN f.clr_name ELSE f.after_clr_group_name END as ref_clr_name"),
+                                                DB::raw("CASE WHEN f.after_clr_group_id = null THEN f.clr_name ELSE f.after_clr_group_id END as ref_clr_id"),
                                                 'gid.gate_in_id',
                                                 'pim.pi_no',
                                                 // 'pr.po_id',
@@ -1410,6 +1411,7 @@ class FabricInspectionController extends Controller
                                                 'art.art_name',
                                                 'g.shrinkage_sheet',
                                                 'g.mr_buyer_b_id',
+                                                // 'g.package'
                                             )
                                             ->leftJoin('mbm_store_inventory.st_inspection_master AS inm', 'f.inspection_id', 'inm.id')
                                             ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
@@ -1445,9 +1447,11 @@ class FabricInspectionController extends Controller
 
             $data['orders'] = implode(', ', array_unique($data['inspection_data']->pluck('order_code')->toArray()));
 
+            $color = material_color_by_id();
+
             $st_inspection_fabric_child = DB::table('mbm_store_inventory.st_inspection_fabric_child')->whereIn('inspection_fabric_id', $data['inspection_data']->pluck('id'))->get();
 
-            collect($data['inspection_data'])->map(function ($q) use ($st_inspection_fabric_child) {
+            collect($data['inspection_data'])->map(function ($q) use ($st_inspection_fabric_child, $color) {
                 $child = $st_inspection_fabric_child->where('inspection_fabric_id', $q->id)->sortBy('serial');
                 if ($child->count() == 0) {
                     $wash = [];
@@ -1472,8 +1476,12 @@ class FabricInspectionController extends Controller
                     $q->wash_data = $child->values();
                 }
 
+                $q->color_addt_name = isset($color[$q->ref_clr_id]) && isset($color[$q->ref_clr_id]->clr_addt_name) ? $color[$q->ref_clr_id]->clr_addt_name : '';
+
                 return $q;
             });
+
+            // dd($data['inspection_data']);
 
             $no_of_wash = $data['inspection_data'][0]->wash_data->count();
             $shrinkage_sheet = null;
@@ -1523,7 +1531,6 @@ class FabricInspectionController extends Controller
                 $data['shrinkageGroupData'] = [];
             }
 
-            $color = material_color_by_id();
             $gate_id_details = DB::table('mbm_store_inventory.gate_in_details as gid')
             ->leftJoin('cm_pi_details as cpd', 'gid.cm_pi_details_id', 'cpd.id')
             ->leftJoin('cm_pi_master as cpm', 'cpd.pi_id', 'cpm.id')
@@ -1543,6 +1550,7 @@ class FabricInspectionController extends Controller
             $po_list = $po_list->keyBy('po_id');
             $data['invoice_no'] = collect($data['inspection_data'])->first()->inv_no;
             $data['clr_name'] = collect($data['inspection_data'])->first()->ref_clr_name;
+         
 
             collect($data['inspection_data'])->map(function ($q) use ($order_list, $po_list, $gate_id_details, $color) {
                 $q->style_order = $order_list[$q->order_id]->style_order ?? null;
@@ -1637,6 +1645,7 @@ class FabricInspectionController extends Controller
                                                 // 'f.clr_name as ref_clr_name',
                                                 'f.after_clr_group_name',
                                                 DB::raw("CASE WHEN f.after_clr_group_name = null THEN f.clr_name ELSE f.after_clr_group_name END as ref_clr_name"),
+                                                DB::raw("CASE WHEN f.after_clr_group_id = null THEN f.clr_name ELSE f.after_clr_group_id END as ref_clr_id"),
                                                 'gid.gate_in_id',
                                                 'pim.pi_no',
                                                 // 'pr.po_id',
@@ -1683,9 +1692,11 @@ class FabricInspectionController extends Controller
 
             $data['orders'] = implode(', ', array_unique($data['inspection_data']->pluck('order_code')->toArray()));
             
+            $color = material_color_by_id();
+
             $st_inspection_fabric_child = DB::table('mbm_store_inventory.st_inspection_fabric_child')->whereIn('inspection_fabric_id', $data['inspection_data']->pluck('id'))->get();
 
-            collect($data['inspection_data'])->map(function ($q) use ($st_inspection_fabric_child) {
+            collect($data['inspection_data'])->map(function ($q) use ($st_inspection_fabric_child, $color) {
                 $child = $st_inspection_fabric_child->where('inspection_fabric_id', $q->id)->sortBy('serial');
                 if ($child->count() == 0) {
                     $wash = [];
@@ -1709,6 +1720,8 @@ class FabricInspectionController extends Controller
                 } else {
                     $q->wash_data = $child->values();
                 }
+
+                $q->color_addt_name = isset($color[$q->ref_clr_id]) && isset($color[$q->ref_clr_id]->clr_addt_name) ? $color[$q->ref_clr_id]->clr_addt_name : '';
 
                 return $q;
             });

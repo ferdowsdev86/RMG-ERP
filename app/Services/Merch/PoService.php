@@ -561,6 +561,14 @@ class PoService
             // $styleColor = array_values(array_filter(preg_split('/ /', $getRegularInfo, 3)));
             $styleColor = preg_split('/ /', $getRegularInfo, 3);
             // dd($styleColor);
+            if((!isset($styleColor[1]) || $styleColor[1] == '') && isset($pages[1])){
+                $getRegularInfo = $this->getSecPageLevisColor($pages[1]);
+                $styleColor = preg_split('/ /', $getRegularInfo, 3);
+                if($summery['selling_fob'] == 0){
+                    $summery['selling_fob'] = $this->getSecPageLevisPrice($pages[1]);
+                }
+            }
+
             $summery['remarks'] = $styleColor[1] ?? '';
             if ($summery['remarks'] == '') {
                 $dataFormat['message'] = 'Color Not Found!';
@@ -708,6 +716,102 @@ class PoService
             $dataFormat['message'] = $e->getMessage();
             return $dataFormat;
         }
+    }
+
+    public function getSecPageLevisColor($page)
+    {
+        $pageNewLineRep = preg_replace('/([\n])/', ' ', $page->getText());
+        if (strpos($page->getText(), 'Purchase Order #') !== false || strpos($pageNewLineRep, 'Purchase Order #') !== false) {
+            if (strpos($page->getText(), 'EA') === false) {
+                $page = $pages[1];
+            }
+            $getRegularEx = explode('Value VAS Line Item Text', $page->getText());
+            if(!isset($getRegularEx[1])){
+                $getRegularEx = explode('Price Item Total Value', $page->getText());
+            }
+            $getRegularInfo = $getRegularEx[1];
+            $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Item# Variant Material"));
+            
+        } else {
+            $getRegularEx = explode('Line Value', $page->getText());
+            $getRegularInfo = $getRegularEx[1];
+            if(substr($getRegularInfo, 0, strpos($getRegularInfo, "Line Trans. Mode Hot")) != ''){
+                $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Line Trans. Mode Hot"));
+            }
+        }
+
+        if ($getRegularInfo == '') {
+            $getRegularInfo = $getRegularEx[1];
+        }
+        return $getRegularInfo;
+        
+    }
+
+    public function getSecPageLevisPrice($page)
+    {
+        $price = 0.0;
+        $pageNewLineRep = preg_replace('/([\n])/', ' ', $page->getText());
+        if (strpos($page->getText(), 'Purchase Order #') !== false || strpos($pageNewLineRep, 'Purchase Order #') !== false) {
+            // get style no, color code, ex-factory date, country code
+            $getRegularEx = explode('Value VAS Line Item Text', $page->getText());
+            if(!isset($getRegularEx[1])){
+                $getRegularEx = explode('Price Item Total Value', $page->getText());
+            }
+            $getRegularInfo = $getRegularEx[1];
+            $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Item# Variant Material"));
+            
+            // po price
+            $remNewLine = preg_replace('/([\r\n\t])/', '', $page->getText());
+            if(strpos($remNewLine, 'EA(Carton)') !== false){
+                $headExlopdePrice = explode('EA(Carton)', $remNewLine);
+            }else{
+                $headExlopdePrice = array_filter(explode('EA', $getRegularInfo));
+                if(count($headExlopdePrice) == 0){
+                    $headExlopdePrice = explode('EA', $page->getText());
+                }
+                if(count($headExlopdePrice) > 2){
+                    $regularPrice = array_filter(explode('EA ', $getRegularInfo));
+                    if(count($regularPrice) > 0){
+                        $headExlopdePrice = $regularPrice;
+                    }
+                }
+            }
+            if(count($headExlopdePrice) > 0){
+                $priceHeadIndex = array_filter(explode(' ', end($headExlopdePrice)));
+                $priceSection = array_values($priceHeadIndex);
+                $price = (float)$priceSection[0]??0;
+            }else{
+                $removeExP = preg_replace('/([\r\n\t])/', ' ', $getRegularInfo);
+                $removeVas = str_replace(' As per BOM ', ' ', $removeExP);
+                $removeVas = str_replace(' RFID VRG ', ' ', $removeVas);
+                $headExpl = array_filter(explode(' ', $removeVas));
+                array_pop($headExpl);
+                $price = (float)end($headExpl);
+            }
+        } else {
+            // get style no, color code, ex-factory date, country code
+            // $getRegularEx = explode('Line Qty U/M PO Unit Price Line Value', $page->getText());
+            $getRegularEx = explode('Line Value', $page->getText());
+            $getRegularInfo = $getRegularEx[1];
+            if(substr($getRegularInfo, 0, strpos($getRegularInfo, "Line Trans. Mode Hot")) != ''){
+                $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Line Trans. Mode Hot"));
+            }
+
+            // po price
+            $poHead = array_filter(array_diff(explode(PHP_EOL, $getRegularInfo), array(' ')));
+            $poHeadLast = end($poHead);
+            $headExlopdePrice = explode(' ', rtrim($poHeadLast));
+            if(count($headExlopdePrice) == 1){
+                array_pop($poHead);
+                $poHeadLast = end($poHead);
+                $headExlopdePrice = explode(' ', rtrim($poHeadLast));
+            }else{
+                array_pop($headExlopdePrice);
+            }
+            
+            $price = (float)end($headExlopdePrice);
+        }
+        return $price;
     }
 
     public function getShipMode($page)

@@ -181,6 +181,7 @@
                                         <th></th>
                                         <th></th>
                                         <th></th>
+                                        <th></th>
                                         <th class="text-right">Total</th>
                                         <th class="text-right">{{ number_format($data->sum('grn_value'), 2) }}</th>
                                     </tr>

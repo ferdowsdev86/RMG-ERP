@@ -18,6 +18,8 @@ class CreateLaysheetRollsTable extends Migration
             $table->unsignedBigInteger('ls_id')->comment("Laysheet ID");
             $table->foreign('ls_id')->references('id')->on('mbm_production.laysheet')->onDelete('cascade');
             $table->unsignedBigInteger('roll_no')->comment("Inspection Fabric Roll No");
+            $table->unsignedBigInteger('order_id')->nullable();
+            $table->string('order_code',100)->nullable();
             $table->string('shrinkage_group')->nullable();
             $table->string('shade')->nullable();
             $table->double('qty');

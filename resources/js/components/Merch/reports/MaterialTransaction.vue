@@ -21,7 +21,7 @@
                                 text-align: center;
                                 text-transform: capitalize;
                             ">
-                            Material Transaction Report
+                            Raw Material Monitoring
                         </h4>
                         <!-- <h6 style="
                                 margin: 4px 10px;
@@ -43,8 +43,8 @@
                                 <th rowspan="3">SL</th>
                                 <th rowspan="3">Buyer</th>
                                 <th rowspan="3">Mbm Order</th>
-                                <th :colspan="4 * parseInt(resultData.items?.Fab.length)" class="text-center">Fab</th>
-                                <th :colspan="4 * parseInt(resultData.items?.Trims.length)" class="text-center">Trims</th>
+                                <th :colspan="4 * parseInt(resultData.items?.Fab?.length)" class="text-center">Fab</th>
+                                <th :colspan="4 * parseInt(resultData.items?.Trims?.length)" class="text-center">Trims</th>
                             </tr>
                             <tr class="sticky-top" style="height: auto; z-index: 0;">
                                 <template v-for="(mainItem, index) in resultData.items?.Fab">

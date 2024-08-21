@@ -1333,9 +1333,11 @@ class POController extends Controller
                     $buyer[$orderData->mr_buyer_b_id] ?? "";
             }
 
-            $styleImages = DB::table("mr_style_image")
-                ->where("mr_stl_id", $orderData->mr_style_stl_id)
-                ->get();
+            $style = DB::table("mr_style as ms")
+                ->select('ms.prd_type_id','mpt.prd_type_name')
+                ->leftJoin('mr_product_type as mpt', 'mpt.prd_type_id', '=', 'ms.prd_type_id')
+                ->where("ms.stl_id", $orderData->mr_style_stl_id)
+                ->first();
 
             //Size Breakdown
             $poSizeQty = collect(
@@ -1471,10 +1473,10 @@ class POController extends Controller
                 "poCatMcatFinishing",
                 "special_operations",
                 "other_cost",
-                "styleImages",
+                "style",
                 "poBomCost"
             ));
-            // return response()->json($orderData);
+            // return response()->json($style);
             // return view("merch.po.lsa_sheet",compact(
             //     "po",
             //     "country",

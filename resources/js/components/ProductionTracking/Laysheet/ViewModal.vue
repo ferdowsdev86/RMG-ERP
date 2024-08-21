@@ -86,8 +86,7 @@
                                             <td><b>MARKER WIDTH</b></td>
                                             <td><b>:</b> {{ item.marker_width }}</td>
                                             <td><b>MARKER LENGTH</b></td>
-                                            <td><b>:</b> {{ item.marker_length_yds }}Y{{ item.marker_length_inch }}"
-                                            </td>
+                                            <td><b>:</b> {{ item.marker_length_yds }}Y{{ item.marker_length_inch }}"</td>
                                             <td><b>LAY LENGTH</b></td>
                                             <td><b>:</b> {{ item.lay_length_yds }}Y{{ item.lay_length_inch }}"</td>
                                             <td><b>PATTERN GROUP</b></td>
@@ -99,13 +98,19 @@
                                             <td><b>:</b> {{ JSON.parse(item.sg_group).sort().join('+') }}</td>
                                             <td><b>MARKER EFFICIENCY</b></td>
                                             <td><b>:</b> {{ item.marker_efficiency }}</td>
-                                            <td><b>STYLE</b></td>
-                                            <td colspan="3"><b>:</b> {{ item.stl_no }} {{ item.se_name }}</td>
+                                            <td><b>PARIMETER</b></td>
+                                            <td><b>:</b> {{ item.parimeter }}</td>
+                                            <td><b>TOTAL CUT QTY</b></td>
+                                            <td><b>:</b> {{ item.total_fabric_cutting_qty }}</td>
+
 
                                         </tr>
                                         <tr>
+                                            <td><b>STYLE</b></td>
+                                            <td colspan="3"><b>:</b> {{ item.stl_no }} {{ item.se_name }}</td>
                                             <td><b>STYLE DESCRIPTION</b></td>
-                                            <td colspan="7"><b>:</b> {{ item.stl_description }}</td>
+                                            <td colspan="3"><b>:</b> {{ item.stl_description }}</td>
+
                                         </tr>
                                     </tbody>
                                 </table>
@@ -178,14 +183,10 @@
                                                 </tr>
                                             </template>
                                         </template>
-                                        <tr v-for="(st,j) in markerData.marker.statements" :key="j">
+                                        <tr>
                                             <td class="text-right p-0" colspan="2"><b>Ratio</b></td>
-                                            <td v-for="(size,k) in st.sizes" :key="j+'_size'+k" class="text-center p-0">
-                                                {{ parseInt(size.cut_qty) > 0 ? size.cut_qty : ''}}
-                                            </td>
-                                            <td class="text-center">
-                                                <b>{{ st.sizes.reduce((total,st) => parseInt(total) + parseInt(st.cut_qty||0),0) }}
-                                                    Pcs</b></td>
+                                            <td v-for="(size,i) in markerData.marker_sizes" :key="i+'_msize'"  class="text-center">{{ size.cut_qty ? size.cut_qty : '' }}</td>
+                                            <td class="text-center"><b>{{ markerData.marker.total_cut_qty }} Pcs</b></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -223,7 +224,7 @@
                                             <td class="text-right" colspan="3"><b>TOTAL</b></td>
                                             <td class="text-center"><b>{{ item.total_fabric_qty }}</b></td>
                                             <td class="text-center"><b>{{ item.total_lay }}</b></td>
-                                            <td></td>
+                                            <td class="text-center"><b></b></td>
                                             <td class="text-center"><b>{{ item.total_fabric_used_qty }}</b></td>
                                             <td class="text-center"><b>{{ item.total_fabric_remaining_qty }}</b></td>
                                             <td class="text-center"><b>{{ item.total_fabric_short_qty }}</b></td>
@@ -316,7 +317,7 @@ export default {
             },
             markerSizeData()
             {
-                axios.get(`/production/laysheet-cut-plan-marker-statement-size-ratio/${this.item.cpm_id}/${this.item.cpms_id}`)
+                axios.get(`/production/laysheet-cut-plan-marker-size-ratio/${this.item.cpm_id}/${this.item.cp_marker_id}`)
                     .then((response) => {
                         this.markerData = response.data;
                         this.po_expand = false;

@@ -110,7 +110,8 @@
 							@endif
 
 						</div>
-
+						
+						@if(count($ledgers) > 0)
 						<div class="row">
 							<div class="col-md-12 mb-4">
 								<div class="table-responsive">
@@ -231,6 +232,7 @@
 								</div>
 							</div>
 						</div>
+						@endif
 					</div>
 				</div>
 			</div>

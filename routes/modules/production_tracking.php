@@ -215,11 +215,12 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::resource('laysheet','LaysheetController');
     Route::get('laysheet-data-list','LaysheetController@dataTable');
     Route::get('laysheet-order-list','LaysheetController@orderList');
-    Route::get('laysheet-cut-list/{cpm_id}','LaysheetController@cutPlanList');
-    Route::get('laysheet-cut-plan-marker-statement-size-ratio/{cpm_id}/{cpms_id}','LaysheetController@cutPlanSizeRatio');
+    Route::get('laysheet-cut-marker-list/{cpm_id}','LaysheetController@cutPlanMarkerList');
+    Route::get('laysheet-cut-plan-marker-size-ratio/{cpm_id}/{cp_marker_id}','LaysheetController@cutPlanMarkerSizeRatio');
     Route::post('laysheet-roll-list','LaysheetController@rolls');
     Route::get('laysheet-send-for-approval/{id}','LaysheetController@sendForApproval');
     Route::get('laysheet-change-status/{id}/{status}','LaysheetController@changeStatus');
+    Route::post('order-color-issued-rolls','LaysheetController@order_color_issued_rolls');
 });
 
 // qr code generate

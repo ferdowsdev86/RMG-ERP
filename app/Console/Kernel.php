@@ -2,17 +2,18 @@
 
 namespace App\Console;
 
-use App\Console\Commands\AttDeviceToDataSyn;
-use App\Console\Commands\DailyProdTargetCreate;
-use App\Console\Commands\DailyStockReport;
-use App\Console\Commands\OraSynPo;
-use App\Console\Commands\OraSynStlOrd;
-use App\Console\Commands\OrderChangeLog;
-use App\Console\Commands\StlSmvIncomplete;
-use App\Jobs\ProcessDailyActivity;
 use App\Jobs\ProcessOraSynPo;
 use App\Jobs\ProcessOraSynStlOrd;
+use App\Console\Commands\OraSynPo;
+use App\Jobs\ProcessDailyActivity;
+use App\Console\Commands\OraSynStlOrd;
+use App\Console\Commands\OrderChangeLog;
+use App\Jobs\RollLaysheetMonitoringEmail;
+use App\Console\Commands\DailyStockReport;
+use App\Console\Commands\StlSmvIncomplete;
 use Illuminate\Console\Scheduling\Schedule;
+use App\Console\Commands\AttDeviceToDataSyn;
+use App\Console\Commands\DailyProdTargetCreate;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
 class Kernel extends ConsoleKernel
@@ -73,7 +74,8 @@ class Kernel extends ConsoleKernel
 
         // // dispatch daily activity job
         $schedule->job((new ProcessDailyActivity())->onQueue('default'))->dailyAt('3:00');
-
+        $schedule->job(new RollLaysheetMonitoringEmail())
+        ->dailyAt('6:00');
         // // dispatch daily oracle data syn job
         /*$schedule->job((new ProcessOraSynStlOrd())->onQueue('default'))->twiceDaily(7, 12);
         $schedule->job((new ProcessOraSynPo())->onQueue('default'))->twiceDaily(6, 14, 35);*/

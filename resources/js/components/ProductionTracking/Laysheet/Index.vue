@@ -5,7 +5,7 @@
                 <div class="panel panel-info">
                     <div class="panel-body">
                         <div class="row">
-                            <div class="col-sm-12 col-md-6">
+                            <div class="col-sm-12 col-md-5 col-lg-6">
                                 <div class="btn-group" role="group">
                                     <button id="per-page-dropdown" type="button"
                                         class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown"
@@ -22,7 +22,7 @@
                                     class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh </a>
                             </div>
 
-                            <div class="col-sm-12 col-md-6 d-flex" style="    justify-content: end;">
+                            <div class="col-sm-12 col-md-7 col-lg-6 d-flex" style="    justify-content: end;">
                                 <button class="btn btn-primary btn-sm mr-3" @click="addItem"><i
                                         class="las la-plus-circle"></i> Add New</button>
                                 <div class="form-group has-search">
@@ -300,7 +300,7 @@
                                         <div class="col-md-10 col-lg-8 pr-0 pt-0">
                                             <div class="form-group has-float-label has-required">
                                                 <v-select v-model="fields.cpm_id" :filterable="true"
-                                                    @input="getCutPlanMarkerStatementList()" :options="order_list"
+                                                    @input="cutPlanData()" :options="order_list"
                                                     label="order_info" :reduce="(order) =>order.cpm_id" id="order_id"
                                                     @search="onOrderSearch" placeholder="Search order No. ...">
                                                     <template slot="no-options">
@@ -315,14 +315,14 @@
 
                                         <div class="col-md-2 col-lg-2 pr-0 pt-0">
                                             <div class="form-group has-float-label has-required">
-                                                <v-select v-model="fields.cpms_id" @input="getMarkerSizeData()"
-                                                    :options="cut_plans" label="cut_no" :reduce="(cpm) =>cpm.cpms_id"
+                                                <v-select v-model="fields.cp_marker_id" @input="getMarkerSizeData()"
+                                                    :options="markers" label="cut_no" :reduce="(marker) =>marker.id"
                                                     id="cut_plan" placeholder="Search Cut No ...">
                                                     <template slot="no-options">
                                                         Type to search cut no ...
                                                     </template>
                                                 </v-select>
-                                                <label for="cut_plan">Cut No.</label>
+                                                <label for="cut_plan">Marker No.</label>
                                                 <small v-if="errors.cut_plan"
                                                     class="text-danger">{{errors.cut_plan[0]}}</small>
                                             </div>
@@ -346,16 +346,6 @@
                                                 <label for="table_width">Table Width</label>
                                                 <small v-if="errors.table_width"
                                                     class="text-danger">{{ errors.table_no[0] }}</small>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-2 col-lg-1 pr-0 pt-0">
-                                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                                <input type="text" class="form-control" id="marker_no"
-                                                    v-model="fields.marker_no" autocomplete="off" />
-                                                <label for="marker_no">Marker No.</label>
-                                                <small v-if="errors.marker_no"
-                                                    class="text-danger">{{ errors.marker_no[0] }}</small>
                                             </div>
                                         </div>
                                         <div class="col-md-2 col-lg-1 pr-0 pt-0">
@@ -440,6 +430,15 @@
                                                 <label for="sg_group">S.G. Group</label>
                                                 <small v-if="errors.sg_group"
                                                     class="text-danger">{{ errors.sg_group[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2 col-lg-2 pr-0 pt-0">
+                                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                                <input type="text" class="form-control" id="parimeter"
+                                                    v-model="fields.parimeter" autocomplete="off" />
+                                                <label for="parimeter">Parimeter</label>
+                                                <small v-if="errors.parimeter"
+                                                    class="text-danger">{{ errors.parimeter[0] }}</small>
                                             </div>
                                         </div>
 
@@ -527,16 +526,10 @@
                                                             </tr>
                                                         </template>
                                                     </template>
-                                                    <tr v-for="(st,j) in markerData.marker.statements" :key="j">
+                                                    <tr>
                                                         <td class="text-right p-0" colspan="2"><b>Ratio</b></td>
-                                                        <td v-for="(size,k) in st.sizes" :key="j+'_size'+k"
-                                                            class="text-center p-0"
-                                                            :style="parseInt(size.cut_qty) > 0 ? 'background:#cde4cd;' : ''">
-                                                            {{ parseInt(size.cut_qty) > 0 ? size.cut_qty : ''}}
-                                                        </td>
-                                                        <td class="text-center">
-                                                            <b>{{ st.sizes.reduce((total,st) => parseInt(total) + parseInt(st.cut_qty||0),0) }}
-                                                                Pcs</b></td>
+                                                        <td v-for="(size,i) in markerData.marker_sizes" :key="i+'_msize'" :style="size.cut_qty > 0 ? '' : 'background:rgb(255, 186, 186);'"  class="text-center">{{ size.cut_qty ? size.cut_qty : '' }}</td>
+                                                        <td class="text-center"><b>{{ markerData.marker.total_cut_qty }} Pcs</b></td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -555,17 +548,16 @@
                                                         </td>
                                                     </tr>
                                                     <tr class="sticky-2">
-                                                        <td colspan="4" class="text-center"><b>Total</b></td>
-                                                        <td class="text-center"><b>{{ fields.total_fabric_qty }}</b>
+                                                        <td class="text-center">
+                                                            <button type="button" class="btn btn-sm btn-outline-success" @click="rollListModalShow()" title="Show Rolls"><i class="fa fa-th-list"></i></button>
                                                         </td>
+                                                        <td colspan="3" class="text-center"><b>Total</b></td>
+                                                        <td class="text-center"><b>{{ fields.total_fabric_qty }}</b></td>
                                                         <td class="text-center"><b>{{ fields.total_lay }}</b></td>
-                                                        <td></td>
-                                                        <td class="text-center">
-                                                            <b>{{ fields.total_fabric_used_qty }}</b></td>
-                                                        <td class="text-center">
-                                                            <b>{{ fields.total_fabric_remaining_qty }}</b></td>
-                                                        <td class="text-center">
-                                                            <b>{{ fields.total_fabric_short_qty }}</b></td>
+                                                        <td class="text-center"><b>Planned Plys: {{ fields.marker_total_plies }}</b></td>
+                                                        <td class="text-center"><b>{{ fields.total_fabric_used_qty }}</b></td>
+                                                        <td class="text-center"><b>{{ fields.total_fabric_remaining_qty }}</b></td>
+                                                        <td class="text-center"><b>{{ fields.total_fabric_short_qty }}</b></td>
                                                         <td></td>
                                                     </tr>
                                                     <tr class="text-center sticky-3">
@@ -646,6 +638,96 @@
                 </div>
             </div>
         </div>
+        <div id="right_modal_item" v-if="rollListModal" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="col-md-12 d-flex p-0 m-0">
+                            <div class="col-md-3 text-left d-flex p-0">
+                                <a class="view prev_btn-job" @click="rollListModal = false" data-toggle="tooltip"
+                                    data-dismiss="modal" data-placement="top" title=""
+                                    data-original-title="Back to BTB List">
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Roll List</h5>
+                                <button type="button" class="close  text-white" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="col-md-9 text-right p-0" style="display: flex;justify-content: end;">
+                                <button type="button" class="btn btn-primary btn-sm text-white" @click="confirmRolls"><i class="las la-check"></i> Confirm</button>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <form id="sampleModal">
+                            <div class="modal-body" style="padding: 10px 0 0 0;">
+                                <div class="container-fluid pt-3">
+                                    <div class="row">
+                                        <div class="col-md-12  col-lg-12 table-responsive pt-0" style="height: calc(100vh-50px);">
+                                            <table class="table table-bordered table-sm roll-table" style="width:100%;">
+                                                <thead>
+                                                    <tr class="text-center sticky-1">
+                                                        <th>
+                                                            <div class="custom-control custom-checkbox">
+                                                            <input type="checkbox" class="custom-control-input" id="select_all" v-model="checkAll" @click="select_all()">
+                                                            <label class="custom-control-label" for="select_all"></label>
+                                                        </div>
+                                                        </th>
+                                                        <th>SL</th>
+                                                        <th>Roll No</th>
+                                                        <th>Shade</th>
+                                                        <th>Shrinkage Group</th>
+                                                        <th>Qty (Yds)</th>
+                                                        <th>Order No.</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <template v-if="orderColorRollList.length > 0">
+                                                        <tr>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td><input type="text" v-model="rollSearch.roll_no" class="form-control" placeholder="Search Roll No"/></td>
+                                                            <td><input type="text" v-model="rollSearch.shade" class="form-control" placeholder="Search Shade"/></td>
+                                                            <td><input type="text" v-model="rollSearch.shrinkage_group" class="form-control" placeholder="Search Shrinkage Group"/></td>
+                                                            <td colspan="2" class="text-right"><button type="button" class="btn btn-sm btn-outline-danger" @click="resetRollSearch"><i class="fa fa-undo" aria-hidden="true"></i> Reset</button></td>
+                                                        </tr>
+                                                        <tr v-for="(roll,i) in orderColorRollList" :key="i">
+                                                            <td class="text-center">
+                                                                <div class="custom-control custom-checkbox">
+                                                                    <input type="checkbox" class="custom-control-input" :id="`select_all_${roll.roll_no}`" :checked="selectedOrderRolls.includes(roll.roll_no) ? true : false" @change="select_single_item()" v-model="selectedOrderRolls" :value="roll.roll_no">
+                                                                    <label class="custom-control-label" :for="`select_all_${roll.roll_no}`"></label>
+                                                                </div>
+                                                            </td>
+                                                            <td class="text-center">{{ i+1 }}</td>
+                                                            <td class="text-center">{{ roll.roll_no }}</td>
+                                                            <td class="text-center">{{ roll.shade }}</td>
+                                                            <td class="text-center">{{ roll.shrinkage_group }}</td>
+                                                            <td class="text-center">{{ roll.qty }}</td>
+                                                            <td class="text-center">{{ roll.order_code }}</td>
+                                                        </tr>
+                                                    </template>
+                                                    <template v-else>
+                                                        <tr>
+                                                            <td colspan="7" class="text-center text-danger">No Roll Data Found</td>
+                                                        </tr>
+                                                    </template>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
 
         <ViewModal v-if="viewModal" :item="view_data" @hideModal="viewModal = false"  />
     </div>
@@ -677,7 +759,7 @@ export default {
             view_data:{},
             errors:{},
             order_list:[],
-            cut_plans:[],
+            markers:[],
             laysheet_id:null,
             editIndex:'',
             top: "0px",
@@ -773,6 +855,14 @@ export default {
                         textAlign:'center'
                     },
                     {
+                        title: "Cut Qty",
+                        type: "text",
+                        key: "total_fabric_cutting_qty",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
                         title: "Status",
                         type: "text",
                         key: "status",
@@ -810,12 +900,44 @@ export default {
             rolls:"",
             roll_loader:false,
             po_expand:false,
-            intervalId: null
-
+            intervalId: null,
+            orderRolls:[],
+            selectedOrderRolls:[],
+            checkAll:false,
+            rollListModal:false,
+            rollSearch:{
+                roll_no:null,
+                shade:null,
+                shrinkage_group:null
+            }
         };
     },
     created(){
 
+    },
+    computed:{
+        orderColorRollList()
+        {
+            if (this.orderRolls.length > 0) {
+                const rollData = Array.from(this.orderRolls).filter((item) => {
+                    const anyConditionNonEmpty = Object.values(this.rollSearch).some(value => (value || '').trim() !== '');
+                    if (!anyConditionNonEmpty) {
+                        // If all conditions are empty, return true for all items
+                        return true;
+                    }
+                    return Object.entries(this.rollSearch).every(([key, conditionValue]) => {
+                        const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
+                        // Check if condition is non-empty before filtering
+                        if ((conditionValue || '').trim() === '') {
+                            return true;
+                        }
+                        return itemValue.includes(conditionValue.toLowerCase().trim());
+                    });
+                });
+                return rollData;
+            }
+            return [];
+        }
     },
     mounted() {
         this.getListData();
@@ -927,6 +1049,36 @@ export default {
             }
         },
         //End::DataTable
+        resetRollSearch()
+        {
+            this.rollSearch = {
+                roll_no:null,
+                shade:null,
+                shrinkage_group:null
+            };
+        },
+        rollListModalShow()
+        {
+            this.resetRollSearch();
+            this.checkAll = false;
+            this.rollListModal = true;
+            this.selectedOrderRolls = this.fields.rolls.length > 0 ? this.fields.rolls.map(item => item.roll_no) : [];
+        },
+        select_all()
+        {
+            this.checkAll = !this.checkAll;
+            this.selectedOrderRolls = this.checkAll && this.orderColorRollList.length > 0 ? this.orderColorRollList.map(item => item.roll_no) : [];
+        },
+        select_single_item()
+        {
+            this.checkAll = this.selectedOrderRolls.length === this.orderColorRollList.length ? true : false;
+        },
+        confirmRolls()
+        {
+            const roll_data = this.orderRolls.filter(item => this.selectedOrderRolls.includes(item.roll_no));
+            this.fields.rolls.push(...roll_data.filter(item => !this.fields.rolls.some(roll => roll.roll_no === item.roll_no)));
+            this.rollListModal = false;
+        },
         resetForm()
         {
             this.fields = {
@@ -956,12 +1108,16 @@ export default {
                 total_lay:0,
                 total_fabric_used_qty:0,
                 total_fabric_remaining_qty:0,
+                parimeter:'',
+                total_cut_qty:'',
+                total_fabric_cutting_qty:'',
+                marker_total_plies:'',
                 rolls:[]
             };
             this.fields.start_time = moment().tz("Asia/Dhaka").format("hh:mm:ss A");
             this.markerData = {};
             this.order_list = [];
-            this.cut_plans = [];
+            this.markers = [];
             this.rolls = "";
             this.roll_loader = false;
             this.dialog = true;
@@ -1021,33 +1177,46 @@ export default {
             }
         },
 
-        getCutPlanMarkerStatementList()
+        getCutPlanMarker()
         {
             if(this.fields.cpm_id)
             {
-                const order = this.order_list.find(o => parseInt(o.cpm_id) === parseInt(this.fields.cpm_id));
-                this.fields.consumption = order.consumption;
-                this.fields.cp_table_width = order.cp_table_width;
-                this.fields.cp_table_id = order.cp_table_id;
-                axios.get(`/production/laysheet-cut-list/${this.fields.cpm_id}`)
-                    .then((response) => {
-                        this.fields.cpms_id = '';
-                        this.cut_plans = response.data;
-                    })
-                    .catch((error) => {
-                        console.log(error);
-                        this.errors = true;
-                    });
+                return new Promise((resolve, reject) =>  {
+                    const order = this.order_list.find(o => parseInt(o.cpm_id) === parseInt(this.fields.cpm_id));
+                    this.fields.consumption = order.consumption;
+                    this.fields.cp_table_width = order.cp_table_width;
+                    this.fields.cp_table_id = order.cp_table_id;
+                    axios.get(`/production/laysheet-cut-marker-list/${this.fields.cpm_id}`)
+                        .then((response) => {
+                            this.fields.cpms_id = '';
+                            this.markers = response.data;
+                            resolve();
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                            reject(error);
+                        });
+                });
+            }else {
+                return Promise.resolve(); // Always return a promise
             }
+        },
+
+        cutPlanData(){
+            this.getCutPlanMarker().then(() => {
+                this.searchOrderColorRoll();
+            });
         },
 
         getMarkerSizeData()
         {
-            if(this.fields.cpm_id && this.fields.cpms_id)
+            if(this.fields.cpm_id && this.fields.cp_marker_id)
             {
-                const marker = this.cut_plans.find(o => parseInt(o.cpms_id) === parseInt(this.fields.cpms_id));
-                this.fields.marker_no = marker.marker_no;
-                axios.get(`/production/laysheet-cut-plan-marker-statement-size-ratio/${this.fields.cpm_id}/${this.fields.cpms_id}`)
+                const marker = this.markers.find(o => parseInt(o.id) === parseInt(this.fields.cp_marker_id));
+                this.fields.marker_total_plies = marker.total_plies;
+                this.fields.marker_total_cut_qty = marker.total_cut_qty;
+                axios.get(`/production/laysheet-cut-plan-marker-size-ratio/${this.fields.cpm_id}/${this.fields.cp_marker_id}`)
                     .then((response) => {
                         this.markerData = response.data;
                     })
@@ -1058,12 +1227,38 @@ export default {
             }
         },
 
+        searchOrderColorRoll()
+        {
+            if(this.fields.cpm_id)
+            {
+                return new Promise((resolve, reject) =>  {
+                    this.orderRolls = [];
+                    this.selectedOrderRolls = [];
+                    this.checkAll = false;
+                    const order = this.order_list.find(o => parseInt(o.cpm_id) === parseInt(this.fields.cpm_id));
+                    axios.post(`/production/order-color-issued-rolls`, {order_ids:order.order_ids,clr_id:order.clr_id})
+                                .then((response) => {
+                                    this.orderRolls = response.data;
+                                    resolve();
+                                })
+                                .catch((error) => {
+                                    console.log(error);
+                                    this.errors = true;
+                                    reject(error);
+                                });
+
+                });
+            }else {
+                return Promise.resolve(); // Always return a promise
+            }
+        },
+
         markerLengthCalculation()
         {
             this.fields.marker_length = 0;
             this.fields.marker_length = parseFloat(this.fields.marker_length_yds||0) + parseFloat(parseFloat(this.fields.marker_length_inch||0) * 0.02777778);
             this.fields.lay_length_yds = parseFloat(this.fields.marker_length_yds||0);
-            this.fields.lay_length_inch = parseFloat(this.fields.marker_length_inch) > 0 ? (parseFloat(this.fields.marker_length_inch) + 0.5) : 0;
+            this.fields.lay_length_inch = parseFloat(this.fields.marker_length_inch) > 0 ? (parseFloat(this.fields.marker_length_inch) + 1) : 0;
             this.fields.lay_length = parseFloat(this.fields.lay_length_yds||0) + parseFloat(parseFloat(this.fields.lay_length_inch||0) * 0.02777778);
         },
         rollRemainingQty(roll)
@@ -1096,12 +1291,6 @@ export default {
                                 this.roll_loader = false;
                                 if(response.data.length > 0)
                                 {
-                                    // response.data.forEach(item => {
-                                    //     if(!this.fields.rolls.find(roll => roll.roll_no === item.roll_no))
-                                    //     {
-                                    //         this.fields.rolls.push(item);
-                                    //     }
-                                    // });
                                     this.fields.rolls.push(
                                         ...response.data.filter(item => !this.fields.rolls.some(roll => roll.roll_no === item.roll_no))
                                     );
@@ -1109,6 +1298,7 @@ export default {
                             });
             }
         },
+
         removeAllRolls()
         {
             if(confirm("Are you sure to remove all rolls?"))
@@ -1158,7 +1348,7 @@ export default {
                 flag = true;
                 $.notify("Please select order",'error');
             }
-            if(!this.fields.cpms_id)
+            if(!this.fields.cp_marker_id)
             {
                 flag = true;
                 $.notify("Please select cut no",'error');
@@ -1220,6 +1410,8 @@ export default {
             }
             if(!flag)
             {
+                this.fields.total_fabric_cutting_qty = parseInt(this.fields.total_cut_qty) * parseInt(this.fields.total_lay);
+                this.fields = {...this.fields,marker_sizes:this.markerData.marker_sizes};
                 this.btnDisable = this.btnLoader = true;
                 axios.post(`/production/laysheet`,this.fields)
                         .then((res) => {
@@ -1311,12 +1503,16 @@ export default {
                 total_fabric_used_qty:row.total_fabric_used_qty,
                 total_fabric_remaining_qty:row.total_fabric_remaining_qty,
                 marker_efficiency:row.marker_efficiency,
+                parimeter:row.parimeter,
+                total_cut_qty:row.total_cut_qty,
+                total_fabric_cutting_qty:row.total_fabric_cutting_qty,
+                st_total_plies:row.st_total_plies,
                 rolls:[]
             };
 
             this.markerData = {};
             this.order_list = [];
-            this.cut_plans = [];
+            this.markers = [];
             this.rolls = "";
             this.roll_loader = false;
             this.btnLoader = this.btnDisable = false;
@@ -1352,12 +1548,13 @@ export default {
 
             axios.get(`/production/laysheet-cut-list/${this.fields.cpm_id}`)
                 .then((response) => {
-                    this.cut_plans.push({
+                    this.markers.push({
                         cpms_id:row.cpms_id,
                         cut_no:row.cut_no,
-                        marker_no:row.marker_no
+                        marker_no:row.marker_no,
+                        st_total_plies:row.st_total_plies
                     });
-                    this.cut_plans = [...this.cut_plans,...response.data];
+                    this.markers = [...this.markers,...response.data];
                 })
                 .catch((error) => {
                     console.log(error);
@@ -1449,6 +1646,8 @@ export default {
             }
             if(!flag)
             {
+                this.fields.total_cut_qty = this.markerData.marker.statements[0].sizes.reduce((total,st) => parseInt(total) + parseInt(st.cut_qty||0),0)
+                this.fields.total_fabric_cutting_qty = parseInt(this.fields.total_cut_qty) * parseInt(this.fields.total_lay);
                 this.btnDisable = this.btnLoader = true;
                 axios.patch(`/production/laysheet/${this.fields.id}`,this.fields)
                         .then((res) => {
@@ -1927,16 +2126,19 @@ table.c-table thead th span{
 }
 .sticky-2{
     position: sticky;
-    top: 40px;
+    top: 41px;
     z-index: 999;
     background: #fff;
     border: 1px solid #dee2e6;
 }
 .sticky-3{
     position: sticky;
-    top: 65px;
+    top: 75px;
     z-index: 999;
     background: #fff;
     border: 1px solid #dee2e6;
+}
+tr.sticky-1 td,tr.sticky-2 td,tr.sticky-3 td {
+    border: 1px solid #dee2e6; /* Match Bootstrap's table border color */
 }
 </style>

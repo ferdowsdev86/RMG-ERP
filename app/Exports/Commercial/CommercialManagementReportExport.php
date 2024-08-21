@@ -107,8 +107,8 @@ class CommercialManagementReportExport implements FromView, WithHeadingRow, Shou
                     ];
         }elseif( $this->data['input']['report_type'] == 'monthly_receivable_as_per_plan'){
             return [
-                        'I' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
-                        'J' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'K' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'L' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
                     ];
         }elseif($this->data['input']['report_type'] == 'receivable_vs_shipped'){
             return [

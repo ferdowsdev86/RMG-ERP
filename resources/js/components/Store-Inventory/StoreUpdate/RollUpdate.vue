@@ -24,7 +24,7 @@
                         <template>
                             <div class="row">
                                 <div class="col-sm-12 col-md-12">
-                                    <div class="table-container">
+                                    <div class="table-container" style="position: relative;">
                                         <table class="table table-bordered table-sm" id="app-table" v-if="rolls.length > 0">
                                             <thead>
                                                 <tr>
@@ -65,57 +65,100 @@
                                             </thead>
                                         </table>
                                         <template v-if="isChecked">
-                                            <div class="row">
-                                                <div class="col-2 pb-0 pr-0">
-                                                    <div class="form-group has-float-label has-required select-search-group">
-                                                        <v-select v-model="fields.order_id" label="order_code"
-                                                            :reduce="item => item.order_id" :filterable="false"
-                                                            :options="orderFromPi" id="order"
-                                                            placeholder="Select an Order ">
-                                                        </v-select>
-                                                        <label for="order_code"> Order</label>
+                                            <div id="form_area" style="background-color: white; width: 100%; padding-left: 115px; padding-top: 15px; padding-bottom: 15px; border: 1px solid #ddd; border-radius: 4px;">
+                                                <div class="row">
+                                                    <div class="col-2 pb-0 pr-0">
+                                                        <div class="form-group has-float-label has-required select-search-group">
+                                                            <v-select v-model="fields.stl_id"
+                                                                    :options="styleFromPi"
+                                                                    label="stl_no"
+                                                                    :reduce="item => item.stl_id"
+                                                                    id="stl"
+                                                                    placeholder="Type to search type ..."
+                                                            >
+                                                                <template slot="no-options">
+                                                                    Type to search type ...
+                                                                </template>
+                                                            </v-select>
+                                                            <label for="stl"> Style</label>
+                                                        </div>
                                                     </div>
-                                                </div>
+                                                    <div class="col-1 pb-0 pr-0">
+                                                        <div class="form-group has-float-label has-required select-search-group">
+                                                            <v-select v-model="fields.order_id"
+                                                                    :options="order"
+                                                                    label="order_code"
+                                                                    :reduce="item => item.order_id"
+                                                                    id="order"
+                                                                    placeholder="Type to search type ..."
+                                                            >
+                                                                <template slot="no-options">
+                                                                    Type to search type ...
+                                                                </template>
+                                                            </v-select>
+                                                            <label for="order_code"> Order</label>
+                                                        </div>
+                                                    </div>
 
-                                                <div class="col-2 pb-0 pr-0">
-                                                    <div class="form-group has-float-label has-required select-search-group">
-                                                        <v-select v-model="fields.po_id" label="po_no"
-                                                            :reduce="item => item.po_id" :filterable="false"
-                                                            :options="po" id="po"
-                                                            placeholder="Select a PO ">
-                                                        </v-select>
-                                                        <label for="po_no"> PO</label>
+                                                    <div class="col-1 pb-0 pr-0">
+                                                        <div class="form-group has-float-label has-required select-search-group">
+                                                            <v-select v-model="fields.po_id"
+                                                                    :options="po"
+                                                                    label="po_no"
+                                                                    :reduce="item => item.po_id"
+                                                                    id="po_no"
+                                                                    placeholder="Type to search type ..."
+                                                            >
+                                                                <template slot="no-options">
+                                                                    Type to search type ...
+                                                                </template>
+                                                            </v-select>
+                                                            <label for="po_no"> PO</label>
+                                                        </div>
                                                     </div>
-                                                </div>
 
-                                                <div class="col-2 pb-0 pr-0">
-                                                    <div class="form-group has-float-label has-required select-search-group">
-                                                        <v-select v-model="fields.art_id" label="label"
-                                                            :reduce="item => item.value" :filterable="false"
-                                                            :options="articles" id="article"
-                                                            placeholder="Select an Article ">
-                                                        </v-select>
-                                                        <label for="article"> Article</label>
+                                                    <div class="col-2 pb-0 pr-0">
+                                                        <div class="form-group has-float-label has-required select-search-group">
+                                                            <v-select v-model="fields.art_id"
+                                                                    :options="articles"
+                                                                    label="label"
+                                                                    :reduce="item => item.value"
+                                                                    id="article"
+                                                                    placeholder="Type to search type ..."
+                                                            >
+                                                                <template slot="no-options">
+                                                                    Type to search type ...
+                                                                </template>
+                                                            </v-select>
+                                                            <label for="article"> Article</label>
+                                                        </div>
                                                     </div>
-                                                </div>
 
-                                                <div class="col-2 pb-0 pr-0">
-                                                    <div class="form-group has-float-label has-required select-search-group">
-                                                        <v-select v-model="fields.clr_id" label="label"
-                                                            :reduce="item => item.value" :filterable="false"
-                                                            :options="colors" id="color"
-                                                            placeholder="Select a color">
-                                                        </v-select>
-                                                        <label for="color"> Color</label>
+                                                    <div class="col-2 pb-0 pr-0">
+                                                        <div class="form-group has-float-label has-required select-search-group">
+                                                            <v-select v-model="fields.clr_id"
+                                                                    :options="colors"
+                                                                    label="label"
+                                                                    :reduce="item => item.value"
+                                                                    id="color"
+                                                                    placeholder="Type to search type ..."
+                                                            >
+                                                                <template slot="no-options">
+                                                                    Type to search type ...
+                                                                </template>
+                                                            </v-select>
+                                                            <label for="color"> Color</label>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                
-                                                <div class="col-1 pb-0 pl-0">
-                                                    <div class="form-group text-center pull-right">
-                                                        <button type="button" class="btn btn-success" @click="save()" :disabled="disableSaveBtn"><i v-if="disableSaveBtn" class="las la-spinner"></i> Save </button>
+                                                    
+                                                    <div class="col-1 pb-0 pl-0">
+                                                        <div class="form-group text-center pull-right">
+                                                            <button type="button" class="btn btn-success" @click="save()" :disabled="disableSaveBtn"><i v-if="disableSaveBtn" class="las la-spinner"></i> Save </button>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
+                                            
                                         </template>
                                         <table class="table table-bordered table-sm" id="app-table" v-if="rolls.length > 0">
                                             <tbody>
@@ -197,14 +240,17 @@
                 dataUrl: window.location.origin + "/store_inventory/transfer-inventory-data",
                 fields: {
                     challan_no: null,
+                    stl_id: null,
                     order_id: null,
                     po_id: null,
                     art_id: null,
                     clr_id: null,
                 },
                 rolls: [],
+                styleFromPi: [],
                 orderFromPi: [],
                 poFromPi: [],
+                order: [],
                 colors: [],
                 colorFromPi: [],
                 articles: [],
@@ -220,6 +266,11 @@
         },
 
         watch: {
+            'fields.stl_id': function () {
+                let odr = this.orderFromPi.filter(o => o.stl_id == this.fields.stl_id)
+
+                this.order = odr;
+            },
             'fields.order_id': function () {
                 let po = this.poFromPi.filter(p => p.order_id == this.fields.order_id)
                 
@@ -246,16 +297,19 @@
                 this.disableGetRollBtn = true;
                 this.fields = {
                     challan_no: this.fields.challan_no,
+                    stl_id: null,
                     order_id: null,
                     po_id: null,
                     art_id: null,
                     clr_id: null,
-                },
+                };
                 await http.get(`store_inventory/roll-update?challan=${this.fields.challan_no}`)
                             .then(response => {
                                 this.disableGetRollBtn = false;
                                 this.rolls = response.data.rolls;
+                                this.styleFromPi = response.data.style_from_pi;
                                 this.orderFromPi = response.data.order_from_pi;
+                                this.order = response.data.order_from_pi;
                                 this.poFromPi = response.data.po_from_pi;
                                 this.colors = response.data.colors;
                                 this.colorFromPi = response.data.color_from_pi;

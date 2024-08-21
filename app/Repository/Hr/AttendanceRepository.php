@@ -152,20 +152,36 @@ class AttendanceRepository
 		$empOp = collect($this->employees)->whereIn('as_designation_id', $degOper)->count();
 		
 		if(isset($request['report_format'])){
-
+			$getAbsentList = [];
 			// if status exist filter
 			if(isset($request['status'])){
 				$filterStatus = $request['status'];
 				$att = collect($att)->filter(function($q) use ($filterStatus){
 					return $q->status == $filterStatus;
 				});
+				if($request['status'] == 'A'){
+					$getAbsentIds = collect($att)->pluck('associate_id')->unique();
+					$lastSixMonth = date('Y-m-d', strtotime('-6 months', strtotime($request['report_date'])));
+					$getAbsentList = DB::table('hr_absent')
+						->select('associate_id', 'date')
+						->whereIn('associate_id', $getAbsentIds)
+						->whereBetween('date', [$lastSixMonth, $request['report_date']])
+						->get()
+						->groupBy('associate_id', true);
+					$request['date_range'] = $lastSixMonth.' TO '.$request['report_date'];
+					$request['totalDays'] = ((strtotime($request['report_date']) - strtotime($lastSixMonth)) / (60 * 60 * 24))+1;
+				}
+				
 			}
 
 			if(isset($request['export'])){
 				$data['att'] = $att;
+				$data['request'] = $request;
+				$data['getAbsentList'] = $getAbsentList;
 				return  Excel::download(new AttendanceSummaryExport($data, 'employee'), 'attendance-summary-employee-'.$date.'.xlsx');
 			}
-			return view('hr.reports.attendance.employee_view',compact('att','date','request'))->render();
+
+			return view('hr.reports.attendance.employee_view',compact('att','date','request', 'getAbsentList'))->render();
 		}
 
 		$att = collect($att)->sortByDesc('as_ot')->groupBy('as_ot', true);

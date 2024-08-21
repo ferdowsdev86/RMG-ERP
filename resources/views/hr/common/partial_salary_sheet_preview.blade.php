@@ -211,12 +211,12 @@
             </td>
             <td style="text-align: center;vertical-align: top;">
                <hr style="margin:10px;">
-                ব্যাবস্থাপক<br>
+                সিনিয়র ব্যাবস্থাপক/ব্যাবস্থাপক<br>
                 মানবসম্পদ
             </td>
             <td style="text-align: center;vertical-align: top;">
                 <hr style="margin:10px 30px;">
-                উপমহাব্যাবস্থাপক<br>
+                মহাব্যাবস্থাপক<br>
                 প্রশাসন ও মানবসম্পদ বিভাগ
             </td>
         </tr>

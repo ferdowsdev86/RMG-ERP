@@ -14,6 +14,9 @@
 	<thead>
         <tr>
             <th >Sl</th>
+            @if(in_array($request['status'], ['A']))
+            <th >Photo</th>
+            @endif
             <th >Associate ID</th>
             <th >Name</th>
             <th> Phone</th>
@@ -28,6 +31,10 @@
             <th >Floor</th>
             <th >Line</th>
             <th >Shift</th>
+            @if($request['status'] == 'A')
+            <th >Last 6 Month</th>
+            <th class="text-center">Absent %</th>
+            @endif
             <th >Status</th>
         </tr>
     </thead>
@@ -36,6 +43,9 @@
 		@foreach($att as $key => $employee)
         	<tr>
         		<td>{{ ++$i }}</td>
+                @if(in_array($request['status'], ['A']))
+                <td><img src="{{ public_path(emp_profile_picture($employee)) }}" class='small-image min-img-file' style="height: 40px; width: auto;" height="50" width="40"></td>
+                @endif
             	<td>{{ $employee->associate_id }}</td>
             	<td>{{ $employee->as_name }}</td>
             	<td>{{ $employee->as_contact }}</td>
@@ -54,6 +64,34 @@
             	<td>
             		{{$employee->as_shift_id}}
             	</td>
+                @if($request['status'] == 'A')
+                <td >
+                    @if(isset($getAbsentList[$employee->associate_id]))
+                    @php
+                        $asId = $employee->associate_id;
+                        $dateRange = $request['date_range'];
+                    @endphp
+                    {{ isset($getAbsentList[$employee->associate_id])?count($getAbsentList[$employee->associate_id]):0 }}
+                    @else
+                    0
+                    @endif
+                </td>
+                <td>
+                    @if(isset($getAbsentList[$employee->associate_id]))
+                    @php
+                        $totalAbsent = count($getAbsentList[$employee->associate_id])??0;
+                        if($totalAbsent > 0){
+                            $absentPercent = round(($totalAbsent/$request['totalDays'])*100, 2);
+                        }else{
+                            $absentPercent = 0;
+                        }
+                        echo $absentPercent;
+                    @endphp
+                    @else
+                    0
+                    @endif
+                </td>
+                @endif
             	<td>
             		@if($employee->status == 'P') Present
             		@elseif($employee->status == 'H') Holiday

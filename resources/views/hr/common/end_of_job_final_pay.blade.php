@@ -23,12 +23,17 @@
                 </td>
                 <td style="text-align: center;">
                     <br><br><br>
-                    ব্যাবস্থাপক<br>
+                    সিনিয়র ব্যাবস্থাপক/ব্যাবস্থাপক<br>
                     মানবসম্পদ, প্রশাসন ও কমপ্লাইন্স
                 </td>
                 <td style="text-align: center;">
                     <br><br><br>
-                    উপমহাব্যাবস্থাপক<br>
+                    @if($employee->as_unit_id == 1)
+                    উপমহাব্যাবস্থাপক
+                    @else
+                    মহাব্যাবস্থাপক
+                    @endif
+                    <br>
                     মানবসম্পদ, প্রশাসন ও কমপ্লাইন্স
                 </td>
             </tr>

@@ -134,7 +134,7 @@ class CutPlanController extends Controller
                     foreach ($request->markers as $marker) {
                         if(isset($marker['id']) && !empty($marker['id']))
                         {
-                            CutPlanMarker::find($marker['id'])->update(collect($marker)->except(["id","cpm_id","marker_no", "sizes","remaining_plies","statements", 'old_plies'])->all());
+                            
                             foreach ($marker['sizes'] as $value) {
                                 CutPlanMarkerSize::find($value['id'])->update(['cut_qty'=>$value['cut_qty']]);
                             }
@@ -147,7 +147,10 @@ class CutPlanController extends Controller
                                         "st_marker_no","st_total_plies","shades"
                                     ])->all());
                                 }
+                                $totalUesd = collect($marker['statements'])->sum('st_total_plies')??0;
+                                $marker['used_plies'] = $totalUesd;
                             }
+                            CutPlanMarker::find($marker['id'])->update(collect($marker)->except(["id","cpm_id","marker_no", "sizes","remaining_plies","statements", 'old_plies'])->all());
 
                         }else{
                             $masterId = $master_data->id;
@@ -212,6 +215,7 @@ class CutPlanController extends Controller
                 if(count($request->markers) > 0)
                 {
                     foreach ($request->markers as $marker) {
+                        $marker['used_plies'] = 0;
                         $marker_data = CutPlanMarker::create(collect($marker)->except(['sizes','statements'])->merge(['cpm_id' => $masterId])->all());
                         $marker_id = $marker_data->id;
                         $sizes = collect($marker['sizes'])->map(function($item) use ($masterId,$dateTime,$marker_id) {
@@ -966,6 +970,7 @@ class CutPlanController extends Controller
         DB::beginTransaction();
         try {
             $statements = collect($request->statements)->whereNull('id');
+            
             $counter = 0;
             foreach ($statements as $value) {
                 $markerCutting = CutPlanMarkerStatement::create(collect($value)->except(['id','sizes'])->merge(['st_date' => date('Y-m-d')])->all());
@@ -979,6 +984,11 @@ class CutPlanController extends Controller
                     CutPlanMarkerStatementSize::insert($sizes);
                 }
             }
+
+            $cpMarkerId = collect($request->statements)->pluck('cp_marker_id')->first();
+            $usedPlies = CutPlanMarkerStatement::where('cp_marker_id', $cpMarkerId)->sum('st_total_plies')??0;
+            CutPlanMarker::where('id', $cpMarkerId)->update(['used_plies'=> $usedPlies]);
+            
             if($counter > 0)
             {
                 $data['status'] = 'success';
@@ -1010,9 +1020,14 @@ class CutPlanController extends Controller
                 CutPlanMarkerStatementSize::where('cp_marker_st_id', $stMarker->id);
                 // delete cut_plan_marker_statement
                 $stMarker->delete();
+                // update cut plan marker
+                $cpMarkerId = $stMarker->cp_marker_id;
+                $usedPlies = CutPlanMarkerStatement::where('cp_marker_id', $cpMarkerId)->sum('st_total_plies')??0;
+                CutPlanMarker::where('id', $cpMarkerId)->update(['used_plies'=> $usedPlies]);
                 DB::commit();
                 $data['message'] = 'Saved successfully';
             }
+
             $data['type'] = 'success';
         } catch (\Throwable $th) {
             DB::rollBack();

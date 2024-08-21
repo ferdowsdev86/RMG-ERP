@@ -26,7 +26,7 @@
         <!-- <unbilled-grn :rspData="{{ json_encode($data) }}"> -->
         <div class="card">
             <div class="card-header d-flex align-items-center justify-content-between">
-                <h3 class="card-title">Supplier Ledger :: GRN {{ $title }}</h3> 
+                <h3 class="card-title">Supplier GRN Ledger</h3> 
                 <div class="card-tools">
                     <!-- <button type="button" onclick="excel_export('unbilled-grn-list', 'unbilled-grn-table')" class="btn btn-sm btn-info hidden-print" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="font-size: 14px">
                         <i class="fa fa-file-excel-o"></i>
@@ -53,18 +53,28 @@
                             <label>To Date</label>
                             <input name="tdt" value="{{ $tdt }}" type="date" placeholder="To Date" class="form-control">
                         </div>
-                        <div class="col-md-2">
-                            <label>Status</label>
-                            <select class="form-control" name="sts">
+                        <!-- <div class="col-md-2">
+                            <label>Bill Status</label>
+                            <select class="form-control" name="bsts">
                                 <option value="">Selct</option>
-                                <option value="unb" @if($sts == 'unb') selected @endif>Unbilled</option>
-                                <option value="una" @if($sts == 'una') selected @endif>Unaudited</option>
+                                <option value="1" @if($sts == 1) selected @endif>Submitted</option>
+                                <option value="0" @if($sts == 0) selected @endif>Not Submitted</option>
+                            </select>
+                        </div> -->
+                        <div class="col-md-2">
+                            <label>Audit Status</label>
+                            <select class="form-control" name="bsts">
+                                <option value="">Select</option>
+                                <option value="0" @if($bsts == '0') selected @endif>Pending</option>
+                                <option value="1" @if($bsts == 1) selected @endif>Send to Audit</option>
+                                <option value="2" @if($bsts == 2) selected @endif>Audited</option>
+                                <option value="3" @if($bsts == 3) selected @endif>Rejected by Audit</option>
                             </select>
                         </div>
                         <div class="col-md-2"><br>
                             <button class="btn btn-primary"><i class="fa fa-search"></i></button>
                             @if($sup || $fdt || $tdt)
-                            <a href="{{ url('pms/grn/unbilled') }}" class="btn btn-danger"><i class="fa fa-times-circle"></i></a>
+                            <a href="{{ url('accounting/supplier-grn-ledger') }}" class="btn btn-danger"><i class="fa fa-times-circle"></i></a>
                             @endif
                         </div>
                     </div>    
@@ -111,7 +121,7 @@
                         </div>
                     </div>
                 </div>
-                @elseif($sts == 'una')
+                @else
                 <div class="row mb-4">
                     <div class="col-md-12">
                         <div class="table-responsive">
@@ -120,13 +130,14 @@
                                     <tr class="text-center">
                                         <th>SL</th>
                                         <th>Supplier</th>
-                                        <th>PO No</th>
+                                        <th>PO No</th>                                        
+                                        <th>Bill No</th>
+                                        <th>Bill Date</th>
+                                        <th>Bill Status</th>
+                                        <th>Audit Status</th>
                                         <th>GRN No</th>
                                         <th>GRN Date</th>
                                         <th>GRN Value</th>
-                                        <th>Bill No</th>
-                                        <th>Bill Date</th>
-                                        <th>Bill Value</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -135,12 +146,29 @@
                                         <td class="text-center">{{ $k + 1 }}</td>                                        
                                         <td>{{ $ftc->supplier.' ('.$ftc->sup_id.')' }}</td>
                                         <td>{{ $ftc->po_no }}</td>
+                                        <td class="text-center">{{ $ftc->bill_no }}</td>
+                                        <td class="text-center">{{ $ftc->bill_date }}</td>
+                                        <td class="text-center">
+                                        @if($ftc->bill_status == 1)
+                                            <label class="badge badge-success">Submitted</label>
+                                        @else 
+                                        <label class="badge badge-danger">Not Submitted</label>
+                                        @endif
+                                        </td>
+                                        <td class="text-center">
+                                        @if($ftc->bm_status == 0) 
+                                            <label class="badge badge-danger">Pending</label>
+                                        @elseif($ftc->bm_status == 1) 
+                                            <label class="badge badge-warning">Sent to Audit</label>
+                                        @elseif($ftc->bm_status == 2) 
+                                            <label class="badge badge-success">Audited</label>
+                                        @elseif($ftc->bm_status == 3) 
+                                            <label class="badge badge-warning">Rejected by Audit</label>
+                                        @endif
+                                        </td>
                                         <td class="text-center">{{ $ftc->grn_no }}</td>
                                         <td class="text-center">{{ $ftc->grn_date }}</td>
                                         <td class="text-right">{{ number_format($ftc->grn_value, 2) }}</td>
-                                        <td class="text-center">{{ $ftc->bill_no }}</td>
-                                        <td class="text-center">{{ $ftc->bill_date }}</td>
-                                        <td class="text-right">{{ number_format($ftc->bill_amount, 2) }}</td>
                                     </tr>
                                     @endforeach
                                 </tbody>
@@ -150,11 +178,11 @@
                                         <th></th>
                                         <th></th>
                                         <th></th>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
                                         <th class="text-right">Total</th>
                                         <th class="text-right">{{ number_format($data->sum('grn_value'), 2) }}</th>
-                                        <th></th>
-                                        <th></th>
-                                        <th class="text-right">{{ number_format($data->sum('bill_amount'), 2) }}</th>
                                     </tr>
                                 </thead>
                             </table>

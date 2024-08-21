@@ -70,7 +70,7 @@
                     </div>    
                 </form>
                 
-                @if($sts)
+                @if($sts == 'unb')
                 <div class="row mb-4">
                     <div class="col-md-12">
                         <div class="table-responsive">
@@ -105,6 +105,56 @@
                                         <th></th>
                                         <th class="text-right">Total</th>
                                         <th class="text-right">{{ number_format($data->sum('grn_value'), 2) }}</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                @elseif($sts == 'una')
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="table-responsive">
+                            <table class="table table-bordered DataTable" id="unbilled-grn-table">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>SL</th>
+                                        <th>Supplier</th>
+                                        <th>PO No</th>
+                                        <th>GRN No</th>
+                                        <th>GRN Date</th>
+                                        <th>GRN Value</th>
+                                        <th>Bill No</th>
+                                        <th>Bill Date</th>
+                                        <th>Bill Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($data as $k => $ftc)
+                                    <tr>
+                                        <td class="text-center">{{ $k + 1 }}</td>                                        
+                                        <td>{{ $ftc->supplier.' ('.$ftc->sup_id.')' }}</td>
+                                        <td>{{ $ftc->po_no }}</td>
+                                        <td class="text-center">{{ $ftc->grn_no }}</td>
+                                        <td class="text-center">{{ $ftc->grn_date }}</td>
+                                        <td class="text-right">{{ number_format($ftc->grn_value, 2) }}</td>
+                                        <td class="text-center">{{ $ftc->bill_no }}</td>
+                                        <td class="text-center">{{ $ftc->bill_date }}</td>
+                                        <td class="text-right">{{ number_format($ftc->bill_amount, 2) }}</td>
+                                    </tr>
+                                    @endforeach
+                                </tbody>
+                                <thead>
+                                    <tr class="text-center">
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                        <th class="text-right">Total</th>
+                                        <th class="text-right">{{ number_format($data->sum('grn_value'), 2) }}</th>
+                                        <th></th>
+                                        <th></th>
+                                        <th class="text-right">{{ number_format($data->sum('bill_amount'), 2) }}</th>
                                     </tr>
                                 </thead>
                             </table>

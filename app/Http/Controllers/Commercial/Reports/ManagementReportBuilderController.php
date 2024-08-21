@@ -3505,14 +3505,15 @@ class ManagementReportBuilderController extends Controller
         $to_date = isset($input['to_date']) ? $input['to_date'] : date('Y-m-t');
 
         $banks = DB::table('bank')->pluck('short_code','id')->toArray();
-        $files = DB::table('cm_file')->pluck('file_no','id')->toArray();
+        $files = DB::table('cm_file')->select('file_no','id','hr_unit')->get()->keyBy('id');
+        $units = DB::table('hr_unit')->pluck('hr_unit_short_name','hr_unit_id')->toArray();
 
         $master_data = DB::table('mr_purchase_order as x')
         ->leftJoin('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
-        ->leftJoin('hr_unit as hu','o.unit_id','hu.hr_unit_id')
+        // ->leftJoin('hr_unit as hu','o.unit_id','hu.hr_unit_id')
         ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
         ->leftJoin('mr_country as des', 'x.po_delivery_country','des.cnt_id')
-        ->selectRaw("hu.hr_unit_short_name as unit,(CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
+        ->selectRaw("o.unit_id,(CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
             WHEN mb.b_shortname = 'H&M' THEN 'HNM'
             WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
             WHEN mb.b_shortname = 'TOPTEN' THEN 'TEN'
@@ -3587,32 +3588,28 @@ class ManagementReportBuilderController extends Controller
         })
         ->orderBy('x.po_ex_fty','asc')
         ->get();
-        $poIds = collect($master_data)->pluck('po_id')->all();
+
         $orderIds = collect($master_data)->pluck('order_id')->unique()->all();
-        $exportInvoices = DB::table('mbmcomm.export_child_po_info as po')
-        ->join('mbmcomm.export_master as e','po.export_master_id','e.id')
-        ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
-        ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', 'elc.id')
-        ->leftJoin('mbmcomm.cm_bank_advice_child as ba','e.id','ba.export_master_id')
-        ->whereIn('po.mr_purchase_order_id',$poIds)
-        ->selectRaw("po.mr_purchase_order_id as po_id,COALESCE(s.lc_open_bank_id,elc.lean_bank_id) as bank_id,e.file_id,e.id as invoice_id,ba.rdt,po.value")
-        ->orderByDesc('po.id')
-        ->get()
-        ->groupBy('po_id')->toArray();
+
         $order_sales_contracts = DB::table('cm_sales_contract_order as o')
         ->join('cm_sales_contract_amend as a','o.cm_sales_contract_amend_id','a.id')
         ->join('cm_sales_contract as s','o.cm_sales_contract_id','s.id')
-        ->selectRaw("o.mr_order_entry_order_id as order_id,s.file_no_id as file_id,s.lc_open_bank_id as bank_id")
+        ->selectRaw("o.mr_order_entry_order_id as order_id,s.file_no_id as file_id,s.lc_open_bank_id as bank_id,s.lc_contract_no")
         ->whereIn('o.mr_order_entry_order_id',$orderIds)
         ->orderByDesc('o.id')
         ->get()->groupBy('order_id')->toArray();
         $data['total_qty']   = collect($master_data)->sum('po_qty');
         $data['total_value'] = number_format(collect($master_data)->sum('value'),2,'.','');
-        $data['master_data'] = collect($master_data)->map(function($q) use ($banks,$files,$exportInvoices,$order_sales_contracts){
-            $file_id = isset($exportInvoices[$q->po_id]) ? $exportInvoices[$q->po_id][0]->file_id : ($order_sales_contracts[$q->order_id][0]->file_id ?? null);
-            $bank_id = isset($exportInvoices[$q->po_id]) ? $exportInvoices[$q->po_id][0]->bank_id : ($order_sales_contracts[$q->order_id][0]->bank_id ?? null);
-            $q->file_no = $file_id ? ($files[$file_id] ?? null) : null;
-            $q->bank = $bank_id ? ($banks[$bank_id] ?? null) : null;
+        $data['master_data'] = collect($master_data)->map(function($q) use ($banks,$files,$order_sales_contracts,$units){
+            $contract_no = isset($order_sales_contracts[$q->order_id]) ? $order_sales_contracts[$q->order_id][0]->lc_contract_no : null;
+            $file_id = isset($order_sales_contracts[$q->order_id]) ? $order_sales_contracts[$q->order_id][0]->file_id : null;
+            $file_unit_id = $file_id && isset($files[$file_id]) ? $files[$file_id]->hr_unit : null;
+            $bank_id = isset($order_sales_contracts[$q->order_id]) ? $order_sales_contracts[$q->order_id][0]->bank_id : null;
+            $q->file_no = $file_id ? ($files[$file_id]->file_no ?? null) : null;
+            $q->bank = $bank_id && isset($banks[$bank_id]) ? $banks[$bank_id] : null;
+            $q->unit = $units[$q->unit_id] ?? null;
+            $q->contract_no = $contract_no;
+            $q->file_unit = $file_unit_id ?  ($units[$file_unit_id] ?? null) : null;
             // $q->invoices = isset($exportInvoices[$q->po_id]) ? $exportInvoices[$q->po_id] : [];
             return $q;
         });

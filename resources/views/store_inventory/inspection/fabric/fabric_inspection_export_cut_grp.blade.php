@@ -174,7 +174,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td style="border: solid;"><b>{{ $row->order_code }}</b></td>
             <td style="border: solid;"><b>{{ $row->sup_roll_no }}</b></td>
             <td style="border: solid;"><b>{{ $row->roll_no }}</b></td>
-            <td style="border: solid;"><b>{{ $row->art_name }}</b><br /><b>{{ $export['clr_name'] }}</b></td>
+            <td style="border: solid;"><b>{{ $row->art_name }}</b><br /><b>{{ $row->ref_clr_name }} {{ $row->color_addt_name }}</b></td>
             <td style="border: solid;"><b>{{ $row->inv_yds }}</b></td>
             <td style="border: solid;"><b>{{ $row->lot_no }}</b></td>
             <td style="border: solid;"><b>{{ $row->cutable_witdh }}</b></td>
@@ -199,7 +199,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td style="border: solid;"><b>{{ $row->shrinkage_group }}</b></td>
             <td style="border: solid;"><b>{{ $row->shade }}</b></td>
             <td style="border: solid;"><b></b></td>
-            <td style="border: solid;"><b>{{ $export['gate'][0]['package'] }}</b></td>
+            <td style="border: solid;"><b>{{ $row->package }}</b></td>
             <td style="border: solid;"><b>{{ $row->remarks }}</b></td>
         </tr>
         @endforeach

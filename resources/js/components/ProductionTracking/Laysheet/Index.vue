@@ -965,7 +965,7 @@ export default {
         }
     },
     mounted() {
-        this.startKeepAlive();
+
         this.getListData();
 
     },
@@ -1178,6 +1178,7 @@ export default {
             this.btnLoader = this.btnDisable = false;
             this.resetForm();
             this.startClock();
+            this.startKeepAlive();
             this.modalType = 'Add';
             this.modalTitle = `Laysheet`;
             this.editIndex = '';
@@ -1196,13 +1197,21 @@ export default {
             const minutes = String(now.getMinutes()).padStart(2, '0');
             const seconds = String(now.getSeconds()).padStart(2, '0');
             const timeString = `${hours}:${minutes}:${seconds}`;
+
+            // Get the current date in 'YYYY-MM-DD' format
             const currentDate = moment().format('YYYY-MM-DD');
+
+            // Create the full datetime string in 'YYYY-MM-DDTHH:mm:ss' format
             const dateTimeString = `${currentDate}T${timeString}`;
-            this.fields.end_time = moment().tz(dateTimeString ,"Asia/Dhaka").format("hh:mm:ss A");
+
+            // Parse the datetime string with the correct timezone
+            this.fields.end_time = moment.tz(dateTimeString, "YYYY-MM-DDTHH:mm:ss", "Asia/Dhaka").format("hh:mm:ss A");
+
         },
         hideEntryModal() {
             this.dialog = false;
             this.stopClock();
+            clearInterval(this.keepAliveInterval);
         },
         onOrderSearch(search, loading)
         {
@@ -1753,7 +1762,7 @@ export default {
     },
     beforeDestroy() {
         // Clear the interval when the component is destroyed to avoid memory leaks
-        clearInterval(this.keepAliveInterval);
+
     }
 }
 </script>

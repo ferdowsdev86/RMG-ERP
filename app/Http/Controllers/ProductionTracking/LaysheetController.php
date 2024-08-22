@@ -55,7 +55,7 @@ class LaysheetController extends Controller
         l.marker_length, l.lay_length_yds, l.lay_length_inch, l.lay_length, l.consumption,
         l.total_fabric_qty, l.total_lay, l.total_fabric_used_qty, l.total_fabric_remaining_qty,
         l.total_fabric_short_qty, l.pattern_group, l.sg_group, l.status, l.created_by,l.causer_id,c.name as creator,
-        cc.name as approver,l.parimeter,l.total_cut_qty,l.total_fabric_cutting_qty,cpms.st_total_plies,l.parimeter")
+        cc.name as approver,l.parimeter,l.total_cut_qty,l.total_fabric_cutting_qty,cpms.st_total_plies,l.parimeter,cpms.lock_status")
         ->when(auth()->user()->can('Laysheet Approve') && !auth()->user()->hasRole('Super Admin'),function($q){
             $q->where('l.notified_ids','LIKE',"%".auth()->user()->id."%");
         })

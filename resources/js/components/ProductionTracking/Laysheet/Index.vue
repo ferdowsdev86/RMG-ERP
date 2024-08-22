@@ -149,7 +149,7 @@
                                                                         class="las la-cog icon-action action-icon-group"></i>
                                                                 </a>
                                                                 <div class="dropdown-menu dropdown-button-menu">
-                                                                    <a v-if="!([1,2]).includes(parseInt(row.status))"
+                                                                    <a v-if="!([1,2]).includes(parseInt(row.status)) || parseInt(row.lock_status) !== 1"
                                                                         type="button"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="editItem(row,options.responseData.indexOf(row))"><i
@@ -685,8 +685,7 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <template v-if="orderColorRollList.length > 0">
-                                                        <tr class="sticky-4">
+                                                    <tr class="sticky-4">
                                                             <td></td>
                                                             <td></td>
                                                             <td><input type="text" v-model="rollSearch.roll_no" class="form-control" placeholder="Search Roll No"/></td>
@@ -694,6 +693,8 @@
                                                             <td><input type="text" v-model="rollSearch.shrinkage_group" class="form-control" placeholder="Search Shrinkage Group"/></td>
                                                             <td colspan="2" class="text-right"><button type="button" class="btn btn-sm btn-outline-danger" @click="resetRollSearch"><i class="fa fa-undo" aria-hidden="true"></i> Reset</button></td>
                                                         </tr>
+                                                    <template v-if="orderColorRollList.length > 0">
+
                                                         <tr v-for="(roll,i) in orderColorRollList" :key="i">
                                                             <td class="text-center">
                                                                 <div class="custom-control custom-checkbox">

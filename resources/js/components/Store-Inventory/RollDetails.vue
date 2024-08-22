@@ -29,6 +29,23 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
+                                                <tr v-if="rollDetails.gi_child_id == null">
+                                                    <td colspan="3">
+                                                        <div class="alert alert-warning" role="alert">
+                                                            <div class="iq-alert-text text-center"><b>Color Save Reamiinig on Package entry of Initial Inventory</b></div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Challan No</th>
+                                                    <td>{{ rollDetails.challan_no }}</td>
+                                                    <td><button class="btn btn-sm btn-info" @click="copyContent('challan_no')"><i class="las la-copy"></i></button></td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Gate In Code</th>
+                                                    <td>{{ rollDetails.gate_in_code }}</td>
+                                                    <td><button class="btn btn-sm btn-info" @click="copyContent('gate_in_code')"><i class="las la-copy"></i></button></td>
+                                                </tr>
                                                 <tr>
                                                     <th>Supplier Roll</th>
                                                     <td>{{ rollDetails.sup_roll_no }}</td>
@@ -41,12 +58,12 @@
                                                 </tr>
                                                 <tr>
                                                     <th>Shrinkage Group</th>
-                                                    <td>{{ rollDetails.shrinkage_group }}</td>
+                                                    <td>{{ rollDetails.shrinkage_group ?? '-' }}</td>
                                                     <td>-</td>
                                                 </tr>
                                                 <tr>
                                                     <th>Shade</th>
-                                                    <td>{{ rollDetails.shade }}</td>
+                                                    <td>{{ rollDetails.shade ?? '-' }}</td>
                                                     <td>-</td>
                                                 </tr>
                                                 <tr>
@@ -76,7 +93,7 @@
                                                 </tr>
                                                 <tr>
                                                     <th>Color</th>
-                                                    <td>{{ rollDetails.after_clr_group_name }}</td>
+                                                    <td>{{ rollDetails.after_clr_group_name ?? '-' }}</td>
                                                     <td><button class="btn btn-sm btn-info" @click="copyContent('after_clr_group_name')"><i class="las la-copy"></i></button></td>
                                                 </tr>
                                                 <tr>

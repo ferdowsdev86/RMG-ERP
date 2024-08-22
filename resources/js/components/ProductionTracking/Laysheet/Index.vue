@@ -925,6 +925,7 @@ export default {
             roll_loader:false,
             po_expand:false,
             intervalId: null,
+            keepAliveInterval:null,
             orderRolls:[],
             selectedOrderRolls:[],
             checkAll:false,
@@ -964,7 +965,9 @@ export default {
         }
     },
     mounted() {
+        this.startKeepAlive();
         this.getListData();
+
     },
 
     watch: {
@@ -1375,10 +1378,7 @@ export default {
                 this.orderRolls[rollIndex].remarks = null;
             }
         },
-        resetRollData()
-        {
 
-        },
         calculateRollUsedData(roll)
         {
             roll.used_qty = parseFloat(roll.qty) - (parseFloat(roll.remaining_qty||0)+parseFloat(roll.short_qty||0));
@@ -1737,6 +1737,23 @@ export default {
 
         },
 
+        startKeepAlive() {
+            // Send a request every 5 minutes (300000 ms) to keep the session alive
+            this.keepAliveInterval = setInterval(() => {
+                axios.post('/production/keep-alive')
+                .then(response => {
+                    console.log('Session kept alive:', response.data);
+                })
+                .catch(error => {
+                    console.error('Error keeping session alive:', error);
+                });
+            }, 300000); // 5 minutes
+        },
+
+    },
+    beforeDestroy() {
+        // Clear the interval when the component is destroyed to avoid memory leaks
+        clearInterval(this.keepAliveInterval);
     }
 }
 </script>

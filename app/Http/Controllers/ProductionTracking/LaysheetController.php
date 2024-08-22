@@ -292,7 +292,7 @@ class LaysheetController extends Controller
         ->join('mr_order_entry as o','si.order_id','o.order_id')
         ->selectRaw("si.roll as roll_no,f.shade,f.shrinkage_group,COALESCE(si.laysheet_remaining_qty,si.qty) as qty,null as lay,
         null as used_qty,null as remaining_qty,null as short_qty,null as remarks,o.order_code,o.order_id")
-        ->whereIn('si.order_id',$request->order_ids)
+        ->whereIn('s.ref_order_id',$request->order_ids)
         // ->where('sr.laysheet_status','<>',1)
         ->where(function($q) use ($clr){
             $q->where('c.clr_name','LIKE',"%{$clr->clr_name}%")

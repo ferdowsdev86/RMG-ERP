@@ -55,7 +55,7 @@ class LaysheetController extends Controller
         l.marker_length, l.lay_length_yds, l.lay_length_inch, l.lay_length, l.consumption,
         l.total_fabric_qty, l.total_lay, l.total_fabric_used_qty, l.total_fabric_remaining_qty,
         l.total_fabric_short_qty, l.pattern_group, l.sg_group, l.status, l.created_by,l.causer_id,c.name as creator,
-        cc.name as approver,l.parimeter,l.total_cut_qty,l.total_fabric_cutting_qty,cpms.st_total_plies,l.parimeter,cpms.lock_status")
+        cc.name as approver,l.parimeter,l.total_cut_qty,l.total_fabric_cutting_qty,cpms.st_total_plies,l.parimeter,cpms.lock_status,l.shade_type,l.remarks")
         ->when(auth()->user()->can('Laysheet Approve') && !auth()->user()->hasRole('Super Admin'),function($q){
             $q->where('l.notified_ids','LIKE',"%".auth()->user()->id."%");
         })
@@ -311,6 +311,7 @@ class LaysheetController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
+            // dd($request->all());
             $cut_plan   = CutPlanMaster::find($request->cpm_id);
             $orders     = DB::table('mr_order_entry')->whereIn('order_id',collect($cut_plan->order_data)->pluck('order_id')->unique()->values()->all())->pluck('prod_unit')->toArray();
             $unit_id    = collect($orders)->first();
@@ -321,15 +322,41 @@ class LaysheetController extends Controller
             $cutPlanMarker->update();
             $marker_no=['A','B','C','D','E','F','G','H','I','J','K','L','M', 'N', 'O', 'P', 'Q','R','S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'];
             $shrinkage_group = array_column($request->rolls, 'shrinkage_group');
-            $shades = collect($request->rolls)->sortByDesc('shade')->groupBy('shade')->map(function($q,$shade){
-                return (Object)[
-                    "shade_no"=> $shade,
-                    "shade_qty"=> collect($q)->sum('lay'),
+
+            $currentShade = '';
+            $totalLay = 0;
+            $shades = [];
+            $rolls = $request->rolls;
+            if($request->shade_type == 2)
+            {
+                $rolls = array_reverse($request->rolls);
+            }
+
+            foreach ($rolls as $item) {
+                if ($item['shade'] !== $currentShade) {
+                    if ($currentShade !== '') {
+                        $shades[] = [
+                            'shade_no' => $currentShade,
+                            'shade_qty' => $totalLay,
+                            "shade_remarks"=> null,
+                            "initial_status"=> 0,
+                            "initial_sizes"=> []
+                        ];
+                    }
+                    $currentShade = $item['shade'];
+                    $totalLay = 0;
+                }
+                $totalLay += $item['lay'];
+            }
+            if ($currentShade !== '') {
+                $shades[] = [
+                    'shade' => $currentShade,
+                    'total_lay' => $totalLay,
                     "shade_remarks"=> null,
                     "initial_status"=> 0,
                     "initial_sizes"=> []
                 ];
-            })->values()->all();
+            }
 
             $markerTotalLaysheet = Laysheet::where('cp_marker_id',$request->cp_marker_id)->count();
             $markerStatemtnData = [
@@ -340,6 +367,7 @@ class LaysheetController extends Controller
                 'shades' => json_encode($shades),
                 'st_total_plies' => $request->total_lay,
                 'st_date' => $request->laysheet_date,
+                'st_cut_date' => $request->laysheet_date,
                 'cut_marker_no' => $cutPlanMarker->cut_no.'#'.max($shrinkage_group),
                 'st_total_item_qty' => $cutPlanMarker->total_cut_qty * $request->total_lay,
                 'st_marker_cw' => $request->marker_width,

@@ -47,7 +47,8 @@
                                                 <b style="text-transform: uppercase;font-size: 16px;">
                                                     {{ item.hr_unit_name }}<br>
                                                     Laysheet Information Report
-                                                </b>
+                                                </b><br>
+                                                <b style="border: 2px solid black;padding: 0px 15px; border-radius: 5px;">{{ parseInt(item.shade_type) === 1 ? 'TWILL' : 'COT' }}</b>
                                             </td>
                                             <td colspan="2" class="text-right"><img :src="logo_src+item.hr_unit_logo" style="width: 80px;"></td>
                                         </tr>
@@ -127,7 +128,7 @@
                                             <th></th>
                                         </tr>
                                         <tr v-if="Object.values(markerData.inseams).length > 0">
-                                            <th colspan="2" class="text-right sticky-head" ><b>Inseam</b></th>
+                                            <th colspan="2" class="text-right sticky-head"><b>Inseam</b></th>
                                             <th v-for="(inseam,i) in markerData.inseams" :key="i"
                                                 :colspan="inseam.colspan" class="text-center sticky-head">
                                                 {{ inseam.group_no }}</th>
@@ -139,12 +140,15 @@
                                             <th></th>
                                         </tr>
                                         <tr>
-                                            <th colspan="2" class="text-right sticky-head1"><b>Size</b></th>
+                                            <th colspan="2" class="text-right sticky-head1"><b> <i
+                                                            style="font-size: 18px;margin-right: 32px;" class="fa"
+                                                            @click="po_show = !po_show"
+                                                            :class="po_show ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Size</b></th>
                                             <th v-for="(size,i) in markerData.sizes" :key="i"
-                                                class="text-center sticky-head1">{{ size.size_no }}</th>
+                                                class="text-center sticky-head1"> {{ size.size_no }}</th>
                                             <th class="text-center"><b>Total</b></th>
                                         </tr>
-                                        <template v-if="Object.values(markerData.po_sizes).length > 0">
+                                        <template v-if="Object.values(markerData.po_sizes).length > 0 && po_show">
                                             <tr v-for="(item,i) in Object.values(markerData.po_sizes)" :key="i"
                                                 class="drag-handle" style="cursor:grabbing;">
                                                 <td class="text-center">{{ i+1 }}</td>
@@ -252,6 +256,10 @@
                                             <td style="width: 20%;">{{ laysheetTime(item.start_time) }}</td>
                                             <td style="width: 20%;">{{ laysheetTime(item.end_time) }}</td>
                                         </tr>
+                                        <tr><td colspan="4" style="border-left:1px solid white;border-bottom:1px solid white;">
+
+                                            <b>Remarks:</b>{{ item.remarks }}
+                                        </td></tr>
                                     </tbody>
                                 </table>
 
@@ -273,6 +281,7 @@ export default {
         return {
             loading:false,
             po_expand:false,
+            po_show:false,
             viewData:{},
             markerData:{},
             logo_src:window.location.origin

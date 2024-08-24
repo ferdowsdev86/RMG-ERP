@@ -149,13 +149,13 @@
                                                                         class="las la-cog icon-action action-icon-group"></i>
                                                                 </a>
                                                                 <div class="dropdown-menu dropdown-button-menu">
-                                                                    <a v-if="!([1,2]).includes(parseInt(row.status)) || parseInt(row.lock_status) !== 1"
+                                                                    <!-- <a v-if="!([1,2]).includes(parseInt(row.status)) || parseInt(row.lock_status) !== 1"
                                                                         type="button"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="editItem(row,options.responseData.indexOf(row))"><i
                                                                             class="ace-icon fa fa-pencil bigger-120 text-primary"></i>
                                                                         <span class="text-black">Edit</span>
-                                                                    </a>
+                                                                    </a> -->
                                                                     <a type="button"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="viewItem(row)"><i
@@ -432,13 +432,24 @@
                                                     class="text-danger">{{ errors.sg_group[0] }}</small>
                                             </div>
                                         </div>
-                                        <div class="col-md-2 col-lg-2 pr-0 pt-0">
+                                        <div class="col-md-2 col-lg-1 pr-0 pt-0">
                                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="parimeter"
                                                     v-model="fields.parimeter" autocomplete="off" />
                                                 <label for="parimeter">Parimeter</label>
                                                 <small v-if="errors.parimeter"
                                                     class="text-danger">{{ errors.parimeter[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2 col-lg-1 pr-0 pt-0">
+                                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                                <div class="custom-input-div">
+                                                    <input type="radio" id="shade_type_1"
+                                                    v-model="fields.shade_type" autocomplete="off" value="1" /> Twill
+                                                    <input type="radio" id="shade_type_2" class="ml-3"
+                                                    v-model="fields.shade_type" autocomplete="off" value="2" /> Cot
+                                                </div>
+                                                <label for="parimeter">Type</label>
                                             </div>
                                         </div>
 
@@ -471,14 +482,17 @@
                                                         <th></th>
                                                     </tr>
                                                     <tr>
-                                                        <th colspan="2" class="text-right sticky-head1"><b>Size</b></th>
+                                                        <th colspan="2" class="text-right sticky-head1"><b><i
+                                                            style="font-size: 18px;margin-right: 32px;" class="fa"
+                                                            @click="po_show = !po_show"
+                                                            :class="po_show ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Size</b></th>
                                                         <th v-for="(size,i) in markerData.sizes" :key="i"
                                                             class="text-center sticky-head1">{{ size.size_no }}</th>
                                                         <th class="text-center"><b>Total</b></th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <template v-if="Object.values(markerData.po_sizes).length > 0">
+                                                    <template v-if="Object.values(markerData.po_sizes).length > 0 && po_show">
                                                         <tr v-for="(item,i) in Object.values(markerData.po_sizes)"
                                                             :key="i" class="drag-handle" style="cursor:grabbing;">
                                                             <td class="text-center">{{ i+1 }}</td>
@@ -635,6 +649,14 @@
                                                     </template>
                                                 </tbody>
                                             </table>
+                                        </div>
+
+                                        <div class="col-md-12 col-lg-12 pr-0 pt-4">
+                                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                                <textarea class="form-control" id="remarks"
+                                                    v-model="fields.remarks" autocomplete="off"></textarea>
+                                                <label for="remarks">Remarks</label>
+                                            </div>
                                         </div>
                                     </div>
 
@@ -924,6 +946,7 @@ export default {
             rolls:"",
             roll_loader:false,
             po_expand:false,
+            po_show:false,
             intervalId: null,
             keepAliveInterval:null,
             orderRolls:[],
@@ -1132,6 +1155,7 @@ export default {
         },
         resetForm()
         {
+            this.po_show= false;
             this.fields = {
                 id:"",
                 laysheet_date:this.attributes.current_date,
@@ -1163,6 +1187,8 @@ export default {
                 total_cut_qty:'',
                 total_fabric_cutting_qty:'',
                 marker_total_plies:'',
+                shade_type:1,
+                remarks:null,
                 rolls:[]
             };
             this.fields.start_time = moment().tz("Asia/Dhaka").format("hh:mm:ss A");
@@ -1584,6 +1610,7 @@ export default {
                 total_cut_qty:row.total_cut_qty,
                 total_fabric_cutting_qty:row.total_fabric_cutting_qty,
                 st_total_plies:row.st_total_plies,
+                shade_type:row.shade_type,
                 rolls:[]
             };
 

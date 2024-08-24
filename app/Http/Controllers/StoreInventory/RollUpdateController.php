@@ -286,10 +286,13 @@ class RollUpdateController extends Controller
 
             $roll = DB::table('mbm_store_inventory.st_inspection_fabric as f')
                         ->select(
+                            'g.challan_no', 'g.gate_in_code', 'f.gi_child_id',
                         'f.sup_roll_no', 'f.shrinkage_group', 'f.shade', 'f.roll_no', 'f.inv_width', 'f.act_width', 'f.lot_no', 'f.inv_yds', 'f.inv_mtr', 'f.act_yds', 'f.before_wash_width', 'f.before_wash_length', 'f.length_1', 'f.length_2', 'f.length_3', 'f.width_1', 'f.width_2', 'f.width_3', 'f.avg_length', 'f.avg_width', 'f.shrinkage_length', 'f.shrinkage_width',
                         DB::raw("CASE WHEN f.inspection_status = 0 THEN 'Not Complete' WHEN f.inspection_status = 1 THEN 'Complete' END as inspection_status"), 'f.clr_id', 'f.total_point', 'f.avg_point', 'f.fabric_length', 'f.inspection_date', 'f.total_first_pt', 'f.total_second_pt', 'f.total_third_pt', 'f.total_fourth_pt', 'f.stl_id', 'f.order_id', 'f.po_id', 'f.cutable_witdh', 'f.roll_no_year_month', 'f.roll_no_unique', 'f.inspection_entry_status', 'f.clr_name', 'f.reference_clr_id', 'f.reference_clr_code',
                         'f.avg_shrinkage_length', 'f.avg_shrinkage_width', 'f.binable', 'f.after_clr_group_id', 'f.after_clr_group_name', 'f.after_clr_group_code', 'f.art_id')
                         ->where('f.roll_no', $request->roll_no)
+                        ->leftJoin('mbm_store_inventory.st_inspection_master as m', 'm.id', 'f.inspection_id')
+                        ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', 'm.gi_id')
                         ->orderBy('f.roll_no', 'ASC')
                         ->first();
 

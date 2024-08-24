@@ -3609,7 +3609,7 @@ class InitialInventoryController extends Controller
                 foreach ($rolls as $roll) {
                     foreach (collect($roll)->toArray() as $rollInfo) {
                         $result = InspectionFabric::findOrFail($rollInfo['id'])
-                        ->update(collect($rollInfo)->except(['id','roll_no','barcode_status','cutable_width','result','shrinkage_group','shade','stl_no'])->merge(['cutable_witdh'=>$rollInfo['cutable_width']])->all());
+                        ->update(collect($rollInfo)->except(['id','roll_no','barcode_status','cutable_width','result','shrinkage_group','shade','stl_no', 'order', 'po', 'article'])->merge(['cutable_witdh'=>$rollInfo['cutable_width']])->all());
                         if($result)
                         {
                             $counter++;

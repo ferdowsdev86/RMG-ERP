@@ -153,7 +153,7 @@
                 </tr>
                 <tr>
                     <th>PLANED HOD</th>
-                    <td colspan="3">---</td>
+                    <td colspan="3">{{ !empty($orderData->order_delivery_date) ? $orderData->order_delivery_date : null }}</td>lsa_sheet
                 </tr>
             </table>
             <br>
@@ -218,9 +218,9 @@
                         $total_price = $po->po_qty * $selling_fob;
                     @endphp
                     <tr>
-                        <td>{{ !empty($po->remarks) ? $po->remarks : null }}</td>
+                        <td>{{ !empty($color->clr_name) ? $color->clr_name : null }}</td>
                         <td>{{ !empty($po->po_no) ? $po->po_no : null }}</td>
-                        <td> --- </td>
+                        <td>{{ !empty($style->prd_type_name) ? $style->prd_type_name : null }}</td>
                         <td class="text-right">{{ !empty($po->po_qty) ? $po->po_qty : null }}</td>
                         <td class="text-right">
                             USD {{ number_format($selling_fob, 2) }}

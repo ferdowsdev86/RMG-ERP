@@ -241,7 +241,7 @@ export default {
                     ],
                     new: true
                 },
-                
+                uriParams: ['unit_id', 'floor_id', 'opr_id'],
                 floors: [],
                 tableData: [],
                 largestNthHour: 0,
@@ -307,6 +307,7 @@ export default {
                 totalTargetQty: 0,
                 sync: false,
                 floorCount: 0,
+                paramFromUri: null,
             };
         },
         computed: {
@@ -556,9 +557,38 @@ export default {
                 } catch (error) {
                     console.log(error)
                 }
+            },
+            params: function () {
+                let fields = {
+                    unit_id: this.fields.unit_id,
+                    floor_id: this.fields.floor_id,
+                    opr_id: this.fields.opr_id
+                }
+
+                return $.param(fields);
+            },
+            currentUrl: function () {
+                return window.location.href.split("?")[0];
+            },
+            newFQDN: function () {
+                return new URL(`${this.currentUrl}?${this.params}`);
             }
         },
         created() {
+            let uriParamsInString = window.location.search.replace('?', '').split('&');
+            
+            let z = {};
+            uriParamsInString.map(x => {
+                let y = x.split("=");
+
+                z[y[0]] = parseInt(y[1]);
+                z['production_date'] = this.attributes.current_date;
+                z['new'] = true;
+            })
+
+            this.paramFromUri = z;
+            // console.log(this.paramFromUri)
+
             this.timerId();
             this.fields.production_date = this.attributes.current_date;
 
@@ -585,9 +615,30 @@ export default {
             if (this.tableData == undefined) {
                 this.tableData = [];
             }
+
+            if (this.paramFromUri != null) {
+                this.paramFromUri.columns = this.fields.columns;
+                this.fields = this.paramFromUri;
+
+                this.getFloors();
+            }
             // this.syncWithServer();
         },
+        watch: {
+            'fields.unit_id': function () {
+                this.updateUri();
+            },
+            'fields.floor_id': function () {
+                this.updateUri();
+            },
+            'fields.opr_id': function () {
+                this.updateUri();
+            }
+        },
         methods: {
+            updateUri() {
+                window.history.replaceState(window.history.state, '', this.newFQDN.href)
+            },
             syncWithServer() {
                 const intervalID = setInterval(syncWithServer, 2000);
 
@@ -1099,14 +1150,17 @@ export default {
             },
             getFloors() {
                 this.floors = [];
-                this.fields.floor_id = null;
+                if (this.paramFromUri == null) {
+                    this.fields.floor_id = null;
+                }
+                
                 let unit_id = this.fields.unit_id;
                 let production_date = this.fields.production_date;
                 let opr_id = this.fields.opr_id;
                 this.floors = [];
 
                 // this.loading = true;
-                if (unit_id !== null && production_date !== null) {
+                if (unit_id !== null && production_date !== null && opr_id != null) {
                     axios
                         .get(`${this.url}/production-tracking/date-wise-floors?unit_id=${unit_id}&production_date=${production_date}&operation=${opr_id}`)
                         .then((response) => {
@@ -1120,10 +1174,15 @@ export default {
                             {
                                 $.notify("Floor Data Empty", "error");
                             }else{
-                                if(typeof this.fields.unit_id !== 'undefined' && this.fields.unit_id !== ''){
+                                if(typeof this.fields.unit_id !== 'undefined' && this.fields.unit_id !== '' && this.paramFromUri == null) {
                                     this.fields.floor_id = "all";
                                     this.filter();
                                 }
+                            }
+                        })
+                        .then(() => {
+                            if (this.paramFromUri != null) { // if uri params found call the filter
+                                this.filter();
                             }
                         })
                         .catch((err) => {

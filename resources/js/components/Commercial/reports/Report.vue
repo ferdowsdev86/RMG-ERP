@@ -2271,6 +2271,8 @@
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>INCENTIVE (%)</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>PO NO</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>PO SHIPPED QTY</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>EX-FTY DATE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>EXPECTED DATE</b></td>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -2299,6 +2301,8 @@
                                                         <td  :rowspan="invoice.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ parseInt(invoice.pct) === 4 ? 4 : 1 }}</td>
                                                         <td style="white-space: nowrap;text-align:center;">{{ po.po_no }}</td>
                                                         <td style="white-space: nowrap;text-align:center;">{{ po.inv_qty }}</td>
+                                                        <td style="white-space: nowrap;text-align:center;">{{ po.po_ex_fty }}</td>
+                                                        <td style="white-space: nowrap;text-align:center;">{{ po.expected_dt }}</td>
                                                     </tr>
                                                 </template>
                                             </template>

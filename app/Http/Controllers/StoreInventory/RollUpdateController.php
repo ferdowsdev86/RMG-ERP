@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Services\Common\CommonService;
 use App\Exceptions\UserDisplayableException;
+use Illuminate\Pagination\LengthAwarePaginator;
 use App\Models\StoreInventory\WarehouseInventory;
 use App\Exports\StoreInventory\WarehouseInventoryReportExport;
 
@@ -284,19 +285,21 @@ class RollUpdateController extends Controller
                 throw new UserDisplayableException('Valid roll no required!');
             }
 
-            $roll = DB::table('mbm_store_inventory.st_inspection_fabric as f')
+            $rolls = DB::table('mbm_store_inventory.st_inspection_fabric as f')
                         ->select(
                             'g.challan_no', 'g.gate_in_code', 'f.gi_child_id',
                         'f.sup_roll_no', 'f.shrinkage_group', 'f.shade', 'f.roll_no', 'f.inv_width', 'f.act_width', 'f.lot_no', 'f.inv_yds', 'f.inv_mtr', 'f.act_yds', 'f.before_wash_width', 'f.before_wash_length', 'f.length_1', 'f.length_2', 'f.length_3', 'f.width_1', 'f.width_2', 'f.width_3', 'f.avg_length', 'f.avg_width', 'f.shrinkage_length', 'f.shrinkage_width',
                         DB::raw("CASE WHEN f.inspection_status = 0 THEN 'Not Complete' WHEN f.inspection_status = 1 THEN 'Complete' END as inspection_status"), 'f.clr_id', 'f.total_point', 'f.avg_point', 'f.fabric_length', 'f.inspection_date', 'f.total_first_pt', 'f.total_second_pt', 'f.total_third_pt', 'f.total_fourth_pt', 'f.stl_id', 'f.order_id', 'f.po_id', 'f.cutable_witdh', 'f.roll_no_year_month', 'f.roll_no_unique', 'f.inspection_entry_status', 'f.clr_name', 'f.reference_clr_id', 'f.reference_clr_code',
                         'f.avg_shrinkage_length', 'f.avg_shrinkage_width', 'f.binable', 'f.after_clr_group_id', 'f.after_clr_group_name', 'f.after_clr_group_code', 'f.art_id')
-                        ->where('f.roll_no', $request->roll_no)
+                        ->where('f.roll_no', 'LIKE', '%'.$request->roll_no.'%')
                         ->leftJoin('mbm_store_inventory.st_inspection_master as m', 'm.id', 'f.inspection_id')
                         ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', 'm.gi_id')
-                        ->orderBy('f.roll_no', 'ASC')
-                        ->first();
+                        ->orderBy('f.roll_no', 'DESC')
+                        ->get()->keyBy('roll_no');
+            
+            $rollNos = array_unique($rolls->pluck('roll_no')->toArray());
 
-            if (is_null($roll)) {
+            if ($rolls->count() == 0) {
                 throw new UserDisplayableException('No roll found');
             }
 
@@ -306,22 +309,48 @@ class RollUpdateController extends Controller
             $pos = collect(po_by_id())->keyBy('po_id');
             $articles = article_by_id();
 
-            $rollOnInventory = DB::table('mbm_store_inventory.st_inventory as i')->select('i.roll', 'i.qty', 'i.remaining_qty')->where('roll', $request->roll_no)->first();
+            $rollOnInventories = DB::table('mbm_store_inventory.st_inventory as i')
+                                    ->select('i.roll', 'i.qty', 'i.remaining_qty')
+                                    ->where('roll', 'LIKE', '%'.$request->roll_no.'%')
+                                    ->get()->keyBy('roll_no');
 
-            $roll->style = !is_null($roll->stl_id) && isset($styles[$roll->stl_id]) ? $styles[$roll->stl_id]['stl_no'] : 'N/a';
+            $rollNoInInventories = array_unique($rollOnInventories->pluck('roll')->toArray());
+            $rollNos = array_merge($rollNos, $rollNoInInventories);
+            unset($rollNoInInventories);
+           
+            $data = [];
+            $rolls->map(function ($roll) use (&$data, $rollOnInventories, $styles, $orders, $articles, $colors) {
+
+                $data[$roll->roll_no] = collect($roll)->toArray();
+
+                $data[$roll->roll_no]['style'] = !is_null($roll->stl_id) && isset($styles[$roll->stl_id]) ? $styles[$roll->stl_id]['stl_no'] : 'N/a';
+                $data[$roll->roll_no]['order'] = !is_null($roll->order_id) && isset($orders[$roll->order_id]) ? $orders[$roll->order_id]['order_code'] : 'N/a';
+                $data[$roll->roll_no]['article'] = !is_null($roll->art_id) 
+                                                        && isset($articles[$roll->art_id]) 
+                                                        ? $articles[$roll->art_id]->art_name : 'N/a';
+                $data[$roll->roll_no]['after_color_grp'] = !is_null($roll->after_clr_group_id) && isset($colors[$roll->after_clr_group_id]) ? $colors[$roll->after_clr_group_id]->clr_name . '(' . $colors[$roll->after_clr_group_id]->clr_addt_name . ')' : 'N/a';
+
+                $data[$roll->roll_no]['inv_qty'] = isset($rollOnInventories[$roll->roll_no]) ? $rollOnInventories[$roll->roll_no]->qty : 0;
+                $data[$roll->roll_no]['inv_remaining_qty'] = isset($rollOnInventories[$roll->roll_no]) ? $rollOnInventories[$roll->roll_no]->inv_remaining_qty : 0;
+            });
+            unset($rolls);
             
-            $roll->order = !is_null($roll->order_id) && isset($orders[$roll->order_id]) ? $orders[$roll->order_id]['order_code'] : 'N/a';
+            $page = $request->has('page') ? $request->page : 1;
+            $perPage = 14;
+            if ($request->has('per_page')) $perPage = $request->per_page;
+            
+            $offset = max(0, ($page - 1) * $perPage);
+            $resultArray = array_slice($data, $offset, $perPage);
+            $paginator = new LengthAwarePaginator($resultArray, count($data), $perPage, $page);
+            $paginator->setPath(url()->current());
+            $paginator->appends(['per_page' => $perPage]);
 
-            $roll->po = !is_null($roll->po_id) && isset($pos[$roll->po_id]) ? $pos[$roll->po_id]['po_no'] : 'N/a';
+            $data = [
+                'data' => extract_paginated_response($paginator->toArray()),
+                'prev_request' => $request->all()
+            ];
 
-            $roll->article = !is_null($roll->art_id) && isset($articles[$roll->art_id]) ? $articles[$roll->art_id]->art_name : 'N/a';
-
-            $roll->after_color_grp = isset($colors[$roll->after_clr_group_id]) ? $colors[$roll->after_clr_group_id]->clr_name . '(' . $colors[$roll->after_clr_group_id]->clr_addt_name . ')' : 'N/a';
-
-            $roll->inv_qty = !is_null($rollOnInventory) ? $rollOnInventory->qty : 0;
-            $roll->inv_remaining_qty = !is_null($rollOnInventory) ? $rollOnInventory->remaining_qty : 0;
-
-            return response(['message' => 'success', 'roll' => $roll, 'message' => 'Roll details found'], 200);
+            return response()->json($data); ;
         } catch (\Exception $ex) {
             return response()->json(['status' => 'error', 'message' => $ex->getMessage()], 400);
         }

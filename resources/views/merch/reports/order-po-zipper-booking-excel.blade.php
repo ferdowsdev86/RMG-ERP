@@ -36,11 +36,11 @@
             <td style="font-weight: bold; font-size:11px;border:1px solid black;"
                 colspan="4">{{ $bookingMaster[0]->scp_details??'' }}</td>
             @if ($buyer_id == 68)
-            <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"><b>MBM Required 
+            <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"><b>Required 
                 {{ $bookingDetails[0]->item_name??'' }}
                  Delivery Date:</b></td>
             <td style="font-weight: bold; font-size:11px;border:1px solid black;"
-                colspan="4">{{ date('d-M-y',strtotime('-49 days', strtotime($bookingMaster[0]->delivery_date??''))) }}</td>
+                colspan="4">{{ date('d-M-y',strtotime('+10 days', strtotime($bookingMaster[0]->delivery_date??''))) }}</td>
             @else
             <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"><b>Ex-Mil Date:</b></td>
             <td style="font-weight: bold; font-size:11px;border:1px solid black;"

@@ -89,7 +89,7 @@
                                                 <td class="text-center">
                                                     <p v-if="value.require_qty == 0 || value.stock == 0">-</p>
                                                     <div v-else class="info-box1 has-float-text">
-                                                        <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Roll" class="number fwb">{{ value.issue_stock }}</a>
+                                                        <a @click="onClickIssue(value, i, 'stock', 'issue_stock')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Roll" class="number fwb">{{ value.issue_stock }}</a>
                                                     </div>
                                                 </td>
                                                 <!-- <td class="table-warning">

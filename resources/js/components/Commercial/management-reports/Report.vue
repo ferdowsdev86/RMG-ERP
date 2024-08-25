@@ -1713,6 +1713,7 @@
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Value</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Ex-Fty Date</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Expected Date</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Status</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -1733,6 +1734,7 @@
                                                 <td style="border: 1px solid #dee2e6;text-align:right;">${{ parseFloat(po.value).toLocaleString('en-US') }}</td>
                                                 <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.po_ex_fty }}</td>
                                                 <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.expected_dt }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.status }}</td>
                                             </tr>
 
                                             <tr class="bg-primary text-white table-footer">
@@ -1740,7 +1742,7 @@
                                                 <th style="text-align:center;">{{parseFloat(resultData.total_qty).toLocaleString('en-US')}}</th>
                                                 <th></th>
                                                 <th style="text-align:right;">${{parseFloat(resultData.total_value).toLocaleString('en-US')}}</th>
-                                                <th colspan="2"></th>
+                                                <th colspan="3"></th>
                                             </tr>
                                         </tbody>
                                     </table>

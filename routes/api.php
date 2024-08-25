@@ -86,6 +86,11 @@ Route::get('users', 'Api\AuthController@index');
     Route::get('production-dashboard-buyer-wise-monthly-data', 'Production\DashboardController@productionMonthWiseBuyerProductionData');
     Route::get('shipment-date-wise-buyer-production-data', 'Production\DashboardController@shipmentDateWiseBuyerProductionData');
     Route::get('production-month-wise-weekly-data', 'Production\DashboardController@productionMonthWiseWeeklyData');
+    Route::post('hourly-production-status', 'ProductionTracking\HourlyProductionStatusController@getHourlyProductionData');
+    Route::get('date-wise-floors', 'Api\ProductionDashboardController@dateWiseFloors');
+    Route::get('line-by-unit', 'Api\ProductionDashboardController@lineByUnit');
+    Route::get('line-by-floor', 'Api\ProductionDashboardController@lineByFloor');
+    Route::get('hourly-production-report', 'Api\ProductionDashboardController@reportUnit');
 });
 
 

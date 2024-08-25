@@ -477,6 +477,8 @@ class ReportBuilderController extends Controller
                             <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>INCENTIVE (%)</b></td>
                             <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>PO NO</b></td>
                             <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>PO SHIPPED QTY</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>EX-FTY DATE</b></td>
+                            <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>EXPECTED DATE</b></td>
                         </tr>';
                     foreach ($result['data']['master'] as $chunk_invoice){
                         foreach ($chunk_invoice as $invoice){
@@ -503,6 +505,8 @@ class ReportBuilderController extends Controller
                                 <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". ($invoice['pct'] == 4 ? 4 : 1) ."</td>
                                 <td style='text-align:center;white-space: nowrap;border:1px solid black;'>".$invoice['po_list'][0]['po_no'] ."</td>
                                 <td style='text-align:center;white-space: nowrap;border:1px solid black;'>".$invoice['po_list'][0]['inv_qty'] ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>".$invoice['po_list'][0]['po_ex_fty'] ."</td>
+                                <td style='text-align:center;white-space: nowrap;border:1px solid black;'>".$invoice['po_list'][0]['expected_dt'] ."</td>
                             </tr>";
                             }else if($invoice['rowspan'] > 1)
                             {
@@ -511,7 +515,7 @@ class ReportBuilderController extends Controller
                                     if ($key == 0)
                                     {
                                         $output .= "<tr>
-                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;text-align:center;white-space: nowrap;border:1px solid black;'>". ($i++)."--".$invoice['rowspan']."</td>
+                                        <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;text-align:center;white-space: nowrap;border:1px solid black;'>". ($i++)."</td>
                                         <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['buyer'] ."</td>
                                         <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['bank'] ."</td>
                                         <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;text-align:center;white-space: nowrap;border:1px solid black;'>". $invoice['file_no'] ."</td>
@@ -531,11 +535,15 @@ class ReportBuilderController extends Controller
                                         <td rowspan='".$invoice['rowspan']."' style='vertical-align: top !important;white-space: nowrap;text-align:right;border:1px solid black;'>". ($invoice['pct'] == 4 ? 4 : 1) ."</td>
                                         <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['po_no'] ."</td>
                                         <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['inv_qty'] ."</td>
+                                        <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['po_ex_fty'] ."</td>
+                                        <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['expected_dt'] ."</td>
                                         </tr>";
                                     }else{
                                         $output .= "<tr>
                                         <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['po_no']."</td>
                                         <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['inv_qty']."</td>
+                                        <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['po_ex_fty']."</td>
+                                        <td style='text-align:center;white-space: nowrap;text-align:center;border:1px solid black;'>".$po['expected_dt']."</td>
                                         </tr>";
                                     }
 
@@ -560,6 +568,8 @@ class ReportBuilderController extends Controller
                                     <td style='text-align:center;white-space: nowrap;border:1px solid black;'>". Str::upper($invoice['rdt']) ."</td>
                                     <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". ($invoice['ram'] ?? 0) ."</td>
                                     <td style='text-align:right;white-space: nowrap;border:1px solid black;'>". ($invoice['pct'] == 4 ? 4 : 1) ."</td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'></td>
+                                    <td style='text-align:center;white-space: nowrap;border:1px solid black;'></td>
                                     <td style='text-align:center;white-space: nowrap;border:1px solid black;'></td>
                                     <td style='text-align:center;white-space: nowrap;border:1px solid black;'></td>
                                 </tr>";
@@ -2910,7 +2920,36 @@ class ReportBuilderController extends Controller
         ->join('mr_purchase_order as po','epo.mr_purchase_order_id','po.po_id')
         ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
         ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
-        ->select('po.po_no','po.po_qty','s.stl_no','epo.inv_qty', 'epo.value','epo.export_master_id')
+        ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
+        ->leftJoin('mr_country as des', 'po.po_delivery_country','des.cnt_id')
+        ->select('po.po_no','po.po_qty','s.stl_no','epo.inv_qty', 'epo.value','epo.export_master_id',DB::raw("(CASE WHEN mb.b_shortname = 'LEVIS' AND (
+            des.cnt_name = 'Turkey'
+            OR des.cnt_name = 'India'
+            OR des.cnt_name = 'Pakistan'
+            OR des.cnt_name = 'Brazil'
+            OR des.cnt_name = 'Egypt'
+            OR des.cnt_name = 'Lebanon'
+            OR des.cnt_name = 'Monaco'
+            OR des.cnt_name = 'China'
+            OR des.cnt_name = 'Algeria'
+            OR des.cnt_name = 'United Arab Emirates'
+            OR des.cnt_name = 'Saudi Arabia'
+            OR des.cnt_name = 'Guam'
+            OR des.cnt_name = 'Libya'
+            OR des.cnt_name = 'Singapore'
+            OR des.cnt_name = 'Vietnam'
+            OR des.cnt_name = 'Qatar'
+            OR des.cnt_name = 'Iraq') THEN DATE_ADD(po.po_ex_fty,INTERVAL 90 DAY)
+            WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
+            OR des.cnt_name = 'Taiwan'
+            OR des.cnt_name = 'India'
+            OR des.cnt_name = 'Philippines'
+            OR des.cnt_name = 'Serbia'
+            OR des.cnt_name = 'Peru'
+            OR des.cnt_name = 'Korea'
+            OR des.cnt_name = 'Canada'
+            ) THEN LAST_DAY(DATE_ADD(po.po_ex_fty,INTERVAL 63 DAY))
+            ELSE DATE_ADD(po.po_ex_fty, INTERVAL (10 + mb.ageing) DAY) END) as expected_dt"),'po.po_ex_fty')
         ->whereIn('epo.export_master_id',collect($exports)->pluck('id')->all())
         ->get()->groupBy('export_master_id');
 
@@ -2990,7 +3029,35 @@ class ReportBuilderController extends Controller
                 ->on('EXPORT01B.invno','inv.invno' )
                 ->on('EXPORT01B.invdt', 'inv.invdt');
             })
-            ->select('inv.invno','EXPORT01B.exqty AS inv_qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),DB::raw("COALESCE(EXPORT01B.br4,EXPORT01B.febric_code) as po_no")
+            ->select('inv.invno','EXPORT01B.exqty AS inv_qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),
+            DB::raw("COALESCE(EXPORT01B.br4,EXPORT01B.febric_code) as po_no"),DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+            OR EXPORT123_ERP_INT.dest = 'INDIA'
+            OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+            OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+            OR EXPORT123_ERP_INT.dest = 'EGYPT'
+            OR EXPORT123_ERP_INT.dest = 'LEBANON'
+            OR EXPORT123_ERP_INT.dest = 'MONACO'
+            OR EXPORT123_ERP_INT.dest = 'CHINA'
+            OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+            OR EXPORT123_ERP_INT.dest = 'UAE'
+            OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+            OR EXPORT123_ERP_INT.dest = 'GUAM'
+            OR EXPORT123_ERP_INT.dest = 'LYBIA'
+            OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+            OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+            OR EXPORT123_ERP_INT.dest = 'QATAR'
+            OR EXPORT123_ERP_INT.dest = 'IRAQ'
+            ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
+            WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+            OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+            OR EXPORT123_ERP_INT.dest = 'INDIA'
+            OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+            OR EXPORT123_ERP_INT.dest = 'SERBIA'
+            OR EXPORT123_ERP_INT.dest = 'PERU'
+            OR EXPORT123_ERP_INT.dest = 'KOREA'
+            OR EXPORT123_ERP_INT.dest = 'CANADA'
+            ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
+            ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),'EXPORT123_ERP_INT.ex_fty as po_ex_fty'
             )
             ->whereIn("EXPORT01B.invno",collect($oracle_invoices)->pluck('invoice_no')->all())
             ->get())->groupBy('invno');

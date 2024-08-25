@@ -187,6 +187,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             @endif
         </tr>
+        @if(strpos($export['orders'], ',') == false)
         <tr>
             <td style="font-size: large;">
                 <b>
@@ -199,6 +200,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                 </b>
             </td>
         </tr>
+        @endif
         <tr>
             <td style="font-size: large;">
                 <b>
@@ -348,6 +350,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             @endif
         </tr>
+        @if(strpos($export['orders'], ',') == false)
         <tr>
             <td style="font-size: large;">
                 <b>
@@ -360,6 +363,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                 </b>
             </td>
         </tr>
+        @endif
         <tr>
             <td style="font-size: large;">
                 <b>
@@ -507,6 +511,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             @endif
         </tr>
+        @if(strpos($export['orders'], ',') == false)
         <tr>
             <td style="font-size: large;">
                 <b>
@@ -519,6 +524,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                 </b>
             </td>
         </tr>
+        @endif
         <tr>
             <td style="font-size: large;">
                 <b>
@@ -664,6 +670,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             @endif
         </tr>
+        @if(strpos($export['orders'], ',') == false)
         <tr>
             <td style="font-size: large;">
                 <b>
@@ -676,6 +683,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                 </b>
             </td>
         </tr>
+        @endif
         <tr>
             <td style="font-size: large;">
                 <b>
@@ -818,6 +826,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             @endif
         </tr>
+        @if(strpos($export['orders'], ',') == false)
         <tr>
             <td style="font-size: large;">
                 <b>
@@ -830,6 +839,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                 </b>
             </td>
         </tr>
+        @endif
         <tr>
             <td style="font-size: large;">
                 <b>
@@ -944,6 +954,11 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <th rowspan="2" style="border:solid;background: #92CFFF; text-align: center; width: 50px;">
                 <b>Invoice roll no</b>
             </th>
+            @if(strpos($export['orders'], ',') != false)
+            <th rowspan="2" style="border:solid;background: #92CFFF; text-align: center; width: 50px;">
+                <b>Order</b>
+            </th>
+            @endif
             <th rowspan="2" style="border:solid;background: #92CFFF; text-align: center; width: 50px;">
                 <b>Mtr</b>
             </th>
@@ -1006,6 +1021,11 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <th style="border:solid;background: #92CFFF; text-align: center; width: 50px;">
                 <b>Invoice roll no</b>
             </th>
+            @if(strpos($export['orders'], ',') != false)
+            <th style="border:solid;background: #92CFFF; text-align: center; width: 50px;">
+                <b>Order</b>
+            </th>
+            @endif
             <th style="border:solid;background: #92CFFF; text-align: center; width: 50px;">
                 <b>Mtr</b>
             </th>
@@ -1066,6 +1086,11 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td style="border:solid; text-align: center; font-size: 20px;">
                 <b>{{ $row->sup_roll_no ?? '' }}</b>
             </td>
+            @if(strpos($export['orders'], ',') != false)
+            <td style="border:solid; text-align: center; font-size: 20px;">
+                <b>{{ $row->order_code ?? '' }}</b>
+            </td>
+            @endif
             <td style="border:solid; text-align: center; font-size: 20px;">
                 <b></b>
             </td>

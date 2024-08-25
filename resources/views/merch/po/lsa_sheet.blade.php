@@ -118,9 +118,12 @@
 </head>
 
 <body>
+    @php
+        $finalDestination = 'USA';
+    @endphp
     <!-- Header -->
     <div class="header">
-        <h2>APPAREL RESOURCE ASIA PTE. LTD.</h2>
+        <h3>APPAREL RESOURCE ASIA PTE. LTD.</h3>
     </div>
 
     <!-- Footer -->
@@ -142,31 +145,31 @@
                 </tbody>
             </table>
             <br>
-            <table class="table table-bordered details data-center" border="1" style="width:100%;">
+            <table class="table table-bordered details" border="1" style="width:100%;">
                 <tr>
-                    <th>PURCHASE ORDER NO</th>
-                    <td colspan="3">{{ !empty($po->po_no) ? $po->po_no : null }}</td>
+                    <th style="width:26%;text-align:left;padding-left:5px;">PURCHASE ORDER NO</th>
+                    <td style="width:74%;text-align:center;" colspan="3">{{ !empty($po->po_no) ? $po->po_no : null }}</td>
                 </tr>
                 <tr>
-                    <th>PO ISSUED DATE</th>
-                    <td colspan="3">{{ !empty($po->po_ex_fty) ? $po->po_ex_fty : null }}</td>
+                    <th style="text-align:left;padding-left:5px;">PO ISSUED DATE</th>
+                    <td colspan="3" style="text-align:center;">{{ !empty($po->release_date) ? date('Y-m-d', strtotime($po->release_date)) : '---' }}</td>
                 </tr>
                 <tr>
-                    <th>PLANED HOD</th>
-                    <td colspan="3">{{ !empty($orderData->order_delivery_date) ? $orderData->order_delivery_date : null }}</td>lsa_sheet
+                    <th style="text-align:left;padding-left:5px;">PLANED HOD</th>
+                    <td colspan="3" style="text-align:center;">{{ !empty($po->po_ex_fty) ? $po->po_ex_fty : null }}</td>lsa_sheet
                 </tr>
             </table>
             <br>
-            <table class="table-bordered details data-center" border="1" style="width:100%;">
+            <table class="table-bordered details" border="1" style="width:100%;">
                 <tr>
-                    <th>BUYER</th>
-                    <td style="text-align: center;">
+                    <th style="width:26%;text-align:left;padding-left:5px;">BUYER</th>
+                    <td style="width:74%;text-align: center;">
                         APPAREL RESOURCE ASIA PTE. LTD.<br>
                         168 ROBINSON ROAD # 18-02, CAPITAL TOWER SINGAPORE (068912)
                     </td>
                 </tr>
                 <tr>
-                    <th>SELLER</th>
+                    <th style="text-align:left;padding-left:5px;">SELLER</th>
                     <td style="text-align: center;">
                         {{ !empty($orderData->unit_name) ? $orderData->unit_name : null }}<br>
                         {{ !empty($orderData->hr_unit_address) ? $orderData->hr_unit_address : null }}
@@ -176,40 +179,76 @@
             <br>
             <table class="table-bordered details data-center" border="1" style="width:100%;">
                 <tr>
-                    <th>FINAL DESTINATION</th>
-                    <td style="text-align: center;">{{ !empty($country->cnt_name) ? $country->cnt_name : null }}</td>
-                </tr>
-                <tr>
-                    <th>NOTIFY PARTY</th>
-                    <td style="text-align: center;">
-                        LEVI STRAUSS & CO.<br>
-                        1155 BATTERY STREET,<br>
-                        SAN FRANCISCO, CA 94111, USA
+                    <th style="width:26%;text-align:left;padding-left:5px;">FINAL DESTINATION</th>  
+                    <td style="width:74%;text-align: center;" id="final-destination">
+                        @php
+                            // Define the address array
+                            $address = [
+                                "USA" => "LEVI STRAUSS & CO. (LEVI'S PLAZA) 1155 BATTERY STREET SAN FRANCISCO, CA 94111, USA",
+                                "CANADA" => "LEVI STRAUSS & CO. (CANADA) INC. 90 CLAIREVILLE DRIVE ETOBICOKE ON CANADA M9W 5Y1",
+                                "MEXICO" => "LEVI STRAUSS DE MEXICO S.A. DE C. V. JAIME BALMES NO. 8 OFICINA 502 COL.LOS MORALES POLANCO, DELEGACION MIGUEL HIDALGO,C.P.11510,MEXICO,D.F.",
+                                "BRAZIL" => "LEVI STRAUSS DO BRASIL IND COM LTDA AVENIDA PORTUGAL ,400,GALPOES 5B E 6B-ITAQUL ITAPEVI/SP-BRAZIL",
+                                "CHILE" => "LEVI STRAUSS CHILE LIMITADA BADAJOZ 45 EDIFICIO BADAJOZ, OFICINA 1101 CONJUNTO FUNDADORES COMUNA DE LAS CONDES, SANTIAGO DE CHILE",
+                                "BOLIVIA" => "LEVI STRAUSS BOLIVIA SRL EDIF. AMBASSADOR BUSINESS CENTER, PISO 18, AV. SAN MARTÍN Nº 155, EQUIPETROL, SANTA CRUZ, BOLIVIA",
+                                "PERU" => "LS BATWING PERU SRL RUC: 20605214038 AV. SANTA CRUZ NRO. 515, MIRAFLORES LIMA - PERU",
+                                "COLOMBIA" => "COL OTM S.A.S NIT: 900.451.936 - 8 EXPOFARO S.A.S NIT. 800.080.027-2APOYO LOGISTICO ZF SAS NIT: 901.080.526-2ZONA FRANCA RIO NEGRO BOD 174 ANTIOQUIA - COLOMBIA / CARGA EN OTM",
+                                "ARGENTINA" => "LEURU S.A AV. DEL LIBERTADOR 6350 PISO 10 CP 1428 CIUDAD AUTÓNOMA DE BUENOS AIRES ARGENTINA",
+                                "URUGUAY" => "MARTEX S.A. MARCELINO SOSA 2416 MONTEVIDEO- CP 11800 URUGUAY",
+                                "PANAMA" => "INTERNATIONAL APPAREL CORP. MANZANA 50,ANENIDA 6 CON CALLE 4,LOCAL #5 FRANCE FIELD,ZONA LIBRE DE COLON REP DE PANAMA",
+                                "VENEZUELA" => "NIUZAI ZONA LIBRE, S.A. INTERPLAZA, LOCAL 9, SEGUNDO PISO,CALLE A FRANCE FIELD, ZONA LIBRE DE COLONDIAGONAL A LA ADMINISTRACION."
+                            ];
+
+                            // Retrieve the country name
+                            $countryName = strtolower($country->cnt_name);
+
+                            // Variables to hold matched values
+                            $notifyParty = '';
+
+                            // Find the matching country and address in the array
+                            foreach ($address as $country => $countryAddress) {
+                                if (stripos($countryAddress, $countryName) !== false) {
+                                    $finalDestination = $country;
+                                    $notifyParty = $countryAddress;
+                                    break;
+                                }
+                            }
+
+                            // If no match is found, set notifyParty to the default 'USA' address
+                            if (empty($notifyParty)) {
+                                $notifyParty = $address['USA'];
+                            }
+                        @endphp
+                        {{ $finalDestination }}
                     </td>
                 </tr>
                 <tr>
-                    <th>ULTIMATE BUYER</th>
+                    <th style="text-align:left;padding-left:5px;">NOTIFY PARTY</th>
+                    <td style="text-align: center;" id="notify-party">
+                        @php echo $notifyParty; @endphp
+                    </td>
+                </tr>
+                <tr>
+                    <th style="text-align:left;padding-left:5px;">ULTIMATE BUYER</th>
                     <td colspan="3" style="text-align: center;">
                         LEVI STRAUSS & CO.<br>
-                        1155 BATTERY STREET,<br>
-                        SAN FRANCISCO, CA 94111, USA
+                        1155 BATTERY STREET, SAN FRANCISCO, CA 94111, USA
                     </td>
                 </tr>
                 <tr>
-                    <th>TERMS OF SALE</th>
-                    <td style="text-align: center;">EXW</td>
+                    <th style="text-align:left;padding-left:5px;">TERMS OF SALE</th>
+                    <td style="text-align: center;">{{ !empty($po->inco_term) ? $po->inco_term : null }}</td>
                 </tr>
             </table>
             <br>
             <table class="table-bordered data-center" border="1" style="width:100%;">
                 <thead>
                     <tr>
-                        <th>MATERIAL</th>
-                        <th>PO NO</th>
-                        <th>DESCRIPTION</th>
-                        <th>QTY/PCS</th>
-                        <th>UNIT PRICE</th>
-                        <th>TOTAL PRICE</th>
+                        <th style="width:15%">MATERIAL</th>
+                        <th style="width:10%">PO NO</th>
+                        <th style="width:40%">DESCRIPTION</th>
+                        <th style="width:10%">QTY/PCS</th>
+                        <th style="width:15%">UNIT PRICE</th>
+                        <th style="width:20%">TOTAL PRICE</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -220,7 +259,7 @@
                     <tr>
                         <td>{{ !empty($color->clr_name) ? $color->clr_name : null }}</td>
                         <td>{{ !empty($po->po_no) ? $po->po_no : null }}</td>
-                        <td>{{ !empty($style->prd_type_name) ? $style->prd_type_name : null }}</td>
+                        <td>{{ !empty($style->gender) ? $style->gender : null }} {{ !empty($bom->construction) ? html_entity_decode($bom->construction, ENT_QUOTES) : null }} {{ !empty($style->prd_type_name) ? $style->prd_type_name : null }}</td>
                         <td class="text-right">{{ !empty($po->po_qty) ? $po->po_qty : null }}</td>
                         <td class="text-right">
                             USD {{ number_format($selling_fob, 2) }}
@@ -239,13 +278,15 @@
             <div class="terms" style="width:100%;">
                 <table border="1" class="table table-bordered" style="width:100%;">
                     <tr>
-                        <td style="align-content: center;">
-                            <center><b>ADDITIONAL CONDITION</b></center>
+                        <td style="width:26%;align-content: center;text-align:left;">
+                            <b>ADDITIONAL CONDITION</b>
                         </td>
-                        <td>
+                        <td style="width:74%;">
                             <p>* Buyer will accept within 5% of ordered quantity</p>
                             <p>* Buyer will take title & risk of loss at the factory door</p>
-                            <p>* These goods must be sent directly to the United States</p>
+                            @if($finalDestination == 'USA')
+                                <p>* These goods must be sent directly to the United States</p>
+                            @endif
                             <p>* Production terms will be full garment</p>
                         </td>
                     </tr>

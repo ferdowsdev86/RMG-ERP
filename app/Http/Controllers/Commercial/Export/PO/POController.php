@@ -97,6 +97,7 @@ class POController extends Controller
                 'a.priority_flag',
                 'a.re_cycle_flag',
                 'a.request_status',
+                'b.lsa_status',
                 'g.cm',
                 'g.buyer_fob as fob',
                 'c.stl_smv as smv',

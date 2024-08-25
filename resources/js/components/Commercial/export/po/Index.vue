@@ -381,7 +381,28 @@
                                                     "
                                                     ><i
                                                         class="ace-icon fa fa-download bigger-120"
-                                                        title="Download File"
+                                                        title="Download Buyer PO"
+                                                    ></i
+                                                ></a>
+                                                <a
+                                                    :href="
+                                                        item.lsa_status == 'LSA'
+                                                            ? '/merch/po-sheet/' +
+                                                              item.po_id
+                                                            : '#'
+                                                    "
+                                                    v-tooltip="'Download LSA PO'"
+                                                    type="button"
+                                                    target="_blank"
+                                                    class="btn btn-xs text-white article-update"
+                                                    :class="
+                                                        item.lsa_status == 'LSA'
+                                                            ? 'btn-warning'
+                                                            : 'btn-secondary'
+                                                    "
+                                                    ><i
+                                                        class="ace-icon fa fa-download bigger-120"
+                                                        title="Download LSA PO"
                                                     ></i
                                                 ></a>
                                                 <a
@@ -611,6 +632,50 @@ export default {
         };
     },
     props: ["attributes"],
+    directives: {
+    tooltip: {
+      bind(el, binding) {
+        // Create a tooltip element
+        const tooltip = document.createElement('div');
+        tooltip.className = 'custom-tooltip';
+        tooltip.textContent = binding.value;
+        
+        // Set the initial styles for the tooltip
+        tooltip.style.position = 'absolute';
+        tooltip.style.backgroundColor = '#333';
+        tooltip.style.color = '#fff';
+        tooltip.style.padding = '5px 10px';
+        tooltip.style.borderRadius = '4px';
+        tooltip.style.fontSize = '12px';
+        tooltip.style.whiteSpace = 'nowrap';
+        tooltip.style.opacity = '0';
+        tooltip.style.transition = 'opacity 0.3s';
+        tooltip.style.pointerEvents = 'none';
+
+        // Append the tooltip to the body
+        document.body.appendChild(tooltip);
+
+        // Position the tooltip on mouseover
+        el.addEventListener('mouseenter', (event) => {
+          tooltip.style.opacity = '1';
+          const rect = el.getBoundingClientRect();
+          tooltip.style.top = `${rect.top - tooltip.offsetHeight - 5}px`;
+          tooltip.style.left = `${rect.left + (rect.width / 2) - (tooltip.offsetWidth / 2)}px`;
+        });
+
+        // Hide the tooltip on mouseout
+        el.addEventListener('mouseleave', () => {
+          tooltip.style.opacity = '0';
+        });
+
+        // Clean up on unbind
+        el._tooltip = tooltip;
+      },
+      unbind(el) {
+        document.body.removeChild(el._tooltip);
+      }
+    }
+  },
     created() {
         this.units = this.attributes.unit_list;
     },
@@ -730,5 +795,9 @@ export default {
 }
 .c-table td{
     white-space:nowrap;
+}
+.custom-tooltip {
+  position: absolute;
+  z-index: 1000;
 }
 </style>

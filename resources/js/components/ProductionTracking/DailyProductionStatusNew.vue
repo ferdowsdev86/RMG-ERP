@@ -389,14 +389,6 @@
                 return total;
             },
             floorWiseTotalPlan(floorData) {
-                console.log('__START__')
-                floorData.map(f => {
-                    if (f.floor_name == '2nd FLOOR-B' && f.line_name == '12') {
-                        console.table(Object.assign({}, f))
-                        console.log(f.line_name + ' - ' + f.plan_target);
-                    }
-                })
-                console.log('__END__')
                 return Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.plan_target) && value.plan_target != null && value.plan_target != "" ? value.plan_target : 0), 0);
             },
             grandTotalPlan() {

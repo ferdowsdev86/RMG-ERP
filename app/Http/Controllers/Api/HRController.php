@@ -32,14 +32,16 @@ class HRController extends Controller
     }
     
     public function lineChange(Request $request) {
-        // return response()->json($request->all());
         $page = $request->input('page', 1);
         $limit = $request->input('limit', 10);
 
         $query = DB::table('cuttingedgedb.hr_att_line_device as m')
-            ->select('m.id', 'b.as_pic as image', 'b.as_name as name', 'b.as_gender as gender', 'l.hr_line_name as line', 'm.in_time', 'm.out_time', 'm.updated_by', 'm.in_date')
+            ->select('m.id', 'b.as_pic as image', 'b.as_name as name', 'b.as_gender as gender', 'b.as_line_id', 'l.hr_line_name as line', 'm.in_time', 'm.out_time', 'm.updated_by', 'm.in_date')
             ->leftJoin('hr_as_basic_info AS b', 'b.as_id', 'm.as_id')
             ->leftJoin('hr_line AS l', 'l.hr_line_id', '=', 'b.as_line_id')
+            ->when(!empty($request->line), function($q) use ($request){
+                return $q->where('b.as_line_id', $request->line);
+            })
             ->where('m.in_date', $request->date)
             ->where('b.as_unit_id', $request->unit)
             ->whereNull('m.out_time');

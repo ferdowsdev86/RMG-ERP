@@ -18,6 +18,7 @@ use App\Models\PmsModels\Purchase\PurchaseOrderItem;
 use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
 use App\Models\PmsModels\Purchase\PurchaseOrderRequisition;
 use App\Models\PmsModels\InventoryModels\InventoryActionControl;
+use App\Models\PmsModels\PurchaseOrderAmend;
 
 class GRNController extends Controller
 {
@@ -310,15 +311,32 @@ class GRNController extends Controller
         ]);
 
         if($request->type == "in"){
-            $order = PurchaseOrder::where([['reference_no', $request->po_reference],['is_service','<>',1]])
+            $order = PurchaseOrder::with('amends')->where([['reference_no', $request->po_reference],['is_service','<>',1]])
             ->first();
             if(isset($order->id)){
-                if($order->is_send == 'yes')
+                if(!$order->amends->isEmpty())
                 {
-                    return redirect('pms/grn/grn-list/create/'.$order->id);
+                    $last_amend = collect($order->amends)->sortByDesc('amend_no')->first();
+                    if($last_amend->lock_status == 1 && $last_amend->approval_status == 5)
+                    {
+                        if($last_amend->gate_in_status != 2)
+                        {
+                            return redirect('pms/grn/grn-list/create/'.$order->id);
+                        }else{
+                            return $this->backWithError('The purchase last amend '.$last_amend->amend_no.' gate in fully complete');
+                        }
+                    }else{
+                        return $this->backWithError('The purchase last amend '.$last_amend->amend_no.' not approved');
+                    }
                 }else{
-                    return $this->backWithError('The purchase has not yet been sent for gate entry. Please contact the responsible person to ensure it is dispatched!');
+                    if($order->is_send == 'yes')
+                    {
+                        return redirect('pms/grn/grn-list/create/'.$order->id);
+                    }else{
+                        return $this->backWithError('The purchase has not yet been sent for gate entry. Please contact the responsible person to ensure it is dispatched!');
+                    }
                 }
+
             }
             return $this->backWithError('Purchase order not found!');
         }else{
@@ -338,31 +356,57 @@ class GRNController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function create($id)
-    {   
+    {
         try{
 
-            $purchaseOrder = PurchaseOrder::with([
-                'Unit',
-                'relPurchaseOrderItems.relReceiveProduct',
-                'relPurchaseOrderItems.relMaterial',
-                'relPurchaseOrderItems.relProduct.category.category',
-                'relPurchaseOrderItems.relProduct.productUnit',
-                'relPurchaseOrderItems.relProduct.attributes.attributeOption.attribute',
-                'relQuotation.relSuppliers',
-                'purchaseOrderRequisitions'
-            ])
+            $po = PurchaseOrder::with('amends')->findOrFail($id);
+
+            if($po->project_id && !$po->amends->isEmpty())
+            {
+                $last_amend = collect($po->amends)->sortByDesc('amend_no')->first();
+                if($last_amend->lock_status != 1 && $last_amend->approval_status != 5)
+                {
+                    return $this->backWithError("No Available Data Found!");
+                }
+                $purchaseOrder = PurchaseOrder::with([
+                    'Unit','relGoodReceiveNote',
+                    'relPurchaseOrderItems.relReceiveProduct',
+                    'relPurchaseOrderItems.relMaterial',
+                    'relPurchaseOrderItems.relProduct.category.category',
+                    'relPurchaseOrderItems.relProduct.productUnit',
+                    'relPurchaseOrderItems.relProduct.attributes.attributeOption.attribute',
+                    'relQuotation.relSuppliers',
+                    'purchaseOrderRequisitions','amends'
+                ])->findOrFail($id);
+            }else{
+                $last_amend = [];
+                if($po->is_send != 'yes' && !in_array($po->send_to_gate_in,[1,3]))
+                {
+                    return $this->backWithError("No Available Data Found!");
+                }
+                $purchaseOrder = PurchaseOrder::with([
+                    'Unit','relGoodReceiveNote',
+                    'relPurchaseOrderItems.relReceiveProduct',
+                    'relPurchaseOrderItems.relMaterial',
+                    'relPurchaseOrderItems.relProduct.category.category',
+                    'relPurchaseOrderItems.relProduct.productUnit',
+                    'relPurchaseOrderItems.relProduct.attributes.attributeOption.attribute',
+                    'relQuotation.relSuppliers',
+                    'purchaseOrderRequisitions','amends'
+                ])->findOrFail($id);
+            }
             // ->whereHas('purchaseOrderRequisitions.requisition.requisitionItems.product', function($query){
             //     return $query->where('is_service', 0);
             // })
             // ->orWhereHas('purchaseOrderRequisitions.requisition.requisitionItems.material', function($query){
             //     return $query->where('is_service', 0);
             // })
-            ->where([
-                'id' => $id,
-                'is_send' => 'yes'
-            ])
-            ->whereIn('send_to_gate_in',[1,2])
-            ->first();
+            // ->where([
+            //     'id' => $id,
+            //     'is_send' => 'yes'
+            // ])
+            // ->whereIn('send_to_gate_in',[1,2])
+            // ->first();
 
             if(!isset($purchaseOrder->id)){
                 return $this->backWithError("No Available Data Found!");
@@ -375,11 +419,21 @@ class GRNController extends Controller
 
             $requisition = Requisition::with('requisitionItems')->find( $purchaseOrder->purchaseOrderRequisitions[0]['requisition_id']);
             if (count($purchaseOrder->relGoodReceiveNote)>0){
+                if($last_amend)
+                {
+                    $grnQty = $purchaseOrder->relPurchaseOrderItems->where('po_amend_id',$last_amend->id)->each(function ($item,$i)use($purchaseOrder,$last_amend){
+                        $purchaseOrder->relGoodReceiveNote->where('po_amend_id',$last_amend->id)->each(function ($grnItem, $k)use($item){
+                            $item['grn_qty']+= $grnItem->relGoodsReceivedItems->where('product_id',$item->product_id)->sum('qty') > 0 ? $grnItem->relGoodsReceivedItems->where('product_id',$item->product_id)->sum('qty') : $grnItem->relGoodsReceivedItems->where('product_id',$item->product_id)->sum('challan_qty');
+                        });
+                    });
+                }else{
                     $grnQty = $purchaseOrder->relPurchaseOrderItems->each(function ($item,$i)use($purchaseOrder){
                         $purchaseOrder->relGoodReceiveNote->each(function ($grnItem, $k)use($item){
                             $item['grn_qty']+= $grnItem->relGoodsReceivedItems->where('product_id',$item->product_id)->sum('qty') > 0 ? $grnItem->relGoodsReceivedItems->where('product_id',$item->product_id)->sum('qty') : $grnItem->relGoodsReceivedItems->where('product_id',$item->product_id)->sum('challan_qty');
                         });
                     });
+                }
+
             }
 
             //return $purchaseOrder;
@@ -419,7 +473,7 @@ class GRNController extends Controller
             ];
             $prefix = 'GATE-IN-'.date('y', strtotime(date('Y-m-d'))).'-'.(str_replace(array_keys($replacements), array_values($replacements), $purchaseOrder->Unit->hr_unit_short_name)).'-';
 
-            return view('pms.backend.pages.grn.create',compact('title','purchaseOrder','prefix', 'gateOuts','requisition'));
+            return view('pms.backend.pages.grn.create',compact('title','purchaseOrder','prefix', 'gateOuts','requisition','last_amend'));
 
         }catch(Throwable $th){
             return $this->backWithError($th->getMessage());
@@ -442,7 +496,7 @@ class GRNController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
-    {   
+    {
         if(DB::table('pms.goods_received_notes')->where('purchase_order_id', $request->purchase_order_id)->where('challan', $request->challan)->exists()){
             return $this->backWithWarning('Challan no already in use for this order, try again with different challan no.');
         }
@@ -516,10 +570,12 @@ class GRNController extends Controller
             $discount = collect($goodsReceiveItems)->sum('discount');
             $vat = collect($goodsReceiveItems)->sum('vat');
             $gross_price = collect($goodsReceiveItems)->sum('total_amount');
+
             // dd($goodsReceiveItems,$total_price,$discount,$vat,$gross_price);
             $goodsReceivedNote=GoodsReceivedNote::create(
                 [
                     'purchase_order_id'=>$request->purchase_order_id,
+                    'po_amend_id' => isset($request->po_amend_id) ? $request->po_amend_id : null,
                     'reference_no'=>$refNo,
                     'grn_reference_no'=>$grnReferenceNo,
                     'challan'=>$request->challan,
@@ -563,6 +619,16 @@ class GRNController extends Controller
             }
 
             GoodsReceivedItem::insert($goodsReceiveItems);
+
+            if($request->po_amend_id)
+            {
+                $amend_product_gate_in_qty = DB::table('pms.goods_received_items as gri')
+                ->join('pms.goods_received_notes as grn','gri.goods_received_note_id','grn.id')
+                ->where('grn.po_amend_id',$request->po_amend_id)
+                ->sum('gri.challan_qty');
+                $po_amend = PurchaseOrderAmend::with('products')->findOrFail($request->po_amend_id);
+                $po_amend->update(['gate_in_status' =>  $amend_product_gate_in_qty == collect($po_amend->products)->sum('qty') ? 2 : 1]);
+            }
 
             if(isset($request->replace_qty) && is_array($request->replace_qty) && count($request->replace_qty) > 0){
                 foreach($request->replace_qty as $purchase_return_id => $replace_qty){

@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Models\PmsModels\Grn\GoodsReceivedNote;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\PmsModels\Purchase\PurchaseOrderEntry;
+use App\Models\PmsModels\PurchaseOrderAmend;
 
 class BillingMasterController extends BaseController
 {
@@ -43,9 +44,16 @@ class BillingMasterController extends BaseController
 
     public function bill_po_list()
     {
-        $regularPurchase = PurchaseOrder::whereHas('relGoodReceiveNote')->with('relQuotation.relSuppliers')->where([['bill_status','<>',1],['is_send','yes']])->get();
-        $servicePurchase = PurchaseOrder::with(['relQuotation.relSuppliers'])->where([['bill_status','<>',1],['is_send','yes'],['type',2]])->get();
-        $purchaseOrders  = collect($regularPurchase)->merge($servicePurchase);
+
+        $regularPurchase = PurchaseOrder::whereHas('relGoodReceiveNote')->whereDoesntHave('amends')->with('relQuotation.relSuppliers')->where([['bill_status','<>',1],['is_send','yes']])->get();
+        $servicePurchase = PurchaseOrder::with(['relQuotation.relSuppliers'])->whereDoesntHave('amends')->where([['bill_status','<>',1],['is_send','yes'],['type',2]])->get();
+        $amendPurchase = PurchaseOrder::whereHas('last_locked_amend',function($q){
+            $q->where([['bill_status','<>',1],['grn_status',1],['lock_status',1]]);
+        })->with(['relQuotation.relSuppliers','last_locked_amend' => function($q) {
+            $q->where([['bill_status', '<>', 1], ['grn_status', 1],['lock_status',1]]);
+        }])->get();
+        // dd($amendPurchase);
+        $purchaseOrders  = collect($regularPurchase)->merge($servicePurchase)->merge($amendPurchase);
         return response()->json($purchaseOrders);
     }
 
@@ -132,7 +140,7 @@ class BillingMasterController extends BaseController
                 $row[] = '<a href="javascript:void(0)" onclick="billDetails('.$value->id.')"  class="font-weight-bold text-success font-weight-bold">'.$value->bill_no.'</a>';
                 $row[] = $value->bill_date ? date('d-M-y', strtotime($value->bill_date)) : '';
                 $row[] =  '<a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" class="font-weight-bold text-primary"
-                data-src="'.route('pms.purchase.order-list.show',$value->po_id).'">'.optional($value->purchase_order)->reference_no.'</a>';
+                data-src="'.url('/pms/purchase/order-list/'.$value->po_id.'/show').($value->po_amend_id ? '?amend_id='.$value->po_amend_id : '').'">'.optional($value->purchase_order)->reference_no.($value->po_amend_id ? ' Amend-'.optional($value->po_amend)->amend_no : '').'</a>';
                 $row[] = (isset($value->purchase_order->relQuotation->relSuppliers->name) ? $value->purchase_order->relQuotation->relSuppliers->name . ' (' . $value->purchase_order->relQuotation->relSuppliers->code . ')' : '');
                 $row[] = $value->purchase_order->gross_price;
                 $row[] = poAdvance($value->po_id)['advance'];
@@ -265,8 +273,9 @@ class BillingMasterController extends BaseController
         }
     }
 
-    public function grn_list(int $po_id)
+    public function grn_list(int $po_id, Request $request)
     {
+
         $data['status'] = 'error';
         $purchaseOrder = PurchaseOrder::with('relPurchaseOrderItems.relProduct.category')->find($po_id);
         if($purchaseOrder->type == 2)
@@ -274,7 +283,9 @@ class BillingMasterController extends BaseController
             $data['status'] = 'success';
             $data['po'] = $purchaseOrder;
         }else{
-             $grn_list = GoodsReceivedNote::where([['purchase_order_id',$po_id],['bill_status','<>',1]])->get();
+             $grn_list = GoodsReceivedNote::when(isset($request->amend_id) && !empty($request->amend_id),function($q) use($request){
+                $q->where('po_amend_id',$request->amend_id);
+             })->where([['purchase_order_id',$po_id],['bill_status','<>',1]])->get();
             if(!$grn_list->isEmpty())
             {
                 $data['status'] = 'success';
@@ -287,6 +298,7 @@ class BillingMasterController extends BaseController
 
     public function store(Request $request)
     {
+        // dd($request->all());
         $data['status'] = 'error';
         $rules = [
             'bill_no'  => "required",
@@ -330,23 +342,47 @@ class BillingMasterController extends BaseController
                 {
                     if(isset($request->grn_id) && count($request->grn_id) > 0)
                     {
+                        $po_amend_ids = [];
                         foreach ($request->grn_id as $grn_id) {
                             $billing_child = BillingChild::create(['bm_id' => $billing_master->id,'grn_id' => $grn_id]);
                             if($billing_child)
                             {
-                                GoodsReceivedNote::find($grn_id)->update(['bill_status'=>1]);
+                                $grn = GoodsReceivedNote::find($grn_id);
+                                $po_amend_ids[] = $grn->po_amend_id;
+                                $grn->update(['bill_status'=>1]);
                             }
                         }
-                        $po_bills_grn = DB::table('pms.billing_master as bm')
-                        ->join('pms.billing_child as bc','bm.id','bc.bm_id')
-                        ->where('bm.po_id',$billing_master->po_id)
-                        ->pluck('bc.grn_id')->toArray();
+                        if(count($po_amend_ids) > 0)
+                        {
+                            $po_amend_id = $po_amend_ids[0];
+                            $total_bill_grn_qty = DB::table('pms.goods_received_items as gri')
+                            ->join('pms.goods_received_notes as grn','gri.goods_received_note_id','grn.id')
+                            ->where('grn.po_amend_id',$po_amend_id)
+                            ->sum('qty');
 
-                        $total_bill_grn_qty = DB::table('pms.goods_received_items as gri')
-                        ->join('pms.goods_received_notes as grn','gri.goods_received_note_id','grn.id')
-                        ->whereIn('grn.id',$po_bills_grn)
-                        ->sum('qty');
-                        $purchase_order->bill_status = $purchase_order->relPurchaseOrderItems->sum('qty') == $total_bill_grn_qty ? 1 : 0;
+                            $po_amend_products_qty = DB::table('pms.purchase_order_items as poi')
+                            ->join('pms.purchase_order_amends as poa','poi.po_amend_id','poa.id')
+                            ->where('poi.po_amend_id',$po_amend_id)
+                            ->sum('qty');
+                            $po_amend = PurchaseOrderAmend::find($po_amend_id);
+                            $po_amend->bill_status = $po_amend_products_qty == $total_bill_grn_qty ? 1 : 0;
+                            $po_amend->save();
+
+                            $billing_master->po_amend_id = $po_amend_id;
+                            $billing_master->save();
+                        }else{
+                            $po_bills_grn = DB::table('pms.billing_master as bm')
+                            ->join('pms.billing_child as bc','bm.id','bc.bm_id')
+                            ->where('bm.po_id',$billing_master->po_id)
+                            ->pluck('bc.grn_id')->toArray();
+
+                            $total_bill_grn_qty = DB::table('pms.goods_received_items as gri')
+                            ->join('pms.goods_received_notes as grn','gri.goods_received_note_id','grn.id')
+                            ->whereIn('grn.id',$po_bills_grn)
+                            ->sum('qty');
+                            $purchase_order->bill_status = $purchase_order->relPurchaseOrderItems->sum('qty') == $total_bill_grn_qty ? 1 : 0;
+                        }
+
                     }
                 }else{
                     $purchase_order->bill_status = 1;
@@ -368,7 +404,7 @@ class BillingMasterController extends BaseController
     public function billDetails(int $id)
     {
         $bill = $this->model->with(['bill_grn.relGoodsReceivedItems','purchase_order.unit','purchase_order.relPurchaseOrderItems.relProduct.category',
-        'purchase_order.purchaseOrderRequisitions.requisition','supplier','creator','auditor','auditor_head'])->find($id);
+        'purchase_order.purchaseOrderRequisitions.requisition','supplier','creator','auditor','auditor_head','po_amend'])->find($id);
         return view('pms.backend.pages.billing.bill-details',compact('bill'))->render();
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Pms\Purchase;
 
+use App\Http\Controllers\BaseController;
 use DB;
 use App\User;
 use PDF, DataTables;
@@ -30,10 +31,16 @@ use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\PmsModels\Purchase\PurchaseOrderItem;
 use App\Models\PmsModels\Rfp\RequestProposalDetails;
 use App\Models\PmsModels\Purchase\PurchaseOrderRequisition;
+use App\Models\PmsModels\PurchaseOrderAmend;
 use App\Models\PmsModels\Rfp\RequestProposalDefineSupplier;
 
-class PurchaseController extends Controller
+class PurchaseController extends BaseController
 {
+
+    public function __construct(PurchaseOrderAmend $poAmend)
+    {
+        $this->model = $poAmend;
+    }
     public function headerColumns($value='')
     {
         return array(
@@ -46,6 +53,7 @@ class PurchaseController extends Controller
             ['total_price', 'total_price', 'text-right'],
             ['vat', 'vat', 'text-right'],
             ['gross_price', 'gross_price', 'text-right'],
+            ['amend_no', 'amend_no', 'text-right'],
             ['actions', 'actions', 'text-center','width:15%']
         );
     }
@@ -60,7 +68,7 @@ class PurchaseController extends Controller
                 'relQuotation.exchangeRate.currency',
                 'relPoAttachment',
                 'relSupplierPayments',
-                'relPurchaseOrderItems','project'
+                'relPurchaseOrderItems','project','amends'
             ])
             ->whereHas('relQuotation', function($query){
                 return $query->whereNotIn('type',['direct-purchase']);
@@ -119,10 +127,20 @@ class PurchaseController extends Controller
                 ->addColumn('quotation_ref_no', function($values){
                     return isset($values->relQuotation->reference_no)?$values->relQuotation->reference_no:'';
                 })
+
                 ->filterColumn('quotation_ref_no', function ($query, $keyword) {
                     return $query->whereHas('relQuotation', function ($query) use($keyword) {
                         $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
                     });
+                })
+                ->addColumn('amend_no', function($values){
+                    $last_amend = '';
+                    if(!$values->amends->isEmpty())
+                    {
+                        $amend = collect($values->amends)->where('lock_status',1)->sortByDesc('id');
+                        $last_amend = $amend->count() > 0 ? $amend->first()->amend_no : null;
+                    }
+                    return $last_amend;
                 })
                 ->orderColumn('quotation_ref_no', function ($query, $order) {
                     return pleaseSortMe($query, $order, Quotations::select('quotations.reference_no')
@@ -142,23 +160,27 @@ class PurchaseController extends Controller
                 ->addColumn('actions', function($values) use($options){
                     $actions = '';
 
-                    if($values->relGoodReceiveNote->count()==0){
-                        if($values->is_send=='no')
+                    if($values->is_closed == 0){
+                        if($values->relGoodReceiveNote->count()==0 && $values->is_send=='no' && $values->has_amend == 0)
                         {
                             $actions .=' <a target="_blank" href="'.url('pms/purchase/edit',$values->id).'"  title="Purchase Order Edit" class="btn btn-xs btn-success m-1"><i class="fa fa-edit"></i></a>';
                         }
+                        if($values->project_id)
+                        {
+                            $actions .=' <a target="_blank" href="'.url('pms/purchase/amend',$values->id).'"  title="Purchase Order Amend" class="btn btn-xs btn-dark m-1"><i class="fa fa-plus-circle"></i></a>';
+                        }else{
+                            if($options['send-po-to-supplier']){
+                                if ($values->is_send=='no') {
+                                    $actions .= '<a data-src="'. route('pms.purchase.send.po.to.supplier', $values->id) .'" class="btn btn-xs btn-primary m-1" title="Send Purchase Order To Gate In" onclick="poActions($(this))"><i class="las la-paper-plane"></i></a>';
 
-
-                        if($options['send-po-to-supplier']){
-                            if ($values->is_send=='no') {
-                                $actions .= '<a data-src="'. route('pms.purchase.send.po.to.supplier', $values->id) .'" class="btn btn-xs btn-primary m-1" title="Send Purchase Order To Supplier" onclick="poActions($(this))"><i class="las la-paper-plane"></i></a>';
-
-                            }else{
-                                $actions .= '<a class="btn btn-xs btn-success m-1" title="Purchase Order Already Sent To Supplier"><i class="las la-check-circle"></i></a>';
+                                }else{
+                                    $actions .= '<a class="btn btn-xs btn-success m-1" title="Purchase Order Already Sent To Supplier"><i class="las la-check-circle"></i></a>';
+                                }
                             }
                         }
 
-                        if($options['po-cancel'] && $values->is_send=='no'){
+
+                        if($options['po-cancel'] && $values->is_send=='no' && $values->relGoodReceiveNote->count()==0){
                             $actions .= '<a data-src="'.route('pms.purchase.cancel.po', $values->id).'" class="btn btn-xs btn-danger deletePo m-1" title="Cancel Purchase Order" onclick="poActions($(this))"><i class="las la-times-circle"></i></a>';
                         }
 
@@ -191,6 +213,211 @@ class PurchaseController extends Controller
         }
     }
 
+    public function amend($id)
+    {
+        $data["title"] = "PO Amend";
+        $purchaseOrder = PurchaseOrder::with([
+            'Unit',
+            'relPurchaseOrderItems.relProduct.category.category',
+            'relPurchaseOrderItems.relProduct.attributes.attributeOption.attribute',
+            'relQuotation.relSuppliers',
+            'purchaseOrderRequisitions','amends','project'
+        ])->findOrFail($id);
+
+        $amends = [];
+
+        if($purchaseOrder->amends->isEmpty())
+        {
+            $amends[] = (Object)[
+                'id' => null,
+                'po_id' => $id,
+                'amend_no' => 0,
+                'lock_status' => 0,
+                'total_price' => $purchaseOrder->total_price,
+                'discount_percentage' => $purchaseOrder->discount_percentage,
+                'discount' => $purchaseOrder->discount,
+                'vat_percentage' => $purchaseOrder->vat_percentage,
+                'vat' => $purchaseOrder->vat,
+                'gross_price' => $purchaseOrder->gross_price,
+                'amend_date' => date('Y-m-d',strtotime($purchaseOrder->po_date)),
+                'approval_status' => 0,
+                'products' => collect($purchaseOrder->relPurchaseOrderItems)->map(function($q) use ($id) {
+                    return (Object)[
+                        'id' => $q->id,
+                        'po_amend_id' => null,
+                        'po_id' => $id,
+                        'product_id' => $q->product_id,
+                        'product_unit_id' => $q->relProduct->product_unit_id,
+                        'product_name' => $q->relProduct->name.(getProductAttributesFaster($q->relProduct)),
+                        'unit_price' => $q->unit_price,
+                        'qty' => $q->qty,
+                        'sub_total_price' => $q->sub_total_price,
+                        'discount_percentage' => $q->discount_percentage,
+                        'discount' => $q->discount,
+                        'vat_percentage' => $q->vat_percentage,
+                        'vat' => $q->vat,
+                        'total_price' => $q->total_price,
+                        'inventory_account_id' => $q->inventory_account_id,
+                        'cwip_asset_account_id' => $q->cwip_asset_account_id,
+                        'coa_type' => $q->coa_type,
+                    ];
+                })->values()->all()
+            ];
+        }else{
+            $amend_product = collect($purchaseOrder->relPurchaseOrderItems)->groupBy('po_amend_id');
+            foreach ($purchaseOrder->amends as $key => $value) {
+                $amends[] = (Object)[
+                    'id' => $value->id,
+                    'po_id' => $id,
+                    'amend_no' => $value->amend_no,
+                    'lock_status' => $value->lock_status,
+                    'total_price' => $value->total_price,
+                    'discount_percentage' => $value->discount_percentage,
+                    'discount' => $value->discount,
+                    'vat_percentage' => $value->vat_percentage,
+                    'vat' => $value->vat,
+                    'gross_price' => $value->gross_price,
+                    'amend_date' => $value->amend_date,
+                    'approval_status' => $value->approval_status,
+                    'products' => collect($amend_product[$value->id])->map(function($q) use ($id) {
+                        return (Object)[
+                            'id' => $q->id,
+                            'po_amend_id' => $q->po_amend_id,
+                            'po_id' => $id,
+                            'product_id' => $q->product_id,
+                            'product_unit_id' => $q->relProduct->product_unit_id,
+                            'product_name' => $q->relProduct->name.(getProductAttributesFaster($q->relProduct)),
+                            'unit_price' => $q->unit_price,
+                            'qty' => $q->qty,
+                            'sub_total_price' => $q->sub_total_price,
+                            'discount_percentage' => $q->discount_percentage,
+                            'discount' => $q->discount,
+                            'vat_percentage' => $q->vat_percentage,
+                            'vat' => $q->vat,
+                            'total_price' => $q->total_price,
+                            'inventory_account_id' => $q->inventory_account_id,
+                            'cwip_asset_account_id' => $q->cwip_asset_account_id,
+                            'coa_type' => $q->coa_type,
+                        ];
+                    })->values()->all()
+                ];
+            }
+        }
+
+        $data['purchase_order'] = $purchaseOrder;
+        $data['purchase_order_amends'] = $amends;
+        $data['uoms'] = DB::table('pms.product_units')->pluck('unit_name','id')->toArray();
+
+        return view('pms.backend.pages.purchase.amend', compact('data'));
+
+    }
+
+    public function amendUpdate(Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $old_amends = PurchaseOrderAmend::where('po_id',$request->id)->pluck('id')->toArray();
+            $new_amends = collect($request->amends)->pluck('id')->all();
+            $removed_amends = array_diff($old_amends,$new_amends);
+            $first_amend = array_key_first($request->amends);
+            $last_amend = array_key_last($request->amends);
+            foreach ($request->amends as $key => $amend) {
+                $flag = false;
+                if(!empty($amend['id']))
+                {
+                    $po_amend = PurchaseOrderAmend::findOrFail($amend['id']);
+                    if($po_amend->lock_status != 1)
+                    {
+                        $po_amend->update(collect($amend)->only([
+                            "po_id","amend_no","total_price","discount_percentage",
+                            "discount","vat_percentage","vat", "gross_price","amend_date"
+                        ])->merge(["lock_status" => $po_amend->lock_status != 1 ?  ($request->type == 2 ? 1 : 0) : $po_amend->lock_status,'updated_by' => auth()->user()->id])->all());
+                    }else{
+                        $flag = true;
+                    }
+                }else{
+                    $po_amend = PurchaseOrderAmend::create(collect($amend)->only([
+                        "po_id","amend_no","total_price","discount_percentage",
+                        "discount","vat_percentage","vat", "gross_price","amend_date"
+                    ])->merge(["lock_status" => $request->type == 2 ? 1 : 0,'created_by' => auth()->user()->id])->all());
+                }
+                if($first_amend == $key)
+                {
+                    PurchaseOrderItem::where('po_id',$request->id)->whereNull('po_amend_id')->update(['po_amend_id' => $po_amend->id]);
+                    // $po_amend->approval_status = 5;
+                    // $po_amend->save();
+                }
+
+                if(!$flag && $po_amend)
+                {
+                    if($last_amend == $key && $po_amend->lock_status == 1 && $po_amend->approval_status == 0)
+                    {
+                        $users = User::permission('PO Amend HOD Approve')->get();
+                        if(!$users->isEmpty())
+                        {
+                            $history = [];
+                            $history[] = (Object)[
+                                'status' => '1',
+                                'name' => auth()->user()->name.' ('.auth()->user()->associate_id.')',
+                                'message' => 'Sent to approve',
+                                'remarks' => '',
+                                'notified' => implode(', ',collect($users)->pluck('name')->all()),
+                                'date' => date('d-M-Y h:i:s A')
+                            ];
+                            $po_amend->hod_notifier = implode(',',collect($users)->pluck('id')->all());
+                            $po_amend->approval_status = 1;
+                            $po_amend->history = $history;
+                            $po_amend->save();
+                        }
+
+                    }
+                    $amend_old_products = PurchaseOrderItem::where('po_amend_id',$po_amend->id)->pluck('id')->toArray();
+                    $amend_new_products = collect($amend['products'])->pluck('id')->all();
+                    $removed_amend_products = array_diff($amend_old_products,$amend_new_products);
+                    foreach ($amend['products'] as $product) {
+                        if(!empty($product['product_id']))
+                        {
+                            $po_amend_item = PurchaseOrderItem::where(['product_id'=>$product['product_id'],'po_amend_id' => $po_amend->id])->first();
+                            if($po_amend_item)
+                            {
+                                $po_amend_item->update(collect($product)->only([
+                                    "po_id","product_id","unit_price","qty","sub_total_price","discount_percentage",
+                                    "discount","vat_percentage","vat","total_price","inventory_account_id","cwip_asset_account_id","coa_type"
+                                ])->merge(["po_amend_id" =>$po_amend->id])->all());
+                            }else{
+                                PurchaseOrderItem::create(collect($product)->only([
+                                    "po_id","product_id","unit_price","qty","sub_total_price","discount_percentage",
+                                    "discount","vat_percentage","vat","total_price","inventory_account_id","cwip_asset_account_id","coa_type"
+                                ])->merge(["po_amend_id" =>$po_amend->id])->all());
+                            }
+                        }
+
+                    }
+                    if(count($removed_amend_products) > 0)
+                    {
+                        PurchaseOrderItem::whereIn('id',$removed_amend_products)->delete();
+                    }
+
+
+                }
+
+            }
+
+            if(count($removed_amends) > 0)
+            {
+                PurchaseOrderAmend::whereIn('id',$removed_amends)->delete();
+            }
+            $data['status'] = 'success';
+            $data['message'] = 'Saved successfully';
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
     public function edit($id)
     {
         $data["title"] = "PO Edit";
@@ -209,7 +436,6 @@ class PurchaseController extends Controller
         $data['users'] = User::with('employee.department')->get();
         $data['requisition'] = Requisition::with('requisitionItems')->find($data['purchaseOrder']->purchaseOrderRequisitions[0]['requisition_id']);
         $data['chartOfAccountsOptions'] = chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers());
-
         return view('pms.backend.pages.purchase.edit', $data);
 
     }
@@ -347,11 +573,12 @@ class PurchaseController extends Controller
         }
     }
 
-    public function show($id)
+    public function show($id,Request $request)
     {
         $response = [];
 
         try{
+            $amend_id = isset($request->amend_id) ? $request->amend_id : null;
             $modal = PurchaseOrder::with([
                 'relQuotation.relSuppliers.SupplierRatings',
                 'relQuotation.exchangeRate.currency',
@@ -360,7 +587,7 @@ class PurchaseController extends Controller
                 'relPurchaseOrderItems.relProduct.productUnit',
                 'relPurchaseOrderItems.relProduct.attributes.attributeOption.attribute',
                 'purchaseOrderRequisitions',
-                'creator'
+                'creator','amends'
             ])->findOrFail($id);
             $requisition = Requisition::with('requisitionItems')->find($modal->purchaseOrderRequisitions[0]['requisition_id']);
 
@@ -369,13 +596,15 @@ class PurchaseController extends Controller
             $exchangeRate = exchangeRate($modal->relQuotation->exchangeRate, $systemCurrency->id);
             $same = ($systemCurrency->id == $modal->relQuotation->exchangeRate->currency_id ? true : false);
             if ($modal) {
+
                 $body = View::make('pms.backend.pages.purchase.show',[
                     'purchaseOrder' => $modal,
                     'systemCurrency' => $systemCurrency,
                     'currency' => $currency,
                     'exchangeRate' => $exchangeRate,
                     'same' => $same,
-                    'requisition' => $requisition
+                    'requisition' => $requisition,
+                    'amend_id' => $amend_id
                 ]);
 
                 if (request()->has('view')) {
@@ -925,4 +1154,138 @@ class PurchaseController extends Controller
         }
         return back();
     }
+
+    public function amend_list()
+    {
+        if(auth()->user()->can('PO Amend Approve'))
+        {
+            $title = "PO Amend Approval List";
+            return view('pms.backend.pages.purchase.amend-approve-list',compact('title'));
+        }
+    }
+
+    public function amend_list_data(Request $request)
+    {
+        if($request->ajax()){
+            if (!empty($request->po_no)) {
+                $this->model->setPoNo($request->po_no);
+            }
+            if (!empty($request->amend_no)) {
+                $this->model->setAmendNo($request->amend_no);
+            }
+
+            $this->set_datatable_default_properties($request);//set datatable default properties
+            $list = $this->model->getDatatableList();//get table data
+            $data = [];
+            $no = $request->input('start');
+            foreach ($list as $value) {
+                $action = '';
+                $no++;
+                $row = [];
+
+                if(!auth()->user()->hasRole('Super Admin') && auth()->user()->can('PO Amend Management Approve') && $value->approval_status == 4)
+                {
+                    $row[] = '<div class="custom-control custom-checkbox">
+                        <input type="checkbox" value="'.($value->id).'"
+                        class="custom-control-input select_data" data-index="'.$no.'" onchange="select_single_item()" id="checkbox'.$value->id.'">
+                        <label class="custom-control-label" for="checkbox'.$value->id.'"></label>
+                    </div>';
+                }elseif(!auth()->user()->hasRole('Super Admin') && auth()->user()->can('PO Amend HOD Approve') && $value->approval_status == 1){
+                        $row[] = '<div class="custom-control custom-checkbox">
+                                    <input type="checkbox" value="'.($value->id).'"
+                                    class="custom-control-input select_data" data-index="'.$no.'" onchange="select_single_item()" id="checkbox'.$value->id.'">
+                                    <label class="custom-control-label" for="checkbox'.$value->id.'"></label>
+                                </div>';
+                }elseif(auth()->user()->hasRole('Super Admin')){
+                    $row[] = '<div class="custom-control custom-checkbox">
+                    <input type="checkbox" value="'.($value->id).'"
+                    class="custom-control-input select_data" data-index="'.$no.'" onchange="select_single_item()" id="checkbox'.$value->id.'">
+                    <label class="custom-control-label" for="checkbox'.$value->id.'"></label>
+                </div>';
+                }else{
+                    $row[] = '';
+                }
+
+
+                $row[] = $no;
+                $row[] = optional($value->po->unit)->hr_unit_short_name;
+                $row[] =  '<a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" class="font-weight-bold text-primary"
+                data-src="'.url('/pms/purchase/order-list/'.$value->po_id.'/show?amend_id='.$value->id).'">'.optional($value->po)->reference_no.'</a>';
+                $row[] = optional($value->po->project)->name;
+                $row[] = $value->amend_no;
+                $row[] = $value->amend_date ? date('d-M-y', strtotime($value->amend_date)) : '';
+                $row[] = $value->gross_price;
+                $row[] = optional($value->creator)->name;
+                // $row[] = $value->hod_approved_by ? optional($value->hod)->name :  '';
+                // $row[] = $value->mngmt_approved_by ? optional($value->management)->name :  '';
+                $data[] = $row;
+            }
+            return $this->datatable_draw($request->input('draw'),$this->model->count_all(),
+            $this->model->count_filtered(), $data);
+        }
+    }
+
+    public function updateStatus(Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $total_bill = count($request->ids);
+            $updated_bill = 0;
+            $amends = PurchaseOrderAmend::whereIn('id',$request->ids)->get();
+
+            foreach ($amends as $amend) {
+                $history = $amend->history;
+                if(auth()->user()->can('PO Amend Management Approve'))
+                {
+                    $approval_status = $request->approval_status == 1 ? 5 : 6;
+                    $history[] = (Object)[
+                        'status' => $approval_status,
+                        'name' => auth()->user()->name.' ('.auth()->user()->associate_id.')',
+                        'message' => $approval_status == 5 ? 'Approved by Management' : 'Rejected by Management',
+                        'remarks' => '',
+                        'notified' => '',
+                        'date' => date('d-M-Y h:i:s A')
+                    ];
+                    $updateArray = ['approval_status' => $approval_status,'hod_approved_by'=>auth()->user()->id,'hod_approved_date'=> date('d-M-Y h:i:s'),'history'=>json_encode($history),'gate_in_status' => 2];
+                }elseif(!auth()->user()->hasRole('Super Admin') && auth()->user()->can('PO Amend HOD Approve'))
+                {
+                    $approval_status = $request->approval_status == 1 ? 2 : 3;
+                    $users = User::permission('PO Amend HOD Approve')->get();
+                    if(!$users->isEmpty())
+                    {
+                        $history[] = (Object)[
+                            'status' => $approval_status,
+                            'name' => auth()->user()->name.' ('.auth()->user()->associate_id.')',
+                            'message' => $approval_status == 2 ? 'Sent to management approve' : 'Rejected by HOD',
+                            'remarks' => '',
+                            'notified' => $approval_status == 2 ? implode(', ',collect($users)->pluck('name')->all()) : '',
+                            'date' => date('d-M-Y h:i:s A')
+                        ];
+                    }
+                    $updateArray = ['approval_status' => $approval_status,'mngmt_approved_by'=>auth()->user()->id,'mngmt_approved_date'=> date('d-M-Y h:i:s'),'history'=>$history];
+                }
+
+                $updated = PurchaseOrderAmend::find($amend->id)->update($updateArray);
+                if($updated)
+                {
+                    $updated_bill++;
+                }
+            }
+            if($total_bill == $updated_bill)
+            {
+                $data['status'] = 'success';
+                $data['message'] = $request->approval_status == 1 ? 'All Bills Approved' : 'All Bills Rejected';
+            }else{
+                $data['message'] = 'Failed';
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+
 }

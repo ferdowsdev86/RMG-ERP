@@ -901,7 +901,7 @@ function billPOList()
         {
             Object.values(data).forEach(function(po){
                 option += `<option value="${po.id}" data-supplier_name="${po.rel_quotation.rel_suppliers.name}"
-                                                     data-supplier_id="${po.rel_quotation.supplier_id}" data-type="${po.type}">${po.reference_no}</option>`;
+                                                     data-supplier_id="${po.rel_quotation.supplier_id}" data-type="${po.type}" data-amend="${po.last_locked_amend?.id}">${po.reference_no} ${po.last_locked_amend ? ' Amend-'+po.last_locked_amend?.amend_no : ''}</option>`;
             });
             $('#billAttachmentForm #po_id').empty().html(option);
         }
@@ -1114,6 +1114,7 @@ function getPoGrnList(po_id)
     $('#billAttachmentForm #supplier_id').val($('#billAttachmentForm #po_id option:selected').data('supplier_id'));
     $('#billAttachmentForm #supplier_name').val($('#billAttachmentForm #po_id option:selected').data('supplier_name'));
     const type = $('#billAttachmentForm #po_id option:selected').data('type');
+    const amend_id = $('#billAttachmentForm #po_id option:selected').data('amend');
     $('#billModal #po_type').val(type);
     let table_data = '';
     $('#billModal table tbody').empty();
@@ -1123,7 +1124,7 @@ function getPoGrnList(po_id)
     $('#billModal table #transport_cost').val('0');
 
     $.ajax({
-        url: "{{url('pms/billing-audit/grn_list')}}/"+po_id,
+        url: "{{url('pms/billing-audit/grn_list')}}/"+po_id+(amend_id >= 0 ? '?amend_id='+amend_id : ''),
         type: "GET",
         beforeSend: function(){
             $('.formLoader').removeClass('d-none');

@@ -138,12 +138,12 @@ class BillingAdjustmentController extends BaseController
                 $row[] = '<a href="javascript:void(0)" onclick="billDetails('.$value->id.')"  class="font-weight-bold text-success font-weight-bold">'.$value->bill_no.'</a>';
                 $row[] = $value->bill_date ? date('d-M-y', strtotime($value->bill_date)) : '';
                 $row[] =  '<a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" class="font-weight-bold text-primary"
-                data-src="'.route('pms.purchase.order-list.show',$value->po_id).'">'.optional($value->ijo)->reference_no.'</a>';
+                data-src="'.url('/pms/purchase/order-list/'.$value->po_id.'/show').($value->po_amend_id ? '?amend_id='.$value->po_amend_id : '').'">'.optional($value->ijo)->reference_no.($value->po_amend_id ? ' Amend-'.optional($value->po_amend)->amend_no : '').'</a>';
                 $row[] = optional($value->ijo->iou)->iou_code;
 
                 $row[] = $value->bill_amount;
                 $row[] = $value->creator->name;
-                $row[] = $value->audit_hod_id ? ($value->auditor_head->name) : ($value->audited_by ? $value->auditor->name : '');
+                $row[] = $value->audit_hod_id ? optional($value->auditor_head)->name : ($value->audited_by ? optional($value->auditor)->name : '');
                 if(auth()->user()->hasRole('Super Admin') || auth()->user()->canany(['Bill Approval Finance']))
                 {
                     if(empty($value->finance_hod_id))

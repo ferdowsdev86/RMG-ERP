@@ -227,6 +227,7 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                 <tr>
                     <td style="width: 50% !important; font-size: 14px !important;">
                         {{ $directPurchase ? 'IJO' : 'PO' }} Ref. No:&nbsp;{{ $purchaseOrder->reference_no }}
+
                         <br />
                         {{ $directPurchase ? 'IJO' : 'PO' }}
                         Date:&nbsp;{{ date('jS F Y', strtotime($purchaseOrder->po_date)) }}
@@ -254,6 +255,10 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                     <td style="width: 50% !important; font-size: 14px !important;" class="text-right">
                         PO Ref. No:&nbsp;{{ $purchaseOrder->reference_no }}
                         <br />
+                        @if($amend_data)
+                        Amend No.:&nbsp; {{$amend_data->amend_no}}
+                        <br/>
+                        @endif
                         PO Date:&nbsp;{{ date('jS F Y', strtotime($purchaseOrder->po_date)) }}
                         <br />
                         Quotation Ref.
@@ -315,7 +320,10 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                 @endif
             </tbody>
         </table>
+        @php
+        $products = $amend_data ? collect($purchaseOrder->relPurchaseOrderItems)->where('po_amend_id',$amend_data->id) : $purchaseOrder->relPurchaseOrderItems;
 
+        @endphp
         <table class="table table-bordered">
             <thead>
                 <tr class="text-center">
@@ -324,8 +332,13 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                     <td style="text-align: center; width: 5% !important;"><strong>Unit</strong></td>
                     <td style="text-align: center; width: 10% !important;"><strong>Qty</strong></td>
                     <td style="text-align: center; width: 10% !important;"><strong>Unit Price</strong></td>
-                    @if($purchaseOrder->relPurchaseOrderItems->sum('vat') > 0)
+
                     <td style="text-align: center; width: 10% !important;"><strong>Item Total</strong></td>
+                    @if($products->sum('discount') > 0)
+                    <td style="text-align: center; width: 10% !important;"><strong>Discount(%)</strong></td>
+                    <td style="text-align: center; width: 10% !important;"><strong>Discount</strong></td>
+                    @endif
+                    @if($products->sum('vat') > 0)
                     <td style="text-align: center; width: 10% !important;"><strong>Vat(%)</strong></td>
                     <td style="text-align: center; width: 10% !important;"><strong>Vat</strong></td>
                     @endif
@@ -333,7 +346,8 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                 </tr>
             </thead>
             <tbody>
-                @foreach($purchaseOrder->relPurchaseOrderItems as $key=>$item)
+
+                @foreach($products as $key=>$item)
                 <tr>
                     <td class="text-center">{{$key+1}}</td>
                     <td>{{isset($item->relProduct->name)?$item->relProduct->name:''}}
@@ -343,8 +357,13 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                     </td>
                     <td style="text-align: center;">{{number_format($item->qty, 2)}}</td>
                     <td class="text-right">{{number_format($item->unit_price, 2)}}</td>
-                    @if($purchaseOrder->relPurchaseOrderItems->sum('vat') > 0)
+
                     <td class="text-right">{{number_format($item->sub_total_price, 2)}}</td>
+                    @if($products->sum('discount') > 0)
+                    <td class="text-right">{{number_format($item->discount_percentage, 2)}}</td>
+                    <td class="text-right">{{number_format($item->discount, 2)}}</td>
+                    @endif
+                    @if($products->sum('vat') > 0)
                     <td class="text-right">{{number_format($item->vat_percentage, 2)}}</td>
                     <td class="text-right">{{number_format($item->vat, 2)}}</td>
                     @endif
@@ -352,6 +371,32 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                 </tr>
                 @endforeach
 
+                @if($amend_data)
+
+                <tr>
+                    <td colspan="5" class="text-right">
+                        <strong>Total Amount</strong>
+                    </td>
+                    <td class="text-right">
+                        <strong>{{number_format($amend_data->total_price, 2)}}</strong>
+                    </td>
+                    @if($products->sum('discount') > 0)
+                    <td></td>
+                    <td colspan="" class="text-right">
+                        <strong>{{number_format(($amend_data->discount??0), 2)}}</strong>
+                    </td>
+                    @endif
+                    @if($products->sum('vat') > 0)
+                    <td></td>
+                    <td colspan="" class="text-right">
+                        <strong>{{number_format(($amend_data->vat??0), 2)}}</strong>
+                    </td>
+                    @endif
+                    <td class="text-right">
+                        <strong>{{number_format($amend_data->gross_price, 2)}}</strong>
+                    </td>
+                </tr>
+                @else
                 <tr>
                     <td colspan="5" class="text-right">
                         <strong>Total Amount</strong>
@@ -375,6 +420,8 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                         <strong>{{isset($purchaseOrder->relPurchaseOrderItems)? number_format($purchaseOrder->relPurchaseOrderItems->sum('total_price'), 2):0}}</strong>
                     </td>
                 </tr>
+                @endif
+
 
                 {{-- @if($purchaseOrder->discount > 0)
                     <tr>
@@ -404,7 +451,7 @@ $getUnitName = getUnitCode($purchaseOrder->id);
         </table>
         <strong>In word</strong>:
         <strong>
-            {{ inWordBn(systemDoubleValue($purchaseOrder->relPurchaseOrderItems->sum('total_price'), 2), true, $purchaseOrder->relQuotation->exchangeRate->currency->name, $purchaseOrder->relQuotation->exchangeRate->currency->hundreds)
+            {{ inWordBn(($amend_data ? systemDoubleValue($amend_data->gross_price,2) : systemDoubleValue($purchaseOrder->relPurchaseOrderItems->sum('total_price'), 2)), true, $purchaseOrder->relQuotation->exchangeRate->currency->name, $purchaseOrder->relQuotation->exchangeRate->currency->hundreds)
                 }} only
         </strong>
         <br />

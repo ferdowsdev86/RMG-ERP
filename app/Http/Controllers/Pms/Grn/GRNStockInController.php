@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Pms\Grn;
 
+use Carbon\Carbon;
 use DB, Auth, DataTables;
 use Illuminate\Http\Request;
 use App\Models\PmsModels\Product;
@@ -13,6 +14,7 @@ use App\Models\PmsModels\Requisition;
 use App\Models\PmsModels\Accounts\Entry;
 use App\Models\FixedAssets\FixedAssetBatch;
 use App\Models\PmsModels\Accounts\EntryItem;
+use App\Models\PmsModels\PurchaseOrderAmend;
 use App\Models\FixedAssets\FixedAssetHistory;
 use App\Models\FixedAssets\FixedAssetLocation;
 use App\Models\FixedAssets\FixedAssetBatchItem;
@@ -22,7 +24,6 @@ use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\PmsModels\Purchase\PurchaseOrderItem;
 use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
 use App\Models\PmsModels\InventoryModels\InventoryActionControl;
-use Carbon\Carbon;
 
 class GRNStockInController extends Controller
 {
@@ -479,6 +480,11 @@ class GRNStockInController extends Controller
                 $grn->grn_date = date('Y-m-d H:i:s');
                 $grn->challan_file = $this->fileUpload($request->file('challan_file'), 'upload/grn/challan-file');
                 $grn->save();
+
+                if($grn->po_amend_id)
+                {
+                    PurchaseOrderAmend::findOrFail($grn->po_amend_id)->update(['grn_status' => 1]);
+                }
             }
 
             // dd($stockIns,$grn,$request->all());

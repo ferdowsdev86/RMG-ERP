@@ -104,7 +104,11 @@
                                 <th class="bg-primary text-white">Amend Date</th>
                                 <th class="bg-primary text-white">Amount</th>
                                 <th class="bg-primary text-white">Send By</th>
-                                {{-- <th class="bg-primary text-white">Action</th> --}}
+                                @if(auth()->user()->hasRole('Super Admin'))
+                                <th class="bg-primary text-white">Status</th>
+                                @elseif(!auth()->user()->can('PO Amend Management Approve') && !auth()->user()->can('PO Amend HOD Approve'))
+                                <th class="bg-primary text-white">Status</th>
+                                @endif
                             </tr>
                         </thead>
                         <tbody>
@@ -168,17 +172,17 @@ $(document).ready(function(){
         },
         "columnDefs": [{
                 @if(auth()->user()->canany(['PO Amend HOD Approve']) || auth()->user()->canany(['PO Amend Management Approve']))
-                "targets": [0,1,2,3,4,5,6,7,8],
+                "targets": [0,1,2,3,4,5,6,7,8,9],
                 @else
-                "targets": [0,1,2,3,4,5,6,7],
+                "targets": [0,1,2,3,4,5,6,7,8],
                 @endif
                 "orderable": false,
             },
             {
                 @if(auth()->user()->canany(['PO Amend HOD Approve']) || auth()->user()->canany(['PO Amend Management Approve']))
-                "targets": [0,1,2,5,6,8],
+                "targets": [0,1,2,5,6,8,9],
                 @else
-                "targets": [0,1,4,5,7],
+                "targets": [0,1,4,5,7,8],
                 @endif
                 "className": "text-center"
             },

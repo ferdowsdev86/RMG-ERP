@@ -335,6 +335,7 @@ class BillingMasterController extends BaseController
             ])->all();
 
             $billing_master = $this->model->create($collection);
+
             if($billing_master)
             {
                 $purchase_order = PurchaseOrder::with('relPurchaseOrderItems')->find($request->po_id);
@@ -348,10 +349,15 @@ class BillingMasterController extends BaseController
                             if($billing_child)
                             {
                                 $grn = GoodsReceivedNote::find($grn_id);
-                                $po_amend_ids[] = $grn->po_amend_id;
+                                if($grn->po_amend_id)
+                                {
+                                    $po_amend_ids[] = $grn->po_amend_id;
+                                }
+
                                 $grn->update(['bill_status'=>1]);
                             }
                         }
+
                         if(count($po_amend_ids) > 0)
                         {
                             $po_amend_id = $po_amend_ids[0];
@@ -367,9 +373,9 @@ class BillingMasterController extends BaseController
                             $po_amend = PurchaseOrderAmend::find($po_amend_id);
                             $po_amend->bill_status = $po_amend_products_qty == $total_bill_grn_qty ? 1 : 0;
                             $po_amend->save();
-
-                            $billing_master->po_amend_id = $po_amend_id;
-                            $billing_master->save();
+                            $billingMaster = BillingMaster::find($billing_master->id);
+                            $billingMaster->po_amend_id = $po_amend_id;
+                            $billingMaster->save();
                         }else{
                             $po_bills_grn = DB::table('pms.billing_master as bm')
                             ->join('pms.billing_child as bc','bm.id','bc.bm_id')
@@ -381,13 +387,15 @@ class BillingMasterController extends BaseController
                             ->whereIn('grn.id',$po_bills_grn)
                             ->sum('qty');
                             $purchase_order->bill_status = $purchase_order->relPurchaseOrderItems->sum('qty') == $total_bill_grn_qty ? 1 : 0;
+                            $purchase_order->update();
                         }
 
                     }
                 }else{
                     $purchase_order->bill_status = 1;
+                    $purchase_order->update();
                 }
-                $purchase_order->update();
+
                 $data['status'] = 'success';
                 $data['message'] = 'Bill data saved successfully';
             }else{

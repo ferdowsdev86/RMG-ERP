@@ -1238,11 +1238,11 @@ class PurchaseController extends BaseController
                     {
                         $row[] = 'Send to Approve';
                     }elseif($value->approval_status == 4){
-                        $row[] = 'HOD approved and send to management approve';
+                        $row[] = 'Approved';
                     }elseif($value->approval_status == 3){
                         $row[] = 'Rejected By HOD';
                     }elseif($value->approval_status == 5){
-                        $row[] = 'Management Approved';
+                        $row[] = 'Approved';
                     }elseif($value->approval_status == 6){
                         $row[] = 'Rejected By Management';
                     }else{
@@ -1284,16 +1284,22 @@ class PurchaseController extends BaseController
                     $updateArray = ['approval_status' => $approval_status,'hod_approved_by'=>auth()->user()->id,'hod_approved_date'=> date('d-M-Y h:i:s'),'history'=>json_encode($history),'gate_in_status' => 2];
                 }elseif(!auth()->user()->hasRole('Super Admin') && auth()->user()->can('PO Amend HOD Approve'))
                 {
-                    $approval_status = $request->approval_status == 1 ? 4 : 3;
+                    if($amends->gross_price > 50000)
+                    {
+                        $approval_status = $request->approval_status == 1 ? 4 : 3;
+                    }else{
+                        $approval_status = $request->approval_status == 1 ? 5 : 3;
+                    }
+
                     $users = User::permission('PO Amend HOD Approve')->get();
                     if(!$users->isEmpty())
                     {
                         $history[] = (Object)[
                             'status' => $approval_status,
                             'name' => auth()->user()->name.' ('.auth()->user()->associate_id.')',
-                            'message' => $approval_status == 2 ? 'Sent to management approve' : 'Rejected by HOD',
+                            'message' => in_array($approval_status,[4,5]) ? ($amends->gross_price > 50000 ? 'Sent for management approva;' : 'Approved') : 'Rejected by HOD',
                             'remarks' => '',
-                            'notified' => $approval_status == 2 ? implode(', ',collect($users)->pluck('name')->all()) : '',
+                            'notified' => $approval_status == 4 ? implode(', ',collect($users)->pluck('name')->all()) : '',
                             'date' => date('d-M-Y h:i:s A')
                         ];
                     }

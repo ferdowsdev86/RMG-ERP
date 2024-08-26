@@ -235,7 +235,18 @@
                                                             <td></td>
                                                         </tr>
                                                     </template>
-                                                    
+                                                    <template v-if="lineData.newValue.value.length == 0 && lineData.plan_target > 0">
+                                                        <tr style="background-color: #ffe05c47;">
+                                                            <td style="vertical-align: middle; text-align: center;">{{ lineData.floor_name }}</td>
+                                                            <td style="vertical-align: middle; text-align: center;">{{ lineData.line_name }}</td>
+                                                            <td style="vertical-align: middle; text-align: center;" colspan="7">No Producton Found</td>
+                                                            <td style="vertical-align: middle; text-align: center;">{{ lineData.allocated_qty }}</td>
+                                                            <td style="vertical-align: middle; text-align: center;">{{ lineData.plan_target }}</td>
+                                                            <td style="vertical-align: middle; text-align: center;">0</td>
+                                                            <td style="vertical-align: middle; text-align: center;">{{ lineData.short_qty }}</td>
+                                                            <td style="vertical-align: middle; text-align: center;" colspan="11">No Producton Found</td>
+                                                        </tr>
+                                                    </template>
                                                 </template>
                                                 <tr>
                                                     <td style="vertical-align: middle; background-color: #ceebee;" colspan="10"></td>

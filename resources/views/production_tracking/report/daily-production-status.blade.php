@@ -224,6 +224,19 @@
                         
                         </tr>
                     @endif
+
+                    @if (count($lineData->newValue['value']) == 0 && $lineData->plan_target > 0)
+                    <tr>
+                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #ffefab">{{ $lineData->floor_name }}</td>
+                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #ffefab">{{ $lineData->line_name }}</td>
+                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #ffefab" colspan="7">No Production Found</td>
+                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #ffefab">{{ $lineData->allocated_qty }}</td>
+                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #ffefab">{{ $lineData->plan_target }}</td>
+                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #ffefab">0</td>
+                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #ffefab">{{ $lineData->short_qty }}</td>
+                        <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #ffefab" colspan="11">No Producton Found</td>
+                    </tr>
+                    @endif
                 @endforeach
                 <tr>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>

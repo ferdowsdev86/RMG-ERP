@@ -1216,6 +1216,40 @@ class PurchaseController extends BaseController
                 $row[] = $value->amend_date ? date('d-M-y', strtotime($value->amend_date)) : '';
                 $row[] = $value->gross_price;
                 $row[] = optional($value->creator)->name;
+                if(auth()->user()->hasRole('Super Admin'))
+                {
+                    if($value->approval_status == 1)
+                    {
+                        $row[] = 'Send to Approve';
+                    }elseif($value->approval_status == 4){
+                        $row[] = 'HOD approved and send to management approve';
+                    }elseif($value->approval_status == 3){
+                        $row[] = 'Rejected By HOD';
+                    }elseif($value->approval_status == 5){
+                        $row[] = 'Management Approved';
+                    }elseif($value->approval_status == 6){
+                        $row[] = 'Rejected By Management';
+                    }else{
+                        $row[] = 'Pending';
+                    }
+                }elseif(!auth()->user()->can('PO Amend Management Approve') && !auth()->user()->can('PO Amend HOD Approve'))
+                {
+                    if($value->approval_status == 1)
+                    {
+                        $row[] = 'Send to Approve';
+                    }elseif($value->approval_status == 4){
+                        $row[] = 'HOD approved and send to management approve';
+                    }elseif($value->approval_status == 3){
+                        $row[] = 'Rejected By HOD';
+                    }elseif($value->approval_status == 5){
+                        $row[] = 'Management Approved';
+                    }elseif($value->approval_status == 6){
+                        $row[] = 'Rejected By Management';
+                    }else{
+                        $row[] = 'Pending';
+                    }
+                }
+
                 // $row[] = $value->hod_approved_by ? optional($value->hod)->name :  '';
                 // $row[] = $value->mngmt_approved_by ? optional($value->management)->name :  '';
                 $data[] = $row;
@@ -1250,7 +1284,7 @@ class PurchaseController extends BaseController
                     $updateArray = ['approval_status' => $approval_status,'hod_approved_by'=>auth()->user()->id,'hod_approved_date'=> date('d-M-Y h:i:s'),'history'=>json_encode($history),'gate_in_status' => 2];
                 }elseif(!auth()->user()->hasRole('Super Admin') && auth()->user()->can('PO Amend HOD Approve'))
                 {
-                    $approval_status = $request->approval_status == 1 ? 2 : 3;
+                    $approval_status = $request->approval_status == 1 ? 4 : 3;
                     $users = User::permission('PO Amend HOD Approve')->get();
                     if(!$users->isEmpty())
                     {

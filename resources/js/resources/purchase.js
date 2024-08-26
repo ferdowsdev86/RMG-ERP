@@ -4,3 +4,4 @@ Vue.component('iou-monitoring', require('./../components/Purchase/IOU-Monitoring
 Vue.component('supplier-payments', require('./../components/Purchase/SupplierPayments/Index.vue').default);
 Vue.component('requistion-delivery', require('./../components/Purchase/RequistionDelivery/Index.vue').default);
 Vue.component('pms-stock-update', require('./../components/Purchase/StockUpdate/Index.vue').default);
+Vue.component('pms-po-amend', require('./../components/Purchase/Amend/Index.vue').default);

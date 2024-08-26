@@ -152,7 +152,7 @@
                 </tr>
                 <tr>
                     <th style="text-align:left;padding-left:5px;">PO ISSUED DATE</th>
-                    <td colspan="3" style="text-align:center;">{{ !empty($po->release_date) ? date('Y-m-d', strtotime($po->release_date)) : '---' }}</td>
+                    <td colspan="3" style="text-align:center;">{{ !empty($po->po_release_date) ? date('Y-m-d', strtotime($po->po_release_date)) : '---' }}</td>
                 </tr>
                 <tr>
                     <th style="text-align:left;padding-left:5px;">PLANED HOD</th>
@@ -259,7 +259,7 @@
                     <tr>
                         <td>{{ !empty($color->clr_name) ? $color->clr_name : null }}</td>
                         <td>{{ !empty($po->po_no) ? $po->po_no : null }}</td>
-                        <td>{{ !empty($style->gender) ? $style->gender : null }} {{ !empty($bom->construction) ? html_entity_decode($bom->construction, ENT_QUOTES) : null }} {{ !empty($style->prd_type_name) ? $style->prd_type_name : null }}</td>
+                        <td>{{ !empty($style->gender) ? $style->gender : null }} {{ !empty($bom->composition) ? html_entity_decode($bom->composition, ENT_QUOTES) : null }} {{ !empty($style->prd_type_name) ? $style->prd_type_name : null }}</td>
                         <td class="text-right">{{ !empty($po->po_qty) ? $po->po_qty : null }}</td>
                         <td class="text-right">
                             USD {{ number_format($selling_fob, 2) }}

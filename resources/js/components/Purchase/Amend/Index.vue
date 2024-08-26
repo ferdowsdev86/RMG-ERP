@@ -69,7 +69,7 @@
                                                                                         <label class="custom-control-label" for="select_all"></label>
                                                                                     </div>
                                                                                 </th>
-                                                                                <th class="sticky-head bg-primary text-center" v-if="parseInt(amend.lock_status) === 0 && parseInt(amend.amend_no) !== 0 && [0,3,6].includes(parseInt(amend.approval_status))"></th>
+                                                                                <th class="sticky-head bg-primary text-center" v-if="parseInt(amend.lock_status) === 0 && [0,3,6].includes(parseInt(amend.approval_status))"></th>
                                                                                 <th class="sticky-head bg-primary text-center">SL</th>
                                                                                 <th class="sticky-head bg-primary text-center">Product</th>
                                                                                 <th class="sticky-head bg-primary text-center">UOM</th>
@@ -92,7 +92,7 @@
                                                                                             <label class="custom-control-label" :for="`${amend.amend_no}_product_${product.product_id}`"></label>
                                                                                         </div>
                                                                                     </td>
-                                                                                    <td class="text-center" v-if="parseInt(amend.lock_status) === 0 && parseInt(amend.amend_no) !== 0 && [0,3,6].includes(parseInt(amend.approval_status))"><button type="button"
+                                                                                    <td class="text-center" v-if="parseInt(amend.lock_status) === 0 && [0,3,6].includes(parseInt(amend.approval_status))"><button type="button"
                                                                                         class="btn btn-sm btn-outline-danger"
                                                                                         @click="removeProduct(product,l,k)"><i
                                                                                             class="fa fa-trash"></i></button>

@@ -87,8 +87,9 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td style="border: solid; text-align: center;"><b>7</b></td>
             <td style="border: solid; text-align: center;"><b>8</b></td>
             <td style="border: solid; text-align: center;"><b>9</b></td>
+            <td style="border: solid; text-align: center;"><b>10</b></td>
             @php
-            $serial =9;
+            $serial =10;
             @endphp
             @foreach (range(1, $no_of_wash) as $i )
             <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
@@ -111,7 +112,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
         </tr>
         <tr>
-            <td rowspan="2" colspan="6" style="border: solid; text-align: center;"><b>STORE</b></td>
+            <td rowspan="2" colspan="8" style="border: solid; text-align: center;"><b>STORE</b></td>
             <td rowspan="2" style="border: solid;"><b>CUTTING</b></td>
             <td rowspan="2" colspan="2" style="border: solid; text-align: center;"><b>STORE</b></td>
             @foreach (range(1, $no_of_wash) as $i )
@@ -140,6 +141,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td style="border: solid;"><b>Factory Roll No.</b></td>
             <td style="border: solid;"><b>Color</b></td>
             <td style="border: solid;"><b>Invoice Yds</b></td>
+            <td style="border: solid;"><b>Invoice Mtr</b></td>
             <td style="border: solid;"><b>LOT</b></td>
             <td style="border: solid;"><b>Invoice width</b></td>
             <td style="border: solid;"><b>Actual Width</b></td>
@@ -176,6 +178,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td style="border: solid;"><b>{{ $row->roll_no }}</b></td>
             <td style="border: solid;"><b>{{ $row->art_name }}</b><br /><b>{{ $row->ref_clr_name }} {{ $row->color_addt_name }}</b></td>
             <td style="border: solid;"><b>{{ $row->inv_yds }}</b></td>
+            <td style="border: solid;"><b>{{ $row->inv_mtr }}</b></td>
             <td style="border: solid;"><b>{{ $row->lot_no }}</b></td>
             <td style="border: solid;"><b>{{ $row->cutable_witdh }}</b></td>
             <td style="border: solid;"><b>{{ $row->act_width }}</b></td>

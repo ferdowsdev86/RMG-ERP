@@ -167,7 +167,15 @@ class PurchaseController extends BaseController
                         }
                         if($values->project_id)
                         {
-                            $actions .=' <a target="_blank" href="'.url('pms/purchase/amend',$values->id).'"  title="Purchase Order Amend" class="btn btn-xs btn-dark m-1"><i class="fa fa-plus-circle"></i></a>';
+                            if($options['send-po-to-supplier']){
+                                if ($values->is_send=='no') {
+                                    $actions .= '<a data-src="'. route('pms.purchase.send.po.to.supplier', $values->id) .'" class="btn btn-xs btn-primary m-1" title="Send Purchase Order To Gate In" onclick="poActions($(this))"><i class="las la-paper-plane"></i></a>';
+                                    $actions .=' <a target="_blank" href="'.url('pms/purchase/amend',$values->id).'"  title="Purchase Order Amend" class="btn btn-xs btn-dark m-1"><i class="fa fa-plus-circle"></i></a>';
+                                }else{
+                                    $actions .= '<a class="btn btn-xs btn-success m-1" title="Purchase Order Already Sent To Supplier"><i class="las la-check-circle"></i></a>';
+                                }
+                            }
+
                         }else{
                             if($options['send-po-to-supplier']){
                                 if ($values->is_send=='no') {

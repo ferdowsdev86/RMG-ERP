@@ -1462,7 +1462,7 @@ class POController extends Controller
             $other_cost = MrPoBomOtherCosting::getOpIdWisePoOtherCosting($id);
 
             $bom = DB::table('mr_order_bom_costing_booking as mobcb')
-                                  ->select(DB::raw('MAX(mobcb.consumption) as max_consumption'), 'mobcb.mr_article_id', 'ma.construction')
+                                  ->select(DB::raw('MAX(mobcb.consumption) as max_consumption'), 'mobcb.mr_article_id', 'ma.composition')
                                   ->leftJoin('mr_article as ma', 'ma.id', '=', 'mobcb.mr_article_id')
                                   ->where('mobcb.order_id', $po->mr_order_entry_order_id)
                                   ->first();

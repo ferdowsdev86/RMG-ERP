@@ -407,10 +407,17 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                             <strong>{{ isset($purchaseOrder->relPurchaseOrderItems)? $purchaseOrder->relPurchaseOrderItems->sum('qty'):0}}</strong>
                     </td>
                     <td colspan="" class="text-right"></td>
-                    --}} @if($purchaseOrder->relPurchaseOrderItems->sum('vat') > 0)
+                    --}}
                     <td colspan="" class="text-right">
                         <strong>{{number_format($purchaseOrder->relPurchaseOrderItems->sum('sub_total_price'), 2)}}</strong>
                     </td>
+                    @if($purchaseOrder->relPurchaseOrderItems->sum('discount') > 0)
+                    <td></td>
+                    <td colspan="" class="text-right">
+                        <strong>{{number_format($purchaseOrder->relPurchaseOrderItems->sum('discount'), 2)}}</strong>
+                    </td>
+                    @endif
+                    @if($purchaseOrder->relPurchaseOrderItems->sum('vat') > 0)
                     <td></td>
                     <td colspan="" class="text-right">
                         <strong>{{number_format($purchaseOrder->relPurchaseOrderItems->sum('vat'), 2)}}</strong>

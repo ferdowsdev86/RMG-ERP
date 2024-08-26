@@ -332,8 +332,9 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                     <td style="text-align: center; width: 5% !important;"><strong>Unit</strong></td>
                     <td style="text-align: center; width: 10% !important;"><strong>Qty</strong></td>
                     <td style="text-align: center; width: 10% !important;"><strong>Unit Price</strong></td>
-
+                    @if($products->sum('discount') > 0 || $products->sum('vat') > 0)
                     <td style="text-align: center; width: 10% !important;"><strong>Item Total</strong></td>
+                    @endif
                     @if($products->sum('discount') > 0)
                     <td style="text-align: center; width: 10% !important;"><strong>Discount(%)</strong></td>
                     <td style="text-align: center; width: 10% !important;"><strong>Discount</strong></td>
@@ -357,8 +358,9 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                     </td>
                     <td style="text-align: center;">{{number_format($item->qty, 2)}}</td>
                     <td class="text-right">{{number_format($item->unit_price, 2)}}</td>
-
+                    @if($products->sum('discount') > 0 || $products->sum('vat') > 0)
                     <td class="text-right">{{number_format($item->sub_total_price, 2)}}</td>
+                    @endif
                     @if($products->sum('discount') > 0)
                     <td class="text-right">{{number_format($item->discount_percentage, 2)}}</td>
                     <td class="text-right">{{number_format($item->discount, 2)}}</td>
@@ -377,9 +379,11 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                     <td colspan="5" class="text-right">
                         <strong>Total Amount</strong>
                     </td>
+                    @if($products->sum('discount') > 0 || $products->sum('vat') > 0)
                     <td class="text-right">
                         <strong>{{number_format($amend_data->total_price, 2)}}</strong>
                     </td>
+                    @endif
                     @if($products->sum('discount') > 0)
                     <td></td>
                     <td colspan="" class="text-right">
@@ -408,9 +412,11 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                     </td>
                     <td colspan="" class="text-right"></td>
                     --}}
+                    @if($purchaseOrder->relPurchaseOrderItems->sum('discount') > 0 || $purchaseOrder->relPurchaseOrderItems->sum('vat') > 0)
                     <td colspan="" class="text-right">
                         <strong>{{number_format($purchaseOrder->relPurchaseOrderItems->sum('sub_total_price'), 2)}}</strong>
                     </td>
+                    @endif
                     @if($purchaseOrder->relPurchaseOrderItems->sum('discount') > 0)
                     <td></td>
                     <td colspan="" class="text-right">

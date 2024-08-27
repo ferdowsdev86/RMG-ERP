@@ -13,7 +13,7 @@
                 </ul><!-- /.breadcrumb -->
             </div>
             @include('inc/message')
-            <roll-update />
+            <roll-update :attributes="{{ json_encode($data) }}" />
         </div>
     </div><!--main-content-->
 @endsection

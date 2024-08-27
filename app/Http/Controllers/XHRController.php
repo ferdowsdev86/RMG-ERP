@@ -196,4 +196,35 @@ class XHRController extends Controller
 
         return response()->json($floors, 200);
     }
+
+    public function getColorFromPiData(Request $request)
+    {
+        try {
+            if (!$request->has('pi_data')) {
+                throw new UserDisplayableException('PI data required');
+            }
+    
+            $piDetailIds = collect($request->pi_data)->pluck('cm_pi_details_id')->unique()->toArray();
+    
+            $orderIds = DB::table('cm_pi_details')->select('order_id')->whereIn('id', $piDetailIds)->get()->pluck('order_id')->toArray();
+    
+            $clrs = DB::table('mr_purchase_order AS po')->select('c.clr_id as value', DB::raw("CONCAT_WS(' | ', c.clr_name, c.clr_addt_name) as label"))
+                        ->leftJoin('mr_material_color AS c', 'c.clr_id', 'po.clr_id')
+                        ->whereIn('po.mr_order_entry_order_id', $orderIds)
+                        ->get()->unique();
+    
+            if ($clrs->count() == 0) {
+                $clrs = DB::table('mr_order_entry AS o')->select('c.clr_id as value', DB::raw("CONCAT_WS(' | ', c.clr_name, c.clr_addt_name) as label"))
+                            // ->leftJoin('mr_style AS s', 's.stl_id', 'o.stl_id')
+                            ->leftJoin('mr_style_color AS sc', 'sc.stl_id', 'o.mr_style_stl_id')
+                            ->leftJoin('mr_material_color AS c', 'c.clr_id', 'sc.clr_id')
+                            ->whereIn('order_id', $orderIds)->get()->unique();
+            }
+    
+            return response()->json($clrs, 200);
+        } catch (\Exception $exception) {
+            return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
+        }
+        
+    }
 }

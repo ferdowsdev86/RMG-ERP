@@ -362,7 +362,7 @@
                     <br>
                     ------------------------------------
                     @if(isset($inc->employee->as_unit_id) && in_array($inc->employee->as_unit_id, [1,2,4,5]) && $inc->employee->as_location != 12)
-                    <p style="margin-top:5px;"> DEPUTY GENERAL MANAGER - HRD & M </p>                    
+                    <p style="margin-top:5px;"> GENERAL MANAGER - HRD & M </p>                    
                     @else
                     <p style="margin-top:5px;"> Assistant General Manager - HR </p>
                     @endif

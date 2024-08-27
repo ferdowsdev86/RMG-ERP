@@ -2819,6 +2819,8 @@ $category_wise_items = collect($ord_bom_cost_bk)->groupBy('main_item')->map(func
                     'a.carton_qty',
                     'b.order_id',
                     'a.request_status',
+                    'b.unit_id as contract_unit',
+                    'b.prod_unit as production_unit',
                     'e.hr_unit_short_name as unit',
                     'b.order_code as order_no',
                     'd.b_name as buyer',
@@ -2974,7 +2976,8 @@ $category_wise_items = collect($ord_bom_cost_bk)->groupBy('main_item')->map(func
                 $getBom = collect($getBom)->groupBy('order_id', true)->map(function($q){
                     return $q->first();
                 });
-                $erpOrderList = collect($erpOrderList)->map(function ($q, $key)use($sales_contact_info, $getBom, $users) {
+                $units = unit_by_id();
+                $erpOrderList = collect($erpOrderList)->map(function ($q, $key)use($sales_contact_info, $getBom, $users, $units) {
 
                     $order_bom_costing_booking = $getBom[$q->order_id]??[];
                     $q->article = $order_bom_costing_booking->art_name??'';
@@ -2986,6 +2989,8 @@ $category_wise_items = collect($ord_bom_cost_bk)->groupBy('main_item')->map(func
                     $q->created_by = $users[$q->created_by]??'';
                     $q->delay_code = $q->priority_flag=='1'?'D8':'Blank';
                     $q->pre_recycled = $q->re_cycle_flag=='1'?'Pre Recycled':'No';
+                    $q->contract_unit = isset($units[$q->contract_unit]) ? $units[$q->contract_unit]['hr_unit_short_name'] : $q->contract_unit;
+                    $q->production_unit = isset($units[$q->production_unit]) ? $units[$q->production_unit]['hr_unit_short_name'] : $q->production_unit;
                     return $q;
                 });
 

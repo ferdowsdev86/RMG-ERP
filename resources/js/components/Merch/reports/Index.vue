@@ -1874,7 +1874,8 @@ export default {
                 this.styles = styles;
                 this.orders = orders;
                 this.fields.columns = [
-                    { sl: 1, name: "unit" },
+                    { sl: 1, name: "contract_unit" },
+                    { sl: 1, name: "production_unit" },
                     { sl: 2, name: "order_no" },
                     { sl: 3, name: "buyer" },
                     { sl: 4, name: "brand" },

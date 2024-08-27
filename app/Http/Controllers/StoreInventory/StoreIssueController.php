@@ -1167,11 +1167,11 @@ class StoreIssueController extends Controller
             $getInventory = [];
             if(isset($request->type) && $request->type == 1 && count($getItems) > 0){
                 $getInventory = DB::table('mbm_store_inventory.st_inventory as inv')
-                    ->select('inv.order_id', 'inv.item_id', 'sif.art_id', 'inv.clr_id', 'sif.shrinkage_group', DB::raw('CASE WHEN sif.act_width > 0 THEN sif.act_width ELSE sif.inv_width END as fab_width'), DB::raw('CASE WHEN sif.act_yds > 0 THEN sif.act_yds ELSE sif.inv_yds END as fab_yds'), 'inv.remaining_qty as qty', DB::raw("CONCAT(CONCAT(CONCAT(inv.order_id, '-', inv.item_id), '-', inv.clr_id), '-', IFNULL (sif.art_id, '')) as item_clr"), DB::raw("CONCAT(IFNULL (sif.shrinkage_group, ''), '-', (CASE WHEN sif.act_width > 0 THEN sif.act_width ELSE sif.inv_width END)) as shrinkage_width"), 'inv.roll', 'sif.shade')
+                    ->select('inv.id', 'sif.shrinkage_group', DB::raw('CASE WHEN sif.act_width > 0 THEN sif.act_width ELSE sif.inv_width END as fab_width'), DB::raw('CASE WHEN sif.act_yds > 0 THEN sif.act_yds ELSE sif.inv_yds END as fab_yds'), 'inv.remaining_qty', 'inv.qty', DB::raw("CONCAT(CONCAT(CONCAT(inv.order_id, '-', inv.item_id), '-', inv.clr_id), '-', IFNULL (sif.art_id, '')) as item_clr"), DB::raw("CONCAT(IFNULL (sif.shrinkage_group, ''), '-', (CASE WHEN sif.act_width > 0 THEN sif.act_width ELSE sif.inv_width END)) as shrinkage_width"), 'inv.roll', 'sif.shade', DB::raw('FALSE as checked'))
                     ->leftJoin('mbm_store_inventory.st_inspection_fabric as sif', 'inv.roll', 'sif.roll_no')
                     ->where('inv.order_id', $request->order_id)
                     ->whereIn('inv.item_id', $getItems)
-                    // ->where('inv.remaining_qty', '>', 0)
+                    ->where('inv.remaining_qty', '>', 0)
                     ->get()
                     ->groupBy('item_clr', true);
             }
@@ -1227,10 +1227,14 @@ class StoreIssueController extends Controller
                         return [
                             'shrinkage' => $s->first()->shrinkage_group??null,
                             'width' => $s->first()->fab_width??null,
-                            'qty' => $s->sum('qty')??0,
+                            'available_qty' => $s->sum('remaining_qty')??0,
                             'no_of_roll' => $s->count()??0,
                             'require_garment' => null,
-                            'data' => $s,
+                            'qty' => 0,
+                            'data' => collect($s)->map(function ($item) {
+                                $item->checked = $item->checked ? true : false;
+                                return $item;
+                            })->all()??[],
                             'check' => false
                         ];
                     });
@@ -1238,6 +1242,7 @@ class StoreIssueController extends Controller
                     $shrinkage_width[] = [
                         'shrinkage' => null,
                         'width' => null,
+                        'available_qty' => 0,
                         'qty' => 0,
                         'no_of_roll' => 0,
                         'data' => [],

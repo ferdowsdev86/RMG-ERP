@@ -977,6 +977,13 @@ class RequisitionController extends Controller
                 $keys = $q->item_id.'-'.$q->clr_id.'-'.$q->art_id.'-'.$q->shrinkage.'-'.$q->width;
                 $q->no_of_roll = $inventoryQuery[$keys]->count()??0;
                 $q->total_yds = $inventoryQuery[$keys]->sum('remaining_qty')??0;
+                if($q->qty_seg != null){
+                    $qtySeg = (array)json_decode($q->qty_seg);
+                    $q->requisition_no_of_roll = count($qtySeg);
+                }else{
+                    $q->requisition_no_of_roll = 0;
+                }
+                $q->requisition_yds = $q->total_require_qty;
                 unset($q->clr_name, $q->shade_name, $q->tex_name, $q->tape_name, $q->size_name);
                 return $q;
             })->sortBy('item_id')->groupBy('item_id', true)->map(function($q){
@@ -1131,6 +1138,14 @@ class RequisitionController extends Controller
                 $q->receive_qty = $q->receive_qty+$q->receive_stock;
                 $keys = $q->item_id.'-'.$q->clr_id.'-'.$q->art_id.'-'.$q->shrinkage.'-'.$q->width;
                 $rolls = $inventoryQuery[$keys]??[];
+                if($q->qty_seg != null){
+                    $requisitionRolls = (array)json_decode($q->qty_seg);
+                    if(count($requisitionRolls) > 0){
+                        $getRollNo = collect($requisitionRolls)->pluck('roll');
+                        $rolls = collect($rolls)->whereIn('roll', $getRollNo)->all();
+                    } 
+                }
+                
                 $q->inventory_roll = collect($rolls)->where('roll_stage', 1)->map(function ($item) {
                     $item->checked = $item->checked ? true : false;
                     return $item;
@@ -1157,7 +1172,7 @@ class RequisitionController extends Controller
                 $item->total_stock = $q->sum('stock')??0;
                 return $item;
             });
-            
+            // dd($requisition->details);
             $data['current_date'] = date('Y-m-d');
             $data['requisition'] = $requisition;
             return view('store_inventory.issue.raw-material-create', compact("data"));

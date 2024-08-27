@@ -140,8 +140,8 @@
                                             </div> -->
                                             <div>
                                                 <v-select id="after-clr-id_bulk" name="after-clr-id_bulk"  v-model="blukColor"
-                                                :options="Object.values(color)" label="label"
-                                                :reduce="(clr) => clr.clr_id" placeholder="After Color" @input="changeBulkColor"></v-select>
+                                                :options="color" label="label"
+                                                :reduce="(clr) => clr.value" placeholder="After Color" @input="changeBulkColor"></v-select>
                                             </div>
                                             <div class="custom-control custom-checkbox d-inline">
                                                 <input type="checkbox" class="custom-control-input bg-success" id="checkall" v-model="checkAll" @click="checkAllForBulkColorAssign">

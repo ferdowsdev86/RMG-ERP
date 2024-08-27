@@ -883,6 +883,22 @@ class FabricInspectionController extends Controller
                 'art.id as art_id', 'art.art_name', 'o.order_code', 'o.order_qty', 'art.composition', 'gst.stl_no'
             )
             ->get();
+            
+            $orderIds = $data['gate_id_details']->pluck('order_id')->unique()->toArray();
+
+            $clrs = DB::table('mr_purchase_order AS po')->select('c.clr_id as value', DB::raw("CONCAT_WS(' | ', c.clr_name, c.clr_addt_name) as label"))
+                        ->leftJoin('mr_material_color AS c', 'c.clr_id', 'po.clr_id')
+                        ->whereIn('po.mr_order_entry_order_id', $orderIds)
+                        ->get()->unique();
+    
+            if ($clrs->count() == 0) {
+                $clrs = DB::table('mr_order_entry AS o')->select('c.clr_id as value', DB::raw("CONCAT_WS(' | ', c.clr_name, c.clr_addt_name) as label"))
+                            // ->leftJoin('mr_style AS s', 's.stl_id', 'o.stl_id')
+                            ->leftJoin('mr_style_color AS sc', 'sc.stl_id', 'o.mr_style_stl_id')
+                            ->leftJoin('mr_material_color AS c', 'c.clr_id', 'sc.clr_id')
+                            ->whereIn('order_id', $orderIds)->get()->unique();
+            }
+
             $ordWiseInfo = collect($data['gate_id_details'])->keyBy('order_id');
             $buyers = buyer_by_id();
             collect($data['inspection_data'])->map(function ($q) use ($st_inspection_fabric_child, $roll_po, $ordWiseInfo, $buyers) {
@@ -931,14 +947,14 @@ class FabricInspectionController extends Controller
             }*/
             $data['shrinkage_group'] = $shrinkage_group->get();
 
-            $colors = collect(material_color_by_id())->map(function ($color) {
-                $color->label = $color->clr_name . ' | ' . $color->clr_addt_name;
-                $color->label = trim($color->label, ' | ');
+            // $colors = collect(material_color_by_id())->map(function ($color) {
+            //     $color->label = $color->clr_name . ' | ' . $color->clr_addt_name;
+            //     $color->label = trim($color->label, ' | ');
     
-                return $color;
-            })->toArray();
+            //     return $color;
+            // })->toArray();
             
-            $data['color'] = $colors;
+            $data['color'] = $clrs;
             $data['articles'] = article_by_id();
 
             if(isset($data['inspection_data'][0])){
@@ -1063,6 +1079,21 @@ class FabricInspectionController extends Controller
                                             )
                                             ->get();//->groupBy('gate_in_id')
 
+            $orderIds = $data['gate_id_details']->pluck('order_id')->unique()->toArray();
+
+            $clrs = DB::table('mr_purchase_order AS po')->select('c.clr_id as value', DB::raw("CONCAT_WS(' | ', c.clr_name, c.clr_addt_name) as label"))
+                        ->leftJoin('mr_material_color AS c', 'c.clr_id', 'po.clr_id')
+                        ->whereIn('po.mr_order_entry_order_id', $orderIds)
+                        ->get()->unique();
+    
+            if ($clrs->count() == 0) {
+                $clrs = DB::table('mr_order_entry AS o')->select('c.clr_id as value', DB::raw("CONCAT_WS(' | ', c.clr_name, c.clr_addt_name) as label"))
+                            // ->leftJoin('mr_style AS s', 's.stl_id', 'o.stl_id')
+                            ->leftJoin('mr_style_color AS sc', 'sc.stl_id', 'o.mr_style_stl_id')
+                            ->leftJoin('mr_material_color AS c', 'c.clr_id', 'sc.clr_id')
+                            ->whereIn('order_id', $orderIds)->get()->unique();
+            }
+
             $ordWiseInfo = collect($data['gate_id_details'])->keyBy('order_id');
 
             $buyers = buyer_by_id();
@@ -1108,14 +1139,14 @@ class FabricInspectionController extends Controller
 
             $data['shrinkage_group'] = $shrinkage_group->get();
 
-            $colors = collect(material_color_by_id())->map(function ($color) {
-                $color->label = $color->clr_name . ' | ' . $color->clr_addt_name;
-                $color->label = trim($color->label, ' | ');
+            // $colors = collect(material_color_by_id())->map(function ($color) {
+            //     $color->label = $color->clr_name . ' | ' . $color->clr_addt_name;
+            //     $color->label = trim($color->label, ' | ');
     
-                return $color;
-            })->toArray();
+            //     return $color;
+            // })->toArray();
 
-            $data['color'] = $colors;
+            $data['color'] = $clrs;
 
             if(isset($data['inspection_data'][0])){
                 $data['gate_in_data'] = collect($data['inspection_data'][0])->only(['inv_no', 'challan_no', 'package', 'monthyear']);

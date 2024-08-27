@@ -23,6 +23,10 @@ class BillingMaster extends BaseModel
     {
         return $this->belongsTo(PurchaseOrder::class,'po_id','id');
     }
+    public function po_amend()
+    {
+        return $this->belongsTo(PurchaseOrderAmend::class,'po_amend_id','id');
+    }
     public function creator()
     {
         return $this->belongsTo(User::class,'created_by','id');
@@ -140,7 +144,7 @@ class BillingMaster extends BaseModel
     {
         $this->column_order = ['id',null,null, null];
 
-        $query = self::with(['supplier','purchase_order.Unit','creator','auditor']);
+        $query = self::with(['supplier','purchase_order.Unit','creator','auditor','po_amend']);
         if(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Top Management') && !auth()->user()->hasRole('Developer') && !auth()->user()->hasRole('Bill Tracking Finance') && !auth()->user()->hasRole('Bill Tracking Finance Head'))
         {
             if(auth()->user()->canany(['Bill Approval Audit','Bill Approval Audit Head'])){

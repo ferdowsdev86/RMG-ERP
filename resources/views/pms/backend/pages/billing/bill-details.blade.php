@@ -26,12 +26,19 @@
                 <tr>
                     <td style="padding: 0px 5px;font-size:10px !important;"><b style="font-size:10px !important;">PO No.</b></td>
                     <td style="padding: 0px 5px;font-size:10px !important;"><b style="font-size:10px !important;">: </b><a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" class="font-weight-bold text-primary" style="font-size:10px !important;"
-                        data-src="{{route('pms.purchase.order-list.show',$bill->po_id)}}">{{$bill->purchase_order->reference_no}}</a></td>
+                        data-src="{{url('/pms/purchase/order-list/'.$bill->po_id.'/show').($bill->po_amend_id ? '?amend_id='.$bill->po_amend_id : '')}}">{{$bill->purchase_order->reference_no}}</a></td>
                     <td style="padding: 0px 5px;font-size:10px !important;text-align: right;"><b style="font-size:10px !important;">Requisition No.:</b></td>
                     <td style="padding: 0px 5px;font-size:10px !important;text-align: right;">{!! rtrim(implode(', ',collect($bill->purchase_order->purchaseOrderRequisitions)->map(function($q){
                         return '<a href="javascript:void(0)" data-src="'.route('pms.requisition.list.view.show',$q->requisition->id).'" style="text-decoration:none;font-size:10px !important;" class="font-weight-bold text-primary requisition m-1 rounded showRequistion">'. $q->requisition->reference_no .'</a>';
                     })->all()),', ') !!}</td>
                 </tr>
+                @if($bill->po_amend_id)
+                <tr>
+                    <td style="padding: 0px 5px;font-size:10px !important;"><b  style="font-size:10px !important;">Po Amend No.</b></td>
+                    <td style="padding: 0px 5px;font-size:10px !important;"><b style="font-size:10px !important;">: </b>{{optional($bill->po_amend)->amend_no}}</td>
+                    <td colspan="2"></td>
+                </tr>
+                @endif
             </tbody>
         </table>
         <table class="table table-bordered table-sm" style="width: 100%;">

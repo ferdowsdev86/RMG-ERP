@@ -865,6 +865,8 @@
                                                                                                 <th scope="col" class="text-center bg-primary" rowspan="2">Total Roll</th>
                                                                                                 <th scope="col" class="text-center bg-primary" colspan="2" style="white-space: nowrap;">Supplier Length</th>
                                                                                                 <th scope="col" class="text-center bg-primary" rowspan="2">Total Color Qty</th>
+                                                                                                <th scope="col" class="text-center bg-primary" rowspan="2">Already Rcv. Roll Qty.</th>
+                                                                                                <th scope="col" class="text-center bg-primary" rowspan="2">Already Rcv. Roll Yds.</th>
                                                                                                 <th scope="col" class="text-center bg-primary" rowspan="2">Color</th>
                                                                                                 <th scope="col" class="text-center bg-primary" rowspan="2">Item</th>
                                                                                                 <th scope="col" class="text-center bg-primary" rowspan="2">Article</th>
@@ -889,6 +891,8 @@
                                                                                                 <td class="text-center" v-if="j === 0" :rowspan="color.colors.length">{{ color.total_roll_qty }}</td>
                                                                                                 <td class="text-center" v-if="j === 0" :rowspan="color.colors.length">{{ color.total_roll_qty_mtr }}</td>
                                                                                                 <td class="text-center" v-if="j === 0" :rowspan="color.colors.length">{{ color.total_inv_qty }}</td>
+                                                                                                <td class="text-center">{{ roll_color.existing_roll_count }}</td>
+                                                                                                <td class="text-center">{{ roll_color.existing_roll_yds }}</td>
                                                                                                 <td style="position:relative;padding-left:25px;width: 360px;">
                                                                                                     <a v-if="j === 0" data-toggle="tooltip" data-placement="top"
                                                                                                     title="" data-original-title="Add More Color"
@@ -1419,7 +1423,7 @@
             </div>
 
         </div>
-        <ManualPackageEntry v-if="manualPackageEntry" :fields="fields" :color_list="data.colors"  @hideModal="manualPackageEntry = false" @rollModel="roll_entry_modal" />
+        <ManualPackageEntry v-if="manualPackageEntry" :fields="fields" :color_list="data.colors" @hideModal="manualPackageEntry = false" @rollModel="roll_entry_modal" @setExistingRollCountAndYds="setExistingRollCountAndYds" />
         <ManualPackageEdit v-if="manualPackageEdit" :fields="fields" :color_list="data.colors"  @hideModal="manualPackageEdit = false" @rollModel="roll_entry_modal" />
         <RollEntryModal v-if="rollEntryModal" :data="rollEntryData" :fields="fields" :inspection="inspection_data" :gate_data="gate_in_data" @hideModal="rollEntryModal = false" />
         <AccEntryModal v-if="accEntryModal" :data="accEntryData" @hideModal="accEntryModal = false" />
@@ -1851,6 +1855,20 @@ export default {
         },
     },
     methods: {
+        setExistingRollCountAndYds(orderId, allOrder, [a, b]) {
+            let existing_roll_count = 0,
+                existing_roll_yds = 0;
+
+            allOrder.map(o => {
+                if (o.order_id == orderId) {
+                    existing_roll_count = o.existing_roll_count
+                    existing_roll_yds = o.existing_roll_yds
+                }
+            })
+
+            this.fields.manual_colors[a].colors[b].existing_roll_count = existing_roll_count
+            this.fields.manual_colors[a].colors[b].existing_roll_yds = existing_roll_yds
+        },
         setOrderable(orderBy, orderDir) {
             this.options.request.orderBy = orderBy;
             this.options.request.orderDir = orderDir;
@@ -1880,7 +1898,6 @@ export default {
             this.options.request.export = null;
             await axios.get(url ?? this.url + "/store_inventory/initial_inventory/list", { params: Object.assign(this.options.request, this.options.filter) })
                 .then(res => {
-                    console.log("res", res);
                     this.options.responseData = Object.values(res.data.data || {})
                     this.options.links = res.data.links || {}
                     this.options.meta = res.data.meta || {}
@@ -1911,7 +1928,7 @@ export default {
                     pi_uom:'',
                     pi_uom_id:'',
                     qty:'',price:'',
-                    receive_qty:'',itcp:''});
+                    receive_qty:'',itcp:'',existing_roll_count:'',existing_roll_yds:''});
         },
         removeRollColor(color,index){
             color.colors.splice(index, 1);
@@ -1938,6 +1955,8 @@ export default {
                 color.colors[index].qty = color_data.qty;
                 color.colors[index].price = color_data.pi_price;
                 color.colors[index].receive_qty = color_data.receive_qty;
+                color.colors[index].existing_roll_count = color_data.existing_roll_count;
+                color.colors[index].existing_roll_yds = color_data.existing_roll_yds;
             }
             
 
@@ -2314,7 +2333,6 @@ export default {
             let formData = new FormData();
             formData.append("inputs", JSON.stringify(this.fields));
             formData.append("colors", JSON.stringify(this.colors));
-            console.log(formData)
 
             axios
                 .post("/store_inventory/initial_inventory/package_store", formData)
@@ -2459,7 +2477,9 @@ export default {
                                             qty: item.qty,
                                             price: item.pi_price,
                                             receive_qty: item.receive_qty,
-                                            itcp: item.itcp
+                                            itcp: item.itcp,
+                                            existing_roll_count: item.existing_roll_count,
+                                            existing_roll_yds: item.existing_roll_yds
                                         });
                                         total_inv_qty += item.qty ? parseFloat(item.qty) : 0;
 
@@ -2482,7 +2502,9 @@ export default {
                                                 qty: "",
                                                 price: "",
                                                 receive_qty: "",
-                                                itcp: ""
+                                                itcp: "",
+                                                existing_roll_count: 0,
+                                                existing_roll_yds: 0
                                             });
                                     }
                                 });
@@ -2612,7 +2634,9 @@ export default {
                                 receive_qty:'',
                                 total_roll:'',
                                 rolls:[]
-                            }]
+                            }],
+                            existing_roll_count: 0,
+                            existing_roll_yds: 0,
                         }
                     ];
                 });

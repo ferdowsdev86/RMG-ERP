@@ -19,6 +19,7 @@ use App\Models\PmsModels\Rfp\RequestProposal;
 use App\Models\PmsModels\SupplierLedgers;
 use App\Models\PmsModels\Warehouses;
 use App\Models\PmsModels\BillingChalan;
+use App\Models\PmsModels\PurchaseOrderAmend;
 use Illuminate\Support\Facades\Mail;
 use DB, Auth, DataTables;
 
@@ -357,10 +358,12 @@ class BillingController extends Controller
         }
     }
 
-    public function poInvoicePrint($id)
+    public function poInvoicePrint($id,Request $request)
     {
 
         try {
+            $amend_id = isset($request->amend_id) ? $request->amend_id : null;
+            $amend_data = $amend_id ? PurchaseOrderAmend::find($amend_id) : [];
             $title = "Purchase Order";
             $purchaseOrder = PurchaseOrder::with([
                 'relPurchaseOrderItems.relProduct.productUnit',
@@ -384,6 +387,7 @@ class BillingController extends Controller
                 'title' => $title,
                 'purchaseOrder' => $purchaseOrder,
                 'deliveryContact' => $deliveryContact,
+                'amend_data' => $amend_data,
                 'requisition_no' => rtrim(implode(', ',$requisition),', ')
             ], $title, $title);
 

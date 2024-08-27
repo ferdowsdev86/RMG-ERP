@@ -9,6 +9,7 @@ use App\Models\PmsModels\Quotations;
 use App\Models\PmsModels\BillingMaster;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\PmsModels\SupplierPayment;
+use App\Models\PmsModels\PurchaseOrderAmend;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\PmsModels\Grn\GoodsReceivedNote;
 use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
@@ -44,7 +45,7 @@ class PurchaseOrder extends Model
         'iou_id',
         'receiver_id',
         'project_id',
-        'fr_id','bill_status','bill_due_amount','send_to_gate_in','type'
+        'fr_id','bill_status','bill_due_amount','send_to_gate_in','type','has_amend'
     ];
 
     public function relQuotation()
@@ -60,6 +61,15 @@ class PurchaseOrder extends Model
     public function relPurchaseOrderItems()
     {
         return $this->hasMany(PurchaseOrderItem::class, 'po_id', 'id');
+    }
+    public function amends()
+    {
+        return $this->hasMany(PurchaseOrderAmend::class, 'po_id', 'id')->orderBy('id','asc');
+    }
+
+    public function last_locked_amend()
+    {
+        return $this->hasOne(PurchaseOrderAmend::class, 'po_id', 'id')->where('lock_status',1)->latest();
     }
 
     public function relUsersList()

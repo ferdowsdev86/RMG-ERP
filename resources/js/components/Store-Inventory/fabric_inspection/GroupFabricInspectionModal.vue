@@ -195,8 +195,8 @@
                                             <div>
                                                 <v-select id="after-clr-id_bulk" name="after-clr-id_bulk"
                                                 :style="{ width: '150px' }" v-model="blukColor"
-                                                :options="Object.values(color)" label="label"
-                                                :reduce="(clr) => clr.clr_id" placeholder="After Color" @input="changeBulkColor"></v-select>
+                                                :options="color" label="label"
+                                                :reduce="(clr) => clr.value" placeholder="After Color" @input="changeBulkColor"></v-select>
                                             </div>
 
                                             After Color

@@ -3526,7 +3526,6 @@ class ManagementReportBuilderController extends Controller
             REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,x.po_ex_fty,
             mb.ageing as buyer_ageing,(CASE WHEN mb.b_shortname = 'LEVIS' AND (
             des.cnt_name = 'Turkey'
-            OR des.cnt_name = 'India'
             OR des.cnt_name = 'Pakistan'
             OR des.cnt_name = 'Brazil'
             OR des.cnt_name = 'Egypt'
@@ -3551,10 +3550,10 @@ class ManagementReportBuilderController extends Controller
             OR des.cnt_name = 'Korea'
             OR des.cnt_name = 'Canada'
             ) THEN LAST_DAY(DATE_ADD(x.po_ex_fty,INTERVAL 63 DAY))
+             WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN x.po_ex_fty
             ELSE DATE_ADD(x.po_ex_fty, INTERVAL (10 + mb.ageing) DAY) END) as expected_dt")
         ->whereRaw("(CASE WHEN mb.b_shortname = 'LEVIS' AND (
         des.cnt_name = 'Turkey'
-        OR des.cnt_name = 'India'
         OR des.cnt_name = 'Pakistan'
         OR des.cnt_name = 'Brazil'
         OR des.cnt_name = 'Egypt'
@@ -3579,6 +3578,7 @@ class ManagementReportBuilderController extends Controller
         OR des.cnt_name = 'Korea'
         OR des.cnt_name = 'Canada'
         ) THEN LAST_DAY(DATE_ADD(x.po_ex_fty,INTERVAL 63 DAY))
+         WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN x.po_ex_fty
         ELSE DATE_ADD(x.po_ex_fty, INTERVAL (10 + mb.ageing) DAY) END) BETWEEN ? AND ?",[$from_date,$to_date])
         ->when($unit_id != '',function($q) use ($unit_id){
             $q->where('o.unit_id',$unit_id);

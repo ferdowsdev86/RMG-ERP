@@ -181,6 +181,9 @@ Route::group(['middleware' => 'auth'], function(){
 	Route::post('xhr-get-styles', 'XHRController@getStyles');
 	Route::post('xhr-get-styles/{style}', 'XHRController@getSingleStyle');
 	Route::post('xhr-get-lines-by-unit-n-operation', 'XHRController@linesByUnitNOperation');
+
+
+	Route::get('xhr-get-color-from-pi-data', 'XHRController@getColorFromPiData');
 });
 
 Route::group(['middleware' => 'auth'], function(){

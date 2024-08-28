@@ -194,13 +194,10 @@
                                                         <th class="vertical-align" width="80">Shrinkage</th>
                                                         <th class="vertical-align" width="80">Width</th>
                                                         <th class="vertical-align" width="80">Total&nbsp;Yds (roll)</th>
+                                                        <th class="vertical-align" width="80">Requisition Yds&nbsp;(roll)</th>
+                                                        <th class="vertical-align" width="80">PI Cons.</th>
+                                                        <th class="vertical-align" width="80">Approval Consumption</th>
                                                         <th class="vertical-align" width="80">Require Garment</th>
-                                                        <th class="vertical-align" width="80">
-                                                            PI Cons.
-                                                        </th>
-                                                        <th class="vertical-align" width="80">
-                                                            Approval Consumption
-                                                        </th>
                                                         <th class="vertical-align" width="80">Required Yds</th>
                                                         <th class="vertical-align" width="100">Approved Yds</th>
                                                         
@@ -223,12 +220,13 @@
                                                             <td>{{ value.shrinkage }}</td>
                                                             <td>{{ value.width }}</td>
                                                             <td>{{ value.total_yds }} ({{ value.no_of_roll }})</td>
-                                                            <td>
-                                                                <input type="text" step="any" v-model="value.require_garment" @input="onChangeReq(value)"  class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
-                                                            </td>
+                                                            <td>{{ value.requisition_yds }} ({{ value.requisition_no_of_roll }})</td>
                                                             <td>{{ value.unit_consumption }}</td>
                                                             <td class="table-warning">
                                                                 <input type="text" @input="onChangeReq(value)" step="any" v-model="value.approved_consumption" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
+                                                            </td>
+                                                            <td>
+                                                                <input type="text" step="any" v-model="value.require_garment" @input="onChangeReqGarment(value)"  class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
                                                             </td>
                                                             <td>
                                                                 <input type="text" step="any" v-model="value.total_require_qty" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()" @input="onChangeTotalReq(value)"> 
@@ -660,7 +658,6 @@
             },
             onChangeTotalReq(value){
                 if(parseFloat(value.total_require_qty) > 0 && parseFloat(value.approved_consumption) > 0){
-                    
                     value.require_garment = Math.round(value.total_require_qty/value.approved_consumption);
                     value.qty = parseFloat(value.total_require_qty);
                     
@@ -669,8 +666,20 @@
                 }
             },
             onChangeReq(value){
+                if((parseFloat(value.require_garment) > 0 || parseFloat(value.total_require_qty) > 0) && parseFloat(value.approved_consumption) > 0){
+                    if(parseFloat(value.total_require_qty) > 0){
+                        value.require_garment = Math.round(value.total_require_qty/value.approved_consumption);
+                    }else{
+                        value.total_require_qty = parseFloat(value.require_garment*value.approved_consumption).toFixed(2);
+                    }
+                    value.qty = value.total_require_qty;
+                }else{
+                    value.total_require_qty = 0;
+                    value.qty = 0;
+                }
+            },
+            onChangeReqGarment(value){
                 if(parseFloat(value.require_garment) > 0 && parseFloat(value.approved_consumption) > 0){
-                    
                     value.total_require_qty = parseFloat(value.require_garment*value.approved_consumption).toFixed(2);
                     value.qty = value.total_require_qty;
                     if(value.total_require_qty < 0){

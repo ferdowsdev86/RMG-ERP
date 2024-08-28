@@ -62,7 +62,10 @@
                             ({{ $poNo }}) - {{ $row->country_name }}
                             @endif
                         </td>
-                        <td>{{ $row->size }} ({{ $row->size_group }}) - Group: {{ $data['group_list'][$g] }}</td>
+                        <td>
+                            {{ $row->size??'' }} 
+                            ({{ $row->size_group??'' }}) - 
+                            Group: {{ $data['group_list'][$g]??'' }}</td>
                         <td>{{ $row->start_ply }}</td>
                         <td>{{ $row->end_ply }}</td>
                         <td>{{ $row->qty }}</td>

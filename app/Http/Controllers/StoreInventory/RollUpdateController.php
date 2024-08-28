@@ -12,6 +12,8 @@ use App\Exceptions\UserDisplayableException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use App\Models\StoreInventory\WarehouseInventory;
 use App\Exports\StoreInventory\WarehouseInventoryReportExport;
+use App\Packages\QueryExtra\QueryExtra;
+use App\Models\StoreInventory\StInventory;
 
 class RollUpdateController extends Controller
 {
@@ -23,7 +25,24 @@ class RollUpdateController extends Controller
     public function index()
     {
         if (!request()->wantsJson()) { // normal web response
-            return view("store_inventory.update_store.roll-update");
+            $data["unitList"] = DB::table("hr_unit")
+                ->select("hr_unit_id", "hr_unit_short_name")
+                ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+                ->whereIn('hr_unit_id', [1,2,3])
+                ->get();
+            $unitIds = array_column($data["unitList"]->toArray(), 'hr_unit_id');
+            
+            $data['unit_id'] = '';
+            if(in_array(1, $unitIds)){
+                $data['unit_id'] = '1';
+            }elseif(in_array(2, $unitIds)){
+                $data['unit_id'] = '2';
+            }elseif(in_array(3, $unitIds)){
+                $data['unit_id'] = '3';
+            }elseif(in_array(8, $unitIds)){
+                $data['unit_id'] = '8';
+            }
+            return view("store_inventory.update_store.roll-update", compact('data'));
         }
         
         try {
@@ -31,7 +50,7 @@ class RollUpdateController extends Controller
                 throw new UserDisplayableException('Challan no required!');
             }
 
-            $challanNo = request()->challan;          
+            $challanNo = trim(request()->challan);          
             
             $rolls = DB::table('mbm_store_inventory.gate_in as gi')
                         ->select('gi.receiver_unit_id', 'gi.id as gate_in_id', 'gi.gate_in_code', 'gi.challan_no', 'gi.mr_supplier_id', 'gi.mr_buyer_b_id', 'gi.package', 'gi.inv_no', 'gi.inv_date', 'gi.delivery', 'gi.total_receive_qty', 'gi.total_roll_qty', 'gi.received_by', 
@@ -52,7 +71,7 @@ class RollUpdateController extends Controller
                         ->orderBy('gi.receiver_unit_id', 'ASC')
                         ->orderBy('f.roll_no', 'ASC')
                         ->get();
-
+           
             $rollNos = array_unique($rolls->pluck('roll_no')->toArray());
 
             $rollOnInventory = DB::table('mbm_store_inventory.st_inventory as i')->select('i.roll')->where('roll', $rollNos)->get()->toArray();
@@ -60,9 +79,9 @@ class RollUpdateController extends Controller
             $gateInId = $rolls->first()->gate_in_id;
 
             $piInfos = DB::table('mbm_store_inventory.gate_in_details as d')
-                ->select('pi.pi_no', 'pi.pi_category', 'pid.order_id', 'pid.clr_id', 'pid.art_id')
-                ->leftJoin('cm_pi_master as pi', 'pi.id', 'd.pi_id')
-                ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
+                ->select('pid.order_id', 'pid.clr_id', 'pid.art_id')
+                // ->leftJoin('cm_pi_master as pi', 'pi.id', 'd.pi_id')
+                ->leftJoin('cm_pi_details as pid', 'pid.id', 'd.cm_pi_details_id')
                 ->where('gate_in_id', $gateInId)->get();
 
             $ordersFromPi = array_unique($piInfos->pluck('order_id')->toArray());
@@ -73,10 +92,10 @@ class RollUpdateController extends Controller
             $buyers = buyer_by_id();
             $uoms = uom_by_id();
             $colors = material_color_by_id();
-            $styles = collect(style_by_id())->keyBy('stl_id');
+            // $styles = collect(style_by_id())->keyBy('stl_id');
             $orders = collect(order_by_id())->keyBy('order_id');
            
-            $pos = collect(po_by_id())->keyBy('po_id');
+            // $pos = collect(po_by_id())->keyBy('po_id');
             $articles = article_by_id();
             $units = unit_by_id();
 
@@ -354,5 +373,522 @@ class RollUpdateController extends Controller
         } catch (\Exception $ex) {
             return response()->json(['status' => 'error', 'message' => $ex->getMessage()], 400);
         }
+    }
+
+    public function challanSearch(Request $request)
+    {
+        // dd($request->all());
+        $query = DB::table('mbm_store_inventory.gate_in as gi');
+        if(isset($request->unit_id)){
+            $query->where('gi.receiver_unit_id',$request->unit_id);
+        }
+        $seachText = trim($request->search_text);
+        $query->where(function($q)use($seachText){
+            $q->where('gi.challan_no','LIKE',"%{$seachText}%")
+            ->orWhere('gi.inv_no','LIKE',"%{$seachText}%");
+        })
+        ->select('gi.id as gi_id', 'gi.challan_no','gi.inv_no', 'gi.package', 'gi.mr_supplier_id', 'gi.total_receive_qty', 'gi.total_roll_qty', DB::raw("CONCAT_WS(', package#', gi.challan_no, gi.package) as challan_key"), 'gi.shrinkage_sheet', 'gi.mr_buyer_b_id as b_id')
+            ->orderBy('gi.id', 'desc');
+        $challans = $query->take(20)->get();
+        
+        $challanIds = collect($challans)->pluck('gi_id')->unique();
+        if(count($challanIds) > 0){
+            $piInfos = DB::table('mbm_store_inventory.gate_in_details as d')
+                ->select('d.gate_in_id', 'pid.order_id', 'o.order_code', 'o.order_qty')
+                ->leftJoin('cm_pi_details as pid', 'pid.id', 'd.cm_pi_details_id')
+                ->leftJoin('mr_order_entry as o', 'pid.order_id', 'o.order_id')
+                ->whereIn('gate_in_id', $challanIds)->groupBy('pid.order_id')->get()->groupBy('gate_in_id', true);
+            
+            $challans = collect($challans)->map(function($q)use($piInfos){
+                $q->order_list = $piInfos[$q->gi_id]??[];
+                return $q;
+            });
+            // dd($challans);
+            $challans = collect($challans)->groupBy('challan_key', true)
+                ->map(function($q){
+                    // dd($q);
+                    $p = $q->first();
+                    $giIds = collect($q)->pluck('gi_id')->unique()->toArray();
+                    $p->gi_id = implode(',', $giIds);
+                    $order_list = array_column($q->toArray(), 'order_list');
+                    $orderData = [];
+                    foreach ($order_list as $key => $orders) {
+                        if(count($orders) > 0){
+                            $orderData = array_merge($orderData, $orders->toArray());
+                        }
+                    }
+                    $p->order_list = collect($orderData)->keyBy('order_id')->toArray();
+                    return $p;
+                })->values();
+
+        }
+        return response()->json($challans);
+    }
+
+    public function challanRolls(Request $request)
+    {
+        // dd($request->all());
+        $data = [];
+        $result = [];
+        $data['type'] = 'error';
+        try {
+            $giInIds = '';
+            $orderList = [];
+            $shrinkage_sheet = '';
+            $b_id = '';
+            $sup_id = '';
+            $challan_no = '';
+            foreach ($request->all() as $key => $challan) {
+                $getChallan = (array)json_decode($challan);
+                $giInIds .= $getChallan['gi_id'].',';
+                if(collect($getChallan['order_list'])->count() > 0){
+                    $orderList = array_merge($orderList, collect($getChallan['order_list'])->toArray());
+                }
+                if($shrinkage_sheet == ''){
+                    $shrinkage_sheet = $getChallan['shrinkage_sheet'];
+                }
+                if($b_id == ''){
+                    $b_id = $getChallan['b_id'];
+                }
+                if($sup_id == ''){
+                    $sup_id = $getChallan['mr_supplier_id'];
+                }
+                if($challan_no == ''){
+                    $challan_no = $getChallan['challan_no'];
+                }
+            }
+            $ordIds = collect($orderList)->pluck('order_id')->values()->toArray();
+            $getPO = DB::table('mr_purchase_order as p')
+                ->select('p.mr_order_entry_order_id', 'p.clr_id', 'c.clr_name', 'c.clr_addt_name',DB::raw('SUM(p.po_qty) as clr_qty'))
+                ->leftJoin('mr_material_color as c', 'p.clr_id', 'c.clr_id')
+                ->whereIn('mr_order_entry_order_id', $ordIds)
+                ->groupBy('mr_order_entry_order_id', 'clr_id')
+                ->get()
+                ->groupBy('mr_order_entry_order_id', true);
+            dd($ordIds, $getPO);
+
+            $giInIds = rtrim($giInIds, ',');
+            $rolls = DB::table('mbm_store_inventory.gate_in_details as gid')
+                ->select('gid.id as gi_child_id', 'gid.gate_in_id', 'gid.cm_pi_details_id', 'f.inspection_id', 'f.sup_roll_no', 'f.shrinkage_group', 'f.shade', 'f.before_wash_width', 'f.cutable_witdh', 'f.before_wash_length', 'f.avg_width', 'f.avg_length', 'f.avg_shrinkage_length', 'f.avg_shrinkage_width','f.remarks', 'f.roll_no', 'f.lot_no', 'f.inv_yds', 'f.act_yds', 'f.shrinkage_length', 'f.shrinkage_width', 'f.after_clr_group_id as clr_id', 'f.total_point', 'f.avg_point', 'f.fabric_length', 'gid.mr_cat_item_id as item_id', 'f.id as fab_id', 'f.stl_id', 'f.order_id', 'f.after_clr_group_id', 'f.after_clr_group_name', 'f.after_clr_group_code', 'f.art_id','f.order_id',
+                    DB::raw('CASE WHEN f.act_width != null THEN f.act_width ELSE f.inv_width END as act_width'),
+                    DB::raw('CASE WHEN f.act_yds != null THEN f.act_yds ELSE f.inv_yds END as act_yds'))
+                ->leftJoin('mbm_store_inventory.st_inspection_fabric as f', 'f.gi_child_id', 'gid.id')
+                ->whereIn('gid.gate_in_id', [$giInIds])
+                ->whereNotNull('f.roll_no')
+                ->groupBy('f.roll_no')
+                ->orderBy('f.roll_no', 'ASC')
+                ->get();
+            // dd($rolls);
+            $getOrdIds = collect($rolls)->pluck('order_id')->unique();
+            $getArticle = article_by_id();
+            $getOrder = DB::table('mr_order_entry')
+                ->whereIn('order_id', $getOrdIds)
+                ->pluck('order_code', 'order_id');
+            // dd($getOrder, $getOrdIds);
+            $stInventory = DB::table('mbm_store_inventory.st_inventory as si')
+                ->select('si.id as inv_id', 'si.roll', 'bin_id')
+                ->whereIn('si.order_id', $getOrdIds)
+                ->whereNotNull('si.roll')
+                ->get()
+                ->keyBy('roll');
+            $rolls = collect($rolls)->map(function($q)use($stInventory, $getOrder, $getArticle, $sup_id, $b_id, $challan_no){
+                $q->is_bin = isset($stInventory[$q->roll_no])?'Yes':'No';
+                $q->inv_id = isset($stInventory[$q->roll_no])?$stInventory[$q->roll_no]->inv_id:null;
+                $q->sup_id = $sup_id;
+                $q->b_id = $b_id;
+                $q->challan_no = $challan_no;
+                $q->art_name = $getArticle[$q->art_id]->art_name??'';
+                $q->order_no = $getOrder[$q->order_id]??'';
+                $q->shade_filter = $q->shade == null?'(Blank)':$q->shade;
+                $q->shrinkage_filter = $q->shrinkage_group == null?'(Blank)':$q->shrinkage_group;
+                $q->cutable_witdh_filter = $q->cutable_witdh == null?'(Blank)':$q->cutable_witdh;
+                $q->remarks_filter = $q->remarks == null?'(Blank)':$q->remarks;
+                $q->color_filter = $q->after_clr_group_name == null?'(Blank)':$q->after_clr_group_name;
+
+                return $q;
+            });
+            $shrinkage_group_id = collect($rolls)->pluck('shrinkage_group')->unique()->values()->toArray();
+            if(count($shrinkage_group_id) > 0){
+                $shrinkageSheetQuery = DB::table('mbm_store_inventory.st_shrinkage_group')
+                ->select('min_length_percentage', 'max_length_percentage', 'min_width_percentage', 'max_width_percentage', 'group')
+                    ->whereIn('group', $shrinkage_group_id);
+
+                if ($b_id == '68' && $shrinkage_sheet == '1') {
+                    $shrinkageSheetQuery->where('buyer_id', $b_id);
+                } else {
+                    $shrinkageSheetQuery->where('buyer_id', 0);
+                }
+                $shrinkageSheetQuery->where('stage', 'one');
+                $shrinkageSheet = $shrinkageSheetQuery->get()->keyBy('group');
+            }else{
+                $shrinkageSheet = [];
+            }
+            
+            $result['shadeList'] = collect($rolls)->pluck('shade_filter')->unique()->values()->toArray()??[];
+            $result['shrinkageList'] = collect($rolls)->pluck('shrinkage_filter')->unique()->values()->toArray()??[];
+            $result['orderData'] = collect($orderList)->keyBy('order_id')->values()->toArray();
+            $result['orderList'] = collect($orderList)->pluck('order_code')->values()->toArray();
+            $result['colorList'] = collect($rolls)->pluck('color_filter')->unique()->values()->toArray();
+            $result['remarksList'] = collect($rolls)->pluck('remarks_filter')->unique()->values()->toArray();
+            $result['approvalList'] = collect($rolls)->pluck('is_bin')->unique()->values()->toArray();
+            $result['rollList'] = collect($rolls)->pluck('roll_no')->unique()->values()->toArray();
+            $result['rolls'] = $rolls;
+            $result['shrinkageWiseRoll'] = collect($rolls)->sortBy('shrinkage_filter')->groupBy('shrinkage_filter', true)
+            ->map(function($q){
+                return $q->count();
+            });
+            $data['type'] = 'success';
+            $data['values'] = $result;
+            $data['shrinkage_sheet'] = $shrinkageSheet;
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function filterRolls(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            // dd($request->all());
+            $filter = $request->search;
+            $flag = 0;
+            $rolls = collect($request->rolls);
+            if(isset($filter['colors']) && $filter['colors'] != null && count($filter['colors']) > 0){
+                $rolls = collect($rolls)->whereIn('color_filter', $filter['colors']);
+
+                $result['shrinkageWiseRoll'] = collect($rolls)->sortBy('shrinkage_filter')->groupBy('shrinkage_filter', true)
+                    ->map(function($q){
+                        return $q->count();
+                    });
+            }
+            if(isset($filter['orders']) && $filter['orders'] != null && count($filter['orders']) > 0){
+                $rolls = collect($rolls)->whereIn('order_no', $filter['orders']);
+            }
+            if(isset($filter['approved']) && $filter['approved'] != null && count($filter['approved']) > 0){
+                $rolls = collect($rolls)->whereIn('is_bin', $filter['approved']);
+                $flag = 1;
+            }
+            if(isset($filter['rolls']) && $filter['rolls'] != null && count($filter['rolls']) > 0){
+                $rolls = collect($rolls)->whereIn('roll_no', $filter['rolls']);
+                $flag = 1;
+            }
+            if(isset($filter['shrinkages']) && $filter['shrinkages'] != null && count($filter['shrinkages']) > 0){
+                $rolls = collect($rolls)->whereIn('shrinkage_filter', $filter['shrinkages']);
+                $flag = 1;
+            }
+            if(isset($filter['shades']) && $filter['shades'] != null && count($filter['shades']) > 0){
+                $rolls = collect($rolls)->whereIn('shade_filter', $filter['shades']);
+                $flag = 1;
+            }
+            if(isset($filter['remarks']) && $filter['remarks'] != null && count($filter['remarks']) > 0){
+                $rolls = collect($rolls)->whereIn('remarks_filter', $filter['remarks']);
+                $flag = 1;
+            }
+            $result['rolls'] = $rolls->values()->all();
+            $result['shadeList'] = collect($result['rolls'])->pluck('shade_filter')->unique()->values()->toArray()??[];
+            $result['shrinkageList'] = collect($result['rolls'])->pluck('shrinkage_filter')->unique()->values()->toArray()??[];
+            $result['orderData'] = collect($request->order_list);
+            if($flag == 1){
+                $result['orderList'] = collect($rolls)->pluck('order_no')->unique()->values()->toArray();
+            }else{
+                $result['orderList'] = collect($request->order_list)->pluck('order_code')->values()->toArray();
+            }
+            $result['colorList'] = collect($result['rolls'])->pluck('after_clr_group_name')->unique()->values()->toArray();
+            $result['remarksList'] = collect($result['rolls'])->pluck('remarks_filter')->unique()->values()->toArray();
+            $result['approvalList'] = collect($result['rolls'])->pluck('is_bin')->unique()->values()->toArray();
+            $result['rollList'] = collect($result['rolls'])->pluck('roll_no')->unique()->values()->toArray();
+            
+            $data['type'] = 'success';
+            $data['values'] = $result;
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function updateRolls(Request $request)
+    {
+        // dd($request->all());
+        $data['type'] = 'error';
+        $input = $request->fields;
+        DB::beginTransaction();
+        try {
+            $getRolls = collect($request->rolls)->pluck('roll_no')->unique()->values();
+            if(count($getRolls) == 0){
+                $data['message'] = 'No roll select!';
+                return response()->json($data);
+            }
+            $getInv = DB::table('mbm_store_inventory.st_inventory')
+                ->whereIn('roll', $getRolls)
+                ->pluck('id', 'roll');
+            $getFab = DB::table('mbm_store_inventory.st_inspection_fabric')
+                ->whereIn('roll_no', $getRolls)
+                ->pluck('id', 'roll_no');
+            // dd($getInv, $getFab);
+            $updateFab = [];
+            $updateInv = [];
+            foreach ($request->rolls as $key => $roll) {
+                $p = [];
+                if($input['remarks'] != null && $input['remarks'] != ''){
+                    $p['remarks'] = $input['remarks'];
+                }
+                if($input['shades'] != null && $input['shades'] != ''){
+                    $p['shades'] = $input['shades'];
+                }
+                if($input['shrinkage_group'] != null && $input['shrinkage_group'] != ''){
+                    $p['shrinkage_group'] = $input['shrinkage_group'];
+                }
+                if($input['order_id'] != null && $input['order_id'] != ''){
+                    $p['order_id'] = $input['order_id'];
+                }
+                $invId = $getInv[$roll['roll_no']]??'';
+                $fabId = $getFab[$roll['roll_no']]??'';
+                // update/create inventory
+                if(isset($p['order_id']) && $invId != ''){
+                    $updateInv[] = [
+                        'data' => [
+                            'order_id' => $p['order_id']
+                        ],
+                        'keyval' => $invId,
+                    ];
+                }
+                $p['cutable_witdh'] = $roll['cutable_witdh'];
+                $p['before_wash_width'] = $roll['before_wash_width'];
+                // update/create fabric
+                if($fabId != ''){
+                    $updateFab[] = [
+                        'data' => $p,
+                        'keyval' => $fabId,
+                    ];
+                }
+                
+            }
+            // update inspection fabric
+            $chunkedFab = array_chunk($updateFab, 50);
+            foreach ($chunkedFab as $key => $update) {
+                if(count($update) > 0){
+                    (new QueryExtra)
+                    ->table('mbm_store_inventory.st_inspection_fabric')
+                    ->whereKey('id')
+                    ->bulkup($update);
+                }
+            }
+            // update inspection inventory
+            $chunkedInv = array_chunk($updateInv, 50);
+            foreach ($chunkedInv as $key => $update) {
+                if(count($update) > 0){
+                    (new QueryExtra)
+                    ->table('mbm_store_inventory.st_inventory')
+                    ->whereKey('id')
+                    ->bulkup($update);
+                }
+            }
+            
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully updated!';
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function approvedRolls(Request $request)
+    {
+        // dd($request->all());
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $stInvData = [];
+            $invInsert = [];
+            $invUpdate = [];
+            $stockInsert = [];
+            $stockUpdate = [];
+            $rolls = $request->rolls;
+            $input = $request->fields;
+            $ordIds = collect($rolls)->pluck('order_id')->unique();
+            
+            $wareHouse = DB::table('mbm_store_inventory.st_warehouse as w')
+                ->select('w.id as w_id', 'b.id as b_id')
+                ->where('unit_id', $input['unit_id'])
+                ->leftJoin('mbm_store_inventory.st_bin as b', 'w.id', 'b.warehouse_id')
+                ->orderBy('w.id', 'asc')
+                ->first();
+            
+            if($wareHouse == null){
+                $data['message'] = 'Unit WareHouse setup Not Found, please warehouse create first!';
+                return $data;
+            }
+            
+            $prev_stock_qty = 0;
+            $getPiIds = collect($rolls)->pluck('cm_pi_details_id')->unique();
+            $piInfo = DB::table('cm_pi_details')
+                ->select('id', 'consumption', 'pi_qty', 'pi_value', 'mr_order_bom_costing_booking_id as bom_id')
+                ->whereIn('id',$getPiIds)
+                ->get()->keyBy('id');
+            
+            foreach ($rolls as $key => $row) {
+                // dd($row);
+                $pi_details_info = $piInfo[$row['cm_pi_details_id']]??(object)[];
+                $pi_consumption= isset($pi_details_info->consumption) ? $pi_details_info->consumption : 0;
+                $pi_qty = $pi_details_info->pi_qty??0;
+                $pi_value = $pi_details_info->pi_value??0;
+                $bom_id = $pi_details_info->bom_id??0;
+                $unitPrice = 0;
+                if($pi_qty > 0 && $pi_value > 0){
+                    $unitPrice = number_format((float)$pi_value/$pi_qty, 2, '.', '');
+                }
+                if($row['inv_id'] != null){
+                    $stId = $row['inv_id'];
+                    $invUpdate[] = [
+                        'data' => [
+                            'ware_house_id' => $wareHouse->w_id,
+                            'bin_id' => $wareHouse->b_id,
+                            'pi_details_id' => $row['cm_pi_details_id'],
+                            'unit_price' => $unitPrice,
+                            'updated_by' => auth()->user()->id
+                        ],
+                        'keyval' => $stId
+                    ];
+                    
+                }else{
+                    $p = [
+                        'inspection_id' => $row['inspection_id'],
+                        'roll' => $row['roll_no'],
+                        'item_inspection_id' => $row['fab_id'],
+                        'ware_house_id' => $wareHouse->w_id,
+                        'bin_id' => $wareHouse->b_id,
+                        'gate_in_id' => $row['gate_in_id'],
+                        'gate_in_details_id' => $row['gi_child_id'],
+                        'pi_details_id' => $row['cm_pi_details_id'],
+                        'unit_price' => $unitPrice,
+                        'clr_id' => $row['clr_id'],
+                        'art_id' => $row['art_id']??null,
+                        'sup_id' => $row['sup_id'],
+                        'style_id' => $row['stl_id'],
+                        'buyer_id' => $row['b_id'],
+                        'challan_no' => $row['challan_no'], //
+                        'order_id' => $row['order_id'],
+                        'item_id' => $row['item_id'],
+                        'uom_id' => 6,
+                        'qty' => $row['act_yds'],
+                        'roll_stage' => 1,
+                        'stock_qty' => 0,
+                        'remaining_qty' => $row['act_yds'],
+                        'inspection_type' => 'Fabric',
+                        'created_by' => auth()->user()->id
+                    ];
+                    $invInsert[] = $p;
+
+                    $p['groupKey'] = $request->unit_id.'-'.$row['order_id'].'-'.$row['item_id'].'-'.$row['clr_id'].'-'.$row['art_id'];
+                    $p['pi_consumption'] = $pi_consumption;
+                    $p['garment_qty'] = 0; // $row['garments_qty'];
+                    $p['order_qty'] = 0; // $row['item_order_qty'];
+                    $p['bom_id'] = $bom_id;
+                    $p['unit_id'] = $input['unit_id'];
+                    $stInvData[] = $p;
+                }
+            }
+            // stock update
+            dd($stInvData, $invInsert, $invUpdate);
+            if(count($stInvData) > 0){
+                $clrWiseStock = collect($stInvData)->groupBy('groupKey', true);
+                $ordId = collect($rolls)->pluck('order_id')->first();
+                $itemId = collect($rolls)->pluck('item_id')->first();
+                $stQuery = StStocks::where('order_id', $ordId)
+                    ->select('id', 'qty', 'receive_qty', 'garment_qty', 'order_qty',DB::raw("CONCAT(unit_id, '-', bom_id) as unit_bom_id"), 'bom_id', DB::raw("CONCAT(CONCAT(CONCAT(order_id, '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as item_clr"), DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(unit_id, '-', order_id), '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as unit_item_clr"))
+                    ->where('item_id', $itemId)
+                    ->get();
+                // dd($clrWiseStock, $stQuery);
+                $stBomId = $stQuery->groupBy('unit_bom_id', true);
+                // dd($stBomId);
+                $stItemClr = $stQuery->groupBy('unit_item_clr', true);
+                // dd($clrWiseStock, $stItemClr);
+                foreach ($clrWiseStock as $key => $value) {
+                    $p = $value->first();
+                    
+                    $st = [];
+                    $st['order_id'] = $p['order_id'];
+                    $st['item_id'] = $p['item_id'];
+                    $st['clr_id'] = $p['clr_id'];
+                    $st['art_id'] = $p['art_id']??null;
+                    $st['garment_qty'] = $p['garment_qty'];
+                    $st['order_qty'] = $p['order_qty'];
+                    $st['bom_id'] = $p['bom_id'];
+                    $st['pi_consumption'] = $p['pi_consumption'];
+                    $st['uom_id'] = $p['uom_id'];
+                    $st['bin_id'] = $p['bin_id'];
+                    $st['unit_id'] = $p['unit_id'];
+                    $st['item_type'] = 1;
+                    $st['created_by'] = auth()->user()->id;
+                    $st['qty'] = $value->sum('qty')??0;
+                    $st['receive_qty'] = $value->sum('qty')??0;
+                    if(isset($stItemClr[$key])){
+                        $preStock = $stItemClr[$key]->first();
+                        $stockUpdate[] = [
+                            'data' => [
+                                'garment_qty' => $st['garment_qty'] > $preStock->garment_qty?$st['garment_qty']:$preStock->garment_qty,
+                                'order_qty' => $preStock->order_qty == 0 ? $st['order_qty']:$preStock->order_qty,
+                                'qty' => $preStock->qty+$st['qty'],
+                                'receive_qty' => $preStock->receive_qty+$st['qty'],
+                                'bin_id' => $st['bin_id'],
+                                'bom_id' => $st['bom_id'],
+                                'unit_id' => $st['unit_id'],
+                                'updated_by' => auth()->user()->id
+                            ],
+                            'keyval' => $preStock->id
+                        ];
+                    }else{
+                        $stockInsert[] = $st;
+                    }
+                }
+            }
+            dd($invInsert, $invUpdate, $stockInsert, $stockUpdate);
+            // inventory insert
+            if(count($invInsert) > 0){
+                $chunk = collect($invInsert)->chunk(70);
+                foreach ($chunk as $key => $n) {
+                    DB::table('mbm_store_inventory.st_inventory')->insertOrIgnore(collect($n)->toArray());
+                }
+            }
+            // inventory update
+            if(count($invUpdate) > 0){
+                $chunked = array_chunk($invUpdate, 100);
+                foreach ($chunked as $key => $update) {
+                    (new QueryExtra)
+                    ->table('mbm_store_inventory.st_inventory')
+                    ->whereKey('id')
+                    ->bulkup($update);
+                }
+            }
+            // stock insert
+            if(count($stockInsert) > 0){
+                $chunk = collect($stockInsert)->chunk(70);
+                foreach ($chunk as $key => $n) {
+                    DB::table('mbm_store_inventory.st_stocks')->insertOrIgnore(collect($n)->toArray());
+                }
+            }
+            // stock update
+            if(count($stockUpdate) > 0){
+                $chunked = array_chunk($stockUpdate, 100);
+                foreach ($chunked as $key => $update) {
+                    (new QueryExtra)
+                    ->table('mbm_store_inventory.st_stocks')
+                    ->whereKey('id')
+                    ->bulkup($update);
+                }
+            }
+            dd("HI");
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully update stock';
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data["message"] = $e->getMessage();
+        }
+        dd($data);
+        return $data;
     }
 }

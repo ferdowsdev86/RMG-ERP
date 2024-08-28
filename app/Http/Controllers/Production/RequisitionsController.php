@@ -78,9 +78,7 @@ class RequisitionsController extends Controller
         // dd($request->all());
         DB::beginTransaction();
         try {
-            
             $requisition_no = StoreInventoryRequisition::generateRequisitionNo(10);
-            
             // $requisition_no = StoreInventoryRequisition::generateRequisitionNo(10);
             $requisition = StoreInventoryRequisition::create(collect($request->all())->only(['style_id','order_id','unit_id', 'buyer_id','remarks'])->merge([
                 'requisition_no' => $requisition_no,
@@ -99,10 +97,10 @@ class RequisitionsController extends Controller
             foreach ($request->items as $items) {
                 foreach ($items['values'] as $key => $value) {
                     // dd($value);
-                    // $reqGarment = collect($value['shrinkage_width'])->sum('require_garment')??0;
-                    $reqGarment = collect($value['shrinkage_width'])->where('check', true)->count()??0;
+                    $reqGarment = collect($value['shrinkage_width'])->sum('qty')??0;
+                    // $reqGarment = collect($value['shrinkage_width'])->where('check', true)->count()??0;
                     if($reqGarment > 0){
-                        $avaQty = (float)$value['qty'] + (float)$value['stock'];
+                        // $avaQty = (float)$value['qty'] + (float)$value['stock'];
                         // $totalReqQty += $reqGarment;
                         $reqItem = collect($value)->only([
                             "item_id", "uom_id","clr_id", 'art_id', 'size_id','shade_id', 'size_length', 'tex_id','tape_id', 'cutting_percentage' 
@@ -115,20 +113,23 @@ class RequisitionsController extends Controller
                             'created_by' => auth()->user()->id
                         ])->all();
                         foreach ($value['shrinkage_width'] as $key => $shrinkWid) {
-                            if($shrinkWid['check'] == true){
+                            if((float)$shrinkWid['qty'] > 0){
+                                $totalReqQty += $shrinkWid['qty'];
                                 $reqItem['shrinkage'] = $shrinkWid['shrinkage'];
                                 $reqItem['width'] = $shrinkWid['width'];
-                                $reqItem['require_garment'] = $shrinkWid['require_garment'];
-                                $reqItem['available_qty'] = $shrinkWid['qty']??$avaQty;
+                                $reqItem['qty'] = $shrinkWid['qty'];
+                                $reqItem['total_require_qty'] = $shrinkWid['qty'];
+                                $reqItem['available_qty'] = $shrinkWid['available_qty']??0;
+                                $reqItem['qty_seg'] = json_encode(collect($shrinkWid['data'])->where('checked', true));
                                 $details[] = $reqItem;
                             }
                         }
                     }
                 }
             }
-            // dd($details);
+            
             if($totalReqQty > 0){
-                StoreInventoryRequisition::where('id', $requisition->id)->update(['require_garment'=>$totalReqQty]);
+                StoreInventoryRequisition::where('id', $requisition->id)->update(['requisition_qty'=>$totalReqQty]);
             }
             // requisition details insert
             if(count($details) > 0){

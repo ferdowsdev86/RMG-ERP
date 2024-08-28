@@ -188,13 +188,13 @@ class FabricInspectionController extends Controller
                                 $q->where('f.after_clr_group_name', 'like', "%{$value}%");
                                 break;
                             case 'inv_no':
-                                $q->where('im.inv_no', '=', $value);
+                                $q->where('im.inv_no', 'LIKE', "%$value%");
                                 break;
                             case 'package':
                                 $q->where('g.package', '=', $value);
                                 break;
                             case 'challan_no':
-                                $q->where('g.challan_no', 'like', "%{$value}%");
+                                $q->where('g.challan_no', 'LIKE', "%{$value}%");
                                 break;
                             default:
                                 $q->where($name, 'like', "%{$value}%");
